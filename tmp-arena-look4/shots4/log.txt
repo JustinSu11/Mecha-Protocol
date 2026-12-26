@@ -1,0 +1,148 @@
+Times are UTC.
+
+== First build: stopped, Granite is not allowed as a terrain material
+02:44:22 ALOOK is there and waits
+02:45:03 ALOOK has 506 meshes of its own in memory, 2278934 triangles
+02:46:48 ALOOK all meshes are there
+02:46:49 ALOOK WRONG build, 119 s Invalid terrain material
+
+Red errors:
+
+== Second build: Concrete in place of Granite (three places in arena_ground)
+02:47:51 ALOOK is there and waits
+02:48:34 ALOOK has 506 meshes of its own in memory, 2278934 triangles
+02:50:20 ALOOK all meshes are there
+02:56:20 ALOOK 32 lifts have their plates and lids
+02:56:20 ALOOK ground written in 360 s
+02:56:23 ground against the map at 3000 places: 0.78 on average, half within 0.01, 95 of 100 within 1.25, worst 582.34
+02:56:25 ALOOK 12 kinds of wrecks, 65 small things, 3097 pieces
+02:56:25 ALOOK 8 screens show the new pictures
+02:56:25 ALOOK OK build, 485 s 
+02:56:35 ALOOK 0 lifts are up
+02:56:35 ALOOK the mech is bot 2 with 5 different parts
+02:56:35 ALOOK a mech of 91 studs
+02:56:41 ALOOK shows hero with 209 small things and 105 patches, 1920 x 1080
+02:56:41 ALOOK OK view hero, 6 s 
+02:57:04 ALOOK 0 lifts are up
+02:57:04 ALOOK a mech of 91 studs
+02:57:10 ALOOK shows edge with 47 small things and 92 patches, 1920 x 1080
+02:57:10 ALOOK OK view edge, 6 s 
+02:57:15 ALOOK 1 lifts are up
+02:57:15 ALOOK a mech of 91 studs
+02:57:21 ALOOK shows heap with 166 small things and 112 patches, 1920 x 1080
+02:57:21 ALOOK OK view heap, 6 s 
+02:57:25 ALOOK 1 lifts are up
+02:57:25 ALOOK a mech of 91 studs
+02:57:31 ALOOK shows pad7 with 103 small things and 111 patches, 1920 x 1080
+02:57:31 ALOOK OK view pad7, 6 s 
+02:57:36 ALOOK 1 lifts are up
+02:57:36 ALOOK a mech of 91 studs
+02:57:42 ALOOK shows pad20 with 224 small things and 102 patches, 1920 x 1080
+02:57:42 ALOOK OK view pad20, 6 s 
+02:57:46 ALOOK 0 lifts are up
+02:57:46 ALOOK a mech of 91 studs
+02:58:01 ALOOK shows antennas_up with 224 small things and 100 patches, 1920 x 1080
+02:58:01 ALOOK OK view antennas_up, 15 s 
+02:58:08 ALOOK 0 lifts are up
+02:58:08 ALOOK a mech of 91 studs
+02:58:14 ALOOK shows robot_wreck with 237 small things and 107 patches, 1920 x 1080
+02:58:14 ALOOK OK view robot_wreck, 6 s 
+02:58:44 ALOOK 1 lifts are up
+02:58:44 ALOOK a mech of 91 studs
+02:58:50 ALOOK shows pad3 with 214 small things and 110 patches, 1920 x 1080
+02:58:50 ALOOK OK view pad3, 6 s 
+02:58:55 ALOOK 1 lifts are up
+02:58:55 ALOOK a mech of 91 studs
+02:59:01 ALOOK shows pad27 with 148 small things and 88 patches, 1920 x 1080
+02:59:01 ALOOK OK view pad27, 6 s 
+02:59:05 ALOOK 0 lifts are up
+02:59:05 ALOOK a mech of 91 studs
+02:59:11 ALOOK shows near with 103 small things and 111 patches, 1920 x 1080
+02:59:11 ALOOK OK view near, 6 s 
+02:59:16 ALOOK 1 lifts are up
+02:59:16 ALOOK a mech of 91 studs
+02:59:22 ALOOK shows pad12 with 188 small things and 108 patches, 1920 x 1080
+02:59:22 ALOOK OK view pad12, 6 s 
+02:59:26 ALOOK 1 lifts are up
+02:59:26 ALOOK a mech of 91 studs
+02:59:32 ALOOK shows back with 268 small things and 96 patches, 1920 x 1080
+02:59:32 ALOOK OK view back, 6 s 
+02:59:37 ALOOK 0 lifts are up
+02:59:37 ALOOK a mech of 91 studs
+02:59:43 ALOOK shows air with 103 small things and 87 patches, 1920 x 1080
+02:59:43 ALOOK OK view air, 6 s 
+02:59:47 ALOOK 0 lifts are up
+02:59:47 ALOOK a mech of 91 studs
+02:59:53 ALOOK shows air2 with 131 small things and 105 patches, 1920 x 1080
+02:59:53 ALOOK OK view air2, 6 s 
+02:59:58 ALOOK 0 lifts are up
+02:59:58 ALOOK a mech of 91 studs
+03:00:04 ALOOK shows refinery_in with 119 small things and 116 patches, 1920 x 1080
+03:00:04 ALOOK OK view refinery_in, 6 s 
+03:00:41 ALOOK 0 lifts are up
+03:00:41 ALOOK a mech of 91 studs
+03:00:47 ALOOK shows tank_farm with 88 small things and 123 patches, 1920 x 1080
+03:00:47 ALOOK OK view tank_farm, 6 s 
+03:00:51 ALOOK 0 lifts are up
+03:00:51 ALOOK a mech of 91 studs
+03:00:57 ALOOK shows harbor_in with 108 small things and 113 patches, 1920 x 1080
+03:00:57 ALOOK OK view harbor_in, 6 s 
+03:01:02 ALOOK 0 lifts are up
+03:01:02 ALOOK a mech of 91 studs
+03:01:08 ALOOK shows building_site_up with 241 small things and 116 patches, 1920 x 1080
+03:01:08 ALOOK OK view building_site_up, 6 s 
+03:01:12 ALOOK 0 lifts are up
+03:01:12 ALOOK a mech of 91 studs
+03:01:18 ALOOK shows crushed_cars_in with 148 small things and 106 patches, 1920 x 1080
+03:01:18 ALOOK OK view crushed_cars_in, 6 s 
+03:01:23 ALOOK 0 lifts are up
+03:01:23 ALOOK a mech of 91 studs
+03:01:29 ALOOK shows container_yard_in with 177 small things and 96 patches, 1920 x 1080
+03:01:29 ALOOK OK view container_yard_in, 6 s 
+03:01:33 ALOOK 0 lifts are up
+03:01:33 ALOOK a mech of 91 studs
+03:01:39 ALOOK shows town_in with 500 small things and 96 patches, 1920 x 1080
+03:01:39 ALOOK OK view town_in, 6 s 
+03:01:43 ALOOK 0 lifts are up
+03:01:43 ALOOK a mech of 91 studs
+03:01:49 ALOOK shows quarry_in with 58 small things and 86 patches, 1920 x 1080
+03:01:49 ALOOK OK view quarry_in, 6 s 
+03:01:54 ALOOK 0 lifts are up
+03:01:54 ALOOK a mech of 91 studs
+03:02:00 ALOOK shows train_wreck_in with 459 small things and 101 patches, 1920 x 1080
+03:02:00 ALOOK OK view train_wreck_in, 6 s 
+03:02:04 ALOOK 0 lifts are up
+03:02:04 ALOOK a mech of 91 studs
+03:02:10 ALOOK shows power_plant_in with 81 small things and 94 patches, 1920 x 1080
+03:02:10 ALOOK OK view power_plant_in, 6 s 
+03:02:46 ALOOK OK level 1, 0 s 
+03:02:46 ALOOK 0 lifts are up
+03:02:46 ALOOK a mech of 91 studs
+03:02:53 ALOOK shows near with 103 small things and 111 patches, 1920 x 1080
+03:02:53 ALOOK OK view near, 7 s 
+03:03:04 ALOOK 1 lifts are up
+03:03:04 ALOOK a mech of 91 studs
+03:03:10 ALOOK shows pad20 with 224 small things and 102 patches, 1920 x 1080
+03:03:10 ALOOK OK view pad20, 6 s 
+03:03:17 ALOOK 0 lifts are up
+03:03:17 ALOOK a mech of 91 studs
+03:03:23 ALOOK shows edge with 47 small things and 92 patches, 1920 x 1080
+03:03:23 ALOOK OK view edge, 6 s 
+03:03:30 ALOOK 1 lifts are up
+03:03:30 ALOOK a mech of 91 studs
+03:03:36 ALOOK shows heap with 166 small things and 112 patches, 1920 x 1080
+03:03:36 ALOOK OK view heap, 6 s 
+03:03:43 ALOOK OK level 21, 0 s 
+03:03:43 ALOOK 1 lifts are up
+03:03:43 ALOOK a mech of 91 studs
+03:03:49 ALOOK shows pad27 with 148 small things and 88 patches, 1920 x 1080
+03:03:49 ALOOK OK view pad27, 6 s 
+03:04:15 ALOOK OK level 1, 0 s 
+03:04:16 ALOOK 1 lifts are up
+03:04:16 ALOOK a mech of 91 studs
+03:04:22 ALOOK shows heap with 166 small things and 112 patches, 1920 x 1080
+03:04:22 ALOOK OK view heap, 6 s 
+03:05:23 ALOOK OK level 21, 0 s 
+
+Red errors:
+(end)
