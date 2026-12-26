@@ -1,0 +1,33 @@
+MAPLOOK glacier has 31 meshes of its own in memory, 95540 triangles
+MAPLOOK glacier all meshes are there
+12505 squares in 314.7519627000438 seconds
+10903 of 421462 hanging columns taken off
+MAPLOOK glacier 32 lifts have their plates and lids
+MAPLOOK glacier ground written in 317 s
+ground against the map at 3000 places: 2.32 on average, half within 0.01, 95 of 100 within 0.48, worst 582.34
+MAPLOOK glacier 12 kinds of wrecks, 70 small things, 4478 pieces
+MAPLOOK OK glacier build, 324 s 
+MAPLOOK glacier the mech is bot 2 with 5 different parts
+MAPLOOK glacier shows lift0 with 779 small things, 98 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK glacier view lift0, 6 s 
+MAPLOOK glacier shows lift4 with 585 small things, 75 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK glacier view lift4, 6 s 
+MAPLOOK glacier shows lift8 with 242 small things, 129 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK glacier view lift8, 6 s 
+MAPLOOK glacier shows lift12 with 709 small things, 83 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK glacier view lift12, 6 s 
+MAPLOOK glacier shows lift16 with 428 small things, 102 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK glacier view lift16, 6 s 
+MAPLOOK glacier shows lift20 with 480 small things, 98 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK glacier view lift20, 6 s 
+MAPLOOK glacier shows lift24 with 320 small things, 104 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK glacier view lift24, 6 s 
+MAPLOOK glacier shows lift28 with 451 small things, 91 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK glacier view lift28, 6 s 
+MAPLOOK glacier shows hero with 497 small things, 122 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK glacier view hero, 6 s 
+MAPLOOK glacier shows place with 392 small things, 108 patches of grass and 4 mechs, 1920 x 1080
+MAPLOOK OK glacier view place, 6 s 
+MAPLOOK glacier shows air with 0 small things, 0 patches of grass and 5 mechs, 1920 x 1080
+MAPLOOK OK glacier view air, 6 s 
+Memory after the build: Studio 12.8 GB, 20.7 GB free on the PC (no other Studio window)
