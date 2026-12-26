@@ -84,6 +84,54 @@ def drifted(salt):
     return salt & there & ~ridges
 
 
+def sea_floor(salt, pads):
+    """What the sea left on the ground of Dry Dock, as kinds of ground for each cell: channels of damp sand that wind toward the
+    arch, with bars of coral gravel on their banks, a pale rim around the salt, and old shorelines in ripples around that. Large
+    soft shapes, so the sand isn't one flat pink."""
+    cells = arena_export.middles(salt.astype(float)) >= 0.5
+    axis = (np.arange(len(cells)) + 0.5) * arena_export.CELL - arena_export.RADIUS
+    x, y = np.meshgrid(axis, axis)
+    noise = lambda size, seed: arena_export.noise(cells.shape, size, seed)
+    random = np.random.default_rng(71)
+    points, widths = [], []
+
+    def channel(start, end, narrow, wide):
+        share = np.linspace(0, 1, 500)[:, None]
+        way = start + (end - start) * share
+        aside = np.array((start[1] - end[1], end[0] - start[0])) / np.hypot(*(end - start))
+        wave = np.sin(share * random.uniform(9, 15) + random.uniform(0, 6)) * np.hypot(*(end - start)) * 0.055
+        points.extend(way + aside * wave * np.sin(share * np.pi) ** 0.5)
+        widths.extend(narrow + (wide - narrow) * share[:, 0])
+        return way + aside * wave * np.sin(share * np.pi) ** 0.5
+
+    for turn in (15, 80, 138, 205, 262, 322):
+        a = np.radians(turn + random.uniform(-12, 12))
+        start = np.array((np.cos(a), np.sin(a))) * 2650
+        end = np.array((np.cos(a + 0.7), np.sin(a + 0.7))) * random.uniform(120, 320)
+        line = channel(start, end, 16, 68)
+        for share in (0.3, 0.62):  # creeks that join it
+            joint = line[int(share * 499)]
+            b = a + random.choice((-1, 1)) * random.uniform(0.3, 0.55)
+            channel(np.array((np.cos(b), np.sin(b))) * np.hypot(*joint) * 1.35, joint, 8, 30)
+    spots = np.c_[(x + noise(130, 72) * 26).ravel(), (y + noise(130, 73) * 26).ravel()]
+    far, which = cKDTree(np.array(points)).query(spots, workers=-1)
+    far = far.reshape(cells.shape)
+    wide = np.array(widths)[which].reshape(cells.shape)
+    grain = noise(34, 74) * 8 + noise(14, 75) * 5
+    kind = np.zeros(cells.shape, np.uint8)
+    off = ndimage.distance_transform_edt(~cells) * arena_export.CELL
+    # Old shorelines follow the salt, thin and broken, in a few broad fields.
+    lines = np.sin((off + noise(260, 76) * 45 + noise(70, 77) * 10) * 2 * np.pi / 120) > 0.72
+    kind[lines & (off > 60) & (off < 700) & (noise(420, 78) > 0.1) & (noise(40, 79) > -1)] = arena_export.CRUST
+    kind[off + grain * 2 < 44] = arena_export.CRUST
+    kind[far + grain < wide] = arena_export.PATCH
+    kind[(far + grain > wide) & (far + grain < wide + 30) & (noise(150, 80) > 0.8)] = arena_export.GRAVEL
+    for place in pads:
+        kind[np.hypot(x - place[0], y - place[1]) < arena_export.LIFT + 60] = 0
+    kind[cells] = 0
+    return kind
+
+
 def lying(name, look, height, slope):
     """Where the second ground of a map lies: only as high as it reaches, so no hill is made of water."""
     kind = (LOOKS[name]["second"] or [None])[0]
@@ -442,6 +490,8 @@ def main(name):
         print(name, "drifts on", round(float((land["stains"] > 0).mean()) * 100, 1), "% of the map")
     if name == "slag_works":  # a narrow dark rim, wet from the acid
         land["shore"] = land["shore"] & ndimage.binary_dilation(second[:-1, :-1], iterations=4)
+    if name == "dry_dock":  # before what is placed, so footprints take the color of the ground under them
+        land["stains"] = sea_floor(second, pads)
     land = open_ground.fill(name, land, look["kinds"])
     if name == "slag_works":
         look["pool"].update(tiles=acid_tiles(land), color=ACID, hot=SCUM)

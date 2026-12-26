@@ -17,7 +17,7 @@ LOOKS = {
         light="#f6cdd0",
         rock=("#7c4038", "#c07d6e", "#4e2824", "#eab7ab"),
         road=("#7d6a70", "#927d80", "#5f5056"),
-        second=("salt", "#cebbba", "#bba7a4", None),
+        second=("salt", "#c8b2a9", "#b5a09a", None),
         haze="#bfdcec",
         sun=("#fff0da", 235, 46),
         trees="coral",
@@ -100,9 +100,10 @@ LOOKS = {
 # The color of the ground, the roads and the bare cliffs in the game, where each kind of ground has a single one. A map without its
 # own takes them from the palette above. Rock is at least 15 away from the ground (CIEDE2000), or a cliff melts into it.
 GROUND = {
-    "dry_dock": dict(ground="#d28f9b", road="#b7a08f", rock="#48231d"),
+    # The sand is a rose sand and the rock a warm red brown: candy pink beside maroon looked like a toy.
+    "dry_dock": dict(ground="#c07e76", road="#a88674", rock="#8a4d2a"),
     # Snow that mechs packed hard is blue-gray, one hue with the snow beside it. A warm gray road looked cut out of paper.
-    "glacier": dict(ground="#cbdae5", road="#869ab4", rock="#738eb9"),
+    "glacier": dict(ground="#cbdae5", road="#869ab4", rock="#738eb9", top="#cfdae6"),
     # Teal moss, dry dusty ways and violet rock. The loose rocks are lighter and warmer than the walls, so cover stands out.
     "crevasse": dict(ground="#40644f", road="#857358", rock="#6c5d84", loose="#8b758c"),
     # The lavender showed pale and milky in Studio (#a28aba), so it's deeper and less pink than the approved color by a step.
@@ -151,7 +152,7 @@ LOADING = {
 
 # What dried up on the ground of each map lies in patches: the map's own color, a little lighter, with so much of another one in it.
 CRUST = {
-    "dry_dock": ("#f6cdd0", 0.25),
+    "dry_dock": ("#efd0bc", 0.35),
     "glacier": ("#a5c2da", 0.45),
     "crevasse": ("#8a6c35", 0.72),  # ochre dry grass and lichen (drifts() in pack.py)
     # The second lavender, a little darker and bluer: the other violet of its rows (lavender.py).
@@ -329,6 +330,14 @@ def own_kinds(name):
         # Two tones between the black around the lava and the rust of the roads (ash() in lava.py): dark brown ash, and
         # burnt red toward the edge of the map.
         return {1: ("Ground", "#5c443c"), 8: ("Sandstone", "#633c33")}
+    if name == "dry_dock":
+        found = usual(name)
+        ground, rock = found["ground"], found["rock"]
+        return {
+            # The damp sand of the old channels (pack.py), and coarse gravel of dead coral.
+            1: ("Ground", mixed(shaded(ground, 0.9), "#8a5560", 0.12)),
+            9: ("Cobblestone", mixed(mixed(ground, rock, 0.4), "#d8a080", 0.3)),
+        }
     if name not in MEADOW:
         return {}
     found = usual(name)

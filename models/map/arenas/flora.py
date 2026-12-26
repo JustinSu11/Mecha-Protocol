@@ -399,22 +399,36 @@ def crystals(seed, height, count, spread=1.0, lean_by=1.0):
     return make
 
 
+def rubble(t, H):
+    """The mound of dead coral that a living one grows on: a low heap and broken branches around it."""
+    r = t.r
+    t.clump("wood", (0, 0, 0), (H * 0.3, H * 0.26, H * 0.1), tufts=0)
+    for i in range(3):
+        a = TAU * i / 3 + r.uniform(-0.5, 0.5)
+        foot = Vector((math.cos(a), math.sin(a), 0)) * H * r.uniform(0.24, 0.4)
+        way = Vector((r.uniform(-1, 1), r.uniform(-1, 1), r.uniform(0.2, 0.7))).normalized()
+        t.tube([foot, foot + way * H * r.uniform(0.1, 0.18)], [H * 0.035, H * 0.022], 4, role="wood")
+
+
 def staghorn(seed, height, stems):
     """Coral that forks again and again, with pale tips."""
 
     def make():
         t = Tree(seed)
         r, H = t.r, height
-        t.clump("wood", (0, 0, 0), (H * 0.2, H * 0.18, H * 0.09), tufts=0)
+        rubble(t, H)
 
         def grow(start, way, long, thick, left):
             bend = Vector((r.uniform(-0.3, 0.3), r.uniform(-0.3, 0.3), 0.35))
             elbow = start + way * long * 0.55
             end = elbow + (way + bend).normalized() * long * 0.5
-            t.tube([start, elbow, end], [thick, thick * 0.86, thick * 0.74], 5, role="leaf2", tip=False)
+            # dark at the foot, its own color further out, and bleached at the very tips
+            t.tube(
+                [start, elbow, end], [thick, thick * 0.86, thick * 0.74], 5, role="leaf2" if left else "leaf", tip=False
+            )
             if not left:
                 t.tube(
-                    [end - (end - elbow) * 0.1, end + (end - elbow) * 0.45], [thick * 0.8, thick * 0.5], 5, role="leaf"
+                    [end - (end - elbow) * 0.1, end + (end - elbow) * 0.45], [thick * 0.8, thick * 0.5], 4, role="wood"
                 )
                 return
             side = way.orthogonal().normalized()
@@ -443,7 +457,7 @@ def tables(seed, height, plates):
     def make():
         t = Tree(seed)
         r, H = t.r, height
-        t.clump("wood", (0, 0, 0), (H * 0.22, H * 0.2, H * 0.1), tufts=0)
+        rubble(t, H)
         for i in range(plates):
             around, up = r.uniform(0, TAU), H * (0.42 + 0.52 * i / max(plates - 1, 1))
             wide = H * r.uniform(0.34, 0.5) * (1.1 - 0.35 * i / plates)
@@ -489,12 +503,12 @@ KINDS = {
     "burnt": [burnt(4, 62, 0), burnt(12, 46, 1)],
     # A tall spire with few others, a low wide bed of many, and a middle one that leans apart.
     "crystal": [crystals(3, 118, 6, 0.8, 0.7), crystals(8, 46, 11, 2.0, 1.3), crystals(21, 80, 5, 1.2, 1.15)],
-    "coral": [staghorn(5, 66, 4), tables(9, 60, 4), staghorn(14, 48, 5)],
+    "coral": [staghorn(5, 72, 4), tables(9, 54, 4), staghorn(14, 38, 4)],
 }
 
 _autumn = [("#b5592a", "#d08a3e"), ("#8f3530", "#b5523c"), ("#b8943a", "#d8b458")]
 _crystal = [("#b276d8", "#682f9e"), ("#bd66b0", "#7a2d80"), ("#9a80d6", "#4b3596")]
-_coral = [("#ffc27a", "#e4582a"), ("#a8ecd6", "#12917f"), ("#ffdc7a", "#dd9410")]
+_coral = [("#cf7a52", "#7c3b33"), ("#62a294", "#2b5654"), ("#c99c50", "#7d5a2c")]
 _green = [("#2b661f", "#47902a"), ("#1f5c3c", "#2f7c48")]
 COLORS = {
     "autumn": {"wood": "#6b4330", "leaf": _autumn[0][0], "leaf2": _autumn[0][1], "leaves": _autumn},
@@ -502,7 +516,7 @@ COLORS = {
     "snow": {"wood": "#5c4033", "leaf": "#2c6b55", "leaf2": "#1d4a40", "snow": "#eef5ff"},
     "burnt": {"wood": "#2e2724", "leaf2": "#a8704a"},
     "crystal": {"wood": "#342050", "snow": "#7c35b0", "leaves": _crystal},
-    "coral": {"wood": "#e2c4a6", "leaves": _coral},
+    "coral": {"wood": "#d9c6b2", "leaves": _coral},
 }
 
 

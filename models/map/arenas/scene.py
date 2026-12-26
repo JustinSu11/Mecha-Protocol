@@ -662,7 +662,9 @@ def stone_material(kind):
         return loose_rock("landmark", STONES["rock"]["code"]) if "rock" in STONES else loose_rock("rock")
     if STONES.get(kind, 0) is None:  # lava or acid
         code = ground_kinds()[arena_export.SECOND][1]
-        return bpy.data.materials.get("second") or flat_mat(code, 0.2, glow=0.0 if MAP == "glacier" else 0.6, name="second")
+        return bpy.data.materials.get("second") or flat_mat(
+            code, 0.2, glow=0.0 if MAP == "glacier" else 0.6, name="second"
+        )
     if kind in STONES:
         return bpy.data.materials.get(kind) or flat_mat(name=kind, **STONES[kind])
     return None
