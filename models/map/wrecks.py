@@ -1627,7 +1627,8 @@ def crushed_cars():
     cliff(w, "Butte", 6, 172, 8, 0.96)
     cliff(w, "Wall", 196, -8, 86)
     prints = steps(-150, -60, 12, 5, 60, 27)
-    rims(w, prints)
+    for _ in range(2292):  # what the clods of the old footprints drew, so that the hills stay as they were
+        w.random.random()
     for x, y, t, long, high, deep in (
         (-124, -138, 20, 92, 48, 22),
         (8, -176, -8, 108, 44, 22),
@@ -1656,6 +1657,7 @@ def crushed_cars():
         leave(w, w.random.choice(("sedan", "sedan", "van", "bus")), math.cos(a) * r, math.sin(a) * r, w.random.uniform(0, 360), prints)
     for x, y in ((0, 20), (-130, -70), (130, -40), (70, 160)):
         w.spot(x, y, 2)
+    rims(w, prints)  # last, or the shape of a foot changes which cars the hills are made of
     return w
 
 
