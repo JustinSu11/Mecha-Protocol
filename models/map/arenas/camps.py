@@ -148,6 +148,8 @@ STOPS = {
 GAP, STREET, YARD = 2.2, 9, 5
 # A mech crushes what stands this close to the middle of its foot, in studs of the map. Its foot is 13 long.
 UNDER_FOOT = 11
+# How many towns of each trade a map has. All stand in the first view of some lift, and two alike in one view looked like toys.
+TOWNS = 4
 
 
 def extent(name):
@@ -161,6 +163,25 @@ def quarter(houses):
     """The second row: the same houses in another order, each in the paint of another one, and none that a mech stepped on."""
     names, paints = [name for name, *_ in houses], [paint for _, paint, *_ in houses]
     return [(name, paint) for name, paint in zip(names[2:] + names[:2] + names[2:3], paints[1:] + paints[:2])]
+
+
+def another(rows, random, is_short):
+    """The same trade in another town: its things in another order and in each other's paints, and every second one is smaller."""
+    behind, houses, parked = (random.sample(row, len(row)) for row in rows)
+    paints = random.sample([paint for _, paint, *_ in houses], len(houses))
+    houses = [(name, paint, *more) for (name, _, *more), paint in zip(houses, paints)]
+    if is_short:
+        behind, houses = behind[: max(1, len(behind) - 1)], houses[: max(3, len(houses) - 1)]
+    return behind, houses, parked
+
+
+def bent(placed, radius):
+    """The same street in a bend, in meters. What people built follows the ground, and nothing else in an arena is dead straight."""
+    out = []
+    for name, at, paint in placed:
+        x = at.translation.x
+        out.append((name, move(0, radius) @ turn(math.degrees(x / radius)) @ move(-x, -radius) @ at, paint))
+    return out
 
 
 def street(rows, random):
@@ -260,11 +281,16 @@ def stops(name):
     """The stops of a map by their names, as wrecks without meshes or anything solid of their own. Their front looks along -Y."""
     import_module(name)  # it has the small things that no other map has
     stops = {}
-    for index, rows in enumerate(STOPS[name], 1):
+    for index in range(1, len(STOPS[name]) * TOWNS + 1):
+        town, trade = divmod(index - 1, len(STOPS[name]))
+        rows = STOPS[name][trade]
         stop, random = Wreck(f"Stop{index}", index), Random(index)
-        placed = street(rows, random)
+        placed = street(another(rows, random, town % 2) if town else rows, random)
         around = {"dry_dock": quay, "watch_hill": walls}.get(name)
-        for thing, frame, paint in placed + (around(placed, random) if around else []):
+        placed += around(placed, random) if around else []
+        if around != quay:  # its slabs would run into each other
+            placed = bent(placed, random.choice((-1, 1)) * random.uniform(38, 90))
+        for thing, frame, paint in placed:
             stop.props.append((thing, stop.base @ frame, paint))
         reach_ = [stop.base.inverted() @ frame.translation for _, frame, _ in stop.props]
         ends = max(abs(at.x) for at in reach_) + 7

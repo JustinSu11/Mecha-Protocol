@@ -557,7 +557,9 @@ return function(
 			isUsed[place.piece] = true
 		end
 		for _, item in list.models do
-			if (item.group == "plant" or item.group == "rubble") and isUsed[item.name] then
+			-- The carpet of a meadow is only ever there.
+			local isMeadow = string.match(item.name, "^Meadow") ~= nil
+			if isMeadow or (item.group == "plant" or item.group == "rubble") and isUsed[item.name] then
 				local model = Instance.new("Model")
 				model.Name = item.name
 				model:SetAttribute("Grows", item.group == "plant")

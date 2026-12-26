@@ -332,6 +332,8 @@ local function light()
 	grade.Contrast, grade.Saturation, grade.TintColor = sky.grade.contrast, sky.grade.saturation, sky.grade.tint
 	grade.Parent = Lighting
 	Lighting.ClockTime, Lighting.Brightness = sky.clock, sky.sun
+	-- Until the first arena's lower sun is in, the module has no such number.
+	Lighting.GeographicLatitude = Skies.LATITUDE or Lighting.GeographicLatitude
 	Lighting.Ambient, Lighting.OutdoorAmbient = sky.ambient, sky.outdoors
 	Lighting.ExposureCompensation = Skies.EXPOSURE
 	Lighting.EnvironmentDiffuseScale, Lighting.EnvironmentSpecularScale = Skies.DIFFUSE, Skies.SPECULAR

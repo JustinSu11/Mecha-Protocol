@@ -5,10 +5,13 @@ local GroundCover = {}
 
 -- The ground is cut into squares of this many studs, and each has room for one patch. A patch is 40 to 140 studs wide.
 GroundCover.CELL = 170
+-- A meadow is a carpet of plants, so each of its squares has this many patches more. Their squares are counted upward: Y is 0 for
+-- the patch that all ground can have, and 1 or more for those of a meadow.
+GroundCover.MEADOW = 4
 
 -- `at` is measured from the corner of the square. `pick` and `kind` go from 0 to 1: which piece it is, and whether it grows.
-export type Patch = { at: Vector3, turn: number, share: number, kind: number, pick: number }
-export type Ground = "loose" | "road" | "steep"
+export type Patch = { at: Vector3, turn: number, share: number, kind: number, pick: number, isMeadow: boolean }
+export type Ground = "loose" | "meadow" | "road" | "steep"
 
 -- How likely a patch is where it's dense and where it's bare. The two take turns every 1,500 studs or so, or the ground looks
 -- sown.
@@ -26,9 +29,9 @@ end
 
 -- What lies in a square, or nil if it stays empty.
 function GroundCover.patch(cell: Vector3): Patch?
-	local random = Random.new(cell.X * 73856093 + cell.Z * 19349663)
+	local random = Random.new(cell.X * 73856093 + cell.Z * 19349663 + cell.Y * 83492791)
 	local dense = math.clamp(0.5 + math.noise(cell.X / 9 + 0.37, cell.Z / 9 + 0.61) * 1.2, 0, 1)
-	if random:NextNumber() > BARE + (DENSE - BARE) * dense then
+	if random:NextNumber() > BARE + (DENSE - BARE) * dense and cell.Y == 0 then
 		return nil
 	end
 	local room = GroundCover.CELL
@@ -38,6 +41,7 @@ function GroundCover.patch(cell: Vector3): Patch?
 		share = random:NextNumber(),
 		kind = random:NextNumber(),
 		pick = random:NextNumber(),
+		isMeadow = cell.Y > 0,
 	}
 end
 
@@ -46,11 +50,11 @@ function GroundCover.fits(patch: Patch, ground: Ground): (boolean?, number)
 	local function size(range: { number }): number
 		return range[1] + (range[2] - range[1]) * patch.share
 	end
-	if ground == "steep" or ground == "road" and patch.kind > ROAD then
+	if ground == "steep" or ground == "road" and patch.kind > ROAD or patch.isMeadow and ground ~= "meadow" then
 		return nil, 0
 	elseif ground == "road" then
 		return false, size(ROAD_SIZE)
-	elseif patch.kind < PLANTS then
+	elseif patch.isMeadow or patch.kind < PLANTS then
 		return true, size(PLANT_SIZE)
 	end
 	return false, size(STONE_SIZE)

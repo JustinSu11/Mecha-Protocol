@@ -28,7 +28,7 @@ import small
 import stadium
 import tracks
 import wrecks
-from looks import LOOKS, PLANTS, hexed, usual
+from looks import LOOKS, MEADOW, PLANTS, hexed, mixed, usual
 from props import FALLS, made
 
 GROW = wrecks.GROW
@@ -189,6 +189,20 @@ def main(name):
         ]
         listed.append(
             {"group": "plant", "name": group, "material": "Grass", "solid": [], "scrap": [], "meshes": meshes}
+        )
+    # A meadow has a carpet of its own grass: the same clumps in the color of the map's bushes, some of them paler.
+    for index, (clump, paler) in enumerate((("Grass1", 0), ("Grass2", 0), ("Grass1", 0.22)) * (name in MEADOW), 1):
+        mesh = next(item for item in listed if item["name"] == clump)["meshes"][0]
+        color = hexed(mixed(PLANTS[name][1], "#ffffff", paler), "Fabric")
+        listed.append(
+            {
+                "group": "plant",
+                "name": f"Meadow{index}",
+                "material": "Grass",
+                "solid": [],
+                "scrap": [],
+                "meshes": [mesh | {"color": color}],
+            }
         )
     fixed = []
     for path in ("fixed.json", "open.json"):  # what dress.py and open_ground.py put down

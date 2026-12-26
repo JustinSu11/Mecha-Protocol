@@ -194,6 +194,16 @@ def looks(name):
     return out
 
 
+def blunt(height, slope):
+    """The land without rock that is thinner than 40 studs of the game, and how steep it is. Such rock stands up like a blade, as
+    arena_land.py knows."""
+    disc = np.hypot(*np.mgrid[-2:3, -2:3]) < 2.3
+    lower = np.minimum(height, ndimage.grey_opening(height, footprint=disc) + 1.5)
+    return lower, np.where(
+        lower < height, np.degrees(np.arctan(np.hypot(*np.gradient(lower, open_ground.CELL)))), slope
+    )
+
+
 def main(name):
     run = folders.run(name)
     ground = np.load(run + "ground.npz")
@@ -207,6 +217,7 @@ def main(name):
         second = cracked(second)
     if name == "dry_dock":
         second = drifted(second)
+    height, slope = blunt(height, ground["slope"])
     pads = np.load(run + "pads.npy")
     from land import SIDE
     from importlib import import_module
@@ -220,7 +231,7 @@ def main(name):
         json.dump(look, file, indent=1)
     land = dict(
         h=height,
-        slope=ground["slope"],
+        slope=slope,
         road=ground["road"],
         roads=np.concatenate(roads).astype(float),
         pads=pads,

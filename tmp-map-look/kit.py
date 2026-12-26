@@ -206,7 +206,12 @@ def main():
     assert not lost and not waiting & set(own), (lost, waiting & set(own))
 
     scripts = {name: (MAPS / f"{name}.luau").read_text() for name in ("arena_ground", "wrecks", "lift_plates")}
-    scripts |= {name: has[name] for name in ("wreck_assets", "CoverRules", "CoverClient")}
+    scripts["wreck_assets"] = has["wreck_assets"]
+    grower = (MAPS.parents[1] / "src/client/GroundCover.luau").read_text()
+    rules = 'ReplicatedStorage:WaitForChild("Shared"):WaitForChild("GroundCover")'
+    assert rules in grower
+    scripts["CoverClient"] = grower.replace(rules, "script.Parent.CoverRules")
+    scripts["CoverRules"] = (MAPS.parents[1] / "src/shared/GroundCover.luau").read_text()
     scripts |= {"Skies": (MAPS.parents[1] / "src/shared/Skies.luau").read_text(), "views": views(pieces)}
     scripts |= {"shapes": f"return {{\n{''.join(shapes)}}}\n"}
     scripts |= {file.stem: file.read_text() for file in (RUN / "studio").glob("*.luau")}

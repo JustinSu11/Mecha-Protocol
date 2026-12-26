@@ -8,6 +8,7 @@ It also turns each lift, so the mech on it looks at the landmark, a wreck or a d
 import copy
 import json
 import math
+from itertools import combinations
 
 import folders
 import bpy  # noqa: F401  before the first arena's scripts, which take mathutils from it
@@ -25,6 +26,7 @@ import standing as S
 import tracks
 import wrecks
 from looks import CRATER, DRY, GROWN, LOOKS
+from rocks import STACKS
 
 CELL, RADIUS = arena_places.CELL, arena_places.RADIUS
 # The landmark reaches into the sky, so a player on a lift looks at it from this far away.
@@ -362,6 +364,21 @@ def upright(place):
     return {"piece": SHARED.get(place["piece"], place["piece"]), "at": at, "kind": kind, **more}
 
 
+def varied(fixed):
+    """Two hands of giants stay on a map, the two farthest apart, and stacks of its own rock stand where the others were. Every
+    second wall of plates is the other one. Otherwise the same wreck shows up twice in one view."""
+    kind = lambda name: [thing for thing in fixed if thing["piece"] == name]
+    hands = kind("giant_hand")
+    if len(hands) > 2:
+        kept = max(combinations(hands, 2), key=lambda pair: math.dist(pair[0]["at"][:2], pair[1]["at"][:2]))
+        for index, hand in enumerate(hand for hand in hands if hand not in kept):
+            size = 0.9 - index % 3 * 0.09  # no wider than the hand, or it closes the way beside it
+            hand |= {"piece": STACKS[index % len(STACKS)], "kind": "boulder", "scale": [size, size, size * 1.3]}
+    if not kind("plate_wall_2"):
+        for plates in kind("plate_wall")[1::2]:
+            plates["piece"] = "plate_wall_2"
+
+
 def frame_of(thing):
     """Where a thing of fixed.json stands, as a matrix."""
     frame = Matrix(np.array(thing["at"][3:]).reshape(3, 3).tolist()).to_4x4()
@@ -477,6 +494,7 @@ def fill(name, land, kinds):
     run = folders.run(name)
     with open(run + "fixed.json") as file:
         fixed = json.load(file)
+    varied(fixed)
     solids = np.load(run + "solids.npy")
     things = around(fixed, solids)
     rest, grid = solids[len(S.LC) :], S.Now.grid

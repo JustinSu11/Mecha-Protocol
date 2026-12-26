@@ -57,3 +57,26 @@ end
 local share = there / count
 assert(share > 0.5 and share < 0.95, `Most squares have a patch, but not all: {share}`)
 assert(plants > there * 0.3 and stones > there * 0.3, "There are plants and stones")
+
+-- An outside critic on 2026-12-26 on pictures of Old Fairground from Roblox: "Lavender patches look like spilled paint", with no
+-- plants in them, and "Cover 60 % or more of each lavender area with 3D tufts". A patch is about 65 by 45 studs before it's grown.
+local covered, squares = 0, 0
+for x = 0, 19 do
+	for z = 0, 19 do
+		squares += 1
+		for level = 0, Cover.MEADOW do
+			local patch = Cover.patch(Vector3.new(x, level, z) :: any)
+			if patch then
+				local grows, size = Cover.fits(patch, "meadow")
+				if level > 0 then
+					assert(grows == true, "Only plants fill a meadow")
+					assert(Cover.fits(patch, "loose") == nil, "The carpet ends where the meadow ends")
+					assert(Cover.fits(patch, "road") == nil, "No meadow grows on a road")
+				end
+				covered += if grows then 65 * 45 * size * size else 0
+			end
+		end
+	end
+end
+local carpet = covered / (squares * Cover.CELL * Cover.CELL)
+assert(carpet > 0.6, `Plants cover more than 60 % of a meadow: {carpet}`)
