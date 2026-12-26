@@ -16,7 +16,7 @@ pictures took about an hour.
    `C:\Users\justi\AppData\Local\Temp\claude\s\958771062813\scratchpad\arena12\new-arena-test-12.rbxl` (47.6 MB; if that one is gone, the newest test
    place of the first arena that was kept, such as `new-arena-look-*.rbxl`). Never press Play in it.
 2. `git fetch origin tmp/map-look`, then `git archive` the folder `tmp-map-look`. Take older `MapLook_*.rbxmx` and `MapTrial.rbxmx` out of the Plugins folder,
-   put all eight new `MapLook_*.rbxmx` and `MapTrial.rbxmx` in, and open `map-look-9.rbxl` with the highest graphics quality
+   put all nine new `MapLook_*.rbxmx` and `MapTrial.rbxmx` in, and open `map-look-9.rbxl` with the highest graphics quality
    (`settings().Rendering.EditQualityLevel = Enum.QualityLevel.Level21`). Output shows `MAPLOOK <name> is there and waits` eight times and
    `TRIAL is there and waits` once. If not, `workspace:GetAttribute("ArenaTrial")` has to be true. Switch the setting "Show Hover Over" off.
 3. `workspace:SetAttribute("MapLook", "shared build")`, once, 1 to 5 minutes. Wait for `MAPLOOK OK shared build`.
@@ -31,6 +31,10 @@ pictures took about an hour.
    **Then six more for the haze,** 30 seconds: for `hero`, `lift8` and `lift20` set the view again, wait for `MAPLOOK OK`, set
    `game:GetService("Lighting"):FindFirstChildOfClass("Atmosphere").Density` to 0.15, 1 second, picture `shots8/<map>-h15-<view>.jpg`, then to 0.19,
    1 second, picture `shots8/<map>-h19-<view>.jpg`. Each `view` puts the density back by itself.
+   **And a new picture for the rock,** 1 minute, on `dry_dock`, `caldera`, `glacier` and `fairground` only: `MapLook_cliff.rbxmx` goes into the Plugins
+   folder too (Output: `CLIFF is there and waits`; if the window is already open and it doesn't load by itself, leave this out and say so). After the haze pictures
+   `workspace:SetAttribute("MapCliff", "on")`, wait for `CLIFF OK`, 3 seconds, then the views `hero`, `lift8` and `lift28` again as `shots8/<map>-cliff-<view>.jpg`,
+   then `workspace:SetAttribute("MapCliff", "off")`.
 6. The order: `slag_works`, **then the trial of step 7**, `dry_dock`, `watch_hill`, `caldera`, `glacier`, `crevasse`, `fairground`. Push the pictures and the lines
    (`shots8/<map>-log.txt`) to the branch you may push to after each map, while the next one builds. Before each map: at least 4 GB of memory
    free, or stop there and report.
