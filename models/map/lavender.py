@@ -54,7 +54,7 @@ def sow(kind, slope, yards, noise, main, deep, earth, rock):
     return out
 
 
-def beds(kind, main, lifts, landmark=(0.0, -20.0), most=900):
+def beds(kind, main, lifts, landmark=(0.0, -20.0), most=1500):
     """Where the patches of flowering lavender stand: close together in the middle of a field and smaller and further apart
     toward its edge. Near a lift or the landmark (600 studs of the drawn map) they stand close, further off wider apart and
     larger. `lifts` are (x, y, degrees it looks to). Gives (x, y, turn, size, which of three patches)."""
