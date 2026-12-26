@@ -20,3 +20,9 @@ didn't open, never touch RoomNoita. Nothing here needs Play, the front window, t
    don't change a setting. It keeps the IDs, so opening the place again goes on where it was.
 5. Push the 12 `MESH` lines and every `PICTURE` line as `crate-film/out/upload/ids-pictures.txt`, close our window **without saving**, take the plugin out.
 6. Report the counts, how long it took, and anything that went wrong.
+
+## C. Right after B: how long the uploaded pictures take to come, 2 minutes
+7. This only works once, because Studio keeps what it has loaded. Write down the bytes received by the network adapter
+   (`Get-NetAdapterStatistics`), open `KingpinPicturePlace-load.rbxlx` with the same plugin, wait for `KINGPIN LOADED ... pictures in ... s`, and write
+   down the bytes again. Push everything it printed and both numbers as `crate-film/out/upload/loading.txt`. Close our window without saving, take
+   the plugin out.

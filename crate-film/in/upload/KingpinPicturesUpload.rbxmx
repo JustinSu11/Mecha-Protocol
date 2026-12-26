@@ -11,9 +11,10 @@ local StudioService = game:GetService("StudioService")
 -- One key for each round: under an old key, a picture that changed keeps its old ID.
 local KEPT = "MechaKingpinPictures4"
 
--- Every window loads this plugin. Only the empty place made for it has this mark: 1 = only read the pictures, 2 = upload them.
+-- Every window loads this plugin. Only the empty place made for it has this mark: 1 = only read the pictures, 2 = upload them, 3 = load
+-- the uploaded ones and say how long that took.
 local mode = workspace:GetAttribute("KingpinPictureUpload")
-if (mode ~= 1 and mode ~= 2) or game:GetService("RunService"):IsRunning() then
+if (mode ~= 1 and mode ~= 2 and mode ~= 3) or game:GetService("RunService"):IsRunning() then
 	return
 end
 
@@ -111,8 +112,52 @@ local function wide(id: number)
 	return mesh, high - low
 end
 
+-- How long the uploaded pictures take to come, a few at a time as in the film, and how much memory they fill.
+local function load(ids)
+	local screen = Instance.new("ScreenGui")
+	screen.Parent = game:GetService("CoreGui")
+	local tag = Enum.DeveloperMemoryTag.GraphicsTexture
+	local before, began = game:GetService("Stats"):GetMemoryUsageMbForTag(tag), os.clock()
+	local waiting, count, late = {}, 0, 0
+	local function look()
+		for i = #waiting, 1, -1 do
+			local label = waiting[i]
+			if label.IsLoaded or os.clock() - label:GetAttribute("Since") > 60 then
+				late += if label.IsLoaded then 0 else 1
+				count += 1
+				print(string.format("LOADED %s %.2f %s", label.Name, os.clock() - began, tostring(label.IsLoaded)))
+				table.remove(waiting, i)
+			end
+		end
+	end
+	for _, item in HttpService:JSONDecode(require(script.Parent["0"])) do
+		if string.sub(item.name, 1, 8) ~= "surface_" then
+			while #waiting >= 40 do
+				look()
+				task.wait()
+			end
+			local label = Instance.new("ImageLabel")
+			label.Name, label.Image, label.Size = item.name, `rbxassetid://{ids[item.name]}`, UDim2.fromOffset(4, 4)
+			label:SetAttribute("Since", os.clock())
+			label.Parent = screen
+			table.insert(waiting, label)
+		end
+	end
+	while #waiting > 0 do
+		look()
+		task.wait()
+	end
+	local filled = game:GetService("Stats"):GetMemoryUsageMbForTag(tag) - before
+	print(string.format("KINGPIN LOADED %d pictures in %.1f s, %d never came, %.0f MB of picture memory", count, os.clock() - began, late, filled))
+	screen:Destroy()
+end
+
 task.defer(function()
 	local ids = plugin:GetSetting(KEPT) or {}
+	if mode == 3 then
+		load(ids)
+		return
+	end
 	local count, new = 0, 0
 	for name, own in HttpService:JSONDecode(require(script.Parent["1"])) do
 		if mode == 1 or not ids[name] then
