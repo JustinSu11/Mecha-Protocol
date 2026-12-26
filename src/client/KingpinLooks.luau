@@ -80,10 +80,10 @@ local LOOKS: { [string]: Look } = {
 		lamps = {
 			{ at = Vector3.new(18, 66, -80), color = "FFC8E3", brightness = 0.26, range = 120 },
 			{ at = Vector3.new(70, 56, 37), color = "EBB4FF", brightness = 0.6, range = 120 },
-			{ at = Vector3.new(-42, 16, -17), color = "FF8686", brightness = 0.25, range = 60, follows = "red" },
-			{ at = Vector3.new(0, 5, -20), color = "FF616F", brightness = 0.125, range = 60, follows = "red" },
-			{ at = Vector3.new(-20, 5, 10), color = "FF616F", brightness = 0.125, range = 60, follows = "red" },
-			{ at = Vector3.new(20, 5, 10), color = "FF616F", brightness = 0.125, range = 60, follows = "red" },
+			{ at = Vector3.new(-42, 16, -17), color = "E0A0B0", brightness = 0.25, range = 60, follows = "red" },
+			{ at = Vector3.new(0, 5, -20), color = "D98AA8", brightness = 0.125, range = 60, follows = "red" },
+			{ at = Vector3.new(-20, 5, 10), color = "D98AA8", brightness = 0.125, range = 60, follows = "red" },
+			{ at = Vector3.new(20, 5, 10), color = "D98AA8", brightness = 0.125, range = 60, follows = "red" },
 		},
 	},
 	lock = {
@@ -168,20 +168,6 @@ local LOOKS: { [string]: Look } = {
 			{ at = Vector3.new(60, 70, 20), color = "D5D5FF", brightness = 0.48, range = 120 },
 		},
 	},
-	m2 = {
-		ambient = "2F2522",
-		sun = 0.243,
-		tint = "FFB3F1",
-		from = Vector3.new(0.137, -0.824, 0.549),
-		specular = 0.82,
-		exposure = 1.4,
-		yard = 0,
-		lamps = {
-			{ at = Vector3.new(30, 36, 10), color = "D3E1FF", brightness = 0.9, range = 60 },
-			{ at = Vector3.new(0, 0, 9), color = "96A4FF", brightness = 0.788, range = 60 },
-			{ at = Vector3.new(-30, 30, -80), color = "AAAAFF", brightness = 1, range = 120 },
-		},
-	},
 	show = {
 		ambient = "2B1047",
 		sun = 1.012,
@@ -193,8 +179,22 @@ local LOOKS: { [string]: Look } = {
 		lamps = {
 			-- In front of the gun, and on the ground in front of the letters.
 			{ at = Vector3.new(12.2, 12.3, -35.4), color = "E8D6DC", brightness = 4.5, range = 100 },
-			{ at = Vector3.new(-75, 50, -80), color = "A9BCFF", brightness = 1.2, range = 120, stays = true },
-			{ at = Vector3.new(75, 50, -80), color = "A9BCFF", brightness = 1.2, range = 120, stays = true },
+			{
+				at = Vector3.new(-75, 50, -80),
+				color = "A9BCFF",
+				brightness = 1.2,
+				range = 120,
+				follows = "ground",
+				stays = true,
+			},
+			{
+				at = Vector3.new(75, 50, -80),
+				color = "A9BCFF",
+				brightness = 1.2,
+				range = 120,
+				follows = "ground",
+				stays = true,
+			},
 			{
 				at = Vector3.new(64.3, 10, -28.3),
 				color = "8E76FF",
@@ -240,6 +240,8 @@ local LOOKS: { [string]: Look } = {
 
 -- The yard while the crate still burns its way down.
 LOOKS.punch = LOOKS.wide
+-- The pictures cover the gun here.
+LOOKS.m2 = LOOKS.m1
 
 KingpinLooks.LOOKS = LOOKS
 -- The glow around bright things. The film's pictures have theirs in them.

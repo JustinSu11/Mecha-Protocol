@@ -11,9 +11,12 @@ local FilmLayers = require(script.Parent:WaitForChild("FilmLayers"))
 local FilmLight = require(script.Parent:WaitForChild("FilmLight"))
 local FilmNameCard = require(script.Parent:WaitForChild("FilmNameCard"))
 local FilmSky = require(script.Parent:WaitForChild("FilmSky"))
+local FilmSparks = require(script.Parent:WaitForChild("FilmSparks"))
+local FilmWide = require(script.Parent:WaitForChild("FilmWide"))
 local KingpinCrate = require(script.Parent:WaitForChild("KingpinCrate"))
 local KingpinGround = require(script.Parent:WaitForChild("KingpinGround"))
 local KingpinGun = require(script.Parent:WaitForChild("KingpinGun"))
+local KingpinLamps = require(script.Parent:WaitForChild("KingpinLamps"))
 local KingpinShots = require(script.Parent:WaitForChild("KingpinShots"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
@@ -36,11 +39,24 @@ export type Film = {
 
 -- The gun's pieces come into the world, unseen, from the first to the second of these moments of the shot before it.
 local GUN_COMES = { 0.8, 3 }
+-- The pieces of the crate and of the broken ground come unseen too, and go again, in these seconds of the film.
+local CRATE_COMES, GROUND_COMES, BOTH_GO = { 1.2, 2.6 }, { 5.3, 7.3 }, { 18, 21.5 }
+-- And those of the letters.
+local LETTERS_COME = { 19.9, 21.9 }
 -- These moments have everything close up: the crate, the broken ground, the gun on its own and the gun over the letters. Each
 -- shows for this many frames.
 local GLANCES, GLANCE = { 10.5, 8.6, 19.6, 25 }, 10
 -- The name card comes in this long after the last shot starts.
 local CARD_AFTER = 0.72
+
+local function passed(span: { number }, seconds: number): number
+	return FilmKit.clamp((seconds - span[1]) / (span[2] - span[1]))
+end
+
+-- The share of the crate's and the ground's pieces that are in the world at this second.
+local function present(comes: { number }, seconds: number): number
+	return passed(comes, seconds) - passed(BOTH_GO, seconds)
+end
 
 local function clear(stage: FilmKit.Stage)
 	for i = #stage.undo, 1, -1 do
@@ -79,6 +95,9 @@ local function build(stage: FilmKit.Stage): Film
 	local layers = FilmLayers.new(stage)
 	local card = FilmNameCard.new(stage)
 	local light = FilmLight.new(stage, camera, { crate.group, ground.group, gun.waiting })
+	local bringCrate, bringGround = FilmKit.trickle(stage, crate.group), FilmKit.trickle(stage, ground.group)
+	local bringLetters = FilmKit.trickle(stage, gun.words)
+	local sparks = FilmSparks.new(stage)
 	local sky = FilmSky.new(stage, camera)
 	local haze = FilmHaze.new(stage, places.yard)
 	local spots: { FilmClearing.Spot } = {}
@@ -86,6 +105,7 @@ local function build(stage: FilmKit.Stage): Film
 		spots[i] = { place = places[box.place], low = box.low, high = box.high }
 	end
 	local clearing = FilmClearing.new(stage, spots)
+	local wide = FilmWide.new(stage, places.yard)
 
 	local lastShot: KingpinShots.Shot? = nil
 	local function draw(seconds: number)
@@ -117,10 +137,8 @@ local function build(stage: FilmKit.Stage): Film
 			lastShot = shot
 			light.enter(shot)
 			clearing()
-			FilmKit.show(stage, crate.group, track.crate ~= nil)
+			wide.enter(shot)
 			FilmKit.show(stage, gun.group, track.gunp ~= nil or id == "rise")
-			FilmKit.show(stage, gun.words, id == "show")
-			FilmKit.show(stage, ground.rising, id == "rise")
 		end
 		if id == "day" then
 			light.day(FilmSky.dark(t))
@@ -134,10 +152,15 @@ local function build(stage: FilmKit.Stage): Film
 		local around = base
 		if track.crate then
 			around = crate.draw(shot, tracks, x, base)
+		elseif id == "day" and t > CRATE_COMES[1] then
+			crate.draw(shot, shots.fall, 0, away)
 		end
+		crate.shade(seconds)
+		bringCrate(present(CRATE_COMES, seconds))
+		bringGround(present(GROUND_COMES, seconds))
+		bringLetters(passed(LETTERS_COME, seconds))
 		ground.draw(shot, seconds, base)
 		if id == "rise" then
-			ground.drawRising(seconds, base)
 			gun.ready(FilmKit.clamp((t - GUN_COMES[1]) / (GUN_COMES[2] - GUN_COMES[1])), shots.build, places.void)
 		end
 		if track.gunp then
@@ -151,6 +174,8 @@ local function build(stage: FilmKit.Stage): Film
 		end
 		light.lamps(around, base, seconds)
 		light.finish()
+		-- The hole takes the yard's light too.
+		wide.dim(KingpinLamps.strength("floods", seconds))
 		workspace:BulkMoveTo(moveParts, moveTo, Enum.BulkMoveMode.FireCFrameChanged)
 
 		-- The pictures. The video's own light says how dark the corners are and how it flashes.
@@ -164,6 +189,7 @@ local function build(stage: FilmKit.Stage): Film
 		)
 		local screen = TvScale.at(camera.ViewportSize)
 		card.draw(seconds - KingpinShots.LETTERS - CARD_AFTER, screen.Y, layers.side(screen))
+		sparks(if id == "build" then t else nil, base:ToObjectSpace(camera.CFrame), camera.FieldOfView, screen.Y)
 	end
 
 	local warmed = 0

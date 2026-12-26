@@ -22,11 +22,16 @@ local LINKS = 12
 local STONE_LIGHT: { [string]: number } =
 	{ body = 0, lid = 1, finger0 = 3, finger1 = 4, finger2 = 5, finger3 = 6, bar0 = 2, bar1 = 2 }
 local UP = Vector3.new(0, 1, 0)
+-- Right before the strike its shadow lay on the yard as a black patch, where its own fire shines brightest. So in these seconds of the
+-- film its pieces stop throwing one, a few at a time while the fire covers them, and start again under the fire of the strike.
+local SHADOW_GOES, SHADOW_COMES = { 5.3, 6.4 }, { 7.55, 7.95 }
 
 export type Crate = {
 	group: Folder,
 	-- Returns the spot the crate's lamps stand around.
 	draw: (shot: KingpinShots.Shot, tracks: FilmTracks.Shot, x: number, base: CFrame) -> CFrame,
+	-- Which of its pieces throw a shadow at this second of the film.
+	shade: (seconds: number) -> (),
 }
 
 -- A piece that was made along +y, turned to point `way`.
@@ -94,6 +99,25 @@ function KingpinCrate.new(stage: FilmKit.Stage, move: FilmKit.Move, shots: { [st
 			pieces[i] = fixed(mesh, BLACK)
 		end
 		struts[side] = { pieces = pieces, eyes = { fixed(hard.eye, BLACK), fixed(hard.eye, BLACK) } }
+	end
+
+	local throws: { BasePart } = {}
+	for _, item in group:GetDescendants() do
+		if item:IsA("BasePart") and item.CastShadow then
+			table.insert(throws, item)
+		end
+	end
+	local function shade(seconds: number)
+		local function passed(span: { number }): number
+			return #throws * FilmKit.clamp((seconds - span[1]) / (span[2] - span[1]))
+		end
+		local gone, back = passed(SHADOW_GOES), passed(SHADOW_COMES)
+		for i, part in throws do
+			local isThrown = i > gone or i <= back
+			if part.CastShadow ~= isThrown then
+				part.CastShadow = isThrown
+			end
+		end
 	end
 
 	-- Where the lid stands while shut, seen in the shot "lock".
@@ -189,7 +213,7 @@ function KingpinCrate.new(stage: FilmKit.Stage, move: FilmKit.Move, shots: { [st
 		return CFrame.new(from.Position) * base.Rotation
 	end
 
-	return { group = group, draw = draw }
+	return { group = group, draw = draw, shade = shade }
 end
 
 return KingpinCrate

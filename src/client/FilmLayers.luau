@@ -12,15 +12,18 @@ local FilmLayers = {}
 
 type Sheets = {
 	plate: FilmKit.Plate,
-	labels: { ImageLabel },
+	-- By the number of the sheet, only those that are in the game now.
+	labels: { [number]: ImageLabel },
 	-- The picture that showed last, and when that was.
 	last: number,
 	at: number,
+	-- Brings this sheet into the game.
+	bring: (number: number) -> (),
 }
 
 export type Layers = {
 	load: (number: number) -> (),
-	-- Whether all pictures of this shot are on the screen. Only counts while it shows.
+	-- Whether all pictures that this shot shows soon are on the screen. Only counts while it shows.
 	isLoaded: (shot: KingpinShots.Shot) -> boolean,
 	-- `tracks` say how things move over the screen: `eye` for those in front, and `far` for those on the wall and in the sky.
 	draw: (shot: KingpinShots.Shot, seconds: number, camera: Camera, tracks: FilmTracks.Shot) -> (),
@@ -36,6 +39,11 @@ local WALL_FAR = 400
 -- A wall that has just come into the world stays black for a tenth of a second. So it comes this many seconds before its
 -- shot, while the picture on the screen covers everything.
 local WALL_EARLY = 0.2
+
+-- A hundred sheets that come into the game or leave it in one frame stop the film for a moment. So only so many do in each.
+local PER_FRAME = 2
+-- All of them together would fill 1.7 GB of memory. So each comes this many seconds before the film shows it, and goes a bit after.
+local AHEAD, AFTER = 1.5, 0.2
 
 -- The pictures show this much more than the screen, so there is something at the edges when they move along.
 local ROOM = 1.12
@@ -72,7 +80,7 @@ end
 
 -- The number of the picture that shows at this second, from 0 on, or -1 if there is none.
 local function cellAt(plate: FilmKit.Plate, seconds: number): number
-	if seconds < plate.t[1] - plate.step then
+	if seconds < plate.t[1] - 1e-4 then
 		return -1
 	end
 	local low, high = 1, #plate.t
@@ -85,6 +93,45 @@ local function cellAt(plate: FilmKit.Plate, seconds: number): number
 		end
 	end
 	return if low == #plate.t and seconds > plate.t[low] + plate.step + 0.02 then -1 else low - 1
+end
+
+-- The first and the last sheet of a run that have to be in memory at this second. The first number is the larger one if none has to.
+function FilmLayers.window(plate: FilmKit.Plate, seconds: number): (number, number)
+	local per = plate.cols * plate.rows
+	local first, last = 1, math.ceil(#plate.t / per)
+	while first < last and seconds > plate.t[first * per + 1] + AFTER do
+		first += 1
+	end
+	while last > 0 and seconds < plate.t[(last - 1) * per + 1] - AHEAD do
+		last -= 1
+	end
+	return first, last
+end
+
+-- Which of a shot's runs in front show, and how much of each, from 0 to 1: the last one that has started. Two at once are a flash
+-- of light. Only one that `comes` over the run before it shows with that one, until it covers it. The names are in the order of
+-- their time, and what is far off always shows.
+function FilmLayers.shares(
+	names: { string },
+	plates: { [string]: FilmKit.Plate },
+	seconds: number
+): { [string]: number }
+	local shares: { [string]: number } = {}
+	local last: string? = nil
+	for _, name in names do
+		local plate = plates[name]
+		if plate.far then
+			shares[name] = 1
+		elseif cellAt(plate, seconds) >= 0 then
+			local share = if plate.comes then FilmKit.ease((seconds - plate.t[1]) / plate.comes) else 1
+			if last and share == 1 then
+				shares[last] = nil
+			end
+			shares[name] = share
+			last = name
+		end
+	end
+	return shares
 end
 
 -- How long this picture shows, in seconds.
@@ -164,6 +211,8 @@ function FilmLayers.new(stage: FilmKit.Stage): Layers
 	local early: { [string]: Sheets } = {}
 	-- The same sheets as in `back` once more, for the picture that comes next.
 	local over: { [string]: Sheets } = {}
+	-- Sheets that nobody needs any more.
+	local gone: { ImageLabel } = {}
 
 	-- The picture behind the gun: a wall that fills the view, far behind it.
 	local wall = FilmKit.part()
@@ -221,25 +270,67 @@ function FilmLayers.new(stage: FilmKit.Stage): Layers
 				end
 			end
 		end
+		for _, label in gone do
+			label:Destroy()
+		end
 	end)
 
 	local function open(name: string, parent: Instance, zIndex: number): Sheets
 		local plate = kit.plates[name]
-		local labels: { ImageLabel } = {}
-		for i = 1, math.ceil(#plate.t / (plate.cols * plate.rows)) do
+		local labels: { [number]: ImageLabel } = {}
+		local function bring(number: number)
 			local label = Instance.new("ImageLabel")
 			label.BackgroundTransparency = 1
-			label.Image = kit.picture(`{name}-{i}`)
+			label.Image = kit.picture(`{name}-{number}`)
 			label.ImageRectSize = Vector2.new(plate.w, plate.h)
 			label.ZIndex = zIndex
 			label.Size = UDim2.fromOffset(1, 1)
 			label.Parent = parent
-			labels[i] = label
+			labels[number] = label
 		end
-		return { plate = plate, labels = labels, last = -1, at = 0 }
+		return { plate = plate, labels = labels, last = -1, at = 0, bring = bring }
+	end
+	-- Takes a sheet out of the picture. It leaves the game later.
+	local function drop(sheets: Sheets, number: number)
+		local label = sheets.labels[number]
+		label.Visible = false
+		table.insert(gone, label)
+		sheets.labels[number] = nil
 	end
 
-	-- Only the pictures of this shot and the next two are in memory.
+	-- Brings the sheets that the film needs soon into the game, and takes those away that it has shown.
+	local function tend(seconds: number)
+		local left = PER_FRAME
+		for _, held in { front, back, early, over } do
+			for _, sheets in held do
+				local first, last = FilmLayers.window(sheets.plate, seconds)
+				local per = sheets.plate.cols * sheets.plate.rows
+				for number = first, last do
+					-- One that shows now can't wait.
+					if
+						not sheets.labels[number] and (left > 0 or sheets.plate.t[(number - 1) * per + 1] <= seconds)
+					then
+						sheets.bring(number)
+						left -= 1
+					end
+				end
+				for number in sheets.labels do
+					if number < first or number > last then
+						drop(sheets, number)
+					end
+				end
+			end
+		end
+		while left > 0 and #gone > 0 do
+			local label = table.remove(gone)
+			if label then
+				label:Destroy()
+			end
+			left -= 1
+		end
+	end
+
+	-- Only the pictures of this shot and the next two can be in memory.
 	local loaded = 0
 	local function load(number: number)
 		if loaded == number then
@@ -251,7 +342,8 @@ function FilmLayers.new(stage: FilmKit.Stage): Layers
 			local shot = KingpinShots.SHOTS[i]
 			for _, name in shot.front or {} do
 				wanted[name] = true
-				front[name] = front[name] or open(name, gui, if kit.plates[name].far then 1 else 2)
+				local plate = kit.plates[name]
+				front[name] = front[name] or open(name, gui, if plate.far then 1 elseif plate.comes then 3 else 2)
 			end
 			for _, name in shot.back or {} do
 				wanted[name] = true
@@ -265,8 +357,8 @@ function FilmLayers.new(stage: FilmKit.Stage): Layers
 		for _, held in { front, back, early, over } do
 			for name, sheets in held do
 				if not wanted[name] then
-					for _, label in sheets.labels do
-						label:Destroy()
+					for sheet in sheets.labels do
+						drop(sheets, sheet)
 					end
 					held[name] = nil
 				end
@@ -292,6 +384,7 @@ function FilmLayers.new(stage: FilmKit.Stage): Layers
 		end,
 		side = sideOf,
 		draw = function(shot, seconds, camera, tracks)
+			tend(seconds)
 			local coming = KingpinShots.SHOTS[loaded + 1]
 			local hasWall = shot.back ~= nil
 				or (coming ~= nil and coming.back ~= nil and seconds > coming.at - WALL_EARLY)
@@ -316,11 +409,15 @@ function FilmLayers.new(stage: FilmKit.Stage): Layers
 				return UDim2.fromScale(wide / FilmKit.SHAPE, tall)
 			end
 			digits.hide()
+			local shares = FilmLayers.shares(shot.front or {}, kit.plates, seconds)
 			for name, sheets in front do
-				local isLive = shot.front ~= nil and table.find(shot.front, name) ~= nil
-				local cell = if isLive then FilmLayers.next(sheets.plate, seconds, sheets.last, sheets.at) else -1
+				local share = shares[name]
+				local cell = if share then FilmLayers.next(sheets.plate, seconds, sheets.last, sheets.at) else -1
 				sheets.last, sheets.at = cell, seconds
 				local now = flip(sheets, cell, if sheets.plate.far then lieFar else lie, onScreen)
+				for _, label in sheets.labels do
+					label.ImageTransparency = 1 - (share or 1)
+				end
 				if cell >= 0 then
 					digits.draw(name, sheets.plate.t[cell + 1] + long(sheets.plate, cell) / 2, now, onScreen)
 				end

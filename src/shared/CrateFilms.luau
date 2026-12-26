@@ -15,7 +15,7 @@ CrateFilms.LONGEST_WAIT = 4
 -- By crate, and then by the best part inside.
 CrateFilms.list = {
 	Kingpin = {
-		ForbiddenRailgun = { isUploaded = false, sound = 0, volume = 0.6, length = 27.65 },
+		ForbiddenRailgun = { isUploaded = true, sound = 0, volume = 0.6, length = 27.65 },
 	},
 } :: { [string]: { [string]: Film } }
 

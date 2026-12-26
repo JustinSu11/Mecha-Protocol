@@ -14,20 +14,23 @@ So no sound goes into a pull request before a critic has passed it. Give this pa
 
 **You judge one sound against one reference. You answer `passed` or `failed`, never "almost".** If it failed, name the one thing that is furthest off, with both numbers, and say in plain words what should be heard instead. The maker turns that into the next prompt.
 
-**First: where does it come from?** The sound has to come out of Codex's sound generator. Anything built from code has failed, however close its numbers are: waves, noise, filters or envelopes from a script, and layers from a script on top of a generated sound. Code may only change what the generator made: cut, fade, set the level, turn stereo into mono, join the ends of a loop, turn a band up or down by at most 6 dB, and save the file. It adds nothing, and no filter takes the top off. You fail it if one of these is true:
+**First: where does it come from?** The sound has to come out of Codex's sound generator. Anything built from code has failed, however close its numbers are: waves, noise, filters or envelopes from a script, and layers from a script on top of a generated sound. Code may only change what the generator made: cut, fade, set the level, turn stereo into mono, join the ends of a loop, take a piece out of a recording and join what is left, turn a band up or down by at most 6 dB, and save the file. Two recordings from the generator may follow each other, but never play on top of each other. It adds nothing, and no filter takes the top off. You fail it if one of these is true:
 
 - The generator's own file or its prompt is missing.
 - The finished file has something in it that the generator's file doesn't have.
 - A script made it, or helped with more than the list above.
 
-**Then: does it sound built from code?** `HeavyHit-g` and `PartBreak-g` came out of the generator and passed this page, and Justin still wrote "This sounds like it was built with code instead of the sound generator" and "Too sharp also sounds like it was built with code". So where a sound comes from isn't enough. For everything that **hits, breaks or blows up**, [tells.js](tells.js) has to stay inside both limits:
+**Then: does it sound built from code?** `HeavyHit-g` and `PartBreak-g` came out of the generator and passed this page, and Justin still wrote "This sounds like it was built with code instead of the sound generator" and "Too sharp also sounds like it was built with code". So where a sound comes from isn't enough. For everything that **hits, breaks or blows up**, [tells.js](tells.js) has to stay inside all three limits:
 
 | Look at | It passes when | Hits and blasts he picked | What he sent back |
 | --- | --- | --- | --- |
 | The start | At most 25% above 1000 Hz and 10% above 3000 Hz | 1 to 18%, and 0 to 9% | `HeavyHit-g` 63 and 26%, `PartBreak-g` 47 and 28% |
 | The ring | At most 20% of it is thin steady lines | 0 to 17%, the electric `RailgunHit` 22% | `HeavyHit-g` 48%, `Hit` and `HeavyHit` of round 2 93 to 100% |
+| A second hit, also for every gun | It comes back by at most 4 dB | 0 to 2 dB, `PartBreak-h` 3.9 dB, his guns 0 to 0.6 dB | `HeavyHit-h` 5.3 dB |
 
-Two hits on a tank in War Thunder have 1% and 12% of thin lines, the clang that `HeavyHit-g` was built on has 32%. A few pure tones that die away evenly are what a script makes too. A real hit is a rough mix of many things. **These limits win over the reference:** if it is sharper or rings more, the sound still has to stay inside. They come from the sounds he has judged so far, and five that he sent back would pass them (`MortarBurst-c` and `-d`, `ShieldHit-c` and `-d`, `Ram-g`), so they catch a lot and not everything. Guns, engines, warnings, menus and crates are free of them.
+**One hit is one hit.** About `HeavyHit-h` Justin wrote "This sounds like 2 parts a launch and a hit". It fades to 7.5 dB below its loudest, then swells up again until 0.9 s, almost as loud as the blow itself. So the first blow is the loudest moment, and from there everything only gets quieter: debris, echoes and rattling stay under it. Only what really happens in steps or swells on purpose is free of this limit: `Blink`, `Emp`, `DoorShut`, `CrateRattle`, and a mech that falls over (`Wrecked-a`, 6.7 dB, which he picked). **If a second swell is the only fault, cut it out** instead of starting over: from where it begins to where it has faded, and blend the ends over 0.06 s.
+
+Two hits on a tank in War Thunder have 1% and 12% of thin lines, the clang that `HeavyHit-g` was built on has 32%. A few pure tones that die away evenly are what a script makes too. A real hit is a rough mix of many things. **These limits win over the reference:** if it is sharper or rings more, the sound still has to stay inside. They come from the sounds he has judged so far, and five that he sent back would pass them (`MortarBurst-c` and `-d`, `ShieldHit-c` and `-d`, `Ram-g`), so they catch a lot and not everything. Guns only have the third one, and engines, warnings, menus and crates are free of all three.
 
 **Then: is it the same event as the reference?** Compare the last line of measure.js, the one for the whole sound, with the row in MEASURED.md.
 
@@ -40,6 +43,8 @@ Two hits on a tank in War Thunder have 1% and 12% of thin lines, the clang that 
 | Its pitch | One of its strongest pitches is within a quarter of one of the reference's |
 
 **A note in the last column of MEASURED.md wins over these limits.** Where it asks for less above 3 kHz, take that share off and spread it over the other three bands before you compare. Where it says an octave lower, half of the reference's pitch passes.
+
+**One event can have several swells.** If measure.js divides it, but the reference does it in steps too (`Blink`, `Kill`, `Reveal`), judge all steps together: from the first start to the moment when it is 20 dB below its loudest for good.
 
 **Don't fail a sound for a single slice.** The first version of this page did that, and it was wrong. Measured on 2026-12-25: the same shot of a shotgun, played six times in one clip, has 10 to 40% below 200 Hz in its first 0.05 s, but 40 to 44% over the whole sound. And 14 shots of one flak gun differ by 23 points over the whole sound. So these limits are about as wide as one real weapon is. If good sounds still fail on one of them, say so in the handoff.
 
