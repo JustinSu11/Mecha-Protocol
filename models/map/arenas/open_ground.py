@@ -259,7 +259,7 @@ def put_groves(name, land, faces, solids, free, trees):
                 if kind == "crystal":  # one large one and small ones around it, 1 to 3 in size
                     size *= 1.3 if (a, b) == grove[0] else float(random.uniform(0.45, 0.9))
                 which = (main if random.random() < 0.7 else int(random.integers(3))) % (
-                    2 if kind in ("snow", "burnt") else 3
+                    2 if kind in ("snow", "burnt", "crusted") else 3
                 )
                 frame = Matrix.Translation((a, b, land.at(a, b) - 2)) @ Matrix.Rotation(random.uniform(0, 6.28), 4, "Z")
                 placed.append(S.entry(f"Tree:{kind}:{which}", frame, "tree", (size,) * 3))
@@ -1388,12 +1388,12 @@ def fill(name, land, kinds):
         heap(places, x, y, random)
     if name == "slag_works":
         broken_banks(places, wet & liquid, second, disks(around_lifts, 20) | (land["road"] > ROAD_EDGE), random)
-        # The burnt trees in unlike sizes and in four shapes: the landmark's file has them.
+        # The dead trees in unlike sizes and in four shapes.
         for thing in fixed:
             if thing["kind"] == "tree":
                 x, y = thing["at"][:2]
                 thing["scale"] = [(0.12, 0.16, 0.2, 0.24, 0.28)[int(abs(x * 7.3 + y * 3.1)) % 5]] * 3
-                thing["piece"] = f"Tree:burnt:{(0, 0, 1, 1, 2, 3)[int(abs(x * 2.9 + y * 5.7)) % 6]}"
+                thing["piece"] = f"Tree:crusted:{(0, 0, 1, 1, 2, 3)[int(abs(x * 2.9 + y * 5.7)) % 6]}"
         with open(run + "fixed.json", "w") as file:
             json.dump(fixed, file, separators=(",", ":"))
     if name == "fairground":  # lavender along the rows of its fields: the straw of a clump in the color of the fields

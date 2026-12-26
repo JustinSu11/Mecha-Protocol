@@ -831,6 +831,10 @@ KINDS = {
     ],
     "snow": [pine(5, 86, 0.27, 20, 0.015), pine(9, 60, 0.36, 15, -0.03), pine(14, 74, 0.22, 20, 0.06, bare=0.75)],
     "burnt": [dead(4, 62, 0), dead(12, 46, 2)],
+    # Slag Works: hot water with minerals killed these, and what it left is a pale crust around the foot, like the "bobby socks" of the
+    # dead pines at Yellowstone's geysers
+    # (https://www.usgs.gov/media/images/view-dead-lodgepole-pine-trees-bobby-socks-lower-geyser-basin-yellowstone-national).
+    "crusted": [dead(seed, 62, form, socks=True) for form, seed in enumerate((4, 12, 23, 31))],
     # A tall spire with a few stubs at its foot, a low wide bed, and two or three that lean to one side.
     "crystal": [crystals(3, 126, 5, 1.1, 0.9), crystals(8, 44, 9, 2.2, 1.2), crystals(21, 86, 4, 1.9, 1.6, TAU / 4)],
     "coral": [
@@ -850,6 +854,8 @@ COLORS = {
     "green": {"wood": "#71492f", "leaf": _green[0][0], "leaf2": _green[0][1], "leaf3": _green[0][2], "leaves": _green},
     "snow": {"wood": "#6a4a38", "leaf": "#35654f", "leaf2": "#3f726c", "snow": "#e6eef8"},
     "burnt": {"wood": "#2e2724", "leaf2": "#a8704a"},
+    # Gray-brown, not black: thin black forks looked like cut paper.
+    "crusted": {"wood": "#6c5f54", "leaf2": "#b0a496"},
     "crystal": {"wood": "#8473a4", "foot": "#9a70cc", "tip": "#e2c8f2", "snow": "#c99be4", "leaves": _crystal},
     "coral": {"wood": "#ffe2bc", "leaves": _coral},
 }

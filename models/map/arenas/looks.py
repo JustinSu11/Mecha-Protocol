@@ -93,7 +93,7 @@ LOOKS = {
         second=("acid", "#22330c", "#162208", "#22330c"),
         haze="#bcdcec",
         sun=("#fff2de", 245, 50),
-        trees="burnt",
+        trees="crusted",
         boulder="#6d7a86",
     ),
 }

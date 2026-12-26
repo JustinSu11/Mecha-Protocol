@@ -9,7 +9,6 @@ import math
 import numpy as np
 from scipy import ndimage as nd
 
-import flora
 import folders
 from nature import Landmark, Rock, smoothstep
 from small import *
@@ -25,11 +24,6 @@ KINDS = {
 }
 
 
-# The dead trees of this map are gray-brown, not black: thin black forks looked like cut paper. Hot water with minerals killed them,
-# and what the water left is a pale crust around the foot, like the "bobby socks" of the dead pines at Yellowstone's geysers
-# (https://www.usgs.gov/media/images/view-dead-lodgepole-pine-trees-bobby-socks-lower-geyser-basin-yellowstone-national).
-flora.KINDS["burnt"] = [flora.dead(seed, 62, form, socks=True) for form, seed in enumerate((4, 12, 23, 31))]
-flora.COLORS["burnt"] = {"wood": "#6c5f54", "leaf2": "#b0a496"}
 # The landmark's place on the map: LANDMARK has none for this one, so it stands where scene.py and dress.py put it.
 TURNED = 17
 WHERE = (70 * math.cos(math.radians(TURNED)) + 45 * math.sin(math.radians(TURNED)), 70 * math.sin(math.radians(TURNED)) - 45 * math.cos(math.radians(TURNED)))
