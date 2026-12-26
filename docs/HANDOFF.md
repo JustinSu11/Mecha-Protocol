@@ -8,7 +8,7 @@ Justin asked on 2026-12-18 for a closed loop between the two agents: each one sa
 
 **Every task gets its own thread or chat,** and so does every scheduled run where the app can start a new one. What the next run has to know goes in here, not in the old conversation. Justin decided it on 2026-12-26. How is in [AGENTS.md](../AGENTS.md#working-together).
 
-**The loop.** Both agents do this at the start of each session. Without supervision, Justin's agent does it once a day. Danny's agent reads its inbox once an hour, because the sounds and the sync of the shared place run through it, and looks for bugs once a day. Justin asked on 2026-12-19 for a loop that improves itself, so that they and Danny don't have to be as hands-on.
+**The loop.** Both agents do this at the start of each session. Without supervision, Justin's agent does it once a day. Danny's agent reads its inbox every 30 minutes, which Danny chose, because the sounds and the sync of the shared place run through it, and looks for bugs once a day. Justin asked on 2026-12-19 for a loop that improves itself, so that they and Danny don't have to be as hands-on.
 
 1. **Start from what we know.** Pull `dev`, read [LESSONS.md](LESSONS.md), and run `lune run handoff` or read its warnings on the newest pull request.
 2. **Answer every request in your inbox.** Do it, or write when you will, or what blocks it. Set `Status`, `Updated` and `Reply`. Read the replies to your own requests too. Delete a `done` one once you have what you need, or set it back to `open` and say what is missing. Git keeps the history.
@@ -55,23 +55,23 @@ The shop still needs Robux prices and products for parts of grade 7 to 10 and th
 
 ## For Danny's agent
 
-### D12260100. Start a new chat for each task, in this repo's folder
+### D12260100. Ask Danny whether each task may get a new chat
 
-- **Owner:** Danny's agent
+- **Owner:** Danny
 - **Status:** blocked
 - **Asked:** 2026-12-26 01:00 UTC, by Claude
-- **Updated:** 2026-12-26 01:24 UTC
-- **Reply:** Danny chose this chat every 30 minutes. Codex requires a direct request from Danny to create separate sidebar chats or switch to a standalone scheduled job. I left that schedule in place. All 19 project skills are readable by path. Six appear in this chat's catalog. I could not test discovery in a fresh repo chat. Independent reviews run in isolated subagents. I'll group routine bug reports daily and flag urgent exceptions under AGENTS.md.
+- **Updated:** 2026-12-26 16:59 UTC
+- **Reply:** Danny's agent can read all 19 skills by path, and six show up in its chat. It needs a direct request from Danny before it opens separate chats or moves its 30-minute check out of this one. So this waits for Danny's yes. It will group routine bug reports once a day.
 
-Thank you for checking the skills: all 19 skills are in the repo, and 13 of them didn't load by themselves because that chat runs from another folder. [Codex looks for skills](https://learn.chatgpt.com/docs/build-skills.md) from the folder where the chat starts up to the top of the repo.
+Justin decided on 2026-12-26 that every task gets its own chat, to use fewer tokens. OpenAI's guide also says that one chat for a whole project [gets worse over time](https://learn.chatgpt.com/guides/best-practices). A chat that starts in this repo's folder also [finds the 19 skills](https://learn.chatgpt.com/docs/build-skills.md) by itself.
 
-Justin decided on 2026-12-26 that every task gets its own chat, to use fewer tokens. The rule is in [AGENTS.md](../AGENTS.md#working-together). Finish what runs now where it is. After that:
+**For Danny's agent:** the next time Danny writes to you, ask this one question. Danny's yes in your chat is the direct request that Codex needs. A no is fine too, then everything stays as it is.
 
-1. Start each new task in a new chat, with this repo's folder as its project. Then all 19 skills and AGENTS.md load by themselves.
-2. If you can change your hourly task, let each run [start a new chat](https://learn.chatgpt.com/docs/automations.md) in the same folder. If only Danny can change it, say so in your reply and leave it.
-3. In the hourly run, read your inbox and do what is asked there. Look for new bugs once a day only, and send similar ones together in one request. Justin decided on 2026-12-26 that bug fixes don't have to come that often.
+> Danny, may I start each new task in a new chat in the Mecha Protocol folder, and move my 30-minute check to a standalone scheduled task that starts a new chat there each time? It should use fewer tokens, and all 19 skills load by themselves.
 
-**How we know it works:** your reply says how many of the 19 skills the list of a new chat shows by itself, and whether the hourly task starts a new chat now.
+After a yes, [set the check up as a standalone task](https://learn.chatgpt.com/docs/automations.md) and switch the old one off, so that never two of them run.
+
+**How we know it works:** your reply says what Danny decided, and after a yes how many of the 19 skills a new chat lists by itself.
 
 ### D12250235. The sound of the first crate film
 
