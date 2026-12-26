@@ -1,0 +1,18 @@
+TRIAL hill 1, crust 32 studs: 1 s, 0 MB of voxels
+TRIAL hill 2, crust 96 studs: 1 s, 0 MB of voxels
+TRIAL hill 3, crust 256 studs: 3 s, 0 MB of voxels
+TRIAL patches from the left as `edges` sees them: hard, ragged, mixed over 48, mixed over 112 studs
+TRIAL done
+TRIAL view far
+TRIAL view near
+TRIAL view edges
+TRIAL view low
+TRIAL view poolsnorth
+TRIAL view poolssouth
+TRIAL view poolseast
+TRIAL view poolswest
+TRIAL view geysernear
+TRIAL view geyserfar
+TRIAL Rock covers 160 studs
+TRIAL Slate covers 136 studs
+TRIAL Basalt covers 144 studs
