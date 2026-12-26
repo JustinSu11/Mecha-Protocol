@@ -352,6 +352,30 @@ Pull, build the code again (step 5). Start from the copy with the new arena, `ev
     the giant's legs were stubs (now one box each for thigh, shin and foot). Look at both at level 1, and once more at open legs at 500 studs at the highest level: no box may stand out.
     If the mesh is uploaded by then (`MESH` in `Client.FarMechs` isn't empty), use that one and nothing local.
 
+## N. The Kingpin film for real, and the last looks (about 25 minutes, one client, normal Play, nothing else in Play on this PC)
+
+Start from `everything-reh-d.rbxl`. Pull, `rojo build` (step 5), then `place.luau` with that file as the map and `everything-film.rbxl` as the new file. Open it.
+17 GB of memory free before. Graphics level 21 for this window only.
+
+67. **The film's models.** In Edit: `git show origin/tmp/crate-film-in:crate-film/in/upload/install-ready.luau`, run it whole, print what it returns. It has to say `KINGPIN MODELS IN: 268 meshes`.
+    Write down its seconds and what was awkward: the same script runs in the shared place later. Save the file.
+68. **Open a Kingpin Crate like a player** (tester kit on, 1920 x 1080 view). Server: `workspace:SetAttribute("FilmCrate", true)`. On foot in the hangar, MENU, Crates, open ONE Kingpin Crate you
+    have. Never open a purchase window. The film plays, then the parts show. Keep every FILM and HITCH line. It has to start within 4 s. If it says "it never played", open the next one: that
+    is a find, and the lines say how far it came.
+69. **Record it once.** The same recorder as job 50 of the film (`crate-film/in/kit/record.ps1`, h264_nvenc, 60 pictures a second, only our own window, start after one quiet minute, delete the take if anything
+    else shows or somebody uses the PC). Start it, then open a Kingpin Crate the same way. Keep the opening click and 3 s after the film. `film-real.mp4`, push at once.
+70. **Skip in the middle:** open another one and skip at about 12 s. Afterwards: camera behind you, light and yard as before (FILM left everything as it was: true), BUILD and CLIMB IN answer, the menu opens. Picture.
+    Once more, skipped in the black before it starts.
+71. **All at once:** open several Kingpin Crates with one press. The film plays once, then all parts show.
+72. **Phone:** stop, pick the iPhone 14 sideways, Play. The FILM line has to say `input Touch`. Open one: starts within 4 s, how much memory, one picture at 3, 9, 15 and 25 s. SKIP can be pressed.
+    Then level 1 of the graphics on the PC view, one film, pictures at the same seconds: is anything missing (sky, crate, gate, gun, letters)?
+73. **Driving in the yard:** does the light of a gate or of a tower jump while you drive away from it? Known: YardMast at 801 studs, YardTower 754, YardGateOver 710 to 1016 from the camera. Drive from the middle
+    of the yard to the gate farthest away with the camera looking back, at level 21. Two pictures, just before and just after, of each piece that jumps. Would a player notice?
+74. **Step 66** (far boxes), if the mesh isn't uploaded yet with the local one.
+75. "CLOAK READY" below FIGHT on the iPhone 14 sideways, in a mech with a cloak that is loaded: whole and in one line.
+
+Then close the window. Keep `everything-film.rbxl` (it is the newest test place now) and delete `everything-reh-d.rbxl` only if the new one opened and played well.
+
 ## Report
 
 After A, after B and after C: what matched, what didn't, each red error with its script and line, what you skipped, and free memory before and in Play. For each thing

@@ -98,8 +98,9 @@ add("Script", "PaceWatch", "pace.server.luau", map:GetService("ServerScriptServi
 add("Script", "StormWatch", "storm.server.luau", map:GetService("ServerScriptService"))
 add("Script", "ShieldWatch", "shields.server.luau", map:GetService("ServerScriptService"))
 add("Script", "StepWatch", "steps.server.luau", map:GetService("ServerScriptService"))
+add("Script", "FilmWatch", "film.server.luau", map:GetService("ServerScriptService"))
 local player = at(map, { "StarterPlayer", "StarterPlayerScripts" })
-for name, file in { SoundWatch = "sounds.client.luau", FrameWatch = "frames.client.luau" } do
+for name, file in { SoundWatch = "sounds.client.luau", FrameWatch = "frames.client.luau", FilmWatch = "film.client.luau" } do
 	local before = player:FindFirstChild(name)
 	if before then
 		before:Destroy()
