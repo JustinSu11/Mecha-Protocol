@@ -1406,9 +1406,10 @@ def groves(trees):
         trees[index]["at"][:2] = [round(float(v), 2) for v in spot]
 
 
-# These two great rocks go again: with them, wrecks shut in the lift at (-120, 1960) in 34 of 40 matches (mixes.py). They go last,
-# because everything after cover_rocks() is placed by chance and would lie somewhere else without them.
-NARROW = ((-432.4, 1733), (-407.4, 1749.3))
+# These three great rocks of Watch Hill go again: with the first two, wrecks shut in the lift at (-120, 1960) in 34 of 40 matches
+# (mixes.py), and the third made a way more than 40 % longer in one. They go last, because everything after cover_rocks() is placed
+# by chance and would lie somewhere else without them.
+NARROW = ((-432.4, 1733), (-407.4, 1749.3), (-1373.9, 794))
 
 
 def cover_rocks(land, robots, solids, fixed):
