@@ -2499,7 +2499,7 @@ def town():
     leave(w, "pumps", -98, -66, 0, prints, "red")
     leave(w, "shop", -98, -80, 180, prints, "ochre")
     leave(w, "watertower", 8, 52, 0, prints, "mark_green")
-    w.put("flats_crushed", move(80, -67.5) @ turn(172), "faded")  # the second walker came down on it
+    w.put("flats_crushed", move(80, -67.5) @ turn(-8), "faded")  # the second walker came down on it
     leave(w, "flats", 150, -37.5, 0, prints)
     w.put("flats_torn", move(-3, -67) @ turn(180), None)  # the mech brushed it when it walked past
     houses = ("house", "house", "cottage", "cottage", "house", "barn")
