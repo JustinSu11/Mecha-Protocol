@@ -391,6 +391,35 @@ def put_edges(name, places, faces, kind, free):
     print(count, "plants and stones along the edges of the ground")
 
 
+def ice_rim(places, water, faces):
+    """Broken ice plates along the lake of Glacier Steps, pushed up on its shore and a few adrift beside it. The water ended
+    against the snow in a hard line."""
+    land, random = places.land, np.random.default_rng(23)
+    axis = arena_places.AXIS[:-1] + CELL / 2
+    cells = arena_export.middles(water.astype(float)) >= 0.5
+    away = ndimage.distance_transform_edt(~cells) * CELL
+    near = np.min([np.hypot(*np.meshgrid(axis - x, axis - y)) for x, y in land.pads], axis=0) < 600
+    spots = np.argwhere(~cells & (away < 14) & near)  # only where a pilot on a lift sees them
+    taken = cKDTree(np.zeros((1, 2)) + 1e6)
+    done = []
+    for row, column in spots[random.permutation(len(spots))]:
+        a, b = axis[column] + random.uniform(-4, 4), axis[row] + random.uniform(-4, 4)
+        if len(done) == 320:
+            break
+        if done and taken.query((a, b))[0] < 26:
+            continue
+        size = random.uniform(0.7, 1.7)
+        if over_lift(land.pads, faces, a, b, 12 * size):
+            continue
+        done.append((a, b))
+        taken = cKDTree(done)
+        frame = Matrix.Translation((a, b, land.at(a, b))) @ Matrix.Rotation(random.uniform(0, 6.28), 4, "Z")
+        places.add(
+            f"Rubble{random.integers(1, 4)}", frame, scale=[round(float(v), 3) for v in (size, size, size * 0.4)]
+        )
+    print(len(done), "broken ice plates around the lake")
+
+
 def over_lift(pads, faces, x, y, reach):
     """Whether what goes this far out from a place reaches over the steel frame of a lift. A frame is turned with its lift."""
     for (a, b), turned in zip(pads, np.radians(faces)):
@@ -470,12 +499,13 @@ def varied(fixed):
 
 
 def sized(things):
-    """Gives the trees of a map unlike sizes, from young to old: firs of one size in a tight clump looked like copies."""
+    """Gives the firs of Glacier Steps unlike sizes, 45 to 90 studs: firs of one size in a tight clump looked like copies. It sets
+    the size and never multiplies the one that is there: each run of pack.py writes fixed.json again, and firs grew to 12 times."""
     for thing in things:
         if thing.get("kind") == "tree":
             x, y = thing["at"][:2]
-            much = (0.65, 1.0, 1.45, 0.8, 1.9, 1.15)[int(abs(x * 7.3 + y * 3.1)) % 6]
-            thing["scale"] = [round(v * much, 3) for v in thing.get("scale", (1, 1, 1))]
+            much = (0.22, 0.28, 0.36, 0.25, 0.42, 0.31)[int(abs(x * 7.3 + y * 3.1)) % 6]
+            thing["scale"] = [much] * 3
 
 
 def frame_of(thing):
@@ -1244,6 +1274,8 @@ def fill(name, land, kinds):
         or not over_lift(ground.pads, land["faces"], place["at"][0], -place["at"][2], STRIP * place["scale"][0])
     ]
     put_edges(name, places, land["faces"], kind, plantable)
+    if name == "glacier" and second.any():
+        ice_rim(places, second, land["faces"])
     # Nobody leaves footprints in ice. Salt takes them.
     before = sum(place["piece"] != "Footprints" for place in places.fixed)
     craters = wear(places, ground, land["faces"], kind, grounds, dry & ~(wet if name == "glacier" else lake))
