@@ -4,11 +4,13 @@ Shipton's Arch in China, 1,200 feet: https://geology.utah.gov/map-pub/survey-not
 
 import math
 
+import numpy as np
 from nature import Landmark, Rock
 from small import *
 
-# Pale chalk like at Etretat, so the arch is the only light rock on the map.
-KINDS = {"rock": dict(code="#e0bf9f")}
+# Pale warm chalk like at Etretat, so the arch is the only light rock on the map. Beds of ochre run through it, and the salt
+# of the lost sea crusts its foot ("salt": None is the map's second ground).
+KINDS = {"rock": dict(code="#eabb8c"), "snow": dict(code="#cf8a62"), "salt": None}
 
 
 def arch(w):
@@ -19,9 +21,49 @@ def arch(w):
     r.limb([(352, 40, -60, 78), (346, 38, 40, 46), (338, 34, 130, 33), (330, 30, 196, 21), (326, 28, 232, 7)], 20, 1.1)
     r.warp(150, 24)
     r.joints(52, 13)
-    r.layers((10, 34), 7.5)
+    # Stumps of ledges that broke off, and bites out of the span where blocks came down.
+    for x, y, z, far, size in ((-290, -40, 92, -30, 30), (-262, 30, 190, -24, 22), (236, -20, 84, 26, 24), (60, 40, 300, 22, 19)):
+        r.limb([(x - far, y, z, size), (x + far, y, z + 6, size * 0.55)], 10, 1.1)
+    for x, y, z, size in ((-128, -52, 340, 34), (30, 40, 344, 28), (-268, -86, 140, 30), (212, -56, 150, 24)):
+        r.cut(np.sqrt((r.x - x) ** 2 + (r.y - y) ** 2 + (r.z - z) ** 2) - size, 4)
+    r.layers((10, 34), 8.5)
+    r.veins(95, 0.03, 11, 0.22)  # upright cracks that wander and end
     r.wear(((90, 9.0), (30, 3.0), (11, 1.2)))
     w.stone(r, most=52000)
+    # A bed is a skin a little proud of the rock between two heights, which waver.
+    height = r.z + (r.noise.rough(r.x / 130, r.y / 130, r.z * 0, 2) - 0.5) * 26 + r.x * 0.03
+    for kind, out, beds, most in (("snow", 2.0, ((68, 17), (158, 11), (252, 12)), 16000), ("salt", 3.0, ((-18, 44),), 8000)):
+        skin = Rock((-350, -160, -40), (430, 160, 380), 3.0, seed=12)
+        band = np.minimum.reduce([np.abs(height - middle) - half for middle, half in beds])
+        skin.d = np.maximum(r.d - out, band).astype(np.float32)
+        w.stone(skin, kind, most, 0)
+    fallen(w)
+
+
+def fallen(w):
+    """Blocks that came off the arch and lie at its feet."""
+    pick = np.random.default_rng(17)
+    for heap, spots in enumerate(
+        (((-385, 50, 30), (-362, 98, 19), (-405, 4, 16)), ((280, 120, 24), (316, 140, 15)), ((452, -10, 22), (478, 26, 14)))
+    ):
+        low, high = np.min(spots, 0)[:2] - 60, np.max(spots, 0)[:2] + 60
+        ground = w.ground_at(float(spots[0][0]), float(spots[0][1]))
+        r = Rock((low[0], low[1], ground - 40), (high[0], high[1], ground + 80), 2.5, seed=20 + heap)
+        for x, y, size in spots:
+            z = w.ground_at(x, y) + size * 0.25
+            way = pick.uniform(0, math.tau)
+            dx, dy = math.cos(way) * size * 0.6, math.sin(way) * size * 0.6
+            r.limb([(x - dx, y - dy, z, size * 0.8), (x + dx, y + dy, z + size * 0.3, size * 0.62)], 3, 0.85)
+            for _ in range(5):  # broken faces, or it looks like a potato
+                n = pick.normal(size=3)
+                n /= np.linalg.norm(n)
+                px, py, pz = r.x - x, r.y - y, r.z - z
+                flat = size * 0.55 - (px * n[0] + py * n[1] + pz * n[2])
+                r.cut(np.maximum(flat, np.sqrt(px**2 + py**2 + pz**2) - size * 1.7), 2)
+        r.warp(60, 8)
+        r.layers((8, 18), 3.0, (0.3, 0.2))
+        r.wear(((34, 3.0), (12, 1.2)))
+        w.stone(r, most=3000, solid=14.0)
 
 
 def harbor(w):

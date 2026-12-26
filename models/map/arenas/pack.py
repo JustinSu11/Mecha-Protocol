@@ -84,7 +84,7 @@ def drifted(salt):
     return salt & there & ~ridges
 
 
-def sea_floor(salt, pads):
+def sea_floor(salt, pads, sites):
     """What the sea left on the ground of Dry Dock, as kinds of ground for each cell: channels of damp sand that wind toward the
     arch, with bars of coral gravel on their banks, a pale rim around the salt, and old shorelines in ripples around that. Large
     soft shapes, so the sand isn't one flat pink."""
@@ -126,6 +126,9 @@ def sea_floor(salt, pads):
     kind[off + grain * 2 < 44] = arena_export.CRUST
     kind[far + grain < wide] = arena_export.PATCH
     kind[(far + grain > wide) & (far + grain < wide + 30) & (noise(150, 80) > 0.8)] = arena_export.GRAVEL
+    # Each place has a yard of the roads' earth under it, with a ragged rim, so it shows from the air and from far.
+    for place in sites:
+        kind[np.hypot(x - place[0], y - place[1]) + noise(90, 81) * 34 + noise(30, 82) * 12 < 200] = arena_export.RUT
     for place in pads:
         kind[np.hypot(x - place[0], y - place[1]) < arena_export.LIFT + 60] = 0
     kind[cells] = 0
@@ -390,6 +393,10 @@ def looks(name):
         (material, right.get(material) or [round(v) for v in rgb(code, drawn(material))]) for material, code in kinds
     ]
     in_shade(out)
+    if name == "dry_dock":  # the shade under a blue sky turned the rose sand violet, so here it's warm
+        for index in (arena_export.SHADE, arena_export.DARKEST):
+            material, (red, green, blue) = out["kinds"][index]
+            out["kinds"][index] = material, [red, green, round(blue * 0.86)]
     return out
 
 
@@ -512,7 +519,7 @@ def main(name):
     if name == "slag_works":  # a narrow dark rim, wet from the acid
         land["shore"] = land["shore"] & ndimage.binary_dilation(second[:-1, :-1], iterations=4)
     if name == "dry_dock":  # before what is placed, so footprints take the color of the ground under them
-        land["stains"] = sea_floor(second, pads)
+        land["stains"] = sea_floor(second, pads, ground["sites"])
     land = open_ground.fill(name, land, look["kinds"])
     if name == "slag_works":
         look["pool"].update(tiles=acid_tiles(land), color=ACID, hot=SCUM)

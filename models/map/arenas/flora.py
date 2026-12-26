@@ -445,7 +445,7 @@ def staghorn(seed, height, stems):
         for i in range(stems):
             around = TAU * i / stems + r.uniform(-0.3, 0.3)
             way = Vector((math.cos(around) * 0.75, math.sin(around) * 0.75, r.uniform(0.7, 1.2))).normalized()
-            grow(way * H * 0.04, way, H * r.uniform(0.36, 0.48), H * 0.042, 2)
+            grow(way * H * 0.04, way, H * r.uniform(0.36, 0.48), H * 0.074, 2)
         return t.meshes()
 
     return make
@@ -464,7 +464,7 @@ def tables(seed, height, plates):
             middle = Vector((math.cos(around), math.sin(around), 0)) * H * r.uniform(0.05, 0.24) + Vector((0, 0, up))
             t.tube(
                 [(middle.x * 0.2, middle.y * 0.2, 0), middle * 0.6, middle - Vector((0, 0, H * 0.03))],
-                [H * 0.07, H * 0.045, H * 0.06],
+                [H * 0.11, H * 0.08, H * 0.11],
                 6,
                 role="leaf2",
             )
@@ -503,12 +503,12 @@ KINDS = {
     "burnt": [burnt(4, 62, 0), burnt(12, 46, 1)],
     # A tall spire with few others, a low wide bed of many, and a middle one that leans apart.
     "crystal": [crystals(3, 118, 6, 0.8, 0.7), crystals(8, 46, 11, 2.0, 1.3), crystals(21, 80, 5, 1.2, 1.15)],
-    "coral": [staghorn(5, 72, 4), tables(9, 54, 4), staghorn(14, 38, 4)],
+    "coral": [staghorn(5, 72, 5), tables(9, 54, 4), staghorn(14, 38, 5)],
 }
 
 _autumn = [("#b5592a", "#d08a3e"), ("#8f3530", "#b5523c"), ("#b8943a", "#d8b458")]
 _crystal = [("#b276d8", "#682f9e"), ("#bd66b0", "#7a2d80"), ("#9a80d6", "#4b3596")]
-_coral = [("#cf7a52", "#7c3b33"), ("#62a294", "#2b5654"), ("#c99c50", "#7d5a2c")]
+_coral = [("#e8864a", "#a04a34"), ("#e06a92", "#96426a"), ("#8f78c4", "#5a4688")]
 _green = [("#2b661f", "#47902a"), ("#1f5c3c", "#2f7c48")]
 COLORS = {
     "autumn": {"wood": "#6b4330", "leaf": _autumn[0][0], "leaf2": _autumn[0][1], "leaves": _autumn},
