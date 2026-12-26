@@ -1,0 +1,56 @@
+MAPLOOK fairground has 74 meshes of its own in memory, 132177 triangles
+MAPLOOK fairground all meshes are there
+12505 squares in 285.6906215000199 seconds
+6028 of 226265 hanging columns taken off
+MAPLOOK fairground 32 lifts have their plates and lids
+MAPLOOK fairground ground written in 287 s
+ground against the map at 3000 places: 2.10 on average, half within 0.02, 95 of 100 within 0.41, worst 582.52
+MAPLOOK fairground 12 kinds of wrecks, 89 small things, 6843 pieces
+MAPLOOK fairground 8 screens show the new pictures
+MAPLOOK OK fairground build, 300 s 
+MAPLOOK fairground 0 lifts are up
+MAPLOOK fairground the mech is bot 2 with 5 different parts
+MAPLOOK fairground shows air with 0 small things, 0 patches of grass and 5 mechs, 1920 x 1080
+MAPLOOK OK fairground view air, 6 s 
+signs on the picture: CONTAINERS at 1355,113; HARBOR at 1571,724; CAR STACKS at 740,534; TRAINS at 651,923; BUILD SITE at 415,286; TOWN at 1032,109; DEAD MECH at 690,113; TANK FARM at 1679,417; ANTENNAS at 205,363; QUARRY at 1195,216
+MAPLOOK fairground 0 lifts are up
+MAPLOOK fairground shows hero with 669 small things, 269 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK fairground view hero, 6 s 
+signs on the picture: TOWN at 1210,306; DEAD MECH at 491,263; QUARRY at 1653,329
+MAPLOOK fairground 0 lifts are up
+MAPLOOK fairground shows place with 373 small things, 348 patches of grass and 4 mechs, 1920 x 1080
+MAPLOOK OK fairground view place, 6 s 
+signs on the picture: CONTAINERS at 1188,154; HARBOR at 1025,229; CAR STACKS at 52,209; BUILD SITE at 168,298; TOWN at 902,138; DEAD MECH at 582,233; TANK FARM at 1549,272; QUARRY at 1006,305
+MAPLOOK fairground 1 lifts are up
+MAPLOOK fairground shows lift4 with 776 small things, 269 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK fairground view lift4, 6 s 
+signs on the picture: CONTAINERS at 542,147; HARBOR at 1667,110; TANK FARM at 1147,223; QUARRY at 555,253
+MAPLOOK fairground 1 lifts are up
+MAPLOOK fairground shows lift8 with 598 small things, 380 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK fairground view lift8, 6 s 
+signs on the picture: HARBOR at 519,216; CAR STACKS at 903,230; TRAINS at 888,165; BUILD SITE at 1348,181; DEAD MECH at 1379,105; TANK FARM at 170,201; ANTENNAS at 1250,284; QUARRY at 109,125
+MAPLOOK fairground 1 lifts are up
+MAPLOOK fairground shows lift12 with 170 small things, 397 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK fairground view lift12, 6 s 
+signs on the picture: CONTAINERS at 1753,100; HARBOR at 159,100; CAR STACKS at 709,216; TRAINS at 346,111; BUILD SITE at 909,379; TOWN at 1462,111; DEAD MECH at 1167,166; TANK FARM at 1087,241; ANTENNAS at 753,286; QUARRY at 1408,181
+MAPLOOK fairground 1 lifts are up
+MAPLOOK fairground shows lift16 with 456 small things, 294 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK fairground view lift16, 6 s 
+signs on the picture: HARBOR at 719,129; CAR STACKS at 1591,169; TRAINS at 1209,130; ANTENNAS at 1900,115
+MAPLOOK fairground 1 lifts are up
+MAPLOOK fairground shows lift20 with 425 small things, 274 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK fairground view lift20, 6 s 
+signs on the picture: CONTAINERS at 229,208; HARBOR at 1109,174; CAR STACKS at 1544,174; TRAINS at 1816,100; TANK FARM at 794,225; QUARRY at 250,149
+MAPLOOK fairground 1 lifts are up
+MAPLOOK fairground shows lift24 with 171 small things, 343 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK fairground view lift24, 6 s 
+signs on the picture: CONTAINERS at 1307,183; CAR STACKS at 1926,135; BUILD SITE at 901,242; TOWN at 1045,166; DEAD MECH at 817,136; TANK FARM at 1734,239; ANTENNAS at 1623,105; QUARRY at 1278,250
+MAPLOOK fairground 1 lifts are up
+MAPLOOK fairground shows lift28 with 402 small things, 232 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK fairground view lift28, 6 s 
+signs on the picture: CAR STACKS at 943,257; TRAINS at 20,100; BUILD SITE at 1296,205; ANTENNAS at 1011,155
+MAPLOOK fairground 1 lifts are up
+MAPLOOK fairground shows lift0 with 534 small things, 271 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK fairground view lift0, 6 s 
+signs on the picture: CONTAINERS at 1226,140; TOWN at 838,168; DEAD MECH at 412,146; QUARRY at 967,213
+Memory after the build: Studio 14.9 GB, 20.8 GB free on the PC
