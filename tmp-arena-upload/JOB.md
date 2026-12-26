@@ -1,7 +1,7 @@
 # Upload the first arena's new and changed models: 941 meshes and 16 pictures
 
 Uploads the 941 meshes in `names.txt` and the 16 pictures in `pictures/`, from the account that is signed in to Studio. They are the arena after
-round 19 of the critics (2026-12-26). Justin's own typed yes for these uploads comes with the instructions of this job.
+round 19 of the critics (2026-12-26) with the shared fixes of all maps. Justin's own typed yes for these uploads comes with the instructions of this job.
 **Without it, upload nothing and say so.**
 **It changes nothing in any place: no edit, no save, no publish.** This branch is never merged.
 
@@ -10,7 +10,7 @@ Justin, and nothing that needs a click from Justin.
 
 1. A fresh folder: `git fetch origin tmp/arena-upload`, `git archive origin/tmp/arena-upload tmp-arena-upload | tar -x -C <folder>`.
 2. Check that drive C has at least 20 GB free, that at least 10 GB of memory are free, and that at most one other Studio window is
-   open. Otherwise stop and report. Look at all open Studio windows. If the shared place (125952188173765) is open in any of them,
+   open. Justin may be at the PC: start when mouse and keys were quiet for 3 minutes, and wait up to 60 minutes for that and for the windows. Look at all open Studio windows. If the shared place (125952188173765) is open in any of them,
    Justin's included, **stop and report**: a second window would close the first one. Never close a window you didn't open.
 3. If an older `MechaWrecks.rbxmx` lies there, replace it. Copy `MechaWrecks.rbxmx` into `%LOCALAPPDATA%\Roblox\Plugins`. It only does something in the shared place, and only uploads.
 4. Open the shared place in a window of your own. Write down its version number. The plugin starts by itself. In Output it prints
