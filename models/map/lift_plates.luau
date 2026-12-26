@@ -1,12 +1,13 @@
 --!strict
 -- Dresses the floor and the lid of every lift in the arena with the picture of lift_plate.py, and writes the lift's number into the
 -- ring on it. A bare plate was the brightest thing on the map. Run it in Studio once the lifts have their size:
--- require(lift_plates)(workspace.SoloYard, <the ID of LiftPlate>). Each place where a lift can come up gets a lid with the same
--- picture. The frames around them showed bare ground, and players took them for building plots, or for pits on weak phones.
+-- require(lift_plates)(workspace.SoloYard, <the ID of LiftPlate>, { <LiftSand1>, <LiftSand2> }). Each place where a lift can come
+-- up gets a lid with the same picture. The two pictures of sand are optional: without them all lifts look alike from above. The frames
+-- around them showed bare ground, and players took them for building plots, or for pits on weak phones.
 local CollectionService = game:GetService("CollectionService")
 
 -- The steel that shows at the sides, where the picture doesn't reach.
-local STEEL = Color3.fromRGB(66, 72, 80)
+local STEEL = Color3.fromRGB(50, 55, 61)
 -- How wide the number's square is, as a share of the plate, and from how far away it can be read, in studs.
 local SHARE, FAR = 0.39, 1500
 -- Where the number stands, in studs from the middle of the lift: to the pilot's right, and toward the pilot. A mech looks along
@@ -22,10 +23,13 @@ local TURNS_OVER: { [number]: boolean? } = { [6] = true, [9] = true }
 -- Concrete is rough and no metal. The picture is also a little darker on the plate, so that its lit lines stay short of white.
 local PLATE_MATERIAL, DIM = Enum.Material.Concrete, Color3.fromRGB(218, 220, 224)
 local LID, OVER, BLOWN = Vector3.new(362, 4, 362), 0.8, Color3.fromRGB(236, 210, 176)
+-- The sand on a lid is on a clear sheet of its own, so that it can lie there in four directions while the plate keeps its own. It is
+-- this thick and this far over the lid. It belongs to the lid, so src/server/Lifts.luau takes both out of the way of a lift.
+local SHEET, HOVER = 0.05, 0.06
 
 -- The game takes loose scrap out of the way where a lift comes up, and puts it back later (src/server/Lifts.luau). A lid is part of
 -- that scrap: nothing collides with it, and it lies in Arena.Dressing.
-local function closed(yard: Instance, picture: number)
+local function closed(yard: Instance, picture: number, sand: { number }?)
 	local arena = yard:FindFirstChild("Arena")
 	assert(arena, "The yard has no Arena")
 	local dressing = arena:FindFirstChild("Dressing")
@@ -41,10 +45,18 @@ local function closed(yard: Instance, picture: number)
 	local lids = Instance.new("Model")
 	lids.Name = "LiftLids"
 	lids.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
+	-- In the order of their places, so that every build gives each lid the same sand.
+	local pads: { BasePart } = {}
 	for _, pad in CollectionService:GetTagged("LiftPad") do
-		if not pad:IsA("BasePart") or not pad:IsDescendantOf(arena) then
-			continue
+		if pad:IsA("BasePart") and pad:IsDescendantOf(arena) then
+			table.insert(pads, pad)
 		end
+	end
+	table.sort(pads, function(a: BasePart, b: BasePart): boolean
+		local p, q = a.Position, b.Position
+		return if p.X ~= q.X then p.X < q.X else p.Z < q.Z
+	end)
+	for count, pad in pads do
 		local lid = Instance.new("Part")
 		lid.Name = "LiftLid"
 		lid.Anchored = true
@@ -60,11 +72,28 @@ local function closed(yard: Instance, picture: number)
 		top.Face = Enum.NormalId.Top
 		top.Parent = lid
 		lid.Parent = lids
+		if sand then
+			local sheet = Instance.new("Part")
+			sheet.Name = "LiftSand"
+			sheet.Anchored = true
+			sheet.CanCollide, sheet.CanQuery, sheet.CanTouch, sheet.CastShadow = false, false, false, false
+			sheet.Size = Vector3.new(LID.X, SHEET, LID.Z)
+			-- Two pictures in four directions: neighbors never look the same, and it takes eight lids until one comes back.
+			local turned = CFrame.Angles(0, math.rad(90 * ((count * 3 + count // 4) % 4)), 0)
+			sheet.CFrame = pad.CFrame * CFrame.new(0, OVER + HOVER + SHEET / 2, 0) * turned
+			sheet.Material, sheet.Transparency = Enum.Material.Sand, 1
+			local blown = Instance.new("Decal")
+			blown.Name = "Sand"
+			blown.Texture = `rbxassetid://{sand[count % #sand + 1]}`
+			blown.Face = Enum.NormalId.Top
+			blown.Parent = sheet
+			sheet.Parent = lid
+		end
 	end
 	lids.Parent = dressing
 end
 
-return function(yard: Instance, picture: number): number
+return function(yard: Instance, picture: number, sand: { number }?): number
 	local points = yard:FindFirstChild("SpawnPoints")
 	assert(points, "The yard has no SpawnPoints")
 	local lifts = points:GetChildren()
@@ -89,6 +118,15 @@ return function(yard: Instance, picture: number): number
 			top.Color3 = DIM
 			top.Face = Enum.NormalId.Top
 			top.Parent = plate
+			if sand then
+				-- Only the first picture: it leaves the places free where a number can stand.
+				local blown = Instance.new("Decal")
+				blown.Name = "LiftSand"
+				blown.Texture = `rbxassetid://{sand[1]}`
+				blown.Face = Enum.NormalId.Top
+				blown.ZIndex = 2
+				blown.Parent = plate
+			end
 
 			local sign = Instance.new("SurfaceGui")
 			sign.Name = "LiftNumber"
@@ -127,6 +165,6 @@ return function(yard: Instance, picture: number): number
 			sign.Parent = plate
 		end
 	end
-	closed(yard, picture)
+	closed(yard, picture, sand)
 	return #lifts
 end

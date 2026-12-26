@@ -106,36 +106,92 @@ def door(w, x, y, z):
     rect(w, "slate", "machine", x, y - 0.3, z, 1.25, 2.5)
 
 
+# The plates of the wall show quiet parts of the sheet (left, bottom, right and top of a cell, and the cell's column and row from
+# below): bare paint, a corner between two seams, and a row of bolts. The whole cell on each plate put the same pale scratch at the
+# same height all around the arena. The last part has a smear of rust, for one plate in six.
+QUIET = (
+    ((0.13, 0.52, 0.87, 0.9), 0, 3),
+    ((0.05, 0.06, 0.54, 0.31), 1, 3),
+    ((0.06, 0.04, 0.94, 0.25), 2, 2),
+    ((0.14, 0.12, 0.86, 0.5), 0, 3),
+)
+# How far a plate stands out of the wall, how wide its slanted edge is, and half of the dark seam around it.
+OUT, SLANT, SEAM = 1.1, 1.0, 0.45
+
+
+def quiet(dice, smeared):
+    """A part of the sheet for one plate, turned around or upside down at random."""
+    (a, b, c, d), column, row = QUIET[3] if smeared else QUIET[dice.choice((0, 0, 1, 1, 2))]
+    if dice.random() < 0.5:
+        a, c = c, a
+    if dice.random() < 0.5:
+        b, d = d, b
+    return (column + a) / 4, (row + b) / 4, (column + c) / 4, (row + d) / 4
+
+
+def armor_plate(w, paint, at, part, t0, t1, z0, z1, out=OUT):
+    """A plate on the lower wall with slanted edges, from t0 to t1 of half its width. `at` is how deep the wall is at a height."""
+    corner = lambda t, z, side, up, off, inset: (t * hw(at(z)) + side * inset, at(z) - off, z + up * inset)
+    round_ = ((t0, z0, 1, 1), (t1, z0, -1, 1), (t1, z1, -1, -1), (t0, z1, 1, -1))
+    foot = [corner(*one, 0.0, SEAM) for one in round_]
+    face = [corner(*one, out, SEAM + SLANT) for one in round_]
+    w.piece(paint, face, part)
+    a, b, c, d = part
+    plain = (a + (c - a) * 0.4, b + (d - b) * 0.4, a + (c - a) * 0.6, b + (d - b) * 0.6)
+    for k in range(4):
+        m = (k + 1) % 4
+        w.piece(paint, [foot[k], foot[m], face[m], face[k]], plain)
+
+
 def lower_wall(w):
-    """Smooth closed armor that mechs drive against, of many plates."""
+    """Closed armor that mechs drive against, of plates in several sizes over a dark wall."""
     strip(w, "red", "rust", (0, -40), (0, 1))
     at = lambda z: 0.0 if z <= 16 else (z - 16) / 90 * 6  # the wall's lean
-    rows, cols, dice = (1, 16, 46, 76, 106), 10, random.Random(5)
-    for z0, z1 in zip(rows, rows[1:]):
-        for i in range(cols):
-            a, b = 2 * i / cols - 1, 2 * (i + 1) / cols - 1
-            paint = "ochre" if dice.random() < 0.06 else "red"
-            w.face(
-                paint,
-                dice.choice(("calm", "calm", "calm", "rust")),
-                [(a * hw(at(z0)), at(z0), z0), (b * hw(at(z0)), at(z0), z0), (b * hw(at(z1)), at(z1), z1), (a * hw(at(z1)), at(z1), z1)],
-                0.0,
+    strip(w, "slate", "machine", (0, 1), (0, 16), 6)
+    strip(w, "slate", "machine", (0, 16), (6, 106), 6)
+    dice, smeared = random.Random(int.from_bytes(w.name.encode(), "big") % 9973), 0
+    ribs = (-1, -0.6, 0, 0.6, 1)  # the plates between two ribs are one field
+    for left, right in itertools.pairwise(ribs):
+        for k in range(cells := round((right - left) / 0.2)):  # a low course of steel that feet and wheels scratch
+            a, b = (left + (right - left) * (i / cells) for i in (k, k + 1))
+            armor_plate(w, "slate", at, quiet(dice, False), a, b, 1, 16, 1.9)
+        # Each field has another order: two courses or three, and wide plates beside narrow ones.
+        rows = dice.choice(((16, 62, 106), (16, 46, 106), (16, 46, 76, 106)))
+        for low, high in itertools.pairwise(rows):
+            cuts = dice.choice(
+                ((0, 0.5, 1), (0, 0.34, 1), (0, 0.66, 1), (0, 0.33, 0.67, 1)) if high - low < 50 else ((0, 0.5, 1), (0, 0.36, 1))
             )
-    for i in range(1, cols):  # seams and, on each second one, a low rib
-        x = (2 * i / cols - 1) * hw(3)
-        bar(w, "red", "steel", (x, -0.4, 1), (x, 5.4, 105), 1.3, 1.0)
+            for u, v in itertools.pairwise(cuts):
+                smeared += 1
+                paint = "brick" if dice.random() < 0.16 else "red"
+                a, b = (left + (right - left) * t for t in (u, v))
+                armor_plate(w, paint, at, quiet(dice, smeared % 6 == 0), a, b, low, high)
+                if high < 106 or dice.random() > 0.27:
+                    continue
+                # Rust that ran down from the yellow edge, 20 to 60 studs of the game long. No paint reaches that part of the sheet.
+                for _ in range(dice.randint(2, 4)):
+                    t, wide, long = dice.uniform(a + 0.02, b - 0.02), dice.uniform(1.0, 2.8), dice.uniform(8, 24)
+                    x, z = t * hw(6), 105.6
+                    quad_ = [
+                        (x + s, at(z_) - OUT - 0.12, z_)
+                        for s, z_ in ((-wide * 0.2, z - long), (wide * 0.2, z - long), (wide, z), (-wide, z))
+                    ]
+                    w.piece("red", quad_, (0.78, 0.27, 0.86, 0.33))
+    for t in ribs[1:-1]:
+        x = t * hw(3)
+        bar(w, "slate", "steel", (x, -0.9, 1), (x, 4.9, 105), 3.4, 2.6)
     for x in (-68, 68):  # big gates for mechs, each with a door for people beside it
-        quad(w, "slate", "steel", x - 30, x + 30, -0.9, 1, -0.9, 16)
-        quad(w, "slate", "steel", x - 30, x + 30, -0.9, 16, 2.6, 68)
+        quad(w, "slate", "steel", x - 30, x + 30, -2.2, 1, -2.2, 16)
+        quad(w, "slate", "steel", x - 30, x + 30, -2.2, 16, 1.3, 68)
         for k in range(1, 6):
             z = 1 + k * 11.2
-            quad(w, "slate", "machine", x - 30, x + 30, -1.1 + at(z), z, -1.1 + at(z + 1), z + 1)
+            quad(w, "slate", "machine", x - 30, x + 30, -2.4 + at(z), z, -2.4 + at(z + 1), z + 1)
         for dx in (-32, 32):
-            bar(w, "ochre", "hazard", (x + dx, -1.2, 1), (x + dx, 3.4, 68), 4, 2.5)
-        bar(w, "ochre", "calm", (x - 34, 3.0, 70), (x + 34, 3.0, 70), 4, 3)
-        door(w, x + 39, -0.6, 1)
+            bar(w, "ochre", "hazard", (x + dx, -2.0, 1), (x + dx, 2.0, 68), 4, 3.5)
+        bar(w, "ochre", "calm", (x - 34, 1.9, 70), (x + 34, 1.9, 70), 4, 4)
+        door(w, x + 39, -2.0, 1)
     for x in (-136, 0, 136):
-        door(w, x, -0.7, 1)
+        door(w, x, -2.0, 1)
     strip(w, "ochre", "hazard", (6, 106), (6.4, 111), 8)
     strip(w, "red", "calm", (6.4, 111), (8, 119), 6)
     strip(w, "slate", "machine", (8, 119), (8.5, 121.5))  # a floor of windows
