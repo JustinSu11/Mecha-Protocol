@@ -101,8 +101,9 @@ def pond(land, x, y, turned, half, wide, level, seed):
     v = (north - y) * math.cos(turned) - (east - x) * math.sin(turned)
     round_ = np.hypot(u / half, v / wide) + noise(34, 1) * 0.2 + noise(12, 2) * 0.08
     inside = round_ < 1
-    gap, which = plates(east + noise(20, 7) * 4, north + noise(20, 8) * 4, 30, seed + 3)
-    floats = (gap > 6) & (np.random.default_rng(seed + 4).random(which.max() + 1)[which] < 0.74)
+    gap, which = plates(east + noise(20, 7) * 4, north + noise(20, 8) * 4, 34, seed + 3)
+    # Few plates float on a pond: with more, little lava showed and it was a dark blot that read as a hole.
+    floats = (gap > 9) & (np.random.default_rng(seed + 4).random(which.max() + 1)[which] < 0.42)
     melt = inside & (round_ < 0.84 + noise(9, 5) * 0.07) & ~floats
     out = ndimage.distance_transform_edt(~inside) * CELL
     ground = height[cut].copy()
