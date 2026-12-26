@@ -19,7 +19,7 @@ from looks import mixed, usual
 BITS = {
     "dry_dock": ("chip", "Limestone", "#d9b9a4"),
     "glacier": ("chip", "Glacier", "#b9d3e2"),
-    "crevasse": ("shard", "Slate", "#6b4f94"),
+    "crevasse": ("shard", "Slate", "#8b78a8"),
     "fairground": ("leaf", "Fabric", "#b8682c"),
     "watch_hill": ("chip", "Limestone", "#c9c4b4"),
     "caldera": ("chip", "Basalt", "#7c4a3c"),
@@ -93,9 +93,11 @@ def bit(ball, pick, kind, x, y):
 
 
 def carpets(name):
-    """Three carpets as (name, [(thing, material, color)]). The stones have the color of the map's loose rocks."""
+    """Three carpets as (name, [(thing, material, color)]). The stones are half as far from the ground's color as the map's loose
+    rocks: in the full color of the rock they were confetti."""
     kind, material, color = BITS[name]
-    color = mixed(color, usual(name)["road"], 0.3)  # or they look like confetti
+    found = usual(name)
+    color, loose = mixed(color, found["road"], 0.3), mixed(found["loose"], found["ground"], 0.5)
     made = []
     for k in range(3):
         pick = random.Random(910 + k)
@@ -104,7 +106,7 @@ def carpets(name):
             size = pick.uniform(2.9, 4.4) if i < 3 else pick.uniform(1.5, 2.6) if i < 17 else pick.uniform(0.7, 1.4)
             stone(stones, pick, *around(pick), size)
         heaps = [around(pick) for _ in range(6)]
-        for i in range(26 if kind == "shard" else 44):
+        for i in range(14 if kind == "shard" else 44):
             hx, hy = heaps[i % 6]
             spread = pick.uniform(0, 5) ** 1.1
             way = pick.uniform(0, math.tau)
@@ -114,7 +116,7 @@ def carpets(name):
             (
                 title,
                 [
-                    (rocks.finished(f"{title}_stones", stones), "Rock", usual(name)["loose"]),
+                    (rocks.finished(f"{title}_stones", stones), "Rock", loose),
                     (rocks.finished(f"{title}_{kind}", bits), material, color),
                 ],
             )

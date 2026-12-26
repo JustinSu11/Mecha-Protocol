@@ -105,8 +105,9 @@ GROUND = {
     "dry_dock": dict(ground="#b47b71", road="#8a6458", rock="#8a4d2a"),
     # Snow that mechs packed hard is blue-gray, one hue with the snow beside it. A warm gray road looked cut out of paper.
     "glacier": dict(ground="#cbdae5", road="#869ab4", rock="#738eb9", top="#cfdae6"),
-    # Teal moss, dry dusty ways and violet rock. The loose rocks are lighter and warmer than the walls, so cover stands out.
-    "crevasse": dict(ground="#40644f", road="#94826a", rock="#6e647f", loose="#8a7d8c"),
+    # Teal moss, dry dusty ways and gray rock with a touch of violet: as violet as the crystals, the rock hid them and all cover. The
+    # loose rocks are lighter and warmer than the walls, so cover stands out.
+    "crevasse": dict(ground="#40644f", road="#8a7a63", rock="#777179", loose="#858087"),
     # The lavender showed pale and milky in Studio (#a28aba), so it's deeper and less pink than the approved color by a step.
     "fairground": dict(ground="#80699a", road="#725f40", rock="#4a2010"),
     # Chalk hills: where people walk, the grass is gone and the pale rock shows, as on the South Downs Way.

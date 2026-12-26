@@ -45,8 +45,8 @@ local PLANT_SIZE, MEADOW_SIZE = { 2.2, 3.4 }, { 1.3, 2.2 }
 local STONE_SIZE, ROAD_SIZE = { 0.7, 1.6 }, { 0.3, 0.5 }
 local LITTER_SIZE = { 0.8, 1.35 }
 -- How much of the ground has litter where it's dense and where it's bare, by where the plants stand closer together. Mechs
--- pressed most of it into the roads.
-local LITTER, LITTER_BARE, LITTER_ROAD = 1, 0.45, 0.3
+-- pressed most of it into the roads. Spread evenly it was confetti (critics, 2026-12-26), so it lies in drifts with calm ground between.
+local LITTER, LITTER_BARE, LITTER_ROAD = 1, 0.1, 0.15
 
 -- In studs from the middle of a lift: no patch has its middle on the lift or on the slabs around it, and nothing of a patch
 -- reaches over its steel frame.
@@ -116,7 +116,7 @@ end
 function GroundCover.litter(patch: Patch, ground: Ground): number?
 	local share = if ground == "road"
 		then LITTER_ROAD
-		else LITTER_BARE + (LITTER - LITTER_BARE) * math.clamp(patch.lush * 2 + 0.5, 0, 1)
+		else LITTER_BARE + (LITTER - LITTER_BARE) * math.clamp(patch.lush * 2 + 0.25, 0, 1)
 	if not patch.isMeadow or ground == "steep" or ground == "meadow" or patch.kind > share then
 		return nil
 	end
