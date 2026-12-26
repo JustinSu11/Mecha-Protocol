@@ -749,8 +749,10 @@ class Panel:
         keep = paint + self.own * 0.22  # glass and tires hardly rust
         self.rgb = mix(self.rgb, brown, np.clip(rusty * keep / np.maximum(self.own + rusty * keep, 1e-6), 0, 1))
         self.own = np.maximum(self.own, rusty * keep)
-        self.put(thin * paint, RUST, 0.34)
-        self.put(run * paint, RUST, 0.5)
+        # Mostly a shade of the paint: with a color of its own it would shine on the dark cars deep in a heap.
+        self.tone = self.tone * (1 - 0.2 * thin * paint) * (1 - 0.34 * run * paint)
+        self.put(thin * paint, RUST, 0.1)
+        self.put(run * paint, RUST, 0.2)
         if low is not None:
             cake = (
                 dirt * np.clip((low + 0.34 - self.z) / 0.34, 0, 1) ** 1.3 * step(low - 0.04, low + 0.02, self.z) * (0.55 + 0.9 * self.mid)

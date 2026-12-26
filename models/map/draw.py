@@ -92,7 +92,7 @@ PAINT = {
     "auto_teal": "#38828A",
     "auto_ochre": "#E3A02C",
     "auto_orange": "#DE6A2A",
-    "auto_core": "#33251E",
+    "auto_core": "#291E18",
     # One large thing in each place wears the color of its masts, toned down like paint in the sun.
     "mark_orange": "#CC6A2A",
     "mark_yellow": "#D0A62B",
@@ -631,7 +631,8 @@ class Wreck:
             layer = mesh.uv_layers.new(name="UVMap")
             layer.data.foreach_set("uv", [v for face in uvs for corner in face for v in corner])
             mesh.shade_smooth()
-            mesh.set_sharp_from_angle(angle=math.radians(32))
+            # The crushed cars are bent in few places and round in between, so the light runs over their shoulders.
+            mesh.set_sharp_from_angle(angle=math.radians(58 if paint.startswith("auto_") else 32))
             thing = bpy.data.objects.new(mesh.name, mesh)
             bpy.context.scene.collection.objects.link(thing)
             if cut:

@@ -57,7 +57,7 @@ from skimage import measure
 
 # How high the cars of a heap have round wheels and smooth bends: a pilot stands next to them. Up to the second height a mech looks
 # them in the face, and what is higher than the third (110 studs of the game) is never closer than a mech is tall.
-CLOSE_UP, NEAR, HIGH = 2.3, 6.0, 38.5
+CLOSE_UP, NEAR, HIGH = 2.3, 5.0, 38.5
 # How high one layer of a heap is: a crushed car on its wheels, with the dark under it.
 LAYER = 1.22
 # The paint of the cars that lie deeper in a heap: nearly black and brown, or one sees a wall instead of more cars.
@@ -89,9 +89,9 @@ def car_shape(kind, detail):
     axles, door = (rear + 0.8, front - 0.84), (r0 + r1) / 2 - 0.05
     along_ = [rear, c0, r0, r1, c1, front]
     if detail < 3:
-        along_ += [rear + 0.16, door, front - 0.18]
+        along_ += [door, front - 0.18]
     if detail < 2:
-        along_ += [axles[0], (c1 + front) / 2, r1 - 0.12, r0 + 0.12]
+        along_ += [rear + 0.16, axles[0], (c1 + front) / 2, r1 - 0.12, r0 + 0.12]
     if detail < 1:
         along_ += [rear + 0.05, axles[0] + ARCH, axles[1] - ARCH, front - 0.06, (door + r1) / 2, (door + r0) / 2]
     kept = []
@@ -121,9 +121,9 @@ def car_shape(kind, detail):
                 (0.3, top),
             ]
             if detail == 2:
-                half = [(0.95, 0.1), (0.995, belt - 0.07), *half[4:7], (0.58, top)]
+                half = [(0.95, 0.1), (0.995, belt - 0.07), (0.87, belt + 0.015), (0.74, lip), (0.58, top)]
         else:
-            half = [(0.96, 0.1), (1.0, belt - 0.06), (0.87, belt + 0.02), (0.74, lip), (0.46, top)]
+            half = [(0.97, 0.1), (0.99, belt - 0.03), (0.78, lip), (0.55, top)]
         rows.append(len(places))
         half = [(y * wide * end, z - low * (z > belt - 0.09)) for y, z in half]
         places += [(x, -y, z) for y, z in half] + [(x, y, z) for y, z in half[::-1]]
@@ -281,7 +281,7 @@ def crushed(w, paint, frame, kind=0, detail=1, front=None, deep=1.25, press=(0.5
     parts = [(dented(shape), [(face, views[view], at) for face, view, at in faces])]
     for x in axles:
         for side in (-1, 1):
-            if dice.random() < 0.3:  # a wheel that is still there and stands out
+            if dice.random() < 0.32 and detail < 3:  # a wheel that is still there and stands out
                 at = np.array([(x, side * (spec[5] - 0.02), 0.31)])
                 places, one = wheel_shape(detail)
                 # Flat, and splayed under the weight.
@@ -297,19 +297,21 @@ def crushed(w, paint, frame, kind=0, detail=1, front=None, deep=1.25, press=(0.5
     for places, some in parts:
         there = places @ whole[:3, :3].T + whole[:3, 3]
         inside = -((there - plane) @ out) / grown if front else None
-        new = {}
+        kept = []
         for face, view, at in some:
             if front:
                 p = there[list(face)]
                 normal = np.cross(p[2] - p[0], p[-1] - p[1])
                 depth = min(inside[i] for i in face)
                 # What stands out of a heap is also seen from the side, so there only what looks straight into it is left out.
-                if depth > deep or normal @ out < (-0.3 if depth > 0.3 else -0.75) * np.linalg.norm(normal):
+                if depth > deep or normal @ out < (-0.35 if depth > 0.3 else -0.75) * np.linalg.norm(normal):
                     continue
-            for i in face:
-                if i not in new:
-                    new[i] = len(verts)
-                    verts.append(Vector(there[i]))
+            kept.append((face, view, at))
+        if len(kept) < 0.22 * len(some):  # a shard in the air
+            continue
+        new = {i: len(verts) + n for n, i in enumerate(dict.fromkeys(i for face, _, _ in kept for i in face))}
+        verts.extend(Vector(there[i]) for i in new)
+        for face, view, at in kept:
             polygons.append(tuple(new[i] for i in face))
             uvs.append(tuple(shown(view, *p) for p in at))
             round_.append(True)
@@ -332,9 +334,13 @@ def deep_cars(w, size, frame):
         here = frame @ turn(90 * side) @ move(0, -out)
         across, up = max(1, round(wide / 1.9)), max(1, round(z / 0.6))
         at = lambda i, k, here=here, wide=wide, across=across, up=up: here @ Vector((wide * (2 * i / across - 1), 0, z * (2 * k / up - 1)))
+        # Nearly black behind them, and each lies a little askew and further out than the next, or one sees a flat wall.
+        w.piece(CORE, [at(0, 0), at(across, 0), at(across, up), at(0, up)], (shown(("sedan", "side"), 0, 0.02),) * 4)
         for k in range(up):
             for i in range(across):
-                deep_car(w, (at(i, k), at(i + 1, k), at(i + 1, k + 1), at(i, k + 1)))
+                out_, lift, askew = w.random.uniform(0.1, 0.9), w.random.uniform(-0.1, 0.1), w.random.uniform(-0.12, 0.12)
+                a, b = (here.to_3x3() @ Vector((0, -out_ - 0.25 * way * askew, lift + way * askew)) for way in (-1, 1))
+                deep_car(w, (at(i, k) + a, at(i + 1, k) + b, at(i + 1, k + 1) + b, at(i, k + 1) + a))
     # Its top shows where the next block stands further back.
     across, up = max(1, round(x / 2.2)), max(1, round(y / 0.95))
     for i in range(across):
