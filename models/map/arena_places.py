@@ -29,7 +29,7 @@ import low_gaps  # noqa: E402
 import stadium  # noqa: E402
 import tracks  # noqa: E402
 import wrecks  # noqa: E402
-from rocks import FACES  # noqa: E402
+from rocks import FACE_BAND, FACE_TALL, FACES  # noqa: E402
 
 RADIUS, CELL = 3200, 4
 # Ways are searched on a grid with cells this wide.
@@ -1109,6 +1109,98 @@ def rock_points(name):
     return np.array(found), np.array(low)
 
 
+# Perlin's noise, as math.noise of Roblox gives it: arena_ground.luau lifts its layers by it.
+PERLIN = """151 160 137 91 90 15 131 13 201 95 96 53 194 233 7 225 140 36 103 30 69 142 8 99 37 240 21 10 23 190 6 148 247 120 234 75 0 26
+197 62 94 252 219 203 117 35 11 32 57 177 33 88 237 149 56 87 174 20 125 136 171 168 68 175 74 165 71 134 139 48 27 166 77 146 158 231
+83 111 229 122 60 211 133 230 220 105 92 41 55 46 245 40 244 102 143 54 65 25 63 161 1 216 80 73 209 76 132 187 208 89 18 169 200 196
+135 130 116 188 159 86 164 100 109 198 173 186 3 64 52 217 226 250 124 123 5 202 38 147 118 126 255 82 85 212 207 206 59 227 47 16 58
+17 182 189 28 42 223 183 170 213 119 248 152 2 44 154 163 70 221 153 101 155 167 43 172 9 129 22 39 253 19 98 108 110 79 113 224 232
+178 185 112 104 218 246 97 228 251 34 242 193 238 210 144 12 191 179 162 241 81 51 145 235 249 14 239 107 49 192 214 31 181 199 106
+157 184 84 204 176 115 121 50 45 127 4 150 254 138 236 205 93 222 114 67 29 24 72 243 141 128 195 78 66 215 61 156 180"""
+
+
+def perlin(x, y, z):
+    table = [int(v) for v in PERLIN.split()] * 2
+    cell = [math.floor(v) & 255 for v in (x, y, z)]
+    at = [v - math.floor(v) for v in (x, y, z)]
+    fade = [v * v * v * (v * (v * 6 - 15) + 10) for v in at]
+    total = 0.0
+    for corner in range(8):
+        i, j, k = corner & 1, corner >> 1 & 1, corner >> 2
+        h = table[table[table[cell[0] + i] + cell[1] + j] + cell[2] + k] & 15
+        a, b, c = at[0] - i, at[1] - j, at[2] - k
+        u = a if h < 8 else b
+        v = b if h < 4 else a if h in (12, 14) else c
+        share = math.prod(f if side else 1 - f for f, side in zip(fade, (i, j, k)))
+        total += share * ((-u if h & 1 else u) + (-v if h & 2 else v))
+    return total
+
+
+# The lowest of the orange layers that the pieces continue begins this high, and every TURN studs of the game higher again
+# (LAYERS in arena_ground.luau).
+FIRST_BAND, TURN = 96, 680
+
+
+def band_base(name, x, y, most):
+    """How high a piece of cliff wall at (x, y) stands, at most `most`, so that its orange layers meet those of the ground."""
+    corner = RADIUS * wrecks.GROW
+    wave = perlin((x * wrecks.GROW + corner) / 1000, (-y * wrecks.GROW + corner) / 1000, 0.5) * 140
+    # The terrain's cells show a layer 2 studs under where it begins.
+    start = (FIRST_BAND - 2 - wave) / wrecks.GROW - FACE_BAND[name] * FACE_TALL
+    turn = TURN / wrecks.GROW
+    return start + math.floor((most - start) / turn) * turn
+
+
+# Strips of rubble along the feet that players see, at most this many, each 48 studs long (RubbleStrip in rocks.py).
+STRIPS_MOST = 800
+
+
+def put_rubble(places, random, blocks):
+    """Strips of stones along the foot of the cliffs that players see, which also hide where the sand ends and the rock begins.
+    `blocks` are the feet of the rocks in the cliffs, as (place, way up the cliff). Nothing collides with them."""
+    land = places.land
+    ground = ground_of(land)
+    smooth = ndimage.gaussian_filter(land.height.astype(np.float64), 3)
+    rise_y, rise_x = np.gradient(smooth, CELL)
+    steep = np.degrees(np.arctan(np.hypot(rise_x, rise_y))) > 48
+    relief = ndimage.maximum_filter(land.height, 17) - ndimage.minimum_filter(land.height, 17)
+    wall = steep & (relief > 45)
+    foot = ~steep & ndimage.binary_dilation(wall, iterations=2) & (land.height < ndimage.uniform_filter(land.height, 9))
+    across, along = np.meshgrid(AXIS, AXIS)
+    foot &= np.hypot(across, along) < RADIUS - 40
+    for x, y in land.pads:
+        foot &= np.maximum(np.abs(across - x), np.abs(along - y)) > 130
+    for x, y, *_ in land.sites:
+        foot &= np.hypot(across - x, along - y) > 260
+    rows, columns = np.nonzero(foot)
+    spots = np.c_[AXIS[columns], AXIS[rows]]
+    normals = np.c_[rise_x[rows, columns], rise_y[rows, columns]]
+    normals /= np.maximum(np.linalg.norm(normals, axis=1), 1e-6)[:, None]
+    # In front of a block the foot is its front.
+    spots = np.vstack((spots, [at for at, _ in blocks]))
+    normals = np.vstack((normals, [normal for _, normal in blocks]))
+    weights = cliff_weights(land, spots, normals, random)
+    seen = weights > 1
+    tree = cKDTree(spots)
+    covered = np.zeros(len(spots), bool)
+    count = 0
+    for index in np.argsort(-(weights * random.uniform(0.5, 1.0, len(spots)))):
+        if count == STRIPS_MOST or not seen[index]:
+            continue
+        near = np.array(tree.query_ball_point(spots[index], 26), int)
+        if covered[near].mean() > 0.35:
+            continue
+        covered[near] = True
+        count += 1
+        # A little out from the cliff, or it hides its large stones.
+        x, y = spots[index] - normals[index] * 3
+        yaw = math.atan2(normals[index][1], normals[index][0]) - math.pi / 2 + random.uniform(-0.12, 0.12)
+        frame = Matrix.Translation((x, y, land.at(x, y))) @ Matrix.Rotation(yaw, 4, "Z")
+        size = round(float(random.uniform(1.04, 1.16)), 3)
+        places.add(f"RubbleStrip{random.integers(1, 3)}", frame, scale=[size] * 3)
+    print(count, "strips of rubble, along", round(100 * covered[seen].mean()), "% of the feet that players see")
+
+
 def put_cliffs(places):
     """Rocks half sunk into the cliffs that players see, along their line and with level layers. Nothing of them comes out onto
     ground where a mech drives: what stands over the terrain is on or right beside ground that is too steep for one."""
@@ -1139,7 +1231,7 @@ def put_cliffs(places):
     )
     bare = weights > 0.15
     covered = np.zeros(len(spots), bool)
-    placed = []
+    placed, feet, met = [], [], 0
     # What players see most comes first, with some chance, so that the groups don't begin in a row.
     order = np.argsort(-(weights * random.uniform(0.4, 1.0, len(spots))))
     for index in order:
@@ -1158,7 +1250,7 @@ def put_cliffs(places):
         best = None
         for name in random.choice(FACES, 9, p=share / share.sum()):
             size = float(random.uniform(1.05, 1.6))
-            tall = min(1.6, size * 1.25)  # cliffs are higher than the rocks, and level layers take a stretch
+            tall = FACE_TALL  # cliffs are higher than the rocks, and level layers take a stretch
             long, wide, high = (side * grow for side, grow in zip(wrecks.ROCKS[name], (size, size, tall)))
             yaw = math.atan2(normal[1], normal[0]) - math.pi / 2 + random.uniform(-0.17, 0.17)
             turn = np.array(((math.cos(yaw), -math.sin(yaw)), (math.sin(yaw), math.cos(yaw))))
@@ -1168,7 +1260,11 @@ def put_cliffs(places):
             # From far out to deep in the cliff. Deep in, it stands higher up on the face, as the upper ones of a group do.
             for push in range(-50, 57, 6):
                 p = flat + (x, y) + normal * push
-                base = float(ground(p[low, 0], p[low, 1]).min()) - deeper - 0.06 * high
+                most = float(ground(p[low, 0], p[low, 1]).min()) - deeper - 0.06 * high
+                base = band_base(str(name), *(np.array((x, y)) + normal * push), most)
+                # Where its layers can't meet those of the ground without burying it, it stands as deep as it was drawn.
+                level = most - base <= 0.45 * high
+                base = base if level else most
                 z = base + local[:, 2] * tall
                 up = z > ground(p[:, 0], p[:, 1]) + 3
                 if up.mean() < 0.12:
@@ -1200,21 +1296,26 @@ def put_cliffs(places):
                 # Rocks don't run into each other more than by their ends.
                 if covered[inside].sum() > 0.45 * max(len(inside), 1):
                     continue
-                score = gain
+                score = gain * (1 if level else 0.55)
                 if gain > 0 and (best is None or score > best[0]):
-                    best = score, name, np.array((*middle, base)), yaw, (size, tall), inside, high
+                    best = score, name, np.array((*middle, base)), yaw, (size, tall), inside, high, level
         if best is None:
             continue
-        _, name, at, yaw, (size, tall), inside, high = best
+        _, name, at, yaw, (size, tall), inside, high, level = best
+        met += level
         covered[inside] = True
         placed.append((name, at + (0, 0, high / 2), high))
         frame = Matrix.Translation(at.tolist()) @ Matrix.Rotation(yaw, 4, "Z")
         places.add(str(name), frame, scale=[round(size, 3), round(tall, 3), round(size, 3)], set=True)
+        front = at[:2] - normals[index] * (wrecks.ROCKS[str(name)][1] * size / 2 + 4)
+        feet.append((front, normals[index]))
     seen = bare & (weights > 0.4)
     print(
         len(placed), "rocks in the cliffs, over", round(100 * covered[seen].mean()), "% of the faces that players see;",
         "the highest ends at", round(max(at[2] + high / 2 for _, at, high in placed)),
+        "and the layers of", met, "meet those of the ground",
     )  # fmt: skip
+    put_rubble(places, random, feet)
 
 
 WAYS = np.radians(np.arange(0, 360, 3))
