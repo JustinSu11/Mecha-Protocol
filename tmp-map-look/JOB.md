@@ -33,3 +33,5 @@ file, one after the other. Nothing is uploaded, so everything happens in Edit an
    `slag_works`, `fairground`, `watch_hill`. Before each one: at least 4 GB of memory free, or stop there and report.
 7. After the last map keep the window open for up to 20 minutes, I may send trials of colors (`tint`). After that, or when told: close the
    window without saving, take the plugins out of the Plugins folder, and say so.
+8. Clean up: once the pictures and lines are pushed, delete what this job made on the PC itself: `map-look-2.rbxl`, the plugins and the
+   unpacked branch. Leave every file from earlier jobs and of other threads alone. Say how much space is free on C and D.
