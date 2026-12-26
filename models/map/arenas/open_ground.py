@@ -41,7 +41,7 @@ PLANTS = {"glacier": 130, "fairground": 900, "watch_hill": 420, "caldera": 90, "
 PATCHES = {
     "glacier": 0,
     "caldera": 90,
-    "slag_works": 220,
+    "slag_works": 340,
     "crevasse": 300,
     "dry_dock": 260,
     "watch_hill": 320,
@@ -491,13 +491,16 @@ def spill(land, wet, yards, taken):
     crust = (ring < 11) & (noise(90, 83) + noise(30, 84) * 0.5 > 0.1)
     stains[crust] = arena_export.CRUST
     # Large soft fields, so the three grounds keep apart: dark oily earth in wide reaches along the canals, and crusts of slag
-    # away from them.
+    # away from them. Sulfur shows only along the acid and in the cracks that run from it.
     wander = noise(60, 89) * 0.08
-    slag = noise(700, 71) + noise(180, 72) * 0.2 + wander
-    stains[(slag > 0.8) & (away > 110)] = arena_export.CRUST
+    # Thin crooked cracks with sulfur in them, here and there.
+    stains[(np.abs(noise(130, 71) + noise(34, 72) * 0.22) < 0.035) & (noise(420, 92) > 0.45)] = arena_export.CRUST
     oily = noise(560, 73) + noise(160, 74) * 0.2 + wander + np.clip(1 - away / 260, 0, 1) * 1.1
     stains[oily > 1.15] = arena_export.PATCH
     stains[oily > 1.4] = arena_export.GRAVEL
+    # Small fields of gravel and of broken crust all over, so no wide stretch is bare.
+    stains[(noise(90, 93) + noise(28, 94) * 0.35 > 0.78) & (stains == 0)] = arena_export.GRAVEL
+    stains[(noise(75, 95) + noise(20, 96) * 0.4 > 0.85) & (stains == 0)] = arena_export.PATCH
     random = np.random.default_rng(83)
     downhill = np.gradient(ndimage.gaussian_filter(away, 6), CELL)
     core, fringe = np.zeros_like(cells), np.zeros_like(cells)
@@ -548,6 +551,19 @@ def spill(land, wet, yards, taken):
             np.maximum(np.abs(v - (front + back) / 2) - (back - front) / 2 + 20, 0),
         )
         floor(window, out - 26)
+        # A town's ground is trodden far around it: about 400 studs of the game across.
+        window, east, north = cells_near(x, y, 150)
+        floor(window, np.hypot(east, north) - 74)
+        # Its trucks wore a way to the nearest road.
+        a, b, down = x, y, np.gradient(ndimage.gaussian_filter(land["road"].astype(float), 2), CELL)
+        for step in range(90):
+            i, j = (int(np.clip((v + RADIUS) / CELL, 0, len(axis) - 1)) for v in (b, a))
+            if away[i, j] < 20 or middles(land["road"])[i, j] < ROAD_EDGE:
+                break
+            way = math.atan2(-down[0][i, j], -down[1][i, j]) + 0.3 * math.sin(step / 4 + x)
+            a, b = a + 10 * math.cos(way), b + 10 * math.sin(way)
+            window, east, north = cells_near(a, b, 40)
+            stains[window] = np.where(np.hypot(east, north) < 17, arena_export.GRAVEL, stains[window])
     # Heaps stand on open ground, away from each other, and far from any edge, or their stones hang in the air.
     level = ndimage.maximum_filter(land["slope"], 27) < 20
     free = ~(taken | ndimage.binary_dilation(wet, iterations=12)) & (land["road"] > 130) & level
