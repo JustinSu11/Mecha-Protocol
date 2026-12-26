@@ -236,6 +236,7 @@ local KingpinPictures: { [string]: number } = {
 	["show-17"] = 0,
 	["show-18"] = 0,
 	["show-19"] = 0,
+	["show-20"] = 0,
 	vignette = 0,
 	digits = 0,
 	["crater-heat"] = 0,

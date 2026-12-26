@@ -442,4 +442,28 @@ do
 	end
 end
 
+-- The rocks and rods that the crate throws up tumble down and stay as they land: none of them flips at once.
+do
+	local tumbling = { { "rocks", 240 }, { "loose", 14 } }
+	local last: { [string]: CFrame } = {}
+	for i = math.ceil(7.5 * 60), math.floor(10.3 * 60) do
+		local seconds = i / 60
+		local shot = if seconds < 7.9 then shots.s_wide elseif seconds < 9.65 then shots.s_land else shots.s_lock
+		local x = (seconds - shot.a) * shot.rate
+		for _, kind in tumbling do
+			for k = 0, kind[2] - 1 do
+				local name = `{kind[1]} {k + 1}`
+				local turn = FilmTracks.pose(Vector3.zero, FilmTracks.turn(shot.track[kind[1] .. "q"], x, k * 4))
+				local before = last[name]
+				if before then
+					local _, angle = before:ToObjectSpace(turn):ToAxisAngle()
+					local degrees = math.deg(math.abs(angle))
+					assert(math.min(degrees, 360 - degrees) < 20, `{name} flips by {degrees} degrees at {seconds} s`)
+				end
+				last[name] = turn
+			end
+		end
+	end
+end
+
 print("ok: nobody can see where one part of the crate's film ends")
