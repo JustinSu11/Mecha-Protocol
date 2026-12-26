@@ -417,6 +417,9 @@ sounds get added when they arrive.
     anyone. While the chat has the focus and while that window is open, `UserInputService.MouseBehavior` is `Default` and the cursor shows. After each it is `LockCenter` again.
 89. **GET ALL with too little Scrap** (test Scrap only, no Robux): a copied build with two missing wheels and Scrap for one. Nothing is bought, the heading says how much is missing. With enough Scrap it buys both.
 90. **A mech on wheels through every lift the test uses, Spawn08 among them** (Danny's agent once lost the 3D view there in a hidden capture): the arena shows on the way down and in the fight, in an open window.
+91. **Signs over the places of the arena** (once the arena is in): iPhone 14 and Galaxy A06 sideways with three and with six kinds of weapons, and a PC. No sign lies behind the weapons, the score, the
+    list of kills or a button, and none within a thumb's width of the crosshair, also while you aim up at a flyer. Turn the view slowly once around: signs go and come without flickering.
+92. **The yard under the new skies** (once the arena is in): first minute after joining and after a match, on the ground and from the hangar's door. Bright, no black shade, stones around the pilot lie on the ground.
 
 ## Report
 
