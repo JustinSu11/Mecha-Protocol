@@ -1,0 +1,27 @@
+Built from 4caafedb8. Local file quick-crates-1.rbxl, one player, graphics level 21, 3D view 2204x1080 (the middle 1920x1080 is in the film).
+
+Test run, not recorded:
+QUICK Rustbox JunkCannon: ok true , 1.42 s, 86 frames, 24 over 20 ms, slowest 23 ms
+QUICK Lockbox MilitaryCannon: ok true , 2.62 s, 156 frames, 32 over 20 ms, slowest 60 ms
+QUICK Doomsday ColossusBlade: ok true , 3.82 s, 229 frames, 48 over 20 ms, slowest 46 ms
+QUICK Kingpin ForbiddenRailgun: ok true , 5.02 s, 301 frames, 56 over 20 ms, slowest 56 ms
+
+First take, thrown away (sound too quiet):
+QUICK Rustbox JunkCannon: ok true , 1.42 s, 86 frames, 24 over 20 ms, slowest 24 ms
+QUICK Lockbox MilitaryCannon: ok true , 2.62 s, 158 frames, 41 over 20 ms, slowest 24 ms
+QUICK Doomsday ColossusBlade: ok true , 3.82 s, 230 frames, 56 over 20 ms, slowest 25 ms
+QUICK Kingpin ForbiddenRailgun: ok true , 5.02 s, 302 frames, 80 over 20 ms, slowest 25 ms
+
+Second take, all.mp4:
+QUICK Rustbox JunkCannon: ok true , 1.42 s, 86 frames, 18 over 20 ms, slowest 23 ms
+QUICK Lockbox MilitaryCannon: ok true , 2.61 s, 157 frames, 45 over 20 ms, slowest 25 ms
+QUICK Doomsday ColossusBlade: ok true , 3.81 s, 229 frames, 58 over 20 ms, slowest 27 ms
+QUICK Kingpin ForbiddenRailgun: ok true , 5.02 s, 302 frames, 75 over 20 ms, slowest 28 ms
+
+After every opening in all three runs: "QUICK left behind: 0 , camera Custom". Every run ended with "QUICK done".
+
+Red lines from the game: none. One red line came from my own check of the volume, not from the game:
+The current thread cannot read 'MasterVolume' (lacking capability RobloxScript)
+
+Sound: Studio is at 1% in the Windows mixer, so the sound was recorded as 32-bit float and multiplied by 100.
+Sound and picture were lined up from the clock times in the logs, to about a tenth of a second (an estimate).

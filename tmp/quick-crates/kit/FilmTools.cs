@@ -85,14 +85,15 @@ public static class ProcessSound
 
     static void Check(int hr, string what) { if (hr < 0) throw new Exception(what + " failed: 0x" + hr.ToString("X8")); }
 
-    public static string Record(uint pid, double seconds, string path)
+    // The gain undoes a low volume in the Windows mixer: 100 for 1%. The sound is taken as 32-bit float, so nothing gets lost.
+    public static string Record(uint pid, double seconds, string path, float gain = 1)
     {
         string result = null; Exception error = null;
-        var t = new Thread(() => { try { result = Run(pid, seconds, path); } catch (Exception e) { error = e; } });
+        var t = new Thread(() => { try { result = Run(pid, seconds, path, gain); } catch (Exception e) { error = e; } });
         t.SetApartmentState(ApartmentState.MTA); t.Start(); t.Join();
         return error != null ? "ERROR " + error.Message : result;
     }
-    static string Run(uint pid, double seconds, string path)
+    static string Run(uint pid, double seconds, string path, float gain)
     {
         IntPtr blob = Marshal.AllocHGlobal(12);
         Marshal.WriteInt32(blob, 0, 1); Marshal.WriteInt32(blob, 4, (int)pid); Marshal.WriteInt32(blob, 8, 0);
@@ -106,8 +107,8 @@ public static class ProcessSound
         Check(handler.Hr, "Activation");
         var client = (IAudioClient)handler.Client;
         IntPtr fmt = Marshal.AllocHGlobal(18);
-        Marshal.WriteInt16(fmt, 0, 1); Marshal.WriteInt16(fmt, 2, 2); Marshal.WriteInt32(fmt, 4, 48000);
-        Marshal.WriteInt32(fmt, 8, 192000); Marshal.WriteInt16(fmt, 12, 4); Marshal.WriteInt16(fmt, 14, 16); Marshal.WriteInt16(fmt, 16, 0);
+        Marshal.WriteInt16(fmt, 0, 3); Marshal.WriteInt16(fmt, 2, 2); Marshal.WriteInt32(fmt, 4, 48000);
+        Marshal.WriteInt32(fmt, 8, 384000); Marshal.WriteInt16(fmt, 12, 8); Marshal.WriteInt16(fmt, 14, 32); Marshal.WriteInt16(fmt, 16, 0);
         Check(client.Initialize(0, 0x00020000 | 0x00040000, 2000000, 0, fmt, IntPtr.Zero), "Initialize");
         var signal = new AutoResetEvent(false);
         Check(client.SetEventHandle(signal.SafeWaitHandle.DangerousGetHandle()), "SetEventHandle");
@@ -129,7 +130,7 @@ public static class ProcessSound
                     IntPtr data; uint flags; ulong a, b;
                     if (cap.GetBuffer(out data, out n, out flags, out a, out b) < 0) break;
                     var buf = new byte[n * 4];
-                    if ((flags & 2) == 0) Marshal.Copy(data, buf, 0, buf.Length);
+                    if ((flags & 2) == 0) { var f = new float[n * 2]; Marshal.Copy(data, f, 0, f.Length); for (int i = 0; i < f.Length; i++) { short v = (short)Math.Max(-32767, Math.Min(32767, Math.Round(f[i] * gain * 32767))); buf[i * 2] = (byte)v; buf[i * 2 + 1] = (byte)(v >> 8); } }
                     cap.ReleaseBuffer(n);
                     w.Write(buf); total += n;
                     for (int i = 0; i < buf.Length; i += 2) { int s = Math.Abs((int)BitConverter.ToInt16(buf, i)); if (s > peak) peak = s; sum += (double)s * s; }
