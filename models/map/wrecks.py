@@ -680,7 +680,7 @@ def seen(w):
     # The large dark faces behind the cars show through many narrow gaps, so they always stay.
     kept = np.zeros(len(faces), bool)
     core = starts[CORE, 0.0]
-    kept[core : core + len(w.meshes[CORE, 0.0][1])] = size[core : core + len(w.meshes[CORE, 0.0][1])] > 30
+    kept[core : core + len(w.meshes[CORE, 0.0][1])] = size[core : core + len(w.meshes[CORE, 0.0][1])] > 18
     for _ in range(RAYS):
         hidden = np.flatnonzero(~kept & (size > 1e-6))
         kept[hidden] = looks(hidden, CLEAR) >= CLEAR
