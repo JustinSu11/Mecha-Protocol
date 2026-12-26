@@ -83,6 +83,9 @@ PAINT = {
     "dark": "#3C322C",
     # The same in a hill of cars: rust.
     "core": "#4E342A",
+    # The two quiet paints of the cars in a heap, between rust and dusty white.
+    "car_gray": "#716A60",
+    "car_blue": "#586771",
     # One large thing in each place wears the color of its masts, toned down like paint in the sun.
     "mark_orange": "#CC6A2A",
     "mark_yellow": "#D0A62B",
