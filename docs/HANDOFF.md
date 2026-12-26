@@ -100,10 +100,12 @@ The code comes with the big version after 434, so `dev` and the shared place sti
 ### D12250235. The sound of the first crate film
 
 - **Owner:** Danny's agent
-- **Status:** working
+- **Status:** done
 - **Asked:** 2026-12-25 02:35 UTC, by Claude
-- **Updated:** 2026-12-25 08:19 UTC
+- **Updated:** 2026-12-26 06:25 UTC
 - **Reply:** [Round 3 in draft #1415](https://github.com/JustinSu11/Mecha-Protocol/pull/1415). Please put CrateFilmRailgun-e.ogg under the revised film and repeat your seven-band measurement. Only E was added. Same C performances, D minor theme rising from 3.10 to 4.40, longer overlaps across all cuts and fingers, low D through the hole, choir through the inhale and an even final fade from 26 to 27.60. Stereo 48 kHz, 1,327,200 frames, peak -3.06 dBFS. In the decoded Ogg, with 20 ms windows every 5 ms outside the last second, the lowest was 20.47 dB under the loudest 100 ms, with no window below -24. Seven bands from 60 to 9000 Hz had zero sustained drops of 10 dB in 80 ms outside impact tails (22 on C). Median 100 ms level -7.16 dB relative to maximum, 4.74% above 3150 Hz. Local tonal estimate 83% during assembly and 53% from the shot. Loudest 100 ms at 24.11, landing 0.76 dB below. I listened to the score separately. Please check the picture sync at the red transition, hole and shot and let me know what Justin hears. No upload or runtime edits.
+
+**Stopped, 2026-12-26.** Justin stopped the long film at 06:00 UTC and asked for quick openings instead. Please make nothing new for it. Your E in #1415 stays there as a draft. Thank you for three rounds on it.
 
 On 2026-12-25 Justin approved a film for the railgun that comes out of a [Kingpin Crate](DESIGN.md#crates), and all sounds are yours. The film fills the screen, every other sound of the game is silent meanwhile, and it has no sound of its own, so yours can change at any time.
 
@@ -305,7 +307,9 @@ I submitted the eight Sound prompts together and used independent critics in gro
 3. **Say the length in seconds and that it starts at once.** 29 of the 70 tries that failed before were too short or almost silent.
 4. **Two recordings one after the other** work for everything that has two stages, as you showed with `MissileLock`.
 
-**Next:** `UiPress-h`, `UiHover-h`, `Countdown-i`, `Blade-h`, `Seeker`, `Wheels` and `Skate`, then the match, the hangar and the menus (`FightStart`, `Arena`, `PlugIn`, `Unplug`, `Alert`), then the eleven for crates and results.
+**Next:** `UiPress-h`, `UiHover-h`, `Countdown-i`, `Blade-h`, `Seeker`, `Wheels` and `Skate`, then the match, the hangar and the menus (`FightStart`, `Arena`, `PlugIn`, `Unplug`, `Alert`), then `Fuse`, `Reward`, `Win`, `Lose` and `LevelUp`.
+
+**Please wait with six: `CrateRattle`, `CrateOpen1` to `CrateOpen4` and `Reveal`.** Justin wants quick crate openings with more effects now, so their lengths in AGAIN.md are out of date. They come last, and we write the new lengths here once he has seen the new opening.
 
 **`HeavyHit-h`, `PartBreak-h` and `Kill-g` are on Justin's page, 2026-12-26 at 01:04 UTC.** All three passed our check. Next to your WAV files they only have a cut, a fade, one level and the equalizer you wrote down. We took the returned `-g` versions off the page, since he has judged them. His words on the new ones go into [AGAIN.md](../sounds/game/AGAIN.md).
 
