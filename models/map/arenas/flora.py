@@ -402,7 +402,8 @@ def crystals(seed, height, count, spread=1.0, lean_by=1.0):
 def rubble(t, H):
     """The mound of dead coral that a living one grows on: a low heap and broken branches around it."""
     r = t.r
-    t.clump("wood", (0, 0, 0), (H * 0.3, H * 0.26, H * 0.1), tufts=0)
+    # Dark as the coral's foot and sunk low: pale, it was a white disc under every one.
+    t.clump("leaf2", (0, 0, -H * 0.05), (H * 0.22, H * 0.19, H * 0.09), tufts=0)
     for i in range(3):
         a = TAU * i / 3 + r.uniform(-0.5, 0.5)
         foot = Vector((math.cos(a), math.sin(a), 0)) * H * r.uniform(0.24, 0.4)
@@ -410,8 +411,8 @@ def rubble(t, H):
         t.tube([foot, foot + way * H * r.uniform(0.1, 0.18)], [H * 0.035, H * 0.022], 4, role="wood")
 
 
-def staghorn(seed, height, stems):
-    """Coral that forks again and again, with pale tips."""
+def staghorn(seed, height, stems, dead=False):
+    """Coral that forks again and again, with pale tips. A `dead` one is bleached all over and has lost its last twigs."""
 
     def make():
         t = Tree(seed)
@@ -424,9 +425,15 @@ def staghorn(seed, height, stems):
             end = elbow + (way + bend).normalized() * long * 0.5
             # dark at the foot, its own color further out, and bleached at the very tips
             t.tube(
-                [start, elbow, end], [thick, thick * 0.86, thick * 0.74], 5, role="leaf2" if left else "leaf", tip=False
+                [start, elbow, end],
+                [thick, thick * 0.86, thick * 0.74],
+                5,
+                role="wood" if dead else "leaf2" if left else "leaf",
+                tip=False,
             )
             if not left:
+                if dead:
+                    return
                 t.tube(
                     [end - (end - elbow) * 0.1, end + (end - elbow) * 0.45], [thick * 0.8, thick * 0.5], 4, role="wood"
                 )
@@ -503,12 +510,12 @@ KINDS = {
     "burnt": [burnt(4, 62, 0), burnt(12, 46, 1)],
     # A tall spire with few others, a low wide bed of many, and a middle one that leans apart.
     "crystal": [crystals(3, 118, 6, 0.8, 0.7), crystals(8, 46, 11, 2.0, 1.3), crystals(21, 80, 5, 1.2, 1.15)],
-    "coral": [staghorn(5, 72, 5), tables(9, 54, 4), staghorn(14, 38, 5)],
+    "coral": [staghorn(5, 72, 5), tables(9, 54, 4), staghorn(14, 38, 5, dead=True)],
 }
 
 _autumn = [("#b5592a", "#d08a3e"), ("#8f3530", "#b5523c"), ("#b8943a", "#d8b458")]
 _crystal = [("#b276d8", "#682f9e"), ("#bd66b0", "#7a2d80"), ("#9a80d6", "#4b3596")]
-_coral = [("#e8864a", "#a04a34"), ("#e06a92", "#96426a"), ("#8f78c4", "#5a4688")]
+_coral = [("#cc9478", "#7c5042"), ("#c2889a", "#6e4656"), ("#988cac", "#524a66")]
 _green = [("#2b661f", "#47902a"), ("#1f5c3c", "#2f7c48")]
 COLORS = {
     "autumn": {"wood": "#6b4330", "leaf": _autumn[0][0], "leaf2": _autumn[0][1], "leaves": _autumn},
@@ -516,7 +523,7 @@ COLORS = {
     "snow": {"wood": "#5c4033", "leaf": "#2c6b55", "leaf2": "#1d4a40", "snow": "#eef5ff"},
     "burnt": {"wood": "#2e2724", "leaf2": "#a8704a"},
     "crystal": {"wood": "#665c78", "snow": "#7c35b0", "leaves": _crystal},
-    "coral": {"wood": "#d9c6b2", "leaves": _coral},
+    "coral": {"wood": "#cdbba6", "leaves": _coral},
 }
 
 
