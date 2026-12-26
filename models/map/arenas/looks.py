@@ -108,7 +108,8 @@ GROUND = {
     "fairground": dict(ground="#7b629f", road="#b09a68", rock="#4a2010"),
     # Chalk hills: where people walk, the grass is gone and the pale rock shows, as on the South Downs Way.
     "watch_hill": dict(ground="#66913c", road="#ab9a72", rock="#8d8872"),
-    "caldera": dict(ground="#413a39", road="#a8543a", rock="#9a9ba6"),
+    # The black is a step lighter than fresh lava, and the rock is a warm dark brown-gray: pale cold rock looked like concrete.
+    "caldera": dict(ground="#4c4443", road="#a8543a", rock="#6c5a54"),
     "slag_works": dict(ground="#88877f", road="#66645f", rock="#4a3c42"),
 }
 # How high the second ground of a map reaches, on the map of 6,400 studs: water, acid and lava stand level at this height, and salt
@@ -159,7 +160,7 @@ CRUST = {
     "slag_works": ("#d9cc7a", 0.16),
 }
 # What lies on the ledges of the cliffs, where it isn't just paler rock: snow, and sulfur.
-LEDGES = {"glacier": "#e3ecf3", "slag_works": "#8b7d68"}
+LEDGES = {"caldera": "#5e4a43", "glacier": "#e3ecf3", "slag_works": "#8b7d68"}
 # What grows on the open ground: the color of the grass, of the bushes and of dead wood. The bushes are green samphire on the salt
 # (https://en.wikipedia.org/wiki/Tecticornia), dwarf birch in fall (https://en.wikipedia.org/wiki/Betula_nana) in the snow, and
 # lavender in its fields. On the lava grow only lichens, as in Timanfaya
@@ -173,7 +174,7 @@ PLANTS = {
     "crevasse": ("#d9c06a", "#c49a58", "#d0c4b4"),
     "fairground": ("#d6c069", "#6a4b94", "#7a6853"),
     "watch_hill": ("#cdc463", "#2f6a24", "#7a6853"),
-    "caldera": ("#96805a", "#6f6a4c", "#453430"),
+    "caldera": ("#96805a", "#75685a", "#77675c"),
     "slag_works": ("#c8b545", "#7d5a35", "#cfc6b8"),
 }
 
@@ -184,9 +185,7 @@ DARKER = 1 / 2.8
 # How much light the texture of a material leaves. The first arena's pictures (ground_textures.py) are nearly gray, and Roblox
 # draws fabric about as dark. Its own textures, such as grass, aren't measured yet, except for snow, and count as 1.
 PICTURES = ("Sand", "Ground", "Mud", "Salt", "Rock", "Slate", "Basalt", "Sandstone", "Cobblestone")
-LEFT = dict.fromkeys((*PICTURES, "Fabric", "Limestone", "Pavement", "Asphalt"), 0.6) | {
-    "Snow": 0.8
-}
+LEFT = dict.fromkeys((*PICTURES, "Fabric", "Limestone", "Pavement", "Asphalt"), 0.6) | {"Snow": 0.8}
 # Colors that looked right in Studio. They win over what is worked out below. Glacier Steps in the sun on 2026-12-26: the snow
 # at (217, 221, 227) to (230, 234, 241) had no shade left, and ice at (112, 212, 234) looked like a swimming pool, so both got
 # darker, and the ice less green.
@@ -280,6 +279,10 @@ def usual(name):
 
 def own_kinds(name):
     """The kinds of ground that a map colors by its own rule, by their number in pack.py."""
+    if name == "caldera":
+        # Two tones between the black around the lava and the rust of the roads (ash() in lava.py): dark brown ash, and
+        # burnt red toward the edge of the map.
+        return {1: ("Ground", "#5c443c"), 8: ("Sandstone", "#633c33")}
     if name != "watch_hill":
         return {}
     found = usual(name)

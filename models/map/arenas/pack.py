@@ -289,6 +289,9 @@ def main(name):
     land = open_ground.fill(name, land, look["kinds"])
     if name == "caldera":
         look["pool"]["tiles"] = lava.tiles(land)
+        land["stains"] = lava.ash(land)
+        np.savez(run + "land.npz", **land)
+        lava.rooted(land, run + "open.json")
         with open(run + "looks.json", "w") as file:
             json.dump(look, file, indent=1)
     if name == "watch_hill":  # after what lies and grows there, which would keep off a second ground

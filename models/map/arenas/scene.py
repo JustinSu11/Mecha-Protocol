@@ -898,6 +898,8 @@ def things():
             variant = name.split(":")[3] if name.count(":") > 2 else 0
             tints = flora.tints(kind)
             colors = tints[int(variant) % len(tints)]
+            if MAP == "caldera" and kind == "burnt":
+                colors = dict(colors, wood="#6e6056", leaf2="#a08a7c")
             before = set(bpy.data.objects)
             parts = flora.KINDS[kind][int(index)]()
             out = []
