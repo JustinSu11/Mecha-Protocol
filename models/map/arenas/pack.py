@@ -39,6 +39,8 @@ MAIN = {"glacier": "Snow", "fairground": "LeafyGrass", "watch_hill": "LeafyGrass
 SECOND = {"salt": "Snow", "ice": "Glacier"} | dict.fromkeys(("water", "lava", "acid"), "Pavement")
 # How bright the ground in the shade of large things is, and that in ruts and footprints, compared to the same ground beside it.
 SHADE, PRESSED = (0.8, 0.66), 0.74
+# Ash is nearly black already, so its shade and its footprints are only a little darker.
+ASH_SHADE, ASH_PRESSED = (0.92, 0.84), 0.85
 
 
 def cracked(ice, pads):
@@ -384,10 +386,11 @@ def in_shade(out):
         ground = road  # the shade lies on the earth, also where rocks stand beside a field
     free = [material for material in ("Snow", "LeafyGrass") if material not in used]
     # With a single step it's the lighter one: near a cliff Roblox's own shadow comes on top, and both together were nearly black.
-    steps = [(free[0], SHADE[0]), (free[1], SHADE[1])] if len(free) == 2 else [(free[0], SHADE[0])] * 2
-    for (material, color), (dark, much), cool in zip(
-        (ground, ground, road), (*steps, ("Asphalt", PRESSED)), (1.1, 1.14, 1)
-    ):
+    shade, pressed = (ASH_SHADE, ASH_PRESSED) if out["id"] == "Caldera" else (SHADE, PRESSED)
+    steps = [(free[0], shade[0]), (free[1], shade[1])] if len(free) == 2 else [(free[0], shade[0])] * 2
+    # Beside acid a cool shade looked violet.
+    cools = (1.02, 1.06, 1) if out["id"] == "SlagWorks" else (1.1, 1.14, 1)
+    for (material, color), (dark, much), cool in zip((ground, ground, road), (*steps, ("Asphalt", pressed)), cools):
         # The first arena's pictures lie on it.
         red, green, blue = shown_as(material, "Sand", color)
         out["kinds"].append((dark, [round(red * much), round(green * much), round(min(blue * much * cool, 255))]))

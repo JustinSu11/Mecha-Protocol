@@ -2109,15 +2109,8 @@ def fill(name, land, kinds):
         boulders = [(*t["at"][:2], t["scale"][0]) for t in fixed if t["piece"].startswith("Boulder")]
         trees = [t["at"][:2] for t in fixed + groves if t["kind"] == "tree"]
         chalk_green(places, ground, kind, dry & ~wet, boulders, trees)
-    if (
-        name == "watch_hill"
-    ):  # past the rim there is no ground in Roblox, and the build stops at a stone with none under it
-        small_ = ("Rubble", "Meadow", "Brush", "Grass", "Scrub", "Litter")
-        places.fixed = [
-            place
-            for place in places.fixed
-            if not place["piece"].startswith(small_) or math.hypot(place["at"][0], place["at"][2]) < RADIUS - 60
-        ]
+    # Past the rim there is no ground in Roblox, and wrecks.luau stops at a stone with none under it.
+    places.fixed = [thing for thing in places.fixed if math.hypot(thing["at"][0], thing["at"][2]) < RADIUS - 60]
     stands = [place for place in robots.fixed + places.fixed if place["piece"] != "Footprints"]
     listed = [upright(place) for place in stands] + [S.entry(piece, frame, "stop") for piece, frame in placed] + groves
     five_shapes(groves)
