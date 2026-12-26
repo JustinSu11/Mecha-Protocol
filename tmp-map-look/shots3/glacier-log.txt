@@ -1,0 +1,56 @@
+MAPLOOK glacier has 33 meshes of its own in memory, 123529 triangles
+MAPLOOK glacier all meshes are there
+12505 squares in 316.80470029998105 seconds
+10078 of 416149 hanging columns taken off
+MAPLOOK glacier 32 lifts have their plates and lids
+MAPLOOK glacier ground written in 319 s
+ground against the map at 3000 places: inf on average, half within 0.01, 95 of 100 within 0.52, worst inf
+MAPLOOK glacier 12 kinds of wrecks, 83 small things, 6832 pieces
+MAPLOOK glacier 8 screens show the new pictures
+MAPLOOK OK glacier build, 331 s 
+MAPLOOK glacier 0 lifts are up
+MAPLOOK glacier the mech is bot 2 with 5 different parts
+MAPLOOK glacier shows air with 0 small things, 0 patches of grass and 5 mechs, 1920 x 1080
+MAPLOOK OK glacier view air, 6 s 
+signs on the picture: BUILD SITE at 1420,994; TOWN at 1642,339; CONTAINERS at 1404,142; REFINERY at 1007,100; POWER PLANT at 286,299; TANK FARM at 1709,695; DEAD MECH at 724,866; TRAINS at 198,603; CAR STACKS at 1171,713; HARBOR at 632,110
+MAPLOOK glacier 0 lifts are up
+MAPLOOK glacier shows hero with 430 small things, 203 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK glacier view hero, 6 s 
+signs on the picture: REFINERY at 1307,327; HARBOR at 501,321
+MAPLOOK glacier 0 lifts are up
+MAPLOOK glacier shows place with 669 small things, 179 patches of grass and 4 mechs, 1920 x 1080
+MAPLOOK OK glacier view place, 6 s 
+signs on the picture: TOWN at 370,105; CONTAINERS at 1861,100; REFINERY at 1407,126; POWER PLANT at 704,253; DEAD MECH at 57,134; TRAINS at 443,266; CAR STACKS at -86,199; HARBOR at 1020,211
+MAPLOOK glacier 1 lifts are up
+MAPLOOK glacier shows lift4 with 586 small things, 181 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK glacier view lift4, 6 s 
+signs on the picture: BUILD SITE at 80,199; POWER PLANT at 1102,256; DEAD MECH at 623,307; TRAINS at 882,287; CAR STACKS at 474,246; HARBOR at 1477,166
+MAPLOOK glacier 1 lifts are up
+MAPLOOK glacier shows lift8 with 240 small things, 201 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK glacier view lift8, 6 s 
+signs on the picture: BUILD SITE at 1292,230; REFINERY at 1622,164; POWER PLANT at 934,117; DEAD MECH at 792,205; TRAINS at 757,275; CAR STACKS at 1275,149; HARBOR at 1222,313
+MAPLOOK glacier 1 lifts are up
+MAPLOOK glacier shows lift12 with 662 small things, 142 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK glacier view lift12, 6 s 
+signs on the picture: BUILD SITE at 753,146; TANK FARM at 398,173; DEAD MECH at 1185,197; TRAINS at 1610,192; CAR STACKS at 937,209
+MAPLOOK glacier 1 lifts are up
+MAPLOOK glacier shows lift16 with 330 small things, 158 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK glacier view lift16, 6 s 
+signs on the picture: POWER PLANT at 1115,229; TRAINS at 520,276
+MAPLOOK glacier 1 lifts are up
+MAPLOOK glacier shows lift20 with 375 small things, 191 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK glacier view lift20, 6 s 
+signs on the picture: BUILD SITE at 1025,265; TOWN at 559,195; CONTAINERS at 107,100; TANK FARM at 828,290; DEAD MECH at 1204,210; CAR STACKS at 888,208
+MAPLOOK glacier 1 lifts are up
+MAPLOOK glacier shows lift24 with 286 small things, 196 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK glacier view lift24, 6 s 
+signs on the picture: BUILD SITE at 1054,226; TOWN at 998,156; CONTAINERS at 788,118; REFINERY at 405,176; TANK FARM at 1167,149; CAR STACKS at 599,200
+MAPLOOK glacier 1 lifts are up
+MAPLOOK glacier shows lift28 with 325 small things, 151 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK glacier view lift28, 6 s 
+signs on the picture: BUILD SITE at 156,242; DEAD MECH at 757,205; TRAINS at 1428,186; CAR STACKS at 119,136
+MAPLOOK glacier 1 lifts are up
+MAPLOOK glacier shows lift0 with 765 small things, 171 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK glacier view lift0, 6 s 
+signs on the picture: POWER PLANT at 1227,151; DEAD MECH at 500,183; TRAINS at 905,200; CAR STACKS at -107,148; HARBOR at 1919,100
+Memory after the build: Studio 16.2 GB, 19.9 GB free on the PC
