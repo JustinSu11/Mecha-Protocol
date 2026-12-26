@@ -1406,8 +1406,8 @@ def groves(trees):
         trees[index]["at"][:2] = [round(float(v), 2) for v in spot]
 
 
-# One rock less stands at each of these: with it the biggest mech had a way more than 1.4 times as long in 1 of 40 matches (mixes.py).
-NARROW = ((-1374, 794), (-1263.6, 760.4))
+# One rock less stands at each of these: with them, wrecks shut in the lift at (-120, 1960) in 34 of 40 matches (mixes.py).
+NARROW = ((-432.4, 1733), (-407.4, 1749.3))
 
 
 def cover_rocks(land, robots, solids, fixed):
