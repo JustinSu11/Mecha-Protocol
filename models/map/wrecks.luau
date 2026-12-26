@@ -21,17 +21,27 @@ local ServerStorage = game:GetService("ServerStorage")
 local ROCK = Color3.fromRGB(138, 84, 60)
 -- The parts of a rock that face up are paler, as on the cliffs.
 local TOP = Color3.fromRGB(166, 129, 91)
--- Where a quarry cut into the rock, it's fresh and pale (STONE in draw.py), and shows the lines of the saw (ArenaStone in
--- arena_ground.luau).
+-- The two layers that show in the cliffs of the ground, compared to its rock: a soft orange one that the wind wore back, and the
+-- darker rock at the foot (`strata` in rocks.py). Each has the material that the ground shows there.
+local LAYERS: { [string]: { material: Enum.Material, bright: Vector3 }? } = {
+	band = { material = Enum.Material.Limestone, bright = Vector3.new(1.24, 1.32, 1.23) },
+	low = { material = Enum.Material.Slate, bright = Vector3.new(0.91, 0.89, 0.9) },
+}
+-- Roblox tints a mesh with the rock's picture paler and pinker than the terrain with the same color. This is what makes a rock's
+-- red look like the ground's, measured in pictures of the game.
+local MESH_RED = Vector3.new(0.98, 0.9, 0.81)
+-- Where a quarry cut into the rock, it's fresh and pale (STONE in draw.py).
 local STONE = Color3.fromRGB(178, 164, 138)
 -- The top of a cut step and its lowest row.
 local STONES = { stone_top = 1.05, stone_low = 0.84 }
 -- The sand of the ground, for what the wind blew over streets.
-local SAND = Color3.fromRGB(174, 139, 93)
+local SAND = Color3.fromRGB(175, 137, 92)
 -- The dust of the ground, for the rims of footprints.
 local DUST = Color3.fromRGB(150, 100, 62)
 -- What the ground of a footprint gets darker by: the damp earth under the dust.
 local HOLE = Color3.fromRGB(38, 32, 28)
+-- What oil and fire left on the ground.
+local OIL = Color3.fromRGB(84, 44, 14)
 -- How much sand each strip around a place has in its color, from the place outward (BORDER in wrecks.py).
 local BORDER: { [string]: number? } =
 	{ edge1 = 0.14, edge2 = 0.28, edge3 = 0.42, edge4 = 0.56, edge5 = 0.7, edge6 = 0.84 }
@@ -43,10 +53,35 @@ local SCREENS = 4
 -- How high the light over a place goes. Its bright middle stands in a dark edge, or a pale one is lost in front of the sky
 -- (critique-3.md, 5, and critique-4.md, 2). For each: how wide it is, how much of its color is black, how see-through it is, and
 -- how much it shines.
+-- Up close a beam would be a wall of glass, so src/client/SiteBeams.luau makes each as wide as it is far away.
 local BEAM_HEIGHT = 4000
--- Some beams have gaps, because their color is close to that of another place: this many studs of light, and this many without.
-local LIT, UNLIT = 420, 260
-local BEAM_LAYERS = { { 96, 0.45, 0.6, 0 }, { 46, 0, 0.25, 0.35 } }
+-- Some beams are cut into pieces, because their color is close to that of another place: this many studs of light, and this many
+-- without. Larger gaps looked like a fault.
+local LIT, UNLIT = 320, 60
+-- It fades in over this many studs from the top of its mast, or it ends there like a rod that was cut off.
+local FADE_IN = 100
+-- A wide edge in the place's color, dark enough to stand out from the sky (0.77 bright), and a core that is almost white. Pale
+-- lines of equal color vanished in the sky (2026-12-26). The numbers are each layer's width and its transparency.
+local BEAM_LAYERS = { { 72, 0.05 }, { 32, 0 } }
+local EDGE, CORE = 0.45, 0.95
+-- The ring on the ground at the foot of a light: how far from its middle, how wide its line is, and how far under the top of the
+-- mast the ground lies (27 meters).
+local RING, RING_LINE, MAST = 82, 12, 77
+-- How bright the numbers of the gates glow. At full strength Roblox blurred them into blots.
+local NUMBER_GLOW = 0.4
+local PLATE = Color3.fromRGB(20, 20, 22)
+-- Mesas in the haze stand around the stadium, or a flat blue line lies behind it. They are the rocks of the arena, as large as
+-- Roblox lets a mesh get. How many there are, how far from the middle, how much of their color is haze, and how many degrees to
+-- both sides of the hangar stay free.
+local MESAS, MESA_NEAR, MESA_FAR, HAZE, FREE = 30, 11000, 13500, 0.2, 35
+local MESA_ROCKS = { "Butte", "StackFlat", "Wall", "Stack", "StackSplit" }
+local HAZE_COLOR = Color3.fromRGB(168, 186, 200)
+local LARGEST = 2048
+-- How far from the middle small plants and stones lie on a map that doesn't say how large it is.
+local COVERED = 7800
+-- How far under the ground of the arena the mesas start. Around them lies a plain, this wide and this deep. The hollows of the arena
+-- are up to 452 studs deep, and a plain at 450 covered one like snow.
+local MESA_LOW, PLAIN, PLAIN_LOW = 225, 28400, 700
 -- How deep the foot of a tree is in the ground.
 local FOOT = 5
 -- Boulders below this scale end at half the height of a normal mech. They load and leave with the player, like fallen blocks.
@@ -85,6 +120,8 @@ export type Place = {
 	at: { number },
 	scale: { number }?,
 	tint: number?,
+	-- True for a rock that is set into a cliff: it stands exactly there.
+	set: boolean?,
 	-- The ground that a footprint lies on.
 	ground: { material: string, color: string }?,
 }
@@ -98,6 +135,10 @@ export type List = {
 
 local function vector(list: { number }): Vector3
 	return Vector3.new(list[1], list[2], list[3])
+end
+
+local function brighter(color: Color3, by: Vector3): Color3
+	return Color3.new(math.min(color.R * by.X, 1), math.min(color.G * by.Y, 1), math.min(color.B * by.Z, 1))
 end
 
 local function hidden(part: BasePart)
@@ -118,9 +159,12 @@ return function(
 		items[item.name] = item
 	end
 	local rockColor = if list.colors then Color3.fromHex(list.colors.rock) else ROCK
-	local topColor = if list.colors then rockColor:Lerp(Color3.new(1, 1, 1), 0.15) else TOP
+	-- The sun makes a top lighter by itself. With more than this, white lines ran around each step of a gray rock.
+	local meshRed = if list.colors then Vector3.one else MESH_RED
+	local topColor = if list.colors then rockColor:Lerp(Color3.new(1, 1, 1), 0.05) else TOP
 	local dustColor = if list.colors then Color3.fromHex(list.colors.dust) else DUST
-	local stoneColor = if list.colors then Color3.fromHex(list.colors.stone) else STONE
+	-- Toward the red of the cliffs around it, or the quarry looks like something that was built there.
+	local stoneColor = (if list.colors then Color3.fromHex(list.colors.stone) else STONE):Lerp(rockColor, 0.18)
 
 	-- What a weak phone sees of a piece from far away (arena_far.py). It lies inside of the real one, and its mesh is as large
 	-- as the arena, so it's drawn on every device.
@@ -148,16 +192,25 @@ return function(
 			return nil
 		end
 		local own = Color3.fromHex(item.ground.color)
+		if list.colors then
+			-- What the wind blew over it, or the floor of a place looks like a sticker on snow or on pink sand.
+			own = own:Lerp(dustColor, 0.4)
+		end
 		if paint == "stain" then
 			return own
 		elseif BORDER[paint] then
 			return own:Lerp(if list.colors then dustColor else SAND, BORDER[paint])
 		elseif paint == "print" then
-			return own:Lerp(HOLE, 0.3)
+			return own:Lerp(HOLE, 0.4)
 		elseif paint == "worn" then
 			return own:Lerp(HOLE, 0.15)
 		elseif paint == "deep" then
 			return own:Lerp(HOLE, 0.5)
+		elseif paint == "oil" then
+			-- Warm brown and faint, or a spot on the sand looks like a sticker.
+			return own:Lerp(OIL, 0.18)
+		elseif paint == "soak" then
+			return own:Lerp(OIL, 0.4)
 		elseif paint == "clod" then
 			-- Earth that was turned over is a little lighter. Its slopes catch more sun than the ground as it is.
 			return own:Lerp(Color3.new(1, 1, 1), 0.04)
@@ -179,15 +232,25 @@ return function(
 		part.Material = Enum.Material.Metal
 		part.Color = Color3.new(1, 1, 1)
 		if isRock then
-			part.Material = if isTop then Enum.Material.Basalt else Enum.Material.Rock
-			part.Color = if isTop then topColor else rockColor
+			local layer = LAYERS[mesh.paint or ""]
+			part.Material = if isTop then Enum.Material.Basalt elseif layer then layer.material else Enum.Material.Rock
+			local bright = if layer then layer.bright else Vector3.one
+			if list.colors then
+				-- A layer has the hue of its rock, or on gray ones it turns green.
+				bright = Vector3.one * (1 + (bright.Y - 1) * 0.45)
+			end
+			part.Color = if isTop
+				then topColor
+				elseif mesh.paint == "band" then brighter(rockColor, bright)
+				else brighter(brighter(rockColor, meshRed), bright)
 		elseif item.group == "rubble" then
-			part.Material, part.Color = Enum.Material.Rock, rockColor:Lerp(topColor, 0.4)
+			part.Material, part.Color = Enum.Material.Rock, brighter(rockColor, meshRed):Lerp(topColor, 0.15)
 		elseif item.group == "track" then
 			part.Material, part.Color = Enum.Material.Ground, dustColor
 		elseif mesh.paint == "stone" or STONES[mesh.paint or ""] then
 			local bright = STONES[mesh.paint or ""] or 1
-			part.Material, part.MaterialVariant = Enum.Material.Limestone, "ArenaStone"
+			-- Without ArenaStone, whose lines of the saw looked like the mortar of a wall.
+			part.Material = Enum.Material.Limestone
 			part.Color = Color3.new(
 				math.min(stoneColor.R * bright, 1),
 				math.min(stoneColor.G * bright, 1),
@@ -204,10 +267,19 @@ return function(
 		elseif mesh.colors then
 			part.Material = if mesh.material then (Enum.Material :: any)[mesh.material] else Enum.Material.Plastic
 			part.Color = Color3.fromHex(mesh.colors[tint or 1])
+			if string.find(item.name, "StadiumNumber") == 1 then
+				part.Color = Color3.new():Lerp(part.Color, NUMBER_GLOW)
+			end
 		elseif mesh.material and mesh.color then
 			part.Material, part.Color = (Enum.Material :: any)[mesh.material], Color3.fromHex(mesh.color)
 		end
-		local look = mesh.paint
+		-- The plate behind a gate's number is near black, without the picture of the other dark paint.
+		local isPlate = mesh.paint == "dark" and string.find(item.name, "StadiumNumber") == 1
+		if isPlate then
+			part.Material, part.Color = Enum.Material.SmoothPlastic, PLATE
+		end
+		local look = not isPlate
+			and mesh.paint
 			and looks[if mesh.paint == "screen" then `screen{((tint or 1) - 1) % SCREENS + 1}` else mesh.paint]
 		if look then
 			local own = look:Clone()
@@ -230,26 +302,56 @@ return function(
 		hidden(foot)
 		foot.CanCollide, foot.CanQuery = false, false
 		foot.Position = at
+		foot:AddTag("SiteBeam")
 		local long = if dashed then LIT else BEAM_HEIGHT / 2
 		for from = 0, BEAM_HEIGHT - long, if dashed then LIT + UNLIT else long do
 			local low, high = Instance.new("Attachment"), Instance.new("Attachment")
 			low.Position, high.Position = Vector3.yAxis * from, Vector3.yAxis * (from + long)
 			low.Parent, high.Parent = foot, foot
 			for order, layer in BEAM_LAYERS do
-				local width, dark, clear, shine = table.unpack(layer)
+				local width, clear = table.unpack(layer)
+				local brightness = 0.2126 * color.R + 0.7152 * color.G + 0.0722 * color.B
 				local function see(height: number): number
 					return clear + (1 - clear) * math.clamp(height / BEAM_HEIGHT * 2 - 1, 0, 1)
 				end
 				local light = Instance.new("Beam")
 				light.Attachment0, light.Attachment1 = low, high
 				light.Width0, light.Width1 = width, width
-				light.Color = ColorSequence.new(color:Lerp(Color3.new(), dark))
-				light.Transparency = NumberSequence.new(see(from), see(from + long))
-				light.LightEmission, light.LightInfluence = shine, 0
+				light.Color = ColorSequence.new(
+					if order == 1
+						then Color3.new():Lerp(color, math.min(1, EDGE / brightness))
+						else color:Lerp(Color3.new(1, 1, 1), CORE)
+				)
+				local start = if from == 0 then 1 else see(from)
+				light.Transparency = NumberSequence.new({
+					NumberSequenceKeypoint.new(0, start),
+					NumberSequenceKeypoint.new(FADE_IN / long, see(from)),
+					NumberSequenceKeypoint.new(1, see(from + long)),
+				})
+				light.LightEmission, light.LightInfluence = 0, 0
 				light.ZOffset = order -- the middle in front of the edge
 				light.FaceCamera = true
 				light.Parent = foot
 			end
+		end
+		-- The ring: two half circles between the same two points, bowed to either side.
+		local west, east = Instance.new("Attachment"), Instance.new("Attachment")
+		west.CFrame = CFrame.fromMatrix(Vector3.new(-RING, -MAST, 0), Vector3.zAxis, Vector3.yAxis)
+		east.CFrame = CFrame.fromMatrix(Vector3.new(RING, -MAST, 0), -Vector3.zAxis, Vector3.yAxis)
+		west.Parent, east.Parent = foot, foot
+		for _, side in { 1, -1 } do
+			local half = Instance.new("Beam")
+			half.Name = "Ring"
+			half.Attachment0, half.Attachment1 = west, east
+			half.CurveSize0, half.CurveSize1 = side * RING * 4 / 3, side * RING * 4 / 3
+			half.Segments = 24
+			half.Width0, half.Width1 = RING_LINE, RING_LINE
+			half.Color = ColorSequence.new(color)
+			half.Transparency = NumberSequence.new(0)
+			half.LightEmission, half.LightInfluence = 0.3, 0
+			half.FaceCamera = true
+			half.Enabled = false
+			half.Parent = foot
 		end
 		return foot
 	end
@@ -399,6 +501,57 @@ return function(
 		small.Value = HttpService:JSONEncode(things)
 	end
 
+	-- The mesas around the stadium. `away` is where the hangar is.
+	local function horizon(middle: Vector3, away: Vector3): Model
+		local ring = Instance.new("Model")
+		ring.Name = "Horizon"
+		ring.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
+		local pick = Random.new(7)
+		local hangar = Vector3.new(away.X - middle.X, 0, away.Z - middle.Z)
+		for index = 1, MESAS do
+			local turned = CFrame.Angles(0, (index + pick:NextNumber(-0.35, 0.35)) / MESAS * 2 * math.pi, 0)
+			local kind = items[MESA_ROCKS[index % #MESA_ROCKS + 1]]
+			local far, spin = pick:NextNumber(MESA_NEAR, MESA_FAR), pick:NextNumber(0, 2 * math.pi)
+			local share = pick:NextNumber(0.72, 1)
+			if not kind or hangar.Magnitude > 1 and hangar:Angle(turned.LookVector) < math.rad(FREE) then
+				continue
+			end
+			local mesa = Instance.new("Model")
+			local tall, wide = 0, 0
+			for _, mesh in kind.meshes do
+				local part = shown(kind, mesh)
+				part.CanCollide, part.CanQuery, part.CastShadow = false, false, false
+				part.Color = part.Color:Lerp(HAZE_COLOR, HAZE)
+				tall = math.max(tall, part.Position.Y + part.Size.Y / 2)
+				wide = math.max(wide, part.Size.X, part.Size.Y, part.Size.Z)
+				part.Parent = mesa
+			end
+			-- A low rock is stretched, or the stadium hides it.
+			local grow = Vector3.new(1, math.min(wide / tall, 2.2), 1) * (LARGEST / wide * share)
+			for _, part in mesa:GetChildren() :: { any } do
+				part.Size = (part.Size * grow):Min(Vector3.one * LARGEST)
+				part.Position *= grow
+			end
+			mesa.WorldPivot = CFrame.identity
+			mesa:PivotTo(CFrame.new(middle) * turned * CFrame.new(0, -MESA_LOW, -far) * CFrame.Angles(0, spin, 0))
+			mesa.Parent = ring
+		end
+		-- A part can't be that wide, but its mesh can. A cylinder lies along X.
+		local plain = Instance.new("Part")
+		plain.Name = "Plain"
+		plain.Anchored = true
+		plain.CanCollide, plain.CanQuery, plain.CanTouch, plain.CastShadow = false, false, false, false
+		plain.Size = Vector3.new(4, LARGEST, LARGEST)
+		plain.CFrame = CFrame.new(middle - Vector3.yAxis * PLAIN_LOW) * CFrame.Angles(0, 0, math.pi / 2)
+		plain.Color = (if list.colors then dustColor else SAND):Lerp(HAZE_COLOR, HAZE)
+		local wide = Instance.new("SpecialMesh")
+		wide.MeshType = Enum.MeshType.Cylinder
+		wide.Scale = Vector3.new(1, PLAIN / LARGEST, PLAIN / LARGEST)
+		wide.Parent = plain
+		plain.Parent = ring
+		return ring
+	end
+
 	local Wrecks = {}
 
 	function Wrecks.kit(): number
@@ -440,6 +593,34 @@ return function(
 				model.Parent = folder
 			end
 		end
+		-- The plants and loose stones that this map has. Each player's device stands up more of them around the camera
+		-- (src/client/GroundCover.luau).
+		local cover = ReplicatedStorage:FindFirstChild("GroundCover")
+		if cover then
+			cover:Destroy()
+		end
+		cover = Instance.new("Folder")
+		cover.Name = "GroundCover"
+		local isUsed: { [string]: boolean } = {}
+		for _, place in list.fixed do
+			isUsed[place.piece] = true
+		end
+		for _, item in list.models do
+			-- The carpet of a meadow is only ever there.
+			local isMeadow = string.match(item.name, "^Meadow") ~= nil
+			if isMeadow or (item.group == "plant" or item.group == "rubble") and isUsed[item.name] then
+				local model = Instance.new("Model")
+				model.Name = item.name
+				model:SetAttribute("Grows", item.group == "plant")
+				for _, mesh in item.meshes do
+					local part = shown(item, mesh)
+					part.CastShadow = item.group == "rubble"
+					part.Parent = model
+				end
+				model.Parent = cover
+			end
+		end
+		cover.Parent = ReplicatedStorage
 		-- The looks of those colors.
 		local colors = Instance.new("Folder")
 		colors.Name = "Looks"
@@ -485,7 +666,8 @@ return function(
 			if group == "rock" and place.scale and place.scale[1] < SMALL_BOULDER then
 				model.ModelStreamingMode = Enum.ModelStreamingMode.Default
 			end
-			if group == "rock" or group == "tree" or group == "plant" then
+			-- A rock that is set into a cliff already stands where it belongs.
+			if not place.set and (group == "rock" or group == "tree" or group == "plant") then
 				at = seated(at, model, group ~= "rock")
 			elseif group == "rubble" then
 				at = laid(at, model)
@@ -518,6 +700,13 @@ return function(
 			end
 		end
 		always.Parent = folder
+		-- Players' devices only put small plants and stones on the ground of the arena.
+		local cover = ReplicatedStorage:FindFirstChild("GroundCover")
+		if cover then
+			cover:SetAttribute("Middle", middle)
+			cover:SetAttribute("Reach", yard:GetAttribute("ArenaApothem") or COVERED)
+		end
+		horizon(middle, yard:GetPivot().Position).Parent = folder
 		folder.Parent = arena
 		return #folder:GetChildren()
 	end

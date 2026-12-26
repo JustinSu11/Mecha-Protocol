@@ -436,8 +436,13 @@ DIGITS = {1: "bcd", 2: "abged", 3: "abgcd", 4: "fgbc", 5: "afgcd", 6: "afgedc", 
 def number(sector):
     """The number of a sector, 150 studs high in the game, between the two gates of each of its segments."""
     w = Wreck(f"StadiumNumber{sector}", seed=3)
-    wide, tall, thick, foot, y = 40.0, 60.0, 11.5, 34.0, -3.4
+    wide, tall, thick, foot, y = 40.0, 60.0, 9.8, 34.0, -3.4
     w.box("slate", "machine", (wide + 20, 5, tall + 18), move(0, y + 3.5, foot + tall / 2), cut=1.5)
+    # A dark plate with a rim behind the digit. Without them its glow ran into the wall, and the 5 read as an S.
+    w.box("dark", "calm", (wide + 14, 1.0, tall + 12), move(0, y + 0.7, foot + tall / 2), cut=0.2)
+    for s in (-1, 1):
+        w.box("slate", "steel", (wide + 19, 2.2, 2.6), move(0, y + 0.4, foot + tall / 2 + s * (tall / 2 + 7.3)), cut=0.6)
+        w.box("slate", "steel", (2.6, 2.2, tall + 12), move(s * (wide / 2 + 8.2), y + 0.4, foot + tall / 2), cut=0.6)
     for s in (-1, 1):  # what holds it on the wall
         w.box("ochre", "calm", (wide + 24, 6, 4), move(0, y + 3, foot + tall / 2 + s * (tall / 2 + 10)), cut=0.8)
         for x in (-22, 22):
@@ -461,11 +466,12 @@ def number(sector):
         full = {(1, row) for row in range(5)} | {(0, 4), (0, 0), (2, 0)}
     for column, row in full:
         (x0, x1), (z0, z1) = x[column : column + 2], (foot + z[row], foot + z[row + 1])
-        # The outer corners are cut, as on the back of a jersey.
+        # The outer corners are cut a little, as on the back of a jersey. The top left of the 5 stays a sharp corner, and its belly
+        # is cut as little as the rest, or it turns into an S.
         free_ = lambda dx, dz: (column + dx, row + dz) not in full
-        points, cut = [], thick * 0.42
+        points, cut = [], thick * 0.22
         for (px, dx), (pz, dz) in (((x0, -1), (z0, -1)), ((x1, 1), (z0, -1)), ((x1, 1), (z1, 1)), ((x0, -1), (z1, 1))):
-            if free_(dx, 0) and free_(0, dz) and not free_(-dx, 0) and not free_(0, -dz):
+            if free_(dx, 0) and free_(0, dz) and not free_(-dx, 0) and not free_(0, -dz) and not (sector == 5 and dx < 0 and dz > 0):
                 points += [(px, pz - dz * cut), (px - dx * cut, pz)]
             else:
                 points.append((px, pz))
@@ -478,6 +484,107 @@ def number(sector):
         for corners in faces:
             w.face("tier", "calm", [(px, y, pz) for px, pz in corners], 0.0)
     return w
+
+
+# The axis of a pylon, and where its shaft starts and ends.
+PYLON = (15.0, 100.0, 440.0)
+
+
+def pylon():
+    """A round tower in front of the joint between two stands, with the flags of its sector. Without one, the stands look like one
+    long stripe. The idea is from the eleven towers of San Siro, which stand out of its wall and carry the roof:
+    https://en.wikipedia.org/wiki/San_Siro"""
+    w = Wreck("StadiumPylon", seed=11, base=Matrix(), span=20)
+    y, low, high = PYLON
+    axis = move(0, y, 0)
+    w.tube("slate", "machine", [(3, low - 48), (11, low - 24), (22, low)], axis, panels=6, faces=3)
+    # The walk around the shaft goes up in rings, one floor of the stands apart.
+    w.tube("bone", "calm", [(16, low), (16, high)], axis, panels=6, faces=3)
+    floors = int((high - low) // 15)
+    for k in range(floors):
+        z = low + k * 15
+        w.tube("red" if k % 5 == 0 else "bone", "steel", [(16, z - 1), (22, z), (22, z + 5.5), (16, z + 6)], axis, panels=6, faces=3)
+    # Its head: a wide crown with a ring of lamps, and a mast with a long flag.
+    w.tube("red", "calm", [(16, high), (30, high + 14), (30, high + 26), (22, high + 32)], axis, panels=8, faces=2, caps="steel")
+    w.tube("ochre", "calm", [(30, high + 13), (31.5, high + 14), (31.5, high + 17), (30, high + 18)], axis, panels=8, faces=2)
+    for k in range(16):
+        around = axis @ turn(k * 22.5)
+        points = [
+            around @ Vector((x, -31.2 * math.cos(math.pi / 16), high + 22 + z)) for x, z in ((-4, -2.5), (4, -2.5), (4, 2.5), (-4, 2.5))
+        ]
+        w.face("light", "calm", points, 0.0)
+    w.tube("bone", "steel", [(1.6, high + 30), (0.9, high + 104)], axis, panels=2, faces=3)
+    # The light up its front shines in the color of the sector.
+    w.box("tier", "calm", (4, 1.4, high - low - 14), move(0, y - 22.4, (low + high) / 2), cut=0.0)
+    for s in (-1, 1):
+        w.box("slate", "steel", (2.2, 2.6, high - low - 10), move(s * 3.2, y - 22.0, (low + high) / 2), cut=0.0)
+    # A flag on each side, from an arm under the crown. It hangs a little crooked and ends in two tails.
+    top, foot = high - 34, high - 214
+    for s in (-1, 1):
+        w.bar("bone", "steel", (s * 12, y, top + 3), (s * 66, y, top + 3), 3.2, cut=0.0)
+        w.bar("bone", "steel", (s * 14, y, top + 30), (s * 62, y, top + 4), 1.4, cut=0.0)
+        w.bar("bone", "steel", (s * 12, y, foot + 34), (s * 64, y, foot + 34), 1.6, cut=0.0)
+        flag(w, s * 45, y - 2.4, foot, top)
+    pennant(w, y, high + 66, high + 100)
+    w.block((44, 44, high - low + 30), move(0, y, (low + high) / 2 + 15))
+    return w
+
+
+def cloth(w, paint, grid):
+    """A cloth that is seen from both sides. `grid` has its rows from the foot up, each from the left to the right."""
+    verts = [p for row in grid for p in row]
+    wide = len(grid[0])
+    faces = [
+        (k * wide + i, k * wide + i + 1, (k + 1) * wide + i + 1, (k + 1) * wide + i) for k in range(len(grid) - 1) for i in range(wide - 1)
+    ]
+    behind = [(x, y + 0.6, z) for x, y, z in verts]
+    w.flat(paint, verts, faces, smooth=True)
+    w.flat(paint, behind, [tuple(reversed(face)) for face in faces], smooth=True)
+
+
+def flag(w, x, y, foot, top):
+    """A long flag in the color of the sector, with two pale stripes and a pale ring, 36 wide."""
+    sway = lambda u, t: y - 1.6 * math.sin(u * 5 + t * 7) * (1 - t) - 0.8 * math.sin(t * 15)
+    rows = 12
+
+    def sheet(paint, x0, x1, z0, z1, over, tails=0.0):
+        grid = []
+        for k in range(rows + 1):
+            row = []
+            for i in range(5):
+                u = i / 4
+                z = z0 + (z1 - z0) * k / rows
+                if k == 0:
+                    z += tails * (1 - abs(2 * u - 1))
+                px = x0 + (x1 - x0) * u
+                row.append((px, sway((px - x) / 36, (z - foot) / (top - foot)) - over, z))
+            grid.append(row)
+        cloth(w, paint, grid)
+
+    sheet("flag", x - 18, x + 18, foot, top, 0.0, 16.0)
+    for s in (-1, 1):
+        sheet("pale", x + s * 14.5 - 1.2, x + s * 14.5 + 1.2, foot + 8, top, 0.5)
+    # The ring: a cog, the sign of the mechyard.
+    middle, around = (foot + top) / 2 + 24, 24
+    ring = []
+    for k in range(around):
+        a, b = 2 * math.pi * k / around, 2 * math.pi * (k + 1) / around
+        far_ = 11.5 if k % 3 else 8.6
+        for r, c in ((5, a), (far_, a), (far_, b), (5, b)):
+            px, z = x + math.cos(c) * r, middle + math.sin(c) * r
+            ring.append((px, sway((px - x) / 36, (z - foot) / (top - foot)) - 0.7, z))
+    w.flat("pale", ring, [tuple(4 * k + i for i in range(4)) for k in range(around)])
+
+
+def pennant(w, y, low, high):
+    """The flag on the mast, which blows to one side."""
+    grid = []
+    for k in range(4):
+        t = k / 3
+        grid.append(
+            [(1 + 62 * u, y + 5 * math.sin(u * 7) * u, low + (high - low) * (u * 0.5 + t * (1 - u))) for u in (i / 8 for i in range(9))]
+        )
+    cloth(w, "flag", grid)
 
 
 KINDS = {"stand": stand, "screen": screen, "tower": tower}
@@ -493,6 +600,11 @@ def fronts():
             ([(x, front(z), z) for x, z in corners(80, 224, 292)], 54),
             ([BANK @ Vector((x, 2, z)) for x, z in corners(85, -22, 22)], 56),
         ],
+        "pylon": [
+            ([(x, PYLON[0] - 22, z) for x, z in corners(20, PYLON[1] - 20, PYLON[2])], PYLON[0] + 20),
+            ([(x, PYLON[0] - 30, z) for x, z in corners(29, PYLON[2] + 8, PYLON[2] + 32)], PYLON[0] + 30),
+            *(([(s * 45 + x, PYLON[0] - 4, z) for x, z in corners(18, PYLON[2] - 206, PYLON[2] - 30)], PYLON[0] + 4) for s in (-1, 1)),
+        ],
     }
 
 
@@ -503,9 +615,16 @@ def ring():
         yield kind, turn(i * 360 / SEGMENTS) @ move(0, RADIUS, 0)
 
 
+def pylons():
+    """Where the pylons stand: (number of the segment before it, Matrix). Between two screens there is a tower with floodlights in the
+    middle, and a pylon on each side of it, so something else stands in the wall every 1,500 studs."""
+    for i in range(1, SEGMENTS, 3):
+        yield i, turn((i + 0.5) * 360 / SEGMENTS) @ move(0, RADIUS / math.cos(math.pi / SEGMENTS), 0)
+
+
 def build():
-    """The three kinds of segments and the numbers of the sectors, like build() in wrecks.py."""
-    for thing in [make() for make in KINDS.values()] + [number(sector) for sector in range(1, SECTORS + 1)]:
+    """The three kinds of segments, the pylon and the numbers of the sectors, like build() in wrecks.py."""
+    for thing in [make() for make in KINDS.values()] + [pylon()] + [number(sector) for sector in range(1, SECTORS + 1)]:
         yield {"group": "edge", **describe(thing, GROW)}, list(pieces(thing, GROW))
 
 
@@ -518,3 +637,6 @@ def places():
         sector = i // (SEGMENTS // SECTORS) + 1
         for piece in (names[kind], f"StadiumNumber{sector}"):
             yield {"piece": piece, "at": [round(v * GROW, 3) for v in (x, y, z)] + turned, "tint": sector}
+    for i, matrix in pylons():
+        x, y, z, *turned = frame(matrix)
+        yield {"piece": "StadiumPylon", "at": [round(v * GROW, 3) for v in (x, y, z)] + turned, "tint": i // (SEGMENTS // SECTORS) + 1}

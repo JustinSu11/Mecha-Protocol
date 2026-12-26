@@ -72,8 +72,8 @@ def blot(where, middle, size, seed, up, rough=0.35, rays=0.0):
 def spill():
     """Oil that somebody lost on the road: a puddle, 60 studs wide in the game, and the drops from there to where it went."""
     wet, thick, pick = bmesh.new(), bmesh.new(), random.Random(4)
-    blot(wet, (0, 0), 9.5, 2, 0.24)
-    blot(thick, (-1.2, 0.6), 5.6, 7, 0.32)
+    blot(wet, (0, 0), 9.5, 2, 0.24, 0.6, 0.3)
+    blot(thick, (-1.2, 0.6), 4.6, 7, 0.32, 0.55)
     for i in range(9):
         blot(
             wet,
@@ -82,15 +82,15 @@ def spill():
             i,
             0.24,
         )
-    return [(wet, "print"), (thick, "deep")]
+    return [(wet, "oil"), (thick, "soak")]
 
 
 def scorch():
-    """Where something blew up on the road: black tongues around a black middle, 70 studs wide in the game."""
+    """Where something blew up on the road: burnt tongues around a darker middle, 70 studs wide in the game."""
     burnt, black = bmesh.new(), bmesh.new()
     blot(burnt, (0, 0), 8.6, 5, 0.24, 0.3, 1.5)
     blot(black, (0, 0), 4.6, 9, 0.32, 0.3, 1.3)
-    return [(burnt, "print"), (black, "deep")]
+    return [(burnt, "oil"), (black, "soak")]
 
 
 def marks():

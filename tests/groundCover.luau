@@ -1,0 +1,82 @@
+--!strict
+-- Justin on 2026-12-25: "Have an agent critique the details of the map". Two critics looked at pictures from Roblox and gave the
+-- ground 4 of 10: large flat sheets of one tan with hardly any plants or stones on them. They asked for at least one group of
+-- pebbles or dry shrubs for every 150 to 200 studs of open ground, in groups and not evenly sown, and nothing on lifts or cliffs.
+local fs = require("@lune/fs")
+local luau = require("@lune/luau")
+local roblox = require("@lune/roblox")
+local Vector3 = roblox.Vector3
+-- Stand-ins for what only Roblox has: repeatable numbers, and a soft noise.
+local function random(seed: number)
+	local state = seed % 2147483647
+	local function step(): number
+		state = (state * 48271 + 11) % 2147483647
+		return state / 2147483647
+	end
+	for _ = 1, 4 do
+		step()
+	end
+	return {
+		NextNumber = function(_, least: number?, most: number?): number
+			local low, high = least or 0, most or 1
+			return low + (high - low) * step()
+		end,
+	}
+end
+local Cover = luau.load(fs.readFile("src/shared/GroundCover.luau"), {
+	debugName = "GroundCover",
+	environment = setmetatable({ Vector3 = Vector3, Random = { new = random } }, { __index = getfenv() }),
+})()
+
+assert(Cover.CELL <= 200, "There is room for a group at least every 200 studs")
+local corner = Cover.cell(Vector3.new(-1, 40, Cover.CELL + 1))
+assert(corner.X == -1 and corner.Z == 1 and corner.Y == 0, "Squares go on on both sides of the middle, on one level")
+
+local there, plants, stones, count = 0, 0, 0, 0
+for x = -40, 39 do
+	for z = -40, 39 do
+		count += 1
+		local cell: any = Vector3.new(x, 0, z)
+		local patch = Cover.patch(cell)
+		local again = Cover.patch(cell)
+		assert((patch == nil) == (again == nil), "A square has the same answer each time")
+		if patch and again then
+			there += 1
+			assert(patch.at == again.at and patch.turn == again.turn, "A patch comes back to the same spot")
+			assert(patch.at.X > 0 and patch.at.X < Cover.CELL, "A patch lies in its own square")
+			assert(patch.at.Z > 0 and patch.at.Z < Cover.CELL, "A patch lies in its own square")
+			local grows, size = Cover.fits(patch, "loose")
+			assert(grows ~= nil and size > 0, "Loose ground takes every patch")
+			plants += if grows then 1 else 0
+			stones += if grows then 0 else 1
+			assert(Cover.fits(patch, "steep") == nil, "Nothing stays on a cliff")
+			assert(Cover.fits(patch, "road") ~= true, "Nothing grows on a road")
+		end
+	end
+end
+local share = there / count
+assert(share > 0.5 and share < 0.95, `Most squares have a patch, but not all: {share}`)
+assert(plants > there * 0.3 and stones > there * 0.3, "There are plants and stones")
+
+-- An outside critic on 2026-12-26 on pictures of Old Fairground from Roblox: "Lavender patches look like spilled paint", with no
+-- plants in them, and "Cover 60 % or more of each lavender area with 3D tufts". A patch is about 65 by 45 studs before it's grown.
+local covered, squares = 0, 0
+for x = 0, 19 do
+	for z = 0, 19 do
+		squares += 1
+		for level = 0, Cover.MEADOW do
+			local patch = Cover.patch(Vector3.new(x, level, z) :: any)
+			if patch then
+				local grows, size = Cover.fits(patch, "meadow")
+				if level > 0 then
+					assert(grows == true, "Only plants fill a meadow")
+					assert(Cover.fits(patch, "loose") == nil, "The carpet ends where the meadow ends")
+					assert(Cover.fits(patch, "road") == nil, "No meadow grows on a road")
+				end
+				covered += if grows then 65 * 45 * size * size else 0
+			end
+		end
+	end
+end
+local carpet = covered / (squares * Cover.CELL * Cover.CELL)
+assert(carpet > 0.6, `Plants cover more than 60 % of a meadow: {carpet}`)

@@ -15,9 +15,14 @@ the place of each fault. The bar is 8 on every point.
 | 7 | 7 to 8, only rocks, wrecks and readability at 7 | two cliffs beside a lift with one round lip all around, black lines in the rock picture, a car hill whose upper half was printed, three first views without a beam of light, pale stripes that end like tape, stones like little pyramids | cliffs in square blocks without a lip that runs all around, a rock picture without steep steps, every pressed car modeled up to the top and across the corners, first views measured with the camera of the game, pale rock that gets thinner at its ends, broken stones, round corners on patches and footprints |
 | 8 | 7 to 8, only rocks and lifts at 7 | cliff feet that looked melted, one rock in front of the player with a blurred picture, two boulders that hung on a cliff, drifts of sand with a hard rim on a brown road, thin splinters on cliffs, lift floors that stood crooked in their frames (only in our drawing) | cliff feet in upright steps down to the ground, a rock picture with more grain and small holes, and flakes in places, no boulder over an edge, blown sand around each lift, no threads of rock |
 | 9 | 8, only rocks at 7 | low shelves with soft slabs instead of blocks, a sharp ridge of sand where rock starts on gentle land, slivers one cell thick, a patch with the color of sand on a wall and a stretched picture on one rock (both only in our drawing) | shelves and gentle cliff feet break into blocks too, rock starts softly on gentle land, plates one cell thick come off |
-| 10 | 7, only rocks judged | one soft cliff foot at the edge of the map with pale patches on it, and the red color of rock on smooth sand, like paint | smooth sand keeps its color up to 45 degrees, the lowest steps of a cliff have no pale tops and break into smaller blocks, and 170 groups of fallen blocks lie in front of them (`put_fallen`) |
-| 11 | 7, 14 of 15 pictures at 8 | the round boulder at the foot of the last soft cliff looked like a stain, because its pale cap ended in the middle of a flat side, and the low steps behind it were still soft | fallen blocks have models of their own (`cliff_blocks` in `rocks.py`): flat breaks, clear edges, one color, a third of the triangles; four of them lie on those steps, and none lies in front of a steel wall or a dead mech |
-| 12 | **8, all four findings about rocks fixed** | loose stones on a slope hovered on its lower side | they lie on the slope as Roblox has it (`laid` in `wrecks.luau`) |
+| 10 | 8, only rocks at 7 | rock color painted on smooth sand, soft low steps at a cliff's foot | sand stays sand up to 45 degrees, fallen blocks on and in front of cliffs |
+| 11, 12 | 8 or better | small rocks like stains, stones that hover on slopes | fallen blocks with models of their own, stones laid on the real slope |
+| 13, real pictures from Roblox, two new critics | 4 to 6 | at the lowest graphics rocks crumple and lifts are holes, bare ground, hard-edged patches of dirt like camouflage, pale flat light, see-through slabs of light, cars like confetti, tidy rows, plates that hover on the giant, a stadium like one stripe | ground in one hue whose steps are only 6% apart, grass and stones around the camera, stronger sun and darker shade, thin beams, rusty and uneven hills of cars, a mech's trail through every place, torn plates that hang on their edge, rocks in the layers of the cliffs, lids on closed lifts, towers with flags, mesas behind the stadium |
+| 14, pictures from Roblox, two new critics | 5 to 7 | no shade under large things far away, cliffs in the middle distance like blurry facets, empty sand without roads, footprints like striped stickers, blurry screens, six equal beams, giant's ribs on top of the sand, a quarry like brickwork, rocks with drawn lines | shade and routes painted into the ground, 385 pieces of cliff wall set into the cliffs, larger plants and stones, a foot with a heel and toes, screens with our real mechs, only the light over the next place in full, drifts and torn plates at the ribs, a quarry in two large steps, 14 new rocks, hills of cars in batches of color |
+| 15, pictures from Roblox, two new critics | 6 to 7 | no visible shadow under large things because the sun stood too high, stacks made of car outlines on a bare box, terrain and rock pieces in two reds, blurry slopes, a giant without a face, beams that vanish in the sky, a lift number on its side, a building site and a quarry like blank boxes | a sun 39 to 51 degrees high that is always on the same side, with painted shadows that point the same way, deeper shade and less haze, crushed cars with depth, about 590 pieces of cliff wall and 900 strips of rubble, a face, dark joints and wear on the giant, one wide beam to the next place, the number upright beside the mech, broken bays and sawn walls |
+
+**The 8s of rounds 9 to 12 were too kind.** That critic had seen the earlier grades and looked at drawings. Three critics who hadn't gave the same
+drawings 4.9, 4.9 and 5.5. So a critic never hears an earlier grade or what was changed, and only real pictures from Roblox count.
 
 ## The references
 
@@ -30,6 +35,11 @@ the place of each fault. The bar is 8 on every point.
 
 ## Rules for the next arena
 
+- Look at it in Roblox early. Studio can show meshes that aren't uploaded yet (`EditableMesh`, in Edit), so a drawing is only for a first
+  impression.
+- Roblox draws a hard border between two materials of its terrain. So all loose ground has one hue, from loose sand to the road in steps of
+  about 6%, and a patch never differs in hue (`WORN` in `arena_export.py`).
+- The stands, a row of houses, a wall of steel or a line of rocks needs something else in it before the eye has counted the third equal piece.
 - Look at the view from every lift, from the height of a cockpit. The giant, a wreck or a lost mech stands within 13 degrees of its
   middle, at most 3,000 studs away and large enough to go to. `arena_places.py` puts one there and picks the direction.
 - The simple copy for weak phones stays under the ground as Roblox builds it, not under the height map. It stuck out of the cliffs
@@ -74,5 +84,53 @@ the place of each fault. The bar is 8 on every point.
 - No open ground wider than about 500 studs without something small on it.
 - Earth lies against whatever fell, in the color of the ground. Nothing stands on a neat cone.
 - Noise in steps draws rings into rock like the lines of a map. Break it into blocks instead (`Field.blocks` in `rocks.py`).
+- Far away Roblox casts no shadow and draws terrain as large facets. Shade at the foot of a large thing belongs into the ground, and what should
+  look like sharp rock from far away has to be a mesh.
+- A picture from Studio's Edit shows the lifts and shafts where the map was built, not where a match puts them. Show only the lift that is in use.
 - Draw the land the way `arena_ground.luau` builds it, with its blocks, steps and layers. Without them the cliffs look like
   smooth walls, and one round went into a fault that Roblox doesn't have.
+
+## The seven other maps
+
+They are built from the first arena's pieces with scripts of their own ([guide](../../models/map/arenas/README.md)). Fresh critics judged
+three or four of them at a time. From round 2 on they got the first arena's pictures too, as one of the arenas.
+
+| Round | Average grade of a map | What was worst | What changed |
+|---|---|---|---|
+| 1 | 3.9 to 5.0 | flat single-color ground, smooth walls for cliffs, nothing to go to in many first views | open ground filled, plants of each map's own kind, a goal in view of the lifts, the cliffs drawn as Roblox builds them |
+| 2 | 3.5 to 4.6, the first arena 4.8 | no fair at the fairground, crates for dead mechs, smeared cliff edges, ball-shaped trees, water like a sticker | stops of each map's show in front of the lifts, wrecks and cliffs of the first arena's seventh round, new tree crowns, gravel shores |
+| 3 (three maps) | 3.9 to 4.9, the first arena 5.3 | the crystals, coral and trees of a map in hardly any first view, plants in the color of the rock, a needle in the color of the cliffs, a fair of specks | crystals, coral and trees around the lifts, plants in a color of their own, a dark needle |
+| 4 | 4.0 to 5.1, the first arena 4.9 and 5.5 | nothing at the foot of the cliffs, small things spread too thin, rock and ground of one color, a wave like a wall | fallen blocks at the cliffs, twice as many stops, one beside the other, new rock and road colors, a wave of ice sheets with icicles and snow, a stronger geyser |
+| 5 (Dry Dock, the first arena's setup) | 5.8, by point 5 to 7 | small things like litter, borders of ground like cut paper, nothing that leads to the arch from the air, crates for wrecks | streets on trodden ground, one hue from loose ground to road, and from now on pictures out of Roblox instead of drawings |
+| 6 (all seven, the first real Roblox pictures, one critic for each map) | 4.8 to 5.3, by point 3 to 7 | the ground in patches, dark stairs on slopes, lava that was beige from far, lakes in two tones with a straight edge, landmarks that look built from blocks, small things without a place of their own | one kind of loose ground with footprints and tracks on it, lava of glowing tiles, lakes and acid with one color and waves, carved cliff walls, new coral, wave, crystals, chalk, lavender in rows and harbors |
+
+What they taught, on top of the rules above:
+
+- The ground under a lift is level in the direction the lift faces, to within 4 studs over its whole length. `LiftSites.luau` puts the
+  lift somewhere else if it isn't, and its view with it. 86 of the 224 lifts had only been leveled along the grid.
+- Water, ice, salt and lava lie at one height (`LEVEL` in `looks.py`). Painted by a noise alone they climb up the hills.
+- Lifts and the places of wrecks stand above water, lava and acid (`DRY` in `looks.py`). 6 lifts and 2 places of Slag Works lay 5 to 12
+  studs under its acid, and only a drawing from a lift showed it. `open_ground.py` stops at one that does.
+- Whatever `wrecks.luau` places on the ground gets the height of the ground added. Give it a height over the ground, never over zero, or a
+  camp stands 60 studs under a hill.
+- What says which map this is stands around the lifts, 330 to 1,100 studs away and at about their height. Spread evenly, 660 trees
+  were in view of only 6 to 8 of the 32 lifts (`put_groves` in `open_ground.py`).
+- Rock and ground differ by at least 15 (CIEDE2000), or a cliff has no foot.
+- Put a cliff of our drawing next to one from Roblox before a critic sees it. Blender takes a mesh made from arrays for smooth until told
+  otherwise, so for three rounds all cliffs were wax in our pictures and not in the game (`add_mesh` in `scene.py`).
+- Compare a drawing with the data of the game before a critic sees it. The ground's color that ran up the cliffs in round 2 was only in
+  our drawing.
+- Roblox draws a face only from the side it looks to. The rock of all seven landmarks was inside out, and Blender showed it like any
+  other. `Rock.mesh` in `nature.py` stops now at a mesh with a negative volume.
+- A change to a landmark can close a way under it. Icicles that end lower than 105 design studs cut two lifts off, so run the test matches
+  (`mixes.py`) after each one.
+- A tent, a boat or a cabin alone is litter to somebody 40 times as tall. In a street it reads as a place: what is tall behind, the
+  houses wall to wall, a road, what is parked in front, and trodden ground under all of it (`camps.py`).
+- Roblox makes a pale ground about 2.3 times as bright as its color, so salt, snow and sand burn out sooner than in a drawing. Studio can
+  show meshes that nobody uploaded (`AssetService:CreateEditableMesh` in a plugin), so look there first.
+- Roblox draws some terrain materials as hard cubes, among them Brick, Concrete, Pavement and WoodPlanks. On a slope they turn into dark
+  stairs, so they only lie on flat ground. Snow, LeafyGrass, Ice and Glacier are smooth, and any color and picture can go on them.
+- Cracked lava is beige from far, and glass is clear up close and a mirror from the next tile on. Lava is made of glowing tiles, and water
+  and acid of solid ones.
+- All eight arenas get the same brief, the same kinds of pictures and the same bar: 8 on all eight points. A grade next to another map says
+  nothing about the bar.

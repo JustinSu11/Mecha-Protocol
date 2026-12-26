@@ -44,7 +44,7 @@ import inside
 import rocks
 import stadium
 import wrecks
-from draw import LIGHTS, STONE
+from draw import LIGHTS, PRINT, STONE
 from wrecks import BORDER, GROW
 
 SIZE = 2048
@@ -92,6 +92,9 @@ COLORS = [
     (137, 110, 73),
     (131, 107, 78),  # crust
     (105, 78, 55),  # gravel
+    (99, 74, 53),  # warm layers of rock, which only arena_ground.luau adds
+    (95, 72, 50),  # shade
+    (84, 63, 44),  # its darkest step
 ]
 # The layers of rock from the bottom up: how thick each is in studs, and how much brighter than the rock's color.
 LAYERS = ((140, 1), (34, 0.91), (230, 1), (22, 0.91), (200, 1), (34, 1.2), (24, 1))
@@ -191,7 +194,7 @@ def loaded(wreck):
     be seen from far away, and would take most of the triangles."""
     places, list_ = [], []
     for paint, things in wreck.objects().items():
-        for thing in things if paint not in ("stain", *BORDER, "print", "worn", "deep") else ():
+        for thing in things if paint not in ("stain", *BORDER, "print", "worn", "deep", "oil", "soak") else ():
             p, _, _, three = wrecks.triangles(thing)
             three = [t for t in three if max(p[i][1] for i in t) > LOWEST]
             list_ += [[len(places) + i for i in t] for t in three]
@@ -524,7 +527,9 @@ def ground_picture(source, colors):
     slope = land.middles(source["slope"])
     earth = source["earth"][:-1, :-1] if "earth" in source else None
     lifts = np.c_[source["pads"], source["faces"]] if "faces" in source else ()
-    kind = land.paint(middles, slope, source["roads"], second, earth=earth, lifts=lifts)
+    more = {name: source[name] for name in ("shore", "blown", "yards") if name in source}
+    more["meadow"] = "meadow" in source
+    kind = land.paint(middles, slope, source["roads"], second, earth=earth, lifts=lifts, **more)
     if len(colors) > 6:
         kind[(kind == 4) & (slope < 9)] = 6
     color = np.array(colors, np.float32)[kind]
@@ -581,6 +586,8 @@ def plain_colors(wreck, cut):
         **LIGHTS,
         # One mesh stands on all sides of the arena, so it can't have the colors of the sectors.
         "tier": LIGHTS["light"],
+        "flag": "#a8703c",
+        "pale": darker(PRINT),
     }
 
 
@@ -680,7 +687,12 @@ def build(source, fixed, sheets, out, colors=COLORS, landmark=None, trees=None, 
     always = [make for name, make in wrecks.FIXED.items() if name[:4] != "road" and not (landmark and name == "fallen_giant")]
     if landmark:
         always.append(landmark)
-    kinds = [("module", wrecks.MODULES), ("fixed", dict(enumerate(always))), ("tree", trees), ("edge", stadium.KINDS)]
+    kinds = [
+        ("module", wrecks.MODULES),
+        ("fixed", dict(enumerate(always))),
+        ("tree", trees),
+        ("edge", {**stadium.KINDS, "pylon": stadium.pylon}),
+    ]
     count = collections.Counter(place["piece"] for place in fixed)
     # All that stands still goes into one mesh. Where there is much of it, each piece gets less, in steps of a tenth, so that maps
     # can share what they have in common.
@@ -826,6 +838,9 @@ def build(source, fixed, sheets, out, colors=COLORS, landmark=None, trees=None, 
         for key in ("stand", kind) if kind in fronts else ("stand",):
             _, _, photos, few, tree = pieces[key]
             shown(edge, photos, *few, tree, frame)
+    for _, frame in stadium.pylons():
+        _, _, photos, few, tree = pieces["pylon"]
+        shown(edge, photos, *few, tree, frame)
     result.append(edge.finish())
     for about, mesh in result:
         print(f"{about['name']}: {len(mesh[5])} triangles, uploaded at 1 to {about['scale']}")
