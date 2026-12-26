@@ -452,9 +452,9 @@ KINDS = {
 }
 
 _autumn = [("#b5592a", "#d08a3e"), ("#8f3530", "#b5523c"), ("#b8943a", "#d8b458")]
-_crystal = [("#d79af0", "#8f5cd6"), ("#f0a8dc", "#b45fc4"), ("#a9a4ff", "#5b55d6")]
+_crystal = [("#ffc4f0", "#e264cc"), ("#ffa8d8", "#d0509e"), ("#f2ccff", "#b46ae8")]
 _coral = [("#ffc27a", "#e4582a"), ("#a8ecd6", "#12917f"), ("#ffdc7a", "#dd9410")]
-_green = [("#4f9e32", "#76bd3a"), ("#2f8550", "#48a45c")]
+_green = [("#2b661f", "#47902a"), ("#1f5c3c", "#2f7c48")]
 COLORS = {
     "autumn": {"wood": "#6b4330", "leaf": _autumn[0][0], "leaf2": _autumn[0][1], "leaves": _autumn},
     "green": {"wood": "#71492f", "leaf": _green[0][0], "leaf2": _green[0][1], "leaves": _green},

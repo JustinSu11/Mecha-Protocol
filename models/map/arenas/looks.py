@@ -161,7 +161,7 @@ LEDGES = {"glacier": "#e3ecf3", "slag_works": "#a39a55"}
 # (https://www.miteco.gob.es/en/parques-nacionales-oapn/red-parques-nacionales/parques-nacionales/timanfaya/valores-naturales/ecosistemas-terrestres.html).
 # How large trees stand on the map next to how flora.py draws them. A big tree is 12 to 14 meters high, so it reaches a mech's knee.
 # Crystals and coral get a little higher, since they say which map this is.
-GROWN = {"crystal": 0.32, "coral": 0.34}
+GROWN = {"crystal": 0.32, "coral": 0.34, "green": 0.27}
 PLANTS = {
     "dry_dock": ("#d9bd86", "#a2977a", "#b9a79a"),
     "glacier": ("#cdb98c", "#8d7466", "#5d5049"),
