@@ -53,7 +53,7 @@ LOOKS = {
         light="#ad92d6",
         rock=("#8f8471", "#d6c9ae", "#6b604e", "#efe5cd"),
         road=("#b59c74", "#c9b38c", "#8f7850"),
-        second=("water", "#327189", "#215872", None),
+        second=("water", "#1f5b5e", "#17474a", None),
         haze="#bcdcee",
         sun=("#ffe9c4", 225, 38),
         trees="autumn",
@@ -216,11 +216,11 @@ MEASURED = {
         "Sandstone": [138, 156, 180],
     },
     # The earth a step darker and warmer than it was, so it stands against the sky. The ways, the trodden yards and the ground
-    # around the lifts are a good quarter darker than it, or nobody sees where they go. The two lavenders are dusty and as
-    # light as the earth: Roblox showed (94, 75, 98) as (184, 157, 182), far lighter than the sand, like spilled paint.
+    # around the lifts are a good quarter darker than it, or nobody sees where they go. The soil of the lavender fields has
+    # only a touch of lilac: flat violet there looked like paint, so the violet is in the flowers that stand on it (litter.py).
     "fairground": {
-        "LeafyGrass": [76, 61, 77],
-        "Grass": [69, 55, 73],
+        "LeafyGrass": [72, 57, 55],
+        "Grass": [68, 54, 53],
         "Ground": [120, 101, 78],
         "Salt": [103, 85, 65],
         "Mud": [88, 72, 55],

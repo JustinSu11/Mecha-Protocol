@@ -77,7 +77,7 @@ STOPS = {
     ),
     "fairground": (
         (
-            (("big_top", "red"), ("ferris_wheel", "teal", 1.1), ("helter_skelter", "red", 1.1)),
+            (("big_top", "red"), ("broken_wheel", "teal", 1.1), ("helter_skelter", "red", 1.1)),
             (("stall", "red"), ("stall", "bone"), ("stall", "teal"), ("carousel", "red"), ("stall", "ochre"), ("stall", "red"), ("stall", "teal", "flat")),
             (("caravan", "ochre"), ("truck", "teal"), ("caravan", "bone")),
         ),
@@ -87,7 +87,7 @@ STOPS = {
             (("caravan", "red"), ("caravan", "teal", "flat"), ("truck", "red")),
         ),
         (
-            (("coaster_ride", "red"), ("ferris_wheel", "red", 1.1), ("big_top", "red")),
+            (("coaster_ride", "red"), ("broken_wheel", "red", 1.1), ("big_top", "red")),
             (("stall", "ochre"), ("stall", "teal"), ("stall", "red"), ("carousel", "teal"), ("stall", "bone"), ("trodden_tent", "red"), ("stall", "teal")),
             (("caravan", "ochre"), ("caravan", "bone"), ("sedan", "red")),
         ),
@@ -337,6 +337,33 @@ def midway(placed, random):
             ("stall", move(x + side * 4, -3) @ quarter_turn, random.choice(("red", "ochre", "teal"))),
             ("garland", move(x + side * 2, 2) @ turn(90), "ochre"),
         ]
+    # What says old fair from a lift, around the street: two masts with flags, the great sign before the way in, a coaster
+    # that half fell down behind, and tents far out, some of them flat.
+    mid, back = (left + right) / 2, max(at.translation.y for _, at, _ in placed)
+    lead, other = random.sample(("red", "teal", "ochre"), 2)
+    more += [
+        ("fair_mast", move(left - 8, 13), lead),
+        ("fair_mast", move(right + 8, -2), other),
+        ("fair_sign", move(mid + random.uniform(-8, 8), -STREET - 11) @ turn(random.uniform(-12, 12)), lead),
+        ("fallen_coaster", move(mid + random.uniform(-10, 10), back + 11) @ turn(random.uniform(-15, 15)), other),
+    ]
+    for i, (x, y) in enumerate(
+        (
+            (left - 15, -6),
+            (left - 4, back + 5),
+            (right + 4, back + 8),
+            (right + 16, 12),
+            (mid - 20, -STREET - 8),
+            (mid + 22, -STREET - 9),
+        )
+    ):
+        x, y = x + random.uniform(-3, 3), y + random.uniform(-3, 3)
+        size = random.uniform(1.25, 1.75)
+        kind = "trodden_tent" if i in (0, 4) else "tent"
+        more.append((kind, move(x, y) @ turn(random.uniform(0, 360)) @ turn(0).Scale(size, 4), (lead, other)[i % 2]))
+    for i in range(3):  # carts that were left
+        at = move(mid + random.uniform(-30, 30), random.choice((-STREET - 4, back + 3))) @ turn(random.uniform(0, 360))
+        more.append(("caravan", at @ FLAT if i == 2 else at, ("bone", "ochre", "red")[i]))
     return more
 
 
