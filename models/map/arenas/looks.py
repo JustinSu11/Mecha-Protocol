@@ -114,7 +114,7 @@ GROUND = {
     # The black is a step lighter than fresh lava, and the rock is a warm brown-gray: darker, its walls in the shade were black in
     # Studio, and pale cold rock looked like concrete. The ways are tan, a good third lighter than the ground beside them.
     "caldera": dict(ground="#4c4443", road="#92644c", rock="#7c665b"),
-    "slag_works": dict(ground="#908c83", road="#66625e", rock="#665049"),
+    "slag_works": dict(ground="#908c83", road="#4c4845", rock="#665049"),
 }
 # How high the second ground of a map reaches, on the map of 6,400 studs: water, acid and lava stand level at this height, and salt
 # and ice lie in hollows below it.
@@ -164,7 +164,7 @@ CRUST = {
     "slag_works": ("#d9cc7a", 0.16),  # its crust has a color of its own (own_kinds)
 }
 # What lies on the ledges of the cliffs, where it isn't just paler rock: snow, and sulfur.
-LEDGES = {"caldera": "#5e4a43", "glacier": "#e3ecf3", "slag_works": "#a8936f"}
+LEDGES = {"caldera": "#5e4a43", "glacier": "#e3ecf3", "slag_works": "#8d7a66"}
 # What grows on the open ground: the color of the grass, of the bushes and of dead wood. The bushes are green samphire on the salt
 # (https://en.wikipedia.org/wiki/Tecticornia), dwarf birch under rime (https://en.wikipedia.org/wiki/Betula_nana) in the snow, and
 # lavender in its fields. On the lava grow only lichens, as in Timanfaya
@@ -284,7 +284,7 @@ BANDS = {
     "fairground": "#d8b083",
     "watch_hill": "#988d7c",
     "caldera": "#88483a",
-    "slag_works": "#8e5a38",
+    "slag_works": "#7c5a46",
 }
 
 # The maps whose ground is grass.
@@ -333,14 +333,14 @@ def own_kinds(name):
         ground = usual(name)["ground"]
         oily = "#4a4036"
         return {
-            1: ("Ground", mixed(ground, oily, 0.3)),
+            1: ("Ground", mixed(ground, oily, 0.12)),
             # The layers of the cliffs: slag gray, and pale dust on the ledges and tops.
-            5: ("Slate", "#605b5c"),
-            6: ("Basalt", "#958269"),
+            5: ("Slate", "#66544c"),
+            6: ("Basalt", "#80695a"),
             # Cracked slag crust, and dark oily earth: with the pale ash three grounds that keep apart.
-            8: ("Sandstone", "#76604f"),
+            8: ("Sandstone", mixed(ground, "#76604f", 0.45)),
             # Pure oil in patches on the pale ash looked like the coat of a cow.
-            9: ("Cobblestone", mixed(ground, oily, 0.6)),
+            9: ("Cobblestone", mixed(ground, oily, 0.22)),
         }
     if name == "caldera":
         # Two tones beside the black around the lava (ash() in lava.py): dark brown ash, and a dull burnt red toward the edge of
