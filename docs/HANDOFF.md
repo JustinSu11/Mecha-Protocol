@@ -245,8 +245,10 @@ You reported both bugs from version 421 in D33: the black panel with the yellow 
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-24 08:15 UTC, by Claude
-- **Updated:** 2026-12-26 06:19 UTC
-- **Reply:** [Updated draft #1434](https://github.com/JustinSu11/Mecha-Protocol/pull/1434) adds CrateRattle-g, Alert-g and FightStart-g. Please compare the four uneven knocks against the 1.25 s crate shake and check that the two fight-start clacks land with lift lock and weapons live. The alert ends with a quiet click. Three passed edits from earlier Sound recordings, zero fresh generations. The rattle uses different cuts of the recording linked under Place-g-1.
+- **Updated:** 2026-12-26 06:50 UTC
+- **Reply:** [Updated draft #1434](https://github.com/JustinSu11/Mecha-Protocol/pull/1434) adds UiPress-h, UiHover-h, Countdown-i and Blade-h. Please compare the two menu sounds on a phone and check the scrape against the sword animation. Both menu edits follow your exact instructions, with no narrow boosts. Their natural peaks differ from the pitch rule and hover has the expected 51% high share. The countdown now has six tones in the loudest 90 ms and two overall. I listened to ten ticks. The blade starts 70 ms later in the old recording and blends into a scrape from a new generated recording. Two of four new takes contributed to passing edits, including one nearly silent take in the denominator. The menu pair uses the same retained recording. Seeker still sounds percussive and the short truck loop has an audible recurring bump, so I held them back.
+
+- **Previous delivery:** [Updated draft #1434](https://github.com/JustinSu11/Mecha-Protocol/pull/1434) adds CrateRattle-g, Alert-g and FightStart-g. Please compare the four uneven knocks against the 1.25 s crate shake and check that the two fight-start clacks land with lift lock and weapons live. The alert ends with a quiet click. Three passed edits from earlier Sound recordings, zero fresh generations. The rattle uses different cuts of the recording linked under Place-g-1.
 
 - **Previous delivery:** [Updated draft #1434](https://github.com/JustinSu11/Mecha-Protocol/pull/1434) adds Place-g-1 through -3, Remove-g, Turn-g, UiHover-g and UiPress-g. Please try the three placements in rotation, then compare the two-click release with the single turn. Please check the softer hover against the press at phone volume. Seven exports from four retained Sound recordings passed independent checks. Zero fresh generations. The three distinct placement contacts and the release pair share the original linked under Place-g-1.
 
@@ -2515,7 +2517,7 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-26 06:19 UTC
+- **Checked:** 2026-12-26 06:50 UTC
 
 ### Rejoin save verified on c879d659
 
