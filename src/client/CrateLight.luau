@@ -33,6 +33,8 @@ local FLOATS_FROM, FLOATS_TO, PULL = 8.5, 12.5, 36
 local CURTAIN_OUT, CURTAIN_WIDE, CURTAIN_SINKS = 10.2, 1.7, 1
 -- Where the lamp stands that lights the crate and the part from the front.
 local KEY_AT, KEY_LIGHT = Vector3.new(7, 17, 19), 4
+-- How wide the white heat over the open crate is, as a share of the crate.
+local HEAT_WIDE = 0.95
 local SCRAP = { Color3.fromHex("59616c"), Color3.fromHex("2d333b"), Color3.fromHex("8a6a34") }
 local WHITE = Color3.new(1, 1, 1)
 
@@ -228,6 +230,28 @@ function CrateLight.build(
 	lamp.Brightness = 0
 	lamp.Parent = key
 
+	-- White heat over the open crate, or the light inside it is one flat color.
+	local heat = Instance.new("ParticleEmitter")
+	heat.Enabled = false
+	heat.Texture = FxImages.Glow
+	heat.LightEmission = 0.5
+	heat.LightInfluence = 0
+	heat.Brightness = PlayerSettings.flash(2)
+	heat.Rate = 8
+	heat.Lifetime = NumberRange.new(0.5)
+	heat.Speed = NumberRange.new(0)
+	heat.LockedToPart = true
+	heat.Size = NumberSequence.new(size.X * HEAT_WIDE)
+	heat.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(0.5, 0.35),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	heat.ZOffset = 1
+	local mouth = spot()
+	mouth.Position = root * Vector3.new(0, seam, 0)
+	heat.Parent = mouth
+
 	local beats = Celebration.beats(times, look.pulses)
 	local floor = CFrame.lookAlong(root.Position + Vector3.yAxis * 1.15, Vector3.yAxis, Vector3.zAxis)
 	local beaten = 0
@@ -288,6 +312,8 @@ function CrateLight.build(
 			it.trail.Color = ColorSequence.new(pale, tint)
 		end
 
+		heat.Enabled = hasCrate and since >= 0 and glow > 0.35
+		heat.Color = ColorSequence.new(tint:Lerp(WHITE, 0.8))
 		if motes then
 			motes.Enabled = now >= times.rattle and since < -BREATH
 			motes.Rate = count(look.motes) * (0.35 + 0.65 * charge)

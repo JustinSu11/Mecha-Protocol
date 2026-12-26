@@ -223,7 +223,7 @@ end
 
 -- How far the part came out of the crate, from 0 to 1. It shoots a little too far and settles.
 function Celebration.rise(since: number): number
-	return if since <= 0 then 0 else 1 - math.exp(-6.5 * since) * math.cos(7 * since)
+	return if since <= 0 then 0 else 1 - math.exp(-5 * since) * math.cos(5 * since)
 end
 
 -- How far the part has turned, in radians: fast at first, then slowly on.
@@ -236,9 +236,10 @@ function Celebration.shape(times: Times, now: number): number
 	return 1 - smooth(times.show, times.show + 0.35, now)
 end
 
--- How far the view has moved on from the crate to the part, from 0 to 1.
+-- How far the view has moved on from the crate to the part, from 0 to 1. It keeps up with the part, which would leave the
+-- top of the screen otherwise.
 function Celebration.follow(times: Times, now: number): number
-	return smooth(times.burst - 0.05, times.burst + 0.5, now)
+	return smooth(times.burst - 0.05, times.burst + 0.4, now)
 end
 
 -- How far the light of the hangar is down, from 0 to 1.

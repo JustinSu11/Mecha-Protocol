@@ -61,6 +61,12 @@ for grade = 1, 12 do
 	-- The name stands next to a bright shape first, and next to the part itself soon after.
 	assert(Celebration.shape(times, times.show) == 1 and Celebration.shape(times, times.show + 0.4) == 0)
 	assert(math.abs(Celebration.rise(times.ends - times.burst) - 1) < 0.02, "the part came to rest")
+	-- 17 studs up for the part, 16 for the view, which starts 4 studs lower. The screen shows about 13 studs above its middle.
+	for step = 0, 60 do
+		local after = step / 60
+		local ahead = 17 * Celebration.rise(after) + 4 - 16 * Celebration.follow(times, times.burst + after)
+		assert(ahead < 9, "the view keeps up with the part, so it never leaves the top of the screen")
+	end
 	assert(Celebration.dim(grade, times, times.land) == 0, "the hangar is as bright as ever until the crate has landed")
 	assert(Celebration.dim(grade, times, times.ends) == 0, "the hangar gets all of its light back")
 	assert(Celebration.dim(grade, times, times.show) <= 0.7, "the hangar stays visible behind the show")
