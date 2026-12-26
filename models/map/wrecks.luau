@@ -103,7 +103,10 @@ local LARGEST = 2048
 local COVERED = 7800
 -- How far under the ground of the arena the mesas start. Around them lies a plain, this wide and this deep. The hollows of the arena
 -- are up to 452 studs deep, and a plain at 450 covered one like snow.
-local MESA_LOW, PLAIN, PLAIN_LOW = 225, 28400, 700
+local MESA_LOW, PLAIN, PLAIN_LOW = 225, 60000, 700
+-- Between the mesas and in front of them lie low ridges: how many, how near and far, and how high at most next to the mesas. With 30
+-- towers alone on a pale plate that ended in a knife edge, seven critics on 2026-12-26 called it unfinished.
+local RIDGES, RIDGE_NEAR, RIDGE_FAR, RIDGE_HIGH = 46, 10600, 15500, 0.34
 -- How deep the foot of a tree is in the ground.
 local FOOT = 5
 -- Boulders below this scale end at half the height of a normal mech. They load and leave with the player, like fallen blocks.
@@ -601,11 +604,19 @@ return function(
 		ring.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
 		local pick = Random.new(7)
 		local hangar = Vector3.new(away.X - middle.X, 0, away.Z - middle.Z)
-		for index = 1, MESAS do
-			local turned = CFrame.Angles(0, (index + pick:NextNumber(-0.35, 0.35)) / MESAS * 2 * math.pi, 0)
-			local kind = items[MESA_ROCKS[index % #MESA_ROCKS + 1]]
+		for index = 1, MESAS + RIDGES do
+			local isRidge = index > MESAS
+			local turned = CFrame.Angles(
+				0,
+				(index + pick:NextNumber(-0.35, 0.35)) / (if isRidge then RIDGES else MESAS) * 2 * math.pi,
+				0
+			)
+			local kind = items[if isRidge then "Wall" else MESA_ROCKS[index % #MESA_ROCKS + 1]]
 			local far, spin = pick:NextNumber(MESA_NEAR, MESA_FAR), pick:NextNumber(0, 2 * math.pi)
 			local share = pick:NextNumber(0.72, 1)
+			if isRidge then
+				far, share = pick:NextNumber(RIDGE_NEAR, RIDGE_FAR), pick:NextNumber(0.5, 1)
+			end
 			if not kind or hangar.Magnitude > 1 and hangar:Angle(turned.LookVector) < math.rad(FREE) then
 				continue
 			end
@@ -621,13 +632,15 @@ return function(
 				part.Parent = mesa
 			end
 			-- A low rock is stretched, or the stadium hides it.
-			local grow = Vector3.new(1, math.min(wide / tall, 2.2), 1) * (LARGEST / wide * share)
+			local grow = Vector3.new(1, math.min(wide / tall, 2.2) * (if isRidge then RIDGE_HIGH else 1), 1)
+				* (LARGEST / wide * share)
 			for _, part in mesa:GetChildren() :: { any } do
 				part.Size = (part.Size * grow):Min(Vector3.one * LARGEST)
 				part.Position *= grow
 			end
 			mesa.WorldPivot = CFrame.identity
-			mesa:PivotTo(CFrame.new(middle) * turned * CFrame.new(0, -MESA_LOW, -far) * CFrame.Angles(0, spin, 0))
+			local low = if isRidge then PLAIN_LOW else MESA_LOW
+			mesa:PivotTo(CFrame.new(middle) * turned * CFrame.new(0, -low, -far) * CFrame.Angles(0, spin, 0))
 			mesa.Parent = ring
 		end
 		-- A part can't be that wide, but its mesh can. A cylinder lies along X.
@@ -638,7 +651,10 @@ return function(
 		plain.Size = Vector3.new(4, LARGEST, LARGEST)
 		plain.CFrame = CFrame.new(middle - Vector3.yAxis * PLAIN_LOW) * CFrame.Angles(0, 0, math.pi / 2)
 		-- The sun shines on all of it at once, so it's far darker than the ground, or the arena stands on a white table.
-		plain.Color = (if list.colors then dustColor else SAND):Lerp(Color3.new(), 0.4):Lerp(HAZE_COLOR, HAZE)
+		local ground = list.colors and list.colors.ground
+		plain.Color = if ground
+			then Color3.fromHex(ground):Lerp(Color3.new(), 0.45):Lerp(HAZE_COLOR, HAZE / 2)
+			else (if list.colors then dustColor else SAND):Lerp(Color3.new(), 0.4):Lerp(HAZE_COLOR, HAZE)
 		local wide = Instance.new("SpecialMesh")
 		wide.MeshType = Enum.MeshType.Cylinder
 		wide.Scale = Vector3.new(1, PLAIN / LARGEST, PLAIN / LARGEST)

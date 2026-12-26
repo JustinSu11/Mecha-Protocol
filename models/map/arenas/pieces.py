@@ -274,6 +274,7 @@ def main(name):
                     "rock": hexed(look["loose"], "Rock"),
                     "dust": hexed(look["dust"], "Sand"),
                     "stone": hexed(look["stone"], "Limestone"),
+                    "ground": hexed(look["ground"], "Sand"),
                     # The ledges of a rock, on a map that names a color for them in GROUND (looks.py).
                     **({"top": hexed(look["top"], "Rock")} if "top" in look else {}),
                     # Glacier Steps: the floors of the places and what was pressed into them are packed snow, not earth.
