@@ -90,7 +90,7 @@ def car_shape(kind, detail):
     axles, door = (rear + 0.8, front - 0.84), (r0 + r1) / 2 - 0.05
     along_ = [rear, c0, r0, r1, c1, front]
     if detail < 3:
-        along_ += [door, front - 0.18]
+        along_ += [door, front - 0.18] if detail < 2 or r1 - r0 > 1.5 else [front - 0.18]
     if detail < 2:
         along_ += [rear + 0.16, axles[0], (c1 + front) / 2, r1 - 0.12, r0 + 0.12]
     if detail < 1:
@@ -121,6 +121,8 @@ def car_shape(kind, detail):
                 (0.65, top - 0.02 - 0.02 * cabin),
                 (0.3, top),
             ]
+            if detail == 1:
+                half = [half[0], (0.995, (sill + belt) / 2 + 0.02), half[3], (0.89, belt + 0.01), half[6], (0.62, top - 0.02), half[8]]
             if detail == 2:
                 half = [(0.95, 0.1), (0.995, belt - 0.07), (0.87, belt + 0.015), (0.74, lip), (0.58, top)]
         else:
@@ -295,6 +297,7 @@ def crushed(w, paint, frame, kind=0, detail=1, front=None, deep=1.25, press=(0.5
     if front:
         plane, out = np.array(w.base @ front[0]), np.array(front[1])
     verts, polygons, uvs, round_ = w._mesh(paint, 0.0)
+    first = len(polygons)
     for places, some in parts:
         there = places @ whole[:3, :3].T + whole[:3, 3]
         inside = -((there - plane) @ out) / grown if front else None
@@ -316,6 +319,7 @@ def crushed(w, paint, frame, kind=0, detail=1, front=None, deep=1.25, press=(0.5
             polygons.append(tuple(new[i] for i in face))
             uvs.append(tuple(shown(view, *p) for p in at))
             round_.append(True)
+    w.cars.append((paint, first, len(polygons)))
 
 
 def deep_car(w, points):
@@ -363,6 +367,8 @@ def pressed(w, frame, wide, tall, foot, paint, detail=None):
     step_, a, b = 0.0, dice.uniform(0, 6.28), dice.uniform(0.18, 0.3)
     for k in range(rows):
         z = tall * k / rows
+        # The lowest cars of a batch that lies on another one are pushed in and dark: a stack is batches of four or five layers.
+        under = k == 0 and foot > 3 and detail is None
         if k % 2 == 0:
             step_ = dice.uniform(-0.45, 0.45)
         # Deeper in lie more cars, in the dark. Without them the cars hang on a flat wall.
@@ -390,7 +396,9 @@ def pressed(w, frame, wide, tall, foot, paint, detail=None):
             # The cars of a layer follow the same slow waves, so that dark lines run between the layers.
             wave = lambda v, k=k: 0.2 * math.sin(v * b + a + k * 0.35)
             slope = math.degrees(math.atan(wave(middle + 0.5) - wave(middle - 0.5)))
-            aside = dice.uniform(-0.25, 0.4) + step_ + (dice.uniform(0.3, 0.9) if across and dice.random() < 0.4 else 0)
+            aside = (
+                dice.uniform(-0.25, 0.4) + (-0.7 if under else step_) + (dice.uniform(0.3, 0.9) if across and dice.random() < 0.4 else 0)
+            )
             tilt, roll = dice.uniform(3, 9 if dice.random() < 0.8 else 15) * dice.choice((-1, 1)), dice.uniform(-6, 9)
             lies = (
                 frame
@@ -401,10 +409,10 @@ def pressed(w, frame, wide, tall, foot, paint, detail=None):
             )
             high = foot + z
             share = min(high / 26, 1)  # what lies low carries the others and is the flattest
-            look = car_detail(high) if detail is None else detail
+            look = 3 if under else car_detail(high) if detail is None else detail
             crushed(
                 w,
-                paint(lies.translation),
+                CORE if under else paint(lies.translation),
                 lies,
                 kind,
                 look,
@@ -426,43 +434,57 @@ def cornered(w, frame, tall, foot, paint):
             crushed(w, paint(lies.translation), lies, w.random.randrange(4), car_detail(z), (frame @ Vector((0, 0.6, 0)), out), 1.6)
 
 
-# What the cars of a junkyard wear. From far away a heap is calm: rust, gray, dusty blue and dusty white, and the lower third of a
-# stack is darker, because the sun and the rain don't get there. No more than three strong colors are in a stack, each as one
-# group of cars that came in together.
-QUIET = {"auto_rust": 0.2, "auto_core": 0.02, "auto_slate": 0.24, "auto_gray": 0.25, "auto_blue": 0.17, "auto_bone": 0.18}
-SHADED = {"auto_rust": 0.25, "auto_core": 0.08, "auto_slate": 0.36, "auto_gray": 0.24, "auto_blue": 0.1, "auto_bone": 0.03}
+# What the cars of a junkyard wear. From far away a stack is one quiet color with dark folds, or its cars are confetti: seven of ten
+# wear its own paint, and the rest one that is close to it, in groups. One stack in two has a clump of cars in a strong color on its
+# front and on its back.
+QUIET = {
+    "auto_slate": ("auto_blue", "auto_rust"),
+    "auto_gray": ("auto_slate", "auto_rust"),
+    "auto_blue": ("auto_slate", "auto_rust"),
+    "auto_bone": ("auto_gray", "auto_rust"),
+    "auto_rust": ("auto_gray", "auto_slate"),
+}
 STRONG = ("auto_red", "auto_teal", "auto_ochre", "auto_orange")
+# Roblox draws no shade between the cars, so the paint has to: what each paint becomes one step deeper in the shade.
+DARKER = {
+    "auto_bone": "auto_gray",
+    "auto_gray": "auto_shade",
+    "auto_blue": "auto_slate",
+    "auto_slate": "auto_shade",
+    "auto_rust": "auto_shade",
+    "auto_shade": CORE,
+    CORE: CORE,
+}
+# How much of the sky the cars around one see where it is one step darker, and where it is another one.
+SHADES = (0.12, 0.05)
 GROUP = 34  # how many square meters of a stack one group of about nine cars covers
 
 
-def batch(w, frame, size):
-    """The paint of the cars of one stack, for the place of each: cars that lie together are alike, as they were brought here."""
-    dice, (wide, deep, tall) = w.random, size
+def batch(w, frame, size, main=None, strong=None):
+    """The paint of the cars of one stack, for the place of each: cars that lie together are alike, as they were brought here. `main`
+    is the paint of most of them, and `strong` that of its one bright clump on each side."""
+    dice, (wide, deep, tall) = random.Random(w.random.getrandbits(32)), size
     count = max(6, round(2 * (wide + deep) * tall / GROUP))
-    main = dice.choice(("auto_slate", "auto_gray", "auto_blue", "auto_bone"))
-    places, paints = [], []
-    strong = (dice.sample(STRONG, 3) * count)[: max(1, round(count * 0.11))]
+    main = main or dice.choice(list(QUIET))
+    places = []
     for n in range(count):
         x, y = dice.uniform(-0.5, 0.5) * wide, dice.uniform(-0.5, 0.5) * deep
         if dice.random() < wide / (wide + deep):
             y = dice.choice((-0.5, 0.5)) * deep
         else:
             x = dice.choice((-0.5, 0.5)) * wide
-        z = (n + 0.5) / count * tall
-        places.append(frame @ Vector((x, y, z)))
-        shares = SHADED if z < tall * 0.36 else QUIET
-        paints.append(dice.choices(list(shares), [v * (2.5 if p == main else 1) for p, v in shares.items()])[0])
-    for n, paint in zip(dice.sample(range(count), len(strong)), strong):
-        paints[n] = paint
+        places.append(frame @ Vector((x, y, (n + 0.5) / count * tall)))
     seeds = np.array(places)
-
-    def paint(place):
-        # A group is wider than it is high.
-        away = ((seeds - place) * (1, 1, 2.2)) ** 2
-        near = paints[int(away.sum(1).argmin())]
-        return "auto_rust" if dice.random() < 0.07 else near
-
-    return paint
+    # A group is wider than it is high.
+    away = lambda place: (((seeds - place) * (1, 1, 2.2)) ** 2).sum(1)
+    paints = dice.choices((main, *QUIET[main]), (0.76, 0.15, 0.09), k=count)
+    if strong:
+        # One on its front and one on its back, so that everybody sees one, and not down in the shade.
+        for side in (-0.5, 0.5):
+            spot = Vector((dice.uniform(-0.3, 0.3) * wide, side * deep, dice.uniform(0.35, 0.8) * tall))
+            for n in away(frame @ spot).argsort()[: 2 if count > 24 else 1]:
+                paints[n] = strong
+    return lambda place: paints[int(away(place).argmin())]
 
 
 def car_wall(w, x, y, turned, long, high, deep, slid=False):
@@ -500,13 +522,16 @@ def car_wall(w, x, y, turned, long, high, deep, slid=False):
             if 0 <= j < count and gaps[gap] and talls[j] > talls[i]:
                 leans[i] = (j - i) * w.random.uniform(11, 15)
     thick = lambda share: deep * 0.86 * (1 - 0.36 * share)
+    # Stacks side by side have colors of their own, and every second one has a bright clump.
+    looks = random.Random(w.random.getrandbits(32))
+    mains, bright = looks.sample(list(QUIET), len(QUIET)), looks.sample(STRONG, 2)
     tip = w.random.uniform(-3.5, 3.5)
     for i, tall in enumerate(talls):
         wide, at, out, lean = widths[i], middles[i], outs[i], leans[i]
         # It stands on its lower edge, or the slot under a leaning one would be a gap.
         stand = here @ move(at, out, -wide / 2 * abs(math.sin(math.radians(lean)))) @ turn(lean, "Y")
         stand = stand @ turn(tip + w.random.uniform(-1.5, 1.5), "X")
-        paint = batch(w, stand, (wide, thick(0.4), tall))
+        paint = batch(w, stand, (wide, thick(0.4), tall), mains[i % len(mains)], bright[i // 2 % 2] if i % 2 else None)
         levels = max(2, round(tall / 6))
         high_ = tall / levels
         sizes = []
@@ -588,8 +613,8 @@ def car_wall(w, x, y, turned, long, high, deep, slid=False):
     for i, gap in enumerate(gaps):
         if gap:
             tall = min(talls[i], talls[i + 1]) - 2.5
-            front = max(outs[i], outs[i + 1]) - thick(tall / high) / 2 + 4.5
-            back = min(outs[i], outs[i + 1]) + thick(tall / high) / 2 - 4.5
+            front = max(outs[i], outs[i + 1]) - thick(tall / high) / 2 + 3
+            back = min(outs[i], outs[i + 1]) + thick(tall / high) / 2 - 3
             # From one stack to the other, and not out of the far side of one that leans away from here.
             ends = [
                 middles[k] + side * min(max(0, side * tall * math.tan(math.radians(leans[k]))), widths[k] / 2 - 1)
@@ -606,9 +631,104 @@ def car_wall(w, x, y, turned, long, high, deep, slid=False):
                     size[0],
                     tall,
                     0,
-                    lambda place: w.random.choice((CORE, "auto_rust")),
-                    3,
+                    lambda place: w.random.choice(("auto_shade", "auto_shade", "auto_rust", "auto_slate")),
                 )
+
+
+# How far, in studs of the map, one has to get away from a face of a heap to stand before it, and how many looks try to.
+CLEAR, RAYS = 12, 8
+# How far one looks for what takes the light from a car, and how wide around it the shade is evened out.
+SKY, SOFT = 40, 2.6
+
+
+def seen(w):
+    """A heap of cars without the faces that nobody can see, and with darker cars where little light gets: in its folds, between its
+    batches and low in it."""
+    dice = np.random.default_rng(5)
+    verts, faces, starts = [], [], {}
+    for look, (places, polygons, *_) in w.meshes.items():
+        first, starts[look] = len(verts), len(faces)
+        verts.extend(places)
+        faces.extend(tuple(first + i for i in face) for face in polygons)
+    tree, points = BVHTree.FromPolygons(verts, faces), np.array(verts)
+    a, b, c, d = (points[[face[k * len(face) // 4] for face in faces]] for k in range(4))
+    normal = np.cross(c - a, d - b)
+    size = np.linalg.norm(normal, axis=1)
+    normal /= np.maximum(size, 1e-9)[:, None]
+    beside = np.cross(normal, np.where(np.abs(normal[:, 2:]) < 0.9, (0, 0, 1), (1, 0, 0)))
+    beside /= np.maximum(np.linalg.norm(beside, axis=1), 1e-9)[:, None]
+    above = np.cross(normal, beside)
+
+    def looks(which, far):
+        """From a place on each of these faces one way out: how far one sees, up to `far` studs."""
+        lean, around = np.sqrt(dice.uniform(0, 0.95, (len(which), 1))), dice.uniform(0, 2 * math.pi, (len(which), 1))
+        way = lean * (np.cos(around) * beside[which] + np.sin(around) * above[which]) + np.sqrt(1 - lean**2) * normal[which]
+        u, v = dice.uniform(0.06, 0.94, (2, len(which), 1))
+        root = (a[which] * (1 - u) + b[which] * u) * (1 - v) + (d[which] * (1 - u) + c[which] * u) * v + normal[which] * 0.03
+        free = np.zeros(len(which))
+        for n, (p, q) in enumerate(zip(root.tolist(), way.tolist())):
+            at, q, gone = Vector(p), Vector(q), 0.0
+            while gone < far:
+                hit, side, _, long = tree.ray_cast(at, q, far - gone)
+                gone = far if hit is None else gone + long + 0.01
+                if hit is None or side.dot(q) > 0:  # Roblox draws only the front of a face, so one looks through its back
+                    break
+                at = hit + q * 0.01
+            free[n] = gone if q.z >= 0 else min(gone, p[2] / -q.z * 4)  # nobody stands under the ground
+        return free
+
+    # The large dark faces behind the cars show through many narrow gaps, so they always stay.
+    kept = np.zeros(len(faces), bool)
+    core = starts[CORE, 0.0]
+    kept[core : core + len(w.meshes[CORE, 0.0][1])] = size[core : core + len(w.meshes[CORE, 0.0][1])] > 18
+    for _ in range(RAYS):
+        hidden = np.flatnonzero(~kept & (size > 1e-6))
+        kept[hidden] = looks(hidden, CLEAR) >= CLEAR
+    # A face that no look got out of, between others that are seen, would be a hole in a car.
+    edges = {}
+    for n, face in enumerate(faces):
+        for i, j in itertools.pairwise((*face, face[0])):
+            edges.setdefault((min(i, j), max(i, j)), []).append(n)
+    pairs = np.array([two for two in edges.values() if len(two) == 2])
+    pairs = np.concatenate((pairs, pairs[:, ::-1]))
+    count = lambda weights=None: np.bincount(pairs[:, 0], weights, len(faces))
+    kept |= (count() > 2) & (count(kept[pairs[:, 1]]) == count()) & (size > 1e-6)
+    # How much of the sky each car sees, with the cars around it, or single dark cars would be spots.
+    cars, spots, light = [], [], []
+    for look, first, last in w.cars:
+        mine = np.arange(first, last) + starts[look, 0.0]
+        mine = mine[kept[mine]]
+        if len(mine):
+            from_ = dice.choice(mine, 24, p=size[mine] / size[mine].sum())
+            cars.append((look, mine))
+            spots.append(a[mine].mean(0))
+            light.append((looks(from_, SKY) >= SKY).mean())
+    spots, light, high = np.array(spots), np.array(light), points[:, 2].max()
+    paints = {n: look for look, first in starts.items() for n in range(first, first + len(w.meshes[look][1]))}
+    for (look, mine), spot in zip(cars, spots):
+        near = np.exp(-((spots - spot) ** 2).sum(1) / SOFT**2)
+        # The sun and the rain bleach what lies high.
+        shade = (near @ light) / near.sum() + 0.2 * (spot[2] / high - 0.5)
+        for least in SHADES:
+            # A strong color stays in one clump, up to where it is really dark.
+            look = DARKER.get(look, look if least == SHADES[0] else "auto_shade") if shade < least else look
+        for n in mine:
+            paints[n] = (look, 0.0)
+    old, w.meshes = w.meshes, {}
+    for source, first in starts.items():
+        places, polygons, uvs, round_ = old[source]
+        new = {}
+        for k in np.flatnonzero(kept[first : first + len(polygons)]).tolist():
+            look = paints[first + k]
+            mesh = w._mesh(*look)
+            for i in polygons[k]:
+                if (look, i) not in new:
+                    new[look, i] = len(mesh[0])
+                    mesh[0].append(places[i])
+            mesh[1].append(tuple(new[look, i] for i in polygons[k]))
+            mesh[2].append(uvs[k])
+            mesh[3].append(round_[k])
+    return w
 
 
 def scrap(w, paint, frame, long):
@@ -2784,7 +2904,7 @@ def car_hill(name):
     seed, long, high, deep = HILLS[name]
     w = Wreck(name, seed)
     car_wall(w, 0, 0, 0, long, high, deep)
-    return w
+    return seen(w)
 
 
 def hill(w, name, x, y, turned):
@@ -4623,7 +4743,7 @@ def scrap_heap():
     w.put("dumper", move(92, 4) @ turn(100), "ochre")
     for x, y, t in ((-30, -28, 20), (58, -30, 80), (34, 36, 150), (-52, 27, 10)):
         car(w, w.random.choice(FREIGHT), move(x, y) @ turn(t))
-    return w
+    return seen(w)
 
 
 def blast_wall():
@@ -4953,6 +5073,8 @@ def pieces(wreck, grow):
         parts = [list_]
         while any(len(part) > MOST or max(sides(places, part)) > LONGEST for part in parts):
             parts = [half for part in parts for half in halves(places, part)]
+        if max(sides(places, list_)) <= LONGEST:  # no more meshes than it needs
+            parts = shared_out(places, list_, math.ceil(len(list_) / MOST))
         for k, mine in enumerate(parts):
             used = {i: m for m, i in enumerate(dict.fromkeys(i for three in mine for i in three))}
             pick = lambda values: [values[i] for i in used]
@@ -4964,6 +5086,16 @@ def sides(places, part):
     """How long the box around some triangles is along each axis."""
     used = {i for three in part for i in three}
     return [max(places[i][k] for i in used) - min(places[i][k] for i in used) for k in range(3)]
+
+
+def shared_out(places, part, count):
+    """Cuts some triangles across their longest side into as many equal parts as there are in `count`, each in one place."""
+    if count < 2:
+        return [part]
+    long_ = sides(places, part)
+    k = long_.index(max(long_))
+    ordered, cut = sorted(part, key=lambda three: sum(places[i][k] for i in three)), len(part) * (count // 2) // count
+    return shared_out(places, ordered[:cut], count // 2) + shared_out(places, ordered[cut:], count - count // 2)
 
 
 def halves(places, part):

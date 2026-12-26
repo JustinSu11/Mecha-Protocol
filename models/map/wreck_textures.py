@@ -968,7 +968,7 @@ def car_end(kind, seed, behind=False):
             inner = 0.64 if name != "coupe" else 0.4
             p.lamp(
                 [(side * wide * a, z) for a, z in ((inner, z0 + 0.02), (0.96, z0 + 0.02), (0.96, z1), (inner, z1))],
-                color("7f241a"),
+                color("6d2018"),
                 kind == 1 and side < 0,
             )
             p.lamp(
@@ -976,7 +976,7 @@ def car_end(kind, seed, behind=False):
                     (side * wide * a, z)
                     for a, z in ((inner + 0.03, z0 + 0.04), (inner + 0.12, z0 + 0.04), (inner + 0.12, z1 - 0.02), (inner + 0.03, z1 - 0.02))
                 ],
-                color("9b9688"),
+                color("7c776a"),
             )
     else:
         grille = p.area([(-wide * 0.58, z0 - 0.01), (wide * 0.58, z0 - 0.01), (wide * 0.6, z1 - 0.01), (-wide * 0.6, z1 - 0.01)])
@@ -997,7 +997,7 @@ def car_end(kind, seed, behind=False):
                 ring = p.round(x, (z0 + z1) / 2, 0.135)
                 p.put(ring, CHROME)
                 p.put(p.round(x, (z0 + z1) / 2, 0.115), color("1a1715") if gone else color("918f83"))
-                p.put(p.round(x - 0.03, (z0 + z1) / 2 + 0.03, 0.045), color("5a5046") if gone else color("cfcfc6"), 0.8)
+                p.put(p.round(x - 0.03, (z0 + z1) / 2 + 0.03, 0.045), color("5a5046") if gone else color("a9a89d"), 0.8)
             else:
                 p.lamp([(x - 0.15, z0), (x + 0.15, z0), (x + 0.15, z1 - 0.02), (x - 0.15, z1 - 0.02)], color("8b887b"), gone)
                 p.lamp(
