@@ -520,3 +520,37 @@ Previous G version, returned by Justin.
 - **Critic:** passed with separate lift and weapon clacks at 0.13 and 0.57 s and no beep.
 - **Prompt:** 2.2-second close field recording of one heavy shell striking thick tank armor. Start at contact, the loudest instant. A deep, blunt hull thump and gritty steel crunch land together. The same vibration fades steadily into a low, uneven panel shudder, silent by the end. Muted highs, clean headroom. No launch, approach, second swell, distinct echoes, ringing or distortion. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
 - **Made with:** Codex's sound generator. Second recording [WAV](raw/FightStart-g-arm.wav).
+
+### Unplug
+
+- **Reference:** measured, [Power goes down](https://freesound.org/people/noirenex/sounds/159399/), 0:00: Whole 29/71/0/0 with peaks at 188, 258, 328 and 469 Hz. From [MEASURED.md](MEASURED.md).
+- **Built on:** [Power goes down](https://freesound.org/people/noirenex/sounds/159399/), 0:00
+- **Idea:** Bring the motor down, then let the catches go.
+- **Prompt:** Starts immediately. Electric motor powers off in 1.2 seconds. The motor's rich low whirr sweeps steadily down in pitch from 470 Hz to 150 Hz, collapses into silence, and a pair of catches click open. Soft dry close recording. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/Unplug-g.wav). Folded to mono, trimmed at 0.0810 s, adjusted 0 to 180 Hz by +4 dB, 220 to 770 Hz by +2 dB, 800 to 22000 Hz by -6 dB, faded the edges and set linear gain for a 1.2 s Vorbis export.
+- **Ours:** `Unplug-g.ogg` I blended the 1.05 s power-down into 190 ms from raw/Place-g-1.wav at 4.48 s, with a 40 ms equal-power join and the catches at 64% peak. Whole 27/62/10/1, treble -24 dB, peaks 352, 47 and 258 Hz. Decay 1.13 s.
+- **Critic:** passed with a drop from 350 to 170 Hz before the clamps release.
+
+### Skate
+
+- **Reference:** measured, [Last Raven boosters](https://www.youtube.com/watch?v=Tlmswau6--I&t=1s), 0:01: At 1.6 s the glide measures 25/38/11/26, peaks 47, 211, 398 and 4266 Hz. From [MEASURED.md](MEASURED.md).
+- **Built on:** [Last Raven boosters](https://www.youtube.com/watch?v=Tlmswau6--I&t=1s), 0:01
+- **Idea:** Retain the motor whine while softening the bright edge for small speakers.
+- **Prompt:** Already moving, continuous close recording from a motorized skate skimming over coarse concrete at full speed. Loud gritty wheels grinding the pavement with a wavering electric whirr around 350 Hz under the friction. A sustained scrape and pitched buzz together. Constant speed for 4.5 seconds with identical texture at both ends of a seamless loop. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/Skate-h.wav). Folded to mono, trimmed at 0.1400 s, adjusted 0 to 200 Hz by +6 dB, 3000 to 21000 Hz by -5 dB, joined the ends with a 0.25 s equal-power crossfade and rotated by 2 s and set linear gain for a 4 s Vorbis export.
+- **Ours:** `Skate-h.ogg` Whole 29/49/17/5, treble -14 dB, peaks 141, 703 and 328 Hz. Four seconds of rolling friction.
+- **Critic:** passed by measurement with a steady motor and changing scrape. I could hear the rhythmic pattern on repeat. Check it during a long turn.
+
+### Arena
+
+- **Reference:** measured, [Mars match background](https://www.youtube.com/watch?v=JIR4yolAHxg&t=30s), 0:30: Whole 81/16/2/1 with peaks at 47, 211, 281 and 352 Hz. From [MEASURED.md](MEASURED.md).
+- **Built on:** [Mars match background](https://www.youtube.com/watch?v=JIR4yolAHxg&t=30s), 0:30
+- **Idea:** Compare a slow original electronic pulse to a music-free wash of wind and far machinery. Keep both clear of foreground combat.
+- **Prompt:** Seamless stereo game ambience. Standing on a heap of broken machines in a vast dry wasteland. A broad low wind moves across rusted wrecks. A continuous heavy industrial drone from far away, muffled diesel rumble and faint rattling sheet metal carried on the air. Soft unchanging background texture with deep bass and just a little upper air. Already playing at the first instant. Constant level and perspective through the end, ends on the same wind and machinery as the beginning, no foreground events. No music, speech, or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/Arena-d.wav). Folded to mono, trimmed at 0.6500 s, adjusted 0 to 140 Hz by -2 dB, 145 to 760 Hz by -6 dB, 2900 to 22000 Hz by +6 dB, joined the ends over 1 s and rotated by 15 s and set linear gain for a 30 s Vorbis export.
+- **Ours:** `Arena-d.ogg` Wind and distant machinery only. Whole 61/35/3/0, treble -34 dB, peaks 117, 234 and 469 Hz.
+- **Critic:** passed with a clean loop boundary. Check the louder passing rumble at 18 to 25 s against combat.
+- **Prompt:** Seamless 80 BPM original instrumental background music. Dark electronic industrial slow beat. Clean bright ticking high hats and dusty brushed snare over pulsing low bass, hazy sustained synth chords, muted metal taps. Crisp percussion is clearly present on every beat with airy high-frequency detail. Mids audible on phone. No lead melody or vocals. Consistent quiet backdrop, 4/4, begins immediately full groove. No drop or intro. Same beat and texture throughout for a seamless loop. No music, speech, or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/Arena-c.wav). Folded to mono, trimmed at 0.0000 s, adjusted 200 to 2500 Hz by +5 dB, 3150 to 22000 Hz by -5 dB, joined the ends over 10 ms and rotated by 30 s and set linear gain for a 60 s Vorbis export.
+- **Ours:** `Arena-c.ogg` The original instrumental has 80 evenly spaced percussion accents in 60 s. Whole 90/8/0/2, treble -17 dB, peaks 47, 117 and 305 Hz. The last sentence of the generation prompt conflicted with the instrumental request. The result is music.
+- **Critic:** passed with a clean wrap. The internal join at 30.01 s dips for 10 ms. Listen for the lighter beat there.
