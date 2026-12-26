@@ -19,7 +19,6 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from draw import (
-    CARS,
     FLAGS,
     FREIGHT,
     LIGHTS,
@@ -62,7 +61,7 @@ EYES = 36
 NEAR = 28
 
 
-def flat_car(w, at, wide, tall, near):
+def flat_car(w, at, wide, tall, near, paint):
     """One pressed car in the side of a heap: bent ends, open wheel arches, and a cabin with dark windows and a roof that caved in.
     `at` is its lower left corner on the heap, in the frame of `pressed`. A `near` one has about 50 triangles, the others half of them."""
     dice = w.random
@@ -80,7 +79,6 @@ def flat_car(w, at, wide, tall, near):
             u, v = 1 - u, 0.8 - v
         return at(x0 + u * wide_, back - out + yaw * (u - 0.5) * wide_, z0 + v * high + lift * (u - 0.5))
 
-    paint = dice.choice(CARS)
     dark, (left, low, right, up) = w._rect("machine", 1.8, 0.8), w._rect("calm", 4.4, 1.5)
     spot = lambda u, v: (left + (right - left) * u, low + (up - low) * v)
     deep = out + 0.2
@@ -129,124 +127,193 @@ def flat_car(w, at, wide, tall, near):
     w.piece(paint, (p(1, 0.12, 0.08), p(1, 0.12, deep), p(1, waist[-1], deep), p(1, waist[-1], 0)), (left, low, right, up))
 
 
-def pressed(w, frame, wide, tall, foot):
+def pressed(w, frame, wide, tall, foot, paint):
     """Pressed cars on the outside of a heap: its foot is along X, and it is seen from -Y. Every car is one of its own and stands out
     more or less than the others, and every row is shifted, so the heap has no flat side and no grid. `foot` is how high this
-    piece starts."""
+    piece starts, and `paint(n, z)` is the paint of the nth car of a row at the height z."""
     rows, places = max(1, round(tall / 1.5)), max(1, round(wide / 4.4))
     for k in range(rows):
-        slid = w.random.uniform(-0.45, 0.45) * wide / places
+        slid = w.random.uniform(-0.18, 0.18) * wide / places
         for i in range(places):
             corner = Vector(((i / places - 0.5) * wide + slid, 0, tall * k / rows))
             at = lambda x, y, z, corner=corner: frame @ (corner + Vector((x, y, z)))
-            flat_car(w, at, wide / places, tall / rows, foot + corner.z < NEAR)
+            flat_car(w, at, wide / places, tall / rows, foot + corner.z < NEAR, paint(i + 2 * k, foot + corner.z))
 
 
-def cornered(w, frame, tall, foot):
+def cornered(w, frame, tall, foot, paint):
     """Cars that lie across the corner of a pressed block, or it's a straight post from the bottom to the top."""
     rows = max(1, round(tall / 1.5))
     for k in range(rows):
         if w.random.random() < 0.55:
             wide, aside = w.random.uniform(3.6, 4.6), w.random.uniform(-0.8, 0.8)
             turned = frame @ turn(w.random.uniform(-24, 24)) @ move(aside - wide / 2, w.random.uniform(0.2, 0.7), tall * k / rows)
-            flat_car(w, lambda x, y, z, turned=turned: turned @ Vector((x, y, z)), wide, tall / rows, foot + tall * k / rows < NEAR)
+            z = foot + tall * k / rows
+            flat_car(w, lambda x, y, z, turned=turned: turned @ Vector((x, y, z)), wide, tall / rows, z < NEAR, paint(k, z))
+
+
+# A scrapyard presses its cars in batches, so a heap shows large patches of related paints. From dark to pale: burnt, bare steel,
+# rust and faded, and how many of the patches are each.
+BATCHES = (
+    ("core", "core", "rusted"),
+    ("old_slate", "old_slate", "core"),
+    ("old_orange", "old_orange", "rusted"),
+    ("old_bone", "old_bone", "faded"),
+)
+SHARES = (0.2, 0.2, 0.34, 0.26)
+
+
+def batch(w, beside):
+    """One batch of cars, not the same as those `beside` it, as its number and its paints. In some rust every third car still has
+    bright paint, so two bright ones are never side by side."""
+    free = [k for k in range(len(BATCHES)) if k not in beside]
+    k = w.random.choices(free, [SHARES[k] for k in free])[0]
+    bright = w.random.choice(("orange", "ochre", "red", "teal")) if k == 2 and w.random.random() < 0.6 else None
+    return k, lambda n: bright if bright and n % 3 == 0 else w.random.choice(BATCHES[k])
 
 
 def car_wall(w, x, y, turned, long, high, deep, slid=False):
-    """Pressed cars piled up into a long heap that gets narrower toward its top, with loose cars that stick out of it and lie at its
-    foot. Its stacks end at uneven heights and stand up to 11 studs of the game further out or back, or the heap is a flat wall. If
-    it `slid`, its last stack stands as high as the others, and what stood there lies in front of it."""
-    here, count = move(x, y) @ turn(turned), max(2, round(long / 11))
-    wide = long / count
-    ends = lambda i: 0.62 if i == 0 or (i == count - 1 and not slid) else 1
-    talls = [high * w.random.uniform(0.62, 1.0) * ends(i) for i in range(count)]
+    """Pressed cars piled up into a heap of leaning stacks, with loose cars that stick out of it and a skirt of fallen ones at its
+    foot. A stack stands further out or back than the one beside it, and may be half as high. There are dark slots between some,
+    and a low one toppled against its neighbor. If it `slid`, its last stack stands high, and what stood there lies in front of
+    it."""
+    here, count = move(x, y) @ turn(turned), max(2, round(long / 15))
+    odd = w.random.randrange(2)
+    # A slot after every third stack, the others lean on each other.
+    gaps = [w.random.uniform(3.2, 5.0) if i % 3 == odd else 0.0 for i in range(count - 1)]
+    widths = [w.random.uniform(0.8, 1.2) for _ in range(count)]
+    widths = [v * (long - sum(gaps)) / sum(widths) for v in widths]
+    middles = [sum(widths[:i]) + sum(gaps[:i]) + widths[i] / 2 - long / 2 for i in range(count)]
+    talls = [high * (w.random.uniform(0.76, 1.0) if i % 2 != odd or count < 3 else w.random.uniform(0.45, 0.66)) for i in range(count)]
+    if slid:
+        talls[-1] = high * 0.92
+    outs = [deep * w.random.uniform(0.07, 0.1) * (1 if i % 2 else -1) for i in range(count)]
+    leans = [w.random.uniform(-3, 3) for _ in range(count)]
+    # A low stack beside a slot fell against the higher one over there, in a long heap two of them.
+    low = [i for i in range(count) if talls[i] < high * 0.7]
+    for i in w.random.sample(low, min(len(low), 1 + (count > 6))):
+        for j, gap in ((i - 1, i - 1), (i + 1, i)):
+            if 0 <= j < count and gaps[gap] and talls[j] > talls[i]:
+                leans[i] = (j - i) * w.random.uniform(11, 15)
+    thick = lambda share: deep * 0.86 * (1 - 0.3 * share)
+    patches = []  # for each stack: where each of its batches ends, its number and its paints
     for i, tall in enumerate(talls):
-        at = (i - (count - 1) / 2) * wide
+        bands, top = [], w.random.uniform(6, 22)
+        while not bands or bands[-1][0] < tall:
+            beside = [bands[-1][1]] if bands else []
+            if i:
+                beside.append(next((k for end, k, _ in patches[i - 1] if end > top - 8), patches[i - 1][-1][1]))
+            bands.append((top, *batch(w, beside)))
+            top += w.random.uniform(15, 30)
+        patches.append(bands)
+    for i, tall in enumerate(talls):
+        wide, at, out, lean = widths[i], middles[i], outs[i], leans[i]
+        # It stands on its lower edge, or the slot under a leaning one would be a gap.
+        stand = here @ move(at, out, -wide / 2 * abs(math.sin(math.radians(lean)))) @ turn(lean, "Y") @ turn(w.random.uniform(-2, 2), "X")
+
+        def paint(n, z, bands=patches[i]):
+            return next((pick for end, _, pick in bands if end > z), bands[-1][2])(n)
+
         levels = max(2, round(tall / 8.5))
-        for k in range(levels):  # stacks that were put down one by one, so none stands straight on the other
+        high_ = tall / levels
+        sizes = []
+        for k in range(levels):  # batches that were put down one by one, so none stands straight on the other
             share = (k + 0.5) / levels
-            thick, aside = deep * (1 - 0.5 * share) * w.random.uniform(0.92, 1.14), w.random.uniform(-2.2, 2.2)
-            for side in (-1, 1):
-                size = (wide * w.random.uniform(1.09, 1.2), thick / 2 * 1.06, tall / levels * 1.04)
-                block = (
-                    here
-                    @ move(at + w.random.uniform(-0.6, 0.6), side * thick / 4 + aside + w.random.uniform(-0.7, 0.7), share * tall - 0.4)
-                    @ turn(w.random.uniform(-7, 7))
-                    @ turn(w.random.uniform(-3, 3), "Y")
-                )
-                w.box("core", "rust", size, block, bare="b")
-                foot = share * tall - 0.4 - size[2] / 2
-                pressed(w, block @ turn(180 if side > 0 else 0) @ move(0, -size[1] / 2, -size[2] / 2), size[0], size[2], foot)
-                for end, beside in ((90, i + 1), (270, i - 1)):
-                    # The ends of the heap, what stands higher than its neighbor, and what is thicker: every stack gets narrower
-                    # toward its own top, so a low one leaves an edge of a high one bare.
-                    if not 0 <= beside < count or foot + size[2] > talls[beside] - 1:
-                        pressed(w, block @ turn(end) @ move(0, -size[0] / 2, -size[2] / 2), size[1], size[2], foot)
-                        out = 1 if end == 90 else -1
-                        corner = block @ move(out * size[0] / 2, side * size[1] / 2, -size[2] / 2)
-                        cornered(w, corner @ turn(math.degrees(math.atan2(out, -side))), size[2], foot)
-                    else:  # where it stands further out than the stack beside it
-                        strip = min(4.4, size[1])
-                        out = side * (1 if end == 90 else -1) * (size[1] - strip) / 2
-                        pressed(w, block @ turn(end) @ move(out, -size[0] / 2, -size[2] / 2), strip, size[2], foot)
-        for _ in range(2):
-            z = w.random.uniform(EYES * 0.9, tall) if tall > EYES else w.random.uniform(0.5, tall)
-            out = deep / 2 * (1 - 0.5 * z / tall)
-            side = w.random.choice((-1, 1))
-            crushed(
-                w,
-                w.random.choice(FREIGHT),
-                here
-                @ move(at + w.random.uniform(-5, 5), side * (out + 0.4), z - 0.6)
-                @ turn(w.random.uniform(-26, 26) + w.random.choice((0, 180)))
-                @ turn(w.random.uniform(-14, 14), "Y")
-                @ turn(w.random.uniform(-20, 20), "X"),
-                w.random.randrange(4),
+            size = (wide * w.random.uniform(0.95, 1.04), thick(share) * w.random.uniform(0.92, 1.08), high_ * 1.04)
+            shifted = move(w.random.uniform(-0.5, 0.5), w.random.uniform(-0.8, 0.8), share * tall - 0.4)
+            block = stand @ shifted @ turn(w.random.uniform(-4, 4))
+            sizes.append(size)
+            w.box("core", "rust", size, block, bare="b")
+            foot = share * tall - 0.4 - size[2] / 2
+            for face in (0, 180):
+                pressed(w, block @ turn(face) @ move(0, -size[1] / 2, -size[2] / 2), size[0], size[2], foot, paint)
+            for end, beside, slot in ((90, i + 1, i), (270, i - 1, i - 1)):
+                side = 1 if end == 90 else -1
+                # The ends of the heap, what stands higher than its neighbor, and both sides of a slant.
+                if not 0 <= beside < count or foot + size[2] > talls[beside] - 1 or max(abs(lean), abs(leans[beside])) > 5:
+                    pressed(w, block @ turn(end) @ move(0, -size[0] / 2, -size[2] / 2), size[1], size[2], foot, paint)
+                    for face in (-1, 1):
+                        corner = block @ move(side * size[0] / 2, face * size[1] / 2, -size[2] / 2)
+                        cornered(w, corner @ turn(math.degrees(math.atan2(side, -face))), size[2], foot, paint)
+                    continue
+                # What one sees of its side in a slot, further in so that the slot stays open, or where it stands out.
+                for face in (-1, 1):
+                    seen = 5.0 if gaps[slot] else face * (out - outs[beside])
+                    if seen > 1.5:
+                        inset = 1.2 if gaps[slot] else 0.0
+                        along_side = move(face * side * (size[1] - seen) / 2, -size[0] / 2 + inset, -size[2] / 2)
+                        pressed(w, block @ turn(end) @ along_side, seen, size[2], foot, paint)
+        for k in range(0, levels, 2):
+            two = sizes[k : k + 2]
+            box = (max(s[0] for s in two) + 1.6, sum(s[1] for s in two) / len(two) + 2.4, high_ * len(two))
+            w.block(box, stand @ move(0, 0, high_ * (k + len(two) / 2) - 0.4))
+        # On one side of most tops lie a few more rows, or every stack ends flat.
+        top = thick(1 - 0.5 / levels)
+        more, aside = min(w.random.uniform(2.5, 5.5), high - tall), w.random.choice((-1, 1))
+        if more > 2:
+            size = (wide * w.random.uniform(0.4, 0.6), top * w.random.uniform(0.7, 0.9), more)
+            block = (
+                stand @ move(aside * (wide - size[0]) / 2, w.random.uniform(-1, 1), tall + more / 2 - 0.5) @ turn(w.random.uniform(-6, 6))
             )
-        # What fell off lies at its foot.
-        for side in (-1, 1):
-            for _ in range(w.random.choice((2, 3, 4))):
-                x_, out = at + w.random.uniform(-0.55, 0.55) * wide, deep / 2 + w.random.uniform(0.6, 8) ** 1.1
-                over = turn(180, "X") @ move(0, 0, -1.2) if w.random.random() < 0.35 else Matrix()
-                lies = turn(w.random.uniform(0, 360)) @ turn(w.random.uniform(-9, 9), "Y") @ over
-                crushed(w, w.random.choice(CARS), here @ move(x_, side * out, -0.1) @ lies, w.random.randrange(4))
-        # Whole cars stick out between the pressed ones as high as a mech looks.
+            w.box("core", "rust", size, block, bare="b")
+            w.block((size[0] + 1.6, size[1] + 2.4, size[2]), block)
+            for face, long_, out in ((0, 0, 1), (180, 0, 1), (90, 1, 0), (270, 1, 0)):
+                place = block @ turn(face) @ move(0, -size[out] / 2, -more / 2)
+                pressed(w, place, size[long_], more, tall, paint)
+        # Its top is cars too.
+        for a in range(max(1, round(wide / 3.0))):
+            for b in range(max(1, round(top / 3.6))):
+                x_ = (a + 0.5) / max(1, round(wide / 3.0)) * wide - wide / 2 + w.random.uniform(-0.7, 0.7)
+                y_ = (b + 0.5) / max(1, round(top / 3.6)) * top - top / 2 + w.random.uniform(-0.8, 0.8)
+                lies = turn(w.random.choice((0, 90, 90, 180, 270)) + w.random.uniform(-28, 28))
+                tipped = turn(w.random.uniform(-11, 11), "Y") @ turn(w.random.uniform(-11, 11), "X")
+                heaped = w.random.uniform(0.9, 1.4) if w.random.random() < 0.2 else w.random.uniform(0, 0.7)
+                raised = more if more > 2 and aside * x_ > wide * 0.05 else 0.0
+                place = stand @ move(x_, y_, tall - 0.9 + heaped + raised) @ lies @ tipped
+                car(w, paint(a + 2 * b, tall - 1), place, True)
+        # Whole cars stick out between the pressed ones as high as a mech looks, and along its upper edges.
+        spots = []
         for side in (-1, 1):
             for z in np.arange(0.1, min(tall * 0.85, EYES), 2.5):
                 for k in range(2):
                     if w.random.random() < 0.09:
-                        out = deep / 2 * (1 - 0.5 * z / tall)
-                        x_ = at + (k - 0.5) * wide / 2 + w.random.uniform(-1.4, 1.4)
-                        lies = turn(w.random.uniform(-9, 9) + w.random.choice((0, 180))) @ turn(w.random.uniform(-6, 6), "Y")
-                        crushed(
-                            w,
-                            w.random.choice(CARS),
-                            here @ move(x_, side * (out + w.random.uniform(-0.1, 0.5)), z) @ lies @ turn(w.random.uniform(-7, 7), "X"),
-                            w.random.randrange(4),
-                        )
-        for _ in range(2):
-            crushed(
-                w,
-                w.random.choice(FREIGHT),
-                here
-                @ move(at + w.random.uniform(-4, 4), w.random.uniform(-0.2, 0.2) * deep, tall - 0.3)
-                @ turn(w.random.uniform(0, 360))
-                @ turn(w.random.uniform(-9, 9), "Y"),
-                w.random.randrange(4),
-            )
-        # Along its upper edges and its corners the cars stick out, or the heap ends in the straight lines of a box.
-        edges = [(at + (j - 1) * wide / 3, side * deep * 0.25, tall - 0.5, 0) for side in (-1, 1) for j in range(3)]
-        if i in (0, count - 1):
-            end = -1 if i == 0 else 1
-            for side in (-1, 1):
-                for j in range(1, round(tall / 5)):
-                    share = 1 - 0.5 * j * 5 / tall
-                    edges.append((at + end * wide * 0.5, side * deep / 2 * share, j * 5, 90))
-        for x_, y_, z, t in edges:
-            lies = turn(t + w.random.uniform(-38, 38)) @ turn(w.random.uniform(-14, 14), "Y") @ turn(w.random.uniform(-16, 16), "X")
-            crushed(w, w.random.choice(CARS), here @ move(x_, y_, z) @ lies @ move(w.random.uniform(0.2, 0.9)), w.random.randrange(4))
-        for low, up, share in ((0, 0.45, 0.96), (0.45, 1, 0.68)):
-            w.block((wide + 0.6, deep * share, tall * (up - low)), here @ move(at, 0, tall * (low + up) / 2))
+                        x_ = (k - 0.5) * wide / 2 + w.random.uniform(-1.4, 1.4)
+                        spots.append((x_, side * (thick(z / tall) / 2 + w.random.uniform(-0.1, 0.5)), z, w.random.choice((0, 180))))
+            spots += [((j - 1) * wide / 3, side * top / 2, tall - 0.8, 0) for j in range(3)]
+        for x_, y_, z, t in spots:
+            lies = turn(t + w.random.uniform(-25, 25)) @ turn(w.random.uniform(-10, 10), "Y") @ turn(w.random.uniform(-14, 14), "X")
+            crushed(w, paint(int(x_ * 7) % 3, z), stand @ move(x_, y_, z) @ lies, w.random.randrange(4))
+        # What fell off makes a skirt at its foot: high against the stack and thinner further out.
+        for side in (-1, 1):
+            for n in range(12):
+                away = w.random.random() ** 1.4 * 10
+                x_ = at + w.random.uniform(-0.55, 0.55) * wide
+                y_ = out + side * (thick(0) / 2 + 1.0 + away)
+                y_ = max(-deep / 2 - 8.8, min(deep / 2 + 8.8, y_))
+                z = max(0.0, 4.0 - away) * w.random.uniform(0.3, 1.0) - 0.1
+                over = turn(180, "X") @ move(0, 0, -1.2) if w.random.random() < 0.15 else Matrix()
+                lies = turn(w.random.uniform(0, 360)) @ turn(w.random.uniform(-14, 14), "Y") @ over
+                place = here @ move(x_, y_, z) @ lies
+                if n % 3:
+                    car(w, paint(n, 0), place @ move(0, 0, -0.3), True)
+                else:
+                    crushed(w, paint(n, 0), place, w.random.randrange(4))
+    # The dark inside of each slot, far in.
+    for i, gap in enumerate(gaps):
+        if gap:
+            tall = min(talls[i], talls[i + 1]) - 2.5
+            front = max(outs[i], outs[i + 1]) - thick(tall / high) / 2 + 4.5
+            back = min(outs[i], outs[i + 1]) + thick(tall / high) / 2 - 4.5
+            # From one stack to the other, and not out of the far side of one that leans away from here.
+            ends = [
+                middles[k] + side * min(max(0, side * tall * math.tan(math.radians(leans[k]))), widths[k] / 2 - 1)
+                for k, side in ((i, 1), (i + 1, -1))
+            ]
+            size = (ends[1] - ends[0], back - front, tall)
+            inside = here @ move(sum(ends) / 2, (front + back) / 2, tall / 2)
+            w.box("core", "rust", size, inside, bare="b")
+            w.block((size[0], size[1] + 2.4, size[2]), inside)
+            for face in (0, 180):
+                pressed(w, inside @ turn(face) @ move(0, -size[1] / 2, -tall / 2), size[0], tall, 99, lambda n, z: "core")
 
 
 def crushed(w, paint, frame, kind=0):
@@ -301,12 +368,14 @@ def car_slide(w, frame, long, high, wide):
     half = lambda x: wide / 2 * (1 + 0.12 * math.sin(math.pi * min(max(x, 0), 1))) * (1 - 0.35 * max(x - 0.7, 0) / 0.3)
     point = lambda x, y: Vector((x * long, y * half(x), ridge(x) * (1 - abs(y) ** 1.35)))
     steps, across = 9, 8
-    for i in range(steps):  # the dark inside, which only shows between the bodies
+    for i in range(steps):  # the rusty inside, which only shows between the bodies
         for j in range(across):
             x0, x1, y0, y1 = i / steps, (i + 1) / steps, 2 * j / across - 1, 2 * (j + 1) / across - 1
             corners = (point(x0, y0), point(x1, y0), point(x1, y1), point(x0, y1))
-            w.face("slate", "machine", [frame @ (p - Z * 0.6) for p in corners])
-    x, e = 0.0, 0.01
+            w.face("core", "rust", [frame @ (p - Z * 0.6) for p in corners])
+    # It came down in the batches that stood there: a few down the slope and a few across.
+    patches = {(a, b): batch(w, [k for k in range(4) if k != (a + 2 * b) % 4])[1] for a in range(3) for b in range(3)}
+    x, e, n = 0.0, 0.01, 0
     while x < 1:
         y = -1 + w.random.uniform(0, 0.05)
         while y < 1:
@@ -315,13 +384,15 @@ def car_slide(w, frame, long, high, wide):
             side = (point(x, y + e) - point(x, y - e)) / (2 * e)
             up = down.cross(side).normalized()
             lies = Matrix((down, up.cross(down), up)).transposed().to_4x4()
-            turned = turn(w.random.gauss(0, 38) + w.random.choice((0, 0, 90, 180)))
-            tumbled = turned @ turn(w.random.gauss(0, 13), "Y") @ turn(w.random.gauss(0, 16), "X")
-            over = turn(180, "X") @ move(0, 0, -1.3) if w.random.random() < 0.25 else Matrix()
-            place = frame @ Matrix.Translation(at - up * w.random.uniform(0.2, 0.7)) @ lies @ tumbled @ over
-            crushed(w, w.random.choice(CARS), place @ Matrix.Scale(1.12, 4), w.random.randrange(4))
-            y += w.random.uniform(3.3, 4.6) / side.length
-        x += w.random.uniform(3.2, 4.2) / math.hypot(long, high)
+            turned = turn(w.random.gauss(0, 30) + w.random.choice((0, 0, 90, 180)))
+            tumbled = turned @ turn(w.random.gauss(0, 11), "Y") @ turn(w.random.gauss(0, 13), "X")
+            over = turn(180, "X") @ move(0, 0, -1.3) if w.random.random() < 0.08 else Matrix()
+            place = frame @ Matrix.Translation(at - up * w.random.uniform(0.3, 0.9)) @ lies @ tumbled @ over
+            paint = patches[min(2, int((x + 0.08 * y) * 3.3)), min(2, int((y + 1) * 1.5))](n)
+            crushed(w, paint, place @ Matrix.Scale(1.4, 4), w.random.randrange(4))
+            y += w.random.uniform(4.0, 5.4) / side.length
+            n += 1
+        x += w.random.uniform(3.8, 4.8) / math.hypot(long, high)
     for i in range(4):  # steps of solid heap under it, a little inside the bodies
         middle = (i + 0.5) / 4
         for low, up, share in ((0, 0.2, 1.68), (0.2, 0.5, 1.2), (0.5, 0.95, 0.6)):

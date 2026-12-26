@@ -756,13 +756,6 @@ BOX = (12.19, 2.44, 2.59)  # a freight container of 40 feet, in meters
 FREIGHT = ("ochre", "red", "teal", "bone", "slate", "orange")
 # The paint of these is the color of their walls.
 WALLED = {"house", "cottage", "flats", "ruin"}
-# Six of ten pressed cars lost their color to rust and sun. With all of them bright a heap looks like confetti.
-CARS = (
-    FREIGHT
-    + ("sage", "faded")
-    + ("rusted",) * 4
-    + ("old_ochre", "old_teal", "old_slate", "old_slate", "old_orange", "old_bone", "core", "core")
-)
 
 
 # Some of the small things come in several versions.
