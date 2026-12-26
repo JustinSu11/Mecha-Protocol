@@ -409,7 +409,7 @@ def pressed(w, frame, wide, tall, foot, paint, detail=None):
             )
             high = foot + z
             share = min(high / 26, 1)  # what lies low carries the others and is the flattest
-            look = car_detail(high) if detail is None else detail
+            look = 3 if under else car_detail(high) if detail is None else detail
             crushed(
                 w,
                 CORE if under else paint(lies.translation),
@@ -435,7 +435,8 @@ def cornered(w, frame, tall, foot, paint):
 
 
 # What the cars of a junkyard wear. From far away a stack is one quiet color with dark folds, or its cars are confetti: seven of ten
-# wear its own paint, and the rest one that is close to it, in groups. One stack in two has one clump of cars in a strong color.
+# wear its own paint, and the rest one that is close to it, in groups. One stack in two has a clump of cars in a strong color on its
+# front and on its back.
 QUIET = {
     "auto_slate": ("auto_blue", "auto_rust"),
     "auto_gray": ("auto_slate", "auto_rust"),
@@ -461,7 +462,7 @@ GROUP = 34  # how many square meters of a stack one group of about nine cars cov
 
 def batch(w, frame, size, main=None, strong=None):
     """The paint of the cars of one stack, for the place of each: cars that lie together are alike, as they were brought here. `main`
-    is the paint of most of them, and `strong` that of its one bright clump."""
+    is the paint of most of them, and `strong` that of its one bright clump on each side."""
     dice, (wide, deep, tall) = random.Random(w.random.getrandbits(32)), size
     count = max(6, round(2 * (wide + deep) * tall / GROUP))
     main = main or dice.choice(list(QUIET))
@@ -478,10 +479,11 @@ def batch(w, frame, size, main=None, strong=None):
     away = lambda place: (((seeds - place) * (1, 1, 2.2)) ** 2).sum(1)
     paints = dice.choices((main, *QUIET[main]), (0.76, 0.15, 0.09), k=count)
     if strong:
-        # On its front or its back, where one sees it, and not down in the shade.
-        spot = Vector((dice.uniform(-0.3, 0.3) * wide, dice.choice((-0.5, 0.5)) * deep, dice.uniform(0.35, 0.8) * tall))
-        for n in away(frame @ spot).argsort()[: 3 if count > 24 else 1]:
-            paints[n] = strong
+        # One on its front and one on its back, so that everybody sees one, and not down in the shade.
+        for side in (-0.5, 0.5):
+            spot = Vector((dice.uniform(-0.3, 0.3) * wide, side * deep, dice.uniform(0.35, 0.8) * tall))
+            for n in away(frame @ spot).argsort()[: 2 if count > 24 else 1]:
+                paints[n] = strong
     return lambda place: paints[int(away(place).argmin())]
 
 
@@ -690,7 +692,7 @@ def seen(w):
     pairs = np.array([two for two in edges.values() if len(two) == 2])
     pairs = np.concatenate((pairs, pairs[:, ::-1]))
     count = lambda weights=None: np.bincount(pairs[:, 0], weights, len(faces))
-    kept |= (count() > 2) & (count(kept[pairs[:, 1]]) >= count() - 1) & (size > 1e-6)
+    kept |= (count() > 2) & (count(kept[pairs[:, 1]]) == count()) & (size > 1e-6)
     # How much of the sky each car sees, with the cars around it, or single dark cars would be spots.
     cars, spots, light = [], [], []
     for look, first, last in w.cars:
