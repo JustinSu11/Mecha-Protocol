@@ -26,3 +26,10 @@ didn't open, never touch RoomNoita. Nothing here needs Play, the front window, t
    (`Get-NetAdapterStatistics`), open `KingpinPicturePlace-load.rbxlx` with the same plugin, wait for `KINGPIN LOADED ... pictures in ... s`, and write
    down the bytes again. Push everything it printed and both numbers as `crate-film/out/upload/loading.txt`. Close our window without saving, take
    the plugin out.
+
+## D. After "go pictures 2": the 17 pictures that changed since, about 2 minutes
+8. Take the 343 pictures (326 + 17 `surface_*`) and the plugin from the newest commit, then the same as in step 4. The IDs of the first round are
+   kept, so only 17 are new: `KINGPIN PICTURES DONE, 343 pictures, 17 new, 0 failed`. If it wants to upload more than 17, stop and tell me.
+   Free, no save, no publish, minimized, as before.
+9. Push every `MESH` and `PICTURE` line it prints for all 343 as `crate-film/out/upload/ids-pictures-2.txt`. Close our window without saving, take the plugin
+   out, delete the pictures this job put into `content\crate-film`.
