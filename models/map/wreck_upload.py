@@ -7,8 +7,8 @@ models/assets.json yet. After changing a mesh, take its ID out of there. wreck_u
 game's place it uploads each mesh once and changes nothing there. The IDs go into models/assets.json, next to those of the
 pictures, which Studio's own image upload takes: WreckColor, WreckNormal, WreckRough and WreckMetal of wreck_textures.py,
 WreckCars and WreckCarsNormal, which are its cars_color.png and cars_normal.png,
-StadiumCrowd of stadium_textures.py, StadiumScreen1 to StadiumScreen4 of stadium_screens.py, LiftPlate of lift_plate.py,
-and FarWrecks and FarGroundColor of arena_far.py. The pictures of ground_textures.py go into arena_ground.luau instead.
+StadiumCrowd of stadium_textures.py, StadiumScreen1 to StadiumScreen4 of stadium_screens.py, LiftPlate, LiftSand1
+and LiftSand2 of lift_plate.py, and FarWrecks and FarGroundColor of arena_far.py. The pictures of ground_textures.py go into arena_ground.luau instead.
 wreck_assets.luau reads them.
 """
 
@@ -65,11 +65,16 @@ def shapes(far):
 
 
 def main(out, far):
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    save(out, "MechaWreckUpload", shapes(far))
+
+
+def save(out, plugin, shapes):
+    """Writes the plugin with every mesh that has no ID yet."""
     with open(os.path.join(HERE, "../assets.json")) as file:
         known = json.load(file)
-    bpy.ops.wm.read_factory_settings(use_empty=True)
     blob, listed = bytearray(), []
-    for name, *shape in shapes(far):
+    for name, *shape in shapes:
         if name in known:
             continue
         raw, corners, triangles = packed(name, *shape)
@@ -83,8 +88,9 @@ def main(out, far):
     children = item("Script", "Main", source)
     children += "".join(item("ModuleScript", str(index), f"return [==[{part}]==]") for index, part in enumerate(parts))
     with open(out, "w") as file:
-        file.write(f'<roblox version="4">{item("Folder", "MechaWreckUpload", children=children)}</roblox>')
+        file.write(f'<roblox version="4">{item("Folder", plugin, children=children)}</roblox>')
     print(len(listed), "meshes,", sum(mesh["triangles"] for mesh in listed), "triangles")
+    return [mesh["name"] for mesh in listed]
 
 
 if __name__ == "__main__":
