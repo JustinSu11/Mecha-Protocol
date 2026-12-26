@@ -75,18 +75,18 @@ STOPS = {
     ),
     "fairground": (
         (
-            (("big_top", "red"), ("ferris_wheel", "teal", 1.1), ("tent", "teal", 1.9)),
+            (("big_top", "red"), ("ferris_wheel", "teal", 1.1), ("helter_skelter", "red", 1.1)),
             (("stall", "red"), ("stall", "bone"), ("stall", "teal"), ("carousel", "red"), ("stall", "ochre"), ("stall", "red"), ("stall", "teal", "flat")),
             (("caravan", "ochre"), ("truck", "teal"), ("caravan", "bone")),
         ),
         (
-            (("swing_ride", "teal"), ("big_top", "teal"), ("helter_skelter", "ochre", 1.15)),
-            (("stall", "teal"), ("stall", "red"), ("stall", "ochre"), ("tent", "teal"), ("stall", "bone"), ("stall", "red")),
+            (("swing_ride", "teal", 0.62), ("big_top", "teal"), ("helter_skelter", "ochre", 1.15)),
+            (("stall", "teal"), ("stall", "red"), ("stall", "ochre"), ("tent", "teal"), ("stall", "bone"), ("carousel", "ochre"), ("stall", "red")),
             (("caravan", "red"), ("caravan", "teal", "flat"), ("truck", "red")),
         ),
         (
-            (("coaster_ride", "red"), ("swing_ride", "red"), ("big_top", "red")),
-            (("stall", "ochre"), ("stall", "teal"), ("stall", "red"), ("carousel", "teal"), ("stall", "bone"), ("trodden_tent", "red")),
+            (("coaster_ride", "red"), ("ferris_wheel", "red", 1.1), ("big_top", "red")),
+            (("stall", "ochre"), ("stall", "teal"), ("stall", "red"), ("carousel", "teal"), ("stall", "bone"), ("trodden_tent", "red"), ("stall", "teal")),
             (("caravan", "ochre"), ("caravan", "bone"), ("sedan", "red")),
         ),
     ),
@@ -244,6 +244,34 @@ def walls(placed, random):
     return stones
 
 
+def midway(placed, random):
+    """What makes a fair of a street: strings of lamps over it, and at its two ends tents and stalls that close it in."""
+    ends = [at.translation.x for name, at, _ in placed if name in ("stall", "carousel", "tent", "trodden_tent")]
+    left, right = min(ends), max(ends)
+    count = max(2, round((right - left) / 12))
+    more = [
+        (
+            "garland",
+            move(left + (right - left) * (i + 0.5) / count, -STREET * 0.45 + 1.2 * (i % 2))
+            @ turn(random.uniform(-6, 6)),
+            paint,
+        )
+        for i, paint in zip(range(count), ("red", "ochre", "teal") * 4)
+    ]
+    for side, x in ((-1, left), (1, right)):
+        quarter_turn = turn(-90 * side + random.uniform(-10, 10))  # its front looks into the fair
+        more += [
+            (
+                "tent",
+                move(x + side * 5, 8) @ turn(0).Scale(random.uniform(0.9, 1.2), 4),
+                random.choice(("red", "teal")),
+            ),
+            ("stall", move(x + side * 4, -3) @ quarter_turn, random.choice(("red", "ochre", "teal"))),
+            ("garland", move(x + side * 2, 2) @ turn(90), "ochre"),
+        ]
+    return more
+
+
 def walk(index):
     """Where a mech walked through a stop, from the road between its houses to its back: a place on its way and the way it went, in
     studs of the map from the middle of the stop. Through the third stop of a map nobody went, so not every town is trampled."""
@@ -286,10 +314,12 @@ def stops(name):
         rows = STOPS[name][trade]
         stop, random = Wreck(f"Stop{index}", index), Random(index)
         placed = street(another(rows, random, town % 2) if town else rows, random)
-        around = {"dry_dock": quay, "watch_hill": walls}.get(name)
+        around = {"dry_dock": quay, "fairground": midway, "watch_hill": walls}.get(name)
         placed += around(placed, random) if around else []
         if around != quay:  # its slabs would run into each other
-            placed = bent(placed, random.choice((-1, 1)) * random.uniform(38, 90))
+            # A fair is long, and in a tight bend its rows would run into each other.
+            least, most = (85, 160) if name == "fairground" else (38, 90)
+            placed = bent(placed, random.choice((-1, 1)) * random.uniform(least, most))
         for thing, frame, paint in placed:
             stop.props.append((thing, stop.base @ frame, paint))
         reach_ = [stop.base.inverted() @ frame.translation for _, frame, _ in stop.props]

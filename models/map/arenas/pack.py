@@ -137,6 +137,11 @@ def in_shade(out):
     It needs a material that no other kind here has and that Roblox draws smooth. There are only two, so a map that has one of them
     already gets one step."""
     ground, road, used = out["kinds"][0], out["kinds"][arena_export.ROAD], {material for material, _ in out["kinds"]}
+    if (
+        out["id"] == "Fairground"
+    ):  # its shadows fall on lavender and on tan earth, and violet ones looked like paint on the earth
+        brown = shown_as(road[0], ground[0], road[1])
+        ground = ground[0], [(a + b) / 2 for a, b in zip(ground[1], brown)]
     free = [material for material in ("Snow", "LeafyGrass") if material not in used]
     steps = [(free[0], SHADE[0]), (free[1], SHADE[1])] if len(free) == 2 else [(free[0], sum(SHADE) / 2)] * 2
     for (material, color), (dark, much), cool in zip(

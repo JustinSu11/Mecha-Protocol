@@ -105,7 +105,7 @@ GROUND = {
     "glacier": dict(ground="#cbdae5", road="#869ab4", rock="#a3b6c2"),
     "crevasse": dict(ground="#447f6d", road="#b3a287", rock="#73668c"),
     # The lavender showed pale and milky in Studio (#a28aba), so it's deeper and less pink than the approved color by a step.
-    "fairground": dict(ground="#7b629f", road="#b09a68", rock="#4a2010"),
+    "fairground": dict(ground="#80699a", road="#b09a68", rock="#4a2010"),
     # Chalk hills: where people walk, the grass is gone and the pale rock shows, as on the South Downs Way.
     "watch_hill": dict(ground="#66913c", road="#ab9a72", rock="#8d8872"),
     "caldera": dict(ground="#413a39", road="#a8543a", rock="#9a9ba6"),
@@ -152,8 +152,8 @@ CRUST = {
     "dry_dock": ("#f6cdd0", 0.25),
     "glacier": ("#a5c2da", 0.45),
     "crevasse": ("#8fd3ba", 0.06),
-    # The second lavender, darker and bluer, in two fields of five (lavender.py).
-    "fairground": ("#4a2f7c", 0.45),
+    # The second lavender, a little darker and bluer: the other violet of its rows (lavender.py).
+    "fairground": ("#514274", 0.5),
     "watch_hill": ("#c3bd62", 0.15),
     "caldera": ("#69646a", 0.25),
     "slag_works": ("#d9cc7a", 0.16),
@@ -171,7 +171,7 @@ PLANTS = {
     "dry_dock": ("#d9bd86", "#a2977a", "#b9a79a"),
     "glacier": ("#cdb98c", "#8d7466", "#5d5049"),
     "crevasse": ("#d9c06a", "#c49a58", "#d0c4b4"),
-    "fairground": ("#d6c069", "#6a4b94", "#7a6853"),
+    "fairground": ("#d6c069", "#6e5890", "#7a6853"),
     "watch_hill": ("#cdc463", "#2f6a24", "#7a6853"),
     "caldera": ("#96805a", "#6f6a4c", "#453430"),
     "slag_works": ("#c8b545", "#7d5a35", "#cfc6b8"),
@@ -184,14 +184,12 @@ DARKER = 1 / 2.8
 # How much light the texture of a material leaves. The first arena's pictures (ground_textures.py) are nearly gray, and Roblox
 # draws fabric about as dark. Its own textures, such as grass, aren't measured yet, except for snow, and count as 1.
 PICTURES = ("Sand", "Ground", "Mud", "Salt", "Rock", "Slate", "Basalt", "Sandstone", "Cobblestone")
-LEFT = dict.fromkeys((*PICTURES, "Fabric", "Limestone", "Pavement", "Asphalt"), 0.6) | {
-    "Snow": 0.8
-}
+LEFT = dict.fromkeys((*PICTURES, "Fabric", "Limestone", "Pavement", "Asphalt"), 0.6) | {"Snow": 0.8}
 # Colors that looked right in Studio. They win over what is worked out below. Glacier Steps in the sun on 2026-12-26: the snow
 # at (217, 221, 227) to (230, 234, 241) had no shade left, and ice at (112, 212, 234) looked like a swimming pool, so both got
 # darker, and the ice less green.
-# Old Fairground: the gravel at the cliffs showed as pink patches, so it's brown earth.
-MEASURED = {"glacier": {"Snow": [143, 161, 185], "Ice": [58, 93, 118]}, "fairground": {"Cobblestone": [96, 76, 60]}}
+# Old Fairground: the gravel at the cliffs showed as pink patches, and then as brown stains, so it's earth near the sand.
+MEASURED = {"glacier": {"Snow": [143, 161, 185], "Ice": [58, 93, 118]}, "fairground": {"Cobblestone": [119, 101, 78]}}
 
 
 def linear(v):
@@ -280,10 +278,19 @@ def usual(name):
 
 def own_kinds(name):
     """The kinds of ground that a map colors by its own rule, by their number in pack.py."""
-    if name != "watch_hill":
+    if name not in MEADOW:
         return {}
     found = usual(name)
     ground, road, rock = found["ground"], found["road"], found["rock"]
+    if name == "fairground":
+        return {
+            # The earth around the lavender is warm like the roads. With more of the lavender in it, it was pink.
+            1: ("Ground", mixed(ground, road, 0.9)),
+            3: ("Salt", mixed(ground, road, 0.97)),
+            # The pale layers of the cliffs hardly differ from the rock. Lighter ones were a khaki stripe and mauve patches.
+            6: ("Basalt", shaded(rock, 1.13)),
+            10: ("Limestone", shaded(rock, 1.07)),
+        }
     return {
         # Trodden grass stays near the meadow, or it lies on the hills in brown blotches.
         1: ("Ground", mixed(ground, road, 0.42)),

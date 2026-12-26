@@ -553,7 +553,25 @@ def swing_ride(w):
         w.box(("red", "ochre", "teal")[k % 3], "calm", (1.0, 1.3, 0.7), Matrix.Translation(seat) @ turn(math.degrees(a)), (0.8, 0.9))
 
 
-own(carousel, tent, trodden_tent, stall, caravan, coaster_ride, big_top, falls=(ferris_wheel, helter_skelter, swing_ride))
+def garland(w):
+    """Two masts with two sagging strings of lamps and pennants between them, 12 meters long: what makes a fair of some stalls."""
+    for x in (-6.0, 6.0):
+        w.bar("slate", "steel", (x, 0, -0.4), (x, 0, 7.0), 0.3)
+        flag(w, move(x, 0, 0), 6.4, "any")
+    for high, sag in ((6.8, 1.5), (5.2, 0.9)):
+        at = lambda i: Vector((-6 + 1.5 * i, 0, high - sag * math.sin(math.pi * i / 8)))
+        for i in range(8):
+            w.rod("slate", at(i), at(i + 1), 0.09)
+            a, b = at(i).lerp(at(i + 1), 0.1), at(i).lerp(at(i + 1), 0.9)
+            low = a.lerp(b, 0.5) - Z * 1.0
+            color = ("red", "bone", "ochre", "teal")[(i + int(high)) % 4]
+            w.face(color, "calm", [a, low, low, b])
+            w.face(color, "calm", [b, low, low, a])
+            if i:
+                w.tube("bone", "calm", [(0.08, -0.28), (0.24, -0.08), (0.1, 0.14)], Matrix.Translation(at(i)), 1, 6, caps="calm")
+
+
+own(carousel, tent, trodden_tent, stall, caravan, coaster_ride, big_top, falls=(ferris_wheel, helter_skelter, swing_ride, garland))
 
 
 def bulbs(w, p, q, sag=1.0):
@@ -628,7 +646,7 @@ def fair(w):
     w.put("trodden_tent", w.at(190, -52, 0, 8) @ Matrix.Scale(0.9, 4), "red")
     # South: the great tent and the swing ride, what a player sees first from there.
     w.put("big_top", w.at(2, -226, 8, 18), "red")
-    w.put("swing_ride", w.at(-54, -250, 0, 8), "teal")
+    w.put("swing_ride", w.at(-54, -250, 0, 8) @ Matrix.Scale(0.62, 4), "teal")
     w.put("big_top", w.at(186, 150, -38, 18), "teal")
     # North: where the showmen live, and the big top that was trodden flat.
     w.put("trodden_tent", w.at(-100, 196, 0, 16) @ Matrix.Scale(2.125, 4), "red")
