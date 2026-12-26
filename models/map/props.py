@@ -7,6 +7,7 @@ mech can step on a single one. All are drawn in meters, stand on z = 0 and look 
 each copy brings along.
 """
 
+import itertools
 import math
 
 from draw import (
@@ -76,8 +77,21 @@ def walls(w, long, wide, high, paint="bone", kind="concrete"):
     w.box(paint, kind, (long, wide, high), move(0, 0, high / 2), bare="bt")
 
 
+def skirt(w, long, wide, low=0.6, high=1.4):
+    """The dirt that rain and wind threw against the foot of the four walls, with a torn upper edge. Without it a house looks set
+    on the ground a moment ago."""
+    for side, run, off in ((0, long, wide / 2), (180, long, wide / 2), (90, wide, long / 2), (270, wide, long / 2)):
+        count = max(2, round(run / 1.8))
+        tops = [w.random.uniform(low, high) for _ in range(count + 1)]
+        for i in range(count):
+            x0, x1, y = -run / 2 + run * i / count, -run / 2 + run * (i + 1) / count, -off - 0.07
+            four = ((x0, y, 0), (x1, y, 0), (x1, y, tops[i + 1]), (x0, y, tops[i]))
+            w.face("old_ochre", "concrete", [turn(side) @ Vector(q) for q in four])
+
+
 def cottage(w, roof="slate", chimney=2.4):
     walls(w, 9, 7, 3.2, "any")
+    skirt(w, 9, 7, 0.4, 1.1)
     windows(w, 9, 7, 1.1)
     gable(w, 9, 7, 3.2, 3, roof, ends="any")
     if chimney:
@@ -105,6 +119,7 @@ def shed(w, x, y, long, wide, high, roof):
 
 def house(w, roof="red", chimney=-3):
     walls(w, 11, 8, 6, "any")
+    skirt(w, 11, 8)
     windows(w, 11, 8, 0.9)
     windows(w, 11, 8, 3.8)
     gable(w, 11, 8, 6, 3.4, roof, ends="any")
@@ -156,6 +171,7 @@ def flats(w):
     """Three floors with a flat roof, the largest house in a town."""
     w.box("bone", "front", (24, 10, 11), move(0, 0, 5.5), bare="bt", ends="concrete")
     w.box("any", "ribbed", (24.6, 10.6, 0.7), move(0, 0, 11.2))
+    skirt(w, 24, 10)
     for x in (-8, 0, 8):
         door(w, move(x, -5) @ turn(-90), "slate", 1.6, 2.4)
         w.box("slate", "machine", (2, 1.6, 1.3), move(x + 2, 1.5, 12.1))
@@ -201,6 +217,7 @@ def flats_torn(w):
 
 def church(w):
     walls(w, 20, 9, 6)
+    skirt(w, 20, 9)
     for side in (0, 180):
         for i in range(5):
             w.box("slate", "machine", (1.1, 0.12, 3.4), turn(side) @ move(-7 + i * 3.4, -4.5, 3.2))
@@ -217,6 +234,7 @@ def church(w):
 
 def shop(w):
     walls(w, 15, 11, 4.2)
+    skirt(w, 15, 11)
     w.box("any", "ribbed", (15.6, 11.6, 0.6), move(0, 0, 4.4))
     w.box("slate", "machine", (12, 0.12, 2.2), move(0, -5.5, 1.5))
     w.box("any", "calm", (9, 0.3, 1.8), move(0, -5.8, 5.6))
@@ -238,6 +256,7 @@ def pumps(w):
 
 def barn(w):
     walls(w, 18, 11, 5, "any", "ribbed")
+    skirt(w, 18, 11)
     gable(w, 18, 11, 5, 3.6, "slate")
     w.box("bone", "ribbed", (0.2, 4.6, 4.4), move(9.05, 0, 2.2))
     w.box("bone", "ribbed", (0.2, 4.6, 4.4), move(-9.05, 0, 2.2))
@@ -247,13 +266,59 @@ def hall(w):
     """A workshop of 32 meters, as high as a mech's hip."""
     walls(w, 32, 15, 9, "any", "ribbed")
     gable(w, 32, 15, 9, 3.4, "slate")
+    hall_dressing(w)
+
+
+def hall_dressing(w, gone=()):
+    """What a hall that was worked in has: a band of dirt at its foot, windows with panes knocked out, pipes down and along the
+    wall, fans on the roof. `gone` leaves out bays of the long sides as (side, number)."""
+    skirt(w, 32, 15, 0.7, 1.4)
     for side in (0, 180):
         for i in range(5):
-            w.box("slate", "machine", (4.4, 0.14, 1.6), turn(side) @ move(-12.4 + i * 6.2, -7.5, 6))
+            if (side, i) in gone:
+                continue
+            here = turn(side) @ move(-12.4 + i * 6.2, -7.5, 6)
+            w.box("slate", "machine", (4.4, 0.14, 1.6), here)
+            for x in (-2.2, -0.75, 0.75, 2.2):  # the frame stands out, so each pane has a shadow
+                w.box("bone", "steel", (0.16, 0.3, 1.7), here @ move(x, -0.08, 0))
+            for z in (-0.85, 0.85):
+                w.box("bone", "steel", (4.6, 0.36, 0.18), here @ move(0, -0.1, z))
+            if w.random.random() < 0.55:  # a pane that hangs out of its frame
+                w.box("faded", "steel", (1.3, 0.08, 1.4), here @ move(w.random.choice((-1.45, 0, 1.45)), -0.35, -0.3) @ turn(28, "X"))
+        for x in (-15.3, -3.1, 9.3):
+            w.rod("rusted", turn(side) @ Vector((x, -7.8, 0)), turn(side) @ Vector((x, -7.8, 9.2)), 0.45)
         w.box("ochre", "ribbed", (0.3, 6.4, 6), turn(side) @ move(16.05, 0, 3), bare="b")
         w.box("ochre", "hazard", (0.4, 7, 0.8), turn(side) @ move(16.1, 0, 6.4))
-    door(w, move(5, -7.5) @ turn(-90))
+    w.tube("rusted", "calm", [(0.42, -15), (0.42, 15)], move(0, -8.2, 3.6) @ turn(90, "Y"), 2, 4, caps="steel")
+    for x in (-13, -5, 3, 11):
+        w.box("slate", "steel", (0.3, 1.0, 0.3), move(x, -7.8, 3.6))
+    door(w, move(5 if not gone else -12, -7.5) @ turn(-90))
     w.box("slate", "machine", (4, 3, 1.8), move(-7, 2, 12.4))
+    for x in (-11, -1, 8):  # fans along the ridge
+        w.tube("bone", "calm", [(0.8, 12), (0.8, 13.2), (1.3, 13.4), (0.2, 14.1)], move(x), 2, 4)
+
+
+def hall_torn(w):
+    """A hall with one bay torn open: its frame stands bare, its sheets hang out and machines show inside."""
+    w.box("any", "ribbed", (20, 15, 9), move(-6, 0, 4.5), bare="bt")
+    w.box("any", "ribbed", (4, 15, 9), move(14, 0, 4.5), bare="bt")
+    w.box("any", "ribbed", (8, 0.4, 9), move(8, 7.3, 4.5), bare="b")
+    w.box("slate", "machine", (8, 14, 0.3), move(8, 0, 0.3), bare="b")
+    gable(w, 32, 15, 9, 3.4, "slate")
+    hall_dressing(w, gone=((0, 3), (0, 4)))
+    for x in (4, 8, 12):
+        w.box("rusted", "steel", (0.45, 0.45, 9), move(x, -7.4, 4.5), bare="b")
+        w.bar("rusted", "steel", (x, -7.4, 9), (x, 0, 12.2), 0.35)
+    for z in (4.5, 9):
+        w.bar("rusted", "steel", (4, -7.4, z), (12, -7.4, z), 0.35)
+    for x, z, t, lean in ((5.2, 6.4, 8, 34), (10.6, 3.1, -14, 62), (8.4, 1.0, 40, 84)):
+        w.box("any", "ribbed", (3.2, 0.18, 4.6), move(x, -8.6, z) @ turn(t, "Y") @ turn(lean, "X"))
+    for x, y, long, high, paint in ((6, -2, 3, 3.6, "ochre"), (10, 0, 2.6, 5.2, "red"), (8.5, -5, 3.6, 2, "bone")):
+        w.box(paint, "vents", (long, 2.4, high), move(x, y, high / 2 + 0.4), (0.9, 0.9), cut=0.1)
+    for i in range(14):
+        size = w.random.uniform(0.4, 1.5)
+        at = move(w.random.uniform(3, 14), w.random.uniform(-12, -7.5), size * 0.25) @ turn(w.random.uniform(0, 180))
+        w.box("any" if i % 2 else "rusted", "calm", (size * 1.7, size, size * 0.4), at @ turn(w.random.uniform(-25, 25), "Y"), bare="b")
 
 
 def watertower(w):
@@ -276,21 +341,181 @@ def silo(w):
     w.box("slate", "steel", (0.5, 0.7, 12.6), move(2.9, 0, 6.3))
 
 
+def grimed(w, radius, high, first=0.0, last=2 * math.pi):
+    """The lowest sixth of a round wall, dirty, with rust that came up in patches."""
+    count = max(8, round((last - first) * radius / 2.4))
+    at = lambda i, z, out: Vector(
+        (math.cos(first + (last - first) * i / count) * out, math.sin(first + (last - first) * i / count) * out, z)
+    )
+    tops = [high * w.random.uniform(0.82, 1.08) for _ in range(count + 1)]
+    tops[-1] = tops[0]
+    for i in range(count):
+        out = radius + 0.07
+        w.face("old_slate", "concrete", [at(i, 0, out), at(i + 1, 0, out), at(i + 1, tops[i + 1], out), at(i, tops[i], out)])
+        if w.random.random() < 0.4:
+            out, z = radius + 0.1, tops[i] * w.random.uniform(0.3, 0.8)
+            w.face("rusted", "rust", [at(i, 0, out), at(i + 1, 0, out), at(i + 0.8, z, out), at(i + 0.2, z * 1.2, out)])
+
+
+def runs(w, radius, top, long, count, first=0.0, last=2 * math.pi):
+    """Rust that ran down from the rim: groups of thin streaks of uneven length, or they look like painted teeth. `long` is
+    the shortest and the longest of them."""
+    for k in range(count):
+        a = first + (last - first) * (k + w.random.uniform(0.15, 0.85)) / count
+        at = lambda off, z, a=a: Vector((math.cos(a + off / radius) * (radius + 0.09), math.sin(a + off / radius) * (radius + 0.09), z))
+        off, far = 0.0, w.random.uniform(*long)
+        for _ in range(w.random.choice((2, 3, 3))):
+            wide, reach = w.random.uniform(0.35, 0.85), far * w.random.uniform(0.55, 1)
+            mid = top - reach * 0.55
+            w.face("rusted", "rust", [at(off, mid), at(off + wide * 0.7, mid), at(off + wide, top), at(off - 0.1, top)])
+            w.face(
+                "rusted",
+                "rust",
+                [at(off + wide * 0.3, top - reach), at(off + wide * 0.45, top - reach), at(off + wide * 0.7, mid), at(off, mid)],
+            )
+            off += wide + w.random.uniform(0.05, 0.25)
+
+
+def patches(w, radius, count):
+    """Plates that were welded on over holes, and wedges of rust on the roof."""
+    for k in range(count):
+        a, wide = w.random.uniform(0, 6.28), w.random.uniform(1.6, 3.2) / radius
+        low = w.random.choice((3.1, 5.7))
+        at = lambda b, z, out: Vector((math.cos(b) * out, math.sin(b) * out, z))
+        out = radius + 0.08
+        half = [at(a, low, out), at(a + wide / 2, low, out), at(a + wide / 2, low + 2.1, out), at(a, low + 2.1, out)]
+        other = [at(a + wide / 2, low, out), at(a + wide, low, out), at(a + wide, low + 2.1, out), at(a + wide / 2, low + 2.1, out)]
+        for four in (half, other):
+            w.face("rusted" if k % 2 else "old_slate", "patched", four)
+        b = a + 1.7  # the roof: a cone from 8.6 at its edge to 9.9 in its middle
+        roof = lambda c, r, at=at: at(c, 8.68 + 1.3 * (1 - (r - 0.3) / 8.5), r)
+        w.face("rusted", "rust", [roof(b, 8.2), roof(b + 0.3, 8.2), roof(b + 0.22, 3.5), roof(b + 0.1, 3.5)])
+
+
+def rings(w, radius, heights):
+    """The seams of a wall of steel plates, as ledges that throw a shadow."""
+    for z in heights:
+        w.tube(
+            "any", "calm", [(radius, z - 0.22), (radius + 0.28, z - 0.08), (radius + 0.28, z + 0.08), (radius, z + 0.12)], Matrix(), 5, 4
+        )
+
+
+def roof_rail(w, radius, z, count, first=0.0, last=2 * math.pi):
+    """A railing that is thick enough to be seen from a mech."""
+    spots = [
+        Vector((math.cos(a) * radius, math.sin(a) * radius, z)) for a in (first + (last - first) * i / count for i in range(count + 1))
+    ]
+    for p, q in itertools.pairwise(spots):
+        w.rod("ochre", p, p + Vector((0, 0, 1.2)), 0.26)
+        w.rod("ochre", p + Vector((0, 0, 1.2)), q + Vector((0, 0, 1.2)), 0.24)
+
+
+def cage_ladder(w, radius, high, angle):
+    """A ladder straight up the wall, in a cage."""
+    here = turn(angle)
+    for y in (-0.45, 0.45):
+        w.rod("ochre", here @ Vector((radius + 0.45, y, 0)), here @ Vector((radius + 0.45, y, high + 1.2)), 0.2)
+    for i in range(int(high / 0.8)):
+        w.rod("ochre", here @ Vector((radius + 0.45, -0.45, 0.6 + i * 0.8)), here @ Vector((radius + 0.45, 0.45, 0.6 + i * 0.8)), 0.1)
+    z = 2.6
+    while z < high + 1:
+        hoop = [here @ Vector((radius + x, y, z)) for x, y in ((0.3, -0.75), (1.35, -0.6), (1.65, 0), (1.35, 0.6), (0.3, 0.75))]
+        for p, q in itertools.pairwise(hoop):
+            w.rod("ochre", p, q, 0.14)
+        z += 1.9
+
+
+def valve(w, radius, angle):
+    """A pipe out of the foot of a tank, with its wheel, on its way down into the ground."""
+    here = turn(angle)
+    at = lambda x, y, z: here @ Vector((radius + x, y, z))
+    w.pipe("slate", "steel", at(0, 0, 0.9), at(2.6, 0, 0.9), 0.4, 2, 4)
+    w.pipe("slate", "steel", at(2.6, 0, 1.0), at(2.6, 0, -0.2), 0.4, 2, 4)
+    w.box("red", "calm", (0.9, 1.0, 1.1), here @ move(radius + 1.5, 0, 0.9), (0.85, 0.85), cut=0.1)
+    w.rod("slate", at(1.5, 0, 1.3), at(1.5, 0, 2.1), 0.12)
+    w.tube("red", "calm", [(0.7, 2.05), (0.85, 2.15), (0.7, 2.25), (0.55, 2.15), (0.7, 2.05)], here @ move(radius + 1.5, 0), 2, 4)
+
+
+def footing(w, radius):
+    w.tube("bone", "concrete", [(radius + 0.65, 0), (radius + 0.6, 0.35), (radius, 0.45)], Matrix(), 5, 4)
+
+
 def tank(w):
     """A flat tank for oil with its stair. A mech could stand on it like on a tin can."""
+    footing(w, 9)
     w.tube("any", "calm", [(9, 0), (9, 8.4), (8.8, 8.6)], Matrix(), 5, 6)
     w.tube("any", "skin", [(8.8, 8.6), (0.3, 9.9)], Matrix(), 5, 6)
-    w.tube("slate", "steel", [(9.02, 7.9), (9.2, 7.9), (9.2, 8.2), (9.02, 8.2)], Matrix(), 5, 6)
+    w.tube("slate", "steel", [(9.02, 7.9), (9.4, 8.0), (9.4, 8.35), (9.02, 8.45)], Matrix(), 5, 6)
+    rings(w, 9, (2.9, 5.5))
+    grimed(w, 9, 1.7)
+    runs(w, 9, 7.9, (3.5, 6.8), 9)
     spiral(w, "ochre", 9, 0, 8.4)
-    round_rail(w, "ochre", 8.7, 8.6)
-    for x, y in ((9, 1.4), (9, -1.4)):
-        w.pipe("slate", "steel", (x, y, 0.8), (x + 2.4, y, 0.8), 0.35, 2, 4)
+    roof_rail(w, 9.15, 8.45, 14)
+    patches(w, 9, 4)
+    cage_ladder(w, 9, 8.6, 200)
+    valve(w, 9, 330)
+    w.tube("slate", "steel", [(1.3, 9.6), (1.3, 10.4), (0.2, 10.7)], Matrix(), 2, 4)
+
+
+def tank_sunk(w):
+    """One whose floating roof broke through and hangs askew deep inside, over what was left in it."""
+    footing(w, 9)
+    w.tube("any", "calm", [(9, 0), (9, 8.4)], Matrix(), 5, 6)
+    w.tube("rusted", "rust", [(8.6, 1), (8.6, 8.4)], Matrix(), 5, 6, inside=True)
+    w.tube("slate", "steel", [(8.6, 8.4), (9.0, 8.65), (9.4, 8.35), (9.0, 8.0)], Matrix(), 5, 6)
+    w.tube("old_slate", "calm", [(8.6, 1.4), (0.2, 1.4)], Matrix(), 5, 6)
+    lies = move(0.2, 0, 3.6) @ turn(11, "X") @ turn(-6, "Y")
+    w.tube("any", "skin", [(8.3, 0), (8.3, 0.5), (0.3, 0.9)], lies, 5, 4)
+    for k in range(6):  # its ribs
+        a = math.pi * k / 3
+        w.bar("slate", "steel", lies @ Vector((0, 0, 1.05)), lies @ Vector((math.cos(a) * 8, math.sin(a) * 8, 0.72)), 0.35)
+    rings(w, 9, (2.9, 5.5))
+    grimed(w, 9, 1.7)
+    runs(w, 9, 8.0, (4, 7), 11)
+    spiral(w, "ochre", 9, 0, 8.4)
+    roof_rail(w, 9.15, 8.45, 12, 1.2, 5.6)
+    patches(w, 9, 3)
+    valve(w, 9, 330)
+
+
+def tank_torn(w):
+    """One that a mech ripped open from the rim down."""
+    footing(w, 9)
+    levels = (0, 2.2, 3.6, 5.0, 6.4, 7.4, 8.4)
+    depth = (0, 1, 3, 4, 5, 5, 4, 2, 3, 1, 0)  # how many rows are gone, around the tear
+
+    def keep(a, j):
+        k = int((a / (2 * math.pi) * 30) % 30)
+        return k >= len(depth) or j < 6 - depth[k]
+
+    shell = [(9, z) for z in levels]
+    w.tube("any", "calm", shell, Matrix(), 5, 6, keep=keep)
+    w.tube("rusted", "rust", [(8.7, z) for z in levels], Matrix(), 5, 6, keep=keep, inside=True)
+    w.tube("old_slate", "calm", [(8.7, 0.6), (0.2, 0.9)], Matrix(), 5, 6)
+    for k, deep in enumerate(depth[1:-1], 1):
+        a = 2 * math.pi * (k + 0.5) / 30
+        z = levels[6 - deep]
+        lies = turn(math.degrees(a)) @ move(9.1, 0, z) @ turn(35 + k * 17 % 40, "Y")
+        w.box("rusted" if k % 3 == 0 else "any", "steel", (0.18, 1.7, 1.4 + k * 7 % 3 * 0.7), lies @ move(0, 0, 0.7), (1, 0.4))
+        w.bar("slate", "steel", (math.cos(a) * 8.8, math.sin(a) * 8.8, z), (math.cos(a) * 5, math.sin(a) * 5, 1), 0.3)
+    w.box("any", "calm", (6, 4.5, 0.25), move(12.6, 4.5, 0.6) @ turn(35) @ turn(-9, "Y"))
+    rings(w, 9, (2.2,))
+    grimed(w, 9, 1.7)
+    runs(w, 9, 5.0, (2.5, 4.5), 8, 2.4, 6.1)
+    roof_rail(w, 9.0, 8.4, 14, 2.5, 6.1)
+    cage_ladder(w, 9, 8.4, 200)
+    valve(w, 9, 75)
 
 
 def tall_tank(w):
+    footing(w, 3.6)
     w.tube("any", "calm", [(3.6, 0), (3.6, 11), (2.4, 12.2), (0.2, 12.6)], Matrix(), 3, 6)
+    rings(w, 3.6, (3.6, 7.3, 10.8))
+    grimed(w, 3.6, 2.2)
+    runs(w, 3.6, 10.6, (4.5, 7.5), 5)
     spiral(w, "ochre", 3.6, 0, 11)
-    round_rail(w, "ochre", 3.2, 11.4)
+    roof_rail(w, 3.5, 11.1, 7)
+    valve(w, 3.6, 300)
 
 
 def ball(w):
@@ -301,7 +526,10 @@ def ball(w):
     for k in range(7):
         a = 2 * math.pi * k / 7
         w.bar("slate", "steel", (math.cos(a) * 4.9, math.sin(a) * 4.9, 0), (math.cos(a) * 4.7, math.sin(a) * 4.7, 6.6), 0.42)
-    round_rail(w, "ochre", 1.4, 11.5)
+    roof_rail(w, 1.6, 11.3, 6)
+    w.tube("slate", "steel", [(4.95, 6.3), (5.3, 6.5), (5.3, 6.7), (4.95, 6.9)], Matrix(), 5, 3)
+    w.pipe("slate", "steel", (0, 0, 1.6), (0, 0, 0), 0.5, 2, 4)
+    valve(w, -0.4, 90)
     stair(w, "ochre", (9.5, 0, 0), (4.6, 0, 6), wide=1)
 
 
@@ -1073,19 +1301,94 @@ def site_net(w):
         w.box("slate", "steel", (0.24, 0.24, 14), move(x, -5.6, 7), bare="b")
 
 
+def flood_mast(w):
+    """A lamp mast over a yard, 24 meters high, with a bank of lamps."""
+    w.box("bone", "concrete", (4, 4, 0.8), move(0, 0, 0.3), (0.85, 0.85))
+    levels = ((1.4, 0), (1.05, 7), (0.75, 14), (0.55, 22))
+    for (h0, z0), (h1, z1) in itertools.pairwise(levels):
+        a = [Vector((x * h0, y * h0, z0)) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+        b = [Vector((x * h1, y * h1, z1)) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+        for k in range(4):
+            w.bar("slate", "steel", a[k], b[k], 0.3)
+            w.bar("slate", "steel", a[k], b[(k + 1) % 4], 0.16)
+            w.bar("slate", "steel", b[k], b[(k + 1) % 4], 0.16)
+    w.box("slate", "steel", (2.4, 2.4, 0.25), move(0, 0, 22.1))
+    w.box("slate", "machine", (0.7, 5.4, 2.8), move(0.6, 0, 23.8) @ turn(16, "Y"))
+    for y in (-1.8, 0, 1.8):
+        for z in (-0.65, 0.65):
+            w.box("light", "calm", (0.16, 1.4, 1.0), move(0.6, 0, 23.8) @ turn(16, "Y") @ move(0.45, y, z))
+
+
+def crate(w, size, frame):
+    w.box("old_ochre", "steel", (size, size, size * 0.85), frame @ move(0, 0, size * 0.43), cut=0.08, bare="b")
+    for z in (0.12, 0.74):
+        w.box("rusted", "rust", (size * 1.06, size * 1.06, size * 0.12), frame @ move(0, 0, size * z), bare="b")
+
+
+def barrel(w, paint, frame):
+    w.tube(paint, "calm", [(0.45, 0), (0.55, 0.35), (0.55, 1.15), (0.45, 1.5), (0.1, 1.5)], frame, 2, 4)
+    w.tube("slate", "steel", [(0.56, 0.7), (0.63, 0.76), (0.56, 0.84)], frame, 2, 4)
+
+
+def yard(w):
+    """What stands against the wall of a house: crates, barrels and a bush. Its wall is along +Y."""
+    crate(w, 1.5, move(-2.4, 0.2) @ turn(8))
+    crate(w, 1.1, move(-1.0, 0.0) @ turn(-21))
+    crate(w, 1.0, move(-2.3, 0.2, 1.3) @ turn(33))
+    barrel(w, "red", move(0.6, 0.3))
+    barrel(w, "teal", move(1.8, 0.1))
+    bush(w, 3.4, 0)
+
+
+def bush(w, x, y):
+    """A dry bush: a few clumps of thin, bent leaves."""
+    for _ in range(11):
+        a, far, high = w.random.uniform(0, 6.28), w.random.uniform(0.4, 1.3), w.random.uniform(0.8, 1.9)
+        foot = Vector((x + w.random.uniform(-0.4, 0.4), y + w.random.uniform(-0.4, 0.4), 0))
+        w.rod("mark_lime", foot, foot + Vector((math.cos(a) * far, math.sin(a) * far, high)), 0.24)
+
+
+def yard2(w):
+    """An awning on two posts over a bench, and a barrel. Its wall is along +Y."""
+    for x in (-2.2, 2.2):
+        w.rod("slate", (x, -1.1, 0), (x, -1.1, 2.4), 0.2)
+    for i in range(6):  # striped cloth
+        w.box("red" if i % 2 else "bone", "calm", (0.8, 2.4, 0.14), move(-2.0 + i * 0.8, 0, 2.65) @ turn(16, "X"))
+        w.box("red" if i % 2 else "bone", "calm", (0.62, 0.08, 0.34), move(-2.0 + i * 0.8, -1.2, 2.15))
+    w.box("old_ochre", "steel", (2.8, 0.7, 0.14), move(-0.3, 0.4, 0.62))
+    w.box("old_ochre", "steel", (2.8, 0.12, 0.6), move(-0.3, 0.78, 1.1) @ turn(-10, "X"))
+    for x in (-1.5, 0.9):
+        w.box("slate", "steel", (0.16, 0.6, 0.6), move(x, 0.4, 0.3), bare="b")
+    barrel(w, "ochre", move(2.8, 0.3))
+    crate(w, 0.9, move(-3.1, 0.2) @ turn(14))
+
+
+def yard3(w):
+    """A water tank on its stand, pipes and crates. Its wall is along +Y."""
+    for x, y in ((-0.8, -0.6), (0.8, -0.6), (-0.8, 0.6), (0.8, 0.6)):
+        w.rod("slate", (x, y, 0), (x, y, 1.8), 0.22)
+    w.tube("faded", "calm", [(0.3, 1.8), (1.15, 1.95), (1.15, 3.9), (0.3, 4.2)], Matrix(), 3, 4)
+    w.tube("slate", "steel", [(1.17, 2.7), (1.28, 2.82), (1.17, 2.95)], Matrix(), 3, 4)
+    w.rod("rusted", (1.1, 0, 2.1), (1.6, 0, 0), 0.24)
+    crate(w, 1.3, move(2.6, 0.1) @ turn(-12))
+    barrel(w, "slate", move(-2.2, 0.2))
+    barrel(w, "red", move(-2.6, -1.1, 0.55) @ turn(40) @ turn(90, "X"))
+    bush(w, -3.8, 0.2)
+
+
 PROPS = {
     f.__name__: f
     for f in (
         cottage, cottage2, cottage3, house, house2, house3, ruin, flats, flats_torn, church, shop, pumps, barn, hall, watertower, silo, tank, tall_tank, ball, cans, cans2, cans3, cans_low, cans_low2, cans_high, cans_high2, box, box2, sedan, van,
         bus, truck, truck_flat, truck_red, truck_blue, truck_ochre, boxcar, tankcar, opencar, engine, bow, hold, stern, tug, boat, quay_crane, mast_crane, digger, dumper, dish,
         transformer, pylon, pole, street_lamp, stack_pipe, column, oven, pipes, pump, cooler, cabin, fence, garden, frame_house, frame_house2, frame_house_sag, frame_house_torn, frame_house_down,
-        site_scaffold, site_net, beacon,
+        site_scaffold, site_net, beacon, hall_torn, tank_sunk, tank_torn, flood_mast, yard, yard2, yard3,
     )
 }  # fmt: skip
 
 
 # Thin towers, which a mech knocks over. It stamps everything else flat (src/client/SmallThings.luau).
-FALLS = {"beacon", "silo", "quay_crane", "mast_crane", "pylon", "pole", "street_lamp", "stack_pipe", "column"}
+FALLS = {"beacon", "silo", "quay_crane", "mast_crane", "pylon", "pole", "street_lamp", "stack_pipe", "column", "flood_mast"}
 
 
 # How high something that people built may be, in meters: the hip of a mech of normal size. Thin towers reach its chest.
