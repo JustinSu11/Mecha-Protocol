@@ -36,9 +36,16 @@ local function picture(name: string): string
 	return `rbxassetid://{KingpinPictures[name]}`
 end
 
--- Everything for a film that plays at `frame`, with its pictures in `gui`. Nil if this place doesn't have the models. Raises an
--- error if something else is missing or can't be read.
-function KingpinKit.open(frame: CFrame, gui: ScreenGui): FilmKit.Kit?
+-- The name of a run's sheet. Those with the pictures at half the size have their own.
+local function sheetName(plates: FilmKit.Plates, run: string, number: number): string
+	local plate = plates[run]
+	return if plate.light and plate.light.w == plate.w then `{run}-light-{number}` else `{run}-{number}`
+end
+
+-- Everything for a film that plays at `frame`, with its pictures in `gui`. `isLight` takes the large pictures at half the size, which
+-- need a quarter of the memory. Nil if this place doesn't have the models. Raises an error if something else is missing or can't
+-- be read.
+function KingpinKit.open(frame: CFrame, gui: ScreenGui, isLight: boolean): FilmKit.Kit?
 	local films = ReplicatedStorage:FindFirstChild("CrateFilms")
 	local models = films and films:FindFirstChild("Kingpin")
 	local surfaces = models and models:FindFirstChild("Surfaces")
@@ -47,6 +54,13 @@ function KingpinKit.open(frame: CFrame, gui: ScreenGui): FilmKit.Kit?
 	end
 	local pieces: FilmKit.Pieces = HttpService:JSONDecode(text("Pieces"))
 	local plates: FilmKit.Plates = HttpService:JSONDecode(text("Plates"))
+	for _, plate in plates do
+		local light = plate.light
+		if isLight and light then
+			plate.w, plate.h, plate.cols, plate.rows = light.w, light.h, light.cols, light.rows
+			plate.px, plate.py = light.px, light.py
+		end
+	end
 	local digits: FilmKit.Digits = HttpService:JSONDecode(text("Digits"))
 	local heads: FilmTracks.Heads = HttpService:JSONDecode(text("Heads"))
 	local packed = EncodingService:Base64Decode(buffer.fromstring(text("Tracks1") .. text("Tracks2")))
@@ -62,7 +76,10 @@ function KingpinKit.open(frame: CFrame, gui: ScreenGui): FilmKit.Kit?
 			assert(surface and surface:IsA("SurfaceAppearance"), `the film has no surface {name}`)
 			return surface:Clone()
 		end,
-		picture = picture,
+		picture = function(name)
+			local run, number = string.match(name, "^(%w+)%-(%d+)$")
+			return picture(if run and plates[run] then sheetName(plates, run, tonumber(number) or 1) else name)
+		end,
 		pane = function()
 			local pane = models:FindFirstChild("Pane")
 			assert(pane and pane:IsA("SpecialMesh"), "the film has no model Pane")
@@ -105,7 +122,7 @@ function KingpinKit.load(kit: FilmKit.Kit, onReady: () -> ())
 				local plate = kit.plates[name]
 				local per = plate.cols * plate.rows
 				for sheet = 1, math.ceil(#plate.t / per) do
-					need(`{name}-{sheet}`, math.max(shot.at, plate.t[(sheet - 1) * per + 1] - EARLY))
+					need(sheetName(kit.plates, name, sheet), math.max(shot.at, plate.t[(sheet - 1) * per + 1] - EARLY))
 				end
 			end
 		end
@@ -118,8 +135,11 @@ function KingpinKit.load(kit: FilmKit.Kit, onReady: () -> ())
 	end
 	local order: { string } = {}
 	for name in KingpinPictures do
-		need(name, turns[name] or 0)
-		table.insert(order, name)
+		-- A run has its pictures twice, and this film shows only the ones or the others.
+		if turns[name] or not kit.plates[string.match(name, "^%w+") or ""] then
+			need(name, turns[name] or 0)
+			table.insert(order, name)
+		end
 	end
 	table.sort(order, function(a, b)
 		return if turns[a] == turns[b] then a < b else turns[a] < turns[b]

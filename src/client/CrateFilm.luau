@@ -5,6 +5,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local SoundService = game:GetService("SoundService")
 local StarterGui = game:GetService("StarterGui")
+local UserInputService = game:GetService("UserInputService")
 local CrateFilms = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("CrateFilms"))
 local FilmClock = require(script.Parent:WaitForChild("FilmClock"))
 local GameSounds = require(script.Parent:WaitForChild("GameSounds"))
@@ -37,7 +38,9 @@ end
 -- it didn't load in time, or if something of it is missing.
 function CrateFilm.play(film: CrateFilms.Film, place: CFrame, isOver: () -> boolean): boolean
 	local pictures = newGui("CrateFilm", 9)
-	local isOpen, kit = pcall(KingpinKit.open, place, pictures)
+	-- Phones and tablets have less memory, and their screens are too small to show the difference.
+	local isLight = UserInputService.PreferredInput == Enum.PreferredInput.Touch
+	local isOpen, kit = pcall(KingpinKit.open, place, pictures, isLight)
 	if not isOpen or not kit then
 		if not isOpen then
 			warn(`The crate's film can't be opened: {kit}`)

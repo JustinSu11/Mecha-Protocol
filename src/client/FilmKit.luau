@@ -49,6 +49,8 @@ export type Plate = {
 	far: boolean?,
 	-- Set for one that comes over the run before it: how many seconds that takes. Without it, it takes over at once.
 	comes: number?,
+	-- The same pictures at half the size, for phones: how they lie on their own sheets.
+	light: { w: number, h: number, cols: number, rows: number, px: number, py: number }?,
 }
 export type Plates = { [string]: Plate }
 -- Where the digits of the gate's number lie on the pictures of `runs`, see FilmNumber: at the second `at` and then every `step`

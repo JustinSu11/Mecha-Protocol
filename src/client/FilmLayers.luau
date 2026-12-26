@@ -12,17 +12,18 @@ local FilmLayers = {}
 
 type Sheets = {
 	plate: FilmKit.Plate,
-	labels: { ImageLabel },
+	-- By the number of the sheet, only those that are in the game now.
+	labels: { [number]: ImageLabel },
 	-- The picture that showed last, and when that was.
 	last: number,
 	at: number,
-	-- Brings one more of its sheets into the game, and returns whether there was one left.
-	grow: () -> boolean,
+	-- Brings this sheet into the game.
+	bring: (number: number) -> (),
 }
 
 export type Layers = {
 	load: (number: number) -> (),
-	-- Whether all pictures of this shot are on the screen. Only counts while it shows.
+	-- Whether all pictures that this shot shows soon are on the screen. Only counts while it shows.
 	isLoaded: (shot: KingpinShots.Shot) -> boolean,
 	-- `tracks` say how things move over the screen: `eye` for those in front, and `far` for those on the wall and in the sky.
 	draw: (shot: KingpinShots.Shot, seconds: number, camera: Camera, tracks: FilmTracks.Shot) -> (),
@@ -41,6 +42,8 @@ local WALL_EARLY = 0.2
 
 -- A hundred sheets that come into the game or leave it in one frame stop the film for a moment. So only so many do in each.
 local PER_FRAME = 2
+-- All of them together would fill 1.7 GB of memory. So each comes this many seconds before the film shows it, and goes a bit after.
+local AHEAD, AFTER = 1.5, 0.2
 
 -- The pictures show this much more than the screen, so there is something at the edges when they move along.
 local ROOM = 1.12
@@ -90,6 +93,19 @@ local function cellAt(plate: FilmKit.Plate, seconds: number): number
 		end
 	end
 	return if low == #plate.t and seconds > plate.t[low] + plate.step + 0.02 then -1 else low - 1
+end
+
+-- The first and the last sheet of a run that have to be in memory at this second. The first number is the larger one if none has to.
+function FilmLayers.window(plate: FilmKit.Plate, seconds: number): (number, number)
+	local per = plate.cols * plate.rows
+	local first, last = 1, math.ceil(#plate.t / per)
+	while first < last and seconds > plate.t[first * per + 1] + AFTER do
+		first += 1
+	end
+	while last > 0 and seconds < plate.t[(last - 1) * per + 1] - AHEAD do
+		last -= 1
+	end
+	return first, last
 end
 
 -- Which of a shot's runs in front show, and how much of each, from 0 to 1: the last one that has started. Two at once are a flash
@@ -261,32 +277,47 @@ function FilmLayers.new(stage: FilmKit.Stage): Layers
 
 	local function open(name: string, parent: Instance, zIndex: number): Sheets
 		local plate = kit.plates[name]
-		local labels: { ImageLabel } = {}
-		local count = math.ceil(#plate.t / (plate.cols * plate.rows))
-		local function grow(): boolean
-			if #labels == count then
-				return false
-			end
+		local labels: { [number]: ImageLabel } = {}
+		local function bring(number: number)
 			local label = Instance.new("ImageLabel")
 			label.BackgroundTransparency = 1
-			label.Image = kit.picture(`{name}-{#labels + 1}`)
+			label.Image = kit.picture(`{name}-{number}`)
 			label.ImageRectSize = Vector2.new(plate.w, plate.h)
 			label.ZIndex = zIndex
 			label.Size = UDim2.fromOffset(1, 1)
 			label.Parent = parent
-			table.insert(labels, label)
-			return true
+			labels[number] = label
 		end
-		return { plate = plate, labels = labels, last = -1, at = 0, grow = grow }
+		return { plate = plate, labels = labels, last = -1, at = 0, bring = bring }
+	end
+	-- Takes a sheet out of the picture. It leaves the game later.
+	local function drop(sheets: Sheets, number: number)
+		local label = sheets.labels[number]
+		label.Visible = false
+		table.insert(gone, label)
+		sheets.labels[number] = nil
 	end
 
-	-- Brings some of the sheets that are still missing into the game, and takes some away that nobody needs any more.
-	local function tend()
+	-- Brings the sheets that the film needs soon into the game, and takes those away that it has shown.
+	local function tend(seconds: number)
 		local left = PER_FRAME
 		for _, held in { front, back, early, over } do
 			for _, sheets in held do
-				while left > 0 and sheets.grow() do
-					left -= 1
+				local first, last = FilmLayers.window(sheets.plate, seconds)
+				local per = sheets.plate.cols * sheets.plate.rows
+				for number = first, last do
+					-- One that shows now can't wait.
+					if
+						not sheets.labels[number] and (left > 0 or sheets.plate.t[(number - 1) * per + 1] <= seconds)
+					then
+						sheets.bring(number)
+						left -= 1
+					end
+				end
+				for number in sheets.labels do
+					if number < first or number > last then
+						drop(sheets, number)
+					end
 				end
 			end
 		end
@@ -299,7 +330,7 @@ function FilmLayers.new(stage: FilmKit.Stage): Layers
 		end
 	end
 
-	-- Only the pictures of this shot and the next two are in memory, and those of this one are all there at once.
+	-- Only the pictures of this shot and the next two can be in memory.
 	local loaded = 0
 	local function load(number: number)
 		if loaded == number then
@@ -322,23 +353,12 @@ function FilmLayers.new(stage: FilmKit.Stage): Layers
 				-- as a dot meanwhile.
 				early[name] = early[name] or open(name, gui, 1)
 			end
-			if i == number then
-				for _, held in { front, back, early, over } do
-					for name, sheets in held do
-						local isMissing = wanted[name] == true
-						while isMissing do
-							isMissing = sheets.grow()
-						end
-					end
-				end
-			end
 		end
 		for _, held in { front, back, early, over } do
 			for name, sheets in held do
 				if not wanted[name] then
-					for _, label in sheets.labels do
-						label.Visible = false
-						table.insert(gone, label)
+					for sheet in sheets.labels do
+						drop(sheets, sheet)
 					end
 					held[name] = nil
 				end
@@ -364,7 +384,7 @@ function FilmLayers.new(stage: FilmKit.Stage): Layers
 		end,
 		side = sideOf,
 		draw = function(shot, seconds, camera, tracks)
-			tend()
+			tend(seconds)
 			local coming = KingpinShots.SHOTS[loaded + 1]
 			local hasWall = shot.back ~= nil
 				or (coming ~= nil and coming.back ~= nil and seconds > coming.at - WALL_EARLY)

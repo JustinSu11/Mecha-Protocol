@@ -71,13 +71,21 @@ end
 stubs.KingpinPictures = ids
 local KingpinKit = open("src/client/KingpinKit.luau")
 local kit = { plates = serde.decode("json", fs.readFile("src/shared/KingpinFilm/Plates.txt")) }
+-- What phones show instead: the large pictures at half the size, on sheets of their own.
+local function halve()
+	for _, plate in kit.plates do
+		for key, value in plate.light or {} do
+			plate[key] = value
+		end
+	end
+end
 
 -- When each picture has to be there, by its name: a third of a second before the film first shows a part of it, or as its shot starts.
 local function neededAt(name: string): number
 	for _, shot in KingpinShots.SHOTS do
 		for _, runs in { shot.front or {}, shot.back or {} } do
 			for _, run in runs do
-				local own, number = string.match(name, "^(%w+)%-(%d+)$")
+				local own, number = string.match(name, "^(%w+)%-%a*%-?(%d+)$")
 				if own == run then
 					local plate = kit.plates[run]
 					local first = plate.t[((tonumber(number) or 1) - 1) * plate.cols * plate.rows + 1]
@@ -111,18 +119,34 @@ local function try(pace: number, broken: string?): (number?, { [string]: number 
 	return started, came
 end
 
-for _, pace in { 0.001, 0.02, 0.05, 0.08, 0.12, 0.5 } do
-	local started, came = try(pace)
-	assert(started, `at {pace} s for a picture the film never starts`)
+local function check(isPhone: boolean): number
 	local all = 0
-	for name, at in came do
-		all += 1
-		local turn = started + neededAt(name)
-		assert(at <= turn + 1e-6, `at {pace} s for a picture, {name} comes {at - turn} s too late`)
+	for _, pace in { 0.001, 0.02, 0.05, 0.08, 0.12, 0.5 } do
+		local started, came = try(pace)
+		assert(started, `at {pace} s for a picture the film never starts`)
+		all = 0
+		for name, at in came do
+			all += 1
+			local turn = started + neededAt(name)
+			assert(at <= turn + 1e-6, `at {pace} s for a picture, {name} comes {at - turn} s too late`)
+			assert(isPhone or not string.find(name, "light"), `{name} loads though only phones show it`)
+			local plate = kit.plates[string.match(name, "^%w+") or ""]
+			assert(not isPhone or not (plate and plate.light) or string.find(name, "light"), `a phone loads {name}`)
+		end
 	end
-	assert(all == count, `only {all} of {count} pictures are loaded`)
+	local quick = try(0.02)
+	assert(quick and quick < 0.02 * all / 2, "on a fast line the film waits for pictures that would come in time")
+	return all
 end
-local quick = try(0.02)
-assert(quick and quick < 0.02 * count / 2, "on a fast line the film waits for pictures that would come in time")
+local everything = check(false)
 assert(try(0.02, "sky-day1-1") == nil, "the film plays though one of its first pictures can't be loaded")
+-- Both together are all there are, and a phone loads far fewer.
+halve()
+local few = check(true)
+local lights = 0
+for name in ids do
+	lights += if string.find(name, "light") then 1 else 0
+end
+assert(everything + lights == count, `only {everything} and {lights} of {count} pictures are loaded`)
+assert(few < 0.75 * everything, `a phone loads {few} pictures, the others {everything}`)
 print("ok: a crate's film never shows a shot without its pictures")

@@ -152,4 +152,23 @@ for i = 0, 47 do
 	assert(share < 1 or not shares.one, `two runs show at {seconds} s`)
 	was = share
 end
+
+-- All sheets of the film together fill 1,742 MB, measured in Studio on 2026-12-26. That is more than a phone has. So each is only in
+-- memory from a second before it shows, so that it is there in time, until it has shown.
+local fast = run(20, 147)
+fast.cols, fast.rows = 1, 2
+for i = 0, 400 do
+	local seconds = 18 + i / 60
+	local first, last = FilmLayers.window(fast, seconds)
+	assert(last - first < 60, `{last - first + 1} sheets are in memory at once at {seconds} s`)
+	for _, soon in { 0, 0.5, 1 } do
+		local shown = FilmLayers.next(fast, seconds + soon, -1, 0)
+		local sheet = shown // 2 + 1
+		assert(
+			shown < 0 or sheet >= first and sheet <= last,
+			`sheet {sheet} isn't there {soon} s before {seconds + soon} s`
+		)
+	end
+	assert(seconds > 18.4 or first > last, `there are sheets at {seconds} s, long before the run`)
+end
 print("ok: the pictures of a crate's film flow into each other and always cover the screen")
