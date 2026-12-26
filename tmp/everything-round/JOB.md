@@ -413,6 +413,10 @@ sounds get added when they arrive.
 
 87. **After a lost fight on a phone:** iPhone 14 and Galaxy A06 sideways, let a Solo fight end after your own mech is destroyed: CLIMB IN stays away while the results are up and comes back afterwards
     (it covered CLOSES IN in version 456 of the shared place).
+88. **The cursor in a mech** (PC window, our own window only, no invite is sent): press `/` for the chat, then Escape. Hold Left Alt, press INVITE, let go of Alt, close Roblox's window without inviting
+    anyone. While the chat has the focus and while that window is open, `UserInputService.MouseBehavior` is `Default` and the cursor shows. After each it is `LockCenter` again.
+89. **GET ALL with too little Scrap** (test Scrap only, no Robux): a copied build with two missing wheels and Scrap for one. Nothing is bought, the heading says how much is missing. With enough Scrap it buys both.
+90. **A mech on wheels through every lift the test uses, Spawn08 among them** (Danny's agent once lost the 3D view there in a hidden capture): the arena shows on the way down and in the fight, in an open window.
 
 ## Report
 
