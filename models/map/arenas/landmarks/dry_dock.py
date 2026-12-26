@@ -4,23 +4,24 @@ Shipton's Arch in China, 1,200 feet: https://geology.utah.gov/map-pub/survey-not
 
 import math
 
+import bmesh
 import numpy as np
+from mathutils import Matrix
 from nature import Landmark, Rock
+from scipy import ndimage as nd
+from scipy.spatial import cKDTree
 from small import *
 
 # Pale warm chalk like at Etretat, so the arch is the only light rock on the map. Beds of ochre run through it, and the salt
 # of the lost sea lies around it. Broken beds and fallen blocks as at Delicate Arch and in Arches National Park, Utah.
-KINDS = {"rock": dict(code="#eabb8c"), "snow": dict(code="#cf8a62")}
+KINDS = {"rock": dict(code="#eabb8c"), "bed": dict(code="#bc825a")}
+# The dark beds, as (height, half as thick): the same on both legs, the span and the needle. The lowest one is the dark foot.
+BEDS = ((-60, 106), (86, 7), (118, 3), (164, 11), (208, 4), (258, 9), (312, 5))
 
 
-def broken(r, wide, tall, far):
-    """Splits the rock into blocks with sharp edges, each standing out or set back by up to `far`."""
-    bend = (r.noise.rough(r.x / 90, r.y / 90, r.z / 90, 2) - 0.5) * wide * 0.7
-    k = np.floor((r.z + bend * 0.5) / tall)
-    i = np.floor((r.x + bend) / wide + k * 0.37)
-    j = np.floor((r.y - bend) / wide + k * 0.61)
-    share = np.mod(np.sin(i * 12.9898 + j * 78.233 + k * 37.719) * 43758.5453, 1.0)
-    r.d -= ((share - 0.5) * 2 * far).astype(np.float32)
+def wavy(noise, x, y):
+    """How far the beds rise or sink at a place, so none is ruler straight."""
+    return (noise.rough(x / 130, y / 130, x * 0, 2) - 0.5) * 22 + (noise.rough(x / 40, y / 40, x * 0, 2) - 0.5) * 9 + x * 0.02
 
 
 def arch(w):
@@ -30,24 +31,57 @@ def arch(w):
     r.limb([(-200, 0, 235, 78), (-110, -4, 292, 50), (-20, -8, 306, 40), (66, -6, 286, 38), (132, 0, 226, 38), (166, 4, 140, 42), (182, 6, 40, 52), (192, 8, -60, 84)], 34, 1.25)
     r.limb([(352, 40, -60, 78), (346, 38, 40, 46), (338, 34, 130, 33), (330, 30, 196, 21), (326, 28, 232, 7)], 20, 1.1)
     r.warp(150, 24)
-    r.joints(52, 13)
+    r.joints(52, 9)
     for x, y, z, size in ((-128, -52, 340, 34), (30, 40, 344, 28), (-268, -86, 140, 30), (212, -56, 150, 24)):
         r.cut(np.sqrt((r.x - x) ** 2 + (r.y - y) ** 2 + (r.z - z) ** 2) - size, 4)
-    broken(r, 46, 34, 6.0)
-    r.layers((6, 40), 10.0)
+    # Hard beds stand out a little all round, soft rock between them is set back: ledges at the same heights everywhere.
+    height = r.z + wavy(r.noise, r.x, r.y)
+    out = np.zeros(r.d.shape, np.float32)
+    for middle, half in BEDS[1:]:
+        out = np.maximum(out, np.clip((half - np.abs(height - middle)) / 3 + 0.5, 0, 1))
+    r.d += (2.0 - out * 6.0).astype(np.float32)
+    # No thin shelf or spike is left to stick out: the rock is shaved down and grown back.
+    r.d = nd.gaussian_filter(nd.minimum_filter(nd.maximum_filter(r.d, 5), 5), 0.7)
     r.veins(95, 0.035, 15, 0.22)  # upright cracks that wander and end
-    r.wear(((90, 7.0), (30, 2.0), (11, 0.6)))
-    w.stone(r, most=52000)
-    # A bed is a skin a little proud of the rock between two heights, which waver.
-    height = r.z + (r.noise.rough(r.x / 130, r.y / 130, r.z * 0, 2) - 0.5) * 26 + r.x * 0.03
-    # The beds are of uneven height and break off here and there, or they look like painted stripes.
-    height += (r.noise.rough(r.x / 38, r.y / 38, r.z / 60, 2) - 0.5) * 16
-    skin = Rock((-350, -160, -40), (430, 160, 380), 3.0, seed=12)
-    band = np.minimum.reduce([np.abs(height - middle) - half for middle, half in ((62, 21), (149, 6), (163, 3), (247, 13))])
-    gaps = (r.noise.rough(r.x / 55 + 9, r.y / 55, r.z / 55, 2) - 0.62) * 90
-    skin.d = np.maximum.reduce([r.d - 1.6, band, gaps]).astype(np.float32)
-    w.stone(skin, "snow", 16000, 0)
+    r.wear(((90, 7.0), (34, 4.5), (13, 1.6)))
+    bedded(w, r)
     fallen(w)
+
+
+def bedded(w, r, most=44000):
+    """The arch as one surface, cut along the beds, so each color lies flush in it: the dark beds, what looks down and the
+    foot are the darker rock."""
+    v, f = r.mesh(most)
+    dark, edge = r.shade(v)
+    rise = wavy(r.noise, v[:, 0], v[:, 1])
+    made = bmesh.new()
+    points = [made.verts.new((float(x), float(y), float(z + up))) for (x, y, z), up in zip(v, rise)]
+    for face in f:
+        made.faces.new([points[k] for k in face])
+    for middle, half in BEDS:
+        for z in (middle - half, middle + half):
+            parts = [*made.verts, *made.edges, *made.faces]
+            bmesh.ops.bisect_plane(made, geom=parts, plane_co=(0, 0, z), plane_no=(0, 0, 1))
+    bmesh.ops.triangulate(made, faces=made.faces[:])
+    made.verts.index_update()
+    flat = np.array([p.co for p in made.verts], np.float32)
+    faces = np.array([[p.index for p in face.verts] for face in made.faces])
+    made.free()
+    back = flat.copy()
+    back[:, 2] -= wavy(r.noise, flat[:, 0], flat[:, 1])
+    height = flat[faces, 2].mean(1)
+    a, b, c = (back[faces[:, k]] for k in range(3))
+    normal = np.cross(b - a, c - a)
+    under = normal[:, 2] < -0.5 * np.linalg.norm(normal, axis=1)
+    bed = under.copy()
+    for middle, half in BEDS:
+        bed |= np.abs(height - middle) < half
+    for kind, chosen in (("rock", ~bed), ("bed", bed)):
+        used, local = np.unique(faces[chosen], return_inverse=True)
+        near = cKDTree(v).query(back[used])[1]
+        w.stones.setdefault(kind, []).append((back[used], local.reshape(-1, 3), dark[near], edge[near], np.zeros(len(used))))
+    for middle, size in r.boxes(18.0):
+        w.solid.append({"shape": "Block", "size": [round(float(s), 2) for s in size], "frame": Matrix.Translation(middle.tolist())})
 
 
 def fallen(w):
@@ -77,7 +111,7 @@ def fallen(w):
                 d = np.maximum(d, px * n[0] + py * n[1] + pz * n[2] - size * 0.75)
             r.add(d.astype(np.float32), 1.0)
         r.wear(((30, 1.8), (11, 0.8)))
-        w.stone(r, most=5000, solid=14.0)
+        w.stone(r, "bed", most=5000, solid=14.0)
 
 
 def harbor(w):
