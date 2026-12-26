@@ -535,8 +535,8 @@ def stops(name):
             least, most = (85, 160) if name == "fairground" else (38, 90)
             placed = bent(placed, random.choice((-1, 1)) * random.uniform(least, most))
         for number, (thing, frame, paint) in enumerate(placed):
-            # The shaking ground left some of the volcano's huts and tanks leaning.
-            if name == "caldera" and number % 4 == 1 and frame.to_scale()[2] > 0.5:
+            # The shaking ground left some huts and tanks leaning, on the volcano and at the mines.
+            if name in ("caldera", "crevasse") and number % 4 == 1 and frame.to_scale()[2] > 0.5:
                 frame = frame @ turn(random.choice((-1, 1)) * random.uniform(8, 16), "Y") @ move(0, 0, -0.1)
             stop.props.append((thing, stop.base @ frame, paint))
         reach_ = [stop.base.inverted() @ frame.translation for _, frame, _ in stop.props]

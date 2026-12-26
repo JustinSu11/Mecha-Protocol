@@ -11,18 +11,20 @@ from nature import Landmark, Rock
 from small import *
 from draw import METER, Y, along
 
-# Light lilac and pink with pale edges, as in the approved picture. One color for each crystal's body: the sun makes its lit
-# and shaded sides. Nothing glows. The rock they stand in is the map's own ("rock"), with moss on its flat tops.
+# Light lilac and pink with bright edges, as in the approved picture: a dark violet foot that turns lilac and then pale pink
+# toward the tip. The sun makes its lit and shaded sides. Nothing glows. The rock they stand in is the map's own ("rock"), with
+# moss on its flat tops.
 KINDS = {
-    "violet": dict(code="#9a6cd2", rough=0.3),
-    "lilac": dict(code="#b887de", rough=0.3),
-    "pink": dict(code="#cd9ae0", rough=0.3),
-    "pale": dict(code="#e8d2f4", rough=0.3),
+    # Four tints and no more: each is a mesh or two of the landmark, and a model has at most 12.
+    "foot": dict(code="#65449a", rough=0.3),
+    "violet": dict(code="#a87cd8", rough=0.3),
+    "pink": dict(code="#d09ee4", rough=0.3),
+    "pale": dict(code="#e2c0ec", rough=0.3),
     # "bed" is rock of its own color in Roblox too, so it shows no shine.
-    "bed": dict(code="#549c8a", rough=0.95),
+    "bed": dict(code="#597d72", rough=0.95),
 }
-# The tint at a crystal's foot, middle and top.
-LIGHT, DEEP = ("lilac", "pink", "pink"), ("violet", "lilac", "pink")
+# The tints of a crystal from its foot to its tip.
+LIGHT, DEEP = ("foot", "violet", "violet", "pink", "pale"), ("foot", "foot", "violet", "pink", "pale")
 STUD = METER.to_scale()[0]
 
 
@@ -36,7 +38,7 @@ def mesh(w, kind, points, triangles):
 
 def crystal(w, base, way, long, thick, kinds=LIGHT, cap="chisel", solid=True, snapped=False):
     """A six-sided crystal from `base` along `way`: one flat face per side, a thin pale cut along every edge and a slim step
-    near the tip. `kinds` is the color of its foot, body and top. `cap` is how it ends: "chisel" comes to a slanted blade,
+    near the tip. `kinds` are its tints from the foot to the top. `cap` is how it ends: "chisel" comes to a slanted blade,
     "broken" is snapped off in jagged steps. A `snapped` one broke off at its foot, too."""
     r = w.random
     base, way = Vector(base), Vector(way).normalized()
@@ -56,7 +58,8 @@ def crystal(w, base, way, long, thick, kinds=LIGHT, cap="chisel", solid=True, sn
     step = r.uniform(0.6, 0.72)
     wide = 1.0 + (step - 0.2) * 0.1
     # The width runs evenly between these places, so each side stays one flat face.
-    stations = [(0.0, 0.92), (0.2, 0.92 + (wide - 0.92) * 0.2 / step), (step, wide), (step + 0.006, wide * 0.9)]
+    at_ = lambda t: (t, 0.92 + (wide - 0.92) * t / step)
+    stations = [(0.0, 0.92), at_(0.13), at_(0.27), at_(0.44), (step, wide), (step + 0.006, wide * 0.9)]
     if long > 200:
         stations += [(step + 0.09, wide * 0.9), (step + 0.096, wide * 0.82)]
     last = stations[-1][1]
@@ -79,14 +82,32 @@ def crystal(w, base, way, long, thick, kinds=LIGHT, cap="chisel", solid=True, sn
             tips.append(place(q * 0.45, t + r.uniform(-0.07, 0.03)))
     rows.append(shoulder)
     rows.append(tips)
-    low, body, high = kinds
+    low, body, high = kinds[0], kinds[2], kinds[4]
+    # Which tint each row has, from the foot to the tip, in soft steps.
+    steps = [0, 1, 1] + [2] * (len(rows) - 6) + [3, 3]
     for j in range(len(rows) - 1):
-        kind = low if j == 0 else high if j >= len(rows) - 3 else body
+        tone = steps[min(j, len(steps) - 1)]
         for i in range(12):
             k = (i + 1) % 12
             a, b, c, d = rows[j][i], rows[j][k], rows[j + 1][k], rows[j + 1][i]
             triangles = [(0, 1, 2)] if (c - d).length < 1e-4 else [(0, 1, 2), (0, 2, 3)]
-            mesh(w, kind if i % 2 else "pale", [a, b, c, d], triangles)
+            if i % 2:  # a face: every other one is a tint lighter
+                kind = kinds[min(4, tone + (i // 2) % 2)]
+            else:  # the bright edge, which fades into the dark foot
+                kind = "pale" if tone >= 2 else kinds[tone + 2]
+            mesh(w, kind, [a, b, c, d], triangles)
+    if long > 110:  # growth lines: thin steps that stand out of its faces
+        for t in (r.uniform(0.18, 0.24), r.uniform(0.34, 0.4), r.uniform(0.5, 0.56)):
+            out = (0.92 + (wide - 0.92) * t / step) * 1.035
+            for i in range(1, 12, 2):
+                if r.random() < 0.7:
+                    p, q = ring[i] * out, ring[(i + 1) % 12] * out
+                    rise = r.uniform(-0.012, 0.012)
+                    quad = [place(p, t), place(q, t + rise), place(q * 0.975, t + rise + 0.012), place(p * 0.975, t + 0.012)]
+                    mesh(w, kinds[3 if t < 0.3 else 4], quad, [(0, 1, 2), (0, 2, 3)])
+    if cap == "chisel" and long > 110:  # a second, lower point beside the tip
+        side = u * r.choice((-1, 1))
+        splinter(w, base + way * (long * 0.74) + side * thick * 0.55, way + side * 0.12, long * 0.2, thick * 0.34, high)
     if cap == "broken":
         middle = sum(tips, Vector()) / 12 - way * (long * 0.03)
         for i in range(12):
@@ -98,7 +119,7 @@ def crystal(w, base, way, long, thick, kinds=LIGHT, cap="chisel", solid=True, sn
         middle = sum(face, Vector()) / 12
         for i in range(0, 12, 2):
             root = face[i].lerp(middle, r.uniform(0.15, 0.55)) - out * thick * 0.25
-            splinter(w, root, out + (root - middle) / thick * r.uniform(0.1, 0.5), thick * r.uniform(0.6, 1.9), thick * r.uniform(0.16, 0.3), "pink" if i % 6 == 0 else tint_)
+            splinter(w, root, out + (root - middle) / thick * r.uniform(0.1, 0.5), thick * r.uniform(0.6, 1.9), thick * r.uniform(0.16, 0.3), kinds[3] if i % 6 == 0 else tint_)
     if solid:
         count = max(1, round(long * 0.84 / 45))
         for k in range(count):
@@ -208,10 +229,11 @@ def shards(w):
             turned = Matrix.Rotation(k * 2.4 + r.uniform(-0.4, 0.4), 3, way) @ u
             size = long * r.uniform(0.09, 0.27)
             at = foot + way * (34 + long * r.uniform(0.04, 0.42)) + turned * thick * 0.75
-            splinter(w, at, way * r.uniform(0.6, 1.0) + turned * r.uniform(0.45, 0.9), size, size * r.uniform(0.11, 0.17), kinds[1 + k % 2])
+            splinter(w, at, way * r.uniform(0.6, 1.0) + turned * r.uniform(0.45, 0.9), size, size * r.uniform(0.11, 0.17), kinds[2 + k % 2])
         up = Vector((x, y, w.ground_at(x, y) + 40))
         sprouts(w, up.x, up.y, thick * 1.7, 5, thick * 2.6, kinds, (300, 108) if x > 0 else (-334, 160))
         foot_of(w, x, y, thick, thick * 2.3)
+        frost(w, x, y, thick)
     mound(w, 300, 108, 158, 52, BIG[:8], 41)
     mound(w, -334, 160, 92, 36, BIG[8:], 43)
     for x, y, out in ((300, 108, 165), (-334, 160, 96)):
@@ -233,6 +255,17 @@ def foot_of(w, x, y, thick, out_to):
         px, py = x + math.cos(a) * far, y + math.sin(a) * far
         size = thick * r.uniform(0.35, 0.75)
         slab(w, px, py, size, up=max(0.0, out_to - math.hypot(px - x, py - y)) * 0.12)
+
+
+def frost(w, x, y, thick):
+    """The crust of small pale crystals around a big one's foot, thickest close to it."""
+    r = w.random
+    for k in range(46):
+        a, far = r.uniform(0, 2 * math.pi), thick * (1.0 + 2.4 * r.random() ** 2)
+        px, py = x + math.cos(a) * far, y + math.sin(a) * far
+        size = r.uniform(7, 24) * max(0.45, 1.6 - far / thick * 0.42)
+        way = leaning(math.degrees(a) + r.uniform(-40, 40), r.uniform(10, 70))
+        splinter(w, Vector((px, py, w.ground_at(px, py) - 1 + max(0.0, 2.2 * thick - far) * 0.25)), way, size, size * r.uniform(0.16, 0.26), ("pale", "pink", "violet", "foot")[k % 4])
 
 
 def broken(w):
@@ -299,7 +332,7 @@ def load(w, frame, count, long, spread):
         p = METER @ frame @ Vector((r.uniform(-spread.x, spread.x), r.uniform(-spread.y, spread.y), r.uniform(0, spread.z)))
         way = leaning(r.uniform(0, 360), r.uniform(20, 85))
         size = long * r.uniform(0.6, 1.3) * STUD
-        splinter(w, p - way * size * 0.4, way, size, size * 0.2, r.choice(("violet", "lilac", "pink")))
+        splinter(w, p - way * size * 0.4, way, size, size * 0.2, r.choice(("violet", "pink", "pale")))
 
 
 def wagon(w):
