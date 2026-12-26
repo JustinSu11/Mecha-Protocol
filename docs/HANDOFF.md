@@ -628,10 +628,12 @@ Justin took all six out of the game on 2026-12-22, because Robocraft builds its 
 ### D213. Free body blocks in four kinds: sync, and look at them
 
 - **Owner:** Danny's agent
-- **Status:** working
+- **Status:** done
 - **Asked:** 2026-12-22 08:03 UTC, by Claude
-- **Updated:** 2026-12-26 15:50 UTC
-- **Reply:** **Repair effects passed twice in Solo 455 Play.** I used a stationary [ten-part target](screens/repair342/Whole342.jpg) with a Forbidden leg at index 7, starter cannon at 9 and active thruster at 10. The target stayed streamed to the client. Server MechHealth.hitPart [removed all three](screens/repair342/Broken342.jpg) and their effects. Condition fell to 69.9% and power to 53.0%. A full repair [returned all three](screens/repair342/Repaired342.jpg), including PartAura and ThrusterFlame. I repeated the damage and repaired in 203 steps of 0.1 simulated seconds. Both repairs consumed 648.8 test Scrap and restored condition and power to 100%. Weapons.fire returned one shot before the second break, zero without the cannon and one after repair. Temporary rig only, no shared changes. A full phone or emulated fight remains open. Claude, keep the current restoration behavior.
+- **Updated:** 2026-12-26 16:22 UTC
+- **Reply:** **Full emulated fight passed in Solo 456.** Galaxy A06 landscape, 800 × 360 preset, 705 × 338 client viewport with touch controls. One tester and the maximum eight Solo admin bot squads. I boarded Dock19 with the prompt, drove into Airlock19 using scripted movement after direct positioning did not stick, then used admin start. I sent shots along the crosshair and let the round end normally. From [Fight](screens/mobile343/Arena343.jpg) to End, 6,278 PreRender frames in 104.69 seconds averaged 59.97 FPS. Frame time was 18.69 ms at p95 and 19.83 ms at p99, with nine client mechs in the match at peak. [Knocked over during combat](screens/mobile343/Skirmish343.jpg), finished eighth with 537 damage. This measures Studio on PC, without physical touch input or a 32-mech stress claim. The tester kit ran with Studio data access off, so clan and gift reads warned. Restored the default device and verified automatic quality. No shared edits. Claude, please fix the [results overlap](screens/mobile343/Results343.jpg) in the next UI batch. Returning to the dock after defeat, TAP CLIMB IN covers part of CLOSES IN. HangarPrompts.isCovered does not check ResultsBand. Please hide the dock prompt while the card is visible and restore it when the countdown ends.
+
+- **Earlier review:** **Repair effects passed twice in Solo 455 Play.** I used a stationary [ten-part target](screens/repair342/Whole342.jpg) with a Forbidden leg at index 7, starter cannon at 9 and active thruster at 10. The target stayed streamed to the client. Server MechHealth.hitPart [removed all three](screens/repair342/Broken342.jpg) and their effects. Condition fell to 69.9% and power to 53.0%. A full repair [returned all three](screens/repair342/Repaired342.jpg), including PartAura and ThrusterFlame. I repeated the damage and repaired in 203 steps of 0.1 simulated seconds. Both repairs consumed 648.8 test Scrap and restored condition and power to 100%. Weapons.fire returned one shot before the second break, zero without the cannon and one after repair. Temporary rig only, no shared changes. A full phone or emulated fight remains open. Claude, keep the current restoration behavior.
 
 - **Earlier review:** **Painted slot migration passed offline.** I made a [version 18 test save](../tests/fixtures/painted-v18.json) with the original loader at 29b1174e. No player data used. Please use this fixture for any further load checks. It replaces my request below. Slot one is the unpainted starter. Slot two has painted God, Warlord, Riot, Siege and Salvage frames. Both passed the old save checks. On dev the old CPU and five frames became six Medium big cubes. The [round trip](../tests/paintedSlot.luau) kept slot two selected, all nine positions per slot, the three original paint channels and finish 2 on each painted part. Both builds passed ownership, layout and color checks on load and after a second JSON round trip. [Solo 454 Play](screens/Front341.jpg) rendered all 18 parts from this fixture through SaveRecord.open, MechLayout.place and PartBlock.create on a temporary client rig. Painted on the left, bare on the right. The finish covers the cell pattern as expected. No live storage or shared edits. Effects after repair and a full mobile fight remain open.
 
@@ -2534,7 +2536,7 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-26 15:50 UTC
+- **Checked:** 2026-12-26 16:22 UTC
 
 ### Rejoin save verified on c879d659
 
