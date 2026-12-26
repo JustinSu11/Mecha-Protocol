@@ -39,7 +39,7 @@ Justin heard both versions of all 107 sounds on 2026-12-25. He picked 25, sent 5
 1. **The 14 in the table below.** Justin sent them back in round 2. Versions `-e` and `-f` are computed, so these come new too.
 2. **33 from the tables further down,** whose `-c` and `-d` he hasn't picked from: `Scattergun`, `Flak`, `Seeker`, `Drone`, `Blade`, `RepairBeam`, `Wheels`, `Skate`, `CloakOn`, `CloakOff`, `Countdown`, `DoorShut`, `FightStart`, `Arena`, `PlugIn`, `Unplug`, `Place`, `Remove`, `Turn`, `UiHover`, `UiPress`, `Alert`, `CrateRattle`, `CrateOpen1` to `CrateOpen4`, `Reveal`, `Fuse`, `Reward`, `Win`, `Lose` and `LevelUp`.
 
-**`Arena-g` has music,** because Justin wants it "However robocraft does it" and Robocraft had music in its matches. If he turns it down, there is no music in matches, and the next one is the wind.
+**`Arena-g` has music,** because Justin wants it "However robocraft does it" and Robocraft had music in its matches. He decides by hearing it next to `Arena-h`, a loop of 20 to 30 s with only wind and far machines. `Win` and `Lose` keep two versions as well: `-g` for idea C in the table further down, `-h` for idea D.
 
 **Not these:** the 25 he picked in round 1, `Repair-d`, `MortarFall-d`, and `Burst-c` and `FlakBurst-c`, the longer blasts. He picked those two on 2026-12-26.
 
