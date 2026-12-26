@@ -238,7 +238,14 @@ def harbor(placed, random, number):
     """A harbor left to the sand: its quay broke in two and one half turned away, houses are crushed or lean, and slabs sank
     under the drifts. Each lies another way, so two in one view never read as the same bright rectangle."""
     hinge = sorted(frame.translation.x for _, frame, _ in placed)[len(placed) // 2]
-    angle = (28, -42, 52, -24)[number % 4]
+    angle = (14, -18, 22, -12)[number % 4]
+    # A third row of houses behind, so a stop is a small town and not a few houses that someone dropped.
+    houses = [thing for thing in placed if thing[0].startswith(("house", "cottage", "shop"))]
+    back = max(frame.translation.y for _, frame, _ in houses)
+    placed = placed + [
+        (name, move(frame.translation.x + 3, back + 9) @ turn(random.uniform(-12, 12)), paint)
+        for name, frame, paint in houses[::2]
+    ]
     out = []
     for right in (False, True):
         part = [thing for thing in placed if (thing[1].translation.x >= hinge) == right]
@@ -246,16 +253,16 @@ def harbor(placed, random, number):
         for name, frame, paint in part:
             fate = random.random()
             if name.startswith(("house", "cottage", "shop")) and frame.to_scale()[2] > 0.5:
-                if fate < 0.3:
+                if fate < 0.18:
                     frame = frame @ FLAT
-                elif fate < 0.55:
+                elif fate < 0.4:
                     frame = frame @ turn(random.choice((-1, 1)) * random.uniform(9, 17), "X") @ move(0, 0, -0.6)
-                if fate < 0.4:
+                if fate < 0.3:
                     spill = move(random.uniform(-4, 4), -random.uniform(3, 6)) @ frame @ turn(random.uniform(0, 90))
                     half.append(("box", spill @ FLAT, random.choice(("old_ochre", "old_bone", "old_teal"))))
             half.append((name, frame, paint))
         for name, frame, paint in quay(part, random):
-            if random.random() > 0.18:  # a slab that sank shows only a corner over the sand
+            if random.random() > 0.07:  # a slab that sank shows only a corner over the sand
                 sunk = move(0, 0, -random.uniform(0, 0.6)) @ frame @ turn(random.uniform(-7, 7))
                 half.append((name, sunk, paint))
         if right:
@@ -267,7 +274,7 @@ def harbor(placed, random, number):
         out += half
     ends = [(frame.translation.x, frame.translation.y) for _, frame, _ in out]
     middle = [(min(v) + max(v)) / 2 for v in zip(*ends)]
-    askew = turn(random.uniform(-38, 38)) @ move(-middle[0], -middle[1] + 6)
+    askew = turn(random.uniform(-20, 20)) @ move(-middle[0], -middle[1] + 6)
     return [(name, askew @ frame, paint) for name, frame, paint in out]
 
 
