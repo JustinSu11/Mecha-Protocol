@@ -1,19 +1,26 @@
-"""The fields of Old Fairground. One flat purple with a hard edge looked like paint, so lavender stands in rows with bare earth
-between them, each field turned its own way, broken into clumps, and its rows run out into the earth beside it."""
+"""The fields of Old Fairground. One flat purple with a hard edge looked like paint, and rows with bare earth between them
+looked like spilled paint from a lift. So a field is rows of two violets that are close to each other, each field turned its
+own way. At its rim the earth shows between the rows, and then the rows run out into the earth beside it."""
 
 import numpy as np
 from scipy import ndimage
 
 CELL, RADIUS = 4, 3200
-# How far apart the middles of two fields are, how far apart two rows are, how much of that the lavender takes, and how far the
-# rows run out into the earth, all in studs of the drawn map.
-FIELD, ROW, FULL, OUT = 380, 24, 0.66, 46
+# How far apart the middles of two fields are, how far apart two rows are, how much of that a row takes, how wide the rim is
+# where the earth shows between the rows, and how far the rows run out beyond it, all in studs of the drawn map.
+FIELD, ROW, FULL, RIM, OUT = 430, 24, 0.62, 24, 34
 # Steeper ground than this has no lavender, or it looks like stains on the cliffs.
-STEEP = 24
+STEEP = 27
+# The kinds of ground of arena_export.py that it doesn't get as arguments: the trodden road and the two shades.
+TRODDEN, SHADES = 2, (11, 12)
+
+
+def disc(cells):
+    return np.hypot(*np.mgrid[-cells : cells + 1, -cells : cells + 1]) <= cells + 0.3
 
 
 def sow(kind, slope, yards, noise, main, deep, earth, rock):
-    """The ground with its rows. `main` and `deep` are the two kinds of lavender, `earth` the bare one between them."""
+    """The ground with its rows. `main` and `deep` are the two kinds of lavender, `earth` the bare one around them."""
     shape = kind.shape
     axis = (np.arange(shape[0]) + 0.5) * CELL - RADIUS
     east, north = np.meshgrid(axis, axis)
@@ -21,7 +28,7 @@ def sow(kind, slope, yards, noise, main, deep, earth, rock):
     random = np.random.default_rng(31)
     # Each field is the part of the map closest to its seed. Their edges wobble.
     steps = np.arange(-RADIUS, RADIUS + 1, FIELD)
-    seeds = np.array([(x, y) for y in steps for x in steps]) + random.uniform(-110, 110, (len(steps) ** 2, 2))
+    seeds = np.array([(x, y) for y in steps for x in steps]) + random.uniform(-120, 120, (len(steps) ** 2, 2))
     u, v = east + noise(shape, 90, 71) * 34, north + noise(shape, 90, 72) * 34
     far = np.full(shape, np.inf)
     field = np.zeros(shape, int)
@@ -30,25 +37,37 @@ def sow(kind, slope, yards, noise, main, deep, earth, rock):
         field[away < far] = number
         far = np.minimum(far, away)
     turned = random.uniform(0, np.pi, len(seeds))[field]
-    across = (east * np.cos(turned) + north * np.sin(turned) + noise(shape, 120, 73) * 9) / ROW
-    row = (across % 1 < FULL) & (noise(shape, 13, 74) + noise(shape, 40, 75) * 0.5 > -0.55)
-    sort = random.integers(0, 5, len(seeds))[field]  # two of five fields are darker, and one grew wild, in clumps
-    row = np.where(sort == 4, noise(shape, 26, 76) + noise(shape, 11, 77) * 0.6 > 0.05, row)
-    flat = slope < STEEP
-    away = ndimage.distance_transform_edt(~(meadow & flat)) * CELL
-    spill = (kind == earth) & flat & row & (away < OUT * np.clip(0.45 + noise(shape, 45, 78), 0.1, 1.2))
-    spill &= noise(shape, 9, 79) > -0.2 + away / OUT
+    across = (
+        east * np.cos(turned) + north * np.sin(turned) + noise(shape, 120, 73) * 9 + noise(shape, 14, 74) * 2.2
+    ) / ROW
+    row = across % 1 < FULL
+    dark = random.integers(0, 5, len(seeds))[field] >= 3  # two of five fields are the other way around, so darker
+    # Where a field can be. Strips and specks of it went around every mound like rings, so only what is wide stays, and the
+    # small holes in it close.
+    gentle = ndimage.gaussian_filter(slope.astype(float), 2.5) < STEEP
+    free = meadow | (kind == earth) | np.isin(kind, SHADES)
+    ground = (meadow | np.isin(kind, SHADES)) & gentle
+    ground = ndimage.binary_opening(ground, disc(4))
+    ground = ndimage.binary_closing(ground, disc(4)) & free & (slope < STEEP + 8) & ~np.isin(kind, SHADES)
+    wobble = noise(shape, 45, 78) * 12 + noise(shape, 11, 79) * 6
+    inside = ndimage.distance_transform_edt(ground | np.isin(kind, SHADES)) * CELL
+    core = ground & (inside + wobble > RIM)
+    away = ndimage.distance_transform_edt(~ground) * CELL
+    spill = (kind == earth) & ~ground & gentle & row & (away < OUT * np.clip(0.6 + noise(shape, 45, 80), 0.2, 1.3))
+    spill &= noise(shape, 9, 81) > -0.4 + away / OUT
     out = kind.copy()
     out[meadow] = earth
-    out[(meadow & flat & row) | spill] = main
-    out[((meadow & flat & row) | spill) & (sort >= 3)] = deep
-    # The showmen trod the ground of a fair bare.
-    rough = noise(shape, 30, 80) * 6 + noise(shape, 12, 81) * 3
+    tone = np.where(row ^ dark, main, deep)
+    out[core] = tone[core]
+    flowers = (ground & ~core & row) | spill
+    out[flowers] = np.where(dark, deep, main)[flowers]
+    # The showmen trod the ground of a fair bare, a square as dark as a road in the middle of the lavender.
+    rough = noise(shape, 30, 82) * 6 + noise(shape, 12, 83) * 3
     for x, y, angle, left, front, right, back in yards:
         a = (east - x) * np.cos(angle) + (north - y) * np.sin(angle)
         b = (north - y) * np.cos(angle) - (east - x) * np.sin(angle)
         inside = np.maximum(
             np.abs(a - (left + right) / 2) - (right - left) / 2, np.abs(b - (front + back) / 2) - (back - front) / 2
         )
-        out[(inside + rough < -4) & (out != rock)] = earth
+        out[(inside + rough < -4) & (out != rock) & ~np.isin(out, SHADES)] = TRODDEN
     return out

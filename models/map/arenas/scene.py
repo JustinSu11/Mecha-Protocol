@@ -689,6 +689,8 @@ def grounded(paint, material, color):
         "worn": mixed(own, hole, 0.15),
         "deep": mixed(own, hole, 0.5),
         "clod": mixed(own, "#ffffff", 0.04),
+        "oil": mixed(own, hole, 0.55),
+        "soak": mixed(own, hole, 0.7),
     }[paint]
     name = f"{paint}{code}"
     if name not in bpy.data.materials:
@@ -781,15 +783,15 @@ def kept(name, make, source):
 
 def rocks(wreck):
     """The rocks to hide behind and the footprints, which every map shares: made of the map's own rock and earth."""
-    if wreck.rocks and "Butte" not in PIECES:
+    if wreck.rocks and "rock:Butte" not in PIECES:
         for name, mesh in kept("rocks", W.rocks, W.rocks.__code__.co_filename).items():
             high = np.array([v.co.z for v in mesh.vertices])
             deep = 1 - 0.45 * smooth01(1 - high / 22) if name != "Track" else np.where(high < 0.4, 0.55, 1)
             earthen(mesh, deep, smooth01((high / high.max() - 0.93) / 0.07) * 0.5 if name != "Track" else 0)
             mesh.materials.append(loose_rock("rock"))
-            PIECES[name] = mesh
+            PIECES["rock:" + name] = mesh  # apart from the map's pieces: both have a Stack
     for name, at, size in wreck.rocks:
-        thing = bpy.data.objects.new(name, PIECES[name])
+        thing = bpy.data.objects.new(name, PIECES["rock:" + name])
         thing.matrix_world = at @ Matrix.Diagonal((*size, 1))
         scene.collection.objects.link(thing)
 
