@@ -691,3 +691,21 @@ A lesson has a heading with the next free number and these lines:
 - **From:** Justin, 2026-12-26
 - **Check:** by eye: whoever writes a test request in the handoff looks for an open one of the same kind first, and adds to it
 - **Repeats:** 0
+
+### L79. One task, one conversation
+
+- **Meant:** a conversation that goes from task to task gets expensive, because every message sends all of it again. Each task gets its own, and parts that stand alone go to subagents.
+- **Sure:** yes
+- **Do:** Start a new thread or chat for a new task, with a short brief. Give subagents the parts that stand alone or print a lot. Do a step of a few tool calls yourself, because a subagent has to be briefed and uses tokens too.
+- **From:** Justin, 2026-12-26
+- **Check:** by eye: whoever starts a task looks whether the conversation already holds another one
+- **Repeats:** 0
+
+### L80. Bugs get fixed once a day, not every hour
+
+- **Meant:** looking for bugs around the clock costs more than it brings while the game isn't released. After the release, fixes come the way other game studios release theirs.
+- **Sure:** my reading
+- **Do:** Look for bugs once a day and fix similar ones together in one update. Right away only when nobody can play, players lose progress or purchases, or the check fails on `dev`. At the release, look up how other studios do it and replace this.
+- **From:** Justin, 2026-12-26
+- **Check:** by eye: whoever sets up or changes a scheduled run looks how often it searches for bugs
+- **Repeats:** 0
