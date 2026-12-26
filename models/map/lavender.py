@@ -8,11 +8,11 @@ from scipy import ndimage
 CELL, RADIUS = 4, 3200
 # How far apart the middles of two fields are, how far apart two rows are, how much of that a row takes, how wide the rim is
 # where the earth shows between the rows, and how far the rows run out beyond it, all in studs of the drawn map.
-FIELD, ROW, FULL, RIM, OUT = 430, 24, 0.62, 24, 34
+FIELD, ROW, FULL, RIM, OUT = 430, 24, 0.62, 48, 76
 # Steeper ground than this has no lavender, or it looks like stains on the cliffs.
 STEEP = 27
 # The kinds of ground of arena_export.py that it doesn't get as arguments: the trodden road and the two shades.
-TRODDEN, SHADES = 2, (11, 12)
+TRODDEN, SHADES = 3, (11, 12)
 
 
 def disc(cells):
@@ -51,7 +51,8 @@ def sow(kind, slope, yards, noise, main, deep, earth, rock):
     ground = ndimage.binary_closing(ground, disc(4)) & free & (slope < STEEP + 8) & ~np.isin(kind, SHADES)
     wobble = noise(shape, 45, 78) * 12 + noise(shape, 11, 79) * 6
     inside = ndimage.distance_transform_edt(ground | np.isin(kind, SHADES)) * CELL
-    core = ground & (inside + wobble > RIM)
+    # Tufts of bare earth inside a field, or it is one flat shape.
+    core = ground & (inside + wobble > RIM) & (noise(shape, 13, 84) + noise(shape, 40, 85) * 0.4 < 0.95)
     away = ndimage.distance_transform_edt(~ground) * CELL
     spill = (kind == earth) & ~ground & gentle & row & (away < OUT * np.clip(0.6 + noise(shape, 45, 80), 0.2, 1.3))
     spill &= noise(shape, 9, 81) > -0.4 + away / OUT
@@ -62,7 +63,7 @@ def sow(kind, slope, yards, noise, main, deep, earth, rock):
     flowers = (ground & ~core & row) | spill
     out[flowers] = np.where(dark, deep, main)[flowers]
     # The showmen trod the ground of a fair bare, a square as dark as a road in the middle of the lavender.
-    rough = noise(shape, 30, 82) * 6 + noise(shape, 12, 83) * 3
+    rough = noise(shape, 30, 82) * 13 + noise(shape, 12, 83) * 6
     for x, y, angle, left, front, right, back in yards:
         a = (east - x) * np.cos(angle) + (north - y) * np.sin(angle)
         b = (north - y) * np.cos(angle) - (east - x) * np.sin(angle)

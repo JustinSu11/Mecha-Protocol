@@ -15,12 +15,12 @@ from small import *
 from draw import METER, round_rail
 
 KINDS = {
-    "pale": dict(code="#9b7863", rough=0.85, grain=0.2),
+    "pale": dict(code="#b59a7c", rough=0.85, grain=0.2),
     "bark": dict(code="#8d6754", rough=0.85, grain=0.22),
-    "furrow": dict(code="#684639", rough=0.95, grain=0.2),
-    "gold": dict(code="#ffbe26", rough=0.6, glow=0.22),
-    "leaf": dict(code="#f57c14", rough=0.65, glow=0.14),
-    "ember": dict(code="#c9431c", rough=0.75, glow=0.08),
+    "furrow": dict(code="#4e3128", rough=0.95, grain=0.2),
+    "gold": dict(code="#ffc22e", rough=0.6, glow=0.12),
+    "leaf": dict(code="#ea7414", rough=0.65, glow=0.04),
+    "ember": dict(code="#a8361c", rough=0.75),
     "bulb": dict(code="#ffe28a", rough=0.3, glow=3.0),
 }
 
@@ -197,11 +197,11 @@ def clump(w, ball, at, wide, high, noise, top="gold", side="leaf"):
     lumps = noise(*(unit * 1.9 + off).T)
     a = np.arctan2(unit[:, 1], unit[:, 0])
     ragged = 1 + 0.3 * np.sin(a * 3 + off[0]) * np.sin(a * 5 + off[1]) + (lumps - 0.5) * 0.9
-    p = unit * ragged[:, None] * np.array((wide * 0.82, wide * 0.82, high * 0.8), np.float32)
+    p = unit * ragged[:, None] * np.array((wide * 0.72, wide * 0.72, high * 0.74), np.float32)
     p[unit[:, 2] < 0, 2] *= 0.35
     p += np.array(c, np.float32)
     under = unit[faces].mean(1)[:, 2] < -0.1
-    raw(w, "leaf", p, faces[under])
+    raw(w, "ember", p, faces[under])  # dark underneath
     raw(w, side, p, faces[~under])
     made = {}
     for n in range(int(wide * 1.42)):
@@ -262,18 +262,18 @@ def crown(w):
             twig = end + Vector((math.cos(b) * wide * 0.6, math.sin(b) * wide * 0.6, r.uniform(-2, 5)))
             branch(w, [(*fork, 3.6), (*fork.lerp(twig, 0.5) - Z * 4, 2.6), (*twig, 1.5)], 5)
     # Smaller cushions fill in under the middle, between the two upper layers.
-    for k in range(7):
-        x, y, _ = round_(k * 0.9 + 0.5, 92 + (k % 3) * 30, 0)
-        clump(w, ball, (x, y, 278 - (k % 3) * 12), 27, 10, noise, "leaf", "leaf")
+    for k in range(13):
+        x, y, _ = round_(k * 2.4 + 0.5, 70 + (k % 4) * 34, 0)
+        clump(w, ball, (x, y, 284 - (k % 4) * 11), 30 - (k % 3) * 3, 11, noise, "leaf", "ember" if k % 3 == 0 else "leaf")
     # Fallen leaves in drifts between the roots.
-    for k in range(330):
-        a, far = r.uniform(0, 2 * math.pi), r.uniform(48, 215)
+    for k in range(560):
+        a, far = r.uniform(0, 2 * math.pi), 45 + 230 * r.random() ** 1.3  # thick under the crown, thin beyond it
         kind = ("gold", "leaf", "leaf", "ember")[k % 4]
         verts, tris = [], []
         cx, cy, _ = round_(a, far, 0)
         for i in range(5):
             x, y = cx + r.uniform(-9, 9), cy + r.uniform(-9, 9)
-            b, long = r.uniform(0, 6.3), r.uniform(0.6, 1.4)
+            b, long = r.uniform(0, 6.3), r.uniform(1.4, 3.2)
             pts = [(x + math.cos(b + t) * long * s, y + math.sin(b + t) * long * s) for t, s in ((0, 1), (1.7, 0.5), (3.14, 1), (4.6, 0.5))]
             m = len(verts)
             verts.extend((px, py, w.ground_at(px, py) + 0.5) for px, py in pts)
