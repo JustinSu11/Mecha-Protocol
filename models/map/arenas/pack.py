@@ -581,6 +581,7 @@ def rolling(name, height, slope, second, pads, sites):
 
 def main(name):
     run = folders.run(name)
+    open_ground.renewed(run)
     ground = np.load(run + "ground.npz")
     height, second = ground["h"].astype(float), ground["look"] > 0
     second = lying(name, second, height, ground["slope"])

@@ -15,6 +15,7 @@ import bpy  # noqa: F401  before the first arena's scripts, which take mathutils
 import numpy as np
 from mathutils import Matrix, Vector
 from scipy import ndimage
+from scipy.spatial import cKDTree
 
 import arena_export
 import lavender
@@ -400,6 +401,39 @@ def upright(place):
     at = [round(float(v), 4) for v in (x, -z, high, *turned)]
     kind = "wall" if place["piece"].startswith("LostMech") else "open"
     return {"piece": SHARED.get(place["piece"], place["piece"]), "at": at, "kind": kind, **more}
+
+
+def renewed(run):
+    """Fits fixed.json and solids.npy to the landmark's shape of today. dress.py placed everything around the one it had then, and its
+    solid circles come first in solids.npy. A wall or a piece of a giant that shuts in a lift or a place next to it now is taken away."""
+    solids, middle = np.load(run + "solids.npy"), S.LM.translation
+    away = np.hypot(solids[:, 0] - middle.x, solids[:, 1] - middle.y)
+    others = solids[np.argmax(away > 600) :]  # no wreck, which come next, is as near to a landmark as this
+    with open(run + "fixed.json") as file:
+        fixed = json.load(file)
+
+    def shut(rows):
+        return not S.fine_open(S.fine_raster(rows, S.Now.worst)).all()
+
+    if shut(others):
+        walls = [thing for thing in fixed if thing["kind"] == "wall"]
+        for wall in sorted(walls, key=lambda thing: math.dist(thing["at"][:2], middle[:2])):
+            own = cKDTree(np.concatenate(list(S.solid_things([wall])))[:, :2])
+            rest = others[own.query(others[:, :2])[0] > 3]
+            if not shut(rest):
+                print(
+                    "  taken away, because it shut in a lift or a place:",
+                    wall["piece"],
+                    [round(v) for v in wall["at"][:2]],
+                )
+                others = rest
+                fixed.remove(wall)
+                break
+        else:
+            raise ValueError("a lift or a place is shut in, and no single wall is the reason")
+        with open(run + "fixed.json", "w") as file:
+            json.dump(fixed, file, separators=(",", ":"))
+    np.save(run + "solids.npy", np.concatenate([S.LC, others]))
 
 
 def varied(fixed):
