@@ -436,8 +436,13 @@ DIGITS = {1: "bcd", 2: "abged", 3: "abgcd", 4: "fgbc", 5: "afgcd", 6: "afgedc", 
 def number(sector):
     """The number of a sector, 150 studs high in the game, between the two gates of each of its segments."""
     w = Wreck(f"StadiumNumber{sector}", seed=3)
-    wide, tall, thick, foot, y = 40.0, 60.0, 11.5, 34.0, -3.4
+    wide, tall, thick, foot, y = 40.0, 60.0, 9.8, 34.0, -3.4
     w.box("slate", "machine", (wide + 20, 5, tall + 18), move(0, y + 3.5, foot + tall / 2), cut=1.5)
+    # A dark plate with a rim behind the digit. Without them its glow ran into the wall, and the 5 read as an S.
+    w.box("dark", "calm", (wide + 14, 1.0, tall + 12), move(0, y + 0.7, foot + tall / 2), cut=0.2)
+    for s in (-1, 1):
+        w.box("slate", "steel", (wide + 19, 2.2, 2.6), move(0, y + 0.4, foot + tall / 2 + s * (tall / 2 + 7.3)), cut=0.6)
+        w.box("slate", "steel", (2.6, 2.2, tall + 12), move(s * (wide / 2 + 8.2), y + 0.4, foot + tall / 2), cut=0.6)
     for s in (-1, 1):  # what holds it on the wall
         w.box("ochre", "calm", (wide + 24, 6, 4), move(0, y + 3, foot + tall / 2 + s * (tall / 2 + 10)), cut=0.8)
         for x in (-22, 22):
@@ -461,11 +466,12 @@ def number(sector):
         full = {(1, row) for row in range(5)} | {(0, 4), (0, 0), (2, 0)}
     for column, row in full:
         (x0, x1), (z0, z1) = x[column : column + 2], (foot + z[row], foot + z[row + 1])
-        # The outer corners are cut, as on the back of a jersey.
+        # The outer corners are cut a little, as on the back of a jersey. The top left of the 5 stays a sharp corner, and its belly
+        # is cut as little as the rest, or it turns into an S.
         free_ = lambda dx, dz: (column + dx, row + dz) not in full
-        points, cut = [], thick * 0.42
+        points, cut = [], thick * 0.22
         for (px, dx), (pz, dz) in (((x0, -1), (z0, -1)), ((x1, 1), (z0, -1)), ((x1, 1), (z1, 1)), ((x0, -1), (z1, 1))):
-            if free_(dx, 0) and free_(0, dz) and not free_(-dx, 0) and not free_(0, -dz):
+            if free_(dx, 0) and free_(0, dz) and not free_(-dx, 0) and not free_(0, -dz) and not (sector == 5 and dx < 0 and dz > 0):
                 points += [(px, pz - dz * cut), (px - dx * cut, pz)]
             else:
                 points.append((px, pz))

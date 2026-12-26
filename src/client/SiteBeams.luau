@@ -14,21 +14,25 @@ local EVERY = 0.1
 local SAME = 0.06
 
 type Layer = { beam: Beam, share: number, clear: NumberSequence }
-type Light = { foot: BasePart, layers: { Layer }, width: number, strength: number }
+-- The ring on the ground under a light: it shows only where the next place is, also right under the mast.
+type Light = { foot: BasePart, layers: { Layer }, ring: { Beam }, width: number, strength: number }
 
 local function read(foot: BasePart): Light
 	local layers: { Layer } = {}
-	local core = math.huge
+	local ring: { Beam } = {}
+	local whole = 0
 	for _, beam in foot:GetChildren() do
-		if beam:IsA("Beam") then
-			core = math.min(core, beam.Width0)
+		if beam:IsA("Beam") and beam.Name == "Ring" then
+			table.insert(ring, beam)
+		elseif beam:IsA("Beam") then
+			whole = math.max(whole, beam.Width0)
 			table.insert(layers, { beam = beam, share = beam.Width0, clear = beam.Transparency })
 		end
 	end
 	for _, layer in layers do
-		layer.share /= core
+		layer.share /= whole
 	end
-	return { foot = foot, layers = layers, width = 0, strength = -1 }
+	return { foot = foot, layers = layers, ring = ring, width = 0, strength = -1 }
 end
 
 local function away(light: Light, eye: Vector3): number
@@ -38,6 +42,9 @@ end
 
 local function show(light: Light, distance: number, isNext: boolean)
 	local width, strength = Rules.width(distance, isNext), Rules.strength(distance, isNext)
+	for _, part in light.ring do
+		part.Enabled = isNext
+	end
 	if math.abs(width - light.width) > light.width * SAME then
 		light.width = width
 		for _, layer in light.layers do

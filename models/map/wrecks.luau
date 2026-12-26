@@ -57,7 +57,16 @@ local BEAM_HEIGHT = 4000
 local LIT, UNLIT = 320, 60
 -- It fades in over this many studs from the top of its mast, or it ends there like a rod that was cut off.
 local FADE_IN = 100
-local BEAM_LAYERS = { { 72, 0.45, 0.66, 0 }, { 32, 0, 0.32, 0.35 } }
+-- A wide edge in the place's color, dark enough to stand out from the sky (0.77 bright), and a core that is almost white. Pale
+-- lines of equal color vanished in the sky (2026-12-26). The numbers are each layer's width and its transparency.
+local BEAM_LAYERS = { { 72, 0.05 }, { 32, 0 } }
+local EDGE, CORE = 0.45, 0.95
+-- The ring on the ground at the foot of a light: how far from its middle, how wide its line is, and how far under the top of the
+-- mast the ground lies (27 meters).
+local RING, RING_LINE, MAST = 82, 12, 77
+-- How bright the numbers of the gates glow. At full strength Roblox blurred them into blots.
+local NUMBER_GLOW = 0.4
+local PLATE = Color3.fromRGB(20, 20, 22)
 -- Mesas in the haze stand around the stadium, or a flat blue line lies behind it. They are the rocks of the arena, as large as
 -- Roblox lets a mesh get. How many there are, how far from the middle, how much of their color is haze, and how many degrees to
 -- both sides of the hangar stay free.
@@ -241,10 +250,19 @@ return function(
 		elseif mesh.colors then
 			part.Material = if mesh.material then (Enum.Material :: any)[mesh.material] else Enum.Material.Plastic
 			part.Color = Color3.fromHex(mesh.colors[tint or 1])
+			if string.find(item.name, "StadiumNumber") == 1 then
+				part.Color = Color3.new():Lerp(part.Color, NUMBER_GLOW)
+			end
 		elseif mesh.material and mesh.color then
 			part.Material, part.Color = (Enum.Material :: any)[mesh.material], Color3.fromHex(mesh.color)
 		end
-		local look = mesh.paint
+		-- The plate behind a gate's number is near black, without the picture of the other dark paint.
+		local isPlate = mesh.paint == "dark" and string.find(item.name, "StadiumNumber") == 1
+		if isPlate then
+			part.Material, part.Color = Enum.Material.SmoothPlastic, PLATE
+		end
+		local look = not isPlate
+			and mesh.paint
 			and looks[if mesh.paint == "screen" then `screen{((tint or 1) - 1) % SCREENS + 1}` else mesh.paint]
 		if look then
 			local own = look:Clone()
@@ -274,25 +292,49 @@ return function(
 			low.Position, high.Position = Vector3.yAxis * from, Vector3.yAxis * (from + long)
 			low.Parent, high.Parent = foot, foot
 			for order, layer in BEAM_LAYERS do
-				local width, dark, clear, shine = table.unpack(layer)
+				local width, clear = table.unpack(layer)
+				local brightness = 0.2126 * color.R + 0.7152 * color.G + 0.0722 * color.B
 				local function see(height: number): number
 					return clear + (1 - clear) * math.clamp(height / BEAM_HEIGHT * 2 - 1, 0, 1)
 				end
 				local light = Instance.new("Beam")
 				light.Attachment0, light.Attachment1 = low, high
 				light.Width0, light.Width1 = width, width
-				light.Color = ColorSequence.new(color:Lerp(Color3.new(), dark))
+				light.Color = ColorSequence.new(
+					if order == 1
+						then Color3.new():Lerp(color, math.min(1, EDGE / brightness))
+						else color:Lerp(Color3.new(1, 1, 1), CORE)
+				)
 				local start = if from == 0 then 1 else see(from)
 				light.Transparency = NumberSequence.new({
 					NumberSequenceKeypoint.new(0, start),
 					NumberSequenceKeypoint.new(FADE_IN / long, see(from)),
 					NumberSequenceKeypoint.new(1, see(from + long)),
 				})
-				light.LightEmission, light.LightInfluence = shine, 0
+				light.LightEmission, light.LightInfluence = 0, 0
 				light.ZOffset = order -- the middle in front of the edge
 				light.FaceCamera = true
 				light.Parent = foot
 			end
+		end
+		-- The ring: two half circles between the same two points, bowed to either side.
+		local west, east = Instance.new("Attachment"), Instance.new("Attachment")
+		west.CFrame = CFrame.fromMatrix(Vector3.new(-RING, -MAST, 0), Vector3.zAxis, Vector3.yAxis)
+		east.CFrame = CFrame.fromMatrix(Vector3.new(RING, -MAST, 0), -Vector3.zAxis, Vector3.yAxis)
+		west.Parent, east.Parent = foot, foot
+		for _, side in { 1, -1 } do
+			local half = Instance.new("Beam")
+			half.Name = "Ring"
+			half.Attachment0, half.Attachment1 = west, east
+			half.CurveSize0, half.CurveSize1 = side * RING * 4 / 3, side * RING * 4 / 3
+			half.Segments = 24
+			half.Width0, half.Width1 = RING_LINE, RING_LINE
+			half.Color = ColorSequence.new(color)
+			half.Transparency = NumberSequence.new(0)
+			half.LightEmission, half.LightInfluence = 0.3, 0
+			half.FaceCamera = true
+			half.Enabled = false
+			half.Parent = foot
 		end
 		return foot
 	end

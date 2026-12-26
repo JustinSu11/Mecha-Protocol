@@ -750,12 +750,14 @@ def beacon(w):
             w.bar("slate", "steel", a[k], b[k], 0.24)
             w.bar("slate", "steel", a[k], b[(k + 1) % 4], 0.13)
             w.bar("slate", "steel", b[k], b[(k + 1) % 4], 0.13)
-    # The ring is a dark frame. Two lines of light run around it, and one inside.
-    w.tube("slate", "machine", [(4.5, 17.3), (5, 17.6), (5, 19.5), (4.5, 19.8)], Matrix(), 4, 6)
-    w.tube("slate", "machine", [(4.5, 17.3), (4.5, 19.8)], Matrix(), 4, 6, inside=True)
-    for z in (17.85, 18.75):
-        w.tube("any", "calm", [(5.0, z), (5.12, z), (5.12, z + 0.5), (5.0, z + 0.5)], Matrix(), 4, 6)
-    w.tube("any", "calm", [(4.4, 18.3), (4.4, 18.8)], Matrix(), 4, 6, inside=True)
+    # The ring is a dark frame with two thin lines of light, 1.5 studs high, sunk between ledges that stand out farther than they
+    # do. One wide band of light was the brightest thing in the picture, with no shape.
+    w.tube("slate", "machine", [(4.5, 16.7), (5, 17.0), (5, 20.1), (4.5, 20.4)], Matrix(), 4, 6)
+    w.tube("slate", "machine", [(4.5, 16.7), (4.5, 20.4)], Matrix(), 4, 6, inside=True)
+    for z in (17.3, 19.275):
+        w.tube("any", "calm", [(5.0, z), (5.08, z), (5.08, z + 0.525), (5.0, z + 0.525)], Matrix(), 4, 6)
+    for low, high in ((17.0, 17.3), (18.25, 18.85), (19.8, 20.1)):
+        w.tube("slate", "steel", [(5.0, low), (5.3, low + 0.08), (5.3, high - 0.08), (5.0, high)], Matrix(), 4, 6)
     for a in range(0, 360, 90):
         w.bar("slate", "steel", (0, 0, 18.5), turn(a) @ Vector((4.7, 0, 18.5)), 0.24)
     for a in (0, 90, 180, 270):  # the lamps look down on all four sides

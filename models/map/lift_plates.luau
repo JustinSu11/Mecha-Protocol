@@ -8,7 +8,14 @@ local CollectionService = game:GetService("CollectionService")
 -- The steel that shows at the sides, where the picture doesn't reach.
 local STEEL = Color3.fromRGB(66, 72, 80)
 -- How wide the number's square is, as a share of the plate, and from how far away it can be read, in studs.
-local SHARE, FAR = 0.3, 1500
+local SHARE, FAR = 0.39, 1500
+-- Where the number stands, in studs from the middle of the lift: to the pilot's right, and toward the pilot. A mech looks along
+-- the platform's -Z and hides the middle. The camera that starts behind it sees only about 30 studs of floor behind the middle,
+-- so the number stands beside the mech, not farther back.
+local RIGHT, BACK = 110, -18
+-- The line under a number that could be read upside down: how long and how thick, and how far under the middle of the number.
+local LINE, THICK, UNDER = 70, 9, 40
+local TURNS_OVER: { [number]: boolean? } = { [6] = true, [9] = true }
 -- A lid is as wide as a lift, and its top is this far over the ground: under the lift that comes up there, and under the edge of
 -- its frame. Sand and sun made it paler than a lift that is in use.
 local LID, OVER, BLOWN = Vector3.new(362, 4, 362), 0.8, Color3.fromRGB(236, 210, 176)
@@ -88,7 +95,11 @@ return function(yard: Instance, picture: number): number
 			sign.LightInfluence = 1
 			local number = Instance.new("TextLabel")
 			number.AnchorPoint = Vector2.new(0.5, 0.5)
-			number.Position = UDim2.fromScale(0.5, 0.5)
+			-- On the top of a part the canvas's right is the part's -Z, and its bottom is the part's +X. A quarter turn stands the
+			-- number upright for a pilot who looks along -Z, however the lift is turned.
+			local wide, deep = plate.Size.X, plate.Size.Z
+			number.Position = UDim2.fromScale(0.5 - BACK / deep, 0.5 + RIGHT / wide)
+			number.Rotation = 90
 			number.Size = UDim2.fromScale(SHARE, SHARE)
 			number.BackgroundTransparency = 1
 			number.Font = Enum.Font.Oswald
@@ -97,6 +108,18 @@ return function(yard: Instance, picture: number): number
 			number.TextScaled = true
 			number.TextTransparency = 0.15
 			number.Parent = sign
+			if TURNS_OVER[index] then
+				-- Under the number for that pilot is to the canvas's left.
+				local line = Instance.new("Frame")
+				line.Name = "Line"
+				line.AnchorPoint = Vector2.new(0.5, 0.5)
+				line.Position = UDim2.fromScale(0.5 - (BACK + UNDER) / deep, 0.5 + RIGHT / wide)
+				line.Size = UDim2.fromScale(THICK / deep, LINE / wide)
+				line.BorderSizePixel = 0
+				line.BackgroundColor3 = number.TextColor3
+				line.BackgroundTransparency = number.TextTransparency
+				line.Parent = sign
+			end
 			sign.Parent = plate
 		end
 	end
