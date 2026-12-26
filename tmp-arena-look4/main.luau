@@ -1,0 +1,491 @@
+--!nocheck
+-- Test only, never part of the game. A plugin that puts the reworked first arena into a copy of the test arena, in Edit, with
+-- meshes that are not uploaded yet: Studio builds them in its memory, and they are gone when the window closes. It uploads
+-- nothing and saves nothing. The way it works is from the kit of the seven other maps (tmp/map-look). kit.py packs it. Set the
+-- attribute ArenaLook of Workspace:
+-- "build"              takes away the arena that stands there and builds the new one, about 15 minutes
+-- "view <name>"        light, wrecks, mechs, small things, grass and the camera of one picture (critic.luau)
+-- "sky <n>"            tries another light: 1 is the one in the code
+-- "level <1 or 21>"    the graphics quality of the Edit window
+-- Each run ends with a line ALOOK OK or ALOOK WRONG.
+local AssetService = game:GetService("AssetService")
+local CollectionService = game:GetService("CollectionService")
+local EncodingService = game:GetService("EncodingService")
+local HttpService = game:GetService("HttpService")
+local Lighting = game:GetService("Lighting")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local ServerScriptService = game:GetService("ServerScriptService")
+local ServerStorage = game:GetService("ServerStorage")
+
+local HERE = script.Parent
+-- The game's own place, which this never touches.
+local SHARED = 125952188173765
+-- How far the game shows the small things, in studs.
+local NEAR = 3600
+local V = Vector3.new
+
+if RunService:IsRunning() then
+	return
+end
+
+local function text(name)
+	local all = {}
+	for index = 1, #HERE[name]:GetChildren() do
+		all[index] = HERE[name][tostring(index)].Value
+	end
+	return table.concat(all)
+end
+local function say(line)
+	print(`ALOOK {line}`)
+end
+
+-- The meshes of this map, built in memory. The same as wreck_upload.luau does before it uploads one.
+local kept
+local function own()
+	if kept then
+		return kept
+	end
+	local packed = EncodingService:Base64Decode(buffer.fromstring(text("meshes")))
+	local blob = EncodingService:DecompressBuffer(packed, Enum.CompressionAlgorithm.Zstd)
+	local made, triangles = {}, 0
+	for _, item in require(HERE.shapes) do
+		local mesh = AssetService:CreateEditableMesh()
+		local points, normals, uvs = {}, {}, {}
+		local n, count = item.corners, item.triangles
+		local at, size, uv = item.at, item.size, item.uv
+		local start = at + n * 10
+		local turned = start + count * 6
+		local function share(k, index)
+			return buffer.readu16(blob, at + (k * n + index) * 2) / 65535
+		end
+		local function small(k, index)
+			return buffer.readi8(blob, turned + k * n + index)
+		end
+		for index = 0, n - 1 do
+			points[index] =
+				mesh:AddVertex((V(share(0, index), share(1, index), share(2, index)) - V(0.5, 0.5, 0.5)) * size)
+			normals[index] = mesh:AddNormal(V(small(0, index), small(1, index), small(2, index)).Unit)
+			uvs[index] = mesh:AddUV(Vector2.new(uv[1] + share(3, index) * uv[3], uv[2] + share(4, index) * uv[4]))
+		end
+		for index = 0, count - 1 do
+			local function corner(k)
+				return buffer.readu16(blob, start + (k * count + index) * 2)
+			end
+			local a, b, c = corner(0), corner(1), corner(2)
+			local face = mesh:AddTriangle(points[a], points[b], points[c])
+			mesh:SetFaceNormals(face, { normals[a], normals[b], normals[c] })
+			mesh:SetFaceUVs(face, { uvs[a], uvs[b], uvs[c] })
+		end
+		made[item.name] = AssetService:CreateMeshPartAsync(Content.fromObject(mesh), {
+			CollisionFidelity = Enum.CollisionFidelity.Box,
+			RenderFidelity = Enum.RenderFidelity.Precise,
+		})
+		triangles += item.triangles
+		task.wait()
+	end
+	say(`has {#require(HERE.shapes)} meshes of its own in memory, {triangles} triangles`)
+	kept = made
+	return made
+end
+
+-- The new pictures of the big screens, which aren't uploaded either.
+local function screens(arena, ids)
+	local pictures, count = {}, 0
+	for index = 1, 4 do
+		local packed = EncodingService:Base64Decode(buffer.fromstring(text(`screen{index}`)))
+		local image = AssetService:CreateEditableImage({ Size = Vector2.new(1024, 1024) })
+		image:WritePixelsBuffer(
+			Vector2.zero,
+			Vector2.new(1024, 1024),
+			EncodingService:DecompressBuffer(packed, Enum.CompressionAlgorithm.Zstd)
+		)
+		pictures[tostring(ids[`StadiumScreen{index}`])] = Content.fromObject(image)
+	end
+	for _, look in arena:GetDescendants() do
+		local picture = look:IsA("SurfaceAppearance") and pictures[string.match(look.ColorMap, "%d+$")]
+		if picture then
+			local part = look.Parent
+			look:Destroy()
+			part.TextureContent = picture
+			part.Color, part.Material = Color3.new(1, 1, 1), Enum.Material.SmoothPlastic
+			count += 1
+		end
+	end
+	say(`{count} screens show the new pictures`)
+end
+
+local function clear()
+	for _, item in workspace:GetChildren() do
+		if item.Name == "LookCast" or string.match(item.Name, "SmallThings$") then
+			item:Destroy()
+		end
+	end
+end
+
+-- The wrecks of one match, as in the critic's pictures.
+local rolled
+local function roll(name)
+	if rolled == name then
+		return
+	end
+	local arena = workspace.SoloYard.Arena
+	local old = arena:FindFirstChild("Layout")
+	if old then
+		old:Destroy()
+	end
+	local layout = Instance.new("Model")
+	layout.Name = "Layout"
+	layout:SetAttribute("Sky", "Clear")
+	for index, choice in require(HERE.critic).rolls[name] do
+		local module = ServerStorage.ScrapyardKit.Modules[choice[1]]:Clone()
+		module.Name = string.format("Slot%02d", index)
+		module:SetAttribute("Slot", index)
+		module:SetAttribute("ModuleId", choice[1])
+		module:PivotTo(
+			CFrame.new(arena:GetAttribute("Middle") + require(HERE.Map).sites[index]) * CFrame.Angles(0, choice[2], 0)
+		)
+		module.Parent = layout
+	end
+	layout.Parent = arena
+	rolled = name
+end
+
+local function build()
+	local yard = workspace.SoloYard
+	local arena = yard.Arena
+	assert(arena:GetAttribute("Middle"), "the first arena doesn't stand in this file")
+	assert(not ServerStorage:FindFirstChild("ArenaBefore"), "the old arena is still kept, set MechaArena to done first")
+	for _, name in { "SmallThings", "GroundCover" } do
+		local old = ReplicatedStorage:FindFirstChild(name)
+		if old then
+			old:Destroy()
+		end
+	end
+	local list, ids = HttpService:JSONDecode(text("list")), HttpService:JSONDecode(text("ids"))
+	local meshes, looks, far = require(HERE.wreck_assets)(list, ids, nil, own())
+	say("all meshes are there")
+	clear()
+	for _, name in { "Landmarks", "Layout", "Pools", "Dressing" } do
+		local old = arena:FindFirstChild(name)
+		if old then
+			old:Destroy()
+		end
+	end
+	local ground = require(HERE.arena_ground)
+	local began = os.clock()
+	ground.write(yard)
+	ground.marks(yard)
+	local plates = require(HERE.lift_plates)(yard, ids.LiftPlate)
+	say(`{plates} lifts have their plates and lids`)
+	say(`ground written in {math.round(os.clock() - began)} s`)
+	ground.compare(yard, 3000)
+	local wrecks = require(HERE.wrecks)(list, meshes, looks, far)
+	say(`{wrecks.kit()} kinds of wrecks, {wrecks.small()} small things, {wrecks.landmarks(yard)} pieces`)
+	screens(arena, ids)
+	rolled = nil
+	roll("a")
+	require(HERE.CoverClient).start()
+	task.spawn(require(HERE.BeamsClient).start)
+end
+
+-- The sky of the game in clear weather (ArenaRotation.luau), from the module `Skies` in this plugin, or one of the trials.
+local tried = 1
+local function light()
+	local Skies = require(HERE.Skies)
+	local sky = table.clone(Skies.list.Clear)
+	sky.air, sky.grade = table.clone(sky.air), table.clone(sky.grade)
+	for key, value in require(HERE.tries)[tried] do
+		local group, inner = string.match(key, "^(%a+)%.(%a+)$")
+		if group then
+			sky[group][inner] = value
+		else
+			sky[key] = value
+		end
+	end
+	local clouds = workspace.Terrain:FindFirstChildOfClass("Clouds") or Instance.new("Clouds")
+	clouds.Cover, clouds.Density, clouds.Color = sky.clouds.cover, sky.clouds.density, sky.clouds.color
+	clouds.Enabled = true
+	clouds.Parent = workspace.Terrain
+	for _, effect in Lighting:GetChildren() do
+		if effect:IsA("PostEffect") then
+			effect.Enabled = false
+		elseif effect:IsA("Atmosphere") or effect:IsA("Sky") then
+			effect:Destroy()
+		end
+	end
+	Instance.new("Sky").Parent = Lighting
+	local air = Instance.new("Atmosphere")
+	air.Density, air.Haze, air.Glare = sky.air.density, sky.air.haze, sky.air.glare
+	air.Color, air.Decay = sky.air.color, sky.air.decay
+	air.Parent = Lighting
+	local grade = Lighting:FindFirstChild("LookGrade") or Instance.new("ColorCorrectionEffect")
+	grade.Name, grade.Enabled = "LookGrade", true
+	grade.Contrast, grade.Saturation, grade.TintColor = sky.grade.contrast, sky.grade.saturation, sky.grade.tint
+	grade.Parent = Lighting
+	Lighting.ClockTime, Lighting.Brightness = sky.clock, sky.sun
+	Lighting.Ambient, Lighting.OutdoorAmbient = sky.ambient, sky.outdoors
+	Lighting.ExposureCompensation = Skies.EXPOSURE
+	Lighting.EnvironmentDiffuseScale, Lighting.EnvironmentSpecularScale = Skies.DIFFUSE, Skies.SPECULAR
+end
+
+-- What a player's side puts up (src/client/SmallThings.luau), which doesn't run in Edit.
+local function furnish(from)
+	local Rules = require(ReplicatedStorage.Shared.SmallThings)
+	local templates = ReplicatedStorage.SmallThings
+	local folder, count = Instance.new("Folder"), 0
+	folder.Name = "LookSmallThings"
+	for _, value in CollectionService:GetTagged("SmallThings") do
+		local model = value.Parent
+		if not value:IsDescendantOf(workspace.SoloYard) or (model:GetPivot().Position - from).Magnitude > NEAR then
+			continue
+		end
+		for _, entry in HttpService:JSONDecode(value.Value) do
+			local thing = Rules.read(entry, model:GetPivot())
+			local template = templates:FindFirstChild(thing.piece)
+			if not template then
+				say(`knows no small thing {thing.piece}`)
+				continue
+			end
+			for _, original in template:GetChildren() do
+				local part = original:Clone()
+				if part:GetAttribute("Painted") then
+					local look = templates.Looks:FindFirstChild(thing.paint)
+					if look then
+						look:Clone().Parent = part
+					elseif string.sub(thing.paint or "", 1, 1) == "#" then
+						part.Material, part.Color = Enum.Material.Neon, Color3.fromHex(thing.paint)
+					end
+				end
+				part.Size = original.Size * thing.scale
+				part.CFrame = thing.at * CFrame.new(original.Position * thing.scale)
+				part.Parent = folder
+			end
+			count += 1
+			if count % 400 == 0 then
+				task.wait()
+			end
+		end
+	end
+	folder.Parent = workspace
+	return count
+end
+
+local function groundAt(x, z)
+	local only = RaycastParams.new()
+	only.FilterType = Enum.RaycastFilterType.Include
+	only.FilterDescendantsInstances = { workspace.Terrain }
+	local middle = workspace.SoloYard.Arena:GetAttribute("Middle")
+	local hit = workspace:Raycast(middle + V(x, 1700, z), Vector3.yAxis * -2600, only)
+	return assert(hit, `no ground at {x}, {z}`).Position
+end
+
+-- The bot with the most different parts of those about as tall as a usual mech: a block with legs shows nothing of the game.
+local usual
+local function usualBot(MechAssembly, BotBuilds)
+	if not usual then
+		local most = 0
+		for index, plan in BotBuilds.list do
+			local kinds, count = {}, 0
+			for _, part in plan do
+				if not kinds[part.id] then
+					kinds[part.id] = true
+					count += 1
+				end
+			end
+			local mech = MechAssembly.create(plan, CFrame.identity)
+			local tall = mech:GetExtentsSize().Y
+			mech:Destroy()
+			if tall > 85 and tall < 125 and count > most then
+				most, usual = count, index
+			end
+		end
+		say(`the mech is bot {usual} with {most} different parts`)
+	end
+	return usual
+end
+local function bodyFor()
+	local folder = ServerStorage:FindFirstChild("PilotLooks")
+	local look = folder and folder:GetChildren()[1]
+	if look then
+		return look:Clone()
+	end
+	local suit = Instance.new("HumanoidDescription")
+	for _, name in { "Torso", "LeftArm", "RightArm", "LeftLeg", "RightLeg" } do
+		suit[name .. "Color"] = Color3.fromRGB(224, 110, 30)
+	end
+	suit.HeadColor = Color3.fromRGB(217, 162, 124)
+	return Players:CreateHumanoidModelFromDescriptionAsync(suit, Enum.HumanoidRigType.R15)
+end
+local function mechs(plan)
+	local Server = ServerScriptService.Server
+	local MechAssembly, BotBuilds = require(Server.MechAssembly), require(Server.BotBuilds)
+	local cast = Instance.new("Folder")
+	cast.Name = "LookCast"
+	local function standing(one)
+		local at = groundAt(one[1], one[2])
+		return CFrame.lookAt(at, at + V(one[3], 0, one[4]))
+	end
+	for index, one in plan.mechs do
+		local coat = BotBuilds.COATS[(index + 2) % #BotBuilds.COATS + 1]
+		local mech = MechAssembly.create(
+			BotBuilds.painted(BotBuilds.list[usualBot(MechAssembly, BotBuilds)], coat),
+			standing(one) - V(0, 2, 0)
+		)
+		mech.PrimaryPart.Anchored = true
+		mech.Parent = cast
+		say(`a mech of {math.round(mech:GetExtentsSize().Y)} studs`)
+	end
+	for _, one in plan.pilots do
+		local body = bodyFor()
+		body.Name = "ScenePilot"
+		local at = standing(one)
+		body:PivotTo(at)
+		local box, size = body:GetBoundingBox()
+		body:PivotTo(body:GetPivot() + Vector3.yAxis * (at.Position.Y - box.Position.Y + size.Y / 2))
+		body:FindFirstChild("HumanoidRootPart").Anchored = true
+		body.Parent = cast
+	end
+	cast.Parent = workspace
+end
+
+-- In the game all lifts leave the map when the server starts, and in a match each comes up on a place of its own, turned like the
+-- frame there, and the lid that lay on it goes away (Lifts.luau, ArenaLaunch.luau). In Edit they still stand where the map was
+-- built, not turned, so every lid had a second plate under it. Here only the lift under a mech of the picture is up.
+local taken = {}
+local function lifts(plan)
+	local yard = workspace.SoloYard
+	local arena = yard.Arena
+	local middle = arena:GetAttribute("Middle")
+	for item, home in taken do
+		item.Parent = home.parent
+		item:PivotTo(home.at)
+	end
+	table.clear(taken)
+	local pads = {}
+	for _, pad in CollectionService:GetTagged("LiftPad") do
+		if pad:IsDescendantOf(arena) then
+			table.insert(pads, pad)
+		end
+	end
+	local lids = arena.Dressing.LiftLids:GetChildren()
+	for _, lid in lids do
+		lid.Transparency = 0
+		lid.LiftPlate.Transparency = 0
+	end
+	local up = 0
+	for _, lift in yard.SpawnPoints:GetChildren() do
+		local platform = lift:FindFirstChild("Platform")
+		if not platform then
+			continue
+		end
+		local at = platform.Position
+		local function flat(other)
+			return Vector3.new(other.X - at.X, 0, other.Z - at.Z).Magnitude
+		end
+		local shaft
+		for _, item in arena.Shafts:GetChildren() do
+			if flat(item:GetBoundingBox().Position) < 20 then
+				shaft = item
+			end
+		end
+		local isUp = false
+		for _, one in plan.mechs do
+			isUp = isUp or flat(middle + V(one[1], 0, one[2])) < 180
+		end
+		local pad
+		for _, one in pads do
+			if flat(one.Position) < 60 then
+				pad = one
+			end
+		end
+		for _, item in { lift, shaft } do
+			taken[item] = { parent = item.Parent, at = item:GetPivot() }
+			if isUp and pad then
+				local from = CFrame.new(at) * platform.CFrame.Rotation
+				local to = CFrame.new(at) * pad.CFrame.Rotation
+				item:PivotTo(to * from:ToObjectSpace(item:GetPivot()))
+			else
+				item.Parent = nil
+			end
+		end
+		if isUp and pad then
+			up += 1
+			for _, lid in lids do
+				if flat(lid.Position) < 60 then
+					lid.Transparency = 1
+					lid.LiftPlate.Transparency = 1
+				end
+			end
+		end
+	end
+	say(`{up} lifts are up`)
+end
+
+local function view(name)
+	local plan = assert(require(HERE.critic).views[name], `there is no view {name}`)
+	clear()
+	light()
+	roll(plan.roll)
+	local middle = workspace.SoloYard.Arena:GetAttribute("Middle")
+	local from, at = middle + plan.from, middle + plan.at
+	from = V(from.X, math.max(from.Y, groundAt(plan.from.X, plan.from.Z).Y + 5), from.Z)
+	lifts(plan)
+	local count = furnish(from)
+	local ok, problem = pcall(mechs, plan)
+	if not ok then
+		say(`the mechs or pilots can't stand up: {problem}`)
+	end
+	local camera = workspace.CurrentCamera
+	local size = camera.ViewportSize
+	camera.CameraType = Enum.CameraType.Scriptable
+	camera.FieldOfView = math.deg(2 * math.atan(math.tan(math.rad(plan.wide / 2)) * size.Y / size.X))
+	camera.CFrame = CFrame.lookAt(from, at)
+	camera.Focus = CFrame.new(at)
+	task.wait(6)
+	local cover = workspace:FindFirstChild("GroundCover")
+	say(
+		`shows {name} with {count} small things and {if cover then #cover:GetChildren() else 0} patches, {size.X} x {size.Y}`
+	)
+end
+
+local function sky(number)
+	tried = tonumber(number)
+	assert(require(HERE.tries)[tried], `there is no light {number}`)
+	light()
+end
+
+local function level(number)
+	settings().Rendering.EditQualityLevel = Enum.QualityLevel[string.format("Level%02d", tonumber(number))]
+end
+
+local busy = false
+workspace:GetAttributeChangedSignal("ArenaLook"):Connect(function()
+	local words = string.split(workspace:GetAttribute("ArenaLook") or "", " ")
+	-- Plugins load in every window. Only the copy that has the arena's test in it listens.
+	if words[1] == "" or game.PlaceId == SHARED or not workspace:GetAttribute("ArenaTrial") then
+		return
+	end
+	workspace:SetAttribute("ArenaLook", nil)
+	if busy then
+		say("is busy")
+		return
+	end
+	busy = true
+	local began = os.clock()
+	local ok, problem = xpcall(function()
+		local step = ({ build = build, view = view, sky = sky, level = level })[words[1]]
+		assert(step, `there is no step {words[1]}`)
+		step(words[2])
+	end, function(problem)
+		return `{problem}\n{debug.traceback()}`
+	end)
+	busy = false
+	print(
+		`ALOOK {if ok then "OK" else "WRONG"} {table.concat(words, " ")}, {math.round(os.clock() - began)} s {if ok
+			then ""
+			else problem}`
+	)
+end)
+print("ALOOK is there and waits")
