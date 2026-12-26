@@ -106,7 +106,8 @@ GROUND = {
     "dry_dock": dict(ground="#c97e8e", road="#94626c", rock="#9c5054"),  # rose salt sand under rose red rock
     # Snow that mechs packed hard is blue-gray, one hue with the snow beside it. A warm gray road looked cut out of paper.
     "glacier": dict(ground="#cbdae5", road="#869ab4", rock="#8ca7bb"),
-    "crevasse": dict(ground="#549c8a", road="#87806c", rock="#8473a4"),  # copper green moss, dusty ways, violet rock
+    # Calm blue-green moss, dusty olive ways, violet rock.
+    "crevasse": dict(ground="#597d72", road="#65745f", rock="#8473a4"),
     # Lavender earth between cliffs of cream limestone.
     "fairground": dict(ground="#937ba8", road="#a78f8c", rock="#d3bd9a"),
     # Chalk hills: where people walk, the grass is gone and the pale rock shows, as on the South Downs Way.
@@ -176,7 +177,7 @@ GROWN = {"crystal": 0.32, "coral": 0.34, "green": 0.27}
 PLANTS = {
     "dry_dock": ("#d9bd86", "#a2977a", "#b9a79a"),
     "glacier": ("#d6cdb4", "#929bab", "#6f6a6c"),
-    "crevasse": ("#c4ad52", "#4f9c86", "#d0c4b4"),
+    "crevasse": ("#c4ad52", "#47806f", "#d0c4b4"),
     "fairground": ("#d6c069", "#6e5890", "#7a6853"),
     "watch_hill": ("#b9a862", "#40662a", "#7a6853"),
     "caldera": ("#5f4c39", "#554c3d", "#6e625c"),

@@ -44,7 +44,7 @@ PATCHES = {
     "glacier": 0,
     "caldera": 70,
     "slag_works": 340,
-    "crevasse": 540,
+    "crevasse": 760,
     "dry_dock": 260,
     "watch_hill": 320,
     "fairground": 420,
@@ -1512,7 +1512,9 @@ def mine_ways(land):
     for at_x, at_y, turned, left, front, right, back in land["yards"]:
         c, s = np.cos(turned), np.sin(turned)
         u, v = (x - at_x) * c + (y - at_y) * s, (y - at_y) * c - (x - at_x) * s
-        u, v = (u - (left + right) / 2) / ((right - left) * 0.5), (v - (front + back) / 2) / ((back - front) * 0.5)
+        apron = 18  # the trodden ground reaches 45 studs of the game past what stands on it
+        u = (u - (left + right) / 2) / ((right - left) * 0.5 + apron)
+        v = (v - (front + back) / 2) / ((back - front) * 0.5 + apron)
         worn |= u**4 + v**4 + noise(30, 103) * 0.22 + noise(10, 104) * 0.12 < 1
         goal = roads[np.hypot(roads[:, 0] - at_x, roads[:, 1] - at_y).argmin(), :2]
         if np.hypot(*(goal - (at_x, at_y))) < 800:
@@ -1525,6 +1527,74 @@ def mine_ways(land):
     return worn
 
 
+def mine_growth(places, land, faces, kind, free):
+    """What grows and lies in The Crevasse where the ground changes: at the feet of its rocks, along the edges of its worn ways
+    and most of all where a lift looks. Each group has tufts of grass, cushions of moss and broken stones in three sizes, and every
+    fifth one at a rock has small crystals, so they hide the hard lines and don't lie evenly."""
+    random = np.random.default_rng(64)
+    axis = arena_places.AXIS
+    across, along = np.meshgrid(axis, axis)
+    way = np.pad((kind == arena_export.ROAD) | (kind == arena_export.RUT), ((0, 1), (0, 1)))
+    rim = ndimage.binary_dilation(way, iterations=3) & ~way
+    foot = (ndimage.maximum_filter(land.height, 15) - land.height > 34) & ~way
+    open_ = free & (land.slope < 20) & (np.hypot(across, along) < RADIUS - 90)
+    for x, y in land.pads:
+        open_ &= np.maximum(np.abs(across - x), np.abs(along - y)) > 112
+    for x, y, *_ in land.sites:
+        open_ &= np.hypot(across - x, along - y) > 282
+    seen = np.zeros(open_.shape, bool)
+    for (x, y), turned in zip(land.pads, faces):
+        off = np.abs((np.degrees(np.arctan2(along - y, across - x)) - turned + 180) % 360 - 180)
+        seen |= (off < 45) & (np.hypot(across - x, along - y) < 520)
+
+    def put(piece, x, y, scale, sunk=0.3):
+        if over_lift(land.pads, faces, x, y, 14):
+            return
+        frame = Matrix.Translation((x, y, land.at(x, y) - sunk)) @ Matrix.Rotation(random.uniform(0, 6.28), 4, "Z")
+        places.add(piece, frame, scale=[round(float(v), 3) for v in scale])
+
+    def beside(x, y, far):
+        way_, out = random.uniform(0, 6.28), random.uniform(0.35, 1) * far
+        return x + out * math.cos(way_), y + out * math.sin(way_)
+
+    taken, crystals = [], []
+    for where, count in ((open_ & foot & seen, 170), (open_ & rim & seen, 110), (open_ & foot, 130), (open_ & rim, 60)):
+        spots, found = np.argwhere(where), 0
+        for row, column in spots[random.permutation(len(spots))]:
+            x, y = axis[column], axis[row]
+            if found == count:
+                break
+            if taken and np.hypot(*(np.array(taken) - (x, y)).T).min() < 34:
+                continue
+            taken.append((x, y))
+            found += 1
+            for name_ in ("Grass1", "Grass2"):  # yellow grass and teal bushes
+                put(name_, *beside(x, y, 14), (random.uniform(3.4, 5.0),) * 3)
+            wide = random.uniform(3.2, 5.6)
+            put(f"Brush{random.integers(1, 3)}", *beside(x, y, 12), (wide, wide, wide * 0.45), 0.8)  # a cushion of moss
+            for size in (random.uniform(1.5, 2.1), random.uniform(0.8, 1.2), random.uniform(0.4, 0.65)):
+                put(f"Rubble{random.integers(1, 4)}", *beside(x, y, 18), (size,) * 3)
+            if foot[row, column] and found % 5 == 0:
+                for turn_ in range(3):
+                    a, b = beside(x, y, 10)
+                    size = random.uniform(0.13, 0.19) if turn_ == 0 else random.uniform(0.07, 0.11)
+                    if not over_lift(land.pads, faces, a, b, 14):
+                        frame = Matrix.Translation((a, b, land.at(a, b) - 1.5)) @ Matrix.Rotation(
+                            random.uniform(0, 6.28), 4, "Z"
+                        )
+                        crystals.append(S.entry(f"Tree:crystal:{random.integers(5)}", frame, "tree", (size,) * 3))
+    print("crevasse", len(taken), "groups at rocks and ways,", len(crystals), "small crystals")
+    return crystals
+
+
+def five_shapes(trees):
+    """The Crevasse has five shapes of crystal clusters, and which one a place gets hangs on where it is."""
+    for thing in trees:
+        if thing["piece"].startswith("Tree:crystal:"):
+            x, y = thing["at"][:2]
+            thing["piece"] = f"Tree:crystal:{int(abs(x * 7.3 + y * 3.1)) % 5}"
+
+
 def fill(name, land, kinds):
     """Takes what pack.py gives to arena_export.py, and gives it back with the dunes and the way each lift looks. `kinds` are the
     materials and colors of the ground. Everything else goes into <map>/open.json."""
@@ -1532,6 +1602,7 @@ def fill(name, land, kinds):
     with open(run + "fixed.json") as file:
         fixed = json.load(file)
     varied(fixed, name)
+    five_shapes(fixed)
     if name == "watch_hill":
         land["roads"] = one_track(land["roads"])
         fixed = [thing for thing in fixed if not thing.get("cover")]
@@ -1762,6 +1833,8 @@ def fill(name, land, kinds):
         or not over_lift(ground.pads, land["faces"], place["at"][0], -place["at"][2], STRIP * place["scale"][0])
     ]
     put_edges(name, places, land["faces"], kind, plantable)
+    if name == "crevasse":
+        groves += mine_growth(places, ground, land["faces"], kind, plantable)
     if name == "glacier" and second.any():
         ice_rim(places, second, land["faces"])
     # Nobody leaves footprints in ice. Salt takes them.
@@ -1801,6 +1874,7 @@ def fill(name, land, kinds):
         chalk_green(places, ground, kind, dry & ~wet, boulders, trees)
     stands = [place for place in robots.fixed + places.fixed if place["piece"] != "Footprints"]
     listed = [upright(place) for place in stands] + [S.entry(piece, frame, "stop") for piece, frame in placed] + groves
+    five_shapes(groves)
     with open(run + "open.json", "w") as file:
         json.dump(listed, file, separators=(",", ":"))
     print(name, len(robots.fixed), "dead mechs and", len(places.fixed), "things on the open ground")

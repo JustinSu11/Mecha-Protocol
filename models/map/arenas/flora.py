@@ -408,36 +408,44 @@ def crystals(seed, height, count, spread=1.0, lean_by=1.0, arc=TAU):
                 + v * math.sin(TAU * k / 6 - TAU / 12) * thick * 0.85
                 for k in range(6)
             ]
-            # A ledge where it grew thinner, a slanted shoulder, and a blade on top.
-            ledge, slant = r.uniform(0.36, 0.47), r.uniform(-0.05, 0.05)
-            steps = ((0, 0.92), (ledge, 1.06), (ledge + 0.02, 0.88), (0.62, 0.85))
+            # Tints in soft steps from a dark foot to a pale tip, a slanted shoulder, and a blade on top.
+            slant = r.uniform(-0.05, 0.05)
+            steps = ((0, 0.92), (0.2, 0.98), (0.36, 1.04), (0.5, 1.06), (0.52, 0.9), (0.66, 0.87))
             rows = [[foot + p * wide + way * long * up for p in ring] for up, wide in steps]
             rows.append([foot + p * 0.82 + way * long * (0.82 + slant * p.dot(u) / thick) for p in ring])
-            if i % 3 == 2:  # snapped off in jagged steps
+            broken = i % 3 == 2
+            if broken:  # snapped off in jagged steps
                 rows.append(
                     [foot + p * 0.5 + way * long * (0.86 + (0.1 if k % 2 else -0.02)) for k, p in enumerate(ring)]
                 )
+                middle = sum(rows[-1], Vector()) / 6 - way * long * 0.02
+                for k in range(6):
+                    t.add("tip", [rows[-1][k], rows[-1][(k + 1) % 6], middle], [[0, 1, 2]])
             else:
                 rows.append([foot + u * p.dot(u) * 0.3 + way * long * (1 + slant * p.dot(u) / thick) for p in ring])
-            if i % 3 == 2:
-                middle = sum(rows[5], Vector()) / 6 - way * long * 0.02
-                for k in range(6):
-                    t.add("tip", [rows[5][k], rows[5][(k + 1) % 6], middle], [[0, 1, 2]])
-            else:
-                t.add("tip", rows[5], [[0, k, k + 1] for k in range(1, 5)])
-            for j in range(5):
+                t.add("tip", rows[-1], [[0, k, k + 1] for k in range(1, 5)])
+            tones = ("foot", "deep", "leaf2", "leaf", "tip")
+            for j in range(len(rows) - 1):
+                tone = (0, 1, 2, 2, 2, 3, 3)[j]
                 for k in range(6):
                     a, b = k, (k + 1) % 6
-                    # One color up each side, a shade deeper at the foot.
-                    role = ("foot", "leaf2", "leaf2", "leaf", "leaf")[j]
                     quad = [rows[j][a], rows[j][b], rows[j + 1][b], rows[j + 1][a]]
-                    t.add(role, quad, [[0, 1, 2], [0, 2, 3]])
-                    if j < 4:  # a thin pale cut along the edge, a little outside it
+                    # Every other face is a tint lighter.
+                    t.add(tones[min(4, tone + k % 2)], quad, [[0, 1, 2], [0, 2, 3]])
+                    if j != 3:  # a thin bright cut along the edge, a little outside it
                         out_ = ((quad[0] + quad[3]) / 2 - foot - way * long * 0.5).normalized() * thick * 0.02
                         p, q, s, w = quad
                         t.add(
-                            "tip", [x + out_ for x in (p, p.lerp(q, 0.09), w.lerp(s, 0.09), w)], [[0, 1, 2], [0, 2, 3]]
+                            tones[min(4, tone + 2)],
+                            [x + out_ for x in (p, p.lerp(q, 0.09), w.lerp(s, 0.09), w)],
+                            [[0, 1, 2], [0, 2, 3]],
                         )
+            for up in (0.28, 0.44):  # growth lines: thin steps that stand out of the faces
+                for k in range(0, 6, 2):
+                    p, q = ring[(k + i) % 6] * 1.09, ring[(k + i + 1) % 6] * 1.09
+                    low = [foot + p + way * long * up, foot + q + way * long * (up + 0.01)]
+                    high = [foot + q * 0.93 + way * long * (up + 0.03), foot + p * 0.93 + way * long * (up + 0.02)]
+                    t.add("leaf", low + high, [[0, 1, 2], [0, 2, 3]])
         for i in range(17):  # the collar of broken rock, sunk deep so that no edge of it hangs over a slope
             around = TAU * i / 17 + r.uniform(-0.25, 0.25)
             out = Vector((math.cos(around), math.sin(around), 0))
@@ -887,7 +895,13 @@ KINDS = {
     # (https://www.usgs.gov/media/images/view-dead-lodgepole-pine-trees-bobby-socks-lower-geyser-basin-yellowstone-national).
     "crusted": [dead(seed, 62, form, socks=True) for form, seed in enumerate((4, 12, 23, 31))],
     # A tall spire with a few stubs at its foot, a low wide bed, and two or three that lean to one side.
-    "crystal": [crystals(3, 126, 5, 1.1, 0.9), crystals(8, 44, 9, 2.2, 1.2), crystals(21, 86, 4, 1.9, 1.6, TAU / 4)],
+    "crystal": [
+        crystals(3, 126, 5, 1.1, 0.9),
+        crystals(8, 44, 9, 2.2, 1.2),
+        crystals(21, 86, 4, 1.9, 1.6, TAU / 4),
+        crystals(34, 104, 3, 0.7, 0.5, TAU / 2),  # a close pair and a half
+        crystals(55, 62, 7, 1.5, 1.9, TAU / 2),  # a fan that leans far out to one side
+    ],
     # The first three are coral, that groves take. The others lie out on the open floor (wreckage() in open_ground.py).
     "coral": [
         together(staghorn(5, 70, 4), brain(2, 19), (34, -20)),
@@ -900,7 +914,7 @@ KINDS = {
 
 _autumn = [("#b5592a", "#d08a3e"), ("#8f3530", "#b5523c"), ("#b8943a", "#d8b458")]
 # A fifth duller than the landmark's, so the one in the middle stays special.
-_crystal = [("#c99be4", "#b584de"), ("#d8a2dc", "#c48cd8"), ("#b9a0e8", "#a68ae0")]
+_crystal = [("#c99be4", "#ae80d8"), ("#d8a2dc", "#bc86d4"), ("#b9a0e8", "#9e84da")]
 # Bone, dusty rose and faded orange, each as (middle, foot, tip) of one soft gradient.
 _coral = [("#c2a48c", "#ad8d78", "#d1b8a2"), ("#bd807c", "#a66c6e", "#cb958c"), ("#c48562", "#ab7058", "#d29c78")]
 _green = [("#397220", "#4aa526", "#7fc23a"), ("#2f6a36", "#3b933c", "#68b040")]
@@ -911,7 +925,14 @@ COLORS = {
     "burnt": {"wood": "#2e2724", "leaf2": "#a8704a"},
     # Gray-brown, not black: thin black forks looked like cut paper.
     "crusted": {"wood": "#6c5f54", "leaf2": "#b0a496"},
-    "crystal": {"wood": "#8473a4", "foot": "#9a70cc", "tip": "#e2c8f2", "snow": "#c99be4", "leaves": _crystal},
+    "crystal": {
+        "wood": "#7f6c96",
+        "foot": "#5f3f92",
+        "deep": "#875bbc",
+        "tip": "#e6c4ee",
+        "snow": "#c99be4",
+        "leaves": _crystal,
+    },
     "coral": {"rib": "#b08e7c", "rust": "#8c5a50", "leaves": _coral},
 }
 
