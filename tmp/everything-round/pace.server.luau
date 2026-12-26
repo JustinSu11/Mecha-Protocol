@@ -133,7 +133,14 @@ do
 							mech.Name,
 							`at {math.round(at.X)} {math.round(at.Y)} {math.round(at.Z)}`,
 							`{math.round(speed.Magnitude)} studs a second, {math.round(speed.Y)} of it up`,
-							`ground {if ground then math.round(ground.Distance) .. " below" else "missing"}, next mech {math.round(next)} away`
+							`ground {if ground then math.round(ground.Distance) .. " below" else "missing"}, next mech {math.round(next)} away`,
+							(function()
+								local only = RaycastParams.new()
+								only.FilterType = Enum.RaycastFilterType.Include
+								only.FilterDescendantsInstances = { workspace.Terrain }
+								local top = workspace:Raycast(at + Vector3.new(0, 900, 0), Vector3.new(0, -3000, 0), only)
+								return `terrain at {if top then math.round(top.Position.Y) else "none"}, height {mech:GetAttribute("Height")}, fly {mech:GetAttribute("Fly")}, blocks {#mech:GetChildren()}`
+							end)()
 						)
 					end
 				end
