@@ -6302,7 +6302,7 @@ return FxImages
 		{ material = Enum.Material.Rock, color = Color3.fromRGB(131, 71, 76) },
 		{ material = Enum.Material.Slate, color = Color3.fromRGB(112, 60, 65) },
 		{ material = Enum.Material.Basalt, color = Color3.fromRGB(161, 88, 96) },
-		{ material = Enum.Material.Snow, color = Color3.fromRGB(172, 155, 152) },
+		{ material = Enum.Material.Snow, color = Color3.fromRGB(170, 133, 137) },
 		{ material = Enum.Material.Sandstone, color = Color3.fromRGB(173, 117, 129) },
 		{ material = Enum.Material.Cobblestone, color = Color3.fromRGB(150, 92, 100) },
 		{ material = Enum.Material.Limestone, color = Color3.fromRGB(146, 88, 90) },
