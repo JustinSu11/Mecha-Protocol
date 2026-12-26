@@ -4,7 +4,9 @@
 -- tuned in Studio at the highest graphics quality until the pictures were as bright as Robocraft's. The first pictures of the new
 -- arena looked flat and pale, so on 2026-12-25 the shade got darker and the sun stronger: the ground is as bright as before, and
 -- rocks and armor have a dark side again. On 2026-12-26 two critics of three maps still measured 45 to 119 in the darkest spots, where
--- the best looking games have 5 to 23. So there is less light in the shade, a stronger sun and less haze.
+-- the best looking games have 5 to 23. So there is less light in the shade, a stronger sun and less haze. The next critics measured
+-- 36 to 69 and called it flat, and the far rocks darker than the near ones. Now the shade has as little light as docs/DESIGN.md
+-- allows and is a little bluer than the sun, and far rocks go toward the sky.
 local Skies = {}
 
 export type Sky = {
@@ -34,47 +36,48 @@ Skies.LATITUDE = 0
 -- How thick the haze is. Measured in Studio on 2026-12-24: a black and white board keeps about 3/4 of its contrast across
 -- the 6,400 studs of the hangar's yard at 0.12. At 0.16 it kept 3/5, and at 0.22 under 1/5. At 0.08 the far rocks of the new
 -- arena looked as sharp and red as the near ones, so nobody could tell how far away they are.
--- At 0.12 the far half of the map had no dark spots left, so it is between the two.
-Skies.HAZE = 0.1
+-- At 0.12 the far half of the map had no dark spots left while the shade was lighter. With 0.1 the far rocks were darker than the
+-- near ones, which no real haze does.
+Skies.HAZE = 0.12
 
 Skies.list = {
 	Clear = {
 		clock = 9.8,
-		sun = 5.4,
-		ambient = Color3.fromRGB(150, 147, 148),
-		outdoors = Color3.fromRGB(170, 167, 168),
+		sun = 5.6,
+		ambient = Color3.fromRGB(126, 128, 134),
+		outdoors = Color3.fromRGB(143, 145, 152),
 		wind = Vector3.new(4, 0, 1),
 		clouds = { cover = 0.3, density = 0.3, color = Color3.fromRGB(255, 255, 255) },
 		air = {
 			density = Skies.HAZE,
-			haze = 1.2,
+			haze = 1.5,
 			glare = 0,
-			color = Color3.fromRGB(228, 218, 206),
-			decay = Color3.fromRGB(200, 184, 170),
+			color = Color3.fromRGB(206, 219, 234),
+			decay = Color3.fromRGB(196, 190, 186),
 		},
-		grade = { contrast = 0.05, saturation = 0.18, tint = Color3.fromRGB(255, 250, 248) },
+		grade = { contrast = 0.05, saturation = 0.1, tint = Color3.fromRGB(255, 250, 248) },
 	},
 	Cloudy = {
 		clock = 9.9,
 		sun = 5,
-		ambient = Color3.fromRGB(159, 149, 143),
-		outdoors = Color3.fromRGB(176, 167, 161),
+		ambient = Color3.fromRGB(136, 134, 135),
+		outdoors = Color3.fromRGB(154, 152, 153),
 		wind = Vector3.new(21, 0, 5),
 		clouds = { cover = 0.62, density = 0.45, color = Color3.fromRGB(246, 246, 250) },
 		air = {
 			density = Skies.HAZE,
-			haze = 1.2,
+			haze = 1.5,
 			glare = 0,
-			color = Color3.fromRGB(228, 218, 206),
-			decay = Color3.fromRGB(200, 184, 170),
+			color = Color3.fromRGB(216, 220, 226),
+			decay = Color3.fromRGB(196, 188, 180),
 		},
-		grade = { contrast = 0.03, saturation = 0.17, tint = Color3.fromRGB(255, 251, 250) },
+		grade = { contrast = 0.03, saturation = 0.1, tint = Color3.fromRGB(255, 251, 250) },
 	},
 	GoldenMorning = {
 		clock = 8.9,
-		sun = 4.6,
-		ambient = Color3.fromRGB(150, 141, 136),
-		outdoors = Color3.fromRGB(170, 159, 152),
+		sun = 4.8,
+		ambient = Color3.fromRGB(132, 127, 130),
+		outdoors = Color3.fromRGB(150, 144, 146),
 		wind = Vector3.new(8, 0, 3),
 		clouds = { cover = 0.5, density = 0.4, color = Color3.fromRGB(255, 232, 200) },
 		air = {
@@ -84,7 +87,7 @@ Skies.list = {
 			color = Color3.fromRGB(255, 212, 160),
 			decay = Color3.fromRGB(244, 180, 118),
 		},
-		grade = { contrast = 0.06, saturation = 0.18, tint = Color3.fromRGB(255, 244, 230) },
+		grade = { contrast = 0.06, saturation = 0.1, tint = Color3.fromRGB(255, 244, 230) },
 	},
 } :: { [string]: Sky }
 

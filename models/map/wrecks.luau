@@ -18,14 +18,14 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 
 -- The rock of the ground (arena_ground.luau). The terrain's texture override colors parts of this material, too.
-local ROCK = Color3.fromRGB(138, 84, 60)
+local ROCK = Color3.fromRGB(131, 86, 66)
 -- The parts of a rock that face up are paler, as on the cliffs.
 local TOP = Color3.fromRGB(166, 129, 91)
 -- The two layers that show in the cliffs of the ground, compared to its rock: a soft orange one that the wind wore back, and the
 -- darker rock at the foot (`strata` in rocks.py). Each has the material that the ground shows there.
 local LAYERS: { [string]: { material: Enum.Material, bright: Vector3 }? } = {
-	band = { material = Enum.Material.Limestone, bright = Vector3.new(1.24, 1.32, 1.23) },
-	low = { material = Enum.Material.Slate, bright = Vector3.new(0.91, 0.89, 0.9) },
+	band = { material = Enum.Material.Limestone, bright = Vector3.new(1.31, 1.29, 1.12) },
+	low = { material = Enum.Material.Slate, bright = Vector3.new(0.91, 0.9, 0.91) },
 }
 -- Roblox tints a mesh with the rock's picture paler and pinker than the terrain with the same color. This is what makes a rock's
 -- red look like the ground's, measured in pictures of the game.
@@ -37,9 +37,9 @@ local STONE = Color3.fromRGB(178, 164, 138)
 -- The top of a cut step and its lowest row.
 local STONES = { stone_top = 1.05, stone_low = 0.84 }
 -- The sand of the ground, for what the wind blew over streets.
-local SAND = Color3.fromRGB(175, 137, 92)
+local SAND = Color3.fromRGB(154, 124, 86)
 -- The dust of the ground, for the rims of footprints.
-local DUST = Color3.fromRGB(150, 100, 62)
+local DUST = Color3.fromRGB(132, 88, 55)
 -- What the ground of a footprint gets darker by: the damp earth under the dust.
 local HOLE = Color3.fromRGB(38, 32, 28)
 -- What oil and fire left on the ground.
@@ -71,6 +71,10 @@ local EDGE, CORE = 0.45, 0.95
 local RING, RING_LINE, MAST = 82, 12, 77
 -- How bright the numbers of the gates glow. At full strength Roblox blurred them into blots.
 local NUMBER_GLOW = 0.4
+-- The same for the lines of light along the decks and the lamps of the stands. At full strength they were louder than the crowd
+-- and than what stands in front of them.
+local STAND_GLOW = 0.5
+local STANDS: { [string]: boolean? } = { StadiumStand = true, StadiumScreen = true, StadiumTower = true }
 local PLATE = Color3.fromRGB(20, 20, 22)
 -- Mesas in the haze stand around the stadium, or a flat blue line lies behind it. They are the rocks of the arena, as large as
 -- Roblox lets a mesh get. How many there are, how far from the middle, how much of their color is haze, and how many degrees to
@@ -278,6 +282,9 @@ return function(
 			end
 		elseif mesh.material and mesh.color then
 			part.Material, part.Color = (Enum.Material :: any)[mesh.material], Color3.fromHex(mesh.color)
+		end
+		if STANDS[item.name] and (mesh.paint == "tier" or mesh.paint == "light") then
+			part.Color = Color3.new():Lerp(part.Color, STAND_GLOW)
 		end
 		-- The plate behind a gate's number is near black, without the picture of the other dark paint.
 		local isPlate = mesh.paint == "dark" and string.find(item.name, "StadiumNumber") == 1

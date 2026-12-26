@@ -79,13 +79,21 @@ local plates = luau.load(fs.readFile("models/map/lift_plates.luau"), {
 		Vector3 = { new = nothing },
 		Vector2 = { new = at },
 		UDim2 = { fromScale = at },
-		Enum = nothing,
+		Enum = setmetatable({ Material = { Metal = "Metal", Concrete = "Concrete" } }, {
+			__index = function()
+				return nothing
+			end,
+		}),
 		CFrame = nothing,
 	},
 })()
 plates(yard, 1)
 
+-- Metal mirrored the sun as a pure white spot beside the mech (2026-12-26).
 for index, lift in points:GetChildren() do
+	for _, name in { "Platform", "Hatch" } do
+		assert(assert(lift:FindFirstChild(name)).Material ~= "Metal", "A plate doesn't mirror the sun")
+	end
 	local sign = assert(assert(lift:FindFirstChild("Platform")):FindFirstChild("LiftNumber"))
 	local number = assert(sign:FindFirstChild("TextLabel"))
 	-- On the top of a part, the canvas's right is the part's -Z and its bottom is the part's +X (seen in the pictures from Roblox).
