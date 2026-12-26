@@ -1,0 +1,45 @@
+MAPLOOK fairground has 68 meshes of its own in memory, 131525 triangles
+MAPLOOK fairground all meshes are there
+12505 squares in 249.38254819996655 seconds
+6413 of 232530 hanging columns taken off
+MAPLOOK fairground 32 lifts have their plates and lids
+MAPLOOK fairground ground written in 251 s
+ground against the map at 3000 places: inf on average, half within 0.01, 95 of 100 within 0.41, worst inf
+MAPLOOK fairground 12 kinds of wrecks, 75 small things, 5010 pieces
+MAPLOOK fairground 8 screens show the new pictures
+MAPLOOK OK fairground build, 356 s 
+MAPLOOK fairground 0 lifts are up
+MAPLOOK fairground the mech is bot 2 with 5 different parts
+MAPLOOK fairground shows air with 0 small things, 0 patches of grass and 5 mechs, 1920 x 1080
+MAPLOOK OK fairground view air, 6 s 
+MAPLOOK fairground 0 lifts are up
+MAPLOOK fairground shows hero with 520 small things, 75 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK fairground view hero, 6 s 
+MAPLOOK fairground 0 lifts are up
+MAPLOOK fairground shows place with 206 small things, 128 patches of grass and 4 mechs, 1920 x 1080
+MAPLOOK OK fairground view place, 6 s 
+MAPLOOK fairground 1 lifts are up
+MAPLOOK fairground shows lift4 with 615 small things, 95 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK fairground view lift4, 6 s 
+MAPLOOK fairground 1 lifts are up
+MAPLOOK fairground shows lift8 with 401 small things, 78 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK fairground view lift8, 6 s 
+MAPLOOK fairground 1 lifts are up
+MAPLOOK fairground shows lift12 with 116 small things, 116 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK fairground view lift12, 6 s 
+MAPLOOK fairground 1 lifts are up
+MAPLOOK fairground shows lift16 with 348 small things, 100 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK fairground view lift16, 6 s 
+MAPLOOK fairground 1 lifts are up
+MAPLOOK fairground shows lift20 with 336 small things, 103 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK fairground view lift20, 6 s 
+MAPLOOK fairground 1 lifts are up
+MAPLOOK fairground shows lift24 with 180 small things, 112 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK fairground view lift24, 6 s 
+MAPLOOK fairground 1 lifts are up
+MAPLOOK fairground shows lift28 with 313 small things, 92 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK fairground view lift28, 6 s 
+MAPLOOK fairground 1 lifts are up
+MAPLOOK fairground shows lift0 with 341 small things, 113 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK fairground view lift0, 6 s 
+Memory after the build: Studio 11.9 GB, 17.7 GB free on the PC
