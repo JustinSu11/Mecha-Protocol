@@ -72,6 +72,7 @@ local function plugIn(device: string)
 	local screens: { any } = {}
 	local faced: any = nil
 	local looked = 0
+	local shows: { [string]: boolean } = {}
 	local nothing = function() end
 	local modules: { [string]: any } = {
 		Ability = { of = nothing, LABELS = {} },
@@ -95,7 +96,13 @@ local function plugIn(device: string)
 				return isWindowOpen
 			end,
 		},
-		TouchButtons = { bind = nothing, unbind = nothing, show = nothing },
+		TouchButtons = {
+			bind = nothing,
+			unbind = nothing,
+			show = function(name, isShown)
+				shows[name] = isShown
+			end,
+		},
 		Trigger = { arm = nothing },
 		TvScale = {
 			fit = nothing,
@@ -210,6 +217,12 @@ local function plugIn(device: string)
 	Pilot.start()
 	return {
 		root = root,
+		-- Whether a button of the pilot shows after the next step, while the mech may fight or not.
+		shows = function(name: string, isArmed: boolean): boolean
+			mech.attributes.Armed = isArmed
+			steps.fire(1 / 60)
+			return shows[name] ~= false
+		end,
 		-- Which way the mech is told to face after the next step.
 		facing = function()
 			steps.fire(1 / 60)
@@ -275,6 +288,15 @@ assert(same(lifted.facing(), BACK), "the mech turns back to where it faced befor
 
 -- A phone aims with the middle of the screen, so the mech follows the view from the start.
 assert(same(plugIn(Touch).facing(), BESIDE), "a mech on a phone doesn't follow the view")
+
+-- In the hangar no mech may shoot, use its ability or spot, so on a phone these buttons come with the fight (Studio, 2026-12-26:
+-- they showed on the lift and did nothing).
+local parked = plugIn(Touch)
+for _, name in { "Fire", "Ability", "Spot" } do
+	assert(not parked.shows(name, false), `The {name} button shows on a mech that may not fight`)
+	assert(parked.shows(name, true), `The {name} button doesn't come once the mech may fight`)
+	assert(not parked.shows(name, false), `The {name} button stays after the fight`)
+end
 
 -- The shop is see-through, so the button to leave the mech hides behind it.
 local shopping = plugIn(Touch)

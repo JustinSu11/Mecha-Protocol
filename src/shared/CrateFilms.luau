@@ -15,7 +15,8 @@ CrateFilms.LONGEST_WAIT = 4
 -- By crate, and then by the best part inside.
 CrateFilms.list = {
 	Kingpin = {
-		ForbiddenRailgun = { isUploaded = true, sound = 0, volume = 0.6, length = 27.65 },
+		-- Everything of it is uploaded. It is off since 2026-12-26, because Justin stopped the work on it before its test in the game.
+		ForbiddenRailgun = { isUploaded = false, sound = 0, volume = 0.6, length = 27.65 },
 	},
 } :: { [string]: { [string]: Film } }
 

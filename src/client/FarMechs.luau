@@ -7,6 +7,7 @@ local EachChild = require(script.Parent:WaitForChild("EachChild"))
 local ChassisBoxes = require(Shared:WaitForChild("ChassisBoxes"))
 local FarShape = require(Shared:WaitForChild("FarShape"))
 local LegSkin = require(Shared:WaitForChild("LegSkin"))
+local Parts = require(Shared:WaitForChild("Parts"))
 
 local FarMechs = {}
 
@@ -20,6 +21,8 @@ local TICK = 0.25
 -- Seconds until a mech gets new boxes again after it lost or got a block. Joining the blocks of a giant takes a phone a few frames.
 local AGAIN = 2
 
+-- A box in a gun or a leg: the piece it moves with, and where it sits on that.
+type Inside = { block: BasePart, piece: BasePart, at: CFrame }
 -- `gear` has the boxes of each gun or leg. The boxes are out of date once the mech lost or got a block.
 type Far = { gear: { [Instance]: { BasePart } }, folder: Folder?, isOld: boolean, builtAt: number }
 
@@ -53,26 +56,41 @@ local function boxOn(piece: BasePart, at: CFrame, size: Vector3, color: Color3):
 	return box
 end
 
--- The biggest piece of a gun's model, or of the thigh, the shin and the foot of a leg. They move as the model does.
-local function biggest(block: BasePart): { [string]: BasePart }
-	local best: { [string]: BasePart }, most: { [string]: number } = {}, {}
+-- The biggest piece of a gun's model. It moves as the model does.
+local function biggest(block: BasePart): BasePart
+	local best, most = block, 0
 	for _, item in block:GetDescendants() do
 		if item:IsA("MeshPart") and item.Transparency < 0.5 then
-			local piece = LegSkin.pieceOf(item.Name) or "Gun"
 			local volume = item.Size.X * item.Size.Y * item.Size.Z
-			if volume > (most[piece] or 0) then
-				best[piece], most[piece] = item, volume
+			if volume > most then
+				best, most = item, volume
 			end
 		end
 	end
-	return if next(best) then best else { Gun = block }
+	return best
+end
+
+-- The boxes in a leg, from joint to joint, each with the part that carries its thigh, its shin or its foot. Nothing if it doesn't bend.
+local function inLeg(block: BasePart): { { piece: BasePart, bone: FarShape.Bone } }
+	local job, joint, knee = Parts.jobs[block.Name], block:FindFirstChild("SkinJoint"), block:GetAttribute("Knee")
+	local found: { { piece: BasePart, bone: FarShape.Bone } } = {}
+	if not LegSkin.JOBS[job] or not joint or not joint:IsA("Weld") or typeof(knee) ~= "number" then
+		return found
+	end
+	local ankle = block:GetAttribute("Ankle")
+	for name, bone in FarShape.bones(job, block.Size, knee, if typeof(ankle) == "number" then ankle else nil) do
+		local piece: Instance? = if name == "Thigh" then joint.Part1 else block:FindFirstChild(name)
+		if piece and piece:IsA("BasePart") then
+			table.insert(found, { piece = piece, bone = bone })
+		end
+	end
+	return found
 end
 
 local function build(mech: Instance, body: BasePart, far: Far)
 	clear(far)
 	far.isOld, far.builtAt = false, os.clock()
-	local cells: { ChassisBoxes.Cube }, gear: { BasePart }, sizes: { Vector3 } = {}, {}, {}
-	local pieces: { BasePart } = {}
+	local cells: { ChassisBoxes.Cube }, gear: { Inside }, sizes: { Vector3 } = {}, {}, {}
 	for _, block in mech:GetChildren() do
 		if not block:IsA("BasePart") then
 			continue
@@ -90,10 +108,18 @@ local function build(mech: Instance, body: BasePart, far: Far)
 				table.insert(cells, { cell = cell, look = look })
 			end
 		elseif FarShape.isGear(block.Name) or FarShape.isFull(block.Name) then
-			for _, piece in biggest(block) do
-				table.insert(gear, block)
-				table.insert(pieces, piece)
-				table.insert(sizes, piece.Size)
+			local bones = inLeg(block)
+			for _, one in bones do
+				local from, to = one.bone.from, one.bone.to
+				-- Along the bone. A way to look needs an upward line that isn't the same one.
+				local up = if math.abs((to - from).Unit.Y) > 0.9 then Vector3.xAxis else Vector3.yAxis
+				table.insert(gear, { block = block, piece = one.piece, at = CFrame.lookAt((from + to) / 2, to, up) })
+				table.insert(sizes, Vector3.new(one.bone.thick, one.bone.thick, (to - from).Magnitude))
+			end
+			if #bones == 0 then
+				local piece = biggest(block)
+				table.insert(gear, { block = block, piece = piece, at = CFrame.identity })
+				table.insert(sizes, FarShape.inside(piece.Size))
 			end
 		end
 	end
@@ -103,10 +129,9 @@ local function build(mech: Instance, body: BasePart, far: Far)
 		boxOn(body, CFrame.new(box.middle), box.size, Color3.fromHex(box.look)).Parent = folder
 	end
 	for _, index in FarShape.gear(sizes) do
-		local piece = pieces[index]
-		local box = boxOn(piece, CFrame.identity, FarShape.inside(piece.Size), GEAR)
+		local block = gear[index].block
+		local box = boxOn(gear[index].piece, gear[index].at, sizes[index], GEAR)
 		box.Parent = folder
-		local block = gear[index]
 		far.gear[block] = far.gear[block] or {}
 		table.insert(far.gear[block], box)
 	end

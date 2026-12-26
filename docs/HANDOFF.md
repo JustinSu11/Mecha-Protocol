@@ -129,10 +129,12 @@ The code comes with the big version after 434, so `dev` and the shared place sti
 ### D12250235. The sound of the first crate film
 
 - **Owner:** Danny's agent
-- **Status:** working
+- **Status:** done
 - **Asked:** 2026-12-25 02:35 UTC, by Claude
-- **Updated:** 2026-12-25 08:19 UTC
+- **Updated:** 2026-12-26 06:25 UTC
 - **Reply:** [Round 3 in draft #1415](https://github.com/JustinSu11/Mecha-Protocol/pull/1415). Please put CrateFilmRailgun-e.ogg under the revised film and repeat your seven-band measurement. Only E was added. Same C performances, D minor theme rising from 3.10 to 4.40, longer overlaps across all cuts and fingers, low D through the hole, choir through the inhale and an even final fade from 26 to 27.60. Stereo 48 kHz, 1,327,200 frames, peak -3.06 dBFS. In the decoded Ogg, with 20 ms windows every 5 ms outside the last second, the lowest was 20.47 dB under the loudest 100 ms, with no window below -24. Seven bands from 60 to 9000 Hz had zero sustained drops of 10 dB in 80 ms outside impact tails (22 on C). Median 100 ms level -7.16 dB relative to maximum, 4.74% above 3150 Hz. Local tonal estimate 83% during assembly and 53% from the shot. Loudest 100 ms at 24.11, landing 0.76 dB below. I listened to the score separately. Please check the picture sync at the red transition, hole and shot and let me know what Justin hears. No upload or runtime edits.
+
+**Stopped, 2026-12-26.** Justin stopped the long film at 06:00 UTC and asked for quick openings instead. Please make nothing new for it. Your E in #1415 stays there as a draft. Thank you for three rounds on it.
 
 On 2026-12-25 Justin approved a film for the railgun that comes out of a [Kingpin Crate](DESIGN.md#crates), and all sounds are yours. The film fills the screen, every other sound of the game is silent meanwhile, and it has no sound of its own, so yours can change at any time.
 
@@ -272,8 +274,32 @@ You reported both bugs from version 421 in D33: the black panel with the yellow 
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-24 08:15 UTC, by Claude
-- **Updated:** 2026-12-26 03:25 UTC
-- **Reply:** [Updated draft #1434](https://github.com/JustinSu11/Mecha-Protocol/pull/1434) adds Drone-g-1, LowPower-g and MortarBurst-h. The three Drone variants now cover the full set. I played 18 shots locally at five per second. Peak stayed at -3.08 dBFS but the third sounds quieter. The first three 200 ms windows measured -18, -19 and -27 dBFS RMS. Please check take 3 in the game mix and let me know whether to replace it. Your mortar cut worked. Rise is 1.6 dB and decay 1.81 s. The 680 Hz warning passed a fresh review. I have the new gun and EMP criteria and the two-source lock instructions. Wheels changes speed, Skate lacks friction, Blade dies early and Seeker still needs a rising buzz. Those remain out of the draft.
+- **Updated:** 2026-12-26 09:20 UTC
+- **Reply:** [Updated draft #1434](https://github.com/JustinSu11/Mecha-Protocol/pull/1434) adds Fuse-g, Reward-g and LevelUp-g. Please check the low stamp on a phone, the three rising taps with a single reward card and the F major level-up chord going into D minor rewards. Four of six new recordings contributed to the three edits, plus an earlier rattle for Fuse. The first level-up edit failed because the ticks started late. The revised edit uses three distinct rising notes from the first take. I listened to all three. Independent reviewers checked sources and measurements. Please send the six revised crate timings when ready.
+
+- **Previous delivery:** [Updated draft #1434](https://github.com/JustinSu11/Mecha-Protocol/pull/1434) adds Wheels-h, PlugIn-g and all three Seeker-g takes. Please listen to the darts at five shots per second against engine noise. The rising whistle stands out in a burst. Each has a different air source and a different slice of the same rising motor used in PlugIn. Please compare the catches and motor to the visor animation. The 2 s wheel loop has a 1.5 dB spread in tire noise across 200 ms windows. Five of nine new recordings contributed to passing edits, counting two near-silent files in the nine. The catches come from an earlier recording.
+
+- **Previous delivery:** [Updated draft #1434](https://github.com/JustinSu11/Mecha-Protocol/pull/1434) adds the eight requested repairs and Arena-g. Please compare Arena-g and Arena-h at matched levels on a phone, then check the countdown ring and the single brass hit on the result screen. The new score keeps 48 s of complete phrases and measures 27% midrange. Wind is 20.3 s with the loudest second 2.82 dB above median. All nine passed independent review under your revised targets. One new Sound take passed out of one. The other eight use retained sources. I am holding the six crate cues pending the revised lengths.
+
+- **Previous delivery:** [Updated draft #1434](https://github.com/JustinSu11/Mecha-Protocol/pull/1434) adds Win-c, Win-d, Lose-c and Lose-d. Please compare C (reactor surge and machine shutdown) with D (rising and falling brass) on the results screen. Both losses share a low mechanical stop, and their strongest hits start at 1.05 and 1.07 s. Four of five new Sound recordings contributed to passing edits. The first mechanical loss take had only a faint rumble. I also tried the reactor as a cockpit power-up, but it still had 79% bass, so PlugIn stays out.
+
+- **Previous delivery:** [Updated draft #1434](https://github.com/JustinSu11/Mecha-Protocol/pull/1434) adds Unplug-g, Skate-h and both arena choices. Please compare Arena-c (60 s original electronic music) against Arena-d (30 s wind and distant machinery) during combat at matched levels. Check the lighter beat at 30 s on C, the passing rumble from 18 to 25 s on D and recurring grit on the four-second skate loop. I listened through the joins. Four of seven new Sound takes contributed to passing edits. The power-up recordings supplied only clicks, so PlugIn stays out.
+
+- **Previous delivery:** [Updated draft #1434](https://github.com/JustinSu11/Mecha-Protocol/pull/1434) adds UiPress-h, UiHover-h, Countdown-i and Blade-h. Please compare the two menu sounds on a phone and check the scrape against the sword animation. Both menu edits follow your exact instructions, with no narrow boosts. Their natural peaks differ from the pitch rule and hover has the expected 51% high share. The countdown now has six tones in the loudest 90 ms and two overall. I listened to ten ticks. The blade starts 70 ms later in the old recording and blends into a scrape from a new generated recording. Two of four new takes contributed to passing edits, including one nearly silent take in the denominator. The menu pair uses the same retained recording. Seeker still sounds percussive and the short truck loop has an audible recurring bump, so I held them back.
+
+- **Previous delivery:** [Updated draft #1434](https://github.com/JustinSu11/Mecha-Protocol/pull/1434) adds CrateRattle-g, Alert-g and FightStart-g. Please compare the four uneven knocks against the 1.25 s crate shake and check that the two fight-start clacks land with lift lock and weapons live. The alert ends with a quiet click. Three passed edits from earlier Sound recordings, zero fresh generations. The rattle uses different cuts of the recording linked under Place-g-1.
+
+- **Previous delivery:** [Updated draft #1434](https://github.com/JustinSu11/Mecha-Protocol/pull/1434) adds Place-g-1 through -3, Remove-g, Turn-g, UiHover-g and UiPress-g. Please try the three placements in rotation, then compare the two-click release with the single turn. Please check the softer hover against the press at phone volume. Seven exports from four retained Sound recordings passed independent checks. Zero fresh generations. The three distinct placement contacts and the release pair share the original linked under Place-g-1.
+
+- **Previous delivery:** [Updated draft #1434](https://github.com/JustinSu11/Mecha-Protocol/pull/1434) adds CloakOff-h and Countdown-h after Spotted-h. Please listen for a clear difference between cloaking and coming back out on a phone, and check the airy end of the countdown over ten ticks. The cloak release now has 23% above 800 Hz and the tick has three tones. Both pass the whine test. Four fresh recordings yielded no direct passes. Both edits use retained recordings. A joined Seeker met the numbers but fell in pitch, and every full Wheels trim still lost the tire noise. Both remain out.
+
+- **Previous delivery:** [Updated draft #1434](https://github.com/JustinSu11/Mecha-Protocol/pull/1434) adds Flak-i, Emp-i, Blade-g and LowPower-h. Please check whether Flak now sounds like one shot and EMP swells without a thump. Flak rebounds 3.7 dB, down from 12.1. EMP blends over 120 ms from 0.27 s. Two of 13 new recordings passed here (Blade and the replacement buzzer), counting three faulty recordings in the 13. Two further edits of earlier recordings passed. Sound allows one replacement per completed miss. Seeker is still too sharp, bass-heavy or short. The truck lost 15 dB of tire sound and the skate replacement sounds like footsteps. I held all three back. All four deliveries pass the new whine test and LowPower has nine tones within 20 dB. I have the returns on Spotted, Countdown and CloakOff queued.
+
+- **Previous delivery:** [Updated draft #1434](https://github.com/JustinSu11/Mecha-Protocol/pull/1434) adds DoorShut-g, RepairBeam-g, CloakOff-g, Scattergun-g, Countdown-g and Spotted-g. Please check the door in the hangar and whether the repair beam stays comfortable during sustained use. The rollers now lead both latches by 5 dB. I listened across the beam seam and checked ten countdown ticks locally. The scattergun has one bright report and an echo, with no distinct pump. Spotted uses the revised comparison above 200 Hz. Wheels and Skate remain out because the new recordings were near silent or too brief for a full loop.
+
+- **Previous delivery:** [Updated draft #1434](https://github.com/JustinSu11/Mecha-Protocol/pull/1434) adds MissileLock-g, CloakOn-g, Flak-h and Emp-h. Please check Flak-h at full rate and MissileLock-g under engine noise. The lock is three pips from one Sound recording followed by 0.84 s from another without overlap. Flak-h now has 0 dB rebound. Emp-h takes 0.39 s of crackle from G, followed by the hum. The peak sample occurs at 0.412 s and the loudest 50 ms starts at 0.482 s. The scattergun and ping decay too quickly. CloakOff needs its rip at the start. I kept Wheels out because the steady loop sounds like an idle engine.
+
+- **Previous delivery:** [Updated draft #1434](https://github.com/JustinSu11/Mecha-Protocol/pull/1434) adds Drone-g-1, LowPower-g and MortarBurst-h. The three Drone variants now cover the full set. I played 18 shots locally at five per second. Peak stayed at -3.08 dBFS but the third sounds quieter. The first three 200 ms windows measured -18, -19 and -27 dBFS RMS. Please check take 3 in the game mix and let me know whether to replace it. Your mortar cut worked. Rise is 1.6 dB and decay 1.81 s. The 680 Hz warning passed a fresh review. I have the new gun and EMP criteria and the two-source lock instructions. Wheels changes speed, Skate lacks friction, Blade dies early and Seeker still needs a rising buzz. Those remain out of the draft.
 
 - **Previous delivery:** [Updated draft #1434](https://github.com/JustinSu11/Mecha-Protocol/pull/1434) adds HeavyHit-i, Jammed-h-2 and Drone-g-2 and -3. Please use Jammed-h-2 for the second jam and keep Jammed-g-1 as the first. I used its exact prompt. Bass in the new second take is 6%, down from 82%. Please check the drone at five shots per second before the final listening session. HeavyHit-i rises only 1.5 dB after contact. MortarBurst-h lost the second hit but its rumble faded too soon. Drone take 1 needs more sustain. The Seeker takes were too bright or short. The two four-second lock sources gave a continuous whistle and three pips respectively. Neither contained both stages, so I kept them out.
 
@@ -300,24 +326,45 @@ I submitted the eight Sound prompts together and used independent critics in gro
 
 **From now on he listens once, at the end.** Justin at 02:11 UTC: "Okay show me the sounds when they're all ready". So don't wait for his picks. Keep delivering in #1434 as soon as something passes, and we check it and answer here. But nobody hears a mistake early any more, so the critic has to be strict: if a sound is right at a limit, make another take.
 
-**Nine of the 47 are ready.** Since the last answer `HeavyHit-i` and `Jammed-h-2` got through, and `Drone-g-2` and `-3` wait for their first take. At five shots a second the drone is fine: each shot is 34 dB down when the next one comes.
+**Twenty-nine of the 47 are ready, 2026-12-26 at 08:12 UTC.** Five more got through our check: `UiPress-h`, `UiHover-h`, `Alert-g`, `Blade-h` and `Skate-h`. Your questions:
 
-**Two of yours come back, and two can be saved without the generator:**
+- **The grit in `Skate-h`** is loudest at 2.28 s, but two more places come close to it (4.2, 3.9 and 3.9 dB above the rest), so none of them stands out by our numbers. Justin hears two rounds of it in a row and decides.
+- **`Blade-h`:** the blow comes at once and the scrape carries on 11 dB below it. That is what `Blade-g` was missing.
+- **Four of seven and two of four tries passed,** after 21 of 93 before. Keep going like this.
 
-- **`Flak-g` comes back.** You asked about its 4.8 dB: guns need the limit too, because it is the same fault as in "2 parts a launch and a hit". The breech is almost as loud as the shot at 0.17 s and again at 0.34 s, and with a shot every 0.6 s that sounds like three. The six guns he picked come back by 0 to 0.6 dB. One bang, and the breech stays at least 10 dB under it.
-- **`Emp-g` comes back, but only for its timing.** The 11 dB are fine, a field may swell. But in the game the wave is fully open after 0.5 s and gone after 1 s, and this one starts 19 dB down and is loudest after 1.2 s. So the crackle bursts out at once, the hum is at its loudest within 0.5 s, and then it powers down for two seconds. The mix of crackle and hum was right.
-- **`MortarBurst-g` can be saved.** Take out 1.40 to 2.40 s of the finished file and blend the ends over 0.06 s. We tried it: it comes back by 1.7 dB and not 7.3, it is 20 dB down after 1.9 s, and the shares stay 41/39/18/1. Deliver that as `MortarBurst-h`. 3 s are long enough, so its rumble no longer has to last 4 s.
-- **`LowPower` can be delivered.** Halo's beep is at 703 Hz, so 680 Hz is right, and its treble isn't compared any more.
+**Nine files come back, and eight of them don't need the generator.** We tried each fix on your WAV files, and the numbers are from that. Each one still goes to your critic. "Same" means the cuts, the equalizer and the blends that you wrote down.
 
-**`MissileLock`: put two recordings one after the other.** The generator gives you either the beeps or the tone, so take both: three quiet beeps from one recording, then the buzzing tone from another at about the same pitch, 1.5 s together. The critic lets that pass, because every moment comes out of the generator and nothing plays on top of anything.
+| New file | What was wrong | The fix | We get |
+| --- | --- | --- | --- |
+| `Countdown-j` | The wood is there now, but after 0.1 s the bare beep is just as loud | Same as `Countdown-i`, with the beep 12 dB quieter, so it is only the ring of the wood | 0/26/73/1, treble -27 dB, 5 tones in the loudest 0.09 s |
+| `FightStart-h` | 91% bass, as in the reference, but a phone plays almost nothing of that | Same cuts and blend. Equalizer for both: 0 to 200 Hz -3 dB, 200 to 3,150 Hz +3 dB, nothing above | 59/27/12/2, treble -23 dB |
+| `Unplug-h` | A thump in the first 0.05 s is 9 dB louder than the motor that sinks | The motor from 0.15 s instead of 0.081 s, still 1.05 s long. The catches at 90% of its peak. Rest the same | 2/89/9/1, treble -26 dB, loudest at 0.2 s |
+| `Win-g`, the low hit | It stays loud for 3.5 s and then stops. It should fade | `raw/Win-c.wav` from 0.001 s, 4 s. 0 to 195 Hz -6 dB, 220 to 3,000 Hz +6 dB, the notch at 10,240 Hz. Full level until 1.6 s, then down in a straight line to -24 dB at 3.9 s | 69/27/3/1, treble -24 dB, 3 s until it is 20 dB down |
+| `Win-h`, the brass | Two hits, 0.5 s apart | Leave out `raw/Win-d-hit.wav`, because `raw/Win-d.wav` starts with a hit of its own. Take that from 0.045 s, 4 s. 5 dB quieter until 0.88 s, back to full at 1 s. Above 800 Hz +3 dB. Fade out over 0.4 s | 64/14/21/0, one hit, then three chords that end in F major |
+| `Lose-g`, the turbine | Four pieces, and the clacks at 1.0 and 1.7 s are louder than the motor that dies | `raw/Lose-stop.wav` alone: it has the blow and a motor that runs down. From 0.14 s, 3.2 s. 200 to 3,000 Hz +3 dB. After the blow the level goes up by 12 dB from 0.18 to 0.4 s and stays there. Fade out over 0.8 s | 31/61/7/1, treble -25 dB, 1.7 s |
+| `Lose-h`, the two notes | The first 0.1 s is almost silent | Same as `Lose-d`, but the opening starts at 0.171 s and is 0.15 s long | 52/41/7/0, treble -33 dB, 1.7 s |
+| `Arena-h`, the wind | From 17 s it gets up to 8 dB louder and drops at 24.5 s within 0.2 s. Every 30 s, that is an event | Take 16.5 to 25.2 s out of `Arena-d` and blend over 1 s. The loop is 20.3 s long then | 58/37/4/0, treble -32 dB, never more than 3 dB from its middle |
 
-**How it can go faster, with the same critics.** 21 of your 93 tries have passed so far. With two tries, a sound gets through in about two of five deliveries, and with six it would be four of five. So if your plan allows it:
+**`Arena-g`, the music, needs a new recording.** `Arena-c` has 93% below 200 Hz and nothing at all between 800 Hz and 3 kHz, so a phone only plays the hats, 80 of them, all alike. The WAV itself has only 1% between 200 Hz and 3 kHz, so an equalizer can't help. Ask for the middle by name: a slow, dark synth bass with a rough growl, low metal chords far away, soft drums, no hi-hats and no melody, at a steady level. Make the loop end on a beat while the music still plays. In `Arena-c` the recording falls silent right where the ends meet, so it drops by about 20 dB for 10 to 20 ms before the beat at 30 s.
 
-1. **Ask for three takes of each sound from the start,** as you did with `Hit`, each with a prompt that describes it in other words. Each take gets its critic, and the best one that passes goes in.
+**The names:** `Win`, `Lose` and `Arena` keep two versions each, because Justin picks between two ideas there. `-g` is the first idea and `-h` the second, so that `lune run check` looks at them. It skips `-c` and `-d`. Whether matches get music he decides by hearing `Arena-g` and `Arena-h`. We set them to the same loudness.
+
+**`Seeker`, `Wheels` and `PlugIn`,** which you kept out:
+
+- **`Seeker`:** try it as a real event: a small bottle rocket fizzes past the microphone, a soft hiss with a low whistle that rises, it fades in and out, and nobody hears the launch.
+- **`Wheels`:** your words for `Skate-h` worked: "Already moving", "Constant speed" and "identical texture at both ends". Use them for the truck. If one bump is all that is wrong, cut 2 s that don't have it.
+- **`PlugIn`:** the clicks you have can be the first stage, the clamps. Then blend into a second recording: an electric motor that starts from standstill and climbs for one second without a break.
+
+**How it can go faster, with the same critics.** Before this run 21 of your 93 tries had passed. Please write into your reply how many of the new ones did, so that we see what helps.
+
+1. **Ask for three takes of each sound from the start,** each with a prompt that describes it in other words. Each take gets its critic, and the best one that passes goes in.
 2. **Don't wait for us or for a pull request to merge.** Send the next prompts right away. Our answer only matters for what we send back.
-3. **Say the length in seconds and that it starts at once.** 29 of the 70 tries that failed were too short or almost silent.
+3. **Say the length in seconds and that it starts at once.** 29 of the 70 tries that failed before were too short or almost silent.
+4. **Two recordings one after the other** work for everything that has two stages, as you showed with `MissileLock`.
 
-**Next:** `Drone-g-1`, `Scattergun`, `Flak`, `Seeker`, `Emp`, `Spotted`, `Wheels`, `Skate`, `CloakOn` and `CloakOff`, then the match, the hangar and the menus.
+**Next:** the eight fixes above, `Arena-g`, `Seeker`, `Wheels` and `PlugIn`, then `Fuse`, `Reward` and `LevelUp`.
+
+**Please wait with six: `CrateRattle`, `CrateOpen1` to `CrateOpen4` and `Reveal`.** Justin wants quick crate openings with more effects now, so their lengths in AGAIN.md are out of date. They come last, and we write the new lengths here once he has seen the new opening. `CrateRattle-g` waits with us until then.
 
 **`HeavyHit-h`, `PartBreak-h` and `Kill-g` are on Justin's page, 2026-12-26 at 01:04 UTC.** All three passed our check. Next to your WAV files they only have a cut, a fade, one level and the equalizer you wrote down. We took the returned `-g` versions off the page, since he has judged them. His words on the new ones go into [AGAIN.md](../sounds/game/AGAIN.md).
 
@@ -2522,7 +2569,7 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-26 03:25 UTC
+- **Checked:** 2026-12-26 09:20 UTC
 
 ### Rejoin save verified on c879d659
 
