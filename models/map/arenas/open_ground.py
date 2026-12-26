@@ -557,8 +557,8 @@ def varied(fixed, name):
         for index, hand in enumerate(hand for hand in hands if hand not in kept):
             size = 0.9 - index % 3 * 0.09  # no wider than the hand, or it closes the way beside it
             hand |= {"piece": STACKS[index % len(STACKS)], "kind": "boulder", "scale": [size, size, size * 1.3]}
-    # On Old Fairground the cap of the flat stack seemed cut off from its stem. fixed.json may hold one from an earlier run.
-    for stack in kind("StackFlat") if name == "fairground" else ():
+    # The flat stack is a stone mushroom: its cap seemed cut off from its stem. fixed.json may hold one from an earlier run.
+    for stack in kind("StackFlat"):
         stack["piece"] = "StackLean"
     for index, plates in enumerate(kind("plate_wall") + kind("plate_wall_2")):
         # As long and as thick as the plates, so the ways beside them stay as wide.
