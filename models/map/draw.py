@@ -92,6 +92,8 @@ PAINT = {
     "auto_teal": "#38828A",
     "auto_ochre": "#E3A02C",
     "auto_orange": "#DE6A2A",
+    # What lies in the shade of a heap, and what lies deep in it.
+    "auto_shade": "#40382F",
     "auto_core": "#291E18",
     # One large thing in each place wears the color of its masts, toned down like paint in the sun.
     "mark_orange": "#CC6A2A",
@@ -143,6 +145,7 @@ class Wreck:
         self.spots = []
         self.props = []  # small things of props.py: name, place and paint
         self.rocks = []  # rocks for cover: name, place and how many times as large along each axis
+        self.cars = []  # crushed cars in a heap: their paint, and which faces of its mesh are theirs
         self.hills = []  # large pieces that a place has more than once: name and place
         self.base, self.span = base, span
         self.trim = 1.0  # makes the cut edges of a scaled piece smaller
