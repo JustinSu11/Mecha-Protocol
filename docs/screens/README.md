@@ -345,7 +345,7 @@ Designed by Claude on 2026-12-22, for the Wreck banner Justin picked that day. A
 
 ## Fight HUD: signs on the lights over the places
 
-Designed by Claude on 2026-12-26, after two critics of the arena found that nobody can tell which place lies where. Each beam of light over a place carries a dark plate with the place's name in white and a rim in the place's own color. A plate keeps its size on the screen at any distance, and the light over the place that comes next is wider and has a larger plate. The idea comes from the beam over a base in Robocraft and from the zone names in War Robots. The frames are painted over a picture of the arena from Roblox.
+Designed by Claude on 2026-12-26, after two critics of the arena found that nobody can tell which place lies where. Each beam of light over a place carries a dark plate with the place's name in white and a rim in the place's own color. A plate keeps its size on the screen at any distance, and the light over the place that comes next is wider and has a larger plate. The plates show in front of everything, never cover each other and never leave the top of the screen. The idea comes from the beam over a base in Robocraft and from the zone names in War Robots. The frames are painted over a picture of the arena from Roblox.
 
 | What | PC | Phone |
 | --- | --- | --- |

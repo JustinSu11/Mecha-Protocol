@@ -66,3 +66,30 @@ assert(
 	"Clearly closer to another place, that one takes over"
 )
 assert(Beams.next({ port = 100 }) == nil, "With nothing else on the map there is no next place")
+
+-- The signs show in front of everything. The farthest spot of the arena is 3,800 studs from a place, and from the hangar the
+-- closest place is over 8,000 away, where a sign would shine through the wall.
+assert(Beams.isInside(3800), "Everywhere in the arena the signs show")
+assert(not Beams.isInside(8000), "From the hangar they don't")
+
+-- No sign covers another one, and none is cut off at the top of the screen (Justin's screen rules: nothing overlaps).
+local function sign(x: number, y: number)
+	return { x = x, y = y, wide = 160, high = 40 }
+end
+local function apart(signs: { typeof(sign(0, 0)) }, screen: number): { number }
+	local rows = Beams.rows(signs, screen)
+	for a, first in signs do
+		assert(rows[a] - first.high / 2 >= screen * 0.05, `Sign {a} is on the screen: {rows[a]}`)
+		for b = a + 1, #signs do
+			local besides, over = math.abs(first.x - signs[b].x), math.abs(rows[a] - rows[b])
+			assert(besides >= 160 or over >= 40, `Signs {a} and {b} overlap: {over} pixels`)
+		end
+	end
+	return rows
+end
+local alone = apart({ sign(200, 300), sign(900, 300) }, 900)
+assert(alone[1] == 300 and alone[2] == 300, "Signs that cover nobody stay where they are")
+assert(apart({ sign(200, 300), sign(260, 310) }, 900)[1] == 300, "The next place's sign stays")
+assert(apart({ sign(200, -80) }, 900)[1] > 0, "A sign over the edge comes back onto the screen")
+apart({ sign(200, 300), sign(260, 310), sign(320, 290), sign(180, 305) }, 900)
+apart({ sign(200, 20), sign(260, 10), sign(320, -40) }, 900)
