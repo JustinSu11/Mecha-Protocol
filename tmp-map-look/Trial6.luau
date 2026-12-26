@@ -101,7 +101,17 @@ local VIEWS = {
 	low = { EDGES + Vector3.new(640, 175, 700), EDGES + Vector3.new(640, 0, 0) },
 }
 workspace:GetAttributeChangedSignal("Trial6View"):Connect(function()
-	local view = VIEWS[workspace:GetAttribute("Trial6View")]
+	local name = workspace:GetAttribute("Trial6View")
+	-- Question 3: the pictures of the rock drawn half as large, so its cracks are sharper next to the camera.
+	if name == "rock" then
+		for _, material in { "Rock", "Slate", "Basalt" } do
+			local variant = game:GetService("MaterialService"):FindFirstChild(`YardTerrain{material}`)
+			variant.StudsPerTile /= 2
+			print(`TRIAL {material} covers {variant.StudsPerTile} studs`)
+		end
+		return
+	end
+	local view = VIEWS[name]
 	local camera = workspace.CurrentCamera
 	camera.CameraType, camera.FieldOfView = Enum.CameraType.Scriptable, 70
 	camera.CFrame = CFrame.lookAt(view[1], view[2])
