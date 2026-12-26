@@ -18,6 +18,7 @@ the place of each fault. The bar is 8 on every point.
 | 10 | 8, only rocks at 7 | rock color painted on smooth sand, soft low steps at a cliff's foot | sand stays sand up to 45 degrees, fallen blocks on and in front of cliffs |
 | 11, 12 | 8 or better | small rocks like stains, stones that hover on slopes | fallen blocks with models of their own, stones laid on the real slope |
 | 13, real pictures from Roblox, two new critics | 4 to 6 | at the lowest graphics rocks crumple and lifts are holes, bare ground, hard-edged patches of dirt like camouflage, pale flat light, see-through slabs of light, cars like confetti, tidy rows, plates that hover on the giant, a stadium like one stripe | ground in one hue whose steps are only 6% apart, grass and stones around the camera, stronger sun and darker shade, thin beams, rusty and uneven hills of cars, a mech's trail through every place, torn plates that hang on their edge, rocks in the layers of the cliffs, lids on closed lifts, towers with flags, mesas behind the stadium |
+| 14, pictures from Roblox, two new critics | 5 to 7 | no shade under large things far away, cliffs in the middle distance like blurry facets, empty sand without roads, footprints like striped stickers, blurry screens, six equal beams, giant's ribs on top of the sand, a quarry like brickwork, rocks with drawn lines | shade and routes painted into the ground, about 140 rocks set into the cliffs, larger plants and stones, a foot with a heel and toes, screens with our real mechs, only the light over the next place in full, drifts and torn plates at the ribs, a quarry in two large steps, 14 new rocks, hills of cars in batches of color |
 
 **The 8s of rounds 9 to 12 were too kind.** That critic had seen the earlier grades and looked at drawings. Three critics who hadn't gave the same
 drawings 4.9, 4.9 and 5.5. So a critic never hears an earlier grade or what was changed, and only real pictures from Roblox count.
@@ -79,5 +80,8 @@ drawings 4.9, 4.9 and 5.5. So a critic never hears an earlier grade or what was 
 - No open ground wider than about 500 studs without something small on it.
 - Earth lies against whatever fell, in the color of the ground. Nothing stands on a neat cone.
 - Noise in steps draws rings into rock like the lines of a map. Break it into blocks instead (`Field.blocks` in `rocks.py`).
+- Far away Roblox casts no shadow and draws terrain as large facets. Shade at the foot of a large thing belongs into the ground, and what should
+  look like sharp rock from far away has to be a mesh.
+- A picture from Studio's Edit shows the lifts and shafts where the map was built, not where a match puts them. Show only the lift that is in use.
 - Draw the land the way `arena_ground.luau` builds it, with its blocks, steps and layers. Without them the cliffs look like
   smooth walls, and one round went into a fault that Roblox doesn't have.
