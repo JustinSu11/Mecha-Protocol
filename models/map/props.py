@@ -30,7 +30,8 @@ from draw import (
     turn,
     wheels,
 )
-from mathutils import Matrix, Vector  # draw.py has loaded Blender, which brings it along
+from mathutils import Matrix, Vector, noise  # draw.py has loaded Blender, which brings it along
+from rocks import outside_foot
 
 # A mech that stepped on something left this much of its height, and pushed it apart a little.
 FLAT = Matrix.Diagonal((1.12, 1.12, 0.13, 1))
@@ -1319,6 +1320,173 @@ def flood_mast(w):
             w.box("light", "calm", (0.16, 1.4, 1.0), move(0.6, 0, 23.8) @ turn(16, "Y") @ move(0.45, y, z))
 
 
+def car_pole(w):
+    """Cars that somebody threaded onto a steel mast, 24 meters high: the sign of the car stacks."""
+    w.box("slate", "steel", (5.4, 5.4, 0.7), move(0, 0, 0.3), (0.8, 0.8), cut=0.1)
+    for a in range(45, 405, 90):  # four feet hold the mast up, each on a plate with a bolt
+        out = turn(a) @ Vector((3.9, 0, 0))
+        w.bar("slate", "steel", (out.x, out.y, 0.2), (0, 0, 4.6), 0.34, 0.6, cut=0.05)
+        w.box("bone", "concrete", (1.7, 1.7, 0.7), move(out.x, out.y, 0.2) @ turn(a), (0.8, 0.8), cut=0.08)
+    w.tube("slate", "machine", [(0.55, 0), (0.55, 13), (0.4, 13.3), (0.4, 23.4), (0.12, 24.6)], Matrix(), 2, 6)
+    kinds = (sedan, van, sedan, sedan, van, sedan, sedan, van, sedan)
+    paints = ("any", "red", "bone", "teal", "any", "bone", "red", "any", "teal")
+    base, height = w.base, 5.2
+    for i, (kind, paint) in enumerate(zip(kinds, paints)):
+        # The mast goes in through the floor and out through the roof, and each one hangs its own way.
+        lies = turn(i * 137 + 20) @ turn((-9, 13, -15, 8, 17, -12, 11, -8, 24)[i], "Y") @ turn((7, -8, 11, -13, 5, 9, -10, 12, -6)[i], "X")
+        w.base = base @ move(0, 0, height) @ lies @ move((0.5, -0.7, 0.9, -0.4, 0.6, -0.9, 0.3, 0.7, -0.2)[i], 0, -0.7)
+        own = Wreck(w.name, i)
+        own.meshes, own.base, own.quiet = {}, w.base, w.quiet
+        kind(own)
+        for (color, cut), (verts, faces, uvs, round_) in own.meshes.items():
+            to = w.meshes.setdefault((paint if color == "any" else "bone" if color == "red" else color, cut), ([], [], [], []))
+            n = len(to[0])
+            to[0].extend(verts)
+            to[1].extend(tuple(n + k for k in face) for face in faces)
+            to[2].extend(uvs)
+            to[3].extend(round_)
+        w.base = base
+        w.tube("slate", "steel", [(0.6, 0), (1.0, 0.06), (1.0, 0.26), (0.6, 0.32)], move(0, 0, height + 1.15), 2, 5)
+        height += 2.05 if kind is sedan else 2.4
+    w.tube("any", "calm", [(0.5, 0), (0.85, 0.2), (0.85, 0.5), (0.5, 0.7)], move(0, 0, height - 0.6), 2, 6, caps="steel")
+
+
+def stone_belt(w):
+    """The conveyor belt of a quarry, 17 meters high: it carries stone up from a hopper and drops it onto a heap."""
+    low, high = Vector((-15, 0, 1.6)), Vector((9, 0, 14.6))
+    way = (high - low).normalized()
+    over = Vector((-way.z, 0, way.x))
+    for y in (-1.35, 1.35):  # two girders with braces between their rails
+        side = Vector((0, y, 0))
+        w.bar("any", "calm", low + side, high + side, 0.42, 0.3, cut=0.05)
+        w.bar("any", "calm", low + side - over * 1.5, high + side - over * 1.5 - way * 1.6, 0.34, 0.26)
+        for k in range(13):
+            a, b = low + (high - low) * (k / 13), low + (high - low) * ((k + 0.5) / 13)
+            w.bar("any", "steel", a + side, b + side - over * 1.5, 0.16)
+            w.bar("any", "steel", b + side - over * 1.5, low + (high - low) * ((k + 1) / 13) + side, 0.16)
+    lies = turn(-math.degrees(math.atan2(way.z, way.x)), "Y")
+    middle, long = (low + high) / 2, (high - low).length
+    w.box("slate", "machine", (long, 2.1, 0.22), Matrix.Translation(middle + over * 0.45) @ lies)
+    for k in range(9):  # rollers under the belt, and the round bearings at their ends
+        at = low + (high - low) * ((k + 0.5) / 9) + over * 0.24
+        w.tube("slate", "steel", [(0.2, -1.6), (0.2, 1.6)], Matrix.Translation(at) @ turn(90, "X"), 1, 5, caps="steel")
+    for at, wide in ((low, 0.75), (high, 0.95)):  # the drums at both ends
+        w.tube("slate", "steel", [(wide, -1.2), (wide, 1.2)], Matrix.Translation(at) @ turn(90, "X"), 3, 4, caps="machine")
+    dice = w.random
+    for k in range(22):  # the stone on the belt
+        at, size = low + (high - low) * ((k + 0.7) / 23) + over * 0.85, dice.uniform(0.7, 1.35)
+        turned = turn(dice.uniform(0, 180)) @ turn(dice.uniform(-30, 30), "X")
+        w.box("chalk", "concrete", (size * 1.3, size, size * 0.8), move(at.x, dice.uniform(-0.4, 0.4), at.z) @ turned, (0.6, 0.7), cut=0.1)
+    for x, spread in ((-5, 2.4), (4.5, 3.4)):  # two trestles, wider the higher they are
+        top = low.z + (x - low.x) * way.z / way.x - 1.5
+        for y in (-1, 1):
+            for lean in (-1, 1):  # two legs that meet at the girder, or a trestle is one thin stick from the side
+                foot = Vector((x + lean * top * 0.17, y * spread, 0))
+                w.bar("any", "calm", foot, (x + lean * 0.3, y * 1.35, top + lean * 0.2), 0.42, 0.4, cut=0.05)
+                w.box("chalk", "concrete", (1.5, 1.4, 0.6), move(foot.x, foot.y, 0.2), (0.8, 0.8), cut=0.08)
+            w.bar("any", "steel", (x - top * 0.105, y * spread * 0.88, top * 0.4), (x + top * 0.105, y * spread * 0.88, top * 0.4), 0.24)
+        for k in range(2):
+            z0, z1 = top * (0.12 + k * 0.42), top * (0.5 + k * 0.42)
+            y0, y1 = (spread + (1.35 - spread) * z / top for z in (z0, z1))
+            w.bar("any", "steel", (x, -y0, z0), (x, y1, z1), 0.2)
+            w.bar("any", "steel", (x, y0, z0), (x, -y1, z1), 0.2)
+    # The hopper is a funnel with thick ribs, full of stone.
+    w.box("any", "rust", (4.6, 4.6, 2.6), move(-15.4, 0, 4.2) @ turn(180, "X"), (0.5, 0.5), cut=0.1)
+    w.box("slate", "steel", (5.1, 5.1, 0.4), move(-15.4, 0, 5.6), cut=0.08)
+    for a in range(0, 360, 90):
+        for y in (-1.5, 1.5):
+            p, q = turn(a) @ Vector((2.5, y, 5.5)), turn(a) @ Vector((2.1, y * 1.2, 0))
+            w.bar("slate", "steel", (p.x - 15.4, p.y, p.z), (q.x - 15.4, q.y, q.z), 0.3)
+    for k in range(7):
+        x, y, size = dice.uniform(-1.6, 1.6), dice.uniform(-1.6, 1.6), dice.uniform(1.2, 2)
+        w.box(
+            "chalk", "concrete", (size * 1.2, size, size * 0.9), move(x - 15.4, y, 5.9) @ turn(k * 50) @ turn(20, "X"), (0.6, 0.7), cut=0.12
+        )
+    # The cabin for its motor at the top, and a walkway beside the belt.
+    w.box("any", "vents", (2.6, 3.4, 2.1), Matrix.Translation(high - way * 2.2 + over * 1.9) @ lies, (0.94, 0.94), cut=0.1)
+    w.bar("any", "hazard", high + over * 0.1 + Vector((0, -1.7, 0)), high + over * 0.1 + Vector((0, 1.7, 0)), 0.6)
+    walk = Vector((0, 2.15, 0))
+    w.bar("slate", "steel", low + walk + way * 3, high + walk - way * 2, 0.12, 1.1)
+    for z in (0.6, 1.1):
+        w.rod("any", low + walk + way * 3 + Vector((0, 0.5, z)), high + walk - way * 2 + Vector((0, 0.5, z)), 0.1)
+    for k in range(9):
+        at = low + walk + way * (3 + k * (long - 5) / 8) + Vector((0, 0.5, 0))
+        w.rod("any", at, at + Vector((0, 0, 1.1)), 0.1)
+    # The heap under its end: a cone with a rough skin, and larger stones around its foot.
+    ring, rows = 20, 7
+    skin = [[None] * (rows + 1) for _ in range(ring + 1)]
+    for i in range(ring + 1):
+        a = 2 * math.pi * (i % ring) / ring
+        for j in range(rows + 1):
+            t = j / rows
+            bumps = 1 + 0.12 * math.sin(a * 3 + j * 1.9) + 0.09 * math.sin(a * 7 + j * 4.1) + 0.06 * math.sin(a * 5 - j * 2.7)
+            far = 8.4 * math.cos(t * math.pi / 2) ** 0.9 * bumps * (1 - 0.12 * t)
+            skin[i][j] = Vector((11.2 + math.cos(a) * far, math.sin(a) * far * 0.92, -0.3 + 7.4 * t))
+    # One piece of the sheet for all of it: with several, their seams ran over the heap like tiles.
+    w.surface("chalk", "concrete", skin, (ring, rows))
+    for k in range(34):
+        a, t = k * 2.4, dice.uniform(0, 0.75)
+        far, size = (
+            8.2 * math.cos(t * math.pi / 2) ** 0.9 * (1 - 0.12 * t) + dice.uniform(-0.3, 0.7),
+            dice.uniform(0.7, 1.9) * (1 - t * 0.5),
+        )
+        at = move(11.2 + math.cos(a) * far, math.sin(a) * far * 0.92, 7.4 * t + size * 0.1)
+        w.box(
+            "chalk", "concrete", (size * 1.3, size, size * 0.85), at @ turn(k * 71) @ turn(dice.uniform(-28, 28), "X"), (0.62, 0.7), cut=0.1
+        )
+
+
+def mech_hand(w):
+    """The hand and the forearm of a dead mech, which reach 17 meters out of the sand."""
+    # wrecks.py takes the small things from this file, so this can't be at the top.
+    from wrecks import cable, piston, wide_hand
+
+    arm = turn(-17, "Y") @ turn(9, "X")
+    w.tube("slate", "machine", [(1.75, -1), (1.75, 8.2)], arm, 6, 4)
+    # Three shells of armor that get narrower, with dark gaps where the machine shows.
+    for low, high, wide, paint in ((-1.4, 2.4, 3.05, "any"), (5.4, 6.4, 2.6, "any")):
+        w.armor(paint, (wide * 1.55, wide * 1.3, high - low), arm @ move(0, 0, (low + high) / 2), (0.92, 0.92), thick=0.09, holes=0.12)
+        w.tube(
+            "slate",
+            "steel",
+            [(wide * 0.76, 0), (wide * 0.82, 0.08), (wide * 0.82, 0.36), (wide * 0.76, 0.44)],
+            arm @ move(0, 0, high),
+            6,
+            4,
+        )
+    w.box("bone", "calm", (4.2, 3.5, 0.5), arm @ move(0, 0, 2.75), (0.96, 0.96), cut=0.08)
+    for y in (-1, 1):  # pistons from the arm to the hand, on both sides
+        for x in (-1.15, 1.15):
+            piston(w, arm @ Vector((x, y * 1.75, 3.4)), arm @ Vector((x * 1.1, y * 1.35, 8.5)), 0.3, 0.42)
+    for k, (x, y) in enumerate(((2.35, 0.5), (2.3, -0.6), (-2.35, 0.2), (-2.25, -0.8))):
+        cable(w, "slate", [arm @ Vector((x, y, 2.4)), arm @ Vector((x * 1.35, y * 1.4, 5)), arm @ Vector((x * 0.8, y, 7.8))], 0.2, 5, 4)
+    # The wrist is a drum between two cheeks.
+    w.tube("slate", "machine", [(1.25, -1.9), (1.25, 1.9)], arm @ move(0, 0, 7.7) @ turn(90, "Y"), 5, 4, caps="steel")
+    for x in (-1.75, 1.75):
+        w.tube(
+            "any", "calm", [(1.5, -0.25), (1.6, -0.12), (1.6, 0.12), (1.5, 0.25)], arm @ move(x, 0, 7.7) @ turn(90, "Y"), 5, 4, caps="steel"
+        )
+    wide_hand(w, "any", arm @ move(0, 0, 8.2) @ turn(8, "Y") @ turn(9, "X"), 6)
+    # One plate came loose from the arm and hangs by its upper edge. Behind it are ribs and pipes.
+    loose = arm @ move(0, -2.35, 5.2) @ turn(-24, "X") @ turn(7, "Y")
+    w.box("any", "patched", (3.4, 0.3, 3.0), loose @ move(0, 0, -1.4), (0.94, 1), cut=0.09)
+    w.box("slate", "vents", (3.0, 0.12, 2.6), loose @ move(0, 0.2, -1.4))
+    for z in (3.0, 3.7, 4.4, 5.1):
+        w.box("slate", "steel", (3.7, 3.5, 0.24), arm @ move(0, 0, z), cut=0.05)
+    dice = w.random
+    for k in range(9):  # what fell off it
+        a, far, size = k * 2.4, dice.uniform(3.6, 6.2), dice.uniform(0.7, 1.7)
+        lies = turn(dice.uniform(0, 180)) @ turn(dice.uniform(-25, 25), "X")
+        w.box(
+            "any" if k % 3 else "slate",
+            "steel",
+            (size * 1.6, size, 0.3),
+            move(math.cos(a) * far, math.sin(a) * far, 0.2) @ lies,
+            (0.9, 0.8),
+            cut=0.05,
+        )
+
+
 def crate(w, size, frame):
     w.box("old_ochre", "steel", (size, size, size * 0.85), frame @ move(0, 0, size * 0.43), cut=0.08, bare="b")
     for z in (0.12, 0.74):
@@ -1376,19 +1544,317 @@ def yard3(w):
     bush(w, -3.8, 0.2)
 
 
+# --- what a mech stepped on -------------------------------------------------------------------------------------------
+
+# Only squeezed (FLAT), a house was a clean white sticker. These keep the shape of the foot instead: a hollow with the heel and
+# the toes in it, a wall around it that was pushed up, folds that run around it, and ends that still stand and lean in.
+
+
+def ridge(t):
+    """A fold with a sharp crest: from 0 up to 1 and back for each whole number."""
+    return 1 - abs(2 * (t % 1) - 1)
+
+
+# How far outside of a foot the wall around its hollow starts and ends, and from there how far it is from each crest to the next
+# valley, in meters.
+SOLE, LIP, CREASE = -0.34, 0.12, 1.0
+
+
+def trample(w, high, foot, stands, reach=6.0, floor=0.45, rim=1.5, fold=0.8, cell=0.75, dirt=("dark", "rusted")):
+    """Presses the shape of a foot into everything drawn so far, which is `high` meters tall. `foot` is where the foot came down,
+    where it pointed and how long it is. Beside it the thing is `rim` meters over the bottom of the hollow, which is a `floor`
+    over the ground, and `reach` meters further out it still stands with the share `stands` of its height. `dirt` are the paints
+    of the wall around the hollow and of the bottom of the folds."""
+    fx, fy, turned, size = foot
+    unit, back, out_of = size / 20, w.base.inverted(), turn(-turned)
+
+    def off(p):
+        """How far a place is outside of the foot, below 0 in it. Further out the folds wander."""
+        q = out_of @ Vector((p.x - fx, p.y - fy, 0))
+        d = float(outside_foot(q.x / unit, q.y / unit)) * unit
+        return d + 0.8 * min(1.0, max(0.0, d / 2)) * noise.noise(Vector((p.x * 0.3, p.y * 0.3, 4.4)))
+
+    lines = (-0.95, SOLE, LIP, *(LIP + CREASE * k for k in range(1, 9)))
+
+    def beside(p):
+        """The place itself, or if one of the `lines` around the foot runs near it, the nearest place on that line: so the wall
+        around the hollow and every fold follow the heel and the toes, and not the grid of the faces."""
+        d = off(p)
+        to = min(lines, key=lambda line: abs(line - d))
+        way = Vector((off(p + Vector((0.05, 0, 0))) - d, off(p + Vector((0, 0.05, 0))) - d, 0))
+        if abs(to - d) > cell * 0.62 or way.length < 0.01:
+            return p, d
+        return p + way.normalized() * (to - d), to
+
+    def pressed(p):
+        p, d = beside(p)
+        share = p.z / high
+        rough = noise.noise(Vector((p.x * 0.23, p.y * 0.23, 1.7)))
+        fine = noise.noise(Vector((p.x * 0.9, p.y * 0.9, p.z * 0.5)))
+        away = Vector((p.x - fx, p.y - fy, 0))
+        away = away.normalized() if away.length > 0.01 else Vector((1, 0, 0))
+        if d < -0.3:  # the sole left two sets of creases across each other
+            up = floor + 0.3 * ridge(p.x * 0.42 + rough) + 0.16 * fine
+            pull = 0.0
+        else:
+            far = min(1.0, max(0.0, d / reach))
+            rise = min(1.0, (d + 0.3) / 0.45)
+            torn_ = rim * (0.75 + 1.1 * max(0.0, rough + 0.35)) * math.exp(-max(0.0, d - 0.2) / 1.6)
+            up = floor + rise * (rim * 0.55 + torn_)
+            up += max(0.0, high * stands - up) * far * far * (3 - 2 * far)
+            # Folds around the foot, close together beside it and flatter further out.
+            up += rise * fold * (ridge((d - LIP) / CREASE / 2 + 0.5) - 0.4) * (1 - 0.45 * far) * (0.8 + rough) + 0.2 * fine
+            pull = 0.42 * (1 - far) + 0.75 * max(0.0, stands * share) * far * (1.25 - far)
+        gone = 1 - min(1.0, up / high)
+        # Walls that lose their height fold up like paper, in and out.
+        out = 0.62 * gone * (ridge(p.z * 2.6 / high + rough) - 0.45) * min(1.0, p.z * 1.5)
+        return Vector((p.x, p.y, max(0.02, up * share))) + away * (out - pull * share)
+
+    old, w.meshes = w.meshes, {}
+    for (paint, _), (verts, faces, uvs, round_) in old.items():
+        seen = {}
+        for face, uv, soft in zip(faces, uvs, round_):
+            p = [back @ verts[i] for i in face]
+            if len(p) == 4:
+                wide = max((p[1] - p[0]).length, (p[2] - p[3]).length)
+                tall = max((p[3] - p[0]).length, (p[2] - p[1]).length)
+                thin = min(wide, tall) < 0.5  # beams and rails only bend along their length
+                nx, ny = (max(1, min(60, math.ceil(v / (cell * (1.7 if thin else 1)) - 0.05))) for v in (wide, tall))
+                grid = [
+                    [(p[0].lerp(p[1], i / nx).lerp(p[3].lerp(p[2], i / nx), j / ny), i / nx, j / ny) for i in range(nx + 1)]
+                    for j in range(ny + 1)
+                ]
+                (a, b), (c, d), (e, f), (g, h) = uv
+                mix = lambda u, v, k0, k1, k2, k3: (k0 * (1 - u) + k1 * u) * (1 - v) + (k3 * (1 - u) + k2 * u) * v
+                small = [[grid[j][i], grid[j][i + 1], grid[j + 1][i + 1], grid[j + 1][i]] for j in range(ny) for i in range(nx)]
+                small = [([q for q, *_ in four], [(mix(u, v, a, c, e, g), mix(u, v, b, d, f, h)) for _, u, v in four]) for four in small]
+            else:
+                small = [(p, uv)]
+            if len(small[0][0]) == 4:  # in two halves, or a bent one shades like a pillow
+                small = [([four[k] for k in ks], [at[k] for k in ks]) for four, at in small for ks in ((0, 1, 2), (0, 2, 3))]
+            for four, at in small:
+                middle_, deep = sum(four, Vector()) / len(four), [beside(q)[1] for q in four]
+                to = paint
+                if middle_.z > high * 0.25 and paint not in ("slate", "dark"):
+                    if min(deep) < (SOLE + LIP) / 2 < max(deep):
+                        to = dirt[0]
+                    elif -0.95 - cell * 0.5 < min(deep) and max(deep) < 0:  # in the corner at its bottom
+                        to = dirt[1]
+                mesh = w.meshes.setdefault((to, 0.0), ([], [], [], []))
+                ring = []
+                for q in four:
+                    key = (to, round(q.x, 2), round(q.y, 2), round(q.z, 2))
+                    if key not in seen:
+                        seen[key] = len(mesh[0])
+                        mesh[0].append(w.base @ pressed(q))
+                    ring.append(seen[key])
+                if len(set(ring)) < 3:
+                    continue
+                mesh[1].append(tuple(ring))
+                mesh[2].append(tuple(at))
+                mesh[3].append(soft or len(ring) == 3)
+
+
+def flap(w, paint, kind, at, long, wide, curl=60):
+    """A strip of sheet metal that was torn loose at `at` and curls up along X, ragged and narrower to its end."""
+    dice, count, here, thick = w.random, 4, at, 0.11
+    rings = []
+    for i in range(count + 1):
+        a, b = (wide / 2 * (1 - 0.17 * i) * dice.uniform(0.75, 1.15) for _ in range(2))
+        rings.append([here @ Vector(p) for p in ((0, -a, 0), (0, b, 0), (0, b, thick), (0, -a, thick))])
+        here = here @ move(long / count) @ turn(-curl / count * dice.uniform(0.5, 1.6), "Y") @ turn(dice.uniform(-12, 12), "X")
+    for (a0, b0, c0, d0), (a1, b1, c1, d1) in itertools.pairwise(rings):
+        w.face(paint, kind, (d0, d1, c1, c0))
+        w.face(paint, kind, (b0, b1, a1, a0))
+        w.face(paint, "steel", (a0, a1, d1, d0))
+        w.face(paint, "steel", (c0, c1, b1, b0))
+    for a, b, c, d in (rings[0][::-1], rings[-1]):
+        w.face(paint, "steel", (a, b, c, d))
+
+
+def flaps(w, paint, kind, foot, places, rise=1.5):
+    """Torn sheets that stand up around a foot. `places` are (ahead, aside, way) in the units of the foot."""
+    fx, fy, turned, size = foot
+    here = move(fx, fy) @ turn(turned)
+    for ahead, aside, way in places:
+        p = here @ Vector((ahead * size / 20, aside * size / 20, 0))
+        long = w.random.uniform(0.8, 1.35) * rise
+        flap(w, paint, kind, move(p.x, p.y, w.random.uniform(1.0, 1.5)) @ turn(turned + way) @ turn(-38, "Y"), long, long * 0.95, 80)
+
+
+def litter(w, paints, long, wide, count, reach=4.4):
+    """What broke off, on the ground at most `reach` meters around a thing: bent sheets, lumps of wall and bars."""
+    dice = w.random
+    for i in range(count):
+        side, share = dice.randrange(4), dice.uniform(-0.55, 0.55)
+        off = dice.uniform(0.5, reach) * dice.uniform(0.4, 1)
+        x, y = (share * long, (wide / 2 + off) * (side - 2)) if side in (1, 3) else ((long / 2 + off) * (side - 1), share * wide)
+        size, at = dice.uniform(0.45, 1.25), turn(dice.uniform(0, 360))
+        paint, kind = paints[i % len(paints)]
+        if i % 3 == 0:
+            flap(w, paint, kind, move(x, y, 0.12) @ at @ turn(dice.uniform(-14, 4), "Y"), size * 2.2, size * 1.3, dice.uniform(-20, 75))
+        elif i % 3 == 1:
+            lies = at @ turn(dice.uniform(-28, 28), "X") @ turn(dice.uniform(-22, 22), "Y")
+            w.box(paint, kind, (size * 1.5, size, size * 0.55), move(x, y, size * 0.2) @ lies, (dice.uniform(0.55, 0.9),) * 2, bare="b")
+        else:
+            tip = Vector((x, y, 0.15)) + at @ Vector((size * 2.4, 0, dice.uniform(0, 1.1)))
+            w.bar("slate", "steel", (x, y, 0.15), tip, 0.17)
+
+
+def flats_crushed(w):
+    """The largest house of a town with a footprint in its roof. Both ends still stand, and lean in over it."""
+    foot = (0.6, 0.2, 9, 12.6)
+    w.box("bone", "front", (24, 10, 11), move(0, 0, 5.5), bare="bt", ends="concrete")
+    w.box("any", "ribbed", (24.6, 10.6, 0.7), move(0, 0, 11.2), bare="b")
+    for x in (-8.6, 9.6):
+        w.box("slate", "machine", (2, 1.6, 1.3), move(x, 1.5, 12.1))
+    trample(w, 11.5, foot, 0.62, reach=5.5)
+    flaps(w, "any", "ribbed", foot, ((-12.6, 1, 180), (-4, 5.6, 100), (10.6, 0.5, 0), (7, 9.4, 45), (-3, -6, -110), (6.8, -9.2, -50)))
+    for i in range(9):  # what is left of its floors sticks out of the folds
+        x, side = -8 + i * 2 + w.random.uniform(-0.6, 0.6), (-1, 1)[i % 2]
+        w.bar(
+            "slate",
+            "steel",
+            (x, side * 4, 1.2),
+            (x + w.random.uniform(-1, 1), side * w.random.uniform(5.6, 7), w.random.uniform(0.9, 2.9)),
+            0.17,
+        )
+    litter(w, (("any", "ribbed"), ("bone", "concrete"), ("bone", "slab")), 24, 10, 20)
+
+
+def house_crushed(w):
+    """A small house with the toes of a foot in it. The end behind the heel stands."""
+    foot = (1.6, -0.3, 172, 10.4)
+    walls(w, 11, 8, 6, "any")
+    skirt(w, 11, 8)
+    for side in (0, 180):  # its roof without the boards under it, which would come through the folds
+        w.face("red", "ribbed", [turn(side) @ Vector(p) for p in ((-5.8, -4.3, 5.75), (5.8, -4.3, 5.75), (5.8, 0, 9.4), (-5.8, 0, 9.4))])
+        w.face("any", "concrete", [turn(side) @ Vector(p) for p in ((5.5, -4, 6), (5.5, 4, 6), (5.5, 0.01, 9.4), (5.5, -0.01, 9.4))])
+    trample(w, 9.4, foot, 0.66, reach=4.2, floor=0.4, rim=1.25, fold=0.65, cell=0.65)
+    flaps(w, "red", "ribbed", foot, ((-4, 5.6, 100), (10.2, 0.5, 0), (-3, -6, -110), (6.8, -9.0, -50)), 1.3)
+    litter(w, (("red", "ribbed"), ("any", "concrete"), ("any", "slab")), 11, 8, 17, 4)
+
+
+def hall_crushed(w):
+    """A workshop with a whole foot in it. Its gables still stand, and between them the roof hangs down into the hollow."""
+    foot = (-1, 0.3, -8, 17)
+    walls(w, 32, 15, 9, "any", "ribbed")
+    skirt(w, 32, 15, 0.7, 1.4)
+    for side in (0, 180):  # its roof without the boards under it, which would come through the folds
+        w.face(
+            "old_slate", "ribbed", [turn(side) @ Vector(p) for p in ((-16.4, -8, 8.8), (16.4, -8, 8.8), (16.4, 0, 12.4), (-16.4, 0, 12.4))]
+        )
+        w.face("bone", "concrete", [turn(side) @ Vector(p) for p in ((16, -7.5, 9), (16, 7.5, 9), (16, 0.01, 12.4), (16, -0.01, 12.4))])
+        w.box("ochre", "ribbed", (0.3, 6.4, 6), turn(side) @ move(16.05, 0, 3), bare="b")
+    trample(w, 12.4, foot, 0.7, reach=6.5, floor=0.5, rim=1.7, fold=0.95, cell=1.0)
+    flaps(
+        w,
+        "old_slate",
+        "ribbed",
+        foot,
+        ((-12.6, 1, 180), (-4, 5.6, 100), (10.6, 0.5, 0), (7, 9.4, 45), (-3, -6, -110), (6.8, -9.2, -50)),
+        2.2,
+    )
+    for i in range(10):  # its frame sticks out of the folds
+        x, side = -11 + i * 2.4 + w.random.uniform(-0.6, 0.6), (-1, 1)[i % 2]
+        w.bar(
+            "rusted",
+            "steel",
+            (x, side * 6, 1.4),
+            (x + w.random.uniform(-1.5, 1.5), side * w.random.uniform(7.8, 9.5), w.random.uniform(1.2, 4)),
+            0.26,
+        )
+    litter(w, (("old_slate", "ribbed"), ("any", "ribbed"), ("bone", "concrete")), 32, 15, 20)
+
+
+def tank_crushed(w):
+    """A tank for oil that a mech stepped on like on a tin can: its wall folded up in rings around the foot."""
+    foot = (0.4, 0.3, 24, 14.5)
+    footing(w, 9)
+    # Its faces are as small as trample() cuts them, or two rings that are cut into different numbers leave holes between them.
+    w.tube("any", "calm", [(9, 0), (9, 2.8), (9, 5.6), (9, 8.4), (8.8, 8.6)], Matrix(), 12, 6)
+    w.tube("any", "skin", [(8.8 - k * 0.773, 8.6 + k * 0.118) for k in range(12)], Matrix(), 12, 6)
+    w.tube("slate", "steel", [(9.02, 7.9), (9.4, 8.0), (9.4, 8.35), (9.02, 8.45)], Matrix(), 6, 6)
+    spiral(w, "ochre", 9, 0, 8.4)
+    trample(w, 9.2, foot, 0.5, reach=4.4, floor=0.5, rim=1.5, fold=0.9, cell=0.8)
+    flaps(w, "any", "calm", foot, ((-12.6, 1, 180), (-4, 5.6, 100), (10.6, 0.5, 0), (-3, -6, -110), (6.8, -9.2, -50)), 1.7)
+    litter(w, (("any", "calm"), ("rusted", "rust"), ("any", "calm")), 18, 18, 18)
+
+
+def boxcar_crushed(w):
+    """A freight wagon that a foot broke in the middle: both ends rear up from the hollow."""
+    foot = (0.3, 0.4, 68, 9.6)
+    w.box("slate", "steel", (16, 2.8, 0.7), move(0, 0, 1.25))
+    for x in (-5.3, 5.3):
+        w.box("slate", "machine", (3.4, 1.9, 1), move(x, 0, 0.55))
+    w.box("any", "ribbed", (15.6, 2.9, 2.9), move(0, 0, 3.05), ends="calm", bare="b")
+    trample(w, 4.5, foot, 0.98, reach=4.6, floor=0.4, rim=0.75, fold=0.4, cell=0.45)
+    flaps(w, "any", "ribbed", foot, ((-3, 5.4, 105), (4, -8.8, -60), (4, 8.8, 60), (-3, -5.8, -105)), 1.4)
+    litter(w, (("any", "ribbed"), ("rusted", "rust"), ("any", "calm")), 16, 3, 16, 4)
+
+
+def hold_crushed(w):
+    """The middle of a coaster under a foot: its sides burst outward, its deck and its freight lie folded in the hollow."""
+    foot = (0.2, 0.2, 6, 12.4)
+    hull(w, [(-10, 5, 5.6), (-5, 5, 5.6), (0, 5, 5.6), (5, 5, 5.6), (10, 5, 5.6)])
+    torn(w, 10, 5, 5.6, 1)
+    torn(w, -10, 5, 5.6, -1)
+    for x in (-5, 5):
+        w.box("ochre", "calm", (8.6, 7.4, 1.1), move(x, 0, 6.1), bare="b")
+    for i, y in enumerate((-2.4, 0, 2.4)):
+        w.box(FREIGHT[i], "ribbed", BOX, move(-5.6 + i * 0.6, y, 7.4), bare="b")
+    trample(w, 6.6, foot, 0.8, reach=4.6, floor=0.5, rim=1.5, fold=0.8, cell=0.7)
+    flaps(w, "any", "calm", foot, ((-12.6, 1, 180), (-4, 5.8, 100), (10.6, 0.5, 0), (7, 9.4, 45), (-3, -6, -110), (6.8, -9.2, -50)), 1.8)
+    for i in range(8):  # its frames
+        x, side = -8 + i * 2.2, (-1, 1)[i % 2]
+        w.bar(
+            "red",
+            "rust",
+            (x, side * 3.6, 0.6),
+            (x + w.random.uniform(-1, 1), side * w.random.uniform(5.6, 7), w.random.uniform(1.4, 3.2)),
+            0.26,
+        )
+    litter(w, (("any", "calm"), ("red", "rust"), ("ochre", "calm")), 20, 10, 20)
+
+
+# Who wears which of them. What isn't here is squeezed flat (FLAT).
+CRUSHED = {
+    "flats": "flats_crushed",
+    "house": "house_crushed",
+    "barn": "house_crushed",
+    "hall": "hall_crushed",
+    "tank": "tank_crushed",
+    "tank_sunk": "tank_crushed",
+    "boxcar": "boxcar_crushed",
+    "opencar": "boxcar_crushed",
+    "tankcar": "boxcar_crushed",
+    "hold": "hold_crushed",
+}
+
+
+def stamped(name, frame):
+    """What one of the small things is after a mech stepped on it, and its place."""
+    if name not in CRUSHED:
+        return name, frame @ FLAT
+    if name.startswith("tank") and name != "tankcar":  # round, so no two in a row have to show the foot from the same side
+        frame = frame @ turn(round(frame.translation.x * 37 + frame.translation.y * 53) % 360)
+    return CRUSHED[name], frame
+
+
 PROPS = {
     f.__name__: f
     for f in (
         cottage, cottage2, cottage3, house, house2, house3, ruin, flats, flats_torn, church, shop, pumps, barn, hall, watertower, silo, tank, tall_tank, ball, cans, cans2, cans3, cans_low, cans_low2, cans_high, cans_high2, box, box2, sedan, van,
         bus, truck, truck_flat, truck_red, truck_blue, truck_ochre, boxcar, tankcar, opencar, engine, bow, hold, stern, tug, boat, quay_crane, mast_crane, digger, dumper, dish,
         transformer, pylon, pole, street_lamp, stack_pipe, column, oven, pipes, pump, cooler, cabin, fence, garden, frame_house, frame_house2, frame_house_sag, frame_house_torn, frame_house_down,
-        site_scaffold, site_net, beacon, hall_torn, tank_sunk, tank_torn, flood_mast, yard, yard2, yard3,
+        site_scaffold, site_net, beacon, hall_torn, tank_sunk, tank_torn, flood_mast, yard, yard2, yard3, car_pole, stone_belt, mech_hand,
+        flats_crushed, house_crushed, hall_crushed, tank_crushed, boxcar_crushed, hold_crushed,
     )
 }  # fmt: skip
 
 
 # Thin towers, which a mech knocks over. It stamps everything else flat (src/client/SmallThings.luau).
-FALLS = {"beacon", "silo", "quay_crane", "mast_crane", "pylon", "pole", "street_lamp", "stack_pipe", "column", "flood_mast"}
+FALLS = {"beacon", "silo", "quay_crane", "mast_crane", "pylon", "pole", "street_lamp", "stack_pipe", "column", "flood_mast", "car_pole"}
 
 
 # How high something that people built may be, in meters: the hip of a mech of normal size. Thin towers reach its chest.

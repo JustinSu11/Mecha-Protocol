@@ -11,12 +11,12 @@ local Rules = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Gro
 
 local GroundCover = {}
 
--- Patches stand while the camera is this close, in studs, and go away this much farther out. From farther away a tuft is less
--- than two pixels high, so nobody sees it come. Phones show fewer.
-local NEAR, PHONE_NEAR, STAYS = 1500, 650, 170
+-- Patches stand while the camera is this close, in studs, and go away this much farther out. From farther away a tuft is a few
+-- pixels high, so hardly anybody sees it come. Every tuft keeps all its blades, so no more of them than that. Phones show fewer.
+local NEAR, PHONE_NEAR, STAYS = 1200, 650, 170
 -- The carpet of a meadow ends here, and phones have none.
 local MEADOW_NEAR = 1000
--- How many squares one frame may look at. Each costs up to five rays.
+-- How many squares one frame may look at. Each costs up to six rays, and one look at what stands around it.
 local LOOKS = 10
 -- The ground is looked for this far above and below the camera.
 local ABOVE, BELOW = 1200, 4000
@@ -30,6 +30,20 @@ local MEADOWS = { [Enum.Material.LeafyGrass] = true, [Enum.Material.Grass] = tru
 local EARTH = { [Enum.Material.Sandstone] = true, [Enum.Material.Cobblestone] = true }
 -- Half of a lift with the frame around it.
 local LIFT = 250
+-- Each place of the arena has one beam with this tag. Its ground is level, and much of it paved, this far around its middle.
+local PLACE, PLACE_WIDE = "SiteBeam", 712
+-- Plants move to the foot of what stands within this many studs, and stay this far from it. At a place they grow nowhere else, or
+-- they would come out of the middle of a concrete slab.
+local TO_FOOT, FROM_WALL = 75, 9
+-- What starts higher over the ground than this has no foot there, such as the arm of a crane.
+local LOW = 10
+-- A new match has other places. Once the last of them is there for this many seconds, all plants find their spots again.
+local SETTLED = 3
+-- One group of trees for two of bushes and three of dry grass.
+local OFTEN = { Grass = 3, Brush = 2 }
+-- The carpet of a meadow is made of the dry grass, so much larger and this much deeper in the ground: only its upper part, the
+-- straw, is there in the color of the meadow.
+local MEADOW_GROWN, MEADOW_LOW = 2.6, 0.35
 
 local function flat(cell: Vector3): Vector3
 	return Vector3.new(cell.X, 0, cell.Z)
@@ -51,6 +65,45 @@ local function isOnLift(at: Vector3): boolean
 	return false
 end
 
+-- The middles of the places that stand in the arena, and what the foot of a wall is looked for in.
+local function findPlaces(): ({ Vector3 }, OverlapParams)
+	local middles, solid = {}, {}
+	for _, beam in CollectionService:GetTagged(PLACE) do
+		local place = beam:FindFirstAncestorWhichIsA("Model")
+		local layout = place and place.Parent
+		if place and layout then
+			table.insert(middles, place:GetPivot().Position)
+			table.insert(solid, place)
+			local landmarks = layout.Parent and layout.Parent:FindFirstChild("Landmarks")
+			if landmarks and not table.find(solid, landmarks) then
+				table.insert(solid, landmarks)
+			end
+		end
+	end
+	local params = OverlapParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	params.FilterDescendantsInstances = solid
+	return middles, params
+end
+
+-- The spot next to the nearest rock, wall or wreck, or nil if none is close.
+local function atFoot(at: Vector3, solid: OverlapParams): Vector3?
+	local nearest, spot = TO_FOOT, nil :: Vector3?
+	for _, part in workspace:GetPartBoundsInRadius(at, TO_FOOT, solid) do
+		local wall = part:GetClosestPointOnSurface(at)
+		local away = flat(at - wall)
+		local inside = part.CFrame:PointToObjectSpace(at):Abs() - part.Size / 2
+		if part:IsA("Part") and math.max(inside.X, inside.Y, inside.Z) < 0 then
+			away = -away -- out of a container, not deeper into it
+		end
+		if math.abs(wall.Y - at.Y) < LOW and away.Magnitude > 0.1 and away.Magnitude < nearest then
+			nearest = away.Magnitude
+			spot = flat(wall) + away.Unit * FROM_WALL + Vector3.yAxis * at.Y
+		end
+	end
+	return spot
+end
+
 -- Puts a patch into its square. Returns nil while there is no ground yet, because it only comes with the player, and false
 -- where nothing lies.
 local function build(
@@ -59,17 +112,20 @@ local function build(
 	plants: { Model },
 	stones: { Model },
 	meadow: { Model },
-	params: RaycastParams
+	params: RaycastParams,
+	places: { Vector3 },
+	solid: OverlapParams
 ): (Model | boolean)?
 	local patch = Rules.patch(cell)
 	if not patch then
 		return false
 	end
 	local at = flat(cell) * Rules.CELL + patch.at + Vector3.yAxis * height
-	local hit = floorUnder(at, params)
-	if not hit then
+	local first = floorUnder(at, params)
+	if not first then
 		return nil
 	end
+	local hit: RaycastResult = first
 	local ground: Rules.Ground = if hit.Normal.Y < LEVEL
 		then "steep"
 		elseif ROADS[hit.Material] then "road"
@@ -77,7 +133,27 @@ local function build(
 		elseif EARTH[hit.Material] then "earth"
 		else "loose"
 	local grows, size = Rules.fits(patch, ground)
-	if grows == nil or isOnLift(at) then
+	if grows == nil then
+		return false
+	end
+	if grows and not patch.isMeadow then
+		local foot = atFoot(hit.Position, solid)
+		if foot then
+			at = Vector3.new(foot.X, at.Y, foot.Z)
+			local moved = floorUnder(at, params)
+			if not moved or moved.Normal.Y < LEVEL or ROADS[moved.Material] then
+				return false
+			end
+			hit = moved
+		else
+			for _, middle in places do
+				if flat(at - middle).Magnitude < PLACE_WIDE then
+					return false
+				end
+			end
+		end
+	end
+	if isOnLift(at) then
 		return false
 	end
 	local kinds = if patch.isMeadow then meadow elseif grows then plants else stones
@@ -85,6 +161,11 @@ local function build(
 		return false
 	end
 	local template = kinds[math.min(math.floor(patch.pick * #kinds) + 1, #kinds)]
+	local deep = 0.3
+	if patch.isMeadow then
+		size *= MEADOW_GROWN
+		deep = MEADOW_LOW
+	end
 	-- It lies as the ground does, on the lower one of its two lines, or some of it hangs over a hollow.
 	local reach = template:GetExtentsSize() * size * 0.3
 	local turned = CFrame.Angles(0, patch.turn, 0)
@@ -109,7 +190,7 @@ local function build(
 	local low = Vector3.new(hit.Position.X, math.min(middle.Y, other.Y, hit.Position.Y), hit.Position.Z)
 	local model = template:Clone()
 	model:ScaleTo(size)
-	model:PivotTo(CFrame.fromMatrix(low - up * 0.3 * size, (spots[1] - spots[2]).Unit, up))
+	model:PivotTo(CFrame.fromMatrix(low - up * deep * size, (spots[1] - spots[2]).Unit, up))
 	return model
 end
 
@@ -120,7 +201,10 @@ function GroundCover.start()
 	for _, model in templates:GetChildren() do
 		if model:IsA("Model") then
 			local isMeadow = string.match(model.Name, "^Meadow") ~= nil
-			table.insert(if isMeadow then meadow elseif model:GetAttribute("Grows") then plants else stones, model)
+			local grows = model:GetAttribute("Grows") and not isMeadow
+			for _ = 1, if grows then OFTEN[string.match(model.Name, "^%a+")] or 1 else 1 do
+				table.insert(if isMeadow then meadow elseif grows then plants else stones, model)
+			end
 		end
 	end
 	local function byName(a: Model, b: Model): boolean
@@ -143,6 +227,13 @@ function GroundCover.start()
 	local steps: { Vector3 } = {}
 	local reach, next = 0, 1
 	local last: Vector3? = nil
+	local places, solid = findPlaces()
+	local changed: number? = os.clock()
+	local function change()
+		changed = os.clock()
+	end
+	CollectionService:GetInstanceAddedSignal(PLACE):Connect(change)
+	CollectionService:GetInstanceRemovedSignal(PLACE):Connect(change)
 
 	RunService.Heartbeat:Connect(function()
 		local camera = workspace.CurrentCamera
@@ -179,6 +270,16 @@ function GroundCover.start()
 		if typeof(middle) ~= "Vector3" or typeof(wide) ~= "number" then
 			return
 		end
+		if changed and os.clock() - changed > SETTLED then
+			changed, last = nil, nil
+			places, solid = findPlaces()
+			for _, model in known do
+				if typeof(model) == "Instance" then
+					model:Destroy()
+				end
+			end
+			table.clear(known)
+		end
 		local here = Rules.cell(position)
 		if here ~= last then
 			last, next = here, 1
@@ -200,7 +301,9 @@ function GroundCover.start()
 				left -= 1
 				-- The hangar stands on ground of its own.
 				local isInside = (flat(cell) * Rules.CELL - flat(middle)).Magnitude < wide
-				local made = if isInside then build(cell, position.Y, plants, stones, meadow, params) else false
+				local made = if isInside
+					then build(cell, position.Y, plants, stones, meadow, params, places, solid)
+					else false
 				if typeof(made) == "Instance" then
 					made.Parent = folder
 				end

@@ -25,4 +25,20 @@ do
 	count += 1
 end
 assert(count >= 13, `Only {count} kinds of ground were found`)
+
+-- Two critics on 2026-12-26: the open sand showed at 0.72 to 0.75 of white where other games have 0.29 to 0.65, so it goes to 0.62 to
+-- 0.65. A sand of 154, 124, 86 showed at 0.745 (measured in their pictures).
+local function brightness(name: string): number
+	local red, green, blue = tostring(seen[name]):match("fromRGB%((%d+), (%d+), (%d+)%)")
+	assert(red and green and blue, `The first arena has no color for {name}`)
+	return 0.2126 * assert(tonumber(red)) + 0.7152 * assert(tonumber(green)) + 0.0722 * assert(tonumber(blue))
+end
+local sand = brightness("Sand") / (0.2126 * 154 + 0.7152 * 124 + 0.0722 * 86) * 0.745
+assert(sand >= 0.62 and sand <= 0.655, `The open sand shows at {sand} of white, not 0.62 to 0.65`)
+-- Roblox draws a hard border between two materials, and with larger steps the ground looks like camouflage. Between the sand and the
+-- red earth lies gravel, and each step is about 6%.
+for _, step in { { "Sand", "Cobblestone" }, { "Cobblestone", "Sandstone" } } do
+	local darker = 1 - brightness(step[2]) / brightness(step[1])
+	assert(darker > 0 and darker <= 0.07, `{step[2]} is {math.round(darker * 100)}% darker than {step[1]}`)
+end
 print(`ok: {count} kinds of ground, all of materials that terrain can have`)

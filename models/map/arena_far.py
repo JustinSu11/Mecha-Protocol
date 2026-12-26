@@ -82,19 +82,19 @@ PIT, PIT_DEEP = 380, 480
 # How the kinds of ground look, in the order of KINDS in arena_ground.luau: its colors, a fifth darker, because its pictures
 # (ground_textures.py) are that much darker than white.
 COLORS = [
-    (137, 110, 73),  # sand
-    (115, 92, 65),  # the band along the roads
-    (88, 71, 55),  # road
-    (70, 58, 45),  # tracks
+    (119, 96, 64),  # sand
+    (100, 80, 57),  # the band along the roads
+    (77, 62, 48),  # road
+    (61, 50, 39),  # tracks
     (109, 66, 47),  # rock
     (99, 59, 43),
     (131, 102, 72),  # flat tops of rock
-    (137, 110, 73),
-    (131, 107, 78),  # crust
-    (105, 78, 55),  # gravel
+    (119, 96, 64),
+    (114, 93, 68),  # crust
+    (91, 68, 48),  # gravel
     (99, 74, 53),  # warm layers of rock, which only arena_ground.luau adds
-    (95, 72, 50),  # shade
-    (84, 63, 44),  # its darkest step
+    (81, 61, 42),  # shade
+    (67, 50, 35),  # its darkest step
 ]
 # The layers of rock from the bottom up: how thick each is in studs, and how much brighter than the rock's color.
 LAYERS = ((140, 1), (34, 0.91), (230, 1), (22, 0.91), (200, 1), (34, 1.2), (24, 1))
@@ -607,7 +607,7 @@ def material(paint, sheets, plain):
         picture.image = bpy.data.images.load(os.path.join(sheets, "screen1.png"), check_existing=True)
         color = picture.outputs["Color"]
     else:
-        sheet = "crowd" if paint in CROWD else "wreck_color"
+        sheet = "crowd" if paint in CROWD else "cars_color" if paint.startswith("auto_") else "wreck_color"
         picture.image = bpy.data.images.load(os.path.join(sheets, f"{sheet}.png"), check_existing=True)
         # Its alpha says where there is paint.
         picture.image.alpha_mode = "CHANNEL_PACKED"

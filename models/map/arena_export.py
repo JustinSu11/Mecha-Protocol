@@ -50,12 +50,18 @@ CRUST, GRAVEL = 8, 9
 SHADE, DARKEST = 11, 12
 # What a road is made of in the shade, on the maps with their own colors, and in footprints on all of them.
 PRINT = 13
+# Rock among the pieces of cliff wall (`put_cliffs` in arena_places.py): one dark kind without layers. A CALM_TOP is pale where it's flat.
+DARK, CALM, CALM_TOP = 5, 14, 15
+# How far from the middle of a piece that is, how wide a ledge has to be to stay sand, so that a mech of 100 studs can stand on it, and
+# how far it lies over the ground below it at least. In studs of the map.
+AMONG, LEDGE, OVER = 96, 40, 10
 # How much darker than open sand each kind of ground is.
-# The painted shade is light, because near the camera Roblox lays its own shadow on top of it.
-DARKNESS = {CRUST: 0.135, DUST: 0, PATCH: 0.07, RUT: 0.14, ROAD: 0.22, GRAVEL: 0.06, SHADE: 0.18, DARKEST: 0.3}
+# The painted shade is lighter than Roblox's own, because near the camera that one lies on top of it.
+DARKNESS = {CRUST: 0.12, DUST: 0, PATCH: 0.07, RUT: 0.14, ROAD: 0.22, GRAVEL: 0.06, SHADE: 0.2, DARKEST: 0.36}
 # The second ground of a map without colors of its own: cracked red earth, in the place of the loosest sand, with small patches
-# of gravel around it. It covers this share of the open sand, in areas of 200 to 800 studs of the game.
-EARTH, EARTH_SHARE = CRUST, 0.3
+# of gravel around it. It covers this share of the open sand, in areas of 150 to 400 studs of the game, which are PATCHY studs of the
+# map wide, and wherever people built something.
+EARTH, EARTH_SHARE, PATCHY = CRUST, 0.38, 110
 # Trodden earth reaches this far around a wreck site, in studs of the map, and then thins out in patches.
 TRODDEN, THINNING = 290, 120
 # Where the painted shadows point to the sun, as east, north and up: the sun at 9.6 o'clock and latitude 0. All skies have theirs
@@ -65,6 +71,9 @@ SUN = (0.539, 0.399, 0.742)
 SHADOW = 420
 # How soft the edge of a shadow is, in cells of the map, and how wide the dark line along the foot of a large thing is.
 SOFT_EDGE, CONTACT = 1.4, 1.0
+# Roblox draws its own shadows this far around the camera, measured in Studio on 2026-12-26. At the start of a match the camera is
+# this far behind the middle of a lift. In studs of the map.
+OWN_SHADOWS, BEHIND = 490 / GROW, 200 / GROW
 # Rock that rises more than this for each stud, 56 degrees, throws a dark line along its foot.
 STRAIGHT = 1.5
 # From loose sand to the middle of a road: how much each kind of ground was driven on at least, from 0 to 1.
@@ -176,9 +185,7 @@ def rutted(height, roads, pads, sites):
         lip = LIP * np.exp(-(((rut - 2.2 * RUT_WIDE) / RUT_WIDE) ** 2))
         cut = clear * (lip - DEEP * np.exp(-((rut / RUT_WIDE) ** 2)))
         ruts = np.where(np.abs(cut) > np.abs(ruts), cut, ruts)
-        banks = np.maximum(
-            banks, BANK * broken * np.exp(-(((away - half - 6) / 8) ** 2)) * np.clip((half - 14) / 12, 0, 1)
-        )
+        banks = np.maximum(banks, BANK * broken * np.exp(-(((away - half - 6) / 8) ** 2)) * np.clip((half - 14) / 12, 0, 1))
         inside |= away < half - 6
     added = ruts + np.where(inside, 0, banks)
     for x, y in pads:
@@ -313,14 +320,21 @@ def shade(height, rock, tall=None, hung=None):
     kind = np.zeros(height.shape, np.uint8)
     kind[soft > 0.4] = SHADE
     kind[soft > 0.88] = DARKEST
+    kind[foot_line(height, rock, tall)] = DARKEST
+    return kind
+
+
+def foot_line(height, rock, tall):
+    """The dark line along the foot of cliffs and large things."""
     # A cliff has its line only below it, not on its top, and only where it stands up straight. Along a slope of rock that runs out
     # into the sand it was a dark smudge that nothing explained.
     below = (ndimage.maximum_filter(height, 41) - height) * GROW > 30
     straight = np.hypot(*np.gradient(ndimage.gaussian_filter(height, 1), CELL)) > STRAIGHT
+    line = np.zeros(height.shape, bool)
     for source, where in ((rock & ndimage.maximum_filter(straight, 3), below), (tall >= 40, True)):
         if source.any():
-            kind[(ndimage.distance_transform_edt(~source) <= CONTACT) & ~source & where] = DARKEST
-    return kind
+            line |= (ndimage.distance_transform_edt(~source) <= CONTACT) & ~source & where
+    return line
 
 
 def paint(
@@ -451,8 +465,16 @@ def paint(
     if second is not None:
         kind[second] = SECOND
     hung = np.full(shape, np.inf), np.full(shape, -np.inf)
-    tall = footprints(shape, {**listed, "ground": grown(height)}, hung) if listed else None
+    tall = footprints(shape, {**listed, "ground": grown(height)}, hung) if listed else np.zeros(shape)
     dark = shade(height, rock, tall, hung)
+    # Around the camera on a lift the game's own shadows fall, and with dark painted ones below them a pilot saw a dark patch with a
+    # hard edge where the game's end. With none at all, the giant's hand and the steel walls beside the lifts stood on bright sand for
+    # everyone else. So there the painted ones are light, and only the line along the foot is as dark as anywhere.
+    foot = foot_line(height, rock, tall)
+    for x, y, turned in lifts:
+        a = np.radians(turned)
+        away = np.hypot(east - x + BEHIND * np.cos(a), north - y + BEHIND * np.sin(a))
+        dark[(away + noise(shape, 40, 41) * 6 < OWN_SHADOWS) & (dark == DARKEST) & ~foot] = SHADE
     if second is not None:
         dark[second] = 0
     if own:
@@ -479,21 +501,47 @@ def second_ground(kind, rock, hollow, roads, sites):
         return cKDTree(points).query(cells, workers=-1)[0].reshape(shape)
 
     open_ = ~rock & np.isin(kind, (DUST, PATCH)) & (np.hypot(*cells.T).reshape(shape) < RADIUS)
-    score = noise(shape, 230, 101) + noise(shape, 70, 102) * 0.35 + hollow * 0.7
+    score = noise(shape, PATCHY, 101) + noise(shape, PATCHY / 3, 102) * 0.2 + hollow * 0.7
     score += np.clip(1 - (ndimage.distance_transform_edt(~rock) * CELL - 10) / 70, 0, 1) * 0.8
     score += np.clip(1 - (far_from(roads[:, :2]) - 60) / 70, 0, 1) * 0.5
     if len(sites):
         ring = far_from(np.array([site[:2] for site in sites]))
         ring += noise(shape, 120, 105) * 48 + noise(shape, 40, 106) * 24
-        score += np.clip((TRODDEN + THINNING - ring) / THINNING, 0, 1) * 2.2
+        score += np.clip((TRODDEN + THINNING - ring) / THINNING, 0, 1) * 4
     least = np.quantile(score[open_], 1 - EARTH_SHARE)
-    core = without_specks(score + noise(shape, 16, 103) * 0.12 > least, 40)
+    # Under 180 cells, or 135 studs of the game, a patch is a speck, and many of them together are camouflage.
+    core = without_specks(score + noise(shape, 16, 103) * 0.12 > least, 180)
     # The border is ragged: small patches of gravel, which is between sand and earth in color, or the edge looks cut out.
     fringe = (score + noise(shape, 12, 104) * 0.55 > least - 0.2) & ndimage.binary_dilation(core, iterations=6)
     kind[fringe & ~core & open_] = GRAVEL
     kind[core & open_] = EARTH
     # Stones lie in it here and there, or a large area of one color looks like a spill of paint.
     kind[without_specks(noise(shape, 34, 107) + noise(shape, 10, 108) * 0.5 > 1.25, 6) & core & open_] = GRAVEL
+
+
+def calm(kind, height, rock, fixed):
+    """The walls that hold pieces of cliff, without their orange and pale layers and without sand on ledges that are too narrow for a
+    mech. Roblox blends those into the dark rock beside them, and between two sharp blocks they glowed like clouds."""
+    walls = [place for place in fixed if place.get("set")]
+    if not walls:
+        return kind
+    far = np.ones(kind.shape, bool)
+    spots = np.array([(-place["at"][2], place["at"][0]) for place in walls]) / GROW
+    rows, columns = ((spots.T + RADIUS) / CELL).astype(int).clip(0, len(kind) - 1)
+    far[rows, columns] = False
+    # Its border wanders, or the layers of the wall beside it end in a straight line.
+    among = ndimage.distance_transform_edt(far) * CELL < AMONG + noise(kind.shape, 60, 121) * 8
+    # Where a circle as wide as a mech has room, and all that such circles cover.
+    half = LEDGE / 2 / CELL
+    room = ndimage.distance_transform_edt(~rock) > half
+    wide = ndimage.distance_transform_edt(~room) <= half
+    # A corner of the open ground is narrow too, but nothing lies below it.
+    below = height - ndimage.minimum_filter(height, int(LEDGE * 1.5 / CELL)) > OVER
+    kind = kind.copy()
+    kind[among & rock] = CALM
+    kind[among & rock & ndimage.binary_dilation(wide, iterations=3)] = CALM_TOP
+    kind[among & ~rock & ~wide & below] = DARK
+    return kind
 
 
 def grown(z):
@@ -523,9 +571,7 @@ def colors(looks):
     color = lambda rgb: f"Color3.fromRGB({rgb[0]}, {rgb[1]}, {rgb[2]})"
     kinds = [f"\t\t{{ material = Enum.Material.{name}, color = {color(rgb)} }},\n" for name, rgb in looks["kinds"]]
     pool = looks.get("pool")
-    return (
-        f'\tid = "{looks["id"]}",\n' + f"\tkinds = {{\n{''.join(kinds)}\t}},\n" + (pools(pool, color) if pool else "")
-    )
+    return f'\tid = "{looks["id"]}",\n' + f"\tkinds = {{\n{''.join(kinds)}\t}},\n" + (pools(pool, color) if pool else "")
 
 
 def pools(pool, color):
@@ -571,6 +617,7 @@ def main(source, folder, looks=None, listed=None):
         listed=listed,
         own=looks not in (None, "-"),
     )
+    kind = calm(kind, height, kind == ROCK, listed["fixed"]) if listed else kind
     height = np.minimum(grown(height), EDGE_TOP + EDGE_RISE * inward * GROW)
     assert height.max() < HIGHEST, f"a rock is {height.max():.0f} studs high"
 

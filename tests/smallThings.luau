@@ -24,6 +24,9 @@ end
 local house = thing(100, 0)
 assert((house.at.Position - Vector3.new(1000, 50, -500)).Magnitude < 0.01, "A house turns with its wreck")
 assert(Rules.stands(house), "A house stands until a mech comes")
+local crushed = table.clone(house)
+crushed.piece = "house_crushed"
+assert(not Rules.stands(crushed), "A house with the print of a foot in it isn't stamped flat a second time")
 
 -- A mech of normal size: 100 studs high and 60 wide. Its middle is 50 studs over the ground that it stands on.
 local SIZE: any = Vector3.new(60, 100, 60)

@@ -4,6 +4,7 @@
 -- The rules are in `Shared.SiteBeams`.
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local Rules = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("SiteBeams"))
 
 local SiteBeams = {}
@@ -53,6 +54,8 @@ local function sign(foot: BasePart, color: Color3): BillboardGui?
 	local board = Instance.new("BillboardGui")
 	board.Name = "PlaceSign"
 	board.LightInfluence = 0
+	-- Or its own light is drawn over the text, and cliffs cut it in half.
+	board.AlwaysOnTop = true
 	board:SetAttribute("Wide", #name * LETTER + 24)
 	local plate = Instance.new("TextLabel")
 	plate.Size = UDim2.fromScale(1, 1)
@@ -120,7 +123,7 @@ local function away(light: Light, eye: Vector3): number
 	return Vector3.new(off.X, 0, off.Z).Magnitude
 end
 
-local function show(light: Light, distance: number, isNext: boolean, screen: number)
+local function show(light: Light, distance: number, isNext: boolean, isInside: boolean, screen: number)
 	local width, strength = Rules.width(distance, isNext), Rules.strength(distance)
 	for _, part in light.ring do
 		part.Enabled = isNext
@@ -153,9 +156,38 @@ local function show(light: Light, distance: number, isNext: boolean, screen: num
 	if board then
 		local size = math.max(screen / 900, SMALLEST) * (if isNext then NEXT_SIGN else 1)
 		local wide = board:GetAttribute("Wide") :: number
-		board.Enabled = strength > 0
+		board.Enabled = strength > 0 and isInside
 		board.Size = UDim2.fromOffset(math.round(wide * size), math.round(SIGN * size))
 		board.StudsOffsetWorldSpace = Vector3.new(0, Rules.signHeight(distance), 0)
+	end
+end
+
+type Shown = { board: BillboardGui, far: number, spot: Rules.Sign }
+
+-- Keeps the signs apart and on the screen. The next place's sign comes first, then the closest ones.
+local function arrange(lights: { [Instance]: Light }, camera: Camera)
+	local screen = camera.ViewportSize
+	local signs: { Shown } = {}
+	for _, light in lights do
+		local board = light.sign
+		if board and board.Enabled then
+			local at = camera:WorldToViewportPoint(light.foot.Position + board.StudsOffsetWorldSpace)
+			local wide, high = board.Size.X.Offset, board.Size.Y.Offset
+			if at.Z > 0 and at.X > -wide / 2 and at.X < screen.X + wide / 2 then
+				local spot = { x = at.X, y = at.Y, wide = wide, high = high }
+				table.insert(signs, { board = board, far = if light.isNext then 0 else at.Z, spot = spot })
+			end
+		end
+	end
+	table.sort(signs, function(a: Shown, b: Shown)
+		return a.far < b.far
+	end)
+	local spots: { Rules.Sign } = {}
+	for index, sign in signs do
+		spots[index] = sign.spot
+	end
+	for index, y in Rules.rows(spots, screen.Y) do
+		signs[index].board.SizeOffset = Vector2.new(0, (spots[index].y - y) / spots[index].high)
 	end
 end
 
@@ -173,17 +205,25 @@ function SiteBeams.start()
 	for _, foot in CollectionService:GetTagged(TAG) do
 		add(foot)
 	end
+	RunService.PreRender:Connect(function()
+		local camera = workspace.CurrentCamera
+		if camera then
+			arrange(lights, camera)
+		end
+	end)
 	local nextOne: Instance? = nil
 	while true do
 		local camera = workspace.CurrentCamera
 		if camera then
 			local distances: { [Instance]: number } = {}
+			local nearest = math.huge
 			for foot, light in lights do
 				distances[foot] = away(light, camera.CFrame.Position)
+				nearest = math.min(nearest, distances[foot])
 			end
 			nextOne = Rules.next(distances, nextOne)
 			for foot, light in lights do
-				show(light, distances[foot], foot == nextOne, camera.ViewportSize.Y)
+				show(light, distances[foot], foot == nextOne, Rules.isInside(nearest), camera.ViewportSize.Y)
 			end
 		end
 		task.wait(EVERY)

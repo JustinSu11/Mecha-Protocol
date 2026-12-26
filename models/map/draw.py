@@ -81,11 +81,20 @@ PAINT = {
     "wall": "#9D9383",
     # The inside of a heap, which shows between the things on it.
     "dark": "#3C322C",
-    # The same in a hill of cars: rust.
-    "core": "#4E342A",
-    # The two quiet paints of the cars in a heap, between rust and dusty white.
-    "car_gray": "#716A60",
-    "car_blue": "#586771",
+    # The cars in a heap have a picture sheet of their own (cars_sheet in wreck_textures.py), and so have these paints. A few strong
+    # ones, the quiet ones between rust and dusty white, and what lies deeper in a heap in the dark.
+    "auto_rust": "#85492E",
+    "auto_slate": "#646C72",
+    "auto_gray": "#81786B",
+    "auto_blue": "#5D788A",
+    "auto_bone": "#AFA595",
+    "auto_red": "#A8402A",
+    "auto_teal": "#38828A",
+    "auto_ochre": "#E3A02C",
+    "auto_orange": "#DE6A2A",
+    # What lies in the shade of a heap, and what lies deep in it.
+    "auto_shade": "#40382F",
+    "auto_core": "#291E18",
     # One large thing in each place wears the color of its masts, toned down like paint in the sun.
     "mark_orange": "#CC6A2A",
     "mark_yellow": "#D0A62B",
@@ -136,6 +145,7 @@ class Wreck:
         self.spots = []
         self.props = []  # small things of props.py: name, place and paint
         self.rocks = []  # rocks for cover: name, place and how many times as large along each axis
+        self.cars = []  # crushed cars in a heap: their paint, and which faces of its mesh are theirs
         self.hills = []  # large pieces that a place has more than once: name and place
         self.base, self.span = base, span
         self.trim = 1.0  # makes the cut edges of a scaled piece smaller
@@ -624,7 +634,8 @@ class Wreck:
             layer = mesh.uv_layers.new(name="UVMap")
             layer.data.foreach_set("uv", [v for face in uvs for corner in face for v in corner])
             mesh.shade_smooth()
-            mesh.set_sharp_from_angle(angle=math.radians(32))
+            # The crushed cars are bent in few places and round in between, so the light runs over their shoulders.
+            mesh.set_sharp_from_angle(angle=math.radians(58 if paint.startswith("auto_") else 32))
             thing = bpy.data.objects.new(mesh.name, mesh)
             bpy.context.scene.collection.objects.link(thing)
             if cut:

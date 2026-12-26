@@ -4,6 +4,9 @@
 -- would be a wall of colored glass across the view, so there it goes out: whoever stands under the mast has found the place.
 local SiteBeams = {}
 
+-- Where the middle of a sign is on the screen, and its size, in pixels.
+export type Sign = { x: number, y: number, wide: number, high: number }
+
 -- The light over the next place, with its colored edges, is this share of the distance wide, which is 17 pixels on a screen
 -- 1,600 wide and 900 high. Thinner and paler ones vanished in the sky (2026-12-26). The two bounds are in studs.
 local SHARE, THINNEST, WIDEST = 0.0265, 8, 500
@@ -27,6 +30,13 @@ local SKY_FROM, SKY_TO, BLUE = 0.48, 0.6, { 0.04, 0.17, 0.5 }
 local PALE, BROWN = 0.15, { 0.45, 0.24, 0.1 }
 -- The sign stands this share of the distance over the foot of the light, so it keeps its place on the screen, over the cliffs.
 local SIGN_SHARE, SIGN_LOW, SIGN_HIGH = 0.22, 300, 1600
+-- Signs show in front of everything, so they must not show through the walls of the hangar, 16,200 studs from the arena's middle.
+-- Whoever is in the arena has a place closer than this.
+local INSIDE = 6000
+-- A sign stays this share of the screen's height below its top, where Roblox has its own buttons.
+local TOP = 0.07
+-- Signs keep this many pixels between each other, and one that is in the way moves up or down by at most this many rows.
+local GAP, ROWS = 6, 4
 -- The next place stays the next one until another is this much closer, or two lights would swap back and forth between two places.
 local CLOSER = 0.85
 
@@ -90,6 +100,43 @@ end
 
 function SiteBeams.signHeight(distance: number): number
 	return math.clamp(distance * SIGN_SHARE, SIGN_LOW, SIGN_HIGH)
+end
+
+function SiteBeams.isInside(nearest: number): boolean
+	return nearest < INSIDE
+end
+
+-- How high on the screen the middle of each sign goes, so that no sign covers another and none is cut off at the top. `signs`
+-- are in order: the first one stays where it is. A row up comes before a row down, and with no room left it stays, too.
+function SiteBeams.rows(signs: { Sign }, screen: number): { number }
+	local placed: { number } = {}
+	local top = screen * TOP
+	for index, sign in signs do
+		local start = math.max(sign.y, top + sign.high / 2)
+		local function isFree(y: number): boolean
+			for other, at in placed do
+				local besides = signs[other]
+				if
+					math.abs(besides.x - sign.x) < (besides.wide + sign.wide) / 2 + GAP
+					and math.abs(at - y) < (besides.high + sign.high) / 2 + GAP
+				then
+					return false
+				end
+			end
+			return y - sign.high / 2 >= top
+		end
+		local found = start
+		for step = 0, ROWS * 2 do
+			local row = math.ceil(step / 2) * (if step % 2 == 1 then -1 else 1)
+			local y = start + row * (sign.high + GAP)
+			if isFree(y) then
+				found = y
+				break
+			end
+		end
+		placed[index] = found
+	end
+	return placed
 end
 
 return SiteBeams

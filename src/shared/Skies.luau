@@ -36,9 +36,10 @@ Skies.LATITUDE = 0
 -- How thick the haze is. Measured in Studio on 2026-12-24: a black and white board keeps about 3/4 of its contrast across
 -- the 6,400 studs of the hangar's yard at 0.12. At 0.16 it kept 3/5, and at 0.22 under 1/5. At 0.08 the far rocks of the new
 -- arena looked as sharp and red as the near ones, so nobody could tell how far away they are.
--- At 0.12 the far half of the map had no dark spots left while the shade was lighter. With 0.1 the far rocks were darker than the
--- near ones, which no real haze does.
-Skies.HAZE = 0.12
+-- Critics measured the views from the air on 2026-12-26 and called them washed out. From the numbers above, haze takes about 13% of the
+-- contrast at 3,000 studs and 30% at the stands, 8,000 studs away, at 0.12, and about 9% and 22% at 0.1. In the pictures of both, rocks
+-- at 8,000 studs still have lighter shade than those at 3,400 with 0.1, 77 to 68 of 255, so one still sees how far away they are.
+Skies.HAZE = 0.1
 
 Skies.list = {
 	Clear = {
