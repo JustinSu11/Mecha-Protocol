@@ -1,0 +1,39 @@
+# The first arena with its uploaded models: pictures and one test drive in a local copy
+
+About 70 minutes, in a window of your own, with a local file. Never the shared place (125952188173765), never publish, no uploads, no screen
+recording, no question to Justin and nothing that needs a click from Justin. Never touch a window of another thread or of Justin (RoomNoita is
+another game of theirs). Before you open the window: mouse and keys quiet for 3 minutes, at least 20 GB free on C, at least 17 GB of memory free,
+at most one other Studio window. If a script fails, fix that line in your copy, say what you changed and go on.
+
+Justin approved this arena from pictures. This is the look at the real one, with the uploaded models, before it is saved in the shared place.
+What differs from the pictures: broken stone at the feet of the free-standing rocks, softer borders between kinds of ground, dustier crushed cars,
+low hills behind the stadium, other sand on each lift, no straight rows of stones around the pilot.
+
+1. **Without Studio:** a fresh folder, `git fetch origin tmp/arena-look tmp/arena-place`, `git archive` the folder `tmp-arena-play` of the first and all of
+   the second. Build the code of `tmp/arena-place` with `rojo build default.project.json -o <code.rbxl>`. In `tmp-arena-play/`:
+   `lune run trial.luau <the copy of the game's place that you used for new-arena-test-12> <code.rbxl> <new-arena-test-13.rbxl>`. Keep what it prints.
+2. Put `tmp-arena-place/ArenaPlace.rbxmx` into the Plugins folder and open `new-arena-test-13.rbxl`, highest graphics
+   (`settings().Rendering.EditQualityLevel = Enum.QualityLevel.Level21`). Output shows `ARENA plugin is there and waits`. In Edit:
+   `workspace:SetAttribute("MechaArena", "build")`, about 15 minutes. Wait for `ARENA OK, build, <s> s`. Keep every line that starts with `ARENA`, the seconds,
+   and the memory of Studio. On `ARENA WRONG` report all of its lines at once and stop there.
+   **Save the file on the disk**, then `workspace:SetAttribute("MechaArena", "done")`, wait for `ARENA OK, done`, save again, and take the plugin out of the
+   Plugins folder.
+3. Press Play. The test runs by itself: the change of wrecks (`change` lines), 16 drives past all 32 lifts and through the wrecks with small mechs and the
+   biggest ones, then a fight of 16 bots. Keep every line that starts with `ARENATEST` up to `RESULT`, and every red error. In a `change` line "off their site"
+   has to be 0. A `STUCK` line is important: its `touches` says what is in the way. Take a picture there.
+4. `workspace:SetAttribute("ArenaStop", true)` on the server. **Ten pictures,** 1600 x 900: `workspace:SetAttribute("ArenaView", "crit:train_wreck_in")`, wait 12
+   seconds, `play13/train_wreck_in.jpg`. The same for `pad20`, `harbor_in`, `town_in`, `antennas_up`, `crushed_cars_in`, `heap`, `hero`, `air2`, `quarry_in`. No panels, no
+   selection boxes. **Push these ten right away** and send a line. Look at each: anything white, black, floating, a checkerboard, a missing mesh, a mech in
+   the ground? In `quarry_in`: does a pipeline run right at the mech's foot, and can the mech walk over it?
+5. **The lowest graphics:** `settings().Rendering.QualityLevel = Enum.QualityLevel.Level01`, then `pad20`, `town_in` and `quarry_in` as `play13/level1-<name>.jpg`. The far
+   backdrop has to show there: ground, rocks, wrecks and the stadium in the distance, no hole where the real ones end. Does the ground change its brightness or
+   its color at that border? Then the highest again.
+6. `workspace:SetAttribute("ArenaCrush", "town")`: pictures 6 seconds after the start, in the middle of the walk, and after the line `crushed:`.
+7. **The frame rate, only once I have told you that this session has the PC alone.** The window in 1920 x 1080 and in front, highest graphics, the bots fight
+   again (stop and start Play). On the server: `workspace:SetAttribute("ArenaSpeed", "Bot1 look:near look:pad20 look:heap look:crushed_cars_in look:air2")`. Wait for
+   `SPEED done`. Write down the FPS and the slowest 1% of every view, the triangles, the memory of Studio and what is free in Windows.
+   **The limit: 55 FPS or more, slowest 1% under 30 ms.**
+8. Push `play13` with `play13/log.txt` (every `ARENA`, `ARENATEST`, `SPEED` line, and red errors) to the branch you may push to, without the .rbxl. Report in plain words what
+   looks wrong and what got stuck.
+9. Close the window. **Keep `new-arena-test-13.rbxl`**, it is now the newest test place. Delete the other temporary files that this job made (the archive's folder,
+   the code file, helper scripts, copies of pictures). Leave files of earlier jobs and of other threads alone. Report what is free on C.
