@@ -18,7 +18,7 @@ local PLANTS = 0.62
 -- A road is driven clean. Only a few small stones are left on it.
 local ROAD = 0.3
 -- How large a patch is, compared to its model.
-local PLANT_SIZE, STONE_SIZE, ROAD_SIZE = { 0.9, 1.5 }, { 0.45, 0.95 }, { 0.3, 0.5 }
+local PLANT_SIZE, STONE_SIZE, ROAD_SIZE = { 1.3, 2.2 }, { 0.7, 1.6 }, { 0.3, 0.5 }
 
 function GroundCover.cell(position: Vector3): Vector3
 	return Vector3.new(position.X // GroundCover.CELL, 0, position.Z // GroundCover.CELL)

@@ -567,7 +567,7 @@ def put_stones(land, taken, free=None, most=280):
         turned = Vector((0, 0, 1)).rotation_difference(up).to_matrix().to_4x4() @ Matrix.Rotation(
             random.uniform(0, 6.28), 4, "Z"
         )
-        size = float(random.uniform(0.85, 1.3))
+        size = float(random.uniform(1.1, 2.2))
         found.append((x, y, float(middle) - off * 0.4, turned, size, int(random.integers(1, 4))))
     print(f"{len(found)} groups of stones, and {widest * 2 * wrecks.GROW:.0f} studs is the widest empty circle")
     return found
@@ -846,7 +846,11 @@ def put_tracks(places, turns, kind, grounds=GROUNDS, free=None):
             piece, size = ("Spill", 24) if random.random() < 0.6 else ("Scorch", 20)
             x, y = x - math.sin(way) * aside, y + math.cos(way) * aside
             turned = way + (0 if random.random() < 0.5 else math.pi) if piece == "Spill" else random.uniform(0, 6.28)
-            cells = lay(piece, x, y, turned, size, size, rough=0.5)
+            # Only where something could have leaked or burned: at a wreck site or a large piece.
+            leaks = any(math.hypot(x - a, y - b) < 620 for a, b, *_ in land.sites) or any(
+                math.hypot(x - p["at"][0], y + p["at"][2]) < 340 for p in places.fixed if p["piece"] in TALL
+            )
+            cells = lay(piece, x, y, turned, size, size, rough=0.5) if leaks else False
             if cells is not False:
                 laid[cells[:, 1], cells[:, 0]] = True
             at += random.uniform(110, 210) if cells is not False else 30
@@ -912,8 +916,10 @@ def put_plants(places, turns, kind, most=620, scraps=40, trees=("DeadTree1", "De
     def grow(names):
         def make(x, y):
             frame = Matrix.Translation((x, y, land.at(x, y))) @ Matrix.Rotation(random.uniform(0, 6.28), 4, "Z")
-            size = round(float(random.uniform(0.85, 1.25)), 3)
-            places.add(str(random.choice(names)), frame, scale=[size] * 3)
+            name = str(random.choice(names))
+            # Seen from a mech of 100 studs, a group is 8 to 25 studs high and a few 35. A dead tree is that high as it is.
+            size = float(random.uniform(0.9, 1.3) if name.startswith("DeadTree") else random.uniform(1.4, 2.4))
+            places.add(name, frame, scale=[round(size, 3)] * 3)
 
         return make
 
@@ -925,7 +931,14 @@ def put_plants(places, turns, kind, most=620, scraps=40, trees=("DeadTree1", "De
         before = len(taken)
         spread(ahead, 7, 38, grow(brush * 2 + grass + trees))
         short += len(taken) - before < 2
-    spread(level & beside, most * 9 // 20, 66, grow(grass * 2 + brush * 2 + trees[:1]))
+    # At the foot of walls, heaps and giant hands.
+    foot = np.zeros(level.shape, bool)
+    for place in places.fixed:
+        if place["piece"] in TALL:
+            far = np.hypot(across - place["at"][0], along + place["at"][2])
+            foot |= (far > TALL[place["piece"]][0] * 0.7) & (far < TALL[place["piece"]][0] + 26)
+    spread(level & foot, most // 10, 24, grow(grass + brush))
+    spread(level & beside, most * 7 // 20, 66, grow(grass * 2 + brush * 2 + trees[:1]))
     spread(level & edge & cliff & ~beside, most * 8 // 20, 60, grow(grass + brush * 2 + trees))
     spread(level & edge & ~cliff & ~beside, most // 10, 110, grow(grass + brush + trees))
     print(short, "lifts see fewer than two groups of plants")
