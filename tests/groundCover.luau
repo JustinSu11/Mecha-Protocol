@@ -149,3 +149,28 @@ for _, reach in { 10, 80, 230 } do
 	end
 	assert(not Cover.isOnLift(200 + reach + 60, 0, reach), "Farther out the ground has its plants")
 end
+
+-- Pictures from Roblox on 2026-12-26: small stones stood in dead straight rows on open grass. A carpet of litter is stiff, so in a
+-- hollow or over a ridge all of it but one line is under the ground. Its stones are 2 to 16 studs high.
+local up = Vector3.new(-0.3, 1, 0).Unit
+local side = Vector3.new(1, 0.3, 0).Unit
+local function carpet(sag: number): boolean
+	local spots = {}
+	for _, x in { -40, 0, 40 } do
+		for _, z in { -30, 0, 30 } do
+			table.insert(spots, side * x + Vector3.new(0, 0, z) + up * sag * (x / 40) ^ 2)
+		end
+	end
+	return Cover.liesFlat(Vector3.zero, up, spots)
+end
+assert(carpet(0), "Litter lies on an even slope")
+assert(not carpet(6) and not carpet(-6), "No litter where the ground bends 6 studs away from it")
+
+-- The critic of The Watch Hill on 2026-12-26: "Grey stones lie in strings, one leading straight into a tree trunk". A strip of rubble is
+-- 120 studs long and belongs to the foot of a cliff, so it never lies alone. Groups of stones do.
+for _, name in { "RubbleStrip1", "RubbleStrip2" } do
+	assert(not Cover.isLoose(name), `{name} would be a straight row of stones on open ground`)
+end
+for _, name in { "Rubble1", "Rubble3", "Brush1", "Grass2", "Meadow1", "LitterShells1" } do
+	assert(Cover.isLoose(name), `{name} can lie anywhere`)
+end

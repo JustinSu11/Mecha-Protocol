@@ -40,6 +40,8 @@ local SHADED = 0.72
 local MESH_RED = Vector3.new(0.98, 0.9, 0.81)
 -- What the color of old concrete is mixed from, with the ground of the map (a tint: it darkens the picture of the slabs).
 local SLAB = Color3.fromRGB(128, 128, 128)
+-- The same for the broken slabs around a lift: the gray of its curb.
+local APRON = Color3.fromRGB(71, 79, 86)
 -- Where a quarry cut into the rock, it's fresh and pale (STONE in draw.py).
 local STONE = Color3.fromRGB(178, 164, 138)
 -- The walls of a cut step, one row in them and the lowest one. They are darker than its top, or nobody sees where a step ends.
@@ -53,6 +55,8 @@ local SAND = Color3.fromRGB(134, 108, 75)
 local DUST = Color3.fromRGB(132, 88, 55)
 -- What the ground of a footprint gets darker by: the damp earth under the dust.
 local HOLE = Color3.fromRGB(38, 32, 28)
+-- The same in packed snow: a blue shade, or a print is a brown spot.
+local PACKED_HOLE = Color3.fromRGB(72, 96, 136)
 -- What oil and fire left on the ground.
 local OIL = Color3.fromRGB(84, 44, 14)
 -- The rust and the undersides of the folded sheet metal behind the cars of a heap (wreck_assets.luau). A warm brown a little darker
@@ -101,7 +105,10 @@ local LARGEST = 2048
 local COVERED = 7800
 -- How far under the ground of the arena the mesas start. Around them lies a plain, this wide and this deep. The hollows of the arena
 -- are up to 452 studs deep, and a plain at 450 covered one like snow.
-local MESA_LOW, PLAIN, PLAIN_LOW = 225, 28400, 700
+local MESA_LOW, PLAIN, PLAIN_LOW = 225, 60000, 700
+-- Between the mesas and in front of them lie low ridges: how many, how near and far, and how high at most next to the mesas. With 30
+-- towers alone on a pale plate that ended in a knife edge, seven critics on 2026-12-26 called it unfinished.
+local RIDGES, RIDGE_NEAR, RIDGE_FAR, RIDGE_HIGH = 46, 11000, 16500, 0.34
 -- How deep the foot of a tree is in the ground.
 local FOOT = 5
 -- Boulders below this scale end at half the height of a normal mech. They load and leave with the player, like fallen blocks.
@@ -161,7 +168,16 @@ export type List = {
 	-- Blocks that close the low gaps under them, where a small mech would get stuck (low_gaps.py).
 	fillers: { { size: { number }, at: { number } } }?,
 	-- `top` is for the ledges of the rocks, if they aren't just paler rock, such as snow.
-	colors: { rock: string, dust: string, stone: string, ground: string, top: string? }?,
+	colors: {
+		rock: string,
+		band: string,
+		low: string,
+		top: string,
+		dust: string,
+		stone: string,
+		ground: string,
+		packed: string?,
+	}?,
 }
 
 local function vector(list: { number }): Vector3
@@ -206,10 +222,7 @@ return function(
 	local rockColor = if list.colors then Color3.fromHex(list.colors.rock) else ROCK
 	-- The sun makes a top lighter by itself. With more than this, white lines ran around each step of a gray rock.
 	local meshRed = if list.colors then Vector3.one else MESH_RED
-	local topColor = if not list.colors
-		then TOP
-		elseif list.colors.top then Color3.fromHex(list.colors.top)
-		else rockColor:Lerp(Color3.new(1, 1, 1), 0.05)
+	local topColor = if list.colors then Color3.fromHex(list.colors.top) else TOP
 	local dustColor = if list.colors then Color3.fromHex(list.colors.dust) else DUST
 	-- Toward the red of the cliffs around it, or the quarry looks like something that was built there.
 	local stoneColor = (if list.colors then Color3.fromHex(list.colors.stone) else STONE):Lerp(rockColor, 0.18)
@@ -240,7 +253,12 @@ return function(
 			return nil
 		end
 		local own = Color3.fromHex(item.ground.color)
-		if list.colors then
+		local hole = HOLE
+		-- On snow, earth colors looked like tan stickers. What is pressed into it is blue-gray, and its edges fade into the snow.
+		local packed = list.colors and list.colors.packed
+		if packed and not item.name:find("^LiftFrame") then
+			own, hole = Color3.fromHex(packed), PACKED_HOLE
+		elseif list.colors then
 			-- What the wind blew over it, or the floor of a place looks like a sticker on snow or on pink sand.
 			-- The sand around a lift is all dust: with some of the first arena's tan in it, each lift had a pale rim on moss and ash.
 			own = own:Lerp(dustColor, if item.name:find("^LiftFrame") then 1 else 0.4)
@@ -250,11 +268,11 @@ return function(
 		elseif BORDER[paint] then
 			return own:Lerp(if list.colors then dustColor else SAND, BORDER[paint])
 		elseif paint == "print" then
-			return own:Lerp(HOLE, 0.4)
+			return own:Lerp(hole, 0.4)
 		elseif paint == "worn" then
-			return own:Lerp(HOLE, 0.15)
+			return own:Lerp(hole, 0.15)
 		elseif paint == "deep" then
-			return own:Lerp(HOLE, 0.5)
+			return own:Lerp(hole, 0.5)
 		elseif paint == "oil" then
 			-- Warm brown and faint, or a spot on the sand looks like a sticker.
 			return own:Lerp(OIL, 0.18)
@@ -289,12 +307,10 @@ return function(
 				elseif layer then layer.material
 				else Enum.Material.Rock
 			local bright = if layer then layer.bright else Vector3.one
-			if list.colors then
-				-- A layer has the hue of its rock, or on gray ones it turns green.
-				bright = Vector3.one * (1 + (bright.Y - 1) * 0.45)
-			end
+			-- The other maps have a color of their own for each layer.
 			part.Color = if isTop and not isBald
 				then topColor
+				elseif list.colors and layer then Color3.fromHex(list.colors[mesh.paint])
 				elseif mesh.paint == "band" then brighter(rockColor, bright)
 				else brighter(brighter(rockColor, meshRed), if isShaded then Vector3.one * SHADED else bright)
 			if string.find(item.name, "Face") ~= 1 then
@@ -317,6 +333,9 @@ return function(
 			)
 		elseif onGround and item.ground then
 			part.Material, part.Color = (Enum.Material :: any)[item.ground.material], onGround
+			if list.colors and list.colors.packed and not item.name:find("^LiftFrame") then
+				part.Material = Enum.Material.Snow
+			end
 			part.CastShadow = mesh.paint == "clod"
 		elseif mesh.paint == "sand" then
 			part.Material, part.Color = Enum.Material.Sand, if list.colors then dustColor else SAND
@@ -359,6 +378,10 @@ return function(
 			if mesh.paint == "paving" and list.colors then
 				-- The bright slabs around a lift looked like bathroom tiles: they are old concrete under the map's dust.
 				own.Color = dustColor:Lerp(SLAB, 0.3)
+			end
+			if mesh.paint == "apron" and list.colors then
+				-- In the first arena's brown these slabs lay on snow and moss like sheets of cardboard.
+				own.Color = dustColor:Lerp(APRON, 0.6)
 			end
 			if list.colors and not (item.name:find("^Stadium") or item.name:find("^LiftFrame")) then
 				-- What has lain there for years is dirty with the map's own dust. Clean and pale, the dead mechs, the houses and the
@@ -463,6 +486,9 @@ return function(
 				local clod = groundColor(item, "clod")
 				if kind.group == "track" and item.ground and clod then
 					part.Material, part.Color = (Enum.Material :: any)[item.ground.material], clod
+					if list.colors and list.colors.packed then
+						part.Material = Enum.Material.Snow
+					end
 				end
 				part.Size *= scale
 				part.CFrame = CFrame.new(table.unpack(rock.at)) * CFrame.new(vector(mesh.middle) * scale)
@@ -537,7 +563,13 @@ return function(
 			end
 		end
 		assert(lowest < math.huge, `There is no ground under a {model.Name}`)
-		return at.Rotation + Vector3.new(at.X, lowest + (if isTree then -FOOT else size.Y / 6), at.Z)
+		-- A boulder is widest just over its middle. With two thirds of it over the ground, its round side hung over the grass
+		-- (The Watch Hill, 2026-12-26). The first arena keeps the height that its pictures show.
+		local over = if isTree
+			then -FOOT
+			elseif list.colors and string.match(model.Name, "^Boulder") then size.Y * -0.03
+			else size.Y / 6
+		return at.Rotation + Vector3.new(at.X, lowest + over, at.Z)
 	end
 
 	-- Loose stones lie on the slope as it is, or those on its lower side hang in the air. Next to a step they stay level, on the
@@ -588,11 +620,19 @@ return function(
 		ring.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
 		local pick = Random.new(7)
 		local hangar = Vector3.new(away.X - middle.X, 0, away.Z - middle.Z)
-		for index = 1, MESAS do
-			local turned = CFrame.Angles(0, (index + pick:NextNumber(-0.35, 0.35)) / MESAS * 2 * math.pi, 0)
-			local kind = items[MESA_ROCKS[index % #MESA_ROCKS + 1]]
+		for index = 1, MESAS + RIDGES do
+			local isRidge = index > MESAS
+			local turned = CFrame.Angles(
+				0,
+				(index + pick:NextNumber(-0.35, 0.35)) / (if isRidge then RIDGES else MESAS) * 2 * math.pi,
+				0
+			)
+			local kind = items[if isRidge then "Wall" else MESA_ROCKS[index % #MESA_ROCKS + 1]]
 			local far, spin = pick:NextNumber(MESA_NEAR, MESA_FAR), pick:NextNumber(0, 2 * math.pi)
 			local share = pick:NextNumber(0.72, 1)
+			if isRidge then
+				far, share = pick:NextNumber(RIDGE_NEAR, RIDGE_FAR), pick:NextNumber(0.5, 1)
+			end
 			if not kind or hangar.Magnitude > 1 and hangar:Angle(turned.LookVector) < math.rad(FREE) then
 				continue
 			end
@@ -608,13 +648,15 @@ return function(
 				part.Parent = mesa
 			end
 			-- A low rock is stretched, or the stadium hides it.
-			local grow = Vector3.new(1, math.min(wide / tall, 2.2), 1) * (LARGEST / wide * share)
+			local grow = Vector3.new(1, math.min(wide / tall, 2.2) * (if isRidge then RIDGE_HIGH else 1), 1)
+				* (LARGEST / wide * share)
 			for _, part in mesa:GetChildren() :: { any } do
 				part.Size = (part.Size * grow):Min(Vector3.one * LARGEST)
 				part.Position *= grow
 			end
 			mesa.WorldPivot = CFrame.identity
-			mesa:PivotTo(CFrame.new(middle) * turned * CFrame.new(0, -MESA_LOW, -far) * CFrame.Angles(0, spin, 0))
+			local low = if isRidge then PLAIN_LOW else MESA_LOW
+			mesa:PivotTo(CFrame.new(middle) * turned * CFrame.new(0, -low, -far) * CFrame.Angles(0, spin, 0))
 			mesa.Parent = ring
 		end
 		-- A part can't be that wide, but its mesh can. A cylinder lies along X.
@@ -625,7 +667,10 @@ return function(
 		plain.Size = Vector3.new(4, LARGEST, LARGEST)
 		plain.CFrame = CFrame.new(middle - Vector3.yAxis * PLAIN_LOW) * CFrame.Angles(0, 0, math.pi / 2)
 		-- The sun shines on all of it at once, so it's far darker than the ground, or the arena stands on a white table.
-		plain.Color = (if list.colors then dustColor else SAND):Lerp(Color3.new(), 0.4):Lerp(HAZE_COLOR, HAZE)
+		local ground = list.colors and list.colors.ground
+		plain.Color = if ground
+			then Color3.fromHex(ground):Lerp(Color3.new(), 0.45):Lerp(HAZE_COLOR, HAZE / 2)
+			else (if list.colors then dustColor else SAND):Lerp(Color3.new(), 0.4):Lerp(HAZE_COLOR, HAZE)
 		local wide = Instance.new("SpecialMesh")
 		wide.MeshType = Enum.MeshType.Cylinder
 		wide.Scale = Vector3.new(1, PLAIN / LARGEST, PLAIN / LARGEST)

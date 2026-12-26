@@ -552,7 +552,9 @@ def paint(
     for x, y, turned in lifts:
         a = np.radians(turned)
         away = np.hypot(east - x + BEHIND * np.cos(a), north - y + BEHIND * np.sin(a))
-        dark[(away + noise(shape, 40, 41) * 6 < OWN_SHADOWS) & (dark == DARKEST) & ~foot] = SHADE
+        near = (away + noise(shape, 40, 41) * 6 < OWN_SHADOWS) & (dark > 0) & ~foot
+        # On the ground of the other maps, some of it dark, even the light shade was nearly black under Roblox's own.
+        dark[near & ((dark == DARKEST) | own)] = 0 if own else SHADE
     if second is not None:
         dark[second] = 0
     if own:
@@ -563,8 +565,14 @@ def paint(
         dark[(dark == SHADE) & (kind == ROAD)] = 0
     kind[dark > 0] = dark[dark > 0]
     kind[rock] = ROCK
-    if meadow:
-        kind = lavender.sow(kind, slope, yards, noise, DUST, CRUST, PATCH, ROCK)
+    if own:
+        # The ground of a town is trodden two steps darker, with a ragged edge. Only as worn earth, nobody saw it in Roblox.
+        for x, y, turned, left, front, right, back in yards:
+            u = (east - x) * np.cos(turned) + (north - y) * np.sin(turned)
+            v = (north - y) * np.cos(turned) - (east - x) * np.sin(turned)
+            u, v = (2 * u - left - right) / (right - left), (2 * v - front - back) / (back - front)
+            trodden = u**4 + v**4 + rough / 14 < 1
+            kind[trodden & (kind != ROCK) & (True if second is None else ~second)] = SHADE
     if own:
         # A lift stands level on one ground.
         keep = np.zeros(shape, bool) if second is None or not closed else second.copy()
@@ -574,6 +582,8 @@ def paint(
             keep |= np.maximum(np.abs(u), np.abs(v)) < LIFT + 30
         kind = torn(kind, height, roads, keep)
         kind[wheels & ~keep & (kind != ROCK) & (True if second is None else ~second)] = PRINT
+        if meadow:  # after the ragged borders, which would break up the rows
+            kind = lavender.sow(kind, slope, yards, noise, DUST, CRUST, PATCH, ROCK)
         ragged = noise(shape, 14, 97) * 3.5 + noise(shape, 7, 98) * 1.5
         for x, y, radius in craters:  # burnt black in the middle, a dark bowl, and rays of what the shell threw out
             far = np.hypot(east - x, north - y) + ragged
@@ -703,29 +713,29 @@ def colors(looks):
         return f"\tkinds = {{\n{listed(first_kinds())}\t}},\n"
     looks = json.loads(pathlib.Path(looks).read_text())
     pool = looks.get("pool")
-    return f'\tid = "{looks["id"]}",\n' + f"\tkinds = {{\n{listed(looks['kinds'])}\t}},\n" + (pools(pool, color) if pool else "")
+    caps = "\tcaps = true,\n" if looks.get("caps") else ""
+    return f'\tid = "{looks["id"]}",\n{caps}' + f"\tkinds = {{\n{listed(looks['kinds'])}\t}},\n" + (pools(pool, color) if pool else "")
 
 
 def pools(pool, color):
-    """The pools of a map as Luau: one height for all of them, or tiles of their own, each with x, y, z, how wide and deep
-    it is and whether it has the second color. A map can list more tones than two: each a color, a material and whether its
-    tiles are round, and then each tile names its tone and how far it is turned. Roblox's Z runs south."""
+    """The pools of a map as Luau: one height for all of them, or tiles of their own, each with x, y, z, how wide and deep it is,
+    whether it has the second color, and how far it is turned. Its `crust` has a color, how clear it is, and how wide the picture of
+    it is. Each of its `geysers` is x, y, z and how wide its mouth is. Roblox's Z runs south."""
     text = f"height = {grown(pool['height']):g}, color = {color(pool['color'])}, material = Enum.Material.{pool['material']}"
+    if "crust" in pool:
+        crust = pool["crust"]
+        text += f",\n\t\tcrust = {{ color = {color(crust['color'])}, clear = {crust['clear']}, wide = {crust['wide'] * GROW:g} }}"
     if "tiles" in pool:
         tiles = [
             f"\t\t\t{{ {x * GROW:g}, {grown(level):.2f}, {-y * GROW:g}, {wide * GROW:g}, {deep * GROW:g}, "
-            + ", ".join(f"{v:g}" for v in (tone, *turned))
+            + ", ".join(f"{v:g}" for v in (hot, *turned))
             + " },\n"
-            for x, y, wide, deep, level, tone, *turned in pool["tiles"]
+            for x, y, wide, deep, level, hot, *turned in pool["tiles"]
         ]
-        text += f", hot = {color(pool['hot'])},"
-        if "tones" in pool:
-            tones = [
-                f"{{ color = {color(rgb)}, material = Enum.Material.{name}, round = {str(round_).lower()} }}"
-                for rgb, name, round_ in pool["tones"]
-            ]
-            text += f"\n\t\ttones = {{ {', '.join(tones)} }},"
-        text += f"\n\t\ttiles = {{\n{''.join(tiles)}\t\t}}"
+        text += f", hot = {color(pool['hot'])},\n\t\ttiles = {{\n{''.join(tiles)}\t\t}},"
+    if "geysers" in pool:
+        mouths = (f"{{ {x * GROW:g}, {grown(level):.2f}, {-y * GROW:g}, {wide * GROW:g} }}" for x, y, level, wide in pool["geysers"])
+        text += f"\n\t\tgeysers = {{ {', '.join(mouths)} }},"
     return f"\tpool = {{ {text} }},\n"
 
 
@@ -765,6 +775,9 @@ def main(source, folder, looks=None, listed=None):
         craters=land["craters"] if "craters" in land else (),
     )
     kind = calm(kind, height, kind == ROCK, listed["fixed"]) if listed else kind
+    pool = json.loads(pathlib.Path(looks).read_text()).get("pool") if own else None
+    if pool and "tiles" not in pool:  # the floor's color above the water showed as dark teeth along the far shore
+        kind[(kind == SECOND) & (height > pool["height"] - 0.2)] = GRAVEL
     height = np.minimum(grown(height), EDGE_TOP + EDGE_RISE * inward * GROW)
     assert height.max() < HIGHEST, f"a rock is {height.max():.0f} studs high"
 
