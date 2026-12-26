@@ -17,7 +17,8 @@ from props import FLAT, MADE, made
 
 # For each map its stops, and each stop is a street that looks at the lift: what is tall stands behind, the houses stand wall to wall
 # with their doors to the road, and in front of them is parked what is low. For each thing its name, its paint, and "flat" if a mech
-# stepped on it or how many times as large it is.
+# stepped on it or how many times as large it is. A second row of the same houses stands behind the first one (`quarter`): from a
+# lift, one row looked like litter, and roofs behind roofs look like a town.
 STOPS = {
     "dry_dock": (
         (
@@ -126,11 +127,17 @@ def extent(name):
     return (*points[:, :2].min(0), *points[:, :2].max(0))
 
 
+def quarter(houses):
+    """The second row: the same houses in another order, each in the paint of another one, and none that a mech stepped on."""
+    names, paints = [name for name, *_ in houses], [paint for _, paint, *_ in houses]
+    return [(name, paint) for name, paint in zip(names[2:] + names[:2] + names[2:3], paints[1:] + paints[:2])]
+
+
 def street(rows, random):
     """Where everything of a stop stands: its name, its frame in meters and its paint."""
     behind, houses, parked = rows
     placed, deep = [], 0
-    for things, line in ((parked, -STREET), (houses, 0), (behind, None)):
+    for things, line in ((parked, -STREET), (houses, 0), (quarter(houses), None), (behind, None)):
         sizes = [more[0] if more and more[0] != "flat" else 1 for _, _, *more in things]
         ends = [[v * size for v in extent(name)] for (name, *_), size in zip(things, sizes)]
         long = sum(right - left for left, _, right, _ in ends) + GAP * (len(things) - 1)
@@ -141,8 +148,8 @@ def street(rows, random):
             frame = move(x - left, y) @ turn(random.uniform(-4, 4))
             placed.append((name, frame @ FLAT if more == ["flat"] else frame @ turn(0).Scale(size, 4), paint))
             x += right - left + GAP
-            if things is houses:
-                deep = max(deep, back - front)
+        if things is not parked:
+            deep = max(at.translation.y + extent(name)[3] for name, at, _ in placed)
     return placed
 
 
