@@ -175,7 +175,11 @@ def looks(name):
         kind, color, _, glow = look["second"]
         kinds[arena_export.SECOND] = SECOND[kind], color
         if kind in ("water", "acid"):
-            out["pool"] = {"height": LEVEL[name], "color": [round(v) for v in rgb(color)], "material": "Glass"}
+            # Glass is clear up close and a mirror from far, with a dead straight border between the two. Acid glows.
+            raw, material = (
+                ([143, 212, 44], "Neon") if kind == "acid" else ([round(v) for v in rgb(color)], "SmoothPlastic")
+            )
+            out["pool"] = {"height": LEVEL[name], "color": raw, "material": material}
         if kind == "lava":  # its tiles are known when the ponds are dug
             out["pool"] = {"height": LEVEL[name], "color": lava.COLOR, "hot": lava.HOT, "material": "Neon"}
     for index, kind in own_kinds(name).items():

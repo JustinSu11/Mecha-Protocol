@@ -148,7 +148,9 @@ def views(pieces):
     at = lambda a, b: height[round((b + scene.R) / scene.CELL), round((a + scene.R) / scene.CELL)]
     east, north = way(turned)
     spots = []
-    for d in range(160, 721, 20):
+    for d in range(160, 1301, 20):
+        if d > 720 and spots:  # so far away only where nothing closer shows a mech
+            break
         for u in (-0.55, 0.55, -0.4, 0.4, -0.22, 0.22):
             px, py = x + east * d + north * u * half * d, y + north * d - east * u * half * d
             foot = ground(px, py)

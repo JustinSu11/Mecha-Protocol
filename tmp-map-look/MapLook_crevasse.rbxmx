@@ -921,7 +921,7 @@ local function squares(work, most)
 			if work(x, z) then
 				done += 1
 			end
-			if os.clock() - started > 0.1 then
+			if os.clock() - started > 0.8 then
 				task.wait()
 				started = os.clock()
 			end

@@ -1,0 +1,5 @@
+Six plugins are ready: shared, dry_dock, caldera, slag_works, fairground, watch_hill. Put them in and start with them now, in this order:
+dry_dock, caldera, slag_works, fairground, watch_hill.
+MapLook_glacier.rbxmx and MapLook_crevasse.rbxmx in this folder are still the OLD ones: leave them out of the Plugins folder. The new ones come within
+about 10 minutes. As soon as the branch has the file `tmp-map-look/READY2`, fetch it, put these two into the Plugins folder (Studio takes a
+new local plugin into the open window; `MAPLOOK <name> is there and waits` shows it) and do them last: glacier, crevasse.
