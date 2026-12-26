@@ -29,6 +29,8 @@ import zstandard
 from scipy import ndimage
 from scipy.spatial import cKDTree
 
+import lavender
+
 CELL, RADIUS = 4, 3200
 GROW = 2.5
 # Heights are stored in whole eighths of a stud.
@@ -149,7 +151,9 @@ def rutted(height, roads, pads, sites):
         lip = LIP * np.exp(-(((rut - 2.2 * RUT_WIDE) / RUT_WIDE) ** 2))
         cut = clear * (lip - DEEP * np.exp(-((rut / RUT_WIDE) ** 2)))
         ruts = np.where(np.abs(cut) > np.abs(ruts), cut, ruts)
-        banks = np.maximum(banks, BANK * broken * np.exp(-(((away - half - 6) / 8) ** 2)) * np.clip((half - 14) / 12, 0, 1))
+        banks = np.maximum(
+            banks, BANK * broken * np.exp(-(((away - half - 6) / 8) ** 2)) * np.clip((half - 14) / 12, 0, 1)
+        )
         inside |= away < half - 6
     added = ruts + np.where(inside, 0, banks)
     for x, y in pads:
@@ -159,10 +163,10 @@ def rutted(height, roads, pads, sites):
     return height + added * (np.hypot(east, north) < RADIUS - 60)
 
 
-def paint(height, slope, roads, second=None, earth=None, lifts=(), shore=None, blown=DUST, yards=()):
+def paint(height, slope, roads, second=None, earth=None, lifts=(), shore=None, blown=DUST, yards=(), meadow=False):
     """What each cell of the ground is made of. `earth` is where something pushed loose earth together, and `lifts` are the
     places of the lifts with the way each of them looks, in degrees. `shore` is the bank of a lake, and `blown` what the wind left
-    against the lifts: sand, or the earth of the roads. In `yards` people walked and drove all day."""
+    against the lifts: sand, or the earth of the roads. In `yards` people walked and drove all day. A `meadow` stands in rows (lavender.py)."""
     shape = height.shape
     axis = (np.arange(shape[0]) + 0.5) * CELL - RADIUS
     east, north = np.meshgrid(axis, axis)
@@ -239,6 +243,8 @@ def paint(height, slope, roads, second=None, earth=None, lifts=(), shore=None, b
         share = (height - low) / np.maximum(ndimage.maximum_filter(height, 27) - low, 8)
         kind[earth & (share + noise(shape, 34, 15) * 0.16 + noise(shape, 12, 19) * 0.1 > 0.68)] = GRAVEL
     kind[rock] = ROCK
+    if meadow:
+        kind = lavender.sow(kind, slope, yards, noise, DUST, CRUST, PATCH, ROCK)
     return kind
 
 
@@ -288,7 +294,19 @@ def main(source, folder, looks=None, listed=None):
     shore = land["shore"] if "shore" in land else None
     blown = land["blown"] if "blown" in land else DUST
     yards = land["yards"] if "yards" in land else ()
-    kind = paint(height, slope, land["roads"], second, earth=earth, lifts=lifts, shore=shore, blown=blown, yards=yards)
+    meadow = "meadow" in land
+    kind = paint(
+        height,
+        slope,
+        land["roads"],
+        second,
+        earth=earth,
+        lifts=lifts,
+        shore=shore,
+        blown=blown,
+        yards=yards,
+        meadow=meadow,
+    )
     height = np.minimum(grown(height), EDGE_TOP + EDGE_RISE * inward * GROW)
     assert height.max() < HIGHEST, f"a rock is {height.max():.0f} studs high"
 

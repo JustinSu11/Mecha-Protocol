@@ -103,7 +103,8 @@ GROUND = {
     # Snow that mechs packed hard is blue-gray, one hue with the snow beside it. A warm gray road looked cut out of paper.
     "glacier": dict(ground="#cbdae5", road="#869ab4", rock="#a3b6c2"),
     "crevasse": dict(ground="#447f6d", road="#b3a287", rock="#73668c"),
-    "fairground": dict(ground="#896faa", road="#b09a68", rock="#4a2010"),
+    # The lavender showed pale and milky in Studio (#a28aba), so it's deeper and less pink than the approved color by a step.
+    "fairground": dict(ground="#7b629f", road="#b09a68", rock="#4a2010"),
     # Chalk hills: where people walk, the grass is gone and the pale rock shows, as on the South Downs Way.
     "watch_hill": dict(ground="#67a636", road="#b8955c", rock="#8d8872"),
     "caldera": dict(ground="#3b3a3e", road="#a8543a", rock="#9a9ba6"),
@@ -150,7 +151,8 @@ CRUST = {
     "dry_dock": ("#f6cdd0", 0.25),
     "glacier": ("#a5c2da", 0.45),
     "crevasse": ("#8fd3ba", 0.06),
-    "fairground": ("#6d8446", 0.35),
+    # The second lavender, darker and bluer, in two fields of five (lavender.py).
+    "fairground": ("#4a2f7c", 0.45),
     "watch_hill": ("#c3bd62", 0.15),
     "caldera": ("#69646a", 0.25),
     "slag_works": ("#cdbd4c", 0.1),
@@ -168,7 +170,7 @@ PLANTS = {
     "dry_dock": ("#d9bd86", "#a2977a", "#b9a79a"),
     "glacier": ("#cdb98c", "#8d7466", "#5d5049"),
     "crevasse": ("#d9c06a", "#c49a58", "#d0c4b4"),
-    "fairground": ("#d6c069", "#5f3f9c", "#7a6853"),
+    "fairground": ("#d6c069", "#6a4b94", "#7a6853"),
     "watch_hill": ("#cdc463", "#2f6a24", "#7a6853"),
     "caldera": ("#a8a58c", "#8b8f6c", "#2c2829"),
     "slag_works": ("#c8b545", "#7d5a35", "#cfc6b8"),
@@ -185,7 +187,8 @@ LEFT = dict.fromkeys((*PICTURES, "Fabric", "Limestone", "Concrete"), 0.6) | {"Sn
 # Colors that looked right in Studio. They win over what is worked out below. Glacier Steps in the sun on 2026-12-26: the snow
 # at (217, 221, 227) to (230, 234, 241) had no shade left, and ice at (112, 212, 234) looked like a swimming pool, so both got
 # darker, and the ice less green.
-MEASURED = {"glacier": {"Snow": [143, 161, 185], "Ice": [58, 93, 118]}}
+# Old Fairground: the gravel at the cliffs showed as pink patches, so it's brown earth.
+MEASURED = {"glacier": {"Snow": [143, 161, 185], "Ice": [58, 93, 118]}, "fairground": {"Cobblestone": [96, 76, 60]}}
 
 
 def linear(v):

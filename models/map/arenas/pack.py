@@ -161,6 +161,8 @@ def main(name):
         sites=ground["sites"],
         # What the wind left against the lifts has the color of the drifts there (usual() in looks.py).
         blown=arena_export.ROAD if usual(name)["dust"] == usual(name)["road"] else arena_export.DUST,
+        # Old Fairground's meadow is lavender in rows (lavender.py).
+        **({"meadow": True} if name == "fairground" else {}),
         **({"second": second} if second.any() else {}),
         **({"shore": bank(second)} if (LOOKS[name]["second"] or [None])[0] in ("water", "acid", "lava") else {}),
     )

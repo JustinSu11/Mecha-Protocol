@@ -525,6 +525,7 @@ def ground_picture(source, colors):
     earth = source["earth"][:-1, :-1] if "earth" in source else None
     lifts = np.c_[source["pads"], source["faces"]] if "faces" in source else ()
     more = {name: source[name] for name in ("shore", "blown", "yards") if name in source}
+    more["meadow"] = "meadow" in source
     kind = land.paint(middles, slope, source["roads"], second, earth=earth, lifts=lifts, **more)
     if len(colors) > 6:
         kind[(kind == 4) & (slope < 9)] = 6
