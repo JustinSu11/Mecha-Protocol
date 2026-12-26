@@ -149,7 +149,9 @@ def rutted(height, roads, pads, sites):
         lip = LIP * np.exp(-(((rut - 2.2 * RUT_WIDE) / RUT_WIDE) ** 2))
         cut = clear * (lip - DEEP * np.exp(-((rut / RUT_WIDE) ** 2)))
         ruts = np.where(np.abs(cut) > np.abs(ruts), cut, ruts)
-        banks = np.maximum(banks, BANK * broken * np.exp(-(((away - half - 6) / 8) ** 2)) * np.clip((half - 14) / 12, 0, 1))
+        banks = np.maximum(
+            banks, BANK * broken * np.exp(-(((away - half - 6) / 8) ** 2)) * np.clip((half - 14) / 12, 0, 1)
+        )
         inside |= away < half - 6
     added = ruts + np.where(inside, 0, banks)
     for x, y in pads:
@@ -270,10 +272,21 @@ def colors(looks):
     kinds = [f"\t\t{{ material = Enum.Material.{name}, color = {color(rgb)} }},\n" for name, rgb in looks["kinds"]]
     pool = looks.get("pool")
     return (
-        f'\tid = "{looks["id"]}",\n'
-        + f"\tkinds = {{\n{''.join(kinds)}\t}},\n"
-        + (f"\tpool = {{ height = {grown(pool['height']):g}, color = {color(pool['color'])} }},\n" if pool else "")
+        f'\tid = "{looks["id"]}",\n' + f"\tkinds = {{\n{''.join(kinds)}\t}},\n" + (pools(pool, color) if pool else "")
     )
+
+
+def pools(pool, color):
+    """The pools of a map as Luau: one height for all of them, or tiles of their own, each with x, y, z, how wide and deep
+    it is and whether it has the second color. Roblox's Z runs south."""
+    text = f"height = {grown(pool['height']):g}, color = {color(pool['color'])}, material = Enum.Material.{pool['material']}"
+    if "tiles" in pool:
+        tiles = [
+            f"\t\t\t{{ {x * GROW:g}, {grown(level):.2f}, {-y * GROW:g}, {wide * GROW:g}, {deep * GROW:g}, {hot} }},\n"
+            for x, y, wide, deep, level, hot in pool["tiles"]
+        ]
+        text += f", hot = {color(pool['hot'])},\n\t\ttiles = {{\n{''.join(tiles)}\t\t}}"
+    return f"\tpool = {{ {text} }},\n"
 
 
 def main(source, folder, looks=None, listed=None):

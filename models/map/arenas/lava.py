@@ -1,0 +1,235 @@
+"""The lava of The Caldera: a lake around the needle and a small pond in view of every lift. The ground of a pool is its dark
+crust, whose plates stand a little over the lava and whose cracks lie under it. The lava itself is flat Neon tiles at one height
+that the ground hides wherever it is higher, so it glows from any distance. Roblox's CrackedLava shows only a dull beige from
+far away. A lava lake looks like this: https://en.wikipedia.org/wiki/Lava_lake
+"""
+
+import math
+
+import numpy as np
+from scipy import ndimage
+from scipy.spatial import cKDTree
+
+import arena_export
+import footing
+from looks import CRATER, LEVEL
+
+CELL, RADIUS = arena_export.CELL, arena_export.RADIUS
+LAKE = LEVEL["caldera"]
+# How far the plates of the crust stand over the lava and how deep its cracks lie under it.
+PLATE, CRACK = 1.7, 3.2
+# The colors of the tiles: Neon ignores light, so they are the colors as they should look.
+COLOR, HOT = (255, 92, 14), (255, 146, 26)
+# Around the foot of the needle the lava is hotter, this far from the middle.
+HOT_TO = 196
+# Where the lava breaks out on the tongues around the rim too.
+OUTER = ((97, 2280), (-10, 2330), (250, 2330))
+# Half the length and half the width of a pond in front of a lift, and of a smaller one where there's no room for that.
+PONDS = ((58, 36), (42, 27), (30, 20), (20, 14))
+
+
+def axis(count):
+    return np.linspace(-RADIUS, RADIUS, count)
+
+
+def plates(x, y, size, seed):
+    """How far each place is from the edge between two plates of the crust, and which plate it is on."""
+    steps = np.arange(-RADIUS - size, RADIUS + 2 * size, size)
+    middles = np.stack(np.meshgrid(steps, steps), -1).reshape(-1, 2)
+    middles = middles + np.random.default_rng(seed).uniform(-0.42, 0.42, middles.shape) * size
+    near, which = cKDTree(middles).query(np.stack((x, y), -1), k=2, workers=-1)
+    return near[..., 1] - near[..., 0], which[..., 0]
+
+
+def lake(height, second):
+    """The ground of the crater's lake: dark plates with bright cracks, wider toward the needle and closed at the shore, and
+    open lava at its foot."""
+    side = axis(len(height))
+    x, y = np.meshgrid(side, side)
+    noise = lambda size, seed: arena_export.noise(height.shape, size, seed)
+    rad = np.hypot(x, y)
+    inside = ndimage.distance_transform_edt(second) * CELL
+    gap, _ = plates(x + noise(50, 81) * 9, y + noise(50, 82) * 9, 44, 83)
+    hot = np.clip(1 - (rad - 165) / 100, 0, 1)
+    melt = (gap < 4.5 + 8 * hot + noise(60, 84) * 2.5) | (rad < 160 + noise(45, 85) * 16)
+    melt &= second & (inside > 13 + noise(40, 86) * 8)
+    crust = LAKE + PLATE + noise(18, 87) * 0.5
+    return np.where(second, np.where(melt, LAKE - CRACK, crust), height), melt
+
+
+def pools_of_the_lake(second):
+    """The lake as a pool: its height and the rows and columns it lies in."""
+    rows, columns = np.nonzero(second)
+    return [(LAKE, rows.min(), rows.max() + 1, columns.min(), columns.max() + 1)]
+
+
+def pond(land, x, y, turned, half, wide, level, seed):
+    """Sinks a pond into the ground: a lip of dark crust, and lava between the plates that float on it."""
+    height = land["h"]
+    far = int(half * 1.3 + 40)
+    row, column = (int(round((v + RADIUS) / CELL)) for v in (y, x))
+    cut = tuple(slice(max(v - far // int(CELL), 0), min(v + far // int(CELL) + 1, len(height))) for v in (row, column))
+    side = axis(len(height))
+    east, north = np.meshgrid(side[cut[1]], side[cut[0]])
+    noise = lambda size, more: arena_export.noise(height.shape, size, seed + more)[cut]
+    u = (east - x) * math.cos(turned) + (north - y) * math.sin(turned)
+    v = (north - y) * math.cos(turned) - (east - x) * math.sin(turned)
+    round_ = np.hypot(u / half, v / wide) + noise(34, 1) * 0.2 + noise(12, 2) * 0.08
+    inside = round_ < 1
+    gap, which = plates(east + noise(20, 7) * 4, north + noise(20, 8) * 4, 24, seed + 3)
+    floats = (gap > 5) & (np.random.default_rng(seed + 4).random(which.max() + 1)[which] < 0.62)
+    melt = inside & (round_ < 0.84 + noise(9, 5) * 0.07) & ~floats
+    out = ndimage.distance_transform_edt(~inside) * CELL
+    ground = height[cut].copy()
+    bank = np.minimum(ground, level + PLATE + out * 0.35)
+    ground = np.where(~inside & (out < 36), np.maximum(bank, level + PLATE), ground)
+    ground = np.where(inside, level + PLATE + noise(16, 6) * 0.4, ground)
+    ground = np.where(melt, level - CRACK, ground)
+    land["h"][cut] = ground
+    land["second"][cut] |= inside
+    land["melt"][cut] |= melt
+    rows, columns = np.nonzero(inside)
+    return (
+        level,
+        cut[0].start + rows.min() - 2,
+        cut[0].start + rows.max() + 3,
+        cut[1].start + columns.min() - 2,
+        cut[1].start + columns.max() + 3,
+    )
+
+
+def ponds(land, things, solids):
+    """A pond in front of every lift that sees no lava yet, and one on each of the three tongues where it breaks out. `things`
+    are what stands on the map, as x, y and a radius."""
+    side = axis(len(land["h"]))
+    across, along = np.meshgrid(side, side)
+    free = (land["road"] > 108) & (land["slope"] < 16) & (np.hypot(across, along) > CRATER + 60)
+    taken = [(x, y, r + 12) for x, y, r in things] + [(x, y, 112) for x, y in land["pads"]]
+    taken += [(x, y, 235) for x, y, *_ in land["sites"]]
+    for x, y, far in taken:
+        rows, columns = (
+            slice(max(int((v - far + RADIUS) / CELL), 0), int((v + far + RADIUS) / CELL) + 2) for v in (y, x)
+        )
+        free[rows, columns] &= np.hypot(across[rows, columns] - x, along[rows, columns] - y) >= far
+    room = ndimage.distance_transform_edt(free) * CELL
+    low = ndimage.minimum_filter(land["h"], 15)
+    uneven = ndimage.maximum_filter(land["h"], 15) - low
+    view = footing.raised(land["h"], solids)
+    random = np.random.default_rng(91)
+    made = [tuple(one) for one in land["pools"]]
+    glows = [(x, y, LAKE) for x in range(-240, 241, 80) for y in range(-240, 241, 80) if 150 < math.hypot(x, y) < 250]
+
+    def sees(eye, x, y, level):
+        share = np.linspace(0.12, 0.93, 40)
+        rows, columns = (((a + (b - a) * share + RADIUS) / CELL).astype(int) for a, b in ((eye[1], y), (eye[0], x)))
+        return (view[rows, columns] < eye[2] + (level + 1 - eye[2]) * share).all()
+
+    def put(x, y, turned, half, wide):
+        rows, columns = (slice(int((v - wide + RADIUS) / CELL), int((v + wide + RADIUS) / CELL) + 1) for v in (y, x))
+        level = max(float(np.percentile(land["h"][rows, columns], 10)) - 0.4, LAKE)
+        made.append(pond(land, x, y, turned, half, wide, level, 100 + len(made) * 7))
+        glows.append((x, y, level))
+        near = np.hypot(across - x, along - y)
+        room[...] = np.minimum(room, np.maximum(near - half - 20, 0))
+
+    def best(far, aside, widest, uneven_most, wide, eye):
+        spots = np.argwhere((room > wide + 4) & (uneven < uneven_most) & (far > 140) & (far < 520) & (aside < widest))
+        found = None
+        for row, column in spots[random.permutation(len(spots))[:400]]:
+            x, y = side[column], side[row]
+            if eye and not sees(eye, x, y, land["h"][row, column]):
+                continue
+            score = -abs(far[row, column] - 270) / 100 - uneven[row, column] / 4 - aside[row, column] / 40
+            if found is None or score > found[0]:
+                found = score, x, y
+        return found
+
+    missed = []
+    for index, ((x, y), turned) in enumerate(zip(land["pads"], land["faces"])):
+        ahead = math.radians(turned)
+        z = float(land["h"][int((y + RADIUS) / CELL), int((x + RADIUS) / CELL)])
+        eye = (x - 80 * math.cos(ahead), y - 80 * math.sin(ahead), z + 70)
+
+        def seen(at):
+            way = math.degrees(math.atan2(at[1] - y, at[0] - x)) - turned
+            return abs((way + 180) % 360 - 180) < 34 and 120 < math.dist((x, y), at[:2]) < 900 and sees(eye, *at)
+
+        if sum(map(seen, glows)) >= 2:
+            continue
+        far = np.hypot(across - x, along - y)
+        aside = np.abs((np.degrees(np.arctan2(along - y, across - x)) - turned + 180) % 360 - 180)
+        tries = ((0, 30, 5), (1, 30, 6), (2, 30, 7), (2, 40, 11), (3, 42, 15))
+        for size, widest, rough in tries:
+            half, wide = PONDS[size]
+            if found := best(far, aside, widest, rough, wide, eye):
+                _, a, b = found
+                # Its long side lies across the view.
+                put(a, b, math.atan2(b - y, a - x) + math.pi / 2 + random.uniform(-0.45, 0.45), half, wide)
+                break
+        else:
+            if not any(map(seen, glows)):
+                missed.append(index)
+    for a, r in OUTER:
+        px, py = r * math.cos(math.radians(a)), r * math.sin(math.radians(a))
+        far = np.hypot(across - px, along - py)
+        spots = np.argwhere((room > 40) & (uneven < 8) & (far < 420))
+        if len(spots):
+            row, column = min(spots, key=lambda s: far[tuple(s)] + uneven[tuple(s)] * 30)
+            put(side[column], side[row], random.uniform(0, math.pi), *PONDS[0])
+    land["pools"] = np.array(made, float)
+    print(len(made) - 1, "ponds of lava, lifts that see no lava:", missed)
+    y, x = np.gradient(land["h"], CELL)
+    land["slope"] = np.degrees(np.arctan(np.hypot(x, y))).astype(land["slope"].dtype)
+
+
+def covered(need, allowed):
+    """Rectangles that lie on `allowed` only and cover `need`, as rows and columns: broad strips first, then thinner ones."""
+    todo, found = need.copy(), []
+    for tall in (32, 16, 8, 4, 2, 1):
+        for row in range(0, len(need), tall):
+            strip = slice(row, row + tall)
+            if not todo[strip].any():
+                continue
+            open_ = np.r_[False, allowed[strip].all(0), False]
+            ends = np.flatnonzero(open_[1:] != open_[:-1]).reshape(-1, 2)
+            for first, last in ends:
+                rows, columns = np.nonzero(todo[strip, first:last])
+                if len(rows):
+                    one = (row + rows.min(), row + rows.max() + 1, first + columns.min(), first + columns.max() + 1)
+                    found.append(one)
+                    todo[one[0] : one[1], one[2] : one[3]] = False
+    return found
+
+
+def tiles(land):
+    """The tiles of lava for the game: x, y, how wide and how deep, the height and whether they are the hot ones, in studs of
+    the map."""
+    height, melt = arena_export.middles(land["h"]), arena_export.middles(land["melt"].astype(float)) > 0.2
+    side = (np.arange(len(height)) + 0.5) * CELL - RADIUS
+    found = []
+
+    def add(rows, columns, need, allowed, level, hot):
+        for r0, r1, c0, c1 in covered(need, allowed):
+            x, y = (
+                (side[columns.start + c0] + side[columns.start + c1 - 1]) / 2,
+                (side[rows.start + r0] + side[rows.start + r1 - 1]) / 2,
+            )
+            found.append([float(x), float(y), float((c1 - c0) * CELL), float((r1 - r0) * CELL), float(level), hot])
+
+    for level, r0, r1, c0, c1 in land["pools"]:
+        rows, columns = slice(int(r0), int(min(r1, len(height)))), slice(int(c0), int(min(c1, len(height))))
+        need = melt[rows, columns] & (height[rows, columns] < level - 0.3)
+        # Where the ground stands over the lava, a tile under it isn't seen.
+        allowed = ndimage.binary_dilation(need) | (height[rows, columns] >= level + 0.2)
+        add(rows, columns, need, allowed, level, 0)
+        # The hotter color: around the foot of the needle in the lake, and in the middle of a pond.
+        x, y = np.meshgrid(side[columns], side[rows])
+        if r1 - r0 > 80:
+            near = np.hypot(x, y) < HOT_TO
+            add(rows, columns, need & near, near, level + 0.3, 1)
+        else:
+            near = np.hypot(x - x.mean(), y - y.mean()) < min(r1 - r0, c1 - c0) * CELL * 0.2
+            add(rows, columns, need & near, need & near, level + 0.3, 1)
+    print(len(found), "tiles of lava")
+    assert len(found) <= 600, f"{len(found)} tiles of lava"
+    return found

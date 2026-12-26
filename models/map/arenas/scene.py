@@ -89,7 +89,7 @@ with open(f"{OUT}/prints.json") as file:
 Image.fromarray(cliffs.marks(H0 * W.GROW, PRINTS)[::-1]).save(f"{OUT}/marks.png", compress_level=1)
 # The ground as Roblox builds it, in points of 2 studs, and every second one of them.
 FINE = cliffs.built(H0 * W.GROW, PAINT == arena_export.ROCK, PRINTS) / W.GROW
-if KIND in ("water", "lava", "acid"):
+if KIND in ("water", "acid"):
     pool = LOOK & (H0 < LEVEL)
     H0 = np.where(pool, H0, FINE[::2, ::2]).astype(np.float32)
     FINE = np.where(np.pad(np.repeat(np.repeat(pool[:-1, :-1], 2, 0), 2, 1), ((0, 1), (0, 1))), LEVEL, FINE)
@@ -120,7 +120,7 @@ def attributes():
     # Water and acid are flat tiles, hidden where the ground is higher.
     sec = smooth01((LEVEL + 2 - H0) / 4) * LOOK if KIND in ("water", "acid") else soft(arena_export.SECOND)
     out["sec"] = sec.astype(np.float32)
-    out["depth"] = np.clip((LEVEL - H0) / 34, 0, 1) if KIND in ("water", "acid", "lava") else np.zeros_like(H)
+    out["depth"] = np.clip((LEVEL - H0) / 34, 0, 1) if KIND in ("water", "acid") else np.zeros_like(H)
     # how close a shore is: foam on water and acid
     if KIND in ("water", "acid"):
         d = nd.distance_transform_edt(sec > 0.5).astype(np.float32) * CELL
@@ -421,21 +421,9 @@ def ground_material():
             sr = 0.1
             emit = k.mul(m, 0.28)
             ecol = lin("#86d812")
-        elif kind == "lava":
-            e1 = k.cells(1 / 62.0, warp)
-            e2 = k.cells(1 / 23.0, warp)
-            crack = k.math(
-                "MAXIMUM", k.inv(k.ramp(e1, 0.02, 0.13)), k.mul(k.inv(k.ramp(e2, 0.02, 0.11)), k.ramp(mid, 0.42, 0.6))
-            )
-            openp = k.ramp(k.noise(0.0085, p, 4), 0.52, 0.60)
-            hot = k.math("MAXIMUM", crack, openp)
-            sc = k.mix(hot, lin("#241712"), lin("#ff5a0a"))
-            sh = k.add(k.mul(k.inv(hot), 3.0), k.mul(grain, 0.8))
-            sr = 0.75
-            flow = k.noise(0.03, warp, 4)
-            ecol = k.mix(k.ramp(flow, 0.4, 0.66), lin("#ff3c00"), lin("#ffb414"))
-            emit = k.mul(m, hot, 2.2)
-            sc = k.mix(hot, sc, lin("#7a1c02"))
+        elif kind == "lava":  # its crust: the lava itself is tiles of its own (lava_tiles)
+            sc = k.mix(1.0, kinds[e.SECOND], lie(e.SECOND), "MULTIPLY")
+            sh, sr = relief(k, materials[e.SECOND]), 0.9
         col = k.mix(m, col, sc)
         height = k.val(m, height, sh)
         rough = k.val(m, rough, sr)
@@ -462,6 +450,20 @@ def add_mesh(name, verts, quads, mat, smooth=False):
     o = bpy.data.objects.new(name, me)
     scene.collection.objects.link(o)
     return o
+
+
+def lava_tiles():
+    """The pools of lava as the game builds them: flat glowing tiles that the ground hides wherever it is higher."""
+    with open(f"{OUT}/looks.json") as file:
+        pool = json.load(file).get("pool") or {}
+    made = {}
+    for x, y, wide, deep, level, hot in pool.get("tiles", ()):
+        a, b, c, d = x - wide / 2, x + wide / 2, y - deep / 2, y + deep / 2
+        made.setdefault(hot, []).extend([(a, c, level), (b, c, level), (b, d, level), (a, d, level)])
+    for hot, corners in made.items():
+        code = "#" + "".join(f"{v:02x}" for v in pool["hot" if hot else "color"])
+        faces = np.arange(len(corners)).reshape(-1, 4)
+        add_mesh(f"lava{hot}", corners, faces, flat_mat(code, 0.6, glow=1.0, name=f"lava{hot}"))
 
 
 def lift_plates():
@@ -1627,6 +1629,7 @@ def main():
         eyes.append((x, y, turned))
     terrain(eyes)
     lift_plates()
+    lava_tiles()
     sky()
     things()
     stadium()
