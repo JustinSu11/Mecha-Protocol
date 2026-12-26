@@ -4,7 +4,7 @@
     python3 kit.py <map>  <the first arena's ArenaLook.rbxmx> <plugin.rbxmx>
 
 The first one has the pieces that all maps share and that are not uploaded as they are now, taken from the first arena's plugin
-(tmp-arena-look3 on tmp/arena-look). Each map has its own meshes and its list. Run it in models/map/arenas' own setup, after pack.py
+(tmp-arena-look4 on tmp/arena-look). Each map has its own meshes and its list. Run it in models/map/arenas' own setup, after pack.py
 and pieces.py. main.luau says what the plugins do.
 """
 
@@ -98,7 +98,7 @@ def shared():
     has = first()
     write(
         {name: has[name] for name in ("shapes", "BeamsRules", "BeamsClient")},
-        {"meshes": has["meshes"]},
+        {name: has[name] for name in ("meshes", "screen1", "screen2", "screen3", "screen4")},
     )
 
 

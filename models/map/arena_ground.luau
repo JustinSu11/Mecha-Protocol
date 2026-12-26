@@ -60,11 +60,13 @@ if Map.kinds then
 end
 local ROAD, RUT, ROCK, DARK, LIGHT, SECOND, CRUST, GRAVEL = 3, 4, 5, 6, 7, 8, 9, 10
 local SHADE, DARKEST, PRINT = 12, 13, 14
--- The shade at the foot of large things: the road's color, two steps darker.
-KINDS[SHADE] = { material = Enum.Material.Concrete, color = KINDS[ROAD].color:Lerp(Color3.new(), 0.11) }
-KINDS[DARKEST] = { material = Enum.Material.Brick, color = KINDS[ROAD].color:Lerp(Color3.new(), 0.21) }
+-- The shade at the foot of large things: the road's color, two steps darker. The other maps bring theirs.
+-- Roblox draws Concrete, Brick, Pavement and WoodPlanks as hard cubes, which are dark stairs on a slope.
+KINDS[SHADE] = KINDS[SHADE] or { material = Enum.Material.Snow, color = KINDS[ROAD].color:Lerp(Color3.new(), 0.11) }
+KINDS[DARKEST] = KINDS[DARKEST]
+	or { material = Enum.Material.LeafyGrass, color = KINDS[ROAD].color:Lerp(Color3.new(), 0.21) }
 -- What a foot pressed into a road is darker than the road, on every map.
-KINDS[PRINT] = { material = Enum.Material.Asphalt, color = KINDS[ROAD].color:Lerp(Color3.new(), 0.22) }
+KINDS[PRINT] = KINDS[PRINT] or { material = Enum.Material.Asphalt, color = KINDS[ROAD].color:Lerp(Color3.new(), 0.22) }
 -- The orange layers of the rock. A map without a color for them has its plain rock there.
 local WARM = if KINDS[11] then 11 else ROCK
 -- Everything that isn't rock.
@@ -83,8 +85,8 @@ local STUDS = {
 	Salt = 90,
 	Sandstone = 96,
 	Cobblestone = 84,
-	Concrete = 80,
-	Brick = 84,
+	Snow = 80,
+	LeafyGrass = 84,
 	Limestone = 300,
 	Pavement = 180,
 }
@@ -110,11 +112,15 @@ local SHOWS = {
 	Salt = "Road",
 	Sandstone = "Crust",
 	Cobblestone = "Gravel",
-	Concrete = "Sand",
-	Brick = "Gravel",
 	Limestone = "Rock",
-	-- The dried salt of another map, or the ground under a pool.
+	-- The ground under a pool.
 	Pavement = "Crust",
+	-- Shade or the dried salt of a map. One whose open ground is real snow or grass keeps Roblox's own look for it.
+	Snow = if KINDS[1].material == Enum.Material.Snow
+		then nil
+		elseif KINDS[SECOND].material == Enum.Material.Snow then "Crust"
+		else "Sand",
+	LeafyGrass = if KINDS[1].material == Enum.Material.LeafyGrass then nil else "Gravel",
 }
 -- The yard's own dirt (models/map/arena_materials.luau): color, normal and roughness.
 local DIRT = { 138594951876413, 116356885889742, 77770858762318 }
@@ -851,7 +857,12 @@ local function textures()
 		stone.NormalMap = `rbxassetid://{PICTURES.Stone[2]}`
 		stone.Parent = MaterialService
 	end
-	-- What only another map has, such as snow, keeps Roblox's own look.
+	for _, material in { Enum.Material.Snow, Enum.Material.LeafyGrass } do
+		if not SHOWS[material.Name] then
+			MaterialService:SetBaseMaterialOverride(material, "")
+		end
+	end
+	-- What only another map has, such as ice, keeps Roblox's own look.
 	for name, shows in SHOWS do
 		local material = (Enum.Material :: any)[name]
 		local variant = MaterialService:FindFirstChild(`YardTerrain{name}`)
@@ -1183,8 +1194,16 @@ function Ground.pools(yard)
 					RADIUS - (row * Map.step + wide / 2)
 				)
 				local tile = mark("Pool", Vector3.new(wide, 1, wide), middle + at, folder)
-				local material = Map.pool.material or Enum.Material.Glass
-				tile.Material, tile.Color, tile.Transparency = material, Map.pool.color, 0.25
+				-- Never Glass: up close it lets the ground through, and from the next tile on it's a mirror of the sky.
+				tile.Material, tile.Color, tile.Transparency = Map.pool.material, Map.pool.color, 0
+				-- The ripples of the sand's picture are the waves.
+				local waves = Instance.new("Texture")
+				waves.Face = Enum.NormalId.Top
+				waves.Texture = `rbxassetid://{PICTURES.Sand[1]}`
+				waves.StudsPerTileU, waves.StudsPerTileV = POOL / 4, POOL / 4
+				waves.Color3 = Map.pool.color:Lerp(Color3.new(1, 1, 1), 0.3)
+				waves.Transparency = 0.45
+				waves.Parent = tile
 			end
 		end
 	end

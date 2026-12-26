@@ -315,7 +315,7 @@ def put_edges(name, places, faces, kind, free):
     edge = ndimage.maximum_filter(grounds, 3) != ndimage.minimum_filter(grounds, 3)
     edge &= free[:-1, :-1] & (land.slope[:-1, :-1] < 24) & (kind != arena_export.ROCK)
     for x, y in land.pads:
-        edge &= np.maximum(np.abs(across - x), np.abs(along - y)) > 84
+        edge &= np.maximum(np.abs(across - x), np.abs(along - y)) > 112
     # On snow and lava hardly anything grows, so stones lie there.
     share = 0.45 if name in ("glacier", "caldera") else 0.75
     count = 0
@@ -573,6 +573,7 @@ def fill(name, land, kinds):
         yards=land["yards"],
         stains=land.get("stains"),
         meadow="meadow" in land,
+        sites=ground.sites,
     )
     code = lambda color: "#" + "".join(f"{round(v):02x}" for v in color)
     grounds = {index: (kinds[index][0], code(kinds[index][1])) for index in (0, 1, 2, 3, 8)}
@@ -588,6 +589,7 @@ def fill(name, land, kinds):
         heap(places, x, y, random)
     arena_places.put_road_stones(places, land["faces"], kind)
     arena_places.put_fallen(places, blocks=(), free=dry & ~wet)
+    arena_places.put_cliffs(places, dry)
     near = [(x, y, far + 34) for x, y, far in things] + [(x, y, 290) for x, y, *_ in ground.sites]
     near += [(x, y, 80) for x, y in ground.pads] + [(p["at"][0], -p["at"][2], 20) for p in places.fixed]
     stones = arena_places.put_stones(ground, near, dry & ~lake, most=420)

@@ -859,11 +859,11 @@ def things():
             return take(W.FIXED[name])
         if name.startswith("LiftFrame"):
             return take(lambda: W.lift_frame(int(name[-1])))
-        if name.startswith(("Boulder", "CliffBlock", "Rubble")):
+        if name.startswith(("Boulder", "CliffBlock", "Rubble", "Face")):
             if boulder is None:
                 boulder = loose_rock()
                 before = set(bpy.data.objects)
-                for b in W.boulders() + W.cliff_blocks() + W.scatter():
+                for b in W.rocks() + W.boulders() + W.cliff_blocks() + W.scatter():
                     PIECES[b.name] = [(b.data, b.matrix_world.copy())]
                     b.data.materials.clear()
                     b.data.materials.append(boulder)
@@ -1450,6 +1450,11 @@ def place_view():
                 at(height, ex + r * math.cos(a), ey + r * math.sin(a)) for r in (25, 60) for a in np.arange(0, 6.2, 0.6)
             ]
             if max(near) > eye - 8:
+                continue
+            # Rocks right in front of the camera hide the place, also when it looks over them.
+            low = lambda a, r, w: at(a, ex + r * math.cos(w), ey + r * math.sin(w))
+            fan = [(r, math.radians(turned + w)) for r in range(30, 230, 20) for w in range(-36, 37, 12)]
+            if sum(low(height, *spot) - low(H, *spot) > 16 for spot in fan) > 5:
                 continue
             aside = abs((math.degrees(math.atan2(my - ey, mx - ex)) - turned + 180) % 360 - 180)
             far = math.hypot(mx - ex, my - ey)

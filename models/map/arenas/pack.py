@@ -15,12 +15,27 @@ from scipy.spatial import cKDTree
 import arena_export
 import lava
 import open_ground
-from looks import CRATER, CRUST, LEDGES, LEVEL, LOOKS, MEADOW, MEASURED, mixed, own_kinds, rgb, shaded, usual
+from looks import (
+    CRATER,
+    CRUST,
+    LEDGES,
+    LEVEL,
+    LOOKS,
+    MEADOW,
+    MEASURED,
+    mixed,
+    own_kinds,
+    rgb,
+    seen,
+    shaded,
+    shown_as,
+    usual,
+)
 
 # What the ground of each map is made of in Roblox: its main ground, and its second one.
 MAIN = {"glacier": "Snow", "fairground": "LeafyGrass", "watch_hill": "LeafyGrass"}
-# Under a pool lies only its floor, so no two of them share a map.
-SECOND = dict.fromkeys(("salt", "water", "lava", "acid"), "Pavement") | {"ice": "Ice"}
+# Under a pool lies only its floor. Salt lies on slopes, too, where Roblox draws Pavement as hard cubes.
+SECOND = {"salt": "Snow", "ice": "Ice"} | dict.fromkeys(("water", "lava", "acid"), "Pavement")
 
 
 def cracked(ice):
@@ -115,6 +130,22 @@ def meadows(land):
     return dark
 
 
+def in_shade(out):
+    """Adds the shade at the foot of large things to the kinds of ground: the open ground, two small steps darker, and the road,
+    one step darker. And how much darker than the open ground each kind is, for paint() in arena_export.py. Larger steps showed the
+    cells of the ground as stairs in Roblox. The shade needs a material that no other kind here has and that Roblox draws smooth.
+    There are only two, so a map that has one of them already gets one step."""
+    ground, road, used = out["kinds"][0], out["kinds"][arena_export.ROAD], {material for material, _ in out["kinds"]}
+    free = [material for material in ("Snow", "LeafyGrass") if material not in used]
+    steps = [(free[0], 0.92), (free[1], 0.84)] if len(free) == 2 else [(free[0], 0.89)] * 2
+    for (material, color), (dark, much) in zip((ground, ground, road), (*steps, ("Asphalt", 0.86))):
+        # The first arena's pictures lie on it.
+        out["kinds"].append((dark, [round(v * much) for v in shown_as(material, "Sand", color)]))
+    bright = [sum(np.multiply(seen(material, color), (0.3, 0.59, 0.11))) for material, color in out["kinds"][:11]]
+    out["darkness"] = [round(1 - float(v / bright[0]), 3) for v in bright]
+    out["darkness"] += [round(1 - much, 3) for _, much in steps] + [round(1 - 0.86 * float(bright[2] / bright[0]), 3)]
+
+
 def looks(name):
     look, found = LOOKS[name], usual(name)
     ground, road, rock = found["ground"], found["road"], found["rock"]
@@ -149,10 +180,13 @@ def looks(name):
             out["pool"] = {"height": LEVEL[name], "color": lava.COLOR, "hot": lava.HOT, "material": "Neon"}
     for index, kind in own_kinds(name).items():
         kinds[index] = kind
+    # Salt is Snow with a picture of the first arena on it.
+    drawn = lambda material: "Sand" if (name, material) == ("dry_dock", "Snow") else material
     right = MEASURED.get(name, {})
     out["kinds"] = [
-        (material, right.get(material) or [round(v) for v in rgb(code, material)]) for material, code in kinds
+        (material, right.get(material) or [round(v) for v in rgb(code, drawn(material))]) for material, code in kinds
     ]
+    in_shade(out)
     return out
 
 
@@ -211,7 +245,6 @@ def main(name):
     if name == "watch_hill":  # after what lies and grows there, which would keep off a second ground
         land["second"] = meadows(land)
         np.savez(run + "land.npz", **land)
-    arena_export.main(run + "land.npz", run + "studio", run + "looks.json", run + "prints.json")
 
 
 if __name__ == "__main__":

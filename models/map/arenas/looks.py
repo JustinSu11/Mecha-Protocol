@@ -184,7 +184,9 @@ DARKER = 1 / 2.8
 # How much light the texture of a material leaves. The first arena's pictures (ground_textures.py) are nearly gray, and Roblox
 # draws fabric about as dark. Its own textures, such as grass, aren't measured yet, except for snow, and count as 1.
 PICTURES = ("Sand", "Ground", "Mud", "Salt", "Rock", "Slate", "Basalt", "Sandstone", "Cobblestone")
-LEFT = dict.fromkeys((*PICTURES, "Fabric", "Limestone", "Pavement"), 0.6) | {"Snow": 0.8}
+LEFT = dict.fromkeys((*PICTURES, "Fabric", "Limestone", "Pavement", "Asphalt"), 0.6) | {
+    "Snow": 0.8
+}
 # Colors that looked right in Studio. They win over what is worked out below. Glacier Steps in the sun on 2026-12-26: the snow
 # at (217, 221, 227) to (230, 234, 241) had no shade left, and ice at (112, 212, 234) looked like a swimming pool, so both got
 # darker, and the ice less green.
@@ -204,6 +206,11 @@ def coded(v):
 def seen(material, color):
     """How a color from 0 to 255 looks on this material in Roblox, as the color of plain plastic."""
     return [coded(linear(v) * LEFT.get(material, 1)) for v in color]
+
+
+def shown_as(material, other, color):
+    """The color from 0 to 255 that makes the material `other` look like `material` in this color."""
+    return [coded(linear(v) * LEFT.get(material, 1) / LEFT.get(other, 1)) for v in color]
 
 
 def shown(code, material=None):
@@ -264,10 +271,10 @@ def usual(name):
         found["road"],
         0.85 if name in MEADOW else 0.4 if name == "caldera" else 0.35,
     )
-    # Where a quarry was cut into that rock, it's fresh and pale. Loose rocks are darker, because their tops lie in the sun.
+    # Where a quarry was cut into that rock, it's fresh and pale. Loose rocks and those in the cliffs have the color of the cliffs.
     # Wind blows snow and salt around, and elsewhere the bare earth of the roads.
     dust = found["ground"] if name in ("glacier", "dry_dock") else road
-    more = {"band": mixed(rock, BANDS[name], 0.5), "stone": mixed(rock, "#ffffff", 0.4), "loose": shaded(rock, 0.86)}
+    more = {"band": mixed(rock, BANDS[name], 0.5), "stone": mixed(rock, "#ffffff", 0.4), "loose": rock}
     return found | more | {"rock": rock, "road": road, "dust": dust}
 
 

@@ -223,7 +223,7 @@ def main(name):
         | {name for name, _ in tracks.marks()}
         | {wrecks.lift_frame(kind).name for kind in (1, 2, 3)}
     )
-    known |= {rock.name for rock in wrecks.boulders() + wrecks.cliff_blocks() + wrecks.scatter()}
+    known |= {rock.name for rock in wrecks.boulders() + wrecks.cliff_blocks() + wrecks.scatter()} | set(wrecks.ROCKS)
     lost = {place["piece"] for place in fixed} - known
     assert not lost, f"nobody makes {lost}"
     fixed += stadium.places()
@@ -253,6 +253,22 @@ def main(name):
             file,
             separators=(",", ":"),
         )
+    # The ground comes last: in the shade at the foot of all of this, it's darker.
+    with open(run + "prints.json") as file:
+        prints = json.load(file)
+
+    def box_of(box):
+        x, y, z, *turn = wrecks.frame(box["frame"])
+        grown = box["frame"].to_scale()[0] * GROW
+        return {"size": [box["size"][i] * grown for i in (0, 2, 1)], "at": [x * GROW, y * GROW, z * GROW, *turn]}
+
+    stand = [{"name": str(i), "group": "fixed", "solid": [*map(box_of, boxes)]} for i, boxes in enumerate(always)]
+    still = [{"piece": thing["name"], "at": [0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1]} for thing in stand]
+    stand += [{"name": rock.name, "group": "rock", "solid": []} for rock in wrecks.boulders()]
+    still += [place for place in fixed if place["piece"].startswith("Boulder")]
+    with open(run + "stand.json", "w") as file:
+        json.dump({**prints, "models": stand, "fixed": still}, file)
+    arena_export.main(run + "land.npz", run + "studio", run + "looks.json", run + "stand.json")
     told = ", ".join(f"{k}: {a} meshes, {b} triangles" for k, (a, b) in count.items())
     print(name, len(fixed), "things,", len(blocks), "blocks in low gaps,", told)
 

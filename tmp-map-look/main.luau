@@ -8,6 +8,7 @@
 -- "<map> view <name>"  light, mechs, small things, grass and the camera of one picture: lift0, lift4 ... lift28, hero, place, air
 -- "<map> tint <material> <color>"  tries another color, such as "dry_dock tint Concrete #a8a297": of a ground, or of
 --                      the rock in a piece: "dry_dock tint NeedlesEye #c9a68c"
+-- "<map> lifts"        puts all lifts back that a picture didn't need
 -- "<map> colors"       gives the ground its colors again, after a trial
 -- Each run ends with a line MAPLOOK OK or MAPLOOK WRONG.
 local AssetService = game:GetService("AssetService")
@@ -26,6 +27,8 @@ local MAP = string.match(HERE.Name, "^MechaMapLook_(.+)$")
 local SHARED = 125952188173765
 -- Where the shared pieces wait for the maps.
 local SHELF = "MapLookShared"
+-- Where the lifts are that no picture needs.
+local DOWN = "MapLookLifts"
 -- How far the game shows the small things, in studs.
 local NEAR = 3600
 local V = Vector3.new
@@ -105,6 +108,112 @@ local function clear()
 	end
 end
 
+-- In the game all lifts leave the map when the server starts, and in a match each comes up on a place of its own, turned like the
+-- frame there, and the lid that lay on it goes away (Lifts.luau, ArenaLaunch.luau). In Edit they still stand where the map was
+-- built, not turned, so every lid had a second plate under it. Here only the lift under a mech of the picture is up.
+local function lifts(plan)
+	local yard = workspace.SoloYard
+	local arena = yard.Arena
+	local middle = arena:GetAttribute("Middle")
+	local down = ServerStorage:FindFirstChild(DOWN) or Instance.new("Folder")
+	down.Name, down.Parent = DOWN, ServerStorage
+	for _, item in down:GetChildren() do
+		item.Parent = if item:FindFirstChild("Platform") then yard.SpawnPoints else arena.Shafts
+	end
+	for _, folder in { yard.SpawnPoints, arena.Shafts } do
+		for _, item in folder:GetChildren() do
+			local home = item:GetAttribute("LookHome")
+			if home then
+				item:PivotTo(home)
+				item:SetAttribute("LookHome", nil)
+			end
+		end
+	end
+	if not plan then
+		return
+	end
+	local pads = {}
+	for _, pad in CollectionService:GetTagged("LiftPad") do
+		if pad:IsDescendantOf(arena) then
+			table.insert(pads, pad)
+		end
+	end
+	local lids = arena.Dressing.LiftLids:GetChildren()
+	for _, lid in lids do
+		lid.Transparency = 0
+		lid.LiftPlate.Transparency = 0
+	end
+	local up = 0
+	for _, lift in yard.SpawnPoints:GetChildren() do
+		local platform = lift:FindFirstChild("Platform")
+		if not platform then
+			continue
+		end
+		local at = platform.Position
+		local function flat(other)
+			return V(other.X - at.X, 0, other.Z - at.Z).Magnitude
+		end
+		local shaft
+		for _, item in arena.Shafts:GetChildren() do
+			if flat(item:GetBoundingBox().Position) < 20 then
+				shaft = item
+			end
+		end
+		local isUp = false
+		for _, one in plan.mechs do
+			isUp = isUp or flat(middle + V(one[1], 0, one[2])) < 180
+		end
+		local pad
+		for _, one in pads do
+			if flat(one.Position) < 60 then
+				pad = one
+			end
+		end
+		local isOn = isUp and pad
+		-- Both turn by the same, from where the lift stood.
+		local from = CFrame.new(at) * platform.CFrame.Rotation
+		local to = CFrame.new(at) * (if pad then pad.CFrame.Rotation else CFrame.identity)
+		for _, item in { lift, shaft } do
+			item:SetAttribute("LookHome", item:GetPivot())
+			if isOn then
+				item:PivotTo(to * from:ToObjectSpace(item:GetPivot()))
+			else
+				item.Parent = down
+			end
+		end
+		if isOn then
+			up += 1
+			for _, lid in lids do
+				if flat(lid.Position) < 60 then
+					lid.Transparency = 1
+					lid.LiftPlate.Transparency = 1
+				end
+			end
+		end
+	end
+	say(`{up} lifts are up`)
+end
+
+-- The new pictures of the big screens, which aren't uploaded either. The shared plugin has them.
+local function screens(arena, ids)
+	local new = {}
+	for index = 1, 4 do
+		new[tostring(ids[`StadiumScreen{index}`])] = ServerStorage[SHELF]:FindFirstChild(`StadiumScreen{index}`)
+	end
+	local count = 0
+	for _, look in arena:GetDescendants() do
+		local picture = look:IsA("SurfaceAppearance") and new[string.match(look.ColorMap, "%d+$")]
+		if picture then
+			local part = look.Parent
+			look:Destroy()
+			part.TextureContent = picture.TextureContent
+			part.Color, part.Material = Color3.new(1, 1, 1), Enum.Material.SmoothPlastic
+			count += 1
+		end
+	end
+	say(`{count} screens show the new pictures`)
+end
+
 local function build()
 	if MAP == "shared" then
 		local shelf = Instance.new("Folder")
@@ -114,6 +223,17 @@ local function build()
 			part.Parent = shelf
 		end
 		shelf.Parent = ServerStorage
+		for index = 1, 4 do
+			local packed = EncodingService:Base64Decode(buffer.fromstring(text(`screen{index}`)))
+			local size = Vector2.new(1024, 1024)
+			local image = AssetService:CreateEditableImage({ Size = size })
+			local pixels = EncodingService:DecompressBuffer(packed, Enum.CompressionAlgorithm.Zstd)
+			image:WritePixelsBuffer(Vector2.zero, size, pixels)
+			local part = Instance.new("MeshPart")
+			part.Name = `StadiumScreen{index}`
+			part.TextureContent = Content.fromObject(image)
+			part.Parent = shelf
+		end
 		-- It looks after the lights of every map that comes later, too.
 		task.spawn(require(HERE.BeamsClient).start)
 		return
@@ -147,6 +267,7 @@ local function build()
 	end
 	say("all meshes are there")
 	clear()
+	lifts()
 	for _, name in { "Landmarks", "Layout", "Pools", "Dressing" } do
 		local old = arena:FindFirstChild(name)
 		if old then
@@ -176,6 +297,10 @@ local function build()
 		module.Parent = layout
 	end
 	layout.Parent = arena
+	local ok, problem = pcall(screens, arena, ids)
+	if not ok then
+		say(`the screens keep their old pictures: {problem}`)
+	end
 	-- A module runs once, but each map needs its own grass.
 	local grower = HERE.CoverClient:Clone()
 	grower.Parent = HERE
@@ -309,6 +434,7 @@ local function view(name)
 	local plan = assert(require(HERE.views).views[name], `there is no view {name}`)
 	clear()
 	light()
+	lifts(plan)
 	local from = groundAt(plan.at[1], plan.at[2]) + V(0, plan.up, 0)
 	if plan.high then
 		from = workspace.SoloYard.Arena:GetAttribute("Middle") + V(plan.at[1], plan.high, plan.at[2])
@@ -374,7 +500,10 @@ workspace:GetAttributeChangedSignal("MapLook"):Connect(function()
 	busy = true
 	local began = os.clock()
 	local ok, problem = xpcall(function()
-		local step = ({ build = build, view = view, colors = colors, tint = tint })[words[2]]
+		local back = function()
+			lifts()
+		end
+		local step = ({ build = build, view = view, colors = colors, tint = tint, lifts = back })[words[2]]
 		assert(step, `there is no step {words[2]}`)
 		step(words[3], words[4])
 	end, function(problem)

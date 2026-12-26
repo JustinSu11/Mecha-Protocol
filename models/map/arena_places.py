@@ -1115,9 +1115,10 @@ def rock_points(name):
     return np.array(found), np.array(low)
 
 
-def put_cliffs(places):
+def put_cliffs(places, free=None):
     """Rocks half sunk into the cliffs that players see, along their line and with level layers. Nothing of them comes out onto
-    ground where a mech drives: what stands over the terrain is on or right beside ground that is too steep for one."""
+    ground where a mech drives: what stands over the terrain is on or right beside ground that is too steep for one. `free` is where
+    nothing else stands."""
     land, random = places.land, np.random.default_rng(17)
     ground = ground_of(land)
     smooth = ndimage.gaussian_filter(land.height.astype(np.float64), 4)
@@ -1125,7 +1126,7 @@ def put_cliffs(places):
     steep = np.degrees(np.arctan(np.hypot(rise_x, rise_y)))
     allowed = ndimage.maximum_filter(steep > STEEPEST, 9)
     across, along = np.meshgrid(AXIS, AXIS)
-    allowed &= (land.road > 84) & (np.hypot(across, along) < RADIUS - 40)
+    allowed &= (land.road > 84) & (np.hypot(across, along) < RADIUS - 40) & (True if free is None else free)
     for x, y in land.pads:
         allowed &= np.maximum(np.abs(across - x), np.abs(along - y)) > 160
     for x, y, *_ in land.sites:

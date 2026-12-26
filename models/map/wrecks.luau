@@ -147,7 +147,8 @@ return function(
 		items[item.name] = item
 	end
 	local rockColor = if list.colors then Color3.fromHex(list.colors.rock) else ROCK
-	local topColor = if list.colors then rockColor:Lerp(Color3.new(1, 1, 1), 0.15) else TOP
+	-- The sun makes a top lighter by itself. With more than this, white lines ran around each step of a gray rock.
+	local topColor = if list.colors then rockColor:Lerp(Color3.new(1, 1, 1), 0.05) else TOP
 	local dustColor = if list.colors then Color3.fromHex(list.colors.dust) else DUST
 	-- Toward the red of the cliffs around it, or the quarry looks like something that was built there.
 	local stoneColor = (if list.colors then Color3.fromHex(list.colors.stone) else STONE):Lerp(rockColor, 0.18)
@@ -220,7 +221,12 @@ return function(
 		if isRock then
 			local layer = LAYERS[mesh.paint or ""]
 			part.Material = if isTop then Enum.Material.Basalt elseif layer then layer.material else Enum.Material.Rock
-			part.Color = if isTop then topColor elseif layer then brighter(rockColor, layer.bright) else rockColor
+			local bright = if layer then layer.bright else Vector3.one
+			if list.colors then
+				-- A layer has the hue of its rock, or on gray ones it turns green.
+				bright = Vector3.one * (1 + (bright.Y - 1) * 0.45)
+			end
+			part.Color = if isTop then topColor else brighter(rockColor, bright)
 		elseif item.group == "rubble" then
 			part.Material, part.Color = Enum.Material.Rock, rockColor:Lerp(topColor, 0.4)
 		elseif item.group == "track" then

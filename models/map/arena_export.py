@@ -47,6 +47,8 @@ SECOND = 7
 CRUST, GRAVEL = 8, 9
 # Two steps darker than a road, for the shade at the foot of large things.
 SHADE, DARKEST = 11, 12
+# What lies in the shade on a road, on the maps with a road of another color than their ground.
+PRINT = 13
 # How much darker than open sand each kind of ground is.
 DARKNESS = {CRUST: -0.03, DUST: 0, PATCH: 0.07, RUT: 0.14, ROAD: 0.22, GRAVEL: 0.11, SHADE: 0.31, DARKEST: 0.39}
 # The shade is this dark at the very foot, and fades out over this share of the thing's height, in studs of the game.
@@ -256,11 +258,12 @@ def paint(
     meadow=False,
     sites=(),
     listed=None,
+    own=None,
 ):
     """What each cell of the ground is made of. `earth` is where something pushed loose earth together, and `lifts` are the
     places of the lifts with the way each of them looks, in degrees. `shore` is the bank of a lake, and `blown` what the wind left
     against the lifts: sand, or the earth of the roads. In `yards` people walked and drove all day.
-    A `meadow` stands in rows (lavender.py)."""
+    A `meadow` stands in rows (lavender.py). `own` is how much darker than its open ground each kind of a map with its own colors is."""
     shape = height.shape
     axis = (np.arange(shape[0]) + 0.5) * CELL - RADIUS
     east, north = np.meshgrid(axis, axis)
@@ -360,12 +363,18 @@ def paint(
     # A little noise, or the steps lie around a thing as rings.
     dark = shade(height, rock, tall) * FOOT_DARK + noise(shape, 30, 53) * 0.028
     now = np.zeros(shape)
-    for ground, much in DARKNESS.items():
+    darkness = DARKNESS if own is None else dict(enumerate(own))
+    for ground, much in darkness.items():
         now[kind == ground] = much
-    steps = np.array([PATCH, RUT, ROAD, SHADE, DARKEST])
-    much = np.array([DARKNESS[step] for step in steps])
+    # Where the road isn't just a darker ground, the shade has only its own two steps, and one more on the roads.
+    steps = np.array([PATCH, RUT, ROAD, SHADE, DARKEST] if own is None else [SHADE, DARKEST])
+    much = np.array([darkness[step] for step in steps])
     step = np.searchsorted((much[1:] + much[:-1]) / 2, dark)
-    darker = (dark > now + 0.035) & (second is None or kind != SECOND)
+    darker = (dark > now + (0.035 if own is None else much[0] / 2)) & (second is None or kind != SECOND)
+    if own is not None:
+        driven = (kind == ROAD) | (kind == RUT)
+        kind[driven & (dark > 0.18)] = PRINT
+        darker &= ~driven
     kind[darker] = steps[step][darker]
     kind[rock] = ROCK
     if meadow:
@@ -446,6 +455,7 @@ def main(source, folder, looks=None, listed=None):
         meadow="meadow" in land,
         sites=land["sites"],
         listed=listed,
+        own=json.loads(pathlib.Path(looks).read_text())["darkness"] if looks not in (None, "-") else None,
     )
     height = np.minimum(grown(height), EDGE_TOP + EDGE_RISE * inward * GROW)
     assert height.max() < HIGHEST, f"a rock is {height.max():.0f} studs high"
