@@ -1,6 +1,6 @@
-// Seven numbers. For a hit or a gun: how sharp it starts, how much it rings, whether it comes back like a second hit,
+// Eight numbers. For a hit or a gun: how sharp it starts, how much it rings, whether it comes back like a second hit,
 // and whether a gun bangs twice. For everything else: how many tones it has, in all and in its loudest moment,
-// and how loud the generator's whine is.
+// how much of it is one bare whistle, and how loud the generator's whine is.
 // CRITIC.md says what they mean and where the limits come from. Nothing is saved or sent.
 //
 // 1. Start `python -m http.server` in the folder with your sounds and open that page.
@@ -135,6 +135,18 @@ window.tells = async (file) => {
 		.forEach((i) => peaks.every((other) => Math.abs(i - other) > place(100)) && peaks.push(i))
 	const core = `${peaks.length} in its loudest 0.09 s`
 
+	// The bare whistle: how many loud moments (0.09 s each, within 10 dB of the loudest) are one line and nothing else.
+	// A tone that glides counts as many tones above, because it passes through them, but here it stays one line.
+	const moments = []
+	for (let from = 0; from === 0 || from + short <= wave.length; from += 1440) {
+		const now = powers(from, short, true)
+		const line = now.indexOf(Math.max(...now.slice(place(150))), place(150))
+		moments.push([total(now), total(now.slice(line - 4, line + 5)) / total(now)])
+	}
+	const loudestMoment = Math.max(...moments.map(([all]) => all))
+	const heard = moments.filter(([all]) => all > loudestMoment / 10)
+	const bare = `${percent(heard.filter(([, line]) => line > 0.9).length, heard.length)}% of its loud moments are one bare line`
+
 	// The whine: a thin tone at 10,240 Hz that the generator sometimes leaves behind. Its share of 0.09 s, where it is worst,
 	// as long as the sound is within 20 dB of its loudest.
 	let whine = -Infinity
@@ -148,5 +160,5 @@ window.tells = async (file) => {
 	const most = Math.max(...parts.map(([all]) => all))
 	for (const [all, thin] of parts) if (all > most / 100) whine = Math.max(whine, 10 * Math.log10(thin / all))
 	const whines = whine > -60 ? `its whine at 10240 Hz is at ${whine.toFixed(0)} dB` : "no whine"
-	return `${file}: ${above(1000)}% of the start is above 1000 Hz, ${above(3000)}% above 3000 Hz, ${rings}, ${second}, ${twice}, ${many}, ${core}, ${whines}`
+	return `${file}: ${above(1000)}% of the start is above 1000 Hz, ${above(3000)}% above 3000 Hz, ${rings}, ${second}, ${twice}, ${many}, ${core}, ${bare}, ${whines}`
 }
