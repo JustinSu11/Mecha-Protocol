@@ -49,8 +49,9 @@ local DUST = Color3.fromRGB(132, 88, 55)
 local HOLE = Color3.fromRGB(38, 32, 28)
 -- What oil and fire left on the ground.
 local OIL = Color3.fromRGB(84, 44, 14)
--- The windows and wheels of the cars deep in a heap (wreck_assets.luau).
-local GLASS = Color3.fromRGB(53, 50, 47)
+-- The rust and the undersides of the folded sheet metal behind the cars of a heap (wreck_assets.luau). A warm brown a little darker
+-- than its paint, because what is nearly black looks like holes from afar.
+local HOLLOW = Color3.fromRGB(63, 50, 40)
 -- How much sand each strip around a place has in its color, from the place outward (BORDER in wrecks.py).
 local BORDER: { [string]: number? } =
 	{ edge1 = 0.14, edge2 = 0.28, edge3 = 0.42, edge4 = 0.56, edge5 = 0.7, edge6 = 0.84 }
@@ -317,8 +318,8 @@ return function(
 		elseif mesh.material and mesh.color then
 			part.Material, part.Color = (Enum.Material :: any)[mesh.material], Color3.fromHex(mesh.color)
 		end
-		if mesh.paint == "auto_shade" or mesh.paint == "auto_core" then
-			part.Color = GLASS
+		if mesh.paint == "auto_core" then
+			part.Color = HOLLOW
 		end
 		if STANDS[item.name] and (mesh.paint == "tier" or mesh.paint == "light") then
 			part.Color = Color3.new():Lerp(part.Color, STAND_GLOW)

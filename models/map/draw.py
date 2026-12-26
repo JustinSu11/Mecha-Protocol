@@ -82,19 +82,20 @@ PAINT = {
     # The inside of a heap, which shows between the things on it.
     "dark": "#3C322C",
     # The cars in a heap have a picture sheet of their own (cars_sheet in wreck_textures.py), and so have these paints. A few strong
-    # ones, the quiet ones between rust and dusty white, and what lies deeper in a heap in the dark.
-    "auto_rust": "#7C452C",
-    "auto_slate": "#5B6063",
-    "auto_gray": "#776B5B",
-    "auto_blue": "#4F6A7C",
-    "auto_bone": "#978A78",
-    "auto_red": "#A8402A",
-    "auto_teal": "#38828A",
-    "auto_ochre": "#E3A02C",
-    "auto_orange": "#DE6A2A",
+    # ones, the quiet ones between rust and dusty white, and what lies deeper in a heap in the dark. They come out about a quarter
+    # darker than here, because where that sheet has paint it is gray and not white (PALE).
+    "auto_rust": "#A85D3B",
+    "auto_slate": "#747F84",
+    "auto_gray": "#918370",
+    "auto_blue": "#64879E",
+    "auto_bone": "#A49582",
+    "auto_red": "#E35639",
+    "auto_teal": "#4CB0BA",
+    "auto_ochre": "#FAB241",
+    "auto_orange": "#FF7F3A",
     # What lies in the shade of a heap, and what lies deep in it. Brown and not black, or a heap flickers in black and white from afar.
-    "auto_shade": "#57483B",
-    "auto_core": "#463A30",
+    "auto_shade": "#7F6956",
+    "auto_core": "#695544",
     # One large thing in each place wears the color of its masts, toned down like paint in the sun.
     "mark_orange": "#CC6A2A",
     "mark_yellow": "#D0A62B",

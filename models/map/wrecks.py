@@ -57,12 +57,16 @@ from skimage import measure
 
 
 # How high the cars of a heap have round wheels and smooth bends: a pilot stands next to them. Up to the second height a mech looks
-# them in the face, and what is higher than the third (110 studs of the game) is never closer than a mech is tall.
-CLOSE_UP, NEAR, HIGH = 2.3, 5.0, 38.5
+# them in the face, and what is higher than the third (90 studs of the game) is never closer than a mech is tall.
+CLOSE_UP, NEAR, HIGH = 2.3, 5.0, 36.0
 # How high one layer of a heap is: a crushed car on its wheels, with the dark under it.
 LAYER = 1.22
-# The paint of the cars that lie deeper in a heap: nearly black and brown, or one sees a wall instead of more cars.
+# The paint of the sheet metal behind the cars of a heap: dark and brown, and never so dark that it looks like a hole.
 CORE = "auto_core"
+# What the folded sheet metal in there shows: the roof of a van, the largest part of the sheet of the cars without a window or a wheel.
+BARE_ROOF = ("van", "top")
+# A place on it that is all paint, for what lies behind the folds.
+BARE_SPOT = (-1.21, 0.31)
 UP = Vector((0, 0, 1))
 
 
@@ -276,7 +280,7 @@ def crushed(w, paint, frame, kind=0, detail=1, front=None, deep=1.25, press=(0.5
     shape, faces, axles = car_shape(kind, detail)
     dented = dents(dice, spec, detail, press)
     # Old rust is mostly on what burned out.
-    gone = (name, "gone") in VIEWS and dice.random() < (0.6 if paint in ("auto_rust", CORE) else 0.16)
+    gone = (name, "gone") in VIEWS and dice.random() < (0.6 if paint == "auto_rust" else 0.16)
     views = {
         view: ("any", view) if view == "floor" else (name, "gone" if view == "side" and gone else view)
         for view in ("side", "top", "front", "rear", "floor")
@@ -322,39 +326,57 @@ def crushed(w, paint, frame, kind=0, detail=1, front=None, deep=1.25, press=(0.5
     w.cars.append((paint, first, len(polygons)))
 
 
-def deep_car(w, points):
-    """A car deep in a heap, of which one sees its doors and windows in the dark, as one flat face from the lower left corner on."""
-    name, front, rear, _, (*_, crown), _ = w.random.choice(CARS)
-    a, b = rear + 0.3, front - 0.4  # without its lamps, which would shine out of the dark
-    if w.random.random() < 0.5:
-        a, b = b, a
-    corners = ((a, 0.4), (b, 0.4), (b, crown - 0.02), (a, crown - 0.02))
-    w.piece(CORE, points, tuple(shown((name, "side"), *p) for p in corners))
+def folds(w, place, wide, tall, stands=(0.5, 1.1), rows=(1.2, 2.0)):
+    """What closes a heap behind its cars: sheet metal that the press folded into layers, one on the other, 3 to 5 studs of the game
+    high. `place` makes a point of how far across, up and out of the inside something lies, `stands` is how far the folds come out
+    and `rows` how high they are."""
+    # Its own dice, so that another look of the inside never moves the cars.
+    dice, low = random.Random(w.random.getrandbits(32)), 0.0
+    verts, polygons, uvs, round_ = w._mesh(CORE, 0.0)
+    while low < tall - 0.2:
+        high = low + dice.uniform(*rows)
+        if tall - high < rows[0]:
+            high = tall
+        x, joint = 0.0, None
+        while x < wide - 0.01:
+            long_ = min(dice.uniform(1.3, 1.9) * rows[1], wide - x)
+            if wide - x - long_ < 1:
+                long_ = wide - x
+            ends = []
+            for at in (x, x + long_):
+                if at == x and joint is not None and dice.random() < 0.7:
+                    ends.append(joint)  # the same sheet goes on, elsewhere it is torn off and the next one stands out more or less
+                    continue
+                out, sags = dice.uniform(*stands), dice.uniform(-0.14, 0.14) * (high - low)
+                profile = ((0, 0.0), (0.16, out), (0.62, out * dice.uniform(0.75, 1.05)), (1, 0.04))
+                ends.append(len(verts))
+                for share, far in profile:
+                    lifted = low + share * (high - low) + (sags if 0 < share < 1 else 0)
+                    verts.append(w.base @ place(at, min(max(lifted, 0), tall), far))
+            joint, start = ends[1], dice.uniform(-2.1, 1.0 - 1.9)
+            along_ = (start, start + 1.9)[:: dice.choice((-1, 1))]
+            for k in range(3):
+                polygons.append((ends[0] + k, ends[1] + k, ends[1] + k + 1, ends[0] + k + 1))
+                corners = ((along_[0], k), (along_[1], k), (along_[1], k + 1), (along_[0], k + 1))
+                # What hangs over is darker, or one sees no layers where the sun doesn't get.
+                view = BARE_ROOF if k else ("any", "floor")
+                uvs.append(tuple(shown(view, a, 0.4 * b - 0.6) for a, b in corners))
+                round_.append(True)
+            x += long_
+        low = high
 
 
-def deep_cars(w, size, frame):
-    """What closes a heap behind its cars: a block with more cars on its sides, in the dark."""
+def inside(w, size, frame):
+    """The inside of a heap: a block of folded sheet metal. Its sides stand up to 1.1 studs out of the size."""
     x, y, z = (v / 2 for v in size)
     for side, (wide, out) in enumerate(((x, y), (y, x), (x, y), (y, x))):
         here = frame @ turn(90 * side) @ move(0, -out)
-        across, up = max(1, round(wide / 1.9)), max(1, round(z / 0.6))
-        at = lambda i, k, here=here, wide=wide, across=across, up=up: here @ Vector((wide * (2 * i / across - 1), 0, z * (2 * k / up - 1)))
-        # Nearly black behind them, and each lies a little askew and further out than the next, or one sees a flat wall.
-        w.piece(CORE, [at(0, 0), at(across, 0), at(across, up), at(0, up)], (shown(("sedan", "side"), 0, 0.02),) * 4)
-        for k in range(up):
-            for i in range(across):
-                out_, lift, askew = w.random.uniform(0.1, 0.9), w.random.uniform(-0.1, 0.1), w.random.uniform(-0.12, 0.12)
-                a, b = (here.to_3x3() @ Vector((0, -out_ - 0.25 * way * askew, lift + way * askew)) for way in (-1, 1))
-                deep_car(w, (at(i, k) + a, at(i + 1, k) + b, at(i + 1, k + 1) + b, at(i, k + 1) + a))
+        # Behind the folds, or one would see through where one of them is torn off.
+        corners = ((-wide, -z), (wide, -z), (wide, z), (-wide, z))
+        w.piece(CORE, [here @ Vector((a, 0.05, b)) for a, b in corners], (shown(BARE_ROOF, *BARE_SPOT),) * 4)
+        folds(w, lambda a, b, far, here=here, wide=wide: here @ Vector((a - wide, -far, b - z)), 2 * wide, 2 * z)
     # Its top shows where the next block stands further back.
-    across, up = max(1, round(x / 2.2)), max(1, round(y / 0.95))
-    for i in range(across):
-        for k in range(up):
-            name, front, rear, _, _, wide = w.random.choice(CARS)
-            a, b = (rear, front) if w.random.random() < 0.5 else (front, rear)
-            x0, x1, y0, y1 = (2 * v - 1 for v in (i / across, (i + 1) / across, k / up, (k + 1) / up))
-            corners = [frame @ Vector((x * p, y * q, z)) for p, q in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))]
-            w.piece(CORE, corners, tuple(shown((name, "top"), *p) for p in ((a, -wide), (b, -wide), (b, wide), (a, wide))))
+    folds(w, lambda a, b, far: frame @ Vector((a - x, b - y, z - 0.3 + far)), 2 * x, 2 * y, (0.15, 0.5))
 
 
 def pressed(w, frame, wide, tall, foot, paint, detail=None):
@@ -367,16 +389,10 @@ def pressed(w, frame, wide, tall, foot, paint, detail=None):
     step_, a, b = 0.0, dice.uniform(0, 6.28), dice.uniform(0.18, 0.3)
     for k in range(rows):
         z = tall * k / rows
-        # The lowest cars of a batch that lies on another one are pushed in and dark: a stack is batches of four or five layers.
+        # The lowest cars of a batch that lies on another one are pushed in: a stack is batches of four or five layers.
         under = k == 0 and foot > 3 and detail is None
         if k % 2 == 0:
             step_ = dice.uniform(-0.45, 0.45)
-        # Deeper in lie more cars, in the dark. Without them the cars hang on a flat wall.
-        many = max(1, round(wide / 3.6))
-        edges = [[(n / many - 0.5) * wide, dice.uniform(0.75, 1.5), z + dice.uniform(-0.1, 0.35)] for n in range(many + 1)]
-        for (x0, y0, z0), (x1, y1, z1) in itertools.pairwise(edges):
-            tall0, tall1 = dice.uniform(0.6, 1.0), dice.uniform(0.6, 1.0)
-            deep_car(w, [frame @ Vector(p) for p in ((x0, y0, z0), (x1, y1, z1), (x1, y1, z1 + tall1), (x0, y0, z0 + tall0))])
         x = -wide / 2 - dice.uniform(0.0, 1.4)
         last = False
         while x < wide / 2 - 0.7:
@@ -388,8 +404,8 @@ def pressed(w, frame, wide, tall, foot, paint, detail=None):
             long = spec[1] - spec[2]
             span, reach_ = long * cos + 1.85 * sin, long * sin + 1.85 * cos
             middle = x + span / 2
-            x += span * dice.uniform(0.93, 1.02)
-            if dice.random() < 0.035 and not last and z > 2:  # a gap, in which one sees how deep the heap is
+            x += span * dice.uniform(0.9, 0.99)  # they overlap, or one sees more of the inside than of the cars
+            if dice.random() < 0.015 and not last and z > 2:  # a gap, in which one sees how deep the heap is
                 last = True
                 continue
             last = False
@@ -412,13 +428,13 @@ def pressed(w, frame, wide, tall, foot, paint, detail=None):
             look = 3 if under else car_detail(high) if detail is None else detail
             crushed(
                 w,
-                CORE if under else paint(lies.translation),
+                paint(lies.translation),
                 lies,
                 kind,
                 look,
                 (frame @ Vector((0, max(-aside, 0), 0)), out),
-                1.1,
-                (0.38 + 0.25 * share, 0.8 + 0.25 * share),
+                1.25,
+                (0.58 + 0.1 * share, 0.95 + 0.1 * share),
             )
 
 
@@ -427,7 +443,7 @@ def cornered(w, frame, tall, foot, paint):
     rows = max(1, round(tall / LAYER))
     out = ((w.base @ frame).to_3x3() @ Vector((0, -1, 0))).normalized()
     for k in range(rows):
-        if w.random.random() < 0.4:
+        if w.random.random() < 0.55:
             z = foot + tall * k / rows
             lies = turn(w.random.uniform(-7, 7), "Y") @ turn(w.random.uniform(-24, 24) + w.random.choice((0, 180, 90)))
             lies = frame @ move(w.random.uniform(-0.6, 0.6), w.random.uniform(1.1, 1.6), max(tall * k / rows, -0.2 - foot)) @ lies
@@ -452,11 +468,10 @@ DARKER = {
     "auto_blue": "auto_slate",
     "auto_slate": "auto_shade",
     "auto_rust": "auto_shade",
-    "auto_shade": CORE,
-    CORE: CORE,
 }
-# How much of the sky the cars around one see where it is one step darker, and where it is another one.
-SHADES = (0.12, 0.05)
+# Which share of the cars, those with the least sky around them, is one step darker, and which one is two. With more of them no stack
+# has one color of its own.
+SHADES = (0.14, 0.04)
 GROUP = 34  # how many square meters of a stack one group of about nine cars covers
 
 
@@ -541,8 +556,14 @@ def car_wall(w, x, y, turned, long, high, deep, slid=False):
             aside_, pushed = w.random.uniform(-1.0, 1.0), w.random.choice((-1, 1)) * w.random.uniform(0.3, 1.0)
             block = stand @ move(aside_, pushed, share * tall - 0.4) @ turn(w.random.choice((-1, 1)) * w.random.uniform(2, 5))
             sizes.append(size)
-            deep_cars(w, (size[0] - 2.4, size[1] - 3.2, size[2]), block)
             foot = share * tall - 0.4 - size[2] / 2
+            # The inside lies 5 studs of the game behind the cars. Where a stack leans on the next one there are none, so it goes on.
+            bare = [
+                0 <= beside < count and foot + size[2] <= talls[beside] - 1 and abs(lean - leans[beside]) <= 5 and not gaps[slot]
+                for beside, slot in ((i - 1, i - 1), (i + 1, i))
+            ]
+            left, right = (0.8 if one else 1.9 for one in bare)
+            inside(w, (size[0] - left - right, size[1] - 4.4, size[2]), block @ move((left - right) / 2))
             for face in (0, 180):
                 pressed(w, block @ turn(face) @ move(0, -size[1] / 2, -size[2] / 2), size[0], size[2], foot, paint)
             for end, beside, slot in ((90, i + 1, i), (270, i - 1, i - 1)):
@@ -575,7 +596,7 @@ def car_wall(w, x, y, turned, long, high, deep, slid=False):
             block = (
                 stand @ move(aside * (wide - size[0]) / 2, w.random.uniform(-1, 1), tall + more / 2 - 0.5) @ turn(w.random.uniform(-6, 6))
             )
-            deep_cars(w, (size[0] - 2.4, size[1] - 3.2, size[2]), block)
+            inside(w, (size[0] - 3.4, size[1] - 3.6, size[2]), block)
             w.block((size[0] + 1.6, size[1] + 2.4, size[2]), block)
             for face, long_, out in ((0, 0, 1), (180, 0, 1), (90, 1, 0), (270, 1, 0)):
                 place = block @ turn(face) @ move(0, -size[out] / 2, -more / 2)
@@ -621,24 +642,24 @@ def car_wall(w, x, y, turned, long, high, deep, slid=False):
                 for k, side in ((i, 1), (i + 1, -1))
             ]
             size = (ends[1] - ends[0], back - front, tall)
-            inside = here @ move(sum(ends) / 2, (front + back) / 2, tall / 2)
-            deep_cars(w, size, inside)
-            w.block((size[0], size[1] + 2.4, size[2]), inside)
+            slot = here @ move(sum(ends) / 2, (front + back) / 2, tall / 2)
+            inside(w, (size[0], size[1] - 3.0, size[2]), slot)
+            w.block((size[0], size[1] + 2.4, size[2]), slot)
             for face in (0, 180):
                 pressed(
                     w,
-                    inside @ turn(face) @ move(0, -size[1] / 2 - 1.0, -tall / 2),
+                    slot @ turn(face) @ move(0, -size[1] / 2 - 1.0, -tall / 2),
                     size[0],
                     tall,
                     0,
-                    lambda place: w.random.choice(("auto_shade", "auto_shade", "auto_rust", "auto_slate")),
+                    lambda place: "auto_shade",
                 )
 
 
 # How far, in studs of the map, one has to get away from a face of a heap to stand before it, and how many looks try to.
-CLEAR, RAYS = 12, 8
+CLEAR, RAYS = 14, 6
 # How far one looks for what takes the light from a car, and how wide around it the shade is evened out.
-SKY, SOFT = 40, 2.6
+SKY, SOFT = 40, 4.0
 
 
 def seen(w):
@@ -681,8 +702,11 @@ def seen(w):
     kept = np.zeros(len(faces), bool)
     core = starts[CORE, 0.0]
     kept[core : core + len(w.meshes[CORE, 0.0][1])] = size[core : core + len(w.meshes[CORE, 0.0][1])] > 18
-    for _ in range(RAYS):
-        hidden = np.flatnonzero(~kept & (size > 1e-6))
+    for n in range(3 * RAYS):  # the folds behind the cars get more looks, or there are holes between them
+        hidden = ~kept & (size > 1e-6)
+        if n >= RAYS:
+            hidden[:core] = hidden[core + len(w.meshes[CORE, 0.0][1]) :] = False
+        hidden = np.flatnonzero(hidden)
         kept[hidden] = looks(hidden, CLEAR) >= CLEAR
     # A face that no look got out of, between others that are seen, would be a hole in a car.
     edges = {}
@@ -703,15 +727,18 @@ def seen(w):
             cars.append((look, mine))
             spots.append(a[mine].mean(0))
             light.append((looks(from_, SKY) >= SKY).mean())
-    spots, light, high = np.array(spots), np.array(light), points[:, 2].max()
+    spots, light = np.array(spots), np.array(light)
     paints = {n: look for look, first in starts.items() for n in range(first, first + len(w.meshes[look][1]))}
-    for (look, mine), spot in zip(cars, spots):
-        near = np.exp(-((spots - spot) ** 2).sum(1) / SOFT**2)
-        # The sun and the rain bleach what lies high.
-        shade = (near @ light) / near.sum() + 0.2 * (spot[2] / high - 0.5)
-        for least in SHADES:
+    shades = []
+    for spot in spots:
+        # Against what lies around it, or a whole stack between two others loses its color.
+        near, far = (np.exp(-((spots - spot) ** 2).sum(1) / soft**2) for soft in (SOFT, 4 * SOFT))
+        shades.append((near @ light) / near.sum() - (far @ light) / far.sum())
+    darkest = np.quantile(shades, SHADES)
+    for (look, mine), shade in zip(cars, shades):
+        for least in darkest:
             # A strong color stays in one clump, up to where it is really dark.
-            look = DARKER.get(look, look if least == SHADES[0] else "auto_shade") if shade < least else look
+            look = DARKER.get(look, look if least == darkest[0] else "auto_shade") if shade < least else look
         for n in mine:
             paints[n] = (look, 0.0)
     old, w.meshes = w.meshes, {}
@@ -763,12 +790,8 @@ def car_slide(w, frame, long, high, wide):
     point = lambda x, y: Vector((x * long, y * half(x), ridge(x) * (1 - abs(y) ** 1.35)))
     anywhere = lambda: (dice.random() ** 1.15, dice.uniform(-1, 1))
     tumbled = lambda by: turn(dice.uniform(0, 360)) @ turn(dice.uniform(-by, by), "Y") @ turn(dice.uniform(-by, by), "X")
-    steps, across = 9, 8
-    for i in range(steps):  # the inside, which only shows between the scrap: more rust
-        for j in range(across):
-            x0, x1, y0, y1 = i / steps, (i + 1) / steps, 2 * j / across - 1, 2 * (j + 1) / across - 1
-            corners = (point(x0, y0), point(x1, y0), point(x1, y1), point(x0, y1))
-            deep_car(w, [frame @ (p - Z * 0.7) for p in corners])
+    # The inside, which only shows between the scrap.
+    folds(w, lambda a, b, far: frame @ (point(1 - b / long, a * 2 / wide - 1) + Z * (far - 1.6)), wide, long, rows=(2.4, 3.6))
     # The large pieces: car bodies, one in each place of a loose grid, some half buried. Only what looks out of the slope is made.
     x = -0.01
     while x < 1:
