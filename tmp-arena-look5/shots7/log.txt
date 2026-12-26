@@ -1,5 +1,3 @@
-Fifth look at the arena, times in UTC
-
 09:25:48 ALOOK is there and waits
 09:26:39 ALOOK has 899 meshes of its own in memory, 3177477 triangles
 09:27:37 ALOOK 11 paints of cars have their new picture
@@ -321,6 +319,325 @@ Fifth look at the arena, times in UTC
 09:47:01 ALOOK shows edge with 97 small things and 108 patches, 1920 x 1080
 09:47:03 ALOOK speed 60 frames a second, GPU 0.0047, CPU 0.0044, 496 draw calls, 1499640 triangles, shadows 0 calls, 0 triangles
 09:47:03 ALOOK OK view edge, 9 s 
+09:47:22 ALOOK the sun stands toward 0.49946892261505127, 0.7691146731376648, -0.3987397849559784
+09:47:22 ALOOK 0 lifts are up
+09:47:22 ALOOK a mech of 91 studs
+09:47:22 ALOOK 0 mechs far away have a dark patch under them
+09:47:28 ALOOK 7 signs have a copy in front of the camera
+09:47:29 ALOOK shows antennas_up with 294 small things and 115 patches, 1920 x 1080
+09:47:31 ALOOK speed 60 frames a second, GPU 0.0057, CPU 0.0088, 1491 draw calls, 7547415 triangles, shadows 0 calls, 0 triangles
+09:47:31 ALOOK OK view antennas_up, 9 s 
+09:47:50 ALOOK the sun stands toward 0.49946892261505127, 0.7691146731376648, -0.3987397849559784
+09:47:50 ALOOK 0 lifts are up
+09:47:50 ALOOK a mech of 91 studs
+09:47:50 ALOOK 0 mechs far away have a dark patch under them
+09:47:56 ALOOK 7 signs have a copy in front of the camera
+09:47:57 ALOOK shows antennas_up with 294 small things and 115 patches, 1920 x 1080
+09:47:59 ALOOK speed 60 frames a second, GPU 0.0057, CPU 0.0089, 1458 draw calls, 7518804 triangles, shadows 0 calls, 0 triangles
+09:47:59 ALOOK OK view antennas_up, 9 s 
+09:48:44 ALOOK the sun stands toward 0.49946892261505127, 0.7691146731376648, -0.3987397849559784
+09:48:44 ALOOK 0 lifts are up
+09:48:44 ALOOK a mech of 91 studs
+09:48:44 ALOOK 1 mechs far away have a dark patch under them
+09:48:50 ALOOK 9 signs have a copy in front of the camera
+09:48:50 ALOOK shows near with 222 small things and 144 patches, 1920 x 1080
+09:48:52 ALOOK speed 61 frames a second, GPU 0.0056, CPU 0.0078, 983 draw calls, 8561241 triangles, shadows 0 calls, 0 triangles
+09:48:52 ALOOK OK view near, 9 s 
+09:48:57 ALOOK the sun stands toward 0.49946892261505127, 0.7691146731376648, -0.3987397849559784
+09:48:57 ALOOK 0 lifts are up
+09:48:57 ALOOK a mech of 91 studs
+09:48:57 ALOOK 1 mechs far away have a dark patch under them
+09:49:03 ALOOK 10 signs have a copy in front of the camera
+09:49:03 ALOOK shows air with 170 small things and 116 patches, 1920 x 1080
+09:49:05 ALOOK speed 60 frames a second, GPU 0.0065, CPU 0.0131, 2422 draw calls, 12870280 triangles, shadows 0 calls, 0 triangles
+09:49:05 ALOOK OK view air, 9 s 
+09:49:09 ALOOK the sun stands toward 0.49946892261505127, 0.7691146731376648, -0.3987397849559784
+09:49:09 ALOOK 0 lifts are up
+09:49:10 ALOOK a mech of 91 studs
+09:49:10 ALOOK 0 mechs far away have a dark patch under them
+09:49:16 ALOOK 7 signs have a copy in front of the camera
+09:49:16 ALOOK shows antennas_up with 294 small things and 115 patches, 1920 x 1080
+09:49:18 ALOOK speed 60 frames a second, GPU 0.0053, CPU 0.0088, 1458 draw calls, 7518804 triangles, shadows 0 calls, 0 triangles
+09:49:18 ALOOK OK view antennas_up, 9 s 
+10:06:16 LIGHT 2: ambient 0.448627, 0.454902, 0.476863, density 0.07500000298023224, haze 0.75, contrast 0.14000000059604645
+10:06:16 ALOOK the sun stands toward 0.49946892261505127, 0.7691146731376648, -0.3987397849559784
+10:06:16 ALOOK 0 lifts are up
+10:06:16 ALOOK a mech of 91 studs
+10:06:16 ALOOK 1 mechs far away have a dark patch under them
+10:06:22 ALOOK 6 signs have a copy in front of the camera
+10:06:23 ALOOK shows quarry_in with 100 small things and 107 patches, 1920 x 1080
+10:06:25 ALOOK speed 59 frames a second, GPU 0.0059, CPU 0.0163, 1343 draw calls, 7241643 triangles, shadows 0 calls, 0 triangles
+10:06:25 ALOOK OK view quarry_in, 9 s 
+10:06:29 ALOOK the sun stands toward 0.49946892261505127, 0.7691146731376648, -0.3987397849559784
+10:06:29 ALOOK 0 lifts are up
+10:06:29 ALOOK a mech of 91 studs
+10:06:29 ALOOK 1 mechs far away have a dark patch under them
+10:06:35 ALOOK 10 signs have a copy in front of the camera
+10:06:36 ALOOK shows air2 with 184 small things and 101 patches, 1920 x 1080
+10:06:38 ALOOK speed 46 frames a second, GPU 0.0083, CPU 0.0215, 2392 draw calls, 12072036 triangles, shadows 0 calls, 0 triangles
+10:06:38 ALOOK OK view air2, 9 s 
+10:06:42 ALOOK the sun stands toward 0.49946892261505127, 0.7691146731376648, -0.3987397849559784
+10:06:42 ALOOK 0 lifts are up
+10:06:42 ALOOK a mech of 91 studs
+10:06:42 ALOOK 1 mechs far away have a dark patch under them
+10:06:48 ALOOK 10 signs have a copy in front of the camera
+10:06:49 ALOOK shows air with 170 small things and 107 patches, 1920 x 1080
+10:06:51 ALOOK speed 61 frames a second, GPU 0.0063, CPU 0.0127, 2366 draw calls, 12823634 triangles, shadows 0 calls, 0 triangles
+10:06:51 ALOOK OK view air, 9 s 
+10:06:55 ALOOK the sun stands toward 0.49946892261505127, 0.7691146731376648, -0.3987397849559784
+10:06:55 ALOOK 0 lifts are up
+10:06:55 ALOOK a mech of 91 studs
+10:06:55 ALOOK 1 mechs far away have a dark patch under them
+10:07:01 ALOOK 8 signs have a copy in front of the camera
+10:07:02 ALOOK shows hero with 308 small things and 107 patches, 1920 x 1080
+10:07:04 ALOOK speed 61 frames a second, GPU 0.0054, CPU 0.0084, 1419 draw calls, 5697671 triangles, shadows 0 calls, 0 triangles
+10:07:04 ALOOK OK view hero, 9 s 
+10:07:08 ALOOK the sun stands toward 0.49946892261505127, 0.7691146731376648, -0.3987397849559784
+10:07:08 ALOOK 0 lifts are up
+10:07:08 ALOOK a mech of 91 studs
+10:07:08 ALOOK 1 mechs far away have a dark patch under them
+10:07:14 ALOOK 9 signs have a copy in front of the camera
+10:07:15 ALOOK shows near with 222 small things and 144 patches, 1920 x 1080
+10:07:17 ALOOK speed 61 frames a second, GPU 0.0056, CPU 0.0072, 1055 draw calls, 8619899 triangles, shadows 0 calls, 0 triangles
+10:07:17 ALOOK OK view near, 9 s 
+10:07:21 ALOOK the sun stands toward 0.49946892261505127, 0.7691146731376648, -0.3987397849559784
+10:07:21 ALOOK 0 lifts are up
+10:07:22 ALOOK a mech of 91 studs
+10:07:22 ALOOK 0 mechs far away have a dark patch under them
+10:07:28 ALOOK 1 signs have a copy in front of the camera
+10:07:28 ALOOK shows town_in with 677 small things and 106 patches, 1920 x 1080
+10:07:30 ALOOK speed 60 frames a second, GPU 0.0034, CPU 0.0050, 732 draw calls, 1043474 triangles, shadows 0 calls, 0 triangles
+10:07:30 ALOOK OK view town_in, 9 s 
+10:07:35 ALOOK the sun stands toward 0.49946892261505127, 0.7691146731376648, -0.3987397849559784
+10:07:36 ALOOK 0 lifts are up
+10:07:36 ALOOK a mech of 91 studs
+10:07:36 ALOOK 1 mechs far away have a dark patch under them
+10:07:42 ALOOK 10 signs have a copy in front of the camera
+10:07:42 ALOOK shows air2 with 184 small things and 101 patches, 1920 x 1080
+10:07:44 ALOOK speed 47 frames a second, GPU 0.0079, CPU 0.0211, 2393 draw calls, 12072822 triangles, shadows 0 calls, 0 triangles
+10:07:44 ALOOK OK view air2, 9 s 
+10:07:49 ALOOK the sun stands toward 0.49946892261505127, 0.7691146731376648, -0.3987397849559784
+10:07:49 ALOOK 0 lifts are up
+10:07:49 ALOOK a mech of 91 studs
+10:07:49 ALOOK 1 mechs far away have a dark patch under them
+10:07:55 ALOOK 10 signs have a copy in front of the camera
+10:07:55 ALOOK shows air with 170 small things and 107 patches, 1920 x 1080
+10:07:57 ALOOK speed 60 frames a second, GPU 0.0066, CPU 0.0128, 2366 draw calls, 12823634 triangles, shadows 0 calls, 0 triangles
+10:07:57 ALOOK OK view air, 9 s 
+10:08:02 ALOOK the sun stands toward 0.49946892261505127, 0.7691146731376648, -0.3987397849559784
+10:08:02 ALOOK 0 lifts are up
+10:08:02 ALOOK a mech of 91 studs
+10:08:02 ALOOK 1 mechs far away have a dark patch under them
+10:08:08 ALOOK 8 signs have a copy in front of the camera
+10:08:08 ALOOK shows hero with 308 small things and 107 patches, 1920 x 1080
+10:08:10 ALOOK speed 61 frames a second, GPU 0.0054, CPU 0.0086, 1419 draw calls, 5697671 triangles, shadows 0 calls, 0 triangles
+10:08:10 ALOOK OK view hero, 9 s 
+10:08:15 ALOOK the sun stands toward 0.49946892261505127, 0.7691146731376648, -0.3987397849559784
+10:08:15 ALOOK 0 lifts are up
+10:08:15 ALOOK a mech of 91 studs
+10:08:15 ALOOK 1 mechs far away have a dark patch under them
+10:08:21 ALOOK 9 signs have a copy in front of the camera
+10:08:21 ALOOK shows near with 222 small things and 144 patches, 1920 x 1080
+10:08:23 ALOOK speed 61 frames a second, GPU 0.0053, CPU 0.0073, 1056 draw calls, 8619900 triangles, shadows 0 calls, 0 triangles
+10:08:23 ALOOK OK view near, 9 s 
+10:08:28 ALOOK the sun stands toward 0.49946892261505127, 0.7691146731376648, -0.3987397849559784
+10:08:28 ALOOK 0 lifts are up
+10:08:28 ALOOK a mech of 91 studs
+10:08:28 ALOOK 0 mechs far away have a dark patch under them
+10:08:34 ALOOK 1 signs have a copy in front of the camera
+10:08:35 ALOOK shows town_in with 677 small things and 106 patches, 1920 x 1080
+10:08:37 ALOOK speed 61 frames a second, GPU 0.0041, CPU 0.0048, 732 draw calls, 1043474 triangles, shadows 0 calls, 0 triangles
+10:08:37 ALOOK OK view town_in, 9 s 
+10:08:52 ALOOK the sun stands toward 0.49946892261505127, 0.7691146731376648, -0.3987397849559784
+10:08:52 ALOOK 0 lifts are up
+10:08:52 ALOOK a mech of 91 studs
+10:08:52 ALOOK 1 mechs far away have a dark patch under them
+10:08:58 ALOOK 6 signs have a copy in front of the camera
+10:08:58 ALOOK shows quarry_in with 100 small things and 107 patches, 1920 x 1080
+10:09:00 ALOOK speed 59 frames a second, GPU 0.0059, CPU 0.0162, 1343 draw calls, 7241709 triangles, shadows 0 calls, 0 triangles
+10:09:00 ALOOK OK view quarry_in, 9 s 
+10:09:04 LIGHT 2: ambient 0.448627, 0.454902, 0.476863, density 0.07500000298023224, haze 0.75, contrast 0.14000000059604645
+10:09:07 ALOOK the sun stands toward 0.49946892261505127, 0.7691146731376648, -0.3987397849559784
+10:09:07 ALOOK 0 lifts are up
+10:09:07 ALOOK a mech of 91 studs
+10:09:07 ALOOK 1 mechs far away have a dark patch under them
+10:09:13 ALOOK 6 signs have a copy in front of the camera
+10:09:13 ALOOK shows quarry_in with 100 small things and 107 patches, 1920 x 1080
+10:09:15 ALOOK speed 60 frames a second, GPU 0.0058, CPU 0.0162, 1343 draw calls, 7241749 triangles, shadows 0 calls, 0 triangles
+10:09:15 ALOOK OK view quarry_in, 9 s 
+10:09:18 LIGHT 3: ambient 0.36451, 0.369608, 0.387451, density 0.07500000298023224, haze 0.75, contrast 0.1899999976158142
+10:09:43 ALOOK the sun stands toward 0.49946892261505127, 0.7691146731376648, -0.3987397849559784
+10:09:43 ALOOK 0 lifts are up
+10:09:43 ALOOK a mech of 91 studs
+10:09:43 ALOOK 1 mechs far away have a dark patch under them
+10:09:49 ALOOK 10 signs have a copy in front of the camera
+10:09:50 ALOOK shows air2 with 184 small things and 101 patches, 1920 x 1080
+10:09:52 ALOOK speed 45 frames a second, GPU 0.0083, CPU 0.0216, 2379 draw calls, 12059721 triangles, shadows 0 calls, 0 triangles
+10:09:52 ALOOK OK view air2, 9 s 
+10:09:55 LIGHT 2: ambient 0.448627, 0.454902, 0.476863, density 0.07500000298023224, haze 0.75, contrast 0.1899999976158142
+10:09:58 LIGHT 3: ambient 0.36451, 0.369608, 0.387451, density 0.07500000298023224, haze 0.75, contrast 0.23999999463558197
+10:10:02 ALOOK the sun stands toward 0.49946892261505127, 0.7691146731376648, -0.3987397849559784
+10:10:02 ALOOK 0 lifts are up
+10:10:03 ALOOK a mech of 91 studs
+10:10:03 ALOOK 1 mechs far away have a dark patch under them
+10:10:09 ALOOK 10 signs have a copy in front of the camera
+10:10:09 ALOOK shows air with 170 small things and 107 patches, 1920 x 1080
+10:10:11 ALOOK speed 61 frames a second, GPU 0.0061, CPU 0.0129, 2366 draw calls, 12823634 triangles, shadows 0 calls, 0 triangles
+10:10:11 ALOOK OK view air, 9 s 
+10:10:14 LIGHT 2: ambient 0.448627, 0.454902, 0.476863, density 0.07500000298023224, haze 0.75, contrast 0.23999999463558197
+10:10:17 LIGHT 3: ambient 0.36451, 0.369608, 0.387451, density 0.07500000298023224, haze 0.75, contrast 0.28999999165534973
+10:10:22 ALOOK the sun stands toward 0.49946892261505127, 0.7691146731376648, -0.3987397849559784
+10:10:22 ALOOK 0 lifts are up
+10:10:22 ALOOK a mech of 91 studs
+10:10:22 ALOOK 1 mechs far away have a dark patch under them
+10:10:28 ALOOK 8 signs have a copy in front of the camera
+10:10:28 ALOOK shows hero with 308 small things and 107 patches, 1920 x 1080
+10:10:30 ALOOK speed 61 frames a second, GPU 0.0054, CPU 0.0085, 1419 draw calls, 5697671 triangles, shadows 0 calls, 0 triangles
+10:10:30 ALOOK OK view hero, 9 s 
+10:10:33 LIGHT 2: ambient 0.448627, 0.454902, 0.476863, density 0.07500000298023224, haze 0.75, contrast 0.28999999165534973
+10:10:37 LIGHT 3: ambient 0.36451, 0.369608, 0.387451, density 0.07500000298023224, haze 0.75, contrast 0.3400000035762787
+10:10:41 ALOOK the sun stands toward 0.49946892261505127, 0.7691146731376648, -0.3987397849559784
+10:10:41 ALOOK 0 lifts are up
+10:10:41 ALOOK a mech of 91 studs
+10:10:41 ALOOK 1 mechs far away have a dark patch under them
+10:10:49 ALOOK 9 signs have a copy in front of the camera
+10:10:49 ALOOK shows near with 222 small things and 144 patches, 1920 x 1080
+10:10:51 ALOOK speed 60 frames a second, GPU 0.0037, CPU 0.0074, 1055 draw calls, 8619899 triangles, shadows 0 calls, 0 triangles
+10:10:51 ALOOK OK view near, 10 s 
+10:10:55 LIGHT 2: ambient 0.448627, 0.454902, 0.476863, density 0.07500000298023224, haze 0.75, contrast 0.3400000035762787
+10:10:58 LIGHT 3: ambient 0.36451, 0.369608, 0.387451, density 0.07500000298023224, haze 0.75, contrast 0.39000001549720764
+10:11:02 ALOOK the sun stands toward 0.49946892261505127, 0.7691146731376648, -0.3987397849559784
+10:11:02 ALOOK 0 lifts are up
+10:11:03 ALOOK a mech of 91 studs
+10:11:03 ALOOK 0 mechs far away have a dark patch under them
+10:11:09 ALOOK 1 signs have a copy in front of the camera
+10:11:09 ALOOK shows town_in with 677 small things and 106 patches, 1920 x 1080
+10:11:11 ALOOK speed 61 frames a second, GPU 0.0034, CPU 0.0049, 733 draw calls, 1043475 triangles, shadows 0 calls, 0 triangles
+10:11:11 ALOOK OK view town_in, 9 s 
+10:11:14 LIGHT 2: ambient 0.448627, 0.454902, 0.476863, density 0.07500000298023224, haze 0.75, contrast 0.39000001549720764
+10:11:17 LIGHT 3: ambient 0.36451, 0.369608, 0.387451, density 0.07500000298023224, haze 0.75, contrast 0.4400000274181366
+10:11:48 ALOOK the sun stands toward 0.49946892261505127, 0.7691146731376648, -0.3987397849559784
+10:11:48 ALOOK 0 lifts are up
+10:11:49 ALOOK a mech of 91 studs
+10:11:49 ALOOK 1 mechs far away have a dark patch under them
+10:11:55 ALOOK 10 signs have a copy in front of the camera
+10:11:55 ALOOK shows air2 with 184 small things and 101 patches, 1920 x 1080
+10:11:57 ALOOK speed 45 frames a second, GPU 0.0083, CPU 0.0220, 2393 draw calls, 12072724 triangles, shadows 0 calls, 0 triangles
+10:11:57 ALOOK OK view air2, 9 s 
+10:12:00 LIGHT 2: ambient 0.448627, 0.454902, 0.476863, density 0.07500000298023224, haze 0.75, contrast 0.14000000059604645
+10:12:04 LIGHT 3: ambient 0.36451, 0.369608, 0.387451, density 0.07500000298023224, haze 0.75, contrast 0.1899999976158142
+10:12:09 ALOOK the sun stands toward 0.49946892261505127, 0.7691146731376648, -0.3987397849559784
+10:12:09 ALOOK 0 lifts are up
+10:12:09 ALOOK a mech of 91 studs
+10:12:09 ALOOK 1 mechs far away have a dark patch under them
+10:12:15 ALOOK 10 signs have a copy in front of the camera
+10:12:15 ALOOK shows air with 170 small things and 107 patches, 1920 x 1080
+10:12:17 ALOOK speed 60 frames a second, GPU 0.0065, CPU 0.0130, 2366 draw calls, 12823634 triangles, shadows 0 calls, 0 triangles
+10:12:17 ALOOK OK view air, 9 s 
+10:12:21 LIGHT 2: ambient 0.448627, 0.454902, 0.476863, density 0.07500000298023224, haze 0.75, contrast 0.14000000059604645
+10:12:25 LIGHT 3: ambient 0.36451, 0.369608, 0.387451, density 0.07500000298023224, haze 0.75, contrast 0.1899999976158142
+10:12:29 ALOOK the sun stands toward 0.49946892261505127, 0.7691146731376648, -0.3987397849559784
+10:12:29 ALOOK 0 lifts are up
+10:12:29 ALOOK a mech of 91 studs
+10:12:29 ALOOK 1 mechs far away have a dark patch under them
+10:12:35 ALOOK 8 signs have a copy in front of the camera
+10:12:36 ALOOK shows hero with 308 small things and 107 patches, 1920 x 1080
+10:12:38 ALOOK speed 60 frames a second, GPU 0.0055, CPU 0.0087, 1420 draw calls, 5697672 triangles, shadows 0 calls, 0 triangles
+10:12:38 ALOOK OK view hero, 9 s 
+10:12:41 LIGHT 2: ambient 0.448627, 0.454902, 0.476863, density 0.07500000298023224, haze 0.75, contrast 0.14000000059604645
+10:12:45 LIGHT 3: ambient 0.36451, 0.369608, 0.387451, density 0.07500000298023224, haze 0.75, contrast 0.1899999976158142
+10:12:49 ALOOK the sun stands toward 0.49946892261505127, 0.7691146731376648, -0.3987397849559784
+10:12:49 ALOOK 0 lifts are up
+10:12:49 ALOOK a mech of 91 studs
+10:12:49 ALOOK 1 mechs far away have a dark patch under them
+10:12:55 ALOOK 9 signs have a copy in front of the camera
+10:12:56 ALOOK shows near with 222 small things and 144 patches, 1920 x 1080
+10:12:58 ALOOK speed 60 frames a second, GPU 0.0054, CPU 0.0071, 1055 draw calls, 8619899 triangles, shadows 0 calls, 0 triangles
+10:12:58 ALOOK OK view near, 9 s 
+10:13:01 LIGHT 2: ambient 0.448627, 0.454902, 0.476863, density 0.07500000298023224, haze 0.75, contrast 0.14000000059604645
+10:13:05 LIGHT 3: ambient 0.36451, 0.369608, 0.387451, density 0.07500000298023224, haze 0.75, contrast 0.1899999976158142
+10:13:10 ALOOK the sun stands toward 0.49946892261505127, 0.7691146731376648, -0.3987397849559784
+10:13:10 ALOOK 0 lifts are up
+10:13:10 ALOOK a mech of 91 studs
+10:13:10 ALOOK 0 mechs far away have a dark patch under them
+10:13:16 ALOOK 1 signs have a copy in front of the camera
+10:13:16 ALOOK shows town_in with 677 small things and 106 patches, 1920 x 1080
+10:13:18 ALOOK speed 60 frames a second, GPU 0.0034, CPU 0.0050, 732 draw calls, 1043474 triangles, shadows 0 calls, 0 triangles
+10:13:18 ALOOK OK view town_in, 9 s 
+10:13:21 LIGHT 2: ambient 0.448627, 0.454902, 0.476863, density 0.07500000298023224, haze 0.75, contrast 0.14000000059604645
+10:13:26 LIGHT 3: ambient 0.36451, 0.369608, 0.387451, density 0.07500000298023224, haze 0.75, contrast 0.1899999976158142
+10:13:47 ALOOK the sun stands toward 0.49946892261505127, 0.7691146731376648, -0.3987397849559784
+10:13:47 ALOOK 0 lifts are up
+10:13:47 ALOOK a mech of 91 studs
+10:13:47 ALOOK 1 mechs far away have a dark patch under them
+10:13:53 ALOOK 6 signs have a copy in front of the camera
+10:13:54 ALOOK shows quarry_in with 100 small things and 107 patches, 1920 x 1080
+10:13:56 ALOOK speed 58 frames a second, GPU 0.0061, CPU 0.0164, 1344 draw calls, 7241614 triangles, shadows 0 calls, 0 triangles
+10:13:56 ALOOK OK view quarry_in, 9 s 
+10:13:59 LIGHT 2: ambient 0.448627, 0.454902, 0.476863, density 0.07500000298023224, haze 0.75, contrast 0.14000000059604645
+10:14:02 LIGHT 3: ambient 0.36451, 0.369608, 0.387451, density 0.07500000298023224, haze 0.75, contrast 0.1899999976158142
+10:14:02 LIGHT 3 quarry_in: ambient 0.36451, 0.369608, 0.387451, density 0.07500000298023224, haze 0.75, contrast of the active correction LookGrade found 0.05000000074505806, now 0.10000000149011612
+10:14:06 ALOOK the sun stands toward 0.49946892261505127, 0.7691146731376648, -0.3987397849559784
+10:14:06 ALOOK 0 lifts are up
+10:14:07 ALOOK a mech of 91 studs
+10:14:07 ALOOK 1 mechs far away have a dark patch under them
+10:14:13 ALOOK 10 signs have a copy in front of the camera
+10:14:13 ALOOK shows air2 with 184 small things and 101 patches, 1920 x 1080
+10:14:15 ALOOK speed 46 frames a second, GPU 0.0080, CPU 0.0213, 2378 draw calls, 12059676 triangles, shadows 0 calls, 0 triangles
+10:14:15 ALOOK OK view air2, 9 s 
+10:14:18 LIGHT 2: ambient 0.448627, 0.454902, 0.476863, density 0.07500000298023224, haze 0.75, contrast 0.14000000059604645
+10:14:21 LIGHT 3: ambient 0.36451, 0.369608, 0.387451, density 0.07500000298023224, haze 0.75, contrast 0.1899999976158142
+10:14:21 LIGHT 3 air2: ambient 0.36451, 0.369608, 0.387451, density 0.07500000298023224, haze 0.75, contrast of the active correction LookGrade found 0.05000000074505806, now 0.10000000149011612
+10:14:26 ALOOK the sun stands toward 0.49946892261505127, 0.7691146731376648, -0.3987397849559784
+10:14:26 ALOOK 0 lifts are up
+10:14:26 ALOOK a mech of 91 studs
+10:14:26 ALOOK 1 mechs far away have a dark patch under them
+10:14:32 ALOOK 10 signs have a copy in front of the camera
+10:14:32 ALOOK shows air with 170 small things and 107 patches, 1920 x 1080
+10:14:34 ALOOK speed 61 frames a second, GPU 0.0065, CPU 0.0129, 2366 draw calls, 12823634 triangles, shadows 0 calls, 0 triangles
+10:14:34 ALOOK OK view air, 9 s 
+10:14:37 LIGHT 2: ambient 0.448627, 0.454902, 0.476863, density 0.07500000298023224, haze 0.75, contrast 0.14000000059604645
+10:14:40 LIGHT 3: ambient 0.36451, 0.369608, 0.387451, density 0.07500000298023224, haze 0.75, contrast 0.1899999976158142
+10:14:40 LIGHT 3 air: ambient 0.36451, 0.369608, 0.387451, density 0.07500000298023224, haze 0.75, contrast of the active correction LookGrade found 0.05000000074505806, now 0.10000000149011612
+10:14:45 ALOOK the sun stands toward 0.49946892261505127, 0.7691146731376648, -0.3987397849559784
+10:14:45 ALOOK 0 lifts are up
+10:14:45 ALOOK a mech of 91 studs
+10:14:45 ALOOK 1 mechs far away have a dark patch under them
+10:14:51 ALOOK 8 signs have a copy in front of the camera
+10:14:51 ALOOK shows hero with 308 small things and 107 patches, 1920 x 1080
+10:14:53 ALOOK speed 61 frames a second, GPU 0.0053, CPU 0.0086, 1419 draw calls, 5697671 triangles, shadows 0 calls, 0 triangles
+10:14:53 ALOOK OK view hero, 9 s 
+10:14:56 LIGHT 2: ambient 0.448627, 0.454902, 0.476863, density 0.07500000298023224, haze 0.75, contrast 0.14000000059604645
+10:14:59 LIGHT 3: ambient 0.36451, 0.369608, 0.387451, density 0.07500000298023224, haze 0.75, contrast 0.1899999976158142
+10:14:59 LIGHT 3 hero: ambient 0.36451, 0.369608, 0.387451, density 0.07500000298023224, haze 0.75, contrast of the active correction LookGrade found 0.05000000074505806, now 0.10000000149011612
+10:15:04 ALOOK the sun stands toward 0.49946892261505127, 0.7691146731376648, -0.3987397849559784
+10:15:04 ALOOK 0 lifts are up
+10:15:04 ALOOK a mech of 91 studs
+10:15:04 ALOOK 1 mechs far away have a dark patch under them
+10:15:10 ALOOK 9 signs have a copy in front of the camera
+10:15:10 ALOOK shows near with 222 small things and 144 patches, 1920 x 1080
+10:15:12 ALOOK speed 60 frames a second, GPU 0.0053, CPU 0.0075, 1055 draw calls, 8619899 triangles, shadows 0 calls, 0 triangles
+10:15:12 ALOOK OK view near, 9 s 
+10:15:15 LIGHT 2: ambient 0.448627, 0.454902, 0.476863, density 0.07500000298023224, haze 0.75, contrast 0.14000000059604645
+10:15:18 LIGHT 3: ambient 0.36451, 0.369608, 0.387451, density 0.07500000298023224, haze 0.75, contrast 0.1899999976158142
+10:15:18 LIGHT 3 near: ambient 0.36451, 0.369608, 0.387451, density 0.07500000298023224, haze 0.75, contrast of the active correction LookGrade found 0.05000000074505806, now 0.10000000149011612
+10:15:23 ALOOK the sun stands toward 0.49946892261505127, 0.7691146731376648, -0.3987397849559784
+10:15:23 ALOOK 0 lifts are up
+10:15:23 ALOOK a mech of 91 studs
+10:15:23 ALOOK 0 mechs far away have a dark patch under them
+10:15:29 ALOOK 1 signs have a copy in front of the camera
+10:15:30 ALOOK shows town_in with 677 small things and 106 patches, 1920 x 1080
+10:15:32 ALOOK speed 61 frames a second, GPU 0.0035, CPU 0.0051, 732 draw calls, 1043474 triangles, shadows 0 calls, 0 triangles
+10:15:32 ALOOK OK view town_in, 9 s 
+10:15:35 LIGHT 2: ambient 0.448627, 0.454902, 0.476863, density 0.07500000298023224, haze 0.75, contrast 0.14000000059604645
+10:15:38 LIGHT 3: ambient 0.36451, 0.369608, 0.387451, density 0.07500000298023224, haze 0.75, contrast 0.1899999976158142
+10:15:38 LIGHT 3 town_in: ambient 0.36451, 0.369608, 0.387451, density 0.07500000298023224, haze 0.75, contrast of the active correction LookGrade found 0.05000000074505806, now 0.10000000149011612
+
+Notes on the light trial:
+- A view sets the light back to the original. Light lines before 10:09:04 belong to a first round that showed the original light, and those pictures were thrown away.
+- Light 3 adds contrast each time it runs again, so a second round had too high values. Those pictures were thrown away too.
+- light_try.luau changes the contrast of a color correction that is switched off. The active one is LookGrade (0.05). For the light3 pictures I set LookGrade to 0.10, see the lines 'LIGHT 3 <view>'.
+- light2 pictures: LIGHT 2 values, LookGrade unchanged at 0.05.
 
 Red errors:
 09:25:49 Asset (Image) "rbxasset://fonts/families/Inconsolata.json" load failed: Failed to resolve texture format | 7b 0a 09 22 6e 61 6d 65 22 3a 20 22 49 6e 63 6f 6e 73 6f 6c 61 74 61 22 2c 0a 09 22 66 61 63 65 73 22 3a 20 5b 0a 09 09 7b 0a 09 09 09 22 6e 61 6d 65 22 3a 20 22 45 78 74 72 61 20 4c 69 67 68     {.."name": "Inconsolata",.."faces": [...{...."name": "Extra Ligh
@@ -331,4 +648,4 @@ Red errors:
 09:33:49 Asset (Image) "https://assetdelivery.roblox.com/v1/asset?id=2" load failed in Workspace.SoloYard.SpawnPoints.Spawn28.Platform.LiftSand.Texture: Invalid image or texture.
 09:33:49 Asset (Image) "https://assetdelivery.roblox.com/v1/asset?id=2" load failed in Workspace.SoloYard.SpawnPoints.Spawn28.Platform.LiftSand.Texture: Request asset was not found
 
-Studio memory, highest: 13.3 GB. Free memory of the PC, lowest: 18.9 GB
+Studio memory, highest: 14.0 GB. Free memory of the PC, lowest: 18.9 GB
