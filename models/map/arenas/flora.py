@@ -102,14 +102,14 @@ class Tree:
             base = [mid + (p - mid) * 0.82 - n * 0.3 for p in (a, b, d)]
             self.add(role, base + [tip], [[0, 1, 3], [1, 2, 3], [2, 0, 3]])
 
-    def meshes(self):
+    def meshes(self, round_leaves=False):
         out = []
         for role, (V, F) in self.geo.items():
             me = bpy.data.meshes.new(f"tree_{role}")
             me.from_pydata([tuple(v) for v in V], [], F)
             me.validate()
             me.polygons.foreach_set("use_smooth", [True] * len(me.polygons))
-            me.set_sharp_from_angle(angle=math.radians(50 if role != "wood" else 62))
+            me.set_sharp_from_angle(angle=math.radians(62 if role == "wood" else 180 if round_leaves else 50))
             me.update()
             out.append((role, me))
         return out
@@ -617,6 +617,61 @@ def oak(seed, height, spread):
     return make
 
 
+def puff(t, role, centre, size, detail=2):
+    """A round lumpy bunch of leaves of one green, so it stays smooth all over."""
+    c, r = Vector(centre), t.r
+    bm = bmesh.new()
+    bmesh.ops.create_icosphere(bm, subdivisions=detail, radius=1.0)
+    bm.verts.ensure_lookup_table()
+    off = Vector((r.uniform(-50, 50), r.uniform(-50, 50), r.uniform(-50, 50)))
+    V = []
+    for v in bm.verts:
+        u = v.co.normalized()
+        m = 1 + 0.6 * noise.noise(u * 2.3 + off) + r.uniform(-0.07, 0.09)
+        V.append(c + Vector((u.x * size[0], u.y * size[1], u.z * size[2] * (0.65 if u.z < 0 else 1.0))) * m)
+    F = [[v.index for v in f.verts] for f in bm.faces]
+    bm.free()
+    t.add(role, V, F)
+
+
+def meadow_tree(seed, height, wide, lift, bunches):
+    """A round leafy tree of the chalk hills: a forked trunk and a full, broken crown of bunches, with small sprigs that stick
+    out of its outline. `wide` and `lift` are its half width and the height of the middle of its crown, in shares of the height."""
+
+    def make():
+        t = Tree(seed)
+        r, H = t.r, height
+        fork = Vector((r.uniform(-0.03, 0.03) * H, 0, H * (lift - 0.28)))
+        t.tube(
+            [(0, 0, -4), (0, 0, 2.2), (H * 0.02, H * 0.01, H * 0.14), fork],
+            [H * 0.075, H * 0.056, H * 0.046, H * 0.04],
+            7,
+            flare=0.8,
+        )
+        middle = Vector((0, 0, H * lift))
+        ends = [middle + Vector((0, 0, H * 0.17))]
+        for k in range(bunches):
+            a = k * 2.4 + r.uniform(-0.4, 0.4)
+            far = wide * H * r.uniform(0.55, 0.95)
+            ends.append(middle + Vector((math.cos(a) * far, math.sin(a) * far, H * r.uniform(-0.16, 0.14))))
+        for number, end in enumerate(ends):
+            if number % 2:
+                elbow = fork.lerp(end, 0.55) + Vector((0, 0, -0.03 * H))
+                t.tube([fork, elbow, end], [H * 0.03, H * 0.019, H * 0.006], 4)
+            size = H * wide * r.uniform(0.4, 0.62)
+            # Dark bunches hang low and fresh ones catch the light on top.
+            high = (end.z - middle.z) / H
+            role = "leaf" if high < -0.05 else "leaf3" if high > 0.06 else "leaf2"
+            puff(t, role, end, (size, size, size * 0.8))
+            for _ in range(4):  # smaller bunches that break the outline
+                out = Vector((r.uniform(-1, 1), r.uniform(-1, 1), r.uniform(-0.6, 1))).normalized()
+                small = size * r.uniform(0.3, 0.48)
+                puff(t, role, end + out * size * 0.98, (small, small, small * 0.8), 1)
+        return t.meshes(round_leaves=True)
+
+    return make
+
+
 def poplar(seed, height):
     """A slim poplar, a column of upright clusters on a straight trunk."""
 
@@ -672,8 +727,13 @@ def bare_tree(seed, height):
 
 KINDS = {
     "autumn": [A, B, C],
-    # Watch Hill: an oak, a poplar, a low wide tree and a dead one (chalk_trees in open_ground.py).
-    "green": [oak(31, 58, 1.0), poplar(7, 84), oak(44, 42, 1.25), bare_tree(19, 56)],
+    # Watch Hill: a full round tree, a tall one, a low wide one and a dead one (chalk_trees in open_ground.py).
+    "green": [
+        meadow_tree(31, 58, 0.36, 0.66, 8),
+        meadow_tree(7, 76, 0.26, 0.64, 7),
+        meadow_tree(44, 42, 0.5, 0.64, 9),
+        bare_tree(19, 56),
+    ],
     "snow": [pine(5, 86, 0.27, 20, 0.015), pine(9, 60, 0.36, 15, -0.03), pine(14, 74, 0.22, 20, 0.06, bare=0.75)],
     "burnt": [burnt(4, 62, 0), burnt(12, 46, 1)],
     # A tall spire with a few stubs at its foot, a low wide bed, and two or three that lean to one side.
@@ -685,10 +745,10 @@ _autumn = [("#b5592a", "#d08a3e"), ("#8f3530", "#b5523c"), ("#b8943a", "#d8b458"
 # A fifth duller than the landmark's, so the one in the middle stays special.
 _crystal = [("#8c64b0", "#57387e"), ("#915a8d", "#613668"), ("#7a6cae", "#453b7a")]
 _coral = [("#c4775c", "#6c3a30"), ("#c06c78", "#63303e"), ("#b98a58", "#644430")]
-_green = [("#1f4c17", "#4f9a2c"), ("#173f2b", "#38814a")]
+_green = [("#397220", "#4aa526", "#7fc23a"), ("#2f6a36", "#3b933c", "#68b040")]
 COLORS = {
     "autumn": {"wood": "#6b4330", "leaf": _autumn[0][0], "leaf2": _autumn[0][1], "leaves": _autumn},
-    "green": {"wood": "#71492f", "leaf": _green[0][0], "leaf2": _green[0][1], "leaves": _green},
+    "green": {"wood": "#71492f", "leaf": _green[0][0], "leaf2": _green[0][1], "leaf3": _green[0][2], "leaves": _green},
     "snow": {"wood": "#6a4a38", "leaf": "#35654f", "leaf2": "#3f726c", "snow": "#e6eef8"},
     "burnt": {"wood": "#2e2724", "leaf2": "#a8704a"},
     "crystal": {"wood": "#756689", "foot": "#341d5c", "tip": "#bfa4d2", "snow": "#8558ae", "leaves": _crystal},
@@ -699,7 +759,8 @@ COLORS = {
 def tints(kind):
     """The colors that a tree of this kind can have: for each choice, a color for every role."""
     colors = {role: color for role, color in COLORS[kind].items() if role != "leaves"}
-    return [dict(colors, leaf=a, leaf2=b) for a, b in COLORS[kind].get("leaves", [])] or [colors]
+    leaves = COLORS[kind].get("leaves", [])
+    return [dict(colors, **dict(zip(("leaf", "leaf2", "leaf3"), greens))) for greens in leaves] or [colors]
 
 
 def grove(x, y):
