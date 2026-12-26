@@ -1,6 +1,6 @@
 # References in numbers
 
-Claude measured these clips on 2026-12-25 in a browser, for [the critic](CRITIC.md), who can't hear them. Nothing was saved and nobody listened. The clips are suggestions: a sound may be built on another one, as long as it is measured too. Where Justin named a game, the clip comes from it if we found the moment.
+Claude measured these clips on 2026-12-25 and 26 in a browser, for [the critic](CRITIC.md), who can't hear them. Nothing was saved and nobody listened. The clips are suggestions: a sound may be built on another one, as long as it is measured too. Where Justin named a game, the clip comes from it if we found the moment.
 
 - **Second:** where the sound starts in the video, give or take 0.1 s.
 - **20 dB down:** how long it takes until it is that much quieter than its loudest moment, in seconds.
@@ -14,13 +14,11 @@ Claude measured these clips on 2026-12-25 in a browser, for [the critic](CRITIC.
 | Sound | Clip | Second | 20 dB down | Whole | Treble | Pitches | Early, middle, late | Note |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `Hit` | [a shell hits the player's tank in War Thunder, with sparks](https://www.youtube.com/watch?v=vCAdnpFpDF8&t=11s) | 11.9 | 1.2, then the next hit | 53/15/23/9 | -14 | 70, 422, 797, 1758 | 40/19/38/3, 58/13/15/14, 52/14/33/2 |  |
-| `Hit` | [the hit before it, same tank](https://www.youtube.com/watch?v=vCAdnpFpDF8&t=10s) | 10.0 | 1.8 | 33/36/28/3 | -20 | 94, 375, 773, 1430 | 24/48/25/4, 70/15/15/1, 35/18/46/1 |  |
-| `HeavyHit` | [a big metal clang](https://www.youtube.com/watch?v=0uSj7Qaw8-Y&t=2s) | 2.0 | 2.3 | 70/11/13/5 | -19 | 47, 234, 1313, 2133 | 64/14/16/7, 95/3/1/0, 99/0/0/0 |  |
+| `HeavyHit` | [a shell hits the player's tank in War Thunder](https://www.youtube.com/watch?v=vCAdnpFpDF8&t=10s) | 10.0 | 1.8 | 33/36/28/3 | -20 | 94, 375, 773, 1430 | 24/48/25/4, 70/15/15/1, 35/18/46/1 | the next hit comes after 1.8 s |
 | `HitMark` | [the hit marker of Overwatch](https://www.youtube.com/watch?v=-KkysSuEZSQ&t=0s) | 0.1 | 0.3 | 53/15/19/12 | -13 | 94, 211, 469, 1172 | 7/19/51/23, 42/17/27/14, 62/14/13/11 | only if Robocraft's thud is too hard to follow |
 | `Kill` | [the kill sound of Titanfall 2](https://www.youtube.com/watch?v=BPlXiPgiQKw&t=0s) | 0.1 | 1.6 | 58/24/15/4 | -18 | 70, 258, 422, 609 | 62/21/15/3, 56/26/14/4, 55/26/14/5 | only if Robocraft's boom is too hard to follow |
-| `Ram` | [metal in a car crash](https://www.youtube.com/watch?v=JbbpI4nh8kE&t=0s) | 0.7 | 0.5 | 57/15/16/12 | -13 | 47, 164, 234, 609 | 60/15/13/12, 49/16/22/13, 48/13/24/14 |  |
+| `Ram` | [metal in a car crash](https://www.youtube.com/watch?v=JbbpI4nh8kE&t=0s) | 0.7 | 0.5 | 57/15/16/12 | -13 | 47, 164, 234, 609 | 60/15/13/12, 49/16/22/13, 48/13/24/14 | `Ram-g` is made. Justin wants it as quiet as Robocraft's, so we turn it down |
 | `PartBreak` | [a robot blows up in Robocraft](https://www.youtube.com/watch?v=RZ9NkjsIDwM&t=110s) | 110.7 | 0.8 | 64/18/13/5 | -19 | 47, 188, 305, 633 | 63/18/14/5, 72/16/9/3, 53/25/16/6 | the fight is in it |
-| `PartBreak` | [metal that breaks](https://www.youtube.com/watch?v=W7VKQQPk7bg&t=0s) | 0.1 | 2.1 | 43/22/26/9 | -16 | 47, 281, 328, 539 | 19/33/40/8, 33/21/33/13, 73/15/6/7 |  |
 | `ShieldHit` | [a shield that holds in Robocraft](https://www.youtube.com/watch?v=RZ9NkjsIDwM&t=116s) | 116.8 | 0.9 | 77/12/8/4 | -17 | 47, 398, 727, 844 | 81/9/6/4, 77/12/8/3, 66/17/13/4 | the fight is in it |
 | `MissileLock` | [the held tone of the Javelin, Modern Warfare 2](https://www.youtube.com/watch?v=Y-n6rx612hA&t=2s) | 2.1 | 0.9 | 0/0/95/5 | -23 | 2320, 2789, 3023, 3234 | 0/0/96/4, 0/0/95/5, 0/0/94/6 | an octave lower for Justin. Three beeps 0.6 s apart come before it, 11 dB quieter |
 | `LowPower` | [low health in Halo](https://www.youtube.com/watch?v=Dluhm2g5OOU&t=0s) | 0.1 | 0.6 | 0/82/17/0 | -48 | 234, 703, 1172, 1664 | 0/83/17/0, 0/82/18/0, 0/83/17/0 | the same beep every 0.19 s |
@@ -52,15 +50,25 @@ Claude measured these clips on 2026-12-25 in a browser, for [the critic](CRITIC.
 | `CrateOpen4` | [Clash Royale, a legendary card](https://www.youtube.com/watch?v=37nHCjyGhUY&t=0s) | 0.1 | 5.0 | 19/55/20/6 | -15 | 141, 305, 398, 586 | 3/76/12/10, 30/48/19/3, 20/42/32/6 |  |
 | `Fuse` | [the trade-up stamp in CS:GO](https://www.youtube.com/watch?v=B05XIJ57O9U&t=5s) | 5.8 | 2.0 | 94/3/1/1 | -20 | 70, 398, 469, 9141 | 91/5/1/2, 99/1/0/0, 100/0/0/0 |  |
 | `Reward` | [a legendary loot box in Overwatch 2](https://www.youtube.com/watch?v=YRjiqBcclL0&t=14s) | 14.5 | 3.0 | 75/9/9/7 | -15 | 47, 211, 328, 492 | 86/3/4/6, 78/8/7/8, 56/20/19/6 |  |
+| `UiHover` | [the side menu of CS:GO slides out under the pointer](https://www.youtube.com/watch?v=gzqEDOwoxQA&t=12s) | 12.8 | 0.16 | 4/2/4/90 | -1 | 7102, 8836, 9258, 12258 | 2/1/4/94, 46/22/8/25, 53/37/7/3 | a breath of air, no tick. Up to half above 3 kHz is fine here. Ours has 0.06 s |
+| `UiPress` | [a click on the arrow of a CS:GO menu, the strip of items moves on](https://www.youtube.com/watch?v=gzqEDOwoxQA&t=10s) | 10.8 | 0.26 | 6/5/2/88 | -1 | 9914, 9961, 10008, 10219 | 3/3/1/92, 9/11/3/77, 7/5/1/87 | the click before it, at 8.7 s, has 6/15/2/77. Up to half above 3 kHz is fine here. Ours has 0.15 s |
+| `Countdown` | [the timer of CS:GO while a match waits for its players](https://www.youtube.com/watch?v=y8Czfreo90w&t=3s) | 3.2 | 0.45 | 0/0/99/1 | -23 | 2016, 2391, 4031, 8039 | 0/0/99/1, 0/0/100/0, 0/0/100/0 | the same tick every second, 20 times. An octave lower for Justin, about 1,000 Hz |
+| `Place` | [the latch of a glove box shuts](https://freesound.org/people/j_soundeffects/sounds/635997/) | 0.05 | 0.05 | 1/43/17/40 | -9 | 398, 492, 609, 727 | 1/31/15/53, 0/45/18/37, 3/76/13/7 | less above 3 kHz for Justin |
+| `Remove` | [the same latch opens](https://freesound.org/people/j_soundeffects/sounds/635996/) | 0.05 | 0.27 | 3/60/18/19 | -12 | 258, 375, 469, 633 | 2/42/19/37, 23/55/20/2, 4/71/18/7 | two clicks 0.21 s apart. Less above 3 kHz for Justin |
+| `Turn` | [only the second click of that latch](https://freesound.org/people/j_soundeffects/sounds/635996/) | 0.26 | 0.06 | 4/71/18/7 | -18 | 258, 375, 469, 633 | 3/68/19/9, 3/75/17/4, 11/82/6/0 | |
+| `PlugIn` | [a power-up that charges](https://freesound.org/people/zenosounds/sounds/878449/) | 0.0 | 1.2 | 0/23/51/26 | -12 | 281, 656, 984, 1313 | 0/47/51/2, 0/2/85/13, 0/0/3/96 | it climbs all the way. Less above 3 kHz for Justin |
+| `Unplug` | [power goes down](https://freesound.org/people/noirenex/sounds/159399/) | 0.0 | 1.8 | 29/71/0/0 | -41 | 188, 258, 328, 469 | 1/99/0/0, 48/52/0/0, 83/17/0/0 | it sinks all the way. Ours has 1.2 s |
+| `FightStart` | [a heavy door unlocks](https://pixabay.com/sound-effects/film-special-effects-heavy-door-unlocking-515258/) | 0.15 | 0.8 | 91/6/3/0 | -28 | 47, 305, 492, 586 | 90/6/4/0, 89/6/4/1, 94/5/1/0 | two clacks, the loudest moments are at 0.3 and 0.7 s |
+| `Arena` | [Robocraft's music on Mars](https://www.youtube.com/watch?v=JIR4yolAHxg&t=30s) | 30 | a loop | 81/16/2/1 | -22 | 47, 211, 281, 352 | 81/16/2/1, 81/16/2/1, 81/15/2/1 | slow and electronic, no melody |
+| `Reveal` | [a bow lights up in a Genshin wish](https://www.youtube.com/watch?v=GcOSf9favac&t=5s) | 5.7 | 1.4 | 21/12/25/43 | -11 | 70, 3797, 4055, 4289 | 15/16/36/33, 39/9/15/38, 2/5/11/81 | its dark shape comes at 4.6 s with 48/19/15/19. Ours stays on D5 and has less above 3 kHz |
 
 **Robocraft's own hit and kill** have no row, because they only show as a small rise in a loud fight. Their numbers are in the `measured` lines of [REFERENCES.md](REFERENCES.md), and the critic compares with those.
 
-## Still without a clip
+## Where the clip isn't the game Justin named
 
-Please search for these yourself, then put link and second into your reply, and Claude measures them:
-
-- **`UiHover` and `UiPress`:** [all sounds of the CS:GO menu](https://www.youtube.com/watch?v=hAUtYO3lfkE) has them, going by its title. It didn't play for us. The clip in AGAIN.md has a person talking over it, so its old numbers are speech. Don't use them.
-- **`Countdown`:** in every Fortnite clip music covers the tick.
-- **`Place`, `Remove` and `Turn`:** Robocraft's build videos have music or a voice over them.
+- **`Countdown`:** he named Fortnite, but music covers the tick in every clip we found. [A tick for Fortnite's own editor](https://uefngenerator.space/sounds/sound/countdown-tick) is measured too: 0.2 s, one beep at 1,000 Hz.
+- **`Place`, `Remove` and `Turn`:** he said "However robocraft does it", but its build videos have music or a voice over them. The latch gives all three one family.
 - **`PlugIn` and `Unplug`:** the scene from Ready Player One is full of music.
-- **`FightStart`, `Arena` and `Reveal`:** nothing measured that fits. For `Arena`, [Robocraft's Mars](https://www.youtube.com/watch?v=JIR4yolAHxg) has 82/15/2/1 from 0:30 to 0:40.
+- **`HeavyHit`** had a big metal clang here, though he named War Thunder and World of Tanks. That was our mistake, and he sent `HeavyHit-g` back. The row is a hit from War Thunder now.
+
+**`Arena`** comes with music, because he wants it "However robocraft does it", and Robocraft had music in its matches. By listening he also decides whether matches get music at all.
