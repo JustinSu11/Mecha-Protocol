@@ -495,6 +495,8 @@ def spill(land, wet, yards, taken):
                 fringe[window] |= far < 1.8
     stains[fringe] = arena_export.PATCH
     stains[core] = arena_export.GRAVEL
+    # The acid dried to a crust of sulfur salt all along its banks.
+    stains[away < 24 + noise(46, 90) * 9 + noise(13, 91) * 5] = arena_export.CRUST
 
     def floor(window, out):
         """Slag trodden into the ground: dark in the middle, and one step lighter around that."""

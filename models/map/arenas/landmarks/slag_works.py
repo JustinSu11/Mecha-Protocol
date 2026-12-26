@@ -20,9 +20,10 @@ KINDS = {
     # The water is a murky green with pale foam, and neither glows. Only the streaks and the hot heart are Neon, which comes
     # out 1.7 times brighter, so their colors are dark.
     "murk": dict(code="#4a8034", rough=0.3),
-    "froth": dict(code="#d8ecac", rough=0.5),
+    "froth": dict(code="#dfeec4", rough=0.5),
     "acid": dict(code="#3f860f", rough=0.3, glow=1.5),
-    "core": dict(code="#8fbc3c", rough=0.3, glow=1.5),
+    # The mineral lips of the basins, as at Dallol: sulfur yellow under the pale salt.
+    "sulfur": dict(code="#b39440", rough=0.7, grain=0.16),
 }
 # The burnt trees of this map are charcoal and ash gray. Black forks looked like cut paper.
 flora.COLORS["burnt"] = {"wood": "#5a534f", "leaf2": "#aea59a"}
@@ -55,21 +56,42 @@ def mesh(w, kind, points, triangles):
     all_triangles.extend([(n + a, n + b, n + c) for a, b, c in triangles])
 
 
+# By how much the basins of one step stand higher or lower than each other, or each step is one round disc.
+WAVE = (4, 6, 7, 6, 7)
+
+
+def turned_in(step, a):
+    """Where an angle falls among a step's basins: a half turn of this for each basin."""
+    _, _, count, first = STEPS[step]
+    return a * count / 2 + first + 1.5 * np.sin(a * 2 + step * 1.3) + 0.4 * np.sin(a * 5 + step)
+
+
+def basin_of(step, a):
+    """The number of the basin at an angle, and two numbers from 0 to 1 that are its own."""
+    n = np.mod(np.floor(turned_in(step, a) / math.pi), STEPS[step][2])
+    return n, np.mod(np.sin(n * 12.9898 + step * 78.233) * 43758.5453, 1), np.mod(np.sin(n * 39.425 + step * 11.135) * 24634.6345, 1)
+
+
+def top_of(step, a):
+    return STEPS[step][1] + (basin_of(step, a)[1] - 0.5) * 2 * WAVE[step]
+
+
 def edge_of(step, a):
     """How far out a step's rim lies at an angle, and how far it is from the wall between two basins (0 at the wall)."""
-    far, _, count, first = STEPS[step]
-    # No basin is as wide as the next one.
-    lobe = np.abs(np.sin(a * count / 2 + first + 1.5 * np.sin(a * 2 + step * 1.3) + 0.4 * np.sin(a * 5 + step)))
+    far = STEPS[step][0]
+    # No basin is as wide as the next one, or reaches as far.
+    lobe = np.abs(np.sin(turned_in(step, a)))
     # It reaches much farther to the southwest, where most of the water runs, and is steep on the other side.
     lean = 1 + 0.2 * np.cos(a - 3.9) + 0.09 * np.sin(a * 2 + step * 2.1) + 0.05 * np.sin(a * 3 + step * 4.4)
-    return far * lean * (0.86 + 0.18 * lobe**0.6), lobe
+    return far * lean * (0.75 + 0.26 * lobe**0.5) * (0.92 + 0.11 * basin_of(step, a)[2]), lobe
 
 
 def terraces(r):
     a, out = np.arctan2(r.y, r.x), np.hypot(r.x, r.y)
     out = out + (r.noise.rough(r.x / 45, r.y / 45, r.z / 70, 2) - 0.5) * 9
-    for k, (_, high, _, _) in enumerate(STEPS):
+    for k in range(len(STEPS)):
         rim, lobe = edge_of(k, a)
+        high = top_of(k, a)
         basin = smoothstep(5.0, 8.0, rim - out) * smoothstep(0.08, 0.2, lobe)
         top = high - DEEP * basin
         # Under its lip the wall goes back and hangs in flutes, as dripstone does.
@@ -77,6 +99,38 @@ def terraces(r):
         flutes = np.abs(np.sin(a * rim / 7.5 + r.noise.rough(r.x / 30, r.y / 30, r.z / 90, 2) * 5))
         inset = below * (3 + 5.5 * flutes) - smoothstep(13.0, 24.0, high - r.z) * 7
         r.d = np.minimum(r.d, np.maximum(out - rim + inset, r.z - top).astype(np.float32))
+
+
+def runs(step, around=300):
+    """The angles of a whole turn, cut where one basin ends and the next one starts."""
+    found, last = [], None
+    for a in np.linspace(0, 2 * math.pi, around + 1):
+        n = float(basin_of(step, a)[0])
+        if n != last:
+            found.append([])
+            last = n
+        found[-1].append(float(a))
+    return [one for one in found if len(one) > 1]
+
+
+def lips(w, r):
+    """The rim of each basin: a sharp crest of pale salt, and under it a ragged curtain of sulfur."""
+    for k in range(len(STEPS)):
+        for number, run in enumerate(runs(k)):
+            rows = []
+            for a in run:
+                rim, top = float(edge_of(k, a)[0]), float(top_of(k, a))
+                # Never far from the rim: where the wall is worn through, the search came out at another step.
+                far = min(rim + 5, max(rim - 6, surface(r, 0, 0, top - 1.5, a, rim + 12)))
+                drip = 3.5 + 7 * abs(math.sin(a * 23 + k) * math.sin(a * 9 + k * 2))
+                rows.append(
+                    [
+                        Vector((math.cos(a) * d, math.sin(a) * d, z))
+                        for d, z in ((far + 0.5, top - drip), (far + 1.5, top - 0.8), (far - 1.6, top + 1.1), (far - 4.6, top - 2.3))
+                    ]
+                )
+            ribbon(w, "sulfur", [row[:2] for row in rows])
+            ribbon(w, "crust", [row[1:] for row in rows])
 
 
 def cones(r):
@@ -167,80 +221,96 @@ def glint(w, rows, share=0.3):
 
 
 def jets(w):
-    """What the cones throw up. The water goes up in a sheaf, the wind opens it into a fan to one side, and on its way
-    down it breaks into drops, as at Fly Geyser."""
+    """What the cones throw up, as at Strokkur: a column that is dense at its foot, frays into spears of water and breaks
+    up into clots and drops at the top, which the wind carries to one side."""
     pick = w.random
+    wind = Vector((math.cos(WIND), math.sin(WIND), 0))
     for k, (x, y, high, _, mouth) in enumerate(CONES):
-        up, reach, fall, arcs = ((190, 140, 270, 33), (100, 84, 160, 17), (60, 56, 104, 12), (72, 62, 124, 12))[k]
-        # Its heart is a bright thin core. Around it rise strands of the green body with the core showing between them.
-        def column(angle, off, tall, wide, kind, wave):
-            path, radii = [], []
-            for i in range(17):
-                t = i / 16
-                out = off * mouth * (0.6 + 0.9 * t * t) + math.sin(t * 11 + wave) * mouth * 0.14
-                far = reach * 0.16 * t * t
-                path.append(
-                    Vector(
-                        (
-                            x + math.cos(WIND) * far + math.cos(angle) * out,
-                            y + math.sin(WIND) * far + math.sin(angle) * out,
-                            high - 4 + up * tall * t,
-                        )
-                    )
-                )
-                radii.append(wide * mouth * (1 - 0.45 * t + 0.22 * math.sin(t * 23 + wave * 3)) * (1 - smoothstep(0.9, 1.02, t)) + 0.6)
-            tube(w, kind, path, radii, 9)
+        up, clots, spears, drops = ((180, 270, 11, 190), (110, 130, 7, 90), (68, 75, 5, 50), (82, 90, 6, 60))[k]
 
-        column(0, 0, 1.0, 0.68, "core", k)
-        for n in range(4):
-            column(n * 1.571 + k, 1.1, pick.uniform(0.55, 0.82), 0.5, "murk", n * 2.1)
-        for n in range(4):  # pale froth where the water breaks out
-            column(n * 1.571 + k + 0.6, 1.2, pick.uniform(0.62, 0.95), 0.34, "froth", n * 3.7)
-        for n in range(16):  # soft lumps of froth boiling around the mouth
-            a = n / 16 * 2 * math.pi + pick.uniform(-0.15, 0.15)
-            p = Vector((x + math.cos(a) * mouth * 1.05, y + math.sin(a) * mouth * 1.05, high + pick.uniform(-1, 7)))
-            drop(w, p, Vector((math.cos(a) * 0.4, math.sin(a) * 0.4, 1)), mouth * pick.uniform(0.3, 0.46), "froth")
-        # A crown of splashes around the mouth.
-        for n in range(26):
-            a = n / 26 * 2 * math.pi + pick.uniform(-0.1, 0.1)
-            out = Vector((math.cos(a), math.sin(a), 0))
-            p = Vector((x, y, high + pick.uniform(0, 10))) + out * mouth * pick.uniform(1.3, 2.2)
-            drop(w, p, out + Z * pick.uniform(0.4, 1.6), pick.choice((1.0, 1.6, 2.4)) * mouth / 11, "froth" if n % 3 else "murk")
-        for n in range(arcs):
-            side = (n + 0.5) / arcs * 2 - 1  # from one edge of the fan to the other
-            a = WIND + side * 1.25 + pick.uniform(-0.12, 0.12)
-            strong = pick.uniform(0.5, 1)
-            peak = up * (1 - 0.45 * side * side) * (0.55 + 0.45 * strong)
-            out = reach * (0.35 + 0.65 * strong) * (1 - 0.3 * abs(side))
-            # Up to its peak at t = 1, then down as far below the mouth as `fall`.
-            end = 1 + math.sqrt((peak + fall * pick.uniform(0.55, 1)) / peak)
-            start = Vector((x + math.cos(a + 1.57) * mouth * 0.4 * side, y + math.sin(a + 1.57) * mouth * 0.4 * side, high - 3))
+        def middle(t):
+            return Vector((x, y, high - 4 + up * t)) + wind * up * 0.16 * t * t
 
-            def at(t):
-                far = out * t / end
-                return start + Vector((math.cos(a) * far, math.sin(a) * far, peak * (2 * t - t * t)))
+        def around(a):
+            return Vector((math.cos(a), math.sin(a), 0))
 
-            whole = 1.05 + 0.5 * strong  # where it stops being one jet
-            thick = mouth * 0.55
-            kind = ("froth", "murk", "froth", "acid")[n % 4]
-            tube(w, kind, [at(i / 9 * whole) for i in range(10)], [thick * (1 - 0.65 * i / 9) for i in range(10)], 6)
-            t = whole
-            while t < end:
-                size = pick.choice((0.6, 0.6, 0.9, 0.9, 1.3, 1.8)) * mouth / 11
-                p = at(t) + Vector([pick.uniform(-1, 1) * 9 * (t - 0.7) for _ in range(3)])
-                drop(w, p, at(t + 0.05) - at(t - 0.05), size, "froth" if n % 3 else "murk")
-                t += pick.uniform(0.05, 0.11)
+        # The dense heart: a bright core inside a ragged dark body.
+        path = [middle(i / 14 * 0.72) for i in range(15)]
+        tube(w, "acid", path, [mouth * (0.62 - 0.035 * i + 0.1 * math.sin(i * 2.3 + k)) for i in range(15)], 8)
+        # Clots of water, many and thick low down, smaller, paler and farther apart toward the top.
+        for n in range(clots):
+            t = pick.random() ** 1.3 * 0.95
+            a = pick.uniform(0, 2 * math.pi)
+            # It swells toward the top into a head of spray, in bursts one over the other.
+            wide = mouth * (0.6 + 1.5 * t**1.6) * (1 + 0.3 * math.sin(t * 17 + k))
+            p = middle(t) + around(a) * wide * pick.uniform(0.3, 1.0)
+            size = mouth * pick.uniform(0.24, 0.5) * (1.1 - 0.45 * t)
+            # Dark water at the foot, white spray above: dark lumps high up looked like leaves.
+            kind = pick.choice(("murk", "froth") if t < 0.25 else ("froth", "froth", "froth", "froth", "acid") if t < 0.7 else ("froth",))
+            clot(w, p, Z + around(a) * (0.12 + 0.4 * t), size, pick.uniform(1.3, 2.0), kind)
+        # Spears of water that shoot past the rest, so that its top is ragged and no leaf hangs from it.
+        for n in range(spears):
+            a = pick.uniform(0, 2 * math.pi)
+            start = pick.uniform(0.45, 0.85)
+            foot = middle(start) + around(a) * mouth * 0.5
+            end = middle(min(1.15, start + pick.uniform(0.2, 0.35))) + around(a) * mouth * pick.uniform(0.7, 1.9)
+            thick = mouth * pick.uniform(0.14, 0.27)
+            tube(w, "froth", [foot, foot.lerp(end, 0.55), end], [thick, thick * 0.7, 0.2], 5)
+        for n in range(drops):
+            t = pick.uniform(0.45, 1.3)
+            a = pick.uniform(0, 2 * math.pi)
+            p = middle(t) + around(a) * mouth * pick.uniform(0.6, 2.9) + wind * mouth * pick.uniform(0, 2.2) * t
+            size = pick.choice((0.7, 0.9, 1.1, 1.6, 2.3)) * (0.5 + mouth / 28)
+            drop(w, p, Vector((wind.x * 0.3, wind.y * 0.3, -1 if n % 3 else 1)), size, "froth")
+        # Where it breaks out it boils over its mouth.
+        for n in range(22):
+            a = n / 22 * 2 * math.pi + pick.uniform(-0.15, 0.15)
+            p = Vector((x, y, high + pick.uniform(-1, 6))) + around(a) * mouth * pick.uniform(0.8, 1.15)
+            clot(w, p, around(a) * 0.5 + Z, mouth * pick.uniform(0.22, 0.4), 1.5, "froth")
 
 
-def splash_ring(w):
-    """Where the spray comes down, a ring of splashes lies around the foot of the mound."""
+GOLD = (1 + 5**0.5) / 2
+ICO = [Vector(v).normalized() for a in (-1, 1) for b in (-GOLD, GOLD) for v in ((0, a, b), (a, b, 0), (b, 0, a))]
+ICO_FACES = [
+    (i, j, k)
+    for i in range(12)
+    for j in range(i + 1, 12)
+    for k in range(j + 1, 12)
+    if all((ICO[p] - ICO[q]).length < 1.2 for p, q in ((i, j), (j, k), (i, k)))
+]
+
+
+def clot(w, p, way, size, long, kind):
+    """A torn lump of water, drawn out along its way."""
+    way = way.normalized()
+    points = []
+    for v in ICO:
+        out = v * size * w.random.uniform(0.55, 1.45)
+        points.append(p + out + way * out.dot(way) * (long - 1))
+    triangles = []
+    for a, b, c in ICO_FACES:
+        outward = (ICO[b] - ICO[a]).cross(ICO[c] - ICO[a]).dot(ICO[a]) > 0
+        triangles.append((a, b, c) if outward else (a, c, b))
+    mesh(w, kind, points, triangles)
+
+
+def chimneys(w):
+    """Around the foot stand small chimneys of salt that hot water built ring by ring, as on the flats of Dallol."""
     pick = w.random
-    for n in range(150):
-        a = n / 150 * 2 * math.pi + pick.uniform(-0.03, 0.03)
-        rim = float(edge_of(0, a)[0]) + pick.uniform(8, 24)
-        x, y = math.cos(a) * rim, math.sin(a) * rim
-        out = Vector((math.cos(a), math.sin(a), pick.uniform(0.7, 2.2)))
-        drop(w, Vector((x, y, w.ground_at(x, y) + pick.uniform(1, 6))), out, pick.choice((1.0, 1.0, 1.8, 3.0)), "murk" if n % 4 == 0 else "froth")
+    for group in range(22):
+        a = group / 22 * 2 * math.pi + pick.uniform(-0.1, 0.1)
+        far = float(edge_of(0, a)[0]) + pick.uniform(14, 34)
+        for n in range(pick.randint(2, 5)):
+            x = math.cos(a) * far + pick.uniform(-13, 13)
+            y = math.sin(a) * far + pick.uniform(-13, 13)
+            z = w.ground_at(x, y)
+            tall, wide = pick.uniform(5, 19) * (1 if n else 1.25), pick.uniform(2.2, 4.6)
+            lean = Vector((pick.uniform(-0.15, 0.15), pick.uniform(-0.15, 0.15), 0)) * tall
+            path, radii = [], []
+            for i, (t, r) in enumerate(((-0.15, 1.7), (0.08, 1.05), (0.3, 1.2), (0.42, 0.72), (0.68, 0.9), (0.78, 0.55), (1, 0.7), (0.93, 0.3))):
+                path.append(Vector((x, y, z + tall * t)) + lean * t)
+                radii.append(wide * r * pick.uniform(0.85, 1.15))
+            tube(w, ("crust", "crust", "sulfur")[(group + n) % 3], path, radii, 7)
 
 
 def drop(w, p, way, size, kind="froth"):
@@ -272,19 +342,18 @@ def tube(w, kind, path, radii, sides):
 
 def pools(w):
     """The water in the basins: flat, a little under each rim."""
-    around = 260
-    for k, (_, high, _, _) in enumerate(STEPS):
-        rows = []
-        for i in range(around + 1):
-            a = i / around * 2 * math.pi
-            rim = float(edge_of(k, a)[0])
-            inner = float(edge_of(k + 1, a)[0]) - 16 if k + 1 < len(STEPS) else 62.0
-            level = high - 2.0
-            # A line of foam of unlike width along its rim, the murky water inside it.
-            foam = 3.5 + 2.5 * abs(math.sin(a * 11 + k * 2)) + 1.5 * math.sin(a * 29 + k)
-            rows.append([Vector((math.cos(a) * far, math.sin(a) * far, level)) for far in (rim - 4.0, rim - 4.0 - foam, inner)])
-        ribbon(w, "froth", [row[:2] for row in rows])
-        ribbon(w, "murk", [row[1:] for row in rows])
+    for k in range(len(STEPS)):
+        for run in runs(k, 260):
+            rows = []
+            for a in run:
+                rim = float(edge_of(k, a)[0])
+                inner = float(edge_of(k + 1, a)[0]) - 22 if k + 1 < len(STEPS) else 62.0
+                level = float(top_of(k, a)) - 2.0
+                # A line of foam of unlike width along its rim, the murky water inside it.
+                foam = 2.5 + 2.0 * abs(math.sin(a * 11 + k * 2)) + 1.2 * math.sin(a * 29 + k)
+                rows.append([Vector((math.cos(a) * far, math.sin(a) * far, level)) for far in (rim - 4.0, rim - 4.0 - foam, inner)])
+            ribbon(w, "froth", [row[:2] for row in rows])
+            ribbon(w, "murk", [row[1:] for row in rows])
         for _ in range(34 - 4 * k):  # where it boils: groups of small bright bubbles
             a = w.random.uniform(0, 2 * math.pi)
             rim = float(edge_of(k, a)[0])
@@ -294,7 +363,7 @@ def pools(w):
             far = w.random.uniform(inner + 4, rim - 12)
             for _ in range(3):
                 x, y = math.cos(a) * far + w.random.uniform(-4, 4), math.sin(a) * far + w.random.uniform(-4, 4)
-                bubble(w, x, y, high - 1.7, w.random.uniform(0.9, 2.4))
+                bubble(w, x, y, float(top_of(k, a)) - 1.7, w.random.uniform(0.9, 2.4))
 
 
 def bubble(w, x, y, z, size):
@@ -306,8 +375,7 @@ def bubble(w, x, y, z, size):
 def falls(w, r):
     """Where a basin runs over, its water hangs down the wall into the next one."""
     pick = w.random
-    for k, (_, high, _, _) in enumerate(STEPS):
-        low = STEPS[k - 1][1] - 2.0 if k else None
+    for k in range(len(STEPS)):
         angles = [a for a in np.linspace(0, 2 * math.pi, 720, endpoint=False) if edge_of(k, a)[1] > 0.995]
         spots = [a for i, a in enumerate(angles) if i == 0 or a - angles[i - 1] > 0.1]
         for n, a in enumerate(spots):
@@ -315,6 +383,8 @@ def falls(w, r):
             if pick.random() > 0.3 + 0.35 * facing:
                 continue
             a += pick.uniform(-0.07, 0.07)
+            high = float(top_of(k, a))
+            low = float(top_of(k - 1, a)) - 2.0 if k else None
             rim = float(edge_of(k, a)[0])
             bottom = low if low is not None else w.ground_at(math.cos(a) * rim, math.sin(a) * rim) + 0.6
             # A few strands of unlike width, with the wall showing between them.
@@ -323,7 +393,7 @@ def falls(w, r):
                 if strand != 1 and pick.random() < 0.3:
                     continue
                 middle = a + (off + pick.uniform(-2, 2)) / rim
-                rows = []
+                rows, reached = [], {}
                 for i, t in enumerate([-0.2, -0.05] + [i / 8 for i in range(9)]):
                     row = []
                     for j in (-1.0, 0.0, 1.0):
@@ -332,10 +402,15 @@ def falls(w, r):
                         if i == 0:
                             far, z = float(edge_of(k, b)[0]) - 8, high - 1.6
                         elif i == 1:
-                            far, z = surface(r, 0, 0, high - 1.0, b) + 0.4, high + 0.6
+                            own, z = float(edge_of(k, b)[0]), float(top_of(k, b))
+                            far, z = min(own + 5, max(own - 6, surface(r, 0, 0, z - 1.0, b))) + 0.4, z + 0.6
                         else:
                             z = high - 1.5 - (high - 1.5 - bottom) * t
-                            far = max(surface(r, 0, 0, z, b), surface(r, 0, 0, high - 2.0, b) - 1) + 1.0 + (1.2 if not j else 0) + 5 * t * t
+                            far = max(surface(r, 0, 0, max(z, -99 if low is None else low + 5), b), surface(r, 0, 0, high - 2.0, b) - 1) + 1.0 + (1.2 if not j else 0) + 5 * t * t
+                            # Near its foot the rim of the basin below reaches that height, and the water ran out to it as a stripe.
+                            far = min(far, float(edge_of(k, b)[0]) + 5 + 5 * t * t, reached[j] + 3.0)
+                            far = max(far, min(float(edge_of(k, b)[0]) - 5, reached[j]))
+                        reached[j] = far
                         row.append(Vector((math.cos(b) * far, math.sin(b) * far, z)))
                     rows.append(row)
                 ribbon(w, "murk", rows)
@@ -367,7 +442,9 @@ def geyser_stone(w, r):
     """The mound is made of the map's own rock, whose beds of sulfur are yellow. The rims of its basins are paler still."""
     w.stone(r, most=46000, solid=20.0)
     v, f, dark, edge, crust = w.stones["rock"].pop()
-    for _, high, _, _ in STEPS:
+    around = np.arctan2(v[:, 1], v[:, 0])
+    for k in range(len(STEPS)):
+        high = top_of(k, around)
         drip = 3 + 8 * r.noise(v[:, 0] / 7, v[:, 1] / 7, v[:, 2] * 0) ** 2
         rim = smoothstep(high - drip - 2, high - drip + 1, v[:, 2]) * (1 - smoothstep(high + 1, high + 3, v[:, 2]))
         edge = np.maximum(edge, 1.7 * rim * (np.hypot(v[:, 0], v[:, 1]) > 70))
@@ -383,8 +460,9 @@ def geyser(w):
     pools(w)
     falls(w, r)
     streams(w, r)
+    lips(w, r)
     jets(w)
-    splash_ring(w)
+    chimneys(w)
 
 
 # --- the pumps, in meters -------------------------------------------------------------------------------------------

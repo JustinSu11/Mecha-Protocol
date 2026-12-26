@@ -207,16 +207,18 @@ def canals(height, wet, pads):
 # Most of it is a murky green that doesn't glow. Only the small bubbling spots and the streaks are Neon, which comes out about
 # 1.7 times brighter.
 ACID_TONES = (
-    ("#3a6a2c", "SmoothPlastic", False),  # the body
-    ("#62942f", "SmoothPlastic", False),  # the shallows along the shore
-    ("#b4cf78", "SmoothPlastic", False),  # the foam line
-    ("#7d8a35", "SmoothPlastic", True),  # rafts of scum
+    ("#47662f", "Rubber", False),  # the body
+    ("#62843c", "Rubber", False),  # the shallows along the shore
+    ("#c2a94e", "Rubber", True),  # the crust of yellow salt along the shore
+    ("#7d8a35", "Rubber", True),  # rafts of scum
     ([72, 140, 24], "Neon", True),  # bubbles
     ([56, 122, 16], "Neon", False),  # streaks
+    ("#2b4621", "Rubber", True),  # the deep middle
+    ("#d4ceb0", "Rubber", True),  # the white salt on that crust
 )
-BODY, SHALLOW, FOAM, SCUM, BUBBLE, STREAK = range(6)
+BODY, SHALLOW, FOAM, SCUM, BUBBLE, STREAK, DEEPEST, SALT = range(8)
 # How far each tone lies over the body, in studs of the plan, so that no two lie in one plane.
-OVER = (0, 0.06, 0.18, 0.11, 0.25, 0.09)
+OVER = (0, 0.06, 0.18, 0.11, 0.25, 0.09, 0.03, 0.22)
 
 
 def acid_tiles(land):
@@ -252,7 +254,7 @@ def acid_tiles(land):
         if along[-1] < 40:
             continue
         at = lambda s: np.array([np.interp(s, along, points[:, 0]), np.interp(s, along, points[:, 1])])
-        for tone, step, least, most in ((SHALLOW, 22, 26, 40), (FOAM, 14, 9, 15)):
+        for tone, step, least, most in ((SHALLOW, 22, 30, 46),):
             for start in np.arange(0, along[-1], step):
                 first, last = at(start), at(min(start + step, along[-1]))
                 x, y = (first + last) / 2
@@ -262,6 +264,14 @@ def acid_tiles(land):
                     swell = 0.5 + 0.3 * np.sin(start / 47 + x / 90) + 0.2 * np.sin(start / 19 + y / 60)
                     turned = np.degrees(np.arctan2(*(last - first)[::-1]))
                     add(x, y, long + 7, least + (most - least) * swell, tone, turned)
+
+        # Salt grew out from the bank in round cakes of unlike size, white ones on yellow ones, so no rim is a ruled line.
+        for tone, step, least, most in ((FOAM, 15, 17, 30), (SALT, 27, 9, 17)):
+            for start in np.arange(0, along[-1], step):
+                x, y = at(start + random.uniform(0, step * 0.5)) + random.uniform(-3, 3, 2)
+                if near[index(y), index(x)]:
+                    size = random.uniform(least, most)
+                    add(x, y, size, size, tone)
 
     inside = ndimage.distance_transform_edt(wet) * cell
     far = lambda x, y: float(inside[index(y), index(x)])
@@ -277,6 +287,10 @@ def acid_tiles(land):
                 put = np.r_[put, [(x, y)]]
         return put
 
+    # Darker toward the middle.
+    for x, y in spots(50, 44):
+        size = min(float(random.uniform(76, 110)), 1.5 * far(x, y))
+        add(x, y, size, size, DEEPEST)
     # Scum: a large round raft with smaller ones that broke off it.
     for x, y in spots(95, 16):
         size = min(float(random.choice((11, 18, 30), p=(0.45, 0.37, 0.18))), 1.6 * far(x, y))
@@ -304,7 +318,7 @@ def acid_tiles(land):
                 break
             add((x + a) / 2, (y + b) / 2, 22, 1.2 + 1.4 * (k % 2 == 0), STREAK, np.degrees(way))
             x, y = a, b
-    print(len(found), "tiles of acid, by tone", [sum(t[5] == k for t in found) for k in range(6)])
+    print(len(found), "tiles of acid, by tone", [sum(t[5] == k for t in found) for k in range(8)])
     return found
 
 
@@ -623,8 +637,8 @@ def main(name):
     if name == "crevasse":
         land["stains"] = ochre(land)
         print(name, "drifts on", round(float((land["stains"] > 0).mean()) * 100, 1), "% of the map")
-    if name == "slag_works":  # a narrow dark rim, wet from the acid
-        land["shore"] = land["shore"] & ndimage.binary_dilation(second[:-1, :-1], iterations=4)
+    if name == "slag_works":  # no dark rim: its bank is a crust of salt (spill() in open_ground.py)
+        land["shore"] = np.zeros_like(land["shore"])
     if name == "dry_dock":  # before what is placed, so footprints take the color of the ground under them
         land["stains"] = sea_floor(second, pads, ground["sites"])
     if name == "glacier":  # a rim of rime, so the ice doesn't end against the snow in a hard line
