@@ -1,0 +1,200 @@
+--!strict
+-- The best part of a crate, as the real 3D part with its own effects. It shoots up out of the open crate as a bright shape
+-- that spins, and turns into itself when its name shows. Rays turn behind it. `Shared.Celebration` has the timing.
+local GuiService = game:GetService("GuiService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Celebration = require(Shared:WaitForChild("Celebration"))
+local FxImages = require(Shared:WaitForChild("FxImages"))
+local PartBlock = require(Shared:WaitForChild("PartBlock"))
+local Bursts = require(script.Parent:WaitForChild("Bursts"))
+local PartAuras = require(script.Parent:WaitForChild("PartAuras"))
+local PlayerSettings = require(script.Parent:WaitForChild("PlayerSettings"))
+local ShowpiecePlayer = require(script.Parent:WaitForChild("ShowpiecePlayer"))
+
+local CratePrize = {}
+
+-- The part gets as big as it can be within this width and height, in studs. A crate is 12 wide.
+CratePrize.WIDE, CratePrize.HIGH = 12, 7.5
+-- It comes out this small, and is whole after this many seconds.
+local STARTS, GROWS = 0.35, 0.3
+-- It leans toward the player and starts turned to the side, in radians, so its shape is easy to read.
+local LEANS, TURNED = 0.16, 0.6
+-- Phones and players who want less motion get this share of the rays.
+local LIGHT_SHARE = 0.5
+-- The rays: how long, how wide at their end, how bright, and how fast they turn, in radians a second.
+local RAY_LONG, RAY_WIDE, RAY_BRIGHT, RAY_TURNS = 15, 4.5, 0.42, 0.35
+local SPARKLE = "rbxasset://textures/particles/sparkles_main.dds"
+local WHITE = Color3.new(1, 1, 1)
+
+export type Prize = { update: (now: number) -> (), destroy: () -> () }
+
+-- `from` is the place inside the crate and `to` the place above it, both looking at the player. `lightShare` comes from
+-- `Celebration.lightShare`.
+function CratePrize.build(
+	id: string,
+	from: CFrame,
+	to: CFrame,
+	grade: number,
+	color: Color3,
+	lightShare: number,
+	times: Celebration.Times
+): Prize
+	local look = Celebration.look(grade)
+	local isStill = GuiService.ReducedMotionEnabled
+	local isLight = isStill or UserInputService.PreferredInput == Enum.PreferredInput.Touch
+	local pale = color:Lerp(WHITE, 0.55)
+
+	local model = Instance.new("Model")
+	model.Name = "CratePrize"
+	local block = PartBlock.create(id, 1, CFrame.identity)
+	block.Anchored = true
+	block.Parent = model
+	model.PrimaryPart = block
+	local size = model:GetExtentsSize()
+	local fits = math.min(CratePrize.WIDE / math.max(size.X, size.Z), CratePrize.HIGH / size.Y)
+	-- Its own effects count toward its size, so they come after measuring.
+	local _ = ShowpiecePlayer.dress(block, isLight) or PartAuras.dress(block, isLight)
+	model:ScaleTo(fits)
+
+	local shape = Instance.new("Highlight")
+	shape.FillTransparency = 0
+	shape.OutlineTransparency = 1
+	shape.DepthMode = Enum.HighlightDepthMode.Occluded
+	shape.Parent = model
+
+	-- The terrain sits at the middle of the world, so a spot's place in it is also its place in the world.
+	local spots: { Attachment } = {}
+	local function spot(): Attachment
+		local made = Instance.new("Attachment")
+		made.Name = "CratePrize"
+		made.Parent = workspace.Terrain
+		table.insert(spots, made)
+		return made
+	end
+	local middle = spot()
+	local rays: { { beam: Beam, tip: Attachment, angle: number, long: number } } = {}
+	local count = if isLight then math.ceil(look.rays * LIGHT_SHARE) else look.rays
+	for at = 1, count do
+		local tip = spot()
+		local beam = Instance.new("Beam")
+		-- Half of a soft round glow: its edge at the tip and its middle behind the part.
+		beam.Attachment0, beam.Attachment1 = tip, middle
+		beam.Texture = FxImages.Glow
+		beam.TextureMode = Enum.TextureMode.Stretch
+		beam.TextureLength = 0.5
+		beam.TextureSpeed = 0
+		beam.FaceCamera = true
+		beam.Segments = 1
+		beam.Width0, beam.Width1 = RAY_WIDE, 0.8
+		beam.Color = ColorSequence.new(color)
+		beam.LightEmission = 1
+		beam.LightInfluence = 0
+		beam.Brightness = PlayerSettings.flash(2)
+		-- Behind the part.
+		beam.ZOffset = -4
+		beam.Enabled = false
+		beam.Parent = tip
+		local long = RAY_LONG * (if at % 2 == 0 then 1 else 0.65)
+		table.insert(rays, { beam = beam, tip = tip, angle = at / count * 2 * math.pi, long = long })
+	end
+
+	local halo = Instance.new("ParticleEmitter")
+	halo.Enabled = false
+	halo.Texture = FxImages.Glow
+	halo.Color = ColorSequence.new(color)
+	halo.LightEmission = 1
+	halo.LightInfluence = 0
+	halo.Rate = 6
+	halo.Lifetime = NumberRange.new(0.6)
+	halo.Speed = NumberRange.new(0)
+	halo.LockedToPart = true
+	halo.Size = NumberSequence.new(12 + 3 * Celebration.strength(grade))
+	halo.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(0.5, 1 - 0.3 * lightShare),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	halo.ZOffset = -5
+	halo.Parent = middle
+
+	-- Small lights that flash up on the part itself.
+	local glints: ParticleEmitter? = nil
+	if look.glints > 0 then
+		local emitter = Instance.new("ParticleEmitter")
+		emitter.Enabled = false
+		emitter.Texture = SPARKLE
+		emitter.Color = ColorSequence.new(pale)
+		emitter.LightEmission = 1
+		emitter.LightInfluence = 0
+		emitter.Rate = if isLight then look.glints * LIGHT_SHARE else look.glints
+		emitter.Lifetime = NumberRange.new(0.25, 0.5)
+		emitter.Speed = NumberRange.new(0)
+		emitter.Rotation = NumberRange.new(0, 90)
+		emitter.Size = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0),
+			NumberSequenceKeypoint.new(0.5, 1.3),
+			NumberSequenceKeypoint.new(1, 0),
+		})
+		emitter.ZOffset = 3
+		emitter.Parent = block
+		glints = emitter
+	end
+
+	local hasShown = false
+	local function update(now: number)
+		local since = now - times.burst
+		if since < 0 then
+			return
+		end
+		if not model.Parent then
+			model.Parent = workspace
+		end
+		local rise = if isStill then 1 else Celebration.rise(since)
+		local place = from.Position:Lerp(to.Position, rise)
+		if not isStill then
+			model:ScaleTo(fits * (STARTS + (1 - STARTS) * math.min(since / GROWS, 1)))
+		end
+		local turn = TURNED + (if isStill then 0 else Celebration.spin(since))
+		block.CFrame = CFrame.new(place) * to.Rotation * CFrame.Angles(LEANS, 0, 0) * CFrame.Angles(0, turn, 0)
+		middle.Position = place
+
+		-- White at first, then the grade's color, and then the part itself.
+		local left = Celebration.shape(times, now)
+		if left > 0 then
+			local warm = math.clamp(since / math.max(times.show - times.burst, 0.01), 0, 1)
+			shape.FillColor = WHITE:Lerp(pale, warm)
+			shape.FillTransparency = 1 - left
+		elseif shape.Parent then
+			shape:Destroy()
+		end
+
+		local glow = Celebration.glow(times, now)
+		local shown = glow * math.clamp(since / 0.25, 0, 1)
+		for _, it in rays do
+			local angle = it.angle + (if isStill then 0 else now * RAY_TURNS)
+			it.tip.Position = place + to:VectorToWorldSpace(Vector3.new(math.cos(angle), math.sin(angle), 0)) * it.long
+			it.beam.Enabled = shown > 0.01
+			it.beam.Transparency = NumberSequence.new(1 - RAY_BRIGHT * shown * lightShare)
+		end
+		halo.Enabled = glow > 0.4
+		if glints then
+			glints.Enabled = now >= times.show and glow > 0.2
+		end
+		if now >= times.show and not hasShown then
+			hasShown = true
+			local tint = { color.R * 255, color.G * 255, color.B * 255 }
+			Bursts.show(Celebration.shine(grade, tint), CFrame.new(place) * to.Rotation, 1, nil)
+		end
+	end
+	local function destroy()
+		model:Destroy()
+		for _, made in spots do
+			made:Destroy()
+		end
+	end
+	return { update = update, destroy = destroy }
+end
+
+return CratePrize

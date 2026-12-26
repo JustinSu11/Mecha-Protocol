@@ -2216,13 +2216,18 @@ Players can buy a permanent account upgrade for Robux that lets them reroll up t
 
 **Opening a crate**
 
-- Crates drop into the player's dock at mech scale, rattle on a lit pad and burst open. Light leaking through the cracks hints at the grade, and each grade has its own color and sound.
+- Crates slam into the player's dock at mech scale, rattle on a lit pad and burst open, and the real 3D part shoots up out of them. Each grade has its own color and sound.
+- **Openings are quick and full of effects.** Justin asked for "quick opening animations" on 2026-12-26 instead of more long films, and for "more effects" in them. How is Claude's choice, after the loot boxes of Overwatch 2, the drops of Rocket League and the chests of Clash Royale:
+  - Drop: streaks of light behind the crate, a flash, two waves, dust and sparks that skid away. The crate hops once. The camera never shakes.
+  - Strain: white light leaks out of the seam, ribbons of light circle the crate, it draws in motes, and rings run in over the deck faster and faster. The light turns to the color of the grade once, right before the burst, and never shows another grade's color.
+  - Burst: from Warlord on the lid flies off. Rays shoot up around the pad, and the part comes out as a bright shape that spins.
+  - Reveal: the shape turns into the part itself, with its own effects, and its name shows.
 - **The show matches the rarity, and the hangar stays visible behind it.** Justin decided both on 2026-12-21, wants no confetti because it looks childish, and approved [the design](screens/README.md#a-crate-opening). It is a real scene in the hangar that lights it up, never a picture over the screen. The grade of the best part sets the strength. The four groups are Claude's choice:
-  - Junk to Street: dust and a few sparks.
-  - Riot to Siege: a short beam, more sparks and flying scrap.
-  - Warlord to Meltdown: a tall beam, two shockwaves and embers.
-  - Extinction to Calamity: a beam to the roof, lightning and three shockwaves.
-- The short opening takes 5 seconds, and the crate bursts after 2.
+  - Junk to Street, 1.4 seconds: dust, a few sparks and four shafts of light.
+  - Riot to Siege, 2.6 seconds: a short beam, more sparks, flying scrap, one ribbon and rays behind the part.
+  - Warlord to Meltdown, 3.8 seconds: a tall beam, two shockwaves, embers, fire, two ribbons and scrap that floats up.
+  - Extinction to Calamity, 5 seconds: a beam to the roof, lightning, three shockwaves and three ribbons.
+- With Reduced Motion the camera stands still and nothing spins, circles or floats. With "Fewer flashes" there is no lightning, no flicker and less light. Phones get about half of the pieces.
 - **A top part from a Kingpin Crate gets a film of its own.** Justin asked for crate cutscenes like the ones of Genshin Impact, Wuthering Waves, Zenless Zone Zero and Where Winds Meet on 2026-12-23, and approved the first one, for the railgun, on 2026-12-25. It fills the screen, so for these openings it replaces "the hangar stays visible".
   - It starts on a bright day in our yard that turns smoothly into a dark sky while the crate falls, and the crate falls in a straight line. Justin decided this on 2026-12-24 and 2026-12-25.
   - Sky and yard look the same whatever is inside. Only what comes out of the crate shows the weapon: for the railgun, a black hole. A dark outline of a part only comes before the part itself is seen.
@@ -2234,7 +2239,7 @@ Players can buy a permanent account upgrade for Robux that lets them reroll up t
   - Claude's choices: it can be skipped like every opening, whoever turned on Reduced Motion on their device gets the short one, and so does anyone for whom it hasn't loaded after 4 seconds. The screen is black while it loads, and it only starts once every picture that is still on its way comes before its turn. Phones and tablets get its large pictures at half the size, and each picture is only in memory shortly before it shows, because all of them together would fill 1.7 GB. In the yard, only every second gate has a floodlight mast where the film has it, so the other players see it at the gate beside their own. The number over the gate is always that gate's own, also where the black hole bends it. Practice targets and mechs that stand in its way can't be seen until it is over.
 - The server rolls the result before the animation starts. The animation never fakes a near miss.
 - Players can skip it, and can open several crates at once.
-- When the crate bursts, the grade of the best part shows in big letters with its name below. Until then, only the light in the cracks gives the grade away.
+- When the bright shape turns into the part, 0.1 to 1 second after the burst, its grade shows in big letters with its name below. Until then, only the color of the light gives the grade away.
 
 **Server alerts**
 

@@ -1,10 +1,12 @@
 --!strict
--- Justin approved four strengths on 2026-12-21: Junk to Street, Riot to Siege, Warlord to Cataclysm, and Extinction to
--- Forbidden. A crate lands, rattles, bursts after 2 seconds and is over after 5.
+-- Justin approved four strengths on 2026-12-21: Junk to Street, Riot to Siege, Warlord to Meltdown, and Extinction to
+-- Calamity. On 2026-12-26 he asked for quick openings with more effects: a crate slams down, strains and bursts, and the
+-- real part comes out. That takes about 1 second for a common part and at most 5 for the best.
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local rb = require("@lune/roblox")
 local Celebration = require("../src/shared/Celebration")
+local FxImages = require("../src/shared/FxImages")
 local GameSound = require("../src/shared/GameSound")
 local Crates = require("../src/shared/Crates")
 local Vfx = require("../src/shared/Vfx")
@@ -23,15 +25,58 @@ end
 assert(Celebration.look(3).beam == 0 and Celebration.look(9).rings == 2 and Celebration.look(12).rings == 3)
 assert(Celebration.look(9).bolts == 0 and Celebration.look(10).bolts > 0, "only the last group gets lightning")
 
--- The server's alert waits until the crate is open, or it gives the part away.
-assert(Crates.OPENING_TIME == 5 and Celebration.ENDS == 5 and Celebration.BURST == 2)
-assert(Celebration.height(0) == 1 and Celebration.height(0.42) == 0, "it lands after 0.42 seconds")
-assert(Celebration.charge(0.5) == 0 and Celebration.charge(1.9) > 0.9 and Celebration.charge(2) == 0)
-for step = 0, 199 do
-	assert(Celebration.lid(step / 100) < 0.05, "the lid stays shut until the burst, so nobody sees inside")
+-- The rarer the part, the longer the show, and more of everything.
+for at, group in GROUPS do
+	local times = Celebration.time(group[1])
+	assert(times.land > 0 and times.land < times.rattle and times.rattle < times.burst and times.burst < times.show)
+	assert(times.show < times.ends - 0.7, "there is time to see the part and read its name")
+	local before = GROUPS[at - 1]
+	if before then
+		assert(times.ends > Celebration.time(before[1]).ends, "a rarer part gets a longer show")
+		local look, weaker = Celebration.look(group[1]) :: any, Celebration.look(before[1]) :: any
+		for name, amount in look do
+			assert(amount >= weaker[name], `{name} gets less with a rarer part`)
+		end
+	end
 end
-assert(Celebration.lid(2.3) > 0.9 and math.abs(Celebration.lid(4) - 1) < 0.01, "then it swings open")
-assert(Celebration.glow(1.9) == 0 and Celebration.glow(3) == 1 and Celebration.glow(5) == 0, "the light fades out")
+assert(Celebration.time(1).ends <= 1.5, "a common part takes about a second")
+-- The server's alert waits until the crate is open, or it gives the part away.
+assert(Crates.OPENING_TIME == 5 and Celebration.time(12).ends == 5, "the longest show takes 5 seconds")
+for grade = 1, 12 do
+	local times = Celebration.time(grade)
+	assert(Celebration.height(times, 0) == 1 and Celebration.height(times, times.land) == 0, "it lands")
+	assert(Celebration.hop(times, times.land) == 0 and Celebration.hop(times, times.land + 0.08) > 0.5, "it hops")
+	assert(Celebration.hop(times, times.land + 0.2) == 0, "it stands again")
+	assert(Celebration.charge(times, times.land) == 0 and Celebration.charge(times, times.burst) == 0)
+	assert(Celebration.charge(times, times.burst - 0.01) > 0.9, "it strains the most right before the burst")
+	for step = 0, 99 do
+		local now = times.burst * step / 100
+		assert(Celebration.lid(times, now) < 0.05, "the lid stays shut until the burst, so nobody sees inside")
+		assert(Celebration.rise(now - times.burst) == 0, "the part stays inside until the burst")
+	end
+	assert(Celebration.lid(times, times.burst + 0.3) > 0.9, "then it swings open")
+	assert(Celebration.glow(times, times.burst - 0.1) == 0 and Celebration.glow(times, times.show) == 1)
+	assert(Celebration.glow(times, times.ends) == 0, "the light fades out")
+	-- The name stands next to a bright shape first, and next to the part itself soon after.
+	assert(Celebration.shape(times, times.show) == 1 and Celebration.shape(times, times.show + 0.4) == 0)
+	assert(math.abs(Celebration.rise(times.ends - times.burst) - 1) < 0.02, "the part came to rest")
+	-- No near miss: the light is white, then turns once to the true grade and stays there.
+	assert(Celebration.tint(times, times.rattle) == 0 and Celebration.tint(times, times.burst) == 1)
+	local last = 0
+	for step = 0, 300 do
+		local tint = Celebration.tint(times, step / 60)
+		assert(tint >= last and tint - last < 0.6, "the light only turns one way")
+		last = tint
+	end
+	-- The pulses come faster and faster, and all of them before the burst.
+	local beats = Celebration.beats(times, Celebration.look(grade).pulses)
+	for at, beat in beats do
+		assert(beat > times.rattle and beat < times.burst, "a pulse outside the straining")
+		if at > 2 then
+			assert(beat - beats[at - 1] < beats[at - 1] - beats[at - 2], "the pulses get slower")
+		end
+	end
+end
 
 -- Whatever is thrown bounces lower each time, never sinks into the floor and comes to rest.
 local peak, along = 0, 0
@@ -62,7 +107,25 @@ assert(flash(0.2) < flash(1) / 4, "the flash is weaker there too")
 
 -- Each strength keeps to the limits of the other effects.
 for grade = 1, 12 do
-	local burst = Celebration.burst(grade, { 255, 60, 60 }, 1)
+	local red = { 255, 60, 60 }
+	for name, effect in
+		{
+			landing = Celebration.landing(grade),
+			pulse = Celebration.pulse(red),
+			shine = Celebration.shine(grade, red),
+		}
+	do
+		assert(Vfx.puffs(effect, false) <= Vfx.MOST_PUFFS, `{name}: too many particles`)
+		assert(Vfx.puffs(effect, true) <= Vfx.MOST_LIGHT_PUFFS, `{name}: too many particles for a phone`)
+		local has: { [number]: boolean } = {}
+		for _, layer in effect.layers do
+			has[layer.layer] = true
+		end
+		for number = 1, #Vfx.LAYERS do
+			assert(has[number] or effect.skipped[number], `{name}: layer {number} is missing`)
+		end
+	end
+	local burst = Celebration.burst(grade, red, 1)
 	assert(Vfx.puffs(burst, false) <= Vfx.MOST_PUFFS, "too many particles")
 	assert(Vfx.puffs(burst, true) <= Vfx.MOST_LIGHT_PUFFS, "too many particles for a phone")
 	local layers: { [number]: boolean } = {}
@@ -84,6 +147,14 @@ rb.implementMethod("WorldRoot", "BulkMoveTo", function(_, parts: { any }, poses:
 	end
 end)
 rb.implementMethod("Sound", "Play", function() end)
+rb.implementMethod("Model", "GetExtentsSize", function(model)
+	return model.PrimaryPart.Size
+end)
+-- How big the part from the crate is shown.
+local scaled = 1
+rb.implementMethod("Model", "ScaleTo", function(_, scale: number)
+	scaled = scale
+end)
 local world = rb.Instance.new("Workspace")
 local terrain = rb.Instance.new("Terrain")
 terrain.Parent = world
@@ -104,7 +175,26 @@ local modules = {
 		end,
 	},
 	Celebration = Celebration,
+	FxImages = FxImages,
 	GameSound = GameSound,
+	PartBlock = {
+		create = function(id: string)
+			local block = rb.Instance.new("Part")
+			block.Name, block.Size = id, rb.Vector3.new(10, 12, 24)
+			return block
+		end,
+	},
+	-- The part has no effects of its own here.
+	PartAuras = {
+		dress = function()
+			return false
+		end,
+	},
+	ShowpiecePlayer = {
+		dress = function()
+			return false
+		end,
+	},
 	Bursts = {
 		show = function()
 			shown += 1
@@ -179,8 +269,11 @@ end
 		}
 	end,
 }
-local CrateBurst =
-	luau.load(fs.readFile("src/client/CrateBurst.luau"), { environment = environment, injectGlobals = true })()
+local function load(name: string): any
+	return luau.load(fs.readFile(`src/client/{name}.luau`), { environment = environment, injectGlobals = true })()
+end
+local CrateBurst, CrateLight, CratePrize = load("CrateBurst"), load("CrateLight"), load("CratePrize")
+local PAD, RED = rb.CFrame.new(50, 20, -70), rb.Color3.new(1, 0.2, 0.2)
 local most: { [string]: number } = {}
 for _, device in { "PC", "Phone", "Still" } do
 	input.PreferredInput = if device == "Phone"
@@ -188,28 +281,65 @@ for _, device in { "PC", "Phone", "Still" } do
 		else rb.Enum.PreferredInput.KeyboardAndMouse
 	settings.ReducedMotionEnabled = device == "Still"
 	for _, grade in { 1, 4, 7, 12 } do
+		local times = Celebration.time(grade)
 		shown = 0
 		table.clear(heard)
-		local burst = CrateBurst.build(rb.CFrame.new(50, 20, -70), 8, grade, rb.Color3.new(1, 0.2, 0.2), 1)
+		local burst = CrateBurst.build(PAD, 8, grade, RED, 1, times)
+		local light = CrateLight.build(PAD, rb.Vector3.new(12, 9, 8), 7, 13, true, grade, RED, times)
+		local prize =
+			CratePrize.build("Any", PAD + rb.Vector3.yAxis * 4, PAD + rb.Vector3.yAxis * 13, grade, RED, 1, times)
 		for frame = 0, 300 do
-			burst.update(frame / 60)
+			local now = frame / 60
+			burst.update(now)
+			light.update(now, 46 * Celebration.height(times, now))
+			prize.update(now)
+			local part = world:FindFirstChild("CratePrize")
+			assert((part ~= nil) == (now >= times.burst), "the part shows before the crate is open")
+			if part and now > times.show + 0.5 then
+				assert(not part:FindFirstChildOfClass("Highlight"), "the part stays a bright shape")
+				local size = part.PrimaryPart.Size * scaled
+				assert(size.X <= 12.01 and size.Y <= 7.51 and size.Z <= 12.01, "the part is too big for the view")
+				assert(size.Z > 11.9 or size.Y > 7.4, "the part is smaller than it could be")
+			end
 		end
-		most[device] = #world.CrateBurst:GetChildren()
-		assert(shown == 2, "the landing and the burst each show once")
+		most[device] = #world.CrateBurst:GetChildren() + #terrain:GetChildren()
+		local pulses = Celebration.look(grade).pulses
+		assert(shown == 3 + pulses, `the landing, {pulses} pulses, the burst and the part each show once, not {shown}`)
 		local opens = { [1] = 1, [4] = 2, [7] = 3, [12] = 4 }
-		assert(table.concat(heard, " ") == `CrateLand CrateRattle CrateOpen{opens[grade]}`, table.concat(heard, " "))
+		assert(
+			table.concat(heard, " ") == `CrateLand CrateRattle no CrateRattle CrateOpen{opens[grade]}`,
+			table.concat(heard, " ")
+		)
 		burst.destroy()
-		assert(not world:FindFirstChild("CrateBurst") and #terrain:GetChildren() == 0, "something was left behind")
+		light.destroy()
+		prize.destroy()
+		assert(#world:GetChildren() == 1 and #terrain:GetChildren() == 0, "something was left behind")
 	end
 end
--- Thanking for a purchase starts later, without a crate that lands or rattles. One that is skipped stops rattling.
-table.clear(heard)
--- Fewer flashes: the best crate opens without its lightning and with less light, and still opens.
+-- A crate that is skipped before it bursts leaves nothing behind either, and stops rattling.
 do
 	input.PreferredInput, settings.ReducedMotionEnabled = rb.Enum.PreferredInput.KeyboardAndMouse, false
+	table.clear(heard)
+	local times = Celebration.time(12)
+	local burst = CrateBurst.build(PAD, 8, 12, RED, 1, times)
+	local light = CrateLight.build(PAD, rb.Vector3.new(12, 9, 8), 7, 13, true, 12, RED, times)
+	local prize = CratePrize.build("Any", PAD, PAD, 12, RED, 1, times)
+	for frame = 0, 60 do
+		burst.update(frame / 60)
+		light.update(frame / 60, 0)
+		prize.update(frame / 60)
+	end
+	burst.destroy()
+	light.destroy()
+	prize.destroy()
+	assert(#world:GetChildren() == 1 and #terrain:GetChildren() == 0, "a skipped crate left something behind")
+	assert(table.concat(heard, " ") == "CrateLand CrateRattle no CrateRattle", table.concat(heard, " "))
+end
+-- Fewer flashes: the best crate opens without its lightning and with less light, and still opens.
+do
 	local function opened(asked: boolean): (number, number)
 		fewer = asked
-		local burst = CrateBurst.build(rb.CFrame.new(50, 20, -70), 8, 12, rb.Color3.new(1, 0.2, 0.2), 1)
+		local burst = CrateBurst.build(PAD, 8, 12, RED, 1, Celebration.time(12))
 		local brightest = 0
 		for frame = 0, 300 do
 			burst.update(frame / 60)
@@ -228,14 +358,15 @@ do
 	local softParts, soft = opened(true)
 	assert(softParts < parts, "The lightning still flashes")
 	assert(soft > 0 and soft < bright, `The light went from {bright} to {soft}`)
-	table.clear(heard)
 end
 
-local thanks = CrateBurst.build(rb.CFrame.new(50, 20, -70), 8, 1, rb.Color3.new(1, 0.2, 0.2), 1)
-for frame = 60, 90 do
+-- Thanking for a purchase has no crate that lands or knocks.
+table.clear(heard)
+local thanks = CrateBurst.build(PAD, 8, 1, RED, 1, Celebration.thanks)
+for frame = 0, 50 do
 	thanks.update(frame / 60)
 end
 thanks.destroy()
 assert(table.concat(heard, " ") == "no CrateRattle", table.concat(heard, " "))
 assert(most.Phone < most.PC and most.Still < most.PC, "a phone and less motion get fewer pieces")
-print("ok: four strengths by rarity, shut until the burst, and over after 5 seconds")
+print("ok: four strengths by rarity, shut until the burst, 1.4 to 5 seconds, and nothing left behind")

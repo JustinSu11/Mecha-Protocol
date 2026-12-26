@@ -123,6 +123,8 @@ Approved by Justin on 2026-12-21. The moving version is on [this canvas](https:/
 | The burst of a Forbidden part | [forbidden](celebration/forbidden.jpg) |
 | The four strengths, from Junk to Forbidden | [strengths](celebration/strengths.jpg) |
 
+Since 2026-12-26 it is quicker and has more effects, as Justin asked. [The design doc](../DESIGN.md) says what happens when. The words stand where they stood.
+
 The same show without a crate thanks for every Robux purchase: "THANK YOU!" with the name of what was bought, in the color of the part's grade, or in gold if it has none.
 
 ## Titles

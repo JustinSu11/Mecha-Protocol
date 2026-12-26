@@ -1,8 +1,8 @@
 --!strict
--- Opens a crate. A few parts have a film: see CrateFilms. For all others a crate drops onto a lit pad in the player's
--- dock, where it rattles and bursts open. The server has already decided what is inside, and the light always shows the
--- true grade. The name of the best part appears when the lid opens. The hangar stays visible the whole time then, as
--- Justin asked on 2026-12-21.
+-- Opens a crate. A few parts have a film: see CrateFilms. For all others a crate slams onto a lit pad in the player's
+-- dock, where it strains and bursts open, and the real part shoots up out of it. That takes 1.4 to 5 seconds, by grade.
+-- Justin asked for quick openings with more effects on 2026-12-26. The server has already decided what is inside, and the
+-- light only ever turns to the true grade. The hangar stays visible the whole time then, as Justin asked on 2026-12-21.
 local Players = game:GetService("Players")
 local GuiService = game:GetService("GuiService")
 local ProximityPromptService = game:GetService("ProximityPromptService")
@@ -26,7 +26,10 @@ local CrateScene = {}
 local FALL_FROM = 46
 local Aura = require(script.Parent:WaitForChild("CrateAura"))
 local Burst = require(script.Parent:WaitForChild("CrateBurst"))
+local Light = require(script.Parent:WaitForChild("CrateLight"))
 local Cases = require(script.Parent:WaitForChild("CrateModels"))
+local Prize = require(script.Parent:WaitForChild("CratePrize"))
+local PlayerSettings = require(script.Parent:WaitForChild("PlayerSettings"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
 -- How far below the mech to look for the dock's deck.
 local DECK_BELOW = 20
@@ -34,6 +37,11 @@ local DECK_BELOW = 20
 local TOP_PLATE = Ui.pick(44, 32)
 -- How far the camera moves in while the crate rattles, in studs.
 local PUSH_IN = 1.6
+-- When the crate bursts, the camera pulls back by this share and looks this far above the middle of the crate, in studs. So
+-- the part has the upper half of the screen, and its name the lower one.
+local PULL_BACK, LOOK_UP = 1.15, 5.5
+-- How far above the pad the middle of the part ends up over a crate's edge, and how far in front of it, toward the player.
+local PRIZE_UP, PRIZE_FRONT = 5, 2.5
 -- The room the camera keeps when there is no crate on the pad, in studs.
 local NO_CRATE = Vector3.new(16, 11, 12)
 -- On a short screen the camera stands this much farther back and looks down by this angle, in radians. That keeps the
@@ -80,8 +88,9 @@ type Show = {
 	heading: string,
 	big: string,
 	small: string,
-	from: number,
-	ends: number,
+	times: Celebration.Times,
+	-- The best part inside.
+	prize: string?,
 	-- What plays instead, if it loads.
 	film: CrateFilms.Film?,
 }
@@ -89,7 +98,7 @@ type Show = {
 -- Plays a show in the dock, and returns when it is over, skipped or interrupted. Returns false without showing anything
 -- if the mech isn't in its dock.
 local function run(show: Show): boolean
-	local id, grade, color = show.crate, show.grade, show.color
+	local id, grade, color, times = show.crate, show.grade, show.color, show.times
 	local player, camera = Players.LocalPlayer, workspace.CurrentCamera
 	local mechs = workspace:FindFirstChild("Mechs")
 	local mech = mechs and mechs:FindFirstChild(tostring(player.UserId))
@@ -135,12 +144,14 @@ local function run(show: Show): boolean
 	if id then
 		crate, lid = Cases.create(id)
 	end
+	-- The light inside shines through these.
+	local cracks: { BasePart } = {}
 	for _, piece in if crate then crate:GetDescendants() else {} do
 		if piece:IsA("BasePart") then
 			piece.Anchored = true
 			piece.CanCollide = false
 			if piece.Name == "Cracks" then
-				piece.Color = color
+				table.insert(cracks, piece)
 			end
 		end
 	end
@@ -189,6 +200,17 @@ local function run(show: Show): boolean
 	if isShort then
 		view *= CFrame.Angles(-SHORT_DOWN, 0, 0)
 	end
+	local after = CFrame.lookAt(middle + away * PULL_BACK + Vector3.yAxis * LOOK_UP, middle + Vector3.yAxis * LOOK_UP)
+	if isShort then
+		after *= CFrame.Angles(-SHORT_DOWN, 0, 0)
+	end
+	-- Without a crate nothing comes up, and whoever wants less motion gets one view that shows it all.
+	local prize = show.prize
+	if not prize then
+		after = view
+	elseif GuiService.ReducedMotionEnabled then
+		view = after
+	end
 	camera.CFrame = view
 	hide(mech, true)
 	local aura = nil
@@ -198,44 +220,90 @@ local function run(show: Show): boolean
 		aura = Aura.build(crate, id, true)
 	end
 	local mouth = Burst.PAD_HIGH + if crate then crateSize.Y * 0.8 else 0
-	local burst = Burst.build(deckFrame, mouth, grade, color, Celebration.lightShare(id))
+	local lightShare = Celebration.lightShare(id)
+	local burst = Burst.build(deckFrame, mouth, grade, color, lightShare, times)
+	local seam = Burst.PAD_HIGH + if id then Cases.seam(id) else 0
+	local above = mouth + PRIZE_UP
+	local light = Light.build(deckFrame, crateSize, seam, above, crate ~= nil, grade, color, times)
+	local part = if prize
+		then Prize.build(
+			prize,
+			deckFrame * CFrame.new(0, Burst.PAD_HIGH + crateSize.Y * 0.4, 0),
+			deckFrame * CFrame.new(0, above, PRIZE_FRONT),
+			grade,
+			color,
+			lightShare,
+			times
+		)
+		else nil
+	local isLoud = Celebration.strength(grade) >= Celebration.LOUD
+	-- On the camera, so only this player's view changes. The hangar has its own lighting.
+	local tone: ColorCorrectionEffect? = nil
+	if isLoud and not GuiService.ReducedMotionEnabled and not PlayerSettings.hasFewerFlashes() then
+		local made = Instance.new("ColorCorrectionEffect")
+		made.Name = "CrateTone"
+		made.Parent = camera
+		tone = made
+	end
 	gui.Parent = player:WaitForChild("PlayerGui")
 	cover.listen()
 
 	playing = true
 	local started = os.clock()
 	while not cover.isSkipped() and not isAway() do
-		local now = os.clock() - started + show.from
-		if now >= show.ends then
+		local now = os.clock() - started
+		if now >= times.ends then
 			break
 		end
 		local isStill = GuiService.ReducedMotionEnabled
-		local charge = Celebration.charge(now)
+		local charge = Celebration.charge(times, now)
+		local since = now - times.burst
 		-- The crate strains against its lid. The view itself never shakes.
 		local rattle = if isStill then 0 else charge * charge
+		local fallen = FALL_FROM * Celebration.height(times, now)
+		local hop = if isStill then 0 else Celebration.hop(times, now)
 		if crate and lid and id then
 			crate:PivotTo(
 				landed
 					* CFrame.new(
 						math.sin(now * 71) * 0.13 * rattle,
-						FALL_FROM * Celebration.height(now) + math.abs(math.sin(now * 39)) * 0.18 * rattle,
+						fallen + hop + math.abs(math.sin(now * 39)) * 0.18 * rattle,
 						0
 					)
 					* CFrame.Angles(math.cos(now * 49) * 0.018 * rattle, 0, math.sin(now * 57) * 0.028 * rattle)
 			)
-			lid:PivotTo(crate:GetPivot() * Cases.motion(id, Celebration.lid(now)))
+			local isBlown = isLoud and not isStill and since >= 0
+			local pose = if isBlown
+				then Cases.blown(id, Celebration.blown(since))
+				else Cases.motion(id, Celebration.lid(times, now))
+			lid:PivotTo(crate:GetPivot() * pose)
+		end
+		local tint = Color3.new(1, 1, 1):Lerp(color, Celebration.tint(times, now))
+		for _, piece in cracks do
+			piece.Color = tint
 		end
 		if not isStill then
-			camera.CFrame = view * CFrame.new(0, 0, -PUSH_IN * charge)
+			-- It pushes in while the crate strains, and moves on to the part from there.
+			local pushed = PUSH_IN * if since < 0 then charge else 1
+			camera.CFrame = (view * CFrame.new(0, 0, -pushed)):Lerp(after, Celebration.follow(times, now))
 		end
 		burst.update(now)
+		light.update(now, fallen)
+		if part then
+			part.update(now)
+		end
+		if tone then
+			local dim, wash = Celebration.tone(times, now)
+			tone.Brightness = -dim
+			tone.TintColor = Color3.new(1, 1, 1):Lerp(color, wash)
+		end
 		if aura and crate and lid then
-			local since = now - Celebration.LAND
-			local contact = if since < 0 then 0 else math.max(0.4, 1 - since * 2)
-			local open = math.clamp((now - Celebration.BURST) * 2, 0, 1)
+			local stood = now - times.land
+			local contact = if stood < 0 then 0 else math.max(0.4, 1 - stood * 2)
+			local open = math.clamp(since * 2, 0, 1)
 			aura(crate:GetPivot(), if isStill then 0 else now, contact, open, lid:GetPivot())
 		end
-		if now >= Celebration.BURST and not revealed then
+		if now >= times.show and not revealed then
 			revealed = true
 			partName.Visible, gradeName.Visible = true, true
 			Ui.pop(gradeName)
@@ -245,6 +313,13 @@ local function run(show: Show): boolean
 
 	playing = false
 	burst.destroy()
+	light.destroy()
+	if part then
+		part.destroy()
+	end
+	if tone then
+		tone:Destroy()
+	end
 	if crate then
 		crate:Destroy()
 	end
@@ -269,8 +344,8 @@ function CrateScene.play(id: string, best: string)
 			heading = crate.name,
 			big = Grades.shown[part.grade],
 			small = part.name,
-			from = 0,
-			ends = Crates.OPENING_TIME,
+			times = Celebration.time(part.grade),
+			prize = best,
 			-- A film can't hold still, so whoever asked for less motion gets the short scene.
 			film = if GuiService.ReducedMotionEnabled then nil else CrateFilms.find(id, best),
 		})
@@ -286,8 +361,7 @@ function CrateScene.thank(what: string, grade: number?): boolean
 		heading = "Purchase complete",
 		big = "Thank you!",
 		small = what,
-		from = Celebration.THANKS_FROM,
-		ends = Celebration.THANKS_END,
+		times = Celebration.thanks,
 	})
 end
 
