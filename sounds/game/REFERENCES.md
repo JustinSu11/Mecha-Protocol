@@ -634,6 +634,10 @@ Previous G version, returned by Justin.
 - **Critic:** passed with three distinct contacts then a smooth motor rise from 117 to 891 Hz.
 - **Prompt:** Start immediately. Two tiny metal catches click shut then a sci-fi visor closes softly. An electronic motor charges up, a motor whine rising continuously from 400 Hz to 1400 Hz over 1.3 seconds and opening into a wide bright airy wash. Single 1.8 second mechanical power-up. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
 - **Made with:** Codex's sound generator. Opening [WAV](raw/PlugIn-g-clamps.wav).
+- **Idea:** Make entering and leaving the cockpit sound like the same mechanism.
+- **Made with:** Codex's sound generator. Used the original [catches](raw/PlugIn-g-clamps.wav) and [motor](raw/Unplug-g.wav) with the prompts under PlugIn and Unplug. Cut 520 ms at 397 ms, set peak to 70% of motor peak and blended for 70 ms into 1.2 s from 150 ms played backwards. Lowered motor below 200 Hz by 6 dB and raised 800 to 3000 Hz by 6 dB. Motor fades in over 200 ms and out over 150 ms. Folded to mono and set gain for Vorbis export.
+- **Ours:** `PlugIn-h.ogg` Whole, 20 dB down after 1.62 s: 0/31/66/3, above 6000 Hz -20 dB, 352, 891, 1008 Hz.
+- **Critic:** passed independent source and measurement review. No loud moments measured as a single bare line.
 
 ### Wheels
 
@@ -668,6 +672,12 @@ Previous G version, returned by Justin.
 - **Critic:** passed with rising pitch and no second report. The three takes share a motor and have distinct air recordings.
 - **Prompt:** Start immediately with a soft jet of compressed air, then a little rocket motor whines upward from 400 to 900 Hz and fades into the distance. 0.3 second soft pitched whoosh. No click or impact. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
 - **Made with:** Codex's sound generator. Air [WAV](raw/Seeker-g-3-air.wav).
+- **Idea:** Keep the moving motor texture and lose the repeated whistle in bursts.
+- **Made with:** Codex's sound generator. See the Fuse intro prompt and [original wheels](raw/Fuse-g-intro.wav). Cut 300 ms at 0.48, 3.62 and 5.04 s. Raised 800 to 3000 Hz by 3 dB and lowered 3000 to 23000 Hz by 6 dB. Raised 200 to 800 Hz by 3 dB in take three. Faded in for 80 ms and out for 120 ms. Folded to mono and set gain for Vorbis export.
+- **Ours:** `Seeker-h-1.ogg` Whole, 20 dB down after 0.27 s: 7/59/29/5, above 6000 Hz -21 dB, 328, 70, 117 Hz.
+- **Ours:** `Seeker-h-2.ogg` Whole, 20 dB down after 0.26 s: 6/53/36/5, above 6000 Hz -21 dB, 305, 117, 2109 Hz.
+- **Ours:** `Seeker-h-3.ogg` Whole, 20 dB down after 0.26 s: 3/59/32/6, above 6000 Hz -21 dB, 328, 117, 2578 Hz.
+- **Critic:** passed independent source and measurement review. No loud moments measured as a single bare line.
 
 ### Reward
 
@@ -690,6 +700,10 @@ Previous G version, returned by Justin.
 - **Critic:** passed by independent source and signal review.
 - **Intro:** Codex Sound [original recording](raw/LevelUp-g-intro.wav). Took 605 ms at 0.025 s, set the peak to 48% of the orchestral peak and joined over 5 ms.
 - **Intro prompt:** Sci-fi rank promotion. Six quick soft metal clicks climbing for 0.6 seconds like a meter filling. Then ONE massive bass drum punch opens into a radiant, wide shimmering sustained brass and crystal chord, glittering high air fading to silence. Powerful and bright, no beat. Original game cue, isolated, no vocals, speech or clipping.
+- **Idea:** Six rising latch sounds lead to a full chord with its natural ending.
+- **Made with:** Codex's sound generator. See Place for the original prompts and recordings. Used the first 95 ms of Place-g-2, 3 and 1, each twice at 100 ms intervals. Peaks start 14 dB below the chord and rise 1.4 dB per tick. At 600 ms joined the [original chord](raw/LevelUp-g.wav) from 21 ms through the end with the same EQ as LevelUp-g. Faded the last 10 ms. Folded to mono and set gain for Vorbis export.
+- **Ours:** `LevelUp-h.ogg` Whole, 20 dB down after 2.72 s: 41/31/21/7, above 6000 Hz -13 dB, 47, 516, 352 Hz.
+- **Critic:** passed independent source and measurement review. No loud moments measured as a single bare line.
 
 ### Fuse
 
