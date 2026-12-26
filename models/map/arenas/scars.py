@@ -1,5 +1,5 @@
-"""What a wreck did to the ground around it, on the maps with a landmark: it lies sunk in, with soot around it and the furrow
-that it dragged behind it, and torn parts and stones lie about. All of it is the ground and pieces that the maps have anyway."""
+"""What a wreck did to the ground around it, on the maps with a landmark: it lies sunk in a burnt crater, with the furrow
+that it dragged behind it, and its torn parts lie about. All of it is the ground and pieces that the maps have anyway."""
 
 import math
 from random import Random
@@ -8,9 +8,12 @@ import arena_export
 import arena_places
 import numpy as np
 from mathutils import Matrix
+from scipy import ndimage
 
-# How far a dead mech sinks into the ground, in units of the plan: a unit is 2.5 studs.
-SUNK = 10
+# How far a dead mech sinks into the ground, in units of the plan: a unit is 2.5 studs. It is about 100 units tall and 80 wide.
+SUNK = 20
+# The crater around it: its radius, how deep it is and how high its rim; and how far behind it the furrow reaches.
+CRATER, DEEP, RIM, FURROW = 62, 7, 3.5, 185
 # Where torn parts lie around a giant's hand or leg and along a wall: half its length, half its width, and how many.
 FOOT = {
     "plate_wall": (80, 16, 8),
@@ -20,27 +23,43 @@ FOOT = {
 }
 
 
-def soot(shape, frames, stains=None):
-    """The kinds of ground with a burnt ring around each dead mech of `frames`, and a furrow behind it, 300 studs from its middle."""
-    stains = np.zeros(shape, np.uint8) if stains is None else stains.copy()
-    axis = (np.arange(shape[0]) + 0.5) * arena_places.CELL - arena_places.RADIUS
+def dig(h, mechs, pads, sites, wet):
+    """The ground `h` with a crater around each dead mech of `mechs`, its rim of thrown earth, and the furrow that it dragged
+    behind it. The ground under lifts and places and beside water stays as it is."""
+    axis = np.arange(len(h)) * arena_places.CELL - arena_places.RADIUS
     east, north = np.meshgrid(axis, axis)
-    ragged = arena_export.noise(shape, 9, 61) * 7 + arena_export.noise(shape, 4, 62) * 3
-    for frame in frames:
+    ragged = arena_export.noise(h.shape, 9, 61) * 5 + arena_export.noise(h.shape, 4, 62) * 2
+    keep = np.clip((ndimage.distance_transform_edt(~wet) * arena_places.CELL - 8) / 30, 0, 1)
+    for x, y in pads:
+        keep *= np.clip((np.maximum(np.abs(east - x), np.abs(north - y)) - 115) / 30, 0, 1)
+    for x, y, *_ in sites:
+        keep *= np.clip((np.hypot(east - x, north - y) - 285) / 30, 0, 1)
+    added = np.zeros(h.shape)
+    for frame in mechs:
         x, y = frame.translation.xy
         ahead = frame.col[0].xy.normalized()
         u = (east - x) * ahead.x + (north - y) * ahead.y
         v = (north - y) * ahead.x - (east - x) * ahead.y
-        far = np.hypot(u, v) + ragged
-        stains[far < 68] = arena_export.SHADE
-        stains[(far > 38) & (far < 52)] = arena_export.DARKEST
-        behind = -u
-        side = np.abs(v + ragged * 0.3)
-        wide = 17 - behind * 0.08
-        run = (behind > 0) & (behind < 125)
-        stains[run & (side < wide + 6)] = arena_export.SHADE
-        stains[run & (side < wide * 0.6)] = arena_export.DARKEST
-    return stains
+        d = np.hypot(u, v) + ragged
+        bowl = -DEEP * np.clip((CRATER - d) / 30, 0, 1) + RIM * np.exp(-(((d - CRATER - 6) / 9) ** 2))
+        run = np.clip(-u / 40, 0, 1) * np.clip((FURROW + u) / 60, 0, 1)
+        side = np.abs(v + ragged)
+        trough = run * (-0.7 * DEEP * np.clip((24 - side) / 12, 0, 1) + 0.8 * RIM * np.exp(-(((side - 29) / 7) ** 2)))
+        added = np.where(np.abs(trough) > np.abs(bowl), trough, np.where(bowl != 0, bowl, added))
+    return h + added * keep
+
+
+def marks(mechs):
+    """What is burnt into the ground at each dead mech, as craters for arena_export.py (x, y and radius), which are painted
+    after all else: a chain along the furrow that gets thinner, then the dark crater on top."""
+    found = []
+    for frame in mechs:
+        x, y = frame.translation.xy
+        ahead = frame.col[0].xy.normalized()
+        for far, radius in zip(range(70, FURROW, 17), (24, 21, 19, 16, 14, 12, 10, 8)):
+            found.append((x - ahead.x * far, y - ahead.y * far, radius))
+        found.append((x, y, CRATER))
+    return np.array(found).reshape(-1, 3)
 
 
 def litter(places, ground, mechs, things, stones, free):
@@ -66,10 +85,9 @@ def litter(places, ground, mechs, things, stones, free):
             if i % 3 == 0:
                 x, y = -pick.uniform(45, 125), pick.uniform(-22, 22)
             drop(flat, x, y, part(), pick.uniform(1.6, 3.2))
-        for i in range(10):  # they break up the smooth heap
-            way, far = i * math.tau / 10 + pick.uniform(-0.2, 0.2), pick.uniform(22, 40)
-            size, which = lump()[4:]
-            drop(flat, math.cos(way) * far, math.sin(way) * far, f"Rubble{which}", size * pick.uniform(1.3, 2.2), 0)
+        for i in range(10):  # large parts close to it: pale stones around it made it one more rock
+            way, far = i * math.tau / 10 + pick.uniform(-0.2, 0.2), pick.uniform(30, 58)
+            drop(flat, math.cos(way) * far, math.sin(way) * far, part(), pick.uniform(3, 4.5), 1)
     for name, frame in things:
         if name not in FOOT:
             continue

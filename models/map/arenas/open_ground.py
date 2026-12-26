@@ -62,7 +62,11 @@ ROAD_EDGE = 70
 EDGES, EDGE_SEEN = 20, 330
 # What the fights left on the ground in front of the lifts (wear): how many pieces a trail of footprints is long, each two feet,
 # at least and at most, and how many groups of shell craters and of stones for each lift there are.
-TRAIL, CRATERS, CLUMPS = (4, 6), 16, 2
+TRAIL, CRATERS, CLUMPS = (4, 11), 16, 2
+# The radius of the dark ground in each print of the trail in front of a lift, so it reads from there: a foot of 40 studs.
+TREAD = 8
+# How much larger than drawn the grass and bushes are, and how many more clumps each lift gets in its view (verges).
+GROWTH, VERGES = 1.35, 14
 # Half of the steel frame around a lift, and how far the widest bush reaches from its place at size 1.
 FRAME, BUSH = 80, 30
 # The same for the strips of light plants (SCRUB in plants.py).
@@ -627,7 +631,7 @@ def wear(places, land, faces, kind, grounds, free):
         return land.pads[index][0] + far * math.cos(way), land.pads[index][1] + far * math.sin(way)
 
     def trail(x, y, way):
-        """Footprints from a place in a direction, in a slow bend. Whether there was room for enough of them."""
+        """Footprints from a place in a direction, in a slow bend. Gives its steps, if there was room for enough of them."""
         steps, gone, bend = [], 0, random.normal(0, 0.09)
         for _ in range(TRAIL[1]):
             spots = [(x + a * math.cos(way) - b * math.sin(way), y + a * math.sin(way) + b * math.cos(way))
@@ -641,22 +645,38 @@ def wear(places, land, faces, kind, grounds, free):
             way += bend
             x, y = x + 2 * tracks.STEP * math.cos(way), y + 2 * tracks.STEP * math.sin(way)
         if len(steps) < TRAIL[0]:
-            return False
+            return []
         for x, y, way in steps:
             places.add("Footprints", Matrix.Translation((x, y, land.at(x, y))) @ Matrix.Rotation(way, 4, "Z"))
-        return True
+        return steps
 
-    trails = 0
-    for index, (x, y) in enumerate(land.pads):
-        # From beside the lift to a road that it sees, or else straight into its view.
-        off = land.roads[:, :2] - (x, y)
+    trails, treads = 0, []
+
+    def seen(index, points, least, most):
+        off = points - land.pads[index]
         turned = (np.degrees(np.arctan2(off[:, 1], off[:, 0])) - faces[index] + 180) % 360 - 180
-        roads = land.roads[(np.abs(turned) < 65) & (np.hypot(*off.T) > 220) & (np.hypot(*off.T) < 560), :2]
-        for tried in range(80):
-            a, b = ahead(index, 125, 250, 45)
-            goal = roads[random.integers(len(roads))] if len(roads) and tried < 50 else ahead(index, 300, 520, 60)
-            if trail(a, b, math.atan2(goal[1] - b, goal[0] - a)):
+        return points[(np.abs(turned) < 55) & (np.hypot(*off.T) > least) & (np.hypot(*off.T) < most)]
+
+    for index in range(len(land.pads)):
+        # From beside the lift to a place that it sees, or else to a road, or else straight into its view.
+        goals = seen(index, land.sites[:, :2], 400, 1600)
+        if not len(goals):
+            goals = seen(index, land.roads[:, :2], 220, 560)
+        for tried in range(200):  # the later tries start further aside and further out, where rocks fill the view
+            a, b = ahead(index, 125, 220 if tried < 100 else 320, 28 if tried < 100 else 50)
+            goal = (
+                goals[random.integers(len(goals))]
+                if len(goals) and tried < 50
+                else ahead(index, 300, 520, 45 if tried < 100 else 90)
+            )
+            if steps := trail(a, b, math.atan2(goal[1] - b, goal[0] - a)):
                 trails += 1
+                # arena_places.prints_of puts the two feet there.
+                for u, v, way in steps:
+                    for side in (1, -1):
+                        along_, aside = side * tracks.STEP / 2, side * tracks.BESIDE
+                        treads.append((u - along_ * math.cos(way) - aside * math.sin(way),
+                                       v - along_ * math.sin(way) + aside * math.cos(way), TREAD))  # fmt: skip
                 break
     crossing = 0
     for index in range(0, len(land.pads), 3):
@@ -745,7 +765,51 @@ def wear(places, land, faces, kind, grounds, free):
         len(stones),
         "groups of stones",
     )
-    return np.array(craters).reshape(-1, 3)
+    return np.array(treads + craters).reshape(-1, 3)
+
+
+def verges(places, land, faces, kind, free, second):
+    """More plants where each lift looks, 200 to 1,500 studs of the game away: at the feet of rocks, along the roads and on shores, a
+    clump about every 150 studs."""
+    random = np.random.default_rng(57)
+    axis = arena_places.AXIS
+    across, along = np.meshgrid(axis, axis)
+    road = (kind == arena_export.ROAD) | (kind == arena_export.RUT)
+    edge = ndimage.binary_dilation(kind == arena_export.ROCK, iterations=4)
+    edge |= ndimage.binary_dilation(road, iterations=4)
+    if second.any():
+        edge |= ndimage.binary_dilation(second[:-1, :-1], iterations=9)
+    edge &= ~ndimage.binary_dilation(road, iterations=1) & (kind != arena_export.ROCK)
+    edge = np.pad(edge, ((0, 1), (0, 1))) & free & (land.slope < 20) & (np.hypot(across, along) < RADIUS - 90)
+    for x, y in land.pads:
+        edge &= np.maximum(np.abs(across - x), np.abs(along - y)) > 112
+    taken, count = [], 0
+
+    def put(piece, x, y, least, most):
+        if over_lift(land.pads, faces, x, y, STRIP * most):
+            return
+        frame = Matrix.Translation((x, y, land.at(x, y) - 0.3)) @ Matrix.Rotation(random.uniform(0, 6.28), 4, "Z")
+        places.add(piece, frame, scale=[round(float(random.uniform(least, most)), 3)] * 3)
+
+    for (x, y), turned in zip(land.pads, faces):
+        way = np.abs((np.degrees(np.arctan2(along - y, across - x)) - turned + 180) % 360 - 180)
+        far = np.hypot(across - x, along - y)
+        spots, found = np.argwhere(edge & (way < 45) & (far > 115) & (far < 600)), 0
+        for row, column in spots[random.permutation(len(spots))[:3000]]:
+            a, b = axis[column], axis[row]
+            if found == VERGES:
+                break
+            if taken and np.hypot(*(np.array(taken) - (a, b)).T).min() < 60:
+                continue
+            taken.append((a, b))
+            found += 1
+            put(f"Scrub{random.integers(1, 3)}", a, b, 3.2, 4.6)
+            u, v = a + random.uniform(-22, 22), b + random.uniform(-22, 22)
+            i, j = (int(round((c + RADIUS) / CELL)) for c in (v, u))
+            if edge[i, j]:  # a bush of 12 to 18 studs beside its grass
+                put(f"Brush{random.integers(1, 3)}", u, v, 3.6, 5.0)
+        count += found
+    print(count, "clumps of plants at rocks, roads and shores")
 
 
 def fill(name, land, kinds):
@@ -789,7 +853,9 @@ def fill(name, land, kinds):
     arena_places.put_robots(robots, goals)
     for place in robots.fixed:
         place["at"][1] -= scars.SUNK
-    things = np.concatenate([things, *([(x, y, 60)] for x, y in ((p["at"][0], -p["at"][2]) for p in robots.fixed))])
+    things = np.concatenate(
+        [things, *([(x, y, scars.CRATER)] for x, y in ((p["at"][0], -p["at"][2]) for p in robots.fixed))]
+    )
     land["faces"] = np.array(
         arena_places.look(seen, [arena_places.game(place) for place in robots.fixed], goals), float
     )
@@ -814,6 +880,12 @@ def fill(name, land, kinds):
         if thing["kind"] == "wall"
     ]
     land["h"], land["slope"] = raise_to(land, footing.earth(land["h"], stand))
+    mechs = [frame_of(upright(place)) for place in robots.fixed]
+    dug = scars.dig(land["h"], mechs, land["pads"], land["sites"], wet)
+    if name in DRY:
+        dug = np.maximum(dug, np.minimum(land["h"], DRY[name]))
+    slope = np.degrees(np.arctan(np.hypot(*np.gradient(dug, CELL))))
+    land["h"], land["slope"] = dug, np.where(dug != land["h"], slope, land["slope"])
     uneven = [np.ptp(land["h"][place][away < 76]) * arena_export.GROW for place, away in under_lifts(land)]
     assert max(uneven) < UNEVEN, f"no level ground under the lifts {np.flatnonzero(np.array(uneven) >= UNEVEN)}"
     if name in DRY:
@@ -846,8 +918,6 @@ def fill(name, land, kinds):
         things = np.concatenate([things, [(x, y, 34) for x, y in heaps]])
     places, dry = Places(ground), ~disks(things, 14)
     middles = arena_export.middles
-    mechs = [frame_of(upright(place)) for place in robots.fixed]
-    land["stains"] = scars.soot(middles(ground.height).shape, mechs, land.get("stains"))
     kind = arena_export.paint(
         middles(ground.height),
         middles(ground.slope),
@@ -929,6 +999,11 @@ def fill(name, land, kinds):
     plantable &= ndimage.maximum_filter(ground.height, 13) - ndimage.minimum_filter(ground.height, 13) < most
     plants = {"trees": trees, "free": plantable, "patches": PATCHES[name], "agaves": name == "dry_dock"}
     arena_places.put_plants(places, land["faces"], kind, PLANTS.get(name, 420), **plants)
+    for place in places.fixed:  # from a lift, plants of their drawn size were specks
+        if place["piece"].startswith(("Grass", "Brush", "Scrub")):
+            place["scale"] = [round(v * GROWTH, 3) for v in place["scale"]]
+    if PATCHES[name] >= 200:
+        verges(places, ground, land["faces"], kind, plantable, second)
     # The long strips of a patch reach further than the groups that put_plants keeps away from the lifts.
     places.fixed = [
         place
@@ -939,7 +1014,9 @@ def fill(name, land, kinds):
     put_edges(name, places, land["faces"], kind, plantable)
     # Nobody leaves footprints in ice. Salt takes them.
     before = sum(place["piece"] != "Footprints" for place in places.fixed)
-    land["craters"] = wear(places, ground, land["faces"], kind, grounds, dry & ~(wet if name == "glacier" else lake))
+    craters = wear(places, ground, land["faces"], kind, grounds, dry & ~(wet if name == "glacier" else lake))
+    # The dead mechs' come last: pack.py paints over the stains of some maps, but not over craters.
+    land["craters"] = np.concatenate([craters, scars.marks(mechs)])
     if (
         name == "watch_hill"
     ):  # banks of thrown earth are parts, which Roblox draws paler than the grass: pale plates on it
