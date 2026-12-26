@@ -665,6 +665,103 @@ def bare_tree(seed, height):
     return make
 
 
+def brain(seed, radius):
+    """A brain coral: a low dome cut by winding grooves, pale on the ridges and rose in the grooves."""
+
+    def make():
+        t = Tree(seed)
+        r, R = t.r, radius
+        bm = bmesh.new()
+        bmesh.ops.create_icosphere(bm, subdivisions=5, radius=1.0)
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < -0.3], context="VERTS")
+        off = Vector((r.uniform(-50, 50), r.uniform(-50, 50), r.uniform(-50, 50)))
+        points, deep = [], []
+        for v in bm.verts:
+            u = v.co.normalized()
+            wind = Vector((noise.noise(u * 2.1 + off), noise.noise(u * 2.1 - off), 0)) * 0.9
+            groove = max(0.0, 1 - abs(noise.noise(u * 3.0 + wind + off)) / 0.2)
+            m = R * (1 + 0.18 * noise.noise(u * 1.3 - off) - 0.13 * groove)
+            points.append((u.x * m, u.y * m, max(u.z, -0.3) * m * 0.75 + R * 0.12))
+            deep.append(groove)
+        faces = [[v.index for v in f.verts] for f in bm.faces]
+        bm.free()
+        for role, chosen in (("leaf", False), ("leaf2", True)):
+            part = [f for f in faces if (sum(deep[i] for i in f) > 1.1) == chosen]
+            used = sorted({i for f in part for i in f})
+            number = {old: new for new, old in enumerate(used)}
+            t.add(role, [points[i] for i in used], [[number[i] for i in f] for f in part])
+        return t.meshes()
+
+    return make
+
+
+def table(seed, height, radius):
+    """A table coral: a short crooked stalk and one thin plate with a ragged, pale rim, covered in small knobs."""
+
+    def make():
+        t = Tree(seed)
+        r, H = t.r, height
+        rubble(t, H)
+        top = Vector((H * 0.1, H * 0.04, H * 0.62))
+        t.tube([(0, 0, -H * 0.1), (0, 0, H * 0.24), top], [H * 0.2, H * 0.1, H * 0.15], 9, role="leaf2", tip=False)
+        sides = 34
+        edge = [radius * (1 + 0.16 * noise.noise((k * 0.45, seed, 0)) + r.uniform(-0.07, 0.07)) for k in range(sides)]
+
+        def ring(share, z):
+            out = []
+            for k in range(sides):
+                a = TAU * k / sides
+                far = edge[k] * share if share > 0.7 else radius * 0.85 * share
+                out.append(top + Vector((math.cos(a) * far, math.sin(a) * far, z + r.uniform(-0.6, 0.6))))
+            return out
+
+        def join(role, rings, close=None):
+            points = [p for one in rings for p in one]
+            faces = [
+                [i * sides + k, i * sides + (k + 1) % sides, (i + 1) * sides + (k + 1) % sides, (i + 1) * sides + k]
+                for i in range(len(rings) - 1)
+                for k in range(sides)
+            ]
+            if close is not None:
+                last = (len(rings) - 1) * sides
+                points.append(close)
+                faces += [[last + k, last + (k + 1) % sides, len(points) - 1] for k in range(sides)]
+            t.add(role, points, faces)
+
+        inner = ring(0.82, H * 0.12)
+        rim = ring(1.0, H * 0.14)
+        join("leaf2", [ring(0.2, -H * 0.04), ring(0.6, H * 0.04), ring(0.95, H * 0.1), rim])
+        join("wood", [rim, inner])
+        join("leaf", [inner, ring(0.45, H * 0.13)], close=top + Vector((0, 0, H * 0.11)))
+        for i in range(60):
+            a, far = i * 2.4, radius * 0.78 * math.sqrt((i + 0.5) / 60)
+            foot = top + Vector((math.cos(a) * far, math.sin(a) * far, H * 0.11))
+            lean = Vector((math.cos(a) * 0.3 + r.uniform(-0.2, 0.2), math.sin(a) * 0.3, 1)).normalized()
+            coral_limb(t, H * 2, [foot, foot + lean * H * r.uniform(0.03, 0.07)], H * 0.035, H * 0.026)
+        return t.meshes()
+
+    return make
+
+
+def together(one, other, at):
+    """Two corals that grew side by side, as one piece."""
+
+    def make():
+        parts = {}
+        for shift, maker in (((0, 0), one), (at, other)):
+            for role, mesh in maker():
+                verts, faces = parts.setdefault(role, ([], []))
+                n = len(verts)
+                verts.extend((v.co.x + shift[0], v.co.y + shift[1], v.co.z) for v in mesh.vertices)
+                faces.extend([i + n for i in p.vertices] for p in mesh.polygons)
+        whole = Tree(1)
+        for role, (verts, faces) in parts.items():
+            whole.add(role, verts, faces)
+        return whole.meshes()
+
+    return make
+
+
 KINDS = {
     "autumn": [A, B, C],
     # Watch Hill: an oak, a poplar, a low wide tree and a dead one (chalk_trees in open_ground.py).
@@ -673,13 +770,17 @@ KINDS = {
     "burnt": [burnt(4, 62, 0), burnt(12, 46, 1)],
     # A tall spire with a few stubs at its foot, a low wide bed, and two or three that lean to one side.
     "crystal": [crystals(3, 126, 5, 1.1, 0.9), crystals(8, 44, 9, 2.2, 1.2), crystals(21, 86, 4, 1.9, 1.6, TAU / 4)],
-    "coral": [staghorn(5, 72, 4), fingers(9, 56, 9), fan(14, 46, 3)],
+    "coral": [
+        together(staghorn(5, 70, 4), brain(2, 19), (34, -20)),
+        together(table(6, 46, 34), brain(8, 24), (-36, 22)),
+        together(fan(14, 50, 3), fingers(9, 34, 7), (26, 24)),
+    ],
 }
 
 _autumn = [("#b5592a", "#d08a3e"), ("#8f3530", "#b5523c"), ("#b8943a", "#d8b458")]
 # A fifth duller than the landmark's, so the one in the middle stays special.
 _crystal = [("#c99be4", "#b584de"), ("#d8a2dc", "#c48cd8"), ("#b9a0e8", "#a68ae0")]
-_coral = [("#c4775c", "#6c3a30"), ("#c06c78", "#63303e"), ("#b98a58", "#644430")]
+_coral = [("#f4bfa6", "#c47a72"), ("#eea6a6", "#b76a70"), ("#f6d3ae", "#c18a70")]
 _green = [("#1f4c17", "#4f9a2c"), ("#173f2b", "#38814a")]
 COLORS = {
     "autumn": {"wood": "#6b4330", "leaf": _autumn[0][0], "leaf2": _autumn[0][1], "leaves": _autumn},
@@ -687,7 +788,7 @@ COLORS = {
     "snow": {"wood": "#6a4a38", "leaf": "#35654f", "leaf2": "#3f726c", "snow": "#e6eef8"},
     "burnt": {"wood": "#2e2724", "leaf2": "#a8704a"},
     "crystal": {"wood": "#8473a4", "foot": "#9a70cc", "tip": "#e2c8f2", "snow": "#c99be4", "leaves": _crystal},
-    "coral": {"wood": "#ead6bc", "leaves": _coral},
+    "coral": {"wood": "#ffe2bc", "leaves": _coral},
 }
 
 

@@ -237,31 +237,51 @@ def quay(placed, random):
 
 
 def harbor(placed, random, number):
-    """A harbor left to the sand, as a small town on its quay: two streets with their houses in line, none inside another. Some
-    houses are crushed or lean, and slabs of the quay sank under the drifts."""
-    # A second street behind everything, with the houses of the front row once more, so a stop is a town.
-    houses = [thing for thing in placed if thing[0].startswith(("house", "cottage", "shop"))]
-    houses = houses[: len(houses) // 2]
-    back = max(frame.translation.y + extent(name)[3] for name, frame, _ in placed)
-    line = back + STREET
-    placed = list(placed)
-    for name, frame, paint in houses:
-        at = move(frame.translation.x, line - extent(name)[1]) @ turn(random.uniform(-3, 3))
-        placed.append((name, at, paint))
-    ends = [frame.translation.x for _, frame, _ in houses]
-    count = max(2, round((max(ends) - min(ends)) / 8) + 1)
-    for i in range(count):
-        x = min(ends) + (max(ends) - min(ends)) * i / (count - 1)
-        placed.append(("lane", move(x, back + STREET / 2), "faded"))
-        if i % 2:
-            placed.append(("street_lamp", move(x, back + STREET / 2) @ turn(90), "slate"))
+    """A harbor left to the sand, as a small dense town on its quay: four rows of houses with two lanes between them, mostly
+    slate roofs, and a church on a square in the middle. Some houses are crushed or lean, and slabs of the quay sank under the
+    drifts."""
+    homes = ("house", "cottage", "shop")
+    others = [thing for thing in placed if not thing[0].startswith(homes)]
+    half = max(abs(frame.translation.x) for _, frame, _ in placed) + 4
+    houses = []
+    # For each row how far back it stands, and which way its doors look: two rows face each other across a lane.
+    for row, (line, way) in enumerate(((0, 0), (19, 180), (29.5, 0), (48.5, 180))):
+        things, long = [], 0.0
+        while True:
+            name = random.choice(("cottage",) * 5 + ("house3",) * 3 + ("cottage3",) * 2 + ("house", "cottage2"))
+            size = random.uniform(0.78, 1.12)
+            left, _, right, _ = (v * size for v in extent(name))
+            if long + right - left > half * 2:
+                break
+            things.append((name, size, left, right))
+            long += right - left + 1.3
+        x = -long / 2
+        for name, size, left, right in things:
+            middle = x + (right - left) / 2
+            x += right - left + 1.3
+            if row in (1, 2) and abs(middle) < 15:  # the square around the church
+                continue
+            paint = random.choice(("bone",) * 6 + ("old_ochre", "old_teal"))
+            frame = move(middle, line + random.uniform(-0.6, 0.6)) @ turn(way + random.uniform(-4, 4))
+            houses.append((name, frame @ turn(0).Scale(size, 4), paint))
+    houses.append(("church", move(3, 24.2) @ turn(random.uniform(-3, 3)) @ turn(0).Scale(0.95, 4), "bone"))
+    # What is tall stands behind the last row.
+    back = lambda n, f: move(0, 55 - extent(n)[1] - f.translation.y) @ f if f.translation.y > 10 else f
+    placed = [(n, back(n, f), p) for n, f, p in others] + houses
+    count = round(half * 2 / 8)
+    for line in (9.5, 39):
+        for i in range(count):
+            x = -half + (i + 0.5) * half * 2 / count
+            placed.append(("lane", move(x, line), "faded"))
+            if i % 3 == 1:
+                placed.append(("street_lamp", move(x, line + 3.6) @ turn(90), "slate"))
     out = []
     for name, frame, paint in placed:
         fate = random.random()
-        if name.startswith(("house", "cottage", "shop")) and frame.to_scale()[2] > 0.5:
+        if name.startswith(homes) and frame.to_scale()[2] > 0.5:
             if fate < 0.08:
                 frame = frame @ FLAT
-            elif fate < 0.2:
+            elif fate < 0.16:
                 frame = frame @ turn(random.choice((-1, 1)) * random.uniform(6, 11), "X") @ move(0, 0, -0.15)
         out.append((name, frame, paint))
     for name, frame, paint in quay(placed, random):

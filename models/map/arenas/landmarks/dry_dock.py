@@ -6,19 +6,17 @@ import math
 
 import bmesh
 import numpy as np
-from mathutils import Matrix
+from mathutils import Matrix, Vector
 from nature import Landmark, Rock
 from scipy import ndimage as nd
 from scipy.spatial import cKDTree
 from small import *
 
-# Pale warm chalk like at Etretat, so the arch is the only light rock on the map. Beds of ochre run through it, and the salt
-# of the lost sea lies around it. Broken beds and fallen blocks as at Delicate Arch and in Arches National Park, Utah.
-KINDS = {"rock": dict(code="#eabb8c"), "bed": dict(code="#bc825a")}
-# The dark beds, as (height, half as thick): the same on both legs, the span and the needle. The lowest one is the dark foot.
-BEDS = ((-60, 106), (86, 7), (118, 3), (164, 11), (208, 4), (258, 9), (312, 5))
-
-
+# Rose red rock like the cliffs of the map, as in the approved picture, in soft layers of a slightly darker rose. The salt of
+# the lost sea lies around it. Broken beds and fallen blocks as at Delicate Arch and in Arches National Park, Utah.
+KINDS = {"rock": dict(code="#f29496"), "bed": dict(code="#d67e83")}
+# The darker beds, as (height, half as thick): the same on both legs, the span and the needle. The lowest one is the foot.
+BEDS = ((-60, 90), (62, 6), (96, 3), (132, 9), (176, 4), (222, 8), (268, 5), (312, 6))
 def wavy(noise, x, y):
     """How far the beds rise or sink at a place, so none is ruler straight."""
     return (noise.rough(x / 130, y / 130, x * 0, 2) - 0.5) * 22 + (noise.rough(x / 40, y / 40, x * 0, 2) - 0.5) * 9 + x * 0.02
@@ -34,12 +32,12 @@ def arch(w):
     r.joints(52, 9)
     for x, y, z, size in ((-128, -52, 340, 34), (30, 40, 344, 28), (-268, -86, 140, 30), (212, -56, 150, 24)):
         r.cut(np.sqrt((r.x - x) ** 2 + (r.y - y) ** 2 + (r.z - z) ** 2) - size, 4)
-    # Hard beds stand out a little all round, soft rock between them is set back: ledges at the same heights everywhere.
+    # Hard beds stand out by a breath all round, soft rock between them is set back.
     height = r.z + wavy(r.noise, r.x, r.y)
     out = np.zeros(r.d.shape, np.float32)
     for middle, half in BEDS[1:]:
         out = np.maximum(out, np.clip((half - np.abs(height - middle)) / 3 + 0.5, 0, 1))
-    r.d += (2.0 - out * 6.0).astype(np.float32)
+    r.d += (0.7 - out * 2.0).astype(np.float32)  # hardly a step: the layers lie inside the outline
     # No thin shelf or spike is left to stick out: the rock is shaved down and grown back.
     r.d = nd.gaussian_filter(nd.minimum_filter(nd.maximum_filter(r.d, 5), 5), 0.7)
     r.veins(95, 0.035, 15, 0.22)  # upright cracks that wander and end
@@ -49,8 +47,8 @@ def arch(w):
 
 
 def bedded(w, r, most=44000):
-    """The arch as one surface, cut along the beds, so each color lies flush in it: the dark beds, what looks down and the
-    foot are the darker rock."""
+    """The arch as one surface, cut along the beds, so each color lies flush in it: the beds and the foot are the darker
+    rock."""
     v, f = r.mesh(most)
     dark, edge = r.shade(v)
     rise = wavy(r.noise, v[:, 0], v[:, 1])
@@ -70,10 +68,7 @@ def bedded(w, r, most=44000):
     back = flat.copy()
     back[:, 2] -= wavy(r.noise, flat[:, 0], flat[:, 1])
     height = flat[faces, 2].mean(1)
-    a, b, c = (back[faces[:, k]] for k in range(3))
-    normal = np.cross(b - a, c - a)
-    under = normal[:, 2] < -0.5 * np.linalg.norm(normal, axis=1)
-    bed = under.copy()
+    bed = np.zeros(len(faces), bool)
     for middle, half in BEDS:
         bed |= np.abs(height - middle) < half
     for kind, chosen in (("rock", ~bed), ("bed", bed)):
@@ -111,7 +106,7 @@ def fallen(w):
                 d = np.maximum(d, px * n[0] + py * n[1] + pz * n[2] - size * 0.75)
             r.add(d.astype(np.float32), 1.0)
         r.wear(((30, 1.8), (11, 0.8)))
-        w.stone(r, "bed", most=5000, solid=14.0)
+        w.stone(r, "rock", most=5000, solid=14.0)
 
 
 def harbor(w):
@@ -134,6 +129,13 @@ def harbor(w):
     # Two freighters: one stepped on in the middle, one still whole.
     coaster(w, w.at(-6, -112, 14, 20), "teal", True)
     coaster(w, w.at(96, 74, 116, 16) @ turn(7, "X") @ move(0, 0, -0.8), "red")
+    # What a dried harbor leaves: the posts of older piers, buoys, and two hulls half in the sand.
+    for x, y, t in ((-44, -138, 24), (34, -96, 108), (158, -128, 62)):
+        w.put("old_posts", w.at(x, y, t, 8), "bone")
+    for x, y, t, paint in ((-30, -156, 40, "red"), (30, -132, 200, "ochre"), (118, -146, 320, "teal"), (-118, -232, 110, "red")):
+        w.put("buoy", w.at(x, y, t, 4), paint)
+    w.put("tug", w.at(-70, -108, 150, 10) @ turn(28, "X") @ move(0, 0, -1.8), "sage")
+    w.put("boat", w.at(168, -96, 35, 8) @ turn(-32, "X") @ move(0, 0, -1.3), "bone")
     w.put("quay_crane", w.at(40, -218, 20, 6), "ochre")
     w.put("quay_crane", w.at(140, -236, 130, 6) @ move(0, 0, 3.4) @ turn(90, "X"), "ochre")
     for i, (x, y, t) in enumerate(((-64, -160, 10), (-52, -150, 34), (-70, -146, 80), (150, -210, 15), (158, -198, 70), (10, -240, 5))):
@@ -159,7 +161,37 @@ def quay_edge(w):
         w.box("ochre", "steel", (0.8, 0.8, 0.25), move(x, 0, 1.42), (0.75, 0.75), cut=0.08, bare="b")
 
 
-own(quay, quay_edge)
+def old_posts(w):
+    """What is left of an old pier: two rows of worn posts with iron bands, some short, some leaning, and a slack rope."""
+    pick = w.random
+    tops = []
+    for i in range(5):
+        for y in (-1.6, 1.6):
+            high = pick.uniform(1.6, 5.2)
+            f = move(i * 3.4 - 6.8, y) @ turn(pick.uniform(-9, 9), "X") @ turn(pick.uniform(-9, 9), "Y") @ turn(pick.uniform(0, 90))
+            w.box("rusted", "calm", (0.8, 0.8, high + 1), f @ move(0, 0, high / 2 - 0.5), (0.72, 0.72), cut=0.2, bare="b")
+            w.box("slate", "steel", (0.82, 0.82, 0.25), f @ move(0, 0, high * 0.7), cut=0.08)
+            if y < 0:
+                tops.append(f @ Vector((0, 0, high * 0.85)))
+    for a, b in zip(tops, tops[1:]):
+        low = (a + b) / 2
+        low.z = max(0.15, low.z - 1.4)
+        w.bar("bone", "calm", a, low, 0.16)
+        w.bar("bone", "calm", low, b, 0.16)
+
+
+def buoy(w):
+    """A harbor buoy that came down with the water and lies tipped in the sand, with its chain."""
+    f = move(0, 0, 0.9) @ turn(64, "X")
+    w.tube("any", "calm", [(0.3, -1.6), (1.1, -0.9), (1.5, 0.0), (1.35, 0.5)], f, 10, 1, caps="calm")
+    w.tube("bone", "calm", [(1.35, 0.5), (1.0, 1.2)], f, 10, 1)
+    w.tube("any", "calm", [(1.0, 1.2), (0.45, 2.1), (0.3, 2.3)], f, 10, 1, caps="calm")
+    w.tube("slate", "steel", [(1.56, -0.12), (1.62, 0.04), (1.54, 0.2)], f, 10, 1)
+    for i in range(7):
+        w.box("slate", "steel", (0.75, 0.42, 0.18), move(0.3 * math.sin(i), -1.4 - i * 0.55, 0.08) @ turn(90 + 25 * math.sin(i * 2.3)) @ turn(90 * (i % 2), "X"), cut=0.07)
+
+
+own(quay, quay_edge, old_posts, buoy)
 
 
 def landmark():
