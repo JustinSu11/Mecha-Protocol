@@ -2979,22 +2979,32 @@ COURSE = 3.25
 
 # The layers of one step from its foot up: the share of its height and the gray of its stone.
 LAYERS = ((0.34, "stone_low"), (0.2, "stone_top"), (0.46, "stone"))
+# Where the holes and breaks of a step end, as shares of its height: where one layer meets the next, and in the middle of the top one.
+STOPS = (0.34, 0.54, 0.72)
 
 
 def stone_row(w, outline, low, high):
     """One cut step of stone over an `outline` that runs counterclockwise, in layers of gray, with a broken upper edge and a top.
     Each of its points has the point of the top that belongs to it, half a meter or more further in, and how far its edge broke
-    off."""
+    off. A hole or a break that ends partway down also has the point of the whole wall below it, and the share of the height (one of
+    STOPS) at which it ends."""
     count = len(outline)
+
+    def course(z):
+        """The outline at a height."""
+        share = (z - low) / (high - low) + 0.001
+        return [Vector((*(p if not whole or share >= whole[1] else whole[0]), z)) for p, _, _, *whole in outline]
+
     feet = low
-    for share, paint in LAYERS[:-1]:
+    # The top layer has two rows, so a hole can also end in its middle.
+    rows = [*LAYERS[:-1], (STOPS[-1] - STOPS[-2], LAYERS[-1][1])]
+    for share, paint in rows:
         up = feet + (high - low) * share
-        points = [Vector((*p, z)) for z in (feet, up) for p, _, _ in outline]
-        w.flat(paint, points, [(i, (i + 1) % count, count + (i + 1) % count, count + i) for i in range(count)])
+        w.flat(paint, course(feet) + course(up), [(i, (i + 1) % count, count + (i + 1) % count, count + i) for i in range(count)])
         feet = up
-    points = [Vector((*p, feet)) for p, _, _ in outline]
-    points += [Vector((*p, max(feet + 0.3, high - 0.45 - broke))) for p, _, broke in outline]
-    points += [Vector((*inner, high)) for _, inner, _ in outline]
+    points = course(feet)
+    points += [Vector((*p, max(feet + 0.3, high - 0.45 - broke))) for p, _, broke, *_ in outline]
+    points += [Vector((*inner, high)) for _, inner, *_ in outline]
     faces = [(i, (i + 1) % count, count + (i + 1) % count, count + i) for i in range(count)]
     faces += [(count + i, count + (i + 1) % count, 2 * count + (i + 1) % count, 2 * count + i) for i in range(count)]
     w.flat(LAYERS[-1][1], points, faces)
@@ -3008,7 +3018,7 @@ def crack(w, dice, p, way, out, high, low):
     for k in range(6):
         t = k / 5
         at = p + way * (dice.uniform(-0.9, 0.9) + 1.6 * t) + out * 0.1
-        wide = 0.32 * (1 - t) + 0.04
+        wide = 0.2 * (1 - t) + 0.04
         z = high - (high - low) * t * 0.85
         left.append(Vector((at.x - way.x * wide, at.y - way.y * wide, z)))
         right.append(Vector((at.x + way.x * wide, at.y + way.y * wide, z)))
@@ -3020,7 +3030,8 @@ def crack(w, dice, p, way, out, high, low):
 def sawn(w, x0, x1, y0, y1, rows, open_="s", ends=""):
     """Stone between these four lines, `rows` courses high, cut in large steps of about four courses. Each stands back from the
     one below it on the `open_` sides (n, e, s, w), where the saw came down. Those sides show the upright half holes that the
-    drills left every 5 studs of the game, pieces that broke out of the upper edge and a crack here and there. The sun bleached
+    drills left, 4 to 14 studs of the game apart and none as long as the next, or they look like a bar code. Pieces broke out of the
+    upper edge and left ledges, and there is a crack here and there. The sun bleached
     what faces up, and the lowest layer is still damp. `ends` are the other sides that a pilot sees: they stay in line, but show the
     same work of the drills."""
     w.block((x1 - x0, y1 - y0, rows * COURSE), move((x0 + x1) / 2, (y0 + y1) / 2, rows * COURSE / 2))
@@ -3049,32 +3060,42 @@ def sawn(w, x0, x1, y0, y1, rows, open_="s", ends=""):
             long, way = (q - p).length, (q - p).normalized()
             into = Vector((-way.y, way.x))
             cut, end, gone = breaks[i]
-            outline.append((p + into * end, p + into * end + (way + into) * 0.3, gone * 0.3))
+            # Below the break the corner is whole, or it would be one dark board from top to bottom.
+            stop = own.choice(STOPS) if gone else 0.0
+            near = min(0.35, most)
+            outline.append((p + into * end, p + into * end + (way + into) * 0.3, gone * 0.3, p + into * near, stop))
             if gone:  # a broken corner isn't one flat cut
                 middle = p + into * end * own.uniform(0.4, 0.6) + way * cut * own.uniform(0.4, 0.6)
-                outline.append((middle, middle + (way + into) * own.uniform(0.4, 1.0), gone))
-            outline.append((p + way * cut, p + way * cut + into * 0.45, gone * 0.15))
+                outline.append((middle, middle + (way + into) * own.uniform(0.4, 1.0), gone, p + (way + into) * 0.12, stop))
+            outline.append((p + way * cut, p + way * cut + into * 0.45, gone * 0.15, p + way * near, stop))
             if side not in seen:
                 continue
             dice, first, last = pick if side in open_ else own, cut + 0.6, long - breaks[(i + 1) % 4][1] - 0.6
             at, bite = 0.35 + dice.uniform(0.8, 1.6), 0.35 + dice.uniform(3.0, 9.0)
+            hole = 0.0  # where the next one may be
             while at < long - 2.35:
                 if at >= bite:  # a piece broke out of the edge, 5 to 15 studs of the game
                     wide, broke = dice.uniform(3.0, 6.0), dice.uniform(2.0, 5.0)
                     deep = min(broke * 0.6, most * 0.5)
                     shares = ((0.0, 0.0), (0.2, 1.0), (0.6, dice.uniform(0.4, 0.9)), (0.95, 0.0))
                     if first < at and at + wide < last:
+                        stop = own.choice(STOPS)
                         for share, much in shares:
                             here = p + way * (at + wide * share)
-                            outline.append((here, here + into * (0.45 + deep * much), broke * much))
+                            back_ = here + into * deep * much * 0.55
+                            outline.append((back_, here + into * (0.45 + deep * much), broke * much, here, stop))
                     at += wide + 0.5
                     bite = at + dice.uniform(5.0, 13.0)
                     continue
                 # One half hole: it throws the upright line of shade that says stone was sawn here.
-                if first < at - 0.42 and at + 0.42 < last:
-                    for off, deep in ((-0.42, 0.0), (0.0, 0.6), (0.42, 0.0)):
+                if at >= hole and first < at - 0.5 and at + 0.5 < last:
+                    # Its back is broad and catches the light, so only its sides are dark. One of three broke off high up.
+                    stop = STOPS[-1] if own.random() < 0.34 else own.choice((0.0, 0.0, *STOPS))
+                    deep_ = own.uniform(0.4, 0.7)
+                    for off, deep in ((-0.5, 0.0), (-0.24, deep_), (0.24, deep_), (0.5, 0.0)):
                         here = p + way * (at + off)
-                        outline.append((here + into * deep, here + into * (deep + 0.45), 0.0))
+                        outline.append((here + into * deep, here + into * (deep + 0.45), 0.0, here, stop))
+                    hole = at + own.uniform(0.8, 4.6)
                 at += dice.uniform(1.45, 1.9)
             for _ in range(int(long // 28) + (dice.random() < 0.3)):
                 cracks.append((dice, p + way * dice.uniform(2.35, max(2.45, long - 3.35)), way, -into))
