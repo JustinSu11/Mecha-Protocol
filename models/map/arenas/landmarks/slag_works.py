@@ -9,6 +9,7 @@ import math
 import numpy as np
 from scipy import ndimage as nd
 
+import flora
 import folders
 from nature import Landmark, Rock, smoothstep
 from small import *
@@ -16,10 +17,13 @@ from draw import METER, Wreck, along
 
 KINDS = {
     "crust": dict(code="#d9d3b4", rough=0.7, grain=0.16),
-    # Neon, so it glows as the one bright thing of the map, in the green of the pools.
-    "acid": dict(code="#74b81e", rough=0.3, glow=1.5),
-    "foam": dict(code="#9fd446", rough=0.4, glow=1.5),
+    # Neon, so it glows. It comes out 1.7 times brighter, so these are dark: a green body, dark spray and a bright core.
+    "acid": dict(code="#2d690c", rough=0.3, glow=1.5),
+    "foam": dict(code="#1c470a", rough=0.4, glow=1.5),
+    "core": dict(code="#79a836", rough=0.3, glow=1.5),
 }
+# The burnt trees of this map are charcoal and ash gray. Black forks looked like cut paper.
+flora.COLORS["burnt"] = {"wood": "#5a534f", "leaf2": "#aea59a"}
 # The landmark's place on the map: LANDMARK has none for this one, so it stands where scene.py and dress.py put it.
 TURNED = 17
 WHERE = (70 * math.cos(math.radians(TURNED)) + 45 * math.sin(math.radians(TURNED)), 70 * math.sin(math.radians(TURNED)) - 45 * math.cos(math.radians(TURNED)))
@@ -154,15 +158,34 @@ def jets(w):
     pick = w.random
     for k, (x, y, high, _, mouth) in enumerate(CONES):
         up, reach, fall, arcs = ((190, 140, 270, 33), (100, 84, 160, 17), (60, 56, 104, 12), (72, 62, 124, 12))[k]
-        # The heart of it is one thick column, which leans with the wind and bursts at its top.
-        path, radii = [], []
-        for i in range(15):
-            t = i / 14
-            swell = 0.92 - 0.3 * math.sin(math.pi * min(t * 1.5, 1)) + 0.62 * smoothstep(0.55, 0.86, t)
-            radii.append(1.75 * mouth * swell * (1 - smoothstep(0.86, 1.02, t)) + mouth * 0.12 * pick.uniform(0, 1))
-            far = reach * 0.16 * t * t
-            path.append(Vector((x + math.cos(WIND) * far, y + math.sin(WIND) * far, high - 4 + up * 0.92 * t)))
-        tube(w, "acid", path, radii, 11)
+        # Its heart is a bright thin core. Around it rise strands of the green body with the core showing between them.
+        def column(angle, off, tall, wide, kind, wave):
+            path, radii = [], []
+            for i in range(17):
+                t = i / 16
+                out = off * mouth * (0.6 + 0.9 * t * t) + math.sin(t * 11 + wave) * mouth * 0.14
+                far = reach * 0.16 * t * t
+                path.append(
+                    Vector(
+                        (
+                            x + math.cos(WIND) * far + math.cos(angle) * out,
+                            y + math.sin(WIND) * far + math.sin(angle) * out,
+                            high - 4 + up * tall * t,
+                        )
+                    )
+                )
+                radii.append(wide * mouth * (1 - 0.45 * t + 0.22 * math.sin(t * 23 + wave * 3)) * (1 - smoothstep(0.9, 1.02, t)) + 0.6)
+            tube(w, kind, path, radii, 9)
+
+        column(0, 0, 0.97, 0.5, "core", k)
+        for n in range(5):
+            column(n * 1.257 + k, 0.9, pick.uniform(0.55, 0.86), 0.42, "acid", n * 2.1)
+        # A crown of splashes around the mouth.
+        for n in range(26):
+            a = n / 26 * 2 * math.pi + pick.uniform(-0.1, 0.1)
+            out = Vector((math.cos(a), math.sin(a), 0))
+            p = Vector((x, y, high + pick.uniform(0, 10))) + out * mouth * pick.uniform(1.3, 2.2)
+            drop(w, p, out + Z * pick.uniform(0.4, 1.6), pick.choice((1.2, 2.2, 3.6)) * mouth / 11, "foam" if n % 3 else "acid")
         for n in range(arcs):
             side = (n + 0.5) / arcs * 2 - 1  # from one edge of the fan to the other
             a = WIND + side * 1.25 + pick.uniform(-0.12, 0.12)
@@ -179,21 +202,34 @@ def jets(w):
 
             whole = 1.05 + 0.5 * strong  # where it stops being one jet
             thick = mouth * 0.55
-            tube(w, "foam", [at(i / 9 * whole) for i in range(10)], [thick * (1 - 0.6 * i / 9) for i in range(10)], 6)
+            kind = "acid" if n % 2 else "foam"
+            tube(w, kind, [at(i / 9 * whole) for i in range(10)], [thick * 0.8 * (1 - 0.7 * i / 9) for i in range(10)], 6)
             t = whole
             while t < end:
-                size = pick.uniform(1.4, 2.8) * (1 + 0.3 * (t - 1)) * mouth / 11
-                drop(w, at(t) + Vector([pick.uniform(-1, 1) * 5 * (t - 0.8) for _ in range(3)]), at(t + 0.05) - at(t - 0.05), size)
+                size = pick.choice((0.7, 0.7, 0.7, 1.5, 1.5, 2.4, 3.8)) * mouth / 11
+                p = at(t) + Vector([pick.uniform(-1, 1) * 9 * (t - 0.7) for _ in range(3)])
+                drop(w, p, at(t + 0.05) - at(t - 0.05), size, "foam" if size < 2 * mouth / 11 or n % 2 else "acid")
                 t += pick.uniform(0.05, 0.11)
 
 
-def drop(w, p, way, size):
+def splash_ring(w):
+    """Where the spray comes down, a ring of splashes lies around the foot of the mound."""
+    pick = w.random
+    for n in range(150):
+        a = n / 150 * 2 * math.pi + pick.uniform(-0.03, 0.03)
+        rim = float(edge_of(0, a)[0]) + pick.uniform(8, 24)
+        x, y = math.cos(a) * rim, math.sin(a) * rim
+        out = Vector((math.cos(a), math.sin(a), pick.uniform(0.7, 2.2)))
+        drop(w, Vector((x, y, w.ground_at(x, y) + pick.uniform(1, 6))), out, pick.choice((1.0, 1.0, 1.8, 3.0)), "acid" if n % 4 == 0 else "foam")
+
+
+def drop(w, p, way, size, kind="foam"):
     """A drop of water, drawn out along its way."""
     way = way.normalized()
     u = way.orthogonal().normalized()
     v = way.cross(u)
     around = [p + (u * math.cos(i * 2.09) + v * math.sin(i * 2.09)) * size for i in range(3)]
-    mesh(w, "foam", around + [p + way * size * 1.8, p - way * size * 3.2], [(0, 1, 3), (1, 2, 3), (2, 0, 3), (1, 0, 4), (2, 1, 4), (0, 2, 4)])
+    mesh(w, kind, around + [p + way * size * 1.8, p - way * size * 3.2], [(0, 1, 3), (1, 2, 3), (2, 0, 3), (1, 0, 4), (2, 1, 4), (0, 2, 4)])
 
 
 def tube(w, kind, path, radii, sides):
@@ -309,6 +345,7 @@ def geyser(w):
     falls(w, r)
     streams(w, r)
     jets(w)
+    splash_ring(w)
 
 
 # --- the pumps, in meters -------------------------------------------------------------------------------------------

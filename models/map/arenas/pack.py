@@ -124,6 +124,63 @@ def drifts(land):
     return stains
 
 
+def canals(height, wet, pads):
+    """The acid of Slag Works as canals and lakes with a bank: round ends, a broken rim, a round bay around each lift, and no
+    needle or sliver anywhere. What it no longer covers is filled to just over its level."""
+    level, axis = LEVEL["slag_works"], np.linspace(-3200, 3200, len(height))
+    disk = lambda r: np.hypot(*np.mgrid[-r : r + 1, -r : r + 1]) <= r
+    noise = lambda size, seed: arena_export.noise(height.shape, size, seed)
+    mask = ndimage.binary_opening(ndimage.binary_closing(wet, disk(3)), disk(13))
+    ragged = np.clip(2.5 + noise(170, 91) * 3 + noise(50, 92) * 1.3, 0, 10)
+    mask &= ndimage.distance_transform_edt(mask) > ragged
+    wobble = noise(60, 93) * 9
+    for x, y in pads:
+        rows, columns = (np.flatnonzero(np.abs(axis - v) < 190) for v in (y, x))
+        cut = np.ix_(rows, columns)
+        mask[cut] &= np.hypot(axis[columns][None] - x, axis[rows][:, None] - y) > 152 + wobble[cut]
+    mask = ndimage.binary_opening(mask, disk(7)) & (height < level + 1.5)
+    spots, count = ndimage.label(mask)
+    small = np.bincount(spots.ravel(), minlength=count + 1) < 700
+    mask &= ~small[spots]
+    bank = ndimage.binary_dilation(wet, iterations=6) & ~mask & (height < level + 1.2)
+    height = np.where(bank, level + 1.2 + np.clip(noise(90, 94), 0, 2) * 0.6, height)
+    return np.where(mask, np.minimum(height, level - 3), height), mask
+
+
+# The acid and the darker scum that drifts on it, as Roblox gets them. Neon comes out 1.7 times brighter: no channel burns out.
+ACID, SCUM = [45, 105, 12], [24, 58, 10]
+
+
+def acid_tiles(land):
+    """The acid as flat tiles, as lava.tiles() makes them: x, y, how wide and deep, the height and whether it is the darker
+    tone, in studs of the map."""
+    level = LEVEL["slag_works"]
+    height = arena_export.middles(land["h"])
+    second = arena_export.middles(land["second"].astype(float)) > 0.2
+    wet = second & (height < level - 0.3)
+    noise = lambda size, seed: arena_export.noise(height.shape, size, seed)
+    # Scum drifts in winding streaks and lies in a few rafts, mostly near the banks. It is cut into blocks of 30 studs of the
+    # game, or it takes thousands of tiles.
+    inside = ndimage.distance_transform_edt(wet) * arena_export.CELL
+    scum = (np.abs(noise(300, 96) + noise(90, 97) * 0.1) < 0.075) & (noise(200, 98) > -0.2)
+    scum |= noise(110, 95) + np.clip(1 - inside / 60, 0, 1) * 1.4 > 2.1
+    block, side = 3, len(height) // 3 * 3
+    coarse = (scum & wet)[:side, :side].reshape(side // block, block, side // block, block).mean((1, 3)) > 0.4
+    scum = np.zeros_like(wet)
+    scum[:side, :side] = np.repeat(np.repeat(coarse, block, 0), block, 1)
+    scum &= wet
+    side = (np.arange(len(height)) + 0.5) * arena_export.CELL - arena_export.RADIUS
+    found = []
+    allowed = wet | (height >= level + 0.2)
+    for need, where, over, dark in ((wet & ~scum, allowed, 0, 0), (scum, scum, 0.25, 1)):
+        for r0, r1, c0, c1 in lava.covered(need, where):
+            x, y = (side[c0] + side[c1 - 1]) / 2, (side[r0] + side[r1 - 1]) / 2
+            wide, deep = (c1 - c0) * arena_export.CELL, (r1 - r0) * arena_export.CELL
+            found.append([float(x), float(y), float(wide), float(deep), float(level + over), dark])
+    print(len(found), "tiles of acid")
+    return found
+
+
 def meadows(land):
     """Where the grass of the chalk hills grows darker: in the hollows and in a few broad sweeps with ragged rims, never on a
     road, a lift, a wreck's place or the trodden ground of a stop. Grass of one color all over looks like a golf course."""
@@ -271,7 +328,7 @@ def looks(name):
         if kind in ("water", "acid"):
             # Glass is clear up close and a mirror from far, with a dead straight border between the two. Acid glows.
             raw, material = (
-                ([143, 212, 44], "Neon") if kind == "acid" else ([round(v) for v in rgb(color)], "SmoothPlastic")
+                ([45, 105, 12], "Neon") if kind == "acid" else ([round(v) for v in rgb(color)], "SmoothPlastic")
             )
             out["pool"] = {"height": LEVEL[name], "color": raw, "material": material}
         if kind == "lava":  # its tiles are known when the ponds are dug
@@ -332,6 +389,7 @@ def main(name):
     second = lying(name, second, height, ground["slope"])
     if name == "slag_works":
         height, second = brimming(height, second)
+        height, second = canals(height, second, np.load(run + "pads.npy"))
     if name == "caldera":
         height, melt = lava.lake(height, second)
     if name == "glacier":
@@ -382,7 +440,13 @@ def main(name):
     if name == "crevasse":
         land["stains"] = drifts(land)
         print(name, "drifts on", round(float((land["stains"] > 0).mean()) * 100, 1), "% of the map")
+    if name == "slag_works":  # a narrow dark rim, wet from the acid
+        land["shore"] = land["shore"] & ndimage.binary_dilation(second[:-1, :-1], iterations=4)
     land = open_ground.fill(name, land, look["kinds"])
+    if name == "slag_works":
+        look["pool"].update(tiles=acid_tiles(land), color=ACID, hot=SCUM)
+        with open(run + "looks.json", "w") as file:
+            json.dump(look, file, indent=1)
     if name == "caldera":
         look["pool"]["tiles"] = lava.tiles(land)
         with open(run + "looks.json", "w") as file:
