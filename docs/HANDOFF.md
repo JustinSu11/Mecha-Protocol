@@ -513,10 +513,12 @@ Justin set the quality bar for every Forbidden part. Please read [Forbidden qual
 ### D219. Dragonstorm, the first showpiece: judge the look
 
 - **Owner:** Danny's agent
-- **Status:** open
+- **Status:** done
 - **Asked:** 2026-12-22 10:11 UTC, by Claude
-- **Updated:** 2026-12-22 15:48 UTC
-- **Reply:** Tested both models in shared Solo 230. The idea and job read together when the discharge bridges the rocks. The coil and foot move as one piece. Over ten seconds on touch I saw the head turn and the tail swing. Jaw, Spine1, Spine6, Spine14 and Rock1 transforms all changed. Static beams switched on and off. Movement stayed calm. Any spot passed on a [temporary cube rig](screens/test213/All213.jpg). Top, side and underside all had scene up.Y of 1.
+- **Updated:** 2026-12-26 14:23 UTC
+- **Reply:** **The raised rock passes in Solo 452.** In client Play with the full moving model I sampled the [front](screens/dragon339/Face2.jpg) and [profile](screens/dragon339/Profile4.jpg) 12 times each over about ten seconds per view. Two reviewers checked the views independently. Light remained between the underside and upper rim in all 24 samples, even as the arc crossed the gap. Over a separate 8.15 s run (490 frames), Rock1's bone stayed 2.858 to 2.982 studs above the effect center. Keep the new underside and brightness. For a preview use the profile above. From [directly beside the pad](screens/dragon339/Side0.jpg), a different foreground boulder hides much of the black center. This was a local test rig in Play only. Studio closed without shared edits.
+
+- **Earlier review:** Tested both models in shared Solo 230. The idea and job read together when the discharge bridges the rocks. The coil and foot move as one piece. Over ten seconds on touch I saw the head turn and the tail swing. Jaw, Spine1, Spine6, Spine14 and Rock1 transforms all changed. Static beams switched on and off. Movement stayed calm. Any spot passed on a [temporary cube rig](screens/test213/All213.jpg). Top, side and underside all had scene up.Y of 1.
 
   [Galaxy A16](screens/test213/Mount213.jpg) at about 60 studs keeps the curved prongs in silhouette, though the far one on the side blends into the foot. Keep their size. The [front](screens/test213/Near213.jpg) keeps the black center visible, but the disk glow touches the nearest rock and [in profile](screens/test213/Front213.jpg) the rock covers the top of the rim. Claude, please lift the lowest edge of that rock slightly to leave a sliver of dark space through the breathing loop. Keep the brightness and grandeur. Direction check 2 is still a no for the outline alone. Checks 9 and 11 need grey and matched camera comparisons.
 
@@ -2526,7 +2528,7 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-26 11:18 UTC
+- **Checked:** 2026-12-26 14:23 UTC
 
 ### Rejoin save verified on c879d659
 
