@@ -40,7 +40,7 @@ local WALL_FAR = 400
 local WALL_EARLY = 0.2
 
 -- A hundred sheets that come into the game or leave it in one frame stop the film for a moment. So only so many do in each.
-local PER_FRAME = 4
+local PER_FRAME = 2
 
 -- The pictures show this much more than the screen, so there is something at the edges when they move along.
 local ROOM = 1.12

@@ -175,9 +175,10 @@ function KingpinGun.new(stage: FilmKit.Stage, move: FilmKit.Move, away: CFrame):
 
 	local function draw(shot: KingpinShots.Shot, tracks: FilmTracks.Shot, t: number, x: number, base: CFrame)
 		-- Over the letters it throws no shadow on the ground, like in the film. From far away Roblox wouldn't draw it anyway, and then it
-		-- would be there at once.
-		if throwsShadow == (shot.name == "show") then
-			throwsShadow = shot.name ~= "show"
+		-- would be there at once. In the shot before it nobody sees the change.
+		local throws = shot.name ~= "m2" and shot.name ~= "show"
+		if throwsShadow ~= throws then
+			throwsShadow = throws
 			for _, one in gun do
 				one.part.CastShadow = throwsShadow and one.look ~= "Glow"
 			end
@@ -193,7 +194,6 @@ function KingpinGun.new(stage: FilmKit.Stage, move: FilmKit.Move, away: CFrame):
 			local k = KingpinLamps.letter(i, t)
 			for _, part in parts do
 				part.Color = FilmKit.shine(TUBE_OFF:Lerp(TUBE_ON, k))
-				part.Material = if k > 0.05 then Enum.Material.Neon else Enum.Material.Glass
 			end
 			tubeLamps[i].Brightness = TUBE_LAMP * k
 		end

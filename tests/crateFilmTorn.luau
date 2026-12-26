@@ -13,6 +13,7 @@ local PARTS = {
 	"FilmLayers",
 	"FilmNameCard",
 	"FilmLight",
+	"FilmSparks",
 	"FilmSky",
 	"FilmHaze",
 	"FilmClearing",
@@ -38,6 +39,7 @@ local function try(torn: string?): (number, boolean, any)
 				return {}
 			end,
 		},
+		KingpinLamps = {},
 		TvScale = {},
 		FilmKit = {
 			trickle = function()

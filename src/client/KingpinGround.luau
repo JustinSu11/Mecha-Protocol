@@ -14,7 +14,7 @@ local HIT = KingpinShots.HIT
 
 -- The broken ground is gone from here on: the gun is built where there is nothing.
 local BROKEN_UNTIL = 17.45
-local ROCK, ROD = Color3.fromHex("8D8580"), Color3.fromHex("3A2A24")
+local ROCK, ROD = Color3.fromHex("5F5757"), Color3.fromHex("3A2A24")
 local RISING_ROCK = Color3.fromHex("4A4648")
 -- How many rocks lie around, how many of them share one shape, how many rods there are and how many stones rise.
 local ROCKS, ROCKS_PER_SHAPE, RODS, RISING = 240, 80, 14, 130

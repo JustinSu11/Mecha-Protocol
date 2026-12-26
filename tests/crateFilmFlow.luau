@@ -243,6 +243,21 @@ for _, piece in pieces.gun do
 	local at = 17.45 + piece.lit
 	assert(at > 19.45 and at < 19.85, `{piece.m[1]} lights up at {at} s`)
 end
+-- In the film sparks fly where a piece snaps into the gun: 41 times between 17.9 and 19.3 seconds, all within the picture. The
+-- first is on the right of the hole and the third on its left, measured in the film's pictures at 18.02 and 18.22 seconds.
+assert(#pieces.sparks == 41, `{#pieces.sparks} pieces spark`)
+for i, spark in pieces.sparks do
+	assert(spark[1] > 0.45 and spark[1] < 1.85, `piece {i} sparks at {17.45 + spark[1]} s`)
+	local seen = view(shots.build, (spark[1] + 0.05) * shots.build.rate)
+	local at = seen.place:PointToObjectSpace(Vector3.new(spark[3], spark[4], spark[5]) + seen.place.Position.Unit * 3)
+	local wide, high = at.X / -at.Z / (2 * seen.tan), at.Y / -at.Z / (2 * seen.tan)
+	assert(math.abs(wide) < 0.889 and math.abs(high) < 0.5, `piece {i} sparks beside the picture`)
+	local measured = ({ [1] = { 1100, 530 }, [3] = { 696, 555 } })[i]
+	if measured then
+		local off = math.max(math.abs(960 + wide * 1080 - measured[1]), math.abs(540 - high * 1080 - measured[2]))
+		assert(off < 12, `piece {i} sparks {off} pixels off`)
+	end
+end
 
 -- The third recording in Studio, on 2026-12-25: the film's sky hung before the back walls of the bays, so its red sunset showed
 -- inside three gates. docs/maps/giant-bay.md: the gates stand 3,202 studs from the middle of the yard, one every 11.25 degrees.

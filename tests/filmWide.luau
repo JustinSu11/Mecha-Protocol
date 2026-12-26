@@ -17,6 +17,11 @@ local function piece(name: string, at: any): any
 	parts.Clone = function()
 		return piece(name, at)
 	end
+	-- What shines on it.
+	parts.skin = { EmissiveStrength = 3 }
+	parts.FindFirstChildOfClass = function()
+		return parts.skin
+	end
 	return parts
 end
 local near, gone = Vector3.new(0, 200, 560), Vector3.new(0, 200, -5800)
@@ -85,7 +90,7 @@ local stage = {
 		end,
 	},
 }
-local to = FilmWide.new(stage, CFrame.new(0, 0, 0))
+local wide = FilmWide.new(stage, CFrame.new(0, 0, 0))
 assert(#copies == 2 and copies[1].CFrame == gate.CFrame, "not a copy each of the gate and the ground, where they stand")
 for _, copy in copies do
 	assert(copy.Name == "YardGateWide" or copy.Name == "YardGroundAWide", copy.Name)
@@ -104,12 +109,22 @@ local function state(name: string, wanted: { number })
 		assert(isShown == (own.LocalTransparencyModifier == 1), `{name}: {group.Name} and the yard's own piece`)
 	end
 end
-to({ place = "sky" })
+wide.enter({ place = "sky" })
 state("the fall", { 1, 0, 0, 0, 0 })
-to({ place = "yard" })
+wide.enter({ place = "yard" })
 state("the yard", { 1, 0, 0, 0, 0 })
-to({ place = "void" })
-to({ place = "out" })
+-- The black hole takes the light of the lamps around it, and only theirs.
+local function shines(wanted: { [string]: number })
+	for _, copy in copies do
+		assert(copy.skin.EmissiveStrength == wanted[copy.Name], `{copy.Name} shines at {copy.skin.EmissiveStrength}`)
+	end
+end
+wide.dim(0.5)
+shines({ YardGateWide = 1.5, YardGroundAWide = 3 })
+wide.dim(1)
+shines({ YardGateWide = 3, YardGroundAWide = 3 })
+wide.enter({ place = "void" })
+wide.enter({ place = "out" })
 state("the letters", { 0, 0, 1, 1, 0 })
 for i = #stage.undo, 1, -1 do
 	stage.undo[i]()

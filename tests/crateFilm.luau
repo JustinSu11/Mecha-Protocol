@@ -7,6 +7,7 @@ local roblox = require("@lune/roblox")
 local serde = require("@lune/serde")
 local CrateFilms = require("../src/shared/CrateFilms")
 local Crates = require("../src/shared/Crates")
+local FilmClock = require("../src/client/FilmClock")
 local KingpinPictures = require("../src/client/KingpinPictures")
 local Parts = require("../src/shared/Parts")
 
@@ -160,6 +161,7 @@ local function try(case: Case): Result
 	}
 	local stubs: { [string]: any } = {
 		CrateFilms = CrateFilms,
+		FilmClock = FilmClock,
 		GameSounds = {
 			hush = function(isOn: boolean)
 				isHushed = isOn

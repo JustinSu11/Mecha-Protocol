@@ -62,9 +62,9 @@ local CURVES: { [string]: (at: number) -> number } = {
 		return 1 - 0.85 * rise(RISE + 0.9, RISE + 2.6, at)
 	end,
 	gems = function(at)
-		local all = 1.5 * rise(LEAK, LEAK + 0.14, at)
+		local all = 0.7 * rise(LEAK, LEAK + 0.3, at)
 		for _, stone in STONES do
-			all += rise(stone, stone + 0.3, at) * (0.5 + 0.9 * flash(at, stone, 1.2))
+			all += rise(stone + 0.1, stone + 0.45, at) * (0.5 + 0.9 * flash(at, stone, 1.2))
 		end
 		return all
 	end,

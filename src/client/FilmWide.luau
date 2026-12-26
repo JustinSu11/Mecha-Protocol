@@ -14,6 +14,12 @@ local REACH = 2400
 local DIGIT = Vector3.new(49.2, 73.8, 0.05)
 
 type Swap = { part: BasePart, copy: BasePart, was: number }
+export type Wide = {
+	-- Call it when a shot starts: it swaps the pieces that matter there.
+	enter: (shot: KingpinShots.Shot) -> (),
+	-- How bright the lamps on the pieces around the crate shine, from 0 to 1.
+	dim: (share: number) -> (),
+}
 
 -- The digit over a gate as one of those that are painted in the bays, whose light never changes: its box is small.
 local function digit(look: Instance, part: BasePart): BasePart?
@@ -39,12 +45,13 @@ local function wide(kit: FilmKit.Kit, part: BasePart): BasePart
 	return copy
 end
 
--- `place` is where the crate lands. Call the result when a shot starts: it swaps the pieces that matter there.
-function FilmWide.new(stage: FilmKit.Stage, place: CFrame): (shot: KingpinShots.Shot) -> ()
+-- `place` is where the crate lands.
+function FilmWide.new(stage: FilmKit.Stage, place: CFrame): Wide
 	local yard = workspace:FindFirstChild("SoloYard")
 	local ring = yard and yard:FindFirstChild("HangarRing")
 	local look = ring and ring:FindFirstChild("YardLook")
 	local sets: { [string]: { group: Folder, swaps: { Swap } } } = {}
+	local shining: { { skin: SurfaceAppearance, own: number } } = {}
 	for name, pieces in KingpinShots.WIDE do
 		local group, swaps = FilmKit.group(stage, `Wide-{name}`), {}
 		for _, part in if look then look:GetChildren() else {} do
@@ -58,6 +65,10 @@ function FilmWide.new(stage: FilmKit.Stage, place: CFrame): (shot: KingpinShots.
 					copy.Anchored, copy.CanCollide, copy.CanQuery, copy.CanTouch = true, false, false, false
 					copy.Parent = group
 					table.insert(swaps, { part = part, copy = copy, was = part.LocalTransparencyModifier })
+					local skin = copy:FindFirstChildOfClass("SurfaceAppearance")
+					if skin and name == "yard" then
+						table.insert(shining, { skin = skin, own = skin.EmissiveStrength })
+					end
 				end
 			end
 		end
@@ -82,10 +93,21 @@ function FilmWide.new(stage: FilmKit.Stage, place: CFrame): (shot: KingpinShots.
 	table.insert(stage.undo, function()
 		to(nil)
 	end)
-	return function(shot)
-		-- The gun hides the yard, so that is when the pieces for the last shot come.
-		to(if shot.place == "sky" or shot.place == "yard" then "yard" else "out")
-	end
+	local bright = 1
+	return {
+		enter = function(shot)
+			-- The gun hides the yard, so that is when the pieces for the last shot come.
+			to(if shot.place == "sky" or shot.place == "yard" then "yard" else "out")
+		end,
+		dim = function(share)
+			if share ~= bright then
+				bright = share
+				for _, one in shining do
+					one.skin.EmissiveStrength = one.own * share
+				end
+			end
+		end,
+	}
 end
 
 return FilmWide

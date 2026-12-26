@@ -80,10 +80,10 @@ local LOOKS: { [string]: Look } = {
 		lamps = {
 			{ at = Vector3.new(18, 66, -80), color = "FFC8E3", brightness = 0.26, range = 120 },
 			{ at = Vector3.new(70, 56, 37), color = "EBB4FF", brightness = 0.6, range = 120 },
-			{ at = Vector3.new(-42, 16, -17), color = "FF8686", brightness = 0.25, range = 60, follows = "red" },
-			{ at = Vector3.new(0, 5, -20), color = "FF616F", brightness = 0.125, range = 60, follows = "red" },
-			{ at = Vector3.new(-20, 5, 10), color = "FF616F", brightness = 0.125, range = 60, follows = "red" },
-			{ at = Vector3.new(20, 5, 10), color = "FF616F", brightness = 0.125, range = 60, follows = "red" },
+			{ at = Vector3.new(-42, 16, -17), color = "E0A0B0", brightness = 0.25, range = 60, follows = "red" },
+			{ at = Vector3.new(0, 5, -20), color = "D98AA8", brightness = 0.125, range = 60, follows = "red" },
+			{ at = Vector3.new(-20, 5, 10), color = "D98AA8", brightness = 0.125, range = 60, follows = "red" },
+			{ at = Vector3.new(20, 5, 10), color = "D98AA8", brightness = 0.125, range = 60, follows = "red" },
 		},
 	},
 	lock = {

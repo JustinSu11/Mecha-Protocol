@@ -31,6 +31,8 @@ export type Pieces = {
 	letters: { { ch: string, x: number, cx: number } },
 	-- For each letter, its meshes by kind.
 	glyphs: { [string]: { [string]: { Mesh } } },
+	-- For each piece of the gun, when it snaps into place, how big it is and where.
+	sparks: { { number } },
 }
 -- One set of sheets of pictures. `t` says when each picture shows.
 export type Plate = {

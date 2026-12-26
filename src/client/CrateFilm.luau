@@ -6,6 +6,7 @@ local RunService = game:GetService("RunService")
 local SoundService = game:GetService("SoundService")
 local StarterGui = game:GetService("StarterGui")
 local CrateFilms = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("CrateFilms"))
+local FilmClock = require(script.Parent:WaitForChild("FilmClock"))
 local GameSounds = require(script.Parent:WaitForChild("GameSounds"))
 local KingpinFilm = require(script.Parent:WaitForChild("KingpinFilm"))
 local KingpinKit = require(script.Parent:WaitForChild("KingpinKit"))
@@ -99,9 +100,9 @@ function CrateFilm.play(film: CrateFilms.Film, place: CFrame, isOver: () -> bool
 		if played and not isDone() then
 			GameSounds.hush(true)
 			sound:Play()
-			local started = os.clock()
+			local clock = FilmClock.new(os.clock())
 			while not isDone() do
-				local now = os.clock() - started
+				local now = clock(os.clock())
 				if now >= film.length then
 					break
 				end
