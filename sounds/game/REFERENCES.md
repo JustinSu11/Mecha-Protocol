@@ -622,3 +622,49 @@ Previous G version, returned by Justin.
 - **Made with:** Codex's sound generator. Original [WAV](raw/Lose-d.wav). Folded to mono, trimmed at 0.1000 s, adjusted 0 to 192 Hz by +6 dB, 210 to 750 Hz by -2 dB, 2000 to 21000 Hz by +6 dB, faded the edges and set linear gain for a 3.2 s Vorbis export.
 - **Ours:** `Lose-h.ogg` As in Lose-d, with the opening from raw/Lose-stop.wav now at 0.171 s for 150 ms, 69% peak, 70 ms blend. Whole 52/41/7/0, treble -32 dB, peaks 188, 117 and 305 Hz, decay 1.72 s.
 - **Critic:** passed under D12240815 with the loudest event at 0.98 s.
+
+### PlugIn
+
+- **Reference:** measured, [Power-up charge](https://freesound.org/people/zenosounds/sounds/878449/), 0:00: A 1.2 s rise with whole 0/23/51/26, peaks 281, 656, 984 and 1313 Hz. From [MEASURED.md](MEASURED.md).
+- **Built on:** [Power-up charge](https://freesound.org/people/zenosounds/sounds/878449/), 0:00
+- **Idea:** Start with the visor catches, then open the sound with a rising motor.
+- **Prompt:** Starts immediately. An electric motor spins up from standstill with an audible rising whine, smoothly climbing in pitch from 360 Hz through 750 Hz to 1400 Hz over 1.4 seconds, electric buzzing and soft air rush. Dry mechanical power-up. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/PlugIn-g.wav). Folded to mono, trimmed at 0.0300 s, adjusted 0 to 775 Hz by -6 dB, 800 to 2900 Hz by +6 dB, faded the edges and set linear gain for a 1.8 s Vorbis export.
+- **Ours:** `PlugIn-g.ogg` The opening catches run 520 ms from 0.397 s at twice the peak of the motor, with a 70 ms equal-power blend. The 1.35 s motor cut fades from 0.84 to 0.97 s and ends in silence. Whole 5/45/48/2, treble -22 dB, peaks 891, 375 and 211 Hz, decay 1.38 s.
+- **Critic:** passed with three distinct contacts then a smooth motor rise from 117 to 891 Hz.
+- **Prompt:** Start immediately. Two tiny metal catches click shut then a sci-fi visor closes softly. An electronic motor charges up, a motor whine rising continuously from 400 Hz to 1400 Hz over 1.3 seconds and opening into a wide bright airy wash. Single 1.8 second mechanical power-up. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
+- **Made with:** Codex's sound generator. Opening [WAV](raw/PlugIn-g-clamps.wav).
+
+### Wheels
+
+- **Reference:** measured, [Seven-ton truck](https://www.youtube.com/watch?v=BE3N1b3z2mo&t=500s), 8:20: At steady speed the truck measures 85/12/4/0, peaks 70, 141, 352 and 469 Hz. From [MEASURED.md](MEASURED.md).
+- **Built on:** [Seven-ton truck](https://www.youtube.com/watch?v=BE3N1b3z2mo&t=500s), 8:20
+- **Idea:** Carry the engine pulses through the tread noise with no gear changes.
+- **Prompt:** A steady loud diesel truck engine idling at high rpm with constant tire noise on a gravel road. Five seconds of continuous mechanical rumbling recorded behind the wheel, even volume from beginning to end. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/Wheels-h.wav). Folded to mono, trimmed at 1.1200 s, adjusted 0 to 190 Hz by +5 dB, 250 to 770 Hz by -1 dB, 3100 to 22000 Hz by +4 dB, joined the ends with a 0.25 s equal-power crossfade and rotated by 1 s and set linear gain for a 2 s Vorbis export.
+- **Ours:** `Wheels-h.ogg` Whole 79/15/6/0, treble -28 dB, peaks 94, 188 and 328 Hz. Over 200 ms windows, the full loop varies 1.9 dB and tire noise above 800 Hz varies 1.5 dB.
+- **Critic:** passed with the 328 Hz peak near the reference's 352 Hz and a continuous tire sound.
+
+### Seeker
+
+- **Reference:** measured, [Halo 3 Needler](https://www.youtube.com/watch?v=DDlBj3Y33UU&t=8s), 0:08: One needle at 8.7 s. Whole 7/50/42/1, peaks 281, 633, 750 and 820 Hz. From [MEASURED.md](MEASURED.md).
+- **Built on:** [Halo 3 Needler](https://www.youtube.com/watch?v=DDlBj3Y33UU&t=8s), 0:08
+- **Idea:** A small motor rises out of a soft puff of air.
+- **Prompt:** Starts immediately. An electric motor spins up from standstill with an audible rising whine, smoothly climbing in pitch from 360 Hz through 750 Hz to 1400 Hz over 1.4 seconds, electric buzzing and soft air rush. Dry mechanical power-up. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/PlugIn-g.wav). Folded to mono, trimmed at 0.6380 s, used no EQ, faded the edges and set linear gain for a 0.3 s Vorbis export.
+- **Ours:** `Seeker-g-1.ogg` The 160 ms air cut starts at 0.380 s at 78% of motor peak. I joined it to 245 ms of the cockpit motor over 105 ms with equal power. Whole 0/55/43/2, treble -20 dB, peaks 797, 5063 and 117 Hz, decay 0.24 s.
+- **Critic:** passed with rising pitch and no second report. The three takes share a motor and have distinct air recordings.
+- **Prompt:** A small bottle rocket fizzes past the microphone. Soft breathy hiss with a low rising whistle, 0.3 seconds. Fades in and out immediately. Only the flight, no launch or impact. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
+- **Made with:** Codex's sound generator. Air [WAV](raw/Seeker-g-1-air.wav).
+- **Prompt:** Starts immediately. An electric motor spins up from standstill with an audible rising whine, smoothly climbing in pitch from 360 Hz through 750 Hz to 1400 Hz over 1.4 seconds, electric buzzing and soft air rush. Dry mechanical power-up. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/PlugIn-g.wav). Folded to mono, trimmed at 0.6460 s, used no EQ, faded the edges and set linear gain for a 0.3 s Vorbis export.
+- **Ours:** `Seeker-g-2.ogg` The 160 ms air cut starts at 0.289 s at 78% of motor peak. I joined it to 245 ms of the cockpit motor over 105 ms with equal power. Whole 0/50/49/1, treble -22 dB, peaks 820, 94 and 1594 Hz, decay 0.23 s.
+- **Critic:** passed with rising pitch and no second report. The three takes share a motor and have distinct air recordings.
+- **Prompt:** Already in flight. A tiny whistling firework streaks upward, a low 500 Hz whistle climbing through airy fizz for 0.3 seconds. Soft edges, close recording of the little rocket flying only. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
+- **Made with:** Codex's sound generator. Air [WAV](raw/Seeker-g-2-air.wav).
+- **Prompt:** Starts immediately. An electric motor spins up from standstill with an audible rising whine, smoothly climbing in pitch from 360 Hz through 750 Hz to 1400 Hz over 1.4 seconds, electric buzzing and soft air rush. Dry mechanical power-up. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/PlugIn-g.wav). Folded to mono, trimmed at 0.6560 s, used no EQ, faded the edges and set linear gain for a 0.3 s Vorbis export.
+- **Ours:** `Seeker-g-3.ogg` The 160 ms air cut starts at 0.365 s at 78% of motor peak. I joined it to 245 ms of the cockpit motor over 105 ms with equal power. Whole 0/42/55/3, treble -15 dB, peaks 820, 9914 and 1594 Hz, decay 0.26 s.
+- **Critic:** passed with rising pitch and no second report. The three takes share a motor and have distinct air recordings.
+- **Prompt:** Start immediately with a soft jet of compressed air, then a little rocket motor whines upward from 400 to 900 Hz and fades into the distance. 0.3 second soft pitched whoosh. No click or impact. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
+- **Made with:** Codex's sound generator. Air [WAV](raw/Seeker-g-3-air.wav).
