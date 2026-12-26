@@ -106,14 +106,24 @@ assert(not Beams.isInside(8000), "From the hangar they don't")
 local function sign(x: number, y: number)
 	return { x = x, y = y, wide = 160, high = 40 }
 end
-local function apart(signs: { typeof(sign(0, 0)) }, screen: number): { number }
-	local rows = Beams.rows(signs, screen)
+local function apart(signs: { typeof(sign(0, 0)) }, screen: number, pieces: { any }?): { [number]: number }
+	local rows = Beams.rows(signs, screen, pieces or {}, {})
 	for a, first in signs do
+		if not rows[a] then
+			continue -- it stays away
+		end
 		assert(rows[a] - first.high / 2 >= screen * 0.05, `Sign {a} is on the screen: {rows[a]}`)
 		for b = a + 1, #signs do
+			if not rows[b] then
+				continue
+			end
 			local besides, over = math.abs(first.x - signs[b].x), math.abs(rows[a] - rows[b])
 			-- Each has a rim of 3 pixels, and two signs whose rims touched looked like one (2026-12-26).
-			assert(besides >= 172 or over >= 52, `Signs {a} and {b} touch: {besides} and {over} pixels`)
+			local other = signs[b]
+			assert(
+				besides >= (first.wide + other.wide) / 2 + 12 or over >= (first.high + other.high) / 2 + 12,
+				`Signs {a} and {b} touch: {besides} and {over} pixels`
+			)
 		end
 	end
 	return rows
@@ -122,8 +132,17 @@ local alone = apart({ sign(200, 300), sign(900, 300) }, 900)
 assert(alone[1] == 300 and alone[2] == 300, "Signs that cover nobody stay where they are")
 assert(apart({ sign(200, 300), sign(260, 310) }, 900)[1] == 300, "The next place's sign stays")
 assert(apart({ sign(200, -80) }, 900)[1] > 0, "A sign over the edge comes back onto the screen")
-apart({ sign(200, 300), sign(260, 310), sign(320, 290), sign(180, 305) }, 900)
-apart({ sign(200, 20), sign(260, 10), sign(320, -40) }, 900)
+for _, some in
+	{
+		{ sign(200, 300), sign(260, 310), sign(320, 290), sign(180, 305) },
+		{ sign(200, 20), sign(260, 10), sign(320, -40) },
+	}
+do
+	local rows = apart(some, 900)
+	for index = 1, #some do
+		assert(rows[index], `Sign {index} of a few finds a spot`)
+	end
+end
 
 -- Pictures from Roblox on 2026-12-26: signs were cut off at the sides ("ONTAINERS"). No text is cut off (Justin's screen rules).
 for x = 0, 1600, 5 do
@@ -137,5 +156,48 @@ for _, y in { 0, 450 } do
 	for index = 1, 12 do
 		crowd[index] = sign(86, y)
 	end
-	apart(crowd, 900)
+	local rows = apart(crowd, 900)
+	-- The closest ones have a sign, and none goes down to where the mechs are, or a tower of signs would hide them.
+	for index = 1, 6 do
+		assert(rows[index] and rows[index] <= 450, `Sign {index} of twelve: {rows[index]}`)
+	end
 end
+
+-- On a phone the fight screen has its scores and weapons where the signs are. A sign never lies behind a piece of it: nothing overlaps
+-- (Justin's screen rules), and players tap the weapons there. Sizes on a screen of 844 by 390.
+local weapons = { left = 380, right = 844, top = 62, bottom = 124 }
+local function small(x: number, y: number, wide: number)
+	return { x = x, y = y, wide = wide, high = 29 }
+end
+assert(not Beams.isClear(small(600, 90, 90), { weapons }, true), "A sign behind the weapons goes away")
+assert(not Beams.isClear(small(360, 90, 90), { weapons }, true), "Also when only its end is behind them")
+assert(Beams.isClear(small(360, 90, 30), { weapons }, true), "Its icon alone has room there")
+assert(Beams.isClear(small(600, 140, 90), { weapons }, true), "A sign below them stays")
+assert(Beams.isClear(small(600, 90, 90), {}, true), "Without a fight screen every sign has room")
+-- One that goes in and out by a pixel doesn't flicker.
+local edge = small(364, 90, 30)
+assert(
+	Beams.isClear(edge, { weapons }, true) and not Beams.isClear(edge, { weapons }, false),
+	"It comes back with a gap"
+)
+-- Signs show in front of mechs, so none is where the pilot aims. A mech 100 studs high is 64 pixels high from 1,000 studs away.
+local mark = { left = 781, right = 819, top = 431, bottom = 469 }
+assert(not Beams.isClear(small(800, 400, 90), { Beams.aim(mark, 900) }, true), "Not on a mech at the crosshair")
+assert(Beams.isClear(small(800, 360, 90), { Beams.aim(mark, 900) }, true), "Above it there is room")
+-- The first view on a phone, with the scores, three weapons, FIRE and the kill feed: the sign of the next place moves next to them.
+local pieces = {
+	{ left = 278, right = 565, top = 10, bottom = 35 },
+	{ left = 590, right = 830, top = 62, bottom = 124 },
+	{ left = 678, right = 836, top = 5, bottom = 35 },
+	{ left = 683, right = 775, top = 139, bottom = 229 },
+	Beams.aim({ left = 403, right = 441, top = 176, bottom = 214 }, 390),
+}
+local view = { small(533, 45, 36), small(422, 101, 106), small(590, 90, 30), small(295, 61, 30), small(749, 45, 30) }
+local first = apart(view, 390, pieces)
+assert(first[1] and first[1] < 170, "The next place always has its sign there")
+for index, y in first do
+	local spot = { x = view[index].x, y = y, wide = view[index].wide, high = view[index].high }
+	assert(Beams.isClear(spot, pieces, true), `Sign {index} lies behind the fight screen at {y}`)
+end
+assert(first[2] == 101 and first[4] == 61, "Signs with room stay on their lights")
+print("ok: signs cover neither each other nor the fight screen")
