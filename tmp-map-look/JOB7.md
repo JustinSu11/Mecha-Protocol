@@ -8,7 +8,8 @@ now. If one of them isn't so, open nothing, look again every 3 minutes for up to
 `tmp-map-look/READY7` on `tmp/map-look` (fetch every minute): it says that all eight packages are the newest. Copy the test file in the meantime.
 Never touch another window. If a script fails, fix that line in your copy, say what you changed and go on.
 
-What is new: every map was reworked after the last pictures: ground, water, landmarks, plants, towns, dead mechs and the way many lifts look. In the last
+What is new: every map was reworked after the last pictures: ground, water, landmarks, plants, towns, dead mechs and the way many lifts look. The stacks of
+crushed cars have a calmer picture, the big rocks have broken blocks at their feet, and low ridges stand outside the stadium. In the last
 window the seven maps and their pictures took 57 minutes. The plugin itself puts a copy of each name sign in front of the camera. Slag Works has a geyser of
 Roblox's own particles now: say how it looks in `hero`, `air` and the lifts (it burned out to white in the trial).
 
