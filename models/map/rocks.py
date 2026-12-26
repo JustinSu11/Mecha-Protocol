@@ -38,7 +38,14 @@ ROCKS = {
 }
 # Pieces of a cliff: they stand half in the terrain with their back to it (`put_cliffs` in arena_places.py), so that part is left out,
 # and they get by with this many triangles.
-FACES, FACE_MOST = ("FaceWide", "FaceTall", "FaceSteps", "FaceSplit", "FaceLow"), 2300
+FACES, FACE_MOST = ("FaceWide", "FaceTall", "FaceSteps", "FaceSplit", "FaceLow"), 3200
+# The ground has its orange layers at the same heights everywhere, and the pieces of cliff wall continue them. So each is stretched
+# by the same share in height, and `put_cliffs` sets it down so that its layers meet those of the ground. These are the layers of
+# the ground that they show, in studs of the game over the lowest of them (LAYERS in arena_ground.luau).
+FACE_TALL = 1.45
+GROUND_BANDS = ((0, 40), (198, 260), (394, 422))
+# Where the lowest layer of each begins, in studs of the drawn piece before it is stretched.
+FACE_BAND = {"FaceWide": 24.0, "FaceTall": 36.0, "FaceSteps": 28.0, "FaceSplit": 18.0, "FaceLow": 22.0}
 # A stack stands in almost every place, so there are four of them.
 STACKS = ("Stack", "StackFlat", "StackSplit", "StackLean")
 # How far apart the points are at which the shape of a rock is worked out, as a share of its longest side.
@@ -141,6 +148,25 @@ def weathered(field, shape, high, deep, foot):
         size = (2 + high * 0.02) * 2.8 ** field.pick.random()
         ground = foot - around[i, j, 0] * 0.62
         shape = np.minimum(shape, field.stone(field.x[i, 0, 0], field.y[0, j, 0], max(ground, 0) + size * 0.25, size))
+    return shape
+
+
+def beds(field, shape, seed):
+    """Thin soft layers that wore out of a piece of cliff wall, and narrow upright cracks, so that no face of it is large and empty.
+    Each notch runs only along a part of the wall."""
+    pick = random.Random(f"{seed} beds")
+    at = pick.uniform(7, 12)
+    while at < field.z.max():
+        level = field.z + field.noise(50, 0.5) * 0.7
+        some = np.clip(field.noise(38, 2) + 0.75, 0, 1)
+        shape = shape + np.clip(1.7 - np.abs(level - at), 0, 1) * some * pick.uniform(1.8, 2.8)
+        at += pick.uniform(11, 17)
+    across = field.x + field.noise(30) * 3 + field.noise(9) * 0.8
+    at = field.x.min() + pick.uniform(14, 26)
+    while at < field.x.max():
+        some = np.clip(field.noise(34, 1.6) + 0.5, 0, 1)
+        shape = shape + np.clip(1.8 - np.abs(across - at), 0, 1) * some * 3
+        at += pick.uniform(28, 42)
     return shape
 
 
@@ -273,7 +299,10 @@ def rock(name, seed):
     if name != "StackSplit":
         shape = np.minimum(shape, ndimage.gaussian_filter(np.min(behind, 0), 1.5) + high * 0.035)
     shape = weathered(field, shape, high, high * 0.017 + 0.6, foot)
-    return skin(name, field, breaks(field, shape, high, name), FACE_MOST if name in FACES else MOST)
+    shape = breaks(field, shape, high, name)
+    if name in FACES:
+        return skin(name, field, beds(field, shape, name), FACE_MOST)
+    return skin(name, field, shape)
 
 
 def arch(seed=29):
@@ -420,6 +449,32 @@ def scatter():
             )
         bmesh.ops.delete(ball, geom=[f for f in ball.faces if max(v.co.z for v in f.verts) < -0.4], context="FACES")
         made.append(finished(f"Rubble{k + 1}", ball))
+    return made + rubble_strips()
+
+
+def rubble_strips():
+    """Two strips of stones for the foot of a cliff, 48 studs long (120 in the game) and about 13 wide: large stones against the
+    rock, at +y, and smaller and fewer ones toward the sand. Each is half sunk. Nothing touches them."""
+    made = []
+    for k in range(2):
+        pick, ball = random.Random(140 + k), bmesh.new()
+        for i in range(36):
+            # How far out from the rock it lies, from 0 to 1.
+            out = 0.0 if i < 9 else pick.random() ** 1.6
+            size = pick.uniform(3.2, 4.6) if i < 9 else pick.uniform(0.7, 2.6) * (1.15 - out * 0.7)
+            x = (i - 4) * 5.3 + pick.uniform(-2, 2) if i < 9 else pick.uniform(-24, 24)
+            y = 4.5 - out * 13 + pick.uniform(-1.2, 1.2)
+            turned = move(x, y, size * pick.uniform(0.05, 0.3)) @ turn(pick.uniform(0, 360))
+            corners = []
+            for _ in range(10):
+                p = Vector((pick.gauss(0, 1), pick.gauss(0, 1), pick.gauss(0, 1))).normalized()
+                p *= size * pick.uniform(0.75, 1.15)
+                corners.append(ball.verts.new(turned @ Vector((p.x, p.y * 0.75, p.z * 0.85))))
+            hull = bmesh.ops.convex_hull(ball, input=corners)
+            unused = {v for v in hull["geom_interior"] + hull["geom_unused"] if isinstance(v, bmesh.types.BMVert)}
+            bmesh.ops.delete(ball, geom=list(unused), context="VERTS")
+        bmesh.ops.delete(ball, geom=[f for f in ball.faces if max(v.co.z for v in f.verts) < -0.4], context="FACES")
+        made.append(finished(f"RubbleStrip{k + 1}", ball))
     return made
 
 
@@ -530,6 +585,17 @@ def layer_ends(name, high):
     if name.startswith("Boulder"):
         del layers_[1 + pick.randrange(2)]
     return layers_
+
+
+def face_layers(name, high):
+    """The layers of a piece of cliff wall, as `layer_ends` gives them: its darker foot, and the orange layers of the ground."""
+    first = FACE_BAND[name]
+    made = [("low", -high, high * 0.08, 0.0, 0.0)]
+    for start, end in GROUND_BANDS:
+        low, up = (first + at / (2.5 * FACE_TALL) for at in (start, end))
+        if up < high * HIGHEST:
+            made.append(("band", low, up, -STEP[0], 0.0))
+    return made
 
 
 def cut(places, faces, height):
@@ -688,7 +754,9 @@ def split(name, mesh, over):
     # A boulder is seated with a sixth of its height under its own middle (wrecks.luau). A tower stands on the ground at 0.
     ground = -size[2] / 6 if name.startswith("Boulder") else 0.0
     high, width = max(p.z for p in places) - ground, min(size[0], size[1])
-    ends = layer_ends(name, high)
+    # A piece of cliff wall continues the layers of the ground, so its own are level.
+    face = name in FACES
+    ends = face_layers(name, high) if face else layer_ends(name, high)
     pick = random.Random(f"{name} lean")
     tilt = Vector((pick.uniform(-TILT, TILT), pick.uniform(-TILT, TILT), 0))
     spans = []
@@ -698,6 +766,8 @@ def split(name, mesh, over):
         slant = tilt + Vector((pick.uniform(-TILT, TILT), pick.uniform(-TILT, TILT), 0)) * 0.5
 
         def level(p, k=k, slant=slant):
+            if face:
+                return 0.0
             wave = noise.noise(Vector((p.x * 3.2 / width + 9 * k, p.y * 3.2 / width, low / 7)))
             wave += 0.65 * noise.noise(Vector((p.x * 8 / width, p.y * 8 / width + 9 * k, 0.5)))
             return ground + slant.dot(p) + wave * WAVE * 1.6 * high

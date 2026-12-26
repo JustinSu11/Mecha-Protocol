@@ -26,7 +26,6 @@ from looks import (
     mixed,
     own_kinds,
     rgb,
-    seen,
     shaded,
     shown_as,
     usual,
@@ -134,20 +133,18 @@ def meadows(land):
 
 def in_shade(out):
     """Adds the shade of large things to the kinds of ground: the open ground, two steps darker, and the road, one step darker, for
-    ruts and footprints. And how much darker than the open ground each kind is, for paint() in arena_export.py. With steps of 8 %
-    nobody saw a shadow or a print in Roblox. The shade needs a material that no other kind here has and that Roblox draws smooth.
-    There are only two, so a map that has one of them already gets one step."""
+    ruts and footprints. With steps of 8 % nobody saw a shadow or a print in Roblox. Shade under a blue sky is a little cooler, too.
+    It needs a material that no other kind here has and that Roblox draws smooth. There are only two, so a map that has one of them
+    already gets one step."""
     ground, road, used = out["kinds"][0], out["kinds"][arena_export.ROAD], {material for material, _ in out["kinds"]}
     free = [material for material in ("Snow", "LeafyGrass") if material not in used]
     steps = [(free[0], SHADE[0]), (free[1], SHADE[1])] if len(free) == 2 else [(free[0], sum(SHADE) / 2)] * 2
-    for (material, color), (dark, much) in zip((ground, ground, road), (*steps, ("Asphalt", PRESSED))):
+    for (material, color), (dark, much), cool in zip(
+        (ground, ground, road), (*steps, ("Asphalt", PRESSED)), (1.1, 1.14, 1)
+    ):
         # The first arena's pictures lie on it.
-        out["kinds"].append((dark, [round(v * much) for v in shown_as(material, "Sand", color)]))
-    bright = [sum(np.multiply(seen(material, color), (0.3, 0.59, 0.11))) for material, color in out["kinds"][:11]]
-    out["darkness"] = [round(1 - float(v / bright[0]), 3) for v in bright]
-    out["darkness"] += [round(1 - much, 3) for _, much in steps] + [
-        round(1 - PRESSED * float(bright[2] / bright[0]), 3)
-    ]
+        red, green, blue = shown_as(material, "Sand", color)
+        out["kinds"].append((dark, [round(red * much), round(green * much), round(min(blue * much * cool, 255))]))
 
 
 def looks(name):

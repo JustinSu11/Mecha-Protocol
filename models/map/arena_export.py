@@ -26,7 +26,8 @@ import sys
 
 import numpy as np
 import zstandard
-from scipy import ndimage
+from scipy import ndimage, sparse
+from scipy.sparse import csgraph
 from scipy.spatial import ConvexHull, cKDTree
 
 import lavender
@@ -47,20 +48,25 @@ SECOND = 7
 CRUST, GRAVEL = 8, 9
 # Two steps darker than a road, for the shade at the foot of large things.
 SHADE, DARKEST = 11, 12
-# What lies in the shade on a road, on the maps with a road of another color than their ground.
+# What a road is made of in the shade, on the maps with their own colors, and in footprints on all of them.
 PRINT = 13
 # How much darker than open sand each kind of ground is.
-DARKNESS = {CRUST: -0.03, DUST: 0, PATCH: 0.07, RUT: 0.14, ROAD: 0.22, GRAVEL: 0.11, SHADE: 0.31, DARKEST: 0.39}
-# The shade is this dark at the very foot, and fades out over this share of the thing's height, in studs of the game.
-FOOT_DARK, FADE, FADE_LEAST, FADE_MOST = 0.4, 0.6, 8, 100
+DARKNESS = {CRUST: -0.03, DUST: 0, PATCH: 0.07, RUT: 0.14, ROAD: 0.22, GRAVEL: 0.075, SHADE: 0.28, DARKEST: 0.45}
+# Where the painted shadows point to the sun, as east, north and up: the sun at 9.6 o'clock and latitude 0. All skies have theirs
+# on this side and about as high (Skies.luau), so one painted shadow fits them all. Far away Roblox casts none.
+SUN = (0.539, 0.399, 0.742)
+# A shadow is at most this long, so no spire darkens a whole valley. In studs of the game.
+SHADOW = 420
+# How soft the edge of a shadow is, in cells of the map, and how wide the dark line along the foot of a large thing is.
+SOFT_EDGE, CONTACT = 1.4, 1.0
 # From loose sand to the middle of a road: how much each kind of ground was driven on at least, from 0 to 1.
 WORN = ((CRUST, 0), (DUST, 0.2), (PATCH, 0.43), (RUT, 0.6), (ROAD, 0.78))
 # Half of a road's painted width, and how far a lane is from its middle. What drives left two ruts in each lane, this far from the
 # middle of the lane. A side road has one lane.
 MAIN, SIDE = (92, 46), (44, 0)
-# Half of the dark middle of a main route and of a side track. It has to read from the air, so it is darker than the worn ground
-# around it, with one step between.
-ROUTE, TRACK, EDGING = 40, 12, 14
+# Half of a main route, in studs of the map: 120 studs of the game wide. Only these few are dark, so the eye has lines to follow from
+# the air: the longest road, and from the middle of the arena one way to each side of it. TRACK is half of the way to a wreck.
+ROUTE, TRACK = 24, 12
 RUT_AT, RUT_WIDE = 10, 3.4
 # How deep the ruts are, and how high the earth beside them and beside the road is at most.
 DEEP, LIP, BANK = 2.2, 0.8, 3.2
@@ -174,9 +180,50 @@ def rutted(height, roads, pads, sites):
     return height + added * (np.hypot(east, north) < RADIUS - 60)
 
 
-def footprints(shape, listed):
+def routes(roads, lifts=()):
+    """Points every few studs along the main routes. They run on the roads, joined where two roads meet, so none has a gap: the longest road,
+    and four ways from the middle of the arena that together pass as many lifts as they can."""
+    points = roads[:, :2]
+    tree = cKDTree(points)
+    same = roads[1:, 2] == roads[:-1, 2]
+    links = [(i, i + 1) for i in np.flatnonzero(same)]
+    links += [(i, j) for i, j in tree.query_pairs(30) if roads[i, 2] != roads[j, 2]]
+    a, b = np.array(links).T
+    long = np.hypot(*(points[a] - points[b]).T) + 0.01
+    graph = sparse.csr_matrix((long, (a, b)), (len(points),) * 2)
+    middle = tree.query((0, 0))[1]
+    _, before = csgraph.dijkstra(graph, directed=False, indices=middle, return_predecessors=True)
+    numbers, counts = np.unique(roads[:, 2], return_counts=True)
+    ring = np.flatnonzero(roads[:, 2] == numbers[counts.argmax()])
+    used = {(i, i + 1) for i in ring[:-1]}
+    pads = np.array([lift[:2] for lift in lifts]).reshape(-1, 2)
+
+    # Which points lie within 800 studs of the game of each lift.
+    near = np.hypot(*(points[None] - pads[:, None]).T).T < 800 / GROW
+
+    def passed(steps):
+        """Which lifts have these ways near them."""
+        return near[:, sorted({i for step in steps for i in step})].any(1)
+
+    def way_to(here):
+        steps = set()
+        while before[here] >= 0:
+            steps.add((here, before[here]))
+            here = before[here]
+        return steps
+
+    ways = [way_to(end) for end in np.flatnonzero(before >= 0)[::8]]
+    for _ in range(4):
+        # Where no way passes another lift, the one that opens up the most new road counts.
+        used |= max(ways, key=lambda way: (passed(used | way).sum(), len(way - used)))
+    share = np.linspace(0, 1, 12)[:, None]
+    return np.concatenate([points[i] + share * (points[j] - points[i]) for i, j in used])
+
+
+def footprints(shape, listed, hung=None):
     """How high what stands on each cell reaches above the ground there, in studs of the game: the solid boxes of the fixed pieces
-    and the large rocks. `listed` is wrecks.json."""
+    and the large rocks. `listed` is wrecks.json. What hangs far over the ground has no foot: it goes into `hung`, two maps with
+    the height of its underside and of its top, so it casts its shadow with the gap below it."""
     models = {model["name"]: model for model in listed["models"]}
     height = listed["ground"]
     tall = np.zeros(shape, np.float32)
@@ -205,43 +252,62 @@ def footprints(shape, listed):
             middle = np.clip(((spots.mean(0) + RADIUS * GROW) / wide).astype(int), 0, shape[0] - 1)
             floor = height[middle[1], middle[0]]
             high = corners[:, 1].max() - floor
-            # What hangs far over the ground has no foot.
-            if high < 14 or corners[:, 1].min() - floor > 120:
+            hangs = corners[:, 1].min() - floor > 120
+            if high < 14 or (hangs and hung is None):
                 continue
             hull = spots[ConvexHull(spots).vertices]
             low, top = (np.clip(((v + RADIUS * GROW) / wide).astype(int), 0, shape[0] - 1) for v in (hull.min(0), hull.max(0)))
             columns, rows = np.meshgrid(east[low[0] : top[0] + 1], east[low[1] : top[1] + 1])
             equations = ConvexHull(hull).equations
             inside = (np.c_[columns.ravel(), rows.ravel()] @ equations[:, :2].T + equations[:, 2] <= wide / 2).all(1)
-            window = tall[low[1] : top[1] + 1, low[0] : top[0] + 1]
-            window[:] = np.maximum(window, inside.reshape(window.shape) * high)
+            cut = (slice(low[1], top[1] + 1), slice(low[0], top[0] + 1))
+            inside = inside.reshape(tall[cut].shape)
+            if hangs:
+                under, over = hung
+                under[cut] = np.where(inside, np.minimum(under[cut], corners[:, 1].min()), under[cut])
+                over[cut] = np.where(inside, np.maximum(over[cut], corners[:, 1].max()), over[cut])
+            else:
+                tall[cut] = np.maximum(tall[cut], inside * high)
     return tall
 
 
-def shade(height, rock, tall=None):
-    """How much each cell lies in the shade at the foot of something large, from 0 to 1. `height` is that of the map. The band is
-    even on all sides, because the skies of the arena have their sun on different sides. It is painted into the ground, since
-    Roblox casts no shadows far away."""
+def cast(ground, tall, hung=None):
+    """Which cells the sun doesn't reach: each looks toward it for something higher than the ray. `ground` and `tall` are in
+    studs of the game, and `hung` is what floats over the ground (footprints)."""
     wide = CELL * GROW
-    ragged = noise(height.shape, 60, 51) * 7 + noise(height.shape, 22, 52) * 4
-    dark = np.zeros(height.shape)
-
-    def band(source, long, where):
-        far, at = ndimage.distance_transform_edt(~source, return_indices=True)
-        long = np.clip(FADE * long[tuple(at)], FADE_LEAST, FADE_MOST)
-        return where * np.clip(1 - np.maximum(far * wide + ragged - wide, 0) / long, 0, 1)
-
-    # A cliff: only the ground below it, not its top.
-    rise = (ndimage.maximum_filter(height, 41) - height) * GROW
-    if rock.any():
-        dark = np.maximum(dark, band(rock, rise, rise > 30))
-    if tall is not None:
-        # By height, or a low thing beside a tall one takes the length of its shade away.
-        for low, top in ((14, 40), (40, 90), (90, 170), (170, 1e9)):
-            source = (tall >= low) & (tall < top)
-            if source.any():
-                dark = np.maximum(dark, band(source, tall, 1))
+    east, north, up = SUN
+    level = np.hypot(east, north)
+    east, north, rise = east / level, north / level, up / level
+    far = int(SHADOW / wide)
+    rows, columns = ground.shape
+    under, over = hung if hung is not None else (np.full(ground.shape, np.inf), np.full(ground.shape, -np.inf))
+    top, under, over = (np.pad(v, far, mode="edge") for v in (ground + tall, under, over))
+    dark = np.zeros(ground.shape, bool)
+    for k in range(1, far + 1):
+        # Rows run north, so the sun in the north is in a later row.
+        row, column = far + round(k * north), far + round(k * east)
+        ray = ground + k * wide * rise
+        there = (slice(row, row + rows), slice(column, column + columns))
+        dark |= (top[there] > ray + 5) | ((under[there] < ray + wide * rise) & (over[there] > ray))
     return dark
+
+
+def shade(height, rock, tall=None, hung=None):
+    """Which kind of shade each cell has, or 0: the shadows that cliffs and large things cast, with a soft edge, and a dark line
+    along their foot on all sides. `height` is that of the map."""
+    ground = grown(height)
+    tall = np.zeros(height.shape) if tall is None else tall
+    soft = ndimage.gaussian_filter(cast(ground, tall, hung).astype(float), SOFT_EDGE)
+    soft += noise(height.shape, 30, 53) * 0.04
+    kind = np.zeros(height.shape, np.uint8)
+    kind[soft > 0.4] = SHADE
+    kind[soft > 0.88] = DARKEST
+    # A cliff has its line only below it, not on its top.
+    below = (ndimage.maximum_filter(height, 41) - height) * GROW > 30
+    for source, where in ((rock, below), (tall >= 40, True)):
+        if source.any():
+            kind[(ndimage.distance_transform_edt(~source) <= CONTACT) & ~source & where] = DARKEST
+    return kind
 
 
 def paint(
@@ -258,12 +324,12 @@ def paint(
     meadow=False,
     sites=(),
     listed=None,
-    own=None,
+    own=False,
 ):
     """What each cell of the ground is made of. `earth` is where something pushed loose earth together, and `lifts` are the
     places of the lifts with the way each of them looks, in degrees. `shore` is the bank of a lake, and `blown` what the wind left
     against the lifts: sand, or the earth of the roads. In `yards` people walked and drove all day.
-    A `meadow` stands in rows (lavender.py). `own` is how much darker than its open ground each kind of a map with its own colors is."""
+    A `meadow` stands in rows (lavender.py). A map with its `own` colors has roads that aren't just darker ground."""
     shape = height.shape
     axis = (np.arange(shape[0]) + 0.5) * CELL - RADIUS
     east, north = np.meshgrid(axis, axis)
@@ -290,16 +356,11 @@ def paint(
     for away, half, rut, clear in roads_on(east, north, shape, roads):
         # A narrow road is never as dark as a wide one, and one that ends in the open fades into the sand. Only the ruts are as
         # dark as it gets, so one sees where machines drove.
-        middle = 0.14 * np.clip(half / MAIN[0], 0, 1) ** 0.4 + noise(shape, 130, 32) * 0.05
+        middle = 0.09 * np.clip(half / MAIN[0], 0, 1) ** 0.4 + noise(shape, 130, 32) * 0.05
         middle = middle + 0.2 * clear * np.clip(1.6 - rut / RUT_WIDE, 0, 1)
         worn = np.maximum(worn, 0.3 + middle * np.clip(1 - (away - half) / SHOULDER, 0, 1) ** 1.5)
-        # The route itself, where the road hasn't got thin or been taken by the sand.
-        side = half.max() < MAIN[0] * 0.75
-        core = (TRACK if side else ROUTE) * np.clip(half / (SIDE[0] if side else MAIN[0]), 0, 1)
-        worn = np.where((away < core + EDGING) & (core > 4), np.maximum(worn, 0.68), worn)
-        worn = np.where(away < core, np.maximum(worn, 0.87), worn)
         # What the wheels threw out lies beside it in patches.
-        coarse |= (away > core + EDGING) & (away < core + EDGING + 26) & (core > 4) & (noise(shape, 40, 33) > 1.1)
+        coarse |= (away > half) & (away < half + 26) & (half > 20) & (noise(shape, 40, 33) > 1.1)
     # The wind left sand against a lift, or the earth of the roads. What drives onto it wore the ground around it down, and a way of
     # its own leads from one of its sides to the road.
     rough = noise(shape, 40, 41) * 3 + noise(shape, 14, 42) * 1.2
@@ -346,7 +407,8 @@ def paint(
         kind[spilled] = stains[spilled]
     # What fell off a cliff lies at its foot, further out in some places than in others.
     below = height < ndimage.maximum_filter(height, 41) - 20
-    fell = ndimage.distance_transform_edt(~rock) * CELL < 40 + noise(shape, 120, 13) * 32 + noise(shape, 22, 14) * 9
+    # Only a narrow band: a wide one looked like clouds of orange and yellow where the sand climbs to the rock.
+    fell = ndimage.distance_transform_edt(~rock) * CELL < 9 + noise(shape, 22, 14) * 3
     kind[without_specks(fell & below, 30)] = GRAVEL
     kind[without_specks(coarse, 8) & (worn < 0.75)] = GRAVEL
     if shore is not None:
@@ -359,23 +421,25 @@ def paint(
         low = ndimage.minimum_filter(height, 27)
         share = (height - low) / np.maximum(ndimage.maximum_filter(height, 27) - low, 8)
         kind[earth & (share + noise(shape, 34, 15) * 0.16 + noise(shape, 12, 19) * 0.1 > 0.68)] = GRAVEL
-    tall = footprints(shape, {**listed, "ground": grown(height)}) if listed else None
-    # A little noise, or the steps lie around a thing as rings.
-    dark = shade(height, rock, tall) * FOOT_DARK + noise(shape, 30, 53) * 0.028
-    now = np.zeros(shape)
-    darkness = DARKNESS if own is None else dict(enumerate(own))
-    for ground, much in darkness.items():
-        now[kind == ground] = much
-    # Where the road isn't just a darker ground, the shade has only its own two steps, and one more on the roads.
-    steps = np.array([PATCH, RUT, ROAD, SHADE, DARKEST] if own is None else [SHADE, DARKEST])
-    much = np.array([darkness[step] for step in steps])
-    step = np.searchsorted((much[1:] + much[:-1]) / 2, dark)
-    darker = (dark > now + (0.035 if own is None else much[0] / 2)) & (second is None or kind != SECOND)
-    if own is not None:
-        driven = (kind == ROAD) | (kind == RUT)
-        kind[driven & (dark > 0.18)] = PRINT
-        darker &= ~driven
-    kind[darker] = steps[step][darker]
+    # Gravel ends in a strip of small patches, 15 to 30 studs of the game wide, or its border is a stepped line.
+    gravel = kind == GRAVEL
+    mixed = ndimage.gaussian_filter((gravel | rock).astype(float), 1.1) + noise(shape, 7, 55) * 0.22 > 0.5
+    strip = ndimage.binary_dilation(gravel, iterations=2)
+    kind[gravel & ~mixed] = DUST
+    kind[mixed & strip & ~rock] = GRAVEL
+    away = nearest(routes(roads, lifts))[0] + noise(shape, 110, 1) * 4 + noise(shape, 26, 12) * 1.5
+    kind[away < ROUTE] = RUT
+    if second is not None:
+        kind[second] = SECOND
+    hung = np.full(shape, np.inf), np.full(shape, -np.inf)
+    tall = footprints(shape, {**listed, "ground": grown(height)}, hung) if listed else None
+    dark = shade(height, rock, tall, hung)
+    if second is not None:
+        dark[second] = 0
+    if own:
+        # A road of another color than its ground stays that road in the shade.
+        dark[(dark > 0) & ((kind == ROAD) | (kind == RUT))] = PRINT
+    kind[dark > 0] = dark[dark > 0]
     kind[rock] = ROCK
     if meadow:
         kind = lavender.sow(kind, slope, yards, noise, DUST, CRUST, PATCH, ROCK)
@@ -455,7 +519,7 @@ def main(source, folder, looks=None, listed=None):
         meadow="meadow" in land,
         sites=land["sites"],
         listed=listed,
-        own=json.loads(pathlib.Path(looks).read_text())["darkness"] if looks not in (None, "-") else None,
+        own=looks not in (None, "-"),
     )
     height = np.minimum(grown(height), EDGE_TOP + EDGE_RISE * inward * GROW)
     assert height.max() < HIGHEST, f"a rock is {height.max():.0f} studs high"
