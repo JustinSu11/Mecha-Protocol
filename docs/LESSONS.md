@@ -647,7 +647,7 @@ A lesson has a heading with the next free number and these lines:
 - **Check:** `tests/skies.luau`
 - **Repeats:** 0
 
-### L79. The mechs are the giants, everywhere
+### L83. The mechs are the giants, everywhere
 
 - **Meant:** The arena had a container ship, an oil rig and cooling towers in their real size, all larger than a mech. Each was right on paper, but it made the mechs look small, and players should feel larger than life in them. What people built should look as if a mech could crush it.
 - **Sure:** yes
@@ -692,7 +692,34 @@ A lesson has a heading with the next free number and these lines:
 - **Check:** by eye: an outside critic, which means a fresh agent that didn't build the film and gets only the finished video and Justin's words, looks at it picture by picture before Justin sees it. It goes back until the critic finds no cut. Claude also measures the biggest step between two pictures and every place where a sound stops dead. In Roblox `tests/crateFilmFlow.luau` finds a jump of the camera, the crate or the light
 - **Repeats:** 1
 
-### L78. A reward has to look like a prize, not like a shape
+### L78. Similar changes get tested together, as one update
+
+- **Meant:** a Studio test for every single change costs too much time, and most of those requests stay unfinished. Similar changes get collected into one update, and the update is tested as a whole.
+- **Sure:** my reading
+- **Do:** Plan the work in updates of similar changes. Play an update once, when it is complete. If something breaks, halve it until you have the change that did it. `lune run check` still runs on every PR, because a machine does that in minutes.
+- **From:** Justin, 2026-12-26
+- **Check:** by eye: whoever writes a test request in the handoff looks for an open one of the same kind first, and adds to it
+- **Repeats:** 0
+
+### L79. One task, one conversation
+
+- **Meant:** a conversation that goes from task to task gets expensive, because every message sends all of it again. Each task gets its own, and parts that stand alone go to subagents.
+- **Sure:** yes
+- **Do:** Start a new thread or chat for a new task, with a short brief. Give subagents the parts that stand alone or print a lot. Do a step of a few tool calls yourself, because a subagent has to be briefed and uses tokens too.
+- **From:** Justin, 2026-12-26
+- **Check:** by eye: whoever starts a task looks whether the conversation already holds another one
+- **Repeats:** 0
+
+### L80. Bugs get fixed once a day, not every hour
+
+- **Meant:** looking for bugs around the clock costs more than it brings while the game isn't released. After the release, fixes come the way other game studios release theirs.
+- **Sure:** my reading
+- **Do:** Look for bugs once a day and fix similar ones together in one update. Right away only when nobody can play, players lose progress or purchases, or the check fails on `dev`. At the release, look up how other studios do it and replace this.
+- **From:** Justin, 2026-12-26
+- **Check:** by eye: whoever sets up or changes a scheduled run looks how often it searches for bugs
+- **Repeats:** 0
+
+### L82. A reward has to look like a prize, not like a shape
 
 - **Meant:** The level borders were outlines in one flat color, and the one for level 120 was hardly bigger than the one for level 10. Justin called them bad and asked for references.
 - **Sure:** my reading
@@ -701,7 +728,7 @@ A lesson has a heading with the next free number and these lines:
 - **Check:** by eye: Claude, the row of all twelve at 34 pixels next to the references, before Justin sees it
 - **Repeats:** 0
 
-### L80. "However Robocraft does it" is the whole answer
+### L84. "However Robocraft does it" is the whole answer
 
 - **Meant:** Justin read that a sound was for boost that runs out, and wrote that our thrusters shouldn't run out if Robocraft's never did. On a card with three ways to do that he picked none and typed "However robocraft does it", the same words as a day before about health for kills. Our sprint with a meter was an idea of our own that Robocraft doesn't have.
 - **Sure:** my reading

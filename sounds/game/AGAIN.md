@@ -8,17 +8,40 @@ Justin heard both versions of all 107 sounds on 2026-12-25. He picked 25, sent 5
 
 **This part comes first, and it counts for every sound without a pick: 47 of them.** Justin on 2026-12-25 at 22:12 UTC: "Tell dannys agent to pick one reference and have it critiqued by a subagent and reiterate on the sound until it passes. Tell it to use the new sound generator, tell the critique to not accept sounds built from code".
 
-- **One reference for each sound,** the closest one, and measured. [REFERENCES.md](REFERENCES.md) says how to pick it.
+- **One reference for each sound,** the closest one, and measured. [REFERENCES.md](REFERENCES.md) says how to pick it, and [MEASURED.md](MEASURED.md) has the numbers of a clip for each of the 47.
 - **Made with Codex's own sound generator,** from a text prompt. Not computed in code.
 - **Judged by a subagent that didn't make it,** with [the critic's page](CRITIC.md), again and again until it passes.
+- **Many at once.** Each sound has its own maker and its own critic. [The request](../../docs/HANDOFF.md) says how many and in which order.
+- **Next to the critic's other limits, three for everything that hits, breaks or blows up:** how sharp it starts, how much it rings, and that it doesn't come back like a second hit. [The critic's page](CRITIC.md#what-the-critic-decides) has them.
 - **One version, `-g`, for all of them,** also for those that stopped at `-d`. Several takes keep their numbers: `Hit-g-1.ogg`. The generator's own file goes next to it, untouched: `raw/Hit-g-1.ogg`, or whatever format it comes in.
+
+**What he said about the first four, 2026-12-26:**
+
+| Sound | Justin | What that means |
+| --- | --- | --- |
+| `Hit-g-1` | Picked | Make `Hit-g-2` and `Hit-g-3` the same way, so that the three sound like one gun on one tank |
+| `HeavyHit-g` | "This sounds like it was built with code instead of the sound generator" | New, built on the hit in War Thunder at 10.0 s and not on the clang. Heavier and longer than `Hit`, no gong |
+| `PartBreak-g` | "Too sharp also sounds like it was built with code" | New. The tear is part of the blast and not a snap on top of it. Its middle was missing too: 37% of it was one tone at 30 Hz |
+| `Ram-g` | "As quiet as robocraft" | Nothing to do for now. We play the same sound much quieter and ask him again |
+
+**What he said about the next seven, 2026-12-26 at 02:10 UTC.** Six stay, so the way we work now is right:
+
+| Sound | Justin | What that means |
+| --- | --- | --- |
+| `Hit-g-2`, `PartBreak-h`, `Kill-g`, `ShieldHit-g`, `Blink-g` | Picked | Done, nothing to change |
+| `Ram-g`, 14 dB quieter | Picked | Done |
+| `HeavyHit-h` | "This sounds like 2 parts a launch and a hit" | New, `HeavyHit-i`. One blow that is the loudest moment, and then it only gets quieter for 2 s |
+
+**From now on he listens once, when all of them are ready.** Justin on 2026-12-26 at 02:11 UTC: "Okay show me the sounds when they're all ready". So nobody hears a mistake early any more, and the critic is the last one before him. If a sound is right at a limit, make another take.
 
 **The 47:**
 
 1. **The 14 in the table below.** Justin sent them back in round 2. Versions `-e` and `-f` are computed, so these come new too.
 2. **33 from the tables further down,** whose `-c` and `-d` he hasn't picked from: `Scattergun`, `Flak`, `Seeker`, `Drone`, `Blade`, `RepairBeam`, `Wheels`, `Skate`, `CloakOn`, `CloakOff`, `Countdown`, `DoorShut`, `FightStart`, `Arena`, `PlugIn`, `Unplug`, `Place`, `Remove`, `Turn`, `UiHover`, `UiPress`, `Alert`, `CrateRattle`, `CrateOpen1` to `CrateOpen4`, `Reveal`, `Fuse`, `Reward`, `Win`, `Lose` and `LevelUp`.
 
-**Not these:** the 25 he picked in round 1, `Repair-d`, `MortarFall-d`, and `Burst-c` and `FlakBurst-c`, which only give two picked explosions a longer ending.
+**`Arena-g` has music,** because Justin wants it "However robocraft does it" and Robocraft had music in its matches. If he turns it down, there is no music in matches, and the next one is the wind.
+
+**Not these:** the 25 he picked in round 1, `Repair-d`, `MortarFall-d`, and `Burst-c` and `FlakBurst-c`, the longer blasts. He picked those two on 2026-12-26.
 
 ### The 14 he sent back in round 2
 
@@ -28,13 +51,13 @@ About them he wrote: "I can tell its not doing that" (searching for references),
 | --- | --- | --- |
 | `MissileLock`, exactly 1.5 s | "C is better but it needs more a javelin sound, use javelin lock on sound as reference" | Measured, [the Javelin in Modern Warfare 2](https://www.youtube.com/watch?v=Y-n6rx612hA): three short, quiet beeps 0.6 s apart, then one tone, 11 dB louder and held for 0.8 s. That tone is three pitches at once (2,790, 3,020 and 3,260 Hz), so it buzzes. [Call of Duty 4](https://www.youtube.com/watch?v=6IL-tOXLj38) does the same. Watch out: in round 1 a plain held tone was a "deadtone" to him, and loud sounds above 3 kHz hurt his ears. So it has to buzz, and one version may sit an octave lower |
 | `LowPower`, 0.6 s, once a second | "No, neither of these are good use like low health sounds in other games as reference" | Measured, [low health in Halo](https://www.youtube.com/watch?v=Dluhm2g5OOU): the same beep five times a second, 0/82/18/0, strongest at 703 and 1,172 Hz. Not measured: [the alarm of a doomed titan](https://www.youtube.com/watch?v=Vdu7C8K_DGk) in Titanfall |
-| `Hit`, 3 takes, 0.9 s, and `HeavyHit`, 2.2 s | "Neither, use war thunder and world of tanks hits on metal sound" | Measured, [hits and ricochets on a tank in War Thunder](https://www.youtube.com/watch?v=vCAdnpFpDF8), the one at 0:05: a blow at 94 Hz, then after 0.05 s steel at 870 and 910 Hz, with 35% between 800 and 3,150 Hz. Not measured: [gun, ding and penetration in World of Tanks](https://www.youtube.com/watch?v=RReTMVqeA2Y) and [its bounced shells](https://www.youtube.com/watch?v=Pbq_KTzKqxY) |
+| `Hit`, 3 takes, 0.9 s, and `HeavyHit`, 2.2 s | "Neither, use war thunder and world of tanks hits on metal sound" | Measured, [hits and ricochets on a tank in War Thunder](https://www.youtube.com/watch?v=vCAdnpFpDF8), the two at 0:10 and 0:12, where sparks fly off the player's own tank. Not the one at 0:05: there the player shoots. Not measured: [gun, ding and penetration in World of Tanks](https://www.youtube.com/watch?v=RReTMVqeA2Y) and [its bounced shells](https://www.youtube.com/watch?v=Pbq_KTzKqxY) |
 | `Spotted`, 0.5 s | "More like a ping use rainbow six siege as reference" | Not measured: [a yellow ping in Siege](https://www.youtube.com/watch?v=R2DkeIMr5j8). No voice |
 | `HitMark`, `Kill`, `Ram`, `PartBreak`, `ShieldHit` | "However robocraft does it", for each of them | Not measured: matches without a commentator ([one](https://www.youtube.com/watch?v=jIyaXoNEVT4), [another](https://www.youtube.com/watch?v=fmXliRr5a8c)). Stop where a shot lands, a cube breaks off, a robot dies or two robots collide, and measure there. [Two hours of the game's own sounds](https://www.youtube.com/watch?v=tHpIAI5QY4w) have no names, so use them to check what you found. Its makers on [how their weapons talk to the player](https://robocraftgame.com/devblog/dev-jam-designing-weapon-feedback) |
 | `Jammed`, 2 takes, 0.35 s | "Nope these suck you need to find references for your work" | Start over: guns that jam and machines that short out in other games, and recordings of real arcs |
 | `Blink`, 1 s | "Neither" | Start over, with other games than the two further down |
 | `Emp`, 2.5 s | "Neither" | Start over. Not measured: [the EMP grenade in Siege](https://www.youtube.com/watch?v=kA0-nQAx4mM) and [in Cyberpunk 2077](https://www.youtube.com/watch?v=8uQabq0f88w) |
-| `MortarBurst`, 4 s | He gave no reason | Real mortar shells that land close by, and artillery in other games |
+| `MortarBurst`, 3 to 4 s | He gave no reason | Real mortar shells that land close by, and artillery in other games |
 
 **Picked in round 2:** `Repair-d` and `MortarFall-d`. **No sound at all:** `AbilityReady`, `EnergyEmpty` and `DomeHit`. **`BoostEmpty` is out of the game too:** with the big version the thrusters never run out, like Robocraft's. Versions `-e` and `-f` of the 14 stay on his page to compare with. What he sends back comes into this table.
 
@@ -43,7 +66,7 @@ About them he wrote: "I can tell its not doing that" (searching for references),
 - **Not squashed.** The highest peak is at -3 dBFS, and nothing on the way there bends the wave: no limiter, no clipper, no saturation, no overdrive. Your files pushed every peak to about -0.6 dBFS, but none was clipped. Part of what he heard may be our fault: our page played most sounds through a limiter that took off up to 3.5 dB. The next page has none.
 - **Explosions carry.** After the blow, a low rumble rolls away for 2 to 4 seconds and gets quieter all the way, without a second swell and without stopping short. Single pieces of steel may fall into it. No wash of noise: he heard that as water.
 - **Every ending fades.** `MortarFall-b` gets 10 dB louder in its last 0.4 seconds and then stops within 0.08. That is the "distorted" ending.
-- **Easy on the ears.** At most about 10% above 3 kHz, except where a line below says otherwise. Many play on a phone, which has little below 350 Hz, so each sound needs something between 350 Hz and 3 kHz.
+- **Easy on the ears, but not dull.** At most about 10% above 3 kHz, except where a line below says otherwise, and never nothing: rounds 2 and 3 took that rule too far. Guns, hits, blasts and steel need 1 to 10% there, like the real ones. So don't ask the generator for "no treble", and never cut the top off. Many play on a phone, which has little below 350 Hz, so each sound needs something between 350 Hz and 3 kHz.
 - **In round 2 there were two versions, `-c` and `-d`,** that differ in the idea and not only in the pitch. `Ram-c.ogg`, `Seeker-c-1.ogg`.
 - **Watch the length.** Lengths here replace those in the list.
 - **References are for the feel, never for their audio.** What we measured in ours is written down here, and since round 3 you search for your own. The four numbers are the share of the energy in %: 30 to 200, 200 to 800, 800 to 3,150 and above 3,150 Hz. Claude can't hear, so "we suggest" is a suggestion and you decide.
@@ -98,7 +121,7 @@ About them he wrote: "I can tell its not doing that" (searching for references),
 
 | Sound | Justin | Reference | We suggest |
 | --- | --- | --- | --- |
-| `Countdown`, 0.3 s, ten times | "Neither, use fortnite before getting onto the battlebus as a reference" | [The end of Fortnite's lobby countdown](https://www.youtube.com/watch?v=4Hi8qtp18l8). Music covers it, so there is no number for the tick alone | One round, friendly tick per second, around 600 to 1,000 Hz, soft at the start. It should make people look forward to the fight, not warn them |
+| `Countdown`, 0.3 s, ten times | "Neither, use fortnite before getting onto the battlebus as a reference" | [The end of Fortnite's lobby countdown](https://www.youtube.com/watch?v=4Hi8qtp18l8). Music covers it. Measured instead, [the timer of CS:GO](https://www.youtube.com/watch?v=y8Czfreo90w) at 0:03, one tick a second | One round, friendly tick per second, around 600 to 1,000 Hz, soft at the start. It should make people look forward to the fight, not warn them |
 | `DoorShut`, 3 s | "These sound like it slams shut but the doors should be sliding shut like heavy mechanical doors" | [A large metal door slides shut](https://www.youtube.com/watch?v=o5lCB4aG97Q): 98% below 200 Hz, then two low hits. [Hangar door](https://www.youtube.com/watch?v=VUxajwLgDBQ) | A motor pulls, heavy rollers grind along a rail for 2 seconds and slow down, the halves meet softly, two bolts lock. The way is the loudest part and not the end |
 | `FightStart`, 2.6 s | "I think B sounds better but no need for a beep for signaling that weapons are live" | | `FightStart-b` without the beep. Where it was, a heavy clack as the weapons arm |
 | `Win`, 4 s | "Neither, find references in victory screen sounds and make a new sound" | [Victory in Fortnite](https://www.youtube.com/watch?v=Y5H4Das52wk): one big hit, 90% below 200 Hz, that swells for 2.3 s and falls. [Overwatch](https://www.youtube.com/watch?v=qB7MZx9ARW8) | C: a big low hit, a reactor that surges up, a bright and wide ring of metal that fades over 3 s. D: the same hit under three rising notes on heavy brass. A short run of notes is fine here, a song isn't |
@@ -107,16 +130,16 @@ About them he wrote: "I can tell its not doing that" (searching for references),
 | `Arena`, loop | "However robocraft does it" | Robocraft had [music in its matches that sped up toward the end](https://store.steampowered.com/news/posts/?appids=301520&enddate=1488478932), slow and electronic, one piece for each map ([one of them](https://www.youtube.com/watch?v=JIR4yolAHxg)) | C, 60 s: a slow, dark, electronic bed with no melody that anybody hums, quiet enough to fight over. D, 30 s: no music, only wind and far machines. He picks whether matches get music |
 | `PlugIn`, 1.8 s | "Neither, look into ready player one for references" | [Entering the OASIS](https://www.youtube.com/watch?v=3DFzWmBVNbU). Music covers it, so there are no numbers | Two clamps click, a visor shuts with a soft thunk and the room goes quiet, then a swell opens into a wide, bright space |
 | `Unplug`, 1.2 s | The same | The same | The way back: the wide space collapses inward, power sinks, the clamps let go, a dry room is left |
-| `Place`, 3 takes, 0.35 s | "However robocraft does it" | We found no recording without music over it, so this is a guess | A solid, soft clunk of a block that locks into a grid. Heard hundreds of times, so short and never sharp |
-| `Remove`, 0.4 s | "However robocraft does it" | The same | The same lock opens: the clunk backward and a little lower |
-| `Turn`, 0.12 s | "However robocraft does it" | The same | One light click of a ratchet |
+| `Place`, 3 takes, 0.35 s | "However robocraft does it" | We found no recording without music over it. Measured instead, [a latch that shuts](https://freesound.org/people/j_soundeffects/sounds/635997/) | A solid, soft clunk of a block that locks into a grid. Heard hundreds of times, so short and never sharp |
+| `Remove`, 0.4 s | "However robocraft does it" | The same latch [opens](https://freesound.org/people/j_soundeffects/sounds/635996/) | The same lock opens: the clunk backward and a little lower |
+| `Turn`, 0.12 s | "However robocraft does it" | The second click of the latch that opens | One light click |
 
 ## Menus and news
 
 | Sound | Justin | Reference | We suggest |
 | --- | --- | --- | --- |
-| `UiHover`, 0.06 s | "Neither, use CSGO as reference" | [Its menu](https://www.youtube.com/watch?v=6VsTqhjnk0A), old and new. The sounds in the clip are 0.06 to 0.3 s long and strongest from 200 to 500 Hz | A very short, dry, soft tick without a tail |
-| `UiPress`, 0.15 s | The same | The same | A firm, muted click of the same family, lower, with a small body |
+| `UiHover`, 0.06 s | "Neither, use CSGO as reference" | Measured, [the side menu that slides out under the pointer](https://www.youtube.com/watch?v=gzqEDOwoxQA) at 0:12: a breath of air of 0.16 s, nearly all of it above 3 kHz | The same short breath of air, softer and without a tail |
+| `UiPress`, 0.15 s | The same | Measured, [a click that moves a strip of items on](https://www.youtube.com/watch?v=gzqEDOwoxQA) at 0:10 | The same air with a firm, small body under it, so that a phone plays it too |
 | `Alert`, 0.6 s | "Neither, it should make a whooshing sound" | [Whooshes for menus](https://www.youtube.com/watch?v=OuIlkocPN_A) | Air that swells for 0.25 s while the panel slides in, and a tiny click as it stops. No beep |
 
 ## Two new ones: the cloak

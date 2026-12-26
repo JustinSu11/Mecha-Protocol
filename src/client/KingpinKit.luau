@@ -21,6 +21,13 @@ local KingpinKit = {}
 local PART = "ForbiddenRailgun"
 -- The color of the yard's floor, for the pieces that break out of it.
 local GROUND = Color3.fromHex("827D74")
+-- A picture has to be there this many seconds before the film shows it.
+local EARLY = 0.5
+-- Once the film plays, a picture loads this many seconds before it has to, not sooner: a picture that has loaded stays in memory for
+-- a while, and all of them together fill 1.7 GB.
+local LEAD = 5
+-- So many load at the same time.
+local AT_ONCE = 24
 
 local function text(name: string): string
 	-- No waiting: a text that isn't there by now never comes, and the player would be stuck in the opening.
@@ -34,9 +41,16 @@ local function picture(name: string): string
 	return `rbxassetid://{KingpinPictures[name]}`
 end
 
--- Everything for a film that plays at `frame`, with its pictures in `gui`. Nil if this place doesn't have the models. Raises an
--- error if something else is missing or can't be read.
-function KingpinKit.open(frame: CFrame, gui: ScreenGui): FilmKit.Kit?
+-- The name of a run's sheet. Those with the pictures at half the size have their own.
+local function sheetName(plates: FilmKit.Plates, run: string, number: number): string
+	local plate = plates[run]
+	return if plate.light and plate.light.w == plate.w then `{run}-light-{number}` else `{run}-{number}`
+end
+
+-- Everything for a film that plays at `frame`, with its pictures in `gui`. `isLight` takes the large pictures at half the size, which
+-- need a quarter of the memory. Nil if this place doesn't have the models. Raises an error if something else is missing or can't
+-- be read.
+function KingpinKit.open(frame: CFrame, gui: ScreenGui, isLight: boolean): FilmKit.Kit?
 	local films = ReplicatedStorage:FindFirstChild("CrateFilms")
 	local models = films and films:FindFirstChild("Kingpin")
 	local surfaces = models and models:FindFirstChild("Surfaces")
@@ -45,6 +59,13 @@ function KingpinKit.open(frame: CFrame, gui: ScreenGui): FilmKit.Kit?
 	end
 	local pieces: FilmKit.Pieces = HttpService:JSONDecode(text("Pieces"))
 	local plates: FilmKit.Plates = HttpService:JSONDecode(text("Plates"))
+	for _, plate in plates do
+		local light = plate.light
+		if isLight and light then
+			plate.w, plate.h, plate.cols, plate.rows = light.w, light.h, light.cols, light.rows
+			plate.px, plate.py = light.px, light.py
+		end
+	end
 	local digits: FilmKit.Digits = HttpService:JSONDecode(text("Digits"))
 	local heads: FilmTracks.Heads = HttpService:JSONDecode(text("Heads"))
 	local packed = EncodingService:Base64Decode(buffer.fromstring(text("Tracks1") .. text("Tracks2")))
@@ -60,7 +81,10 @@ function KingpinKit.open(frame: CFrame, gui: ScreenGui): FilmKit.Kit?
 			assert(surface and surface:IsA("SurfaceAppearance"), `the film has no surface {name}`)
 			return surface:Clone()
 		end,
-		picture = picture,
+		picture = function(name)
+			local run, number = string.match(name, "^(%w+)%-(%d+)$")
+			return picture(if run and plates[run] then sheetName(plates, run, tonumber(number) or 1) else name)
+		end,
 		pane = function()
 			local pane = models:FindFirstChild("Pane")
 			assert(pane and pane:IsA("SpecialMesh"), "the film has no model Pane")
@@ -101,8 +125,9 @@ function KingpinKit.load(kit: FilmKit.Kit, onReady: () -> ())
 		for _, layers in { shot.front or {}, shot.back or {} } do
 			for _, name in layers do
 				local plate = kit.plates[name]
-				for sheet = 1, math.ceil(#plate.t / (plate.cols * plate.rows)) do
-					need(`{name}-{sheet}`, shot.at)
+				local per = plate.cols * plate.rows
+				for sheet = 1, math.ceil(#plate.t / per) do
+					need(sheetName(kit.plates, name, sheet), math.max(shot.at, plate.t[(sheet - 1) * per + 1] - EARLY))
 				end
 			end
 		end
@@ -115,48 +140,80 @@ function KingpinKit.load(kit: FilmKit.Kit, onReady: () -> ())
 	end
 	local order: { string } = {}
 	for name in KingpinPictures do
-		need(name, turns[name] or 0)
-		table.insert(order, name)
+		-- A run has its pictures twice, and this film shows only the ones or the others.
+		if turns[name] or not kit.plates[string.match(name, "^%w+") or ""] then
+			need(name, turns[name] or 0)
+			table.insert(order, name)
+		end
 	end
 	table.sort(order, function(a, b)
 		return if turns[a] == turns[b] then a < b else turns[a] < turns[b]
 	end)
 
-	-- Roblox only promises to load instances, not addresses.
-	local wanted: { Instance } = { ReplicatedStorage:WaitForChild("CrateFilms") }
-	local waiting: { [string]: string } = {}
-	for _, name in order do
-		local label = Instance.new("ImageLabel")
-		label.Image = picture(name)
-		table.insert(wanted, label)
-		waiting[tostring(KingpinPictures[name])] = name
-	end
 	local missing: { [string]: boolean } = {}
 	for _, name in order do
 		missing[name] = true
 	end
-	local started, done, isReady, hasFailed = os.clock(), 0, false, false
-	ContentProvider:PreloadAsync(wanted, function(address: string, status: Enum.AssetFetchStatus)
-		local name = waiting[string.match(address, "%d+$") or ""]
-		if status ~= Enum.AssetFetchStatus.Success then
-			hasFailed = true
-		end
-		if not name or not missing[name] or isReady or hasFailed then
+	local asked, done, hasModels, hasFailed, hasBegun = os.clock(), 0, false, false, false
+	-- When each picture may load, once the film plays.
+	local loadAt: { [string]: number } = {}
+	-- Roblox only loads instances ahead, not addresses (tried in Studio on 2026-12-26).
+	local function fetch(thing: Instance)
+		ContentProvider:PreloadAsync({ thing }, function(_, status: Enum.AssetFetchStatus)
+			if status ~= Enum.AssetFetchStatus.Success then
+				hasFailed = true
+			end
+		end)
+	end
+	local function start()
+		if hasBegun or hasFailed or not hasModels or done == 0 then
 			return
 		end
-		missing[name] = nil
-		done += 1
 		local left: { number } = {}
-		for _, other in order do
-			if missing[other] then
-				table.insert(left, turns[other])
+		for _, name in order do
+			if missing[name] then
+				table.insert(left, turns[name])
 			end
 		end
-		if CrateFilms.comesInTime(left, (os.clock() - started) / done) then
-			isReady = true
-			onReady()
+		local pace = (os.clock() - asked) / done
+		if not CrateFilms.comesInTime(left, pace) then
+			return
 		end
+		hasBegun = true
+		-- From the last one back, so that a slow line begins early enough for many pictures in a row.
+		local latest = math.huge
+		for i = #order, 1, -1 do
+			latest = math.min(latest, turns[order[i]]) - pace
+			loadAt[order[i]] = os.clock() + latest - LEAD
+		end
+		onReady()
+	end
+	task.spawn(function()
+		fetch(ReplicatedStorage:WaitForChild("CrateFilms"))
+		hasModels = true
+		start()
 	end)
+	local taken = 0
+	local function work()
+		-- Without one of its first pictures the film never plays. Then nobody waits for the others, and all at once they would fill a
+		-- phone's memory.
+		while taken < #order and (hasBegun or not hasFailed) do
+			taken += 1
+			local name = order[taken]
+			while (loadAt[name] or 0) > os.clock() do
+				task.wait(0.1)
+			end
+			local label = Instance.new("ImageLabel")
+			label.Image = picture(name)
+			fetch(label)
+			missing[name] = nil
+			done += 1
+			start()
+		end
+	end
+	for _ = 1, AT_ONCE do
+		task.spawn(work)
+	end
 end
 
 return KingpinKit

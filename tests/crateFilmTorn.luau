@@ -13,9 +13,11 @@ local PARTS = {
 	"FilmLayers",
 	"FilmNameCard",
 	"FilmLight",
+	"FilmSparks",
 	"FilmSky",
 	"FilmHaze",
 	"FilmClearing",
+	"FilmWide",
 }
 local function named(): any
 	return {
@@ -37,8 +39,13 @@ local function try(torn: string?): (number, boolean, any)
 				return {}
 			end,
 		},
+		KingpinLamps = {},
 		TvScale = {},
-		FilmKit = {},
+		FilmKit = {
+			trickle = function()
+				return function() end
+			end,
+		},
 		KingpinShots = { OUT = 0, CLEAR = {}, SHOTS = {}, LASTS = 0 },
 	}
 	for _, name in PARTS do

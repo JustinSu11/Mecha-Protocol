@@ -31,8 +31,8 @@ export type Pieces = {
 	letters: { { ch: string, x: number, cx: number } },
 	-- For each letter, its meshes by kind.
 	glyphs: { [string]: { [string]: { Mesh } } },
-	-- How bright the tubes of the letters are, one row for each thirtieth of a second.
-	tubes: { v: { { number } } },
+	-- For each piece of the gun, when it snaps into place, how big it is and where.
+	sparks: { { number } },
 }
 -- One set of sheets of pictures. `t` says when each picture shows.
 export type Plate = {
@@ -47,6 +47,10 @@ export type Plate = {
 	step: number,
 	-- Set for what is far away, such as clouds: it lies behind the other pictures and moves along with the sky.
 	far: boolean?,
+	-- Set for one that comes over the run before it: how many seconds that takes. Without it, it takes over at once.
+	comes: number?,
+	-- The same pictures at half the size, for phones: how they lie on their own sheets.
+	light: { w: number, h: number, cols: number, rows: number, px: number, py: number }?,
 }
 export type Plates = { [string]: Plate }
 -- Where the digits of the gate's number lie on the pictures of `runs`, see FilmNumber: at the second `at` and then every `step`
@@ -134,6 +138,28 @@ function FilmKit.show(stage: Stage, group: Folder, isShown: boolean)
 	end
 end
 
+-- Hundreds of pieces that come into the world at once cost several frames, and so do as many that leave. So those of this group
+-- come bit by bit. Call the result with the share of them that is to be there.
+function FilmKit.trickle(stage: Stage, group: Folder): (share: number) -> ()
+	local pieces = group:GetChildren()
+	local waiting = FilmKit.group(stage, `{group.Name}Waits`)
+	for _, piece in pieces do
+		piece.Parent = waiting
+	end
+	FilmKit.show(stage, group, true)
+	local here = 0
+	return function(share)
+		local count = math.round(#pieces * FilmKit.clamp(share))
+		for i = here + 1, count do
+			pieces[i].Parent = group
+		end
+		for i = here, count + 1, -1 do
+			pieces[i].Parent = waiting
+		end
+		here = count
+	end
+end
+
 -- Nothing of a film falls or gets in anyone's way.
 local function still(part: BasePart)
 	part.Anchored = true
@@ -190,17 +216,17 @@ end
 
 -- The VertexColor of a mesh with a picture that is seen in this direction, so that it looks like the same picture on a card.
 -- Light falls on a mesh, and this makes up for it. Measured in Studio on 2026-12-25 with a chart in the light of 31 moments
--- of the film: on average it is 5 percent off.
+-- of the film: on average it is 5 percent off. With `share`, only that much of its red, green and blue light is left.
 local SUN_SHARE, SKY_SHARE = 0.175, 0.38
-function FilmKit.unlit(toward: Vector3): Vector3
+function FilmKit.unlit(toward: Vector3, share: Vector3): Vector3
 	local sun = SUN_SHARE * Lighting.Brightness * math.max(0, toward:Dot(Lighting:GetSunDirection()))
 	local wanted, others = FilmKit.cardBrightness(), sun + SKY_SHARE * Lighting.EnvironmentDiffuseScale
-	local function channel(shade: number): number
+	local function channel(shade: number, part: number): number
 		local light = ((shade + 0.055) / 1.055) ^ 2.4 + others
-		return 1.055 * (wanted / math.max(light, 0.001)) ^ (1 / 2.4) - 0.055
+		return 1.055 * (wanted * part / math.max(light, 0.001)) ^ (1 / 2.4) - 0.055
 	end
 	local shade = Lighting.OutdoorAmbient
-	return Vector3.new(channel(shade.R), channel(shade.G), channel(shade.B))
+	return Vector3.new(channel(shade.R, share.X), channel(shade.G, share.Y), channel(shade.B, share.Z))
 end
 
 -- A neon color that looks the same at any exposure as `color` does at none. Measured in Studio too: neon shines with the

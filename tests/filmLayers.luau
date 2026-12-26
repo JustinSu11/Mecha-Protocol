@@ -21,6 +21,10 @@ local FilmLayers = luau.load(fs.readFile("src/client/FilmLayers.luau"), {
 				clamp = function(x: number): number
 					return math.clamp(x, 0, 1)
 				end,
+				ease = function(x: number): number
+					x = math.clamp(x, 0, 1)
+					return x * x * (3 - 2 * x)
+				end,
 				SHAPE = 678 / 308,
 				-- A track with two moments: when a picture was made, and now.
 				at = function(track: any, x: number, column: number): number
@@ -117,4 +121,54 @@ end
 local free = FilmLayers.follow({ 0.03, -0.02, 0.05, 0.01 } :: any, 0, 1)
 local isExact = math.abs(free.x - 0.03) < 1e-9 and math.abs(free.y + 0.02) < 1e-9
 assert(isExact and math.abs(free.size - math.exp(0.05)) < 1e-9, "a picture doesn't move with the camera")
+
+-- One run of pictures ends and the next one starts. For two frames both showed on 2026-12-25, and their light together was a flash.
+local function run(first: number, count: number): any
+	local made = { t = {}, step = 1 / 60 }
+	for i = 1, count do
+		made.t[i] = first + (i - 1) / 60
+	end
+	return made
+end
+local plates = { one = run(14.05, 20), two = run(14.05 + 20 / 60, 20), clouds = run(14.05, 40) }
+plates.clouds.far = true
+for i = 0, 159 do
+	local seconds = 14.05 + i / 240 + 1e-3
+	local shares = FilmLayers.shares({ "clouds", "one", "two" }, plates, seconds)
+	local turn, waits = if i < 80 then "one" else "two", if i < 80 then "two" else "one"
+	assert(shares.clouds == 1 and shares[turn] == 1 and not shares[waits], `{turn} isn't alone at {seconds} s`)
+	assert(FilmLayers.next(plates[turn], seconds, -1, 0) >= 0, `nothing shows at {seconds} s`)
+end
+-- One that comes over the run before it covers it bit by bit, and until it does, that one stays.
+plates.over = run(14.05 + 10 / 60, 40)
+plates.over.comes = 0.4
+local was = 0
+for i = 0, 47 do
+	local seconds = 14.05 + i / 60 + 1e-3
+	local shares = FilmLayers.shares({ "one", "over" }, plates, seconds)
+	local share = shares.over or 0
+	assert(share >= was and share - was < 0.1, `the new pictures jump from {was} to {share} at {seconds} s`)
+	assert(share == 1 or shares.one == 1 or i >= 20, `the old pictures are gone at {seconds} s`)
+	assert(share < 1 or not shares.one, `two runs show at {seconds} s`)
+	was = share
+end
+
+-- All sheets of the film together fill 1,742 MB, measured in Studio on 2026-12-26. That is more than a phone has. So each is only in
+-- memory from a second before it shows, so that it is there in time, until it has shown.
+local fast = run(20, 147)
+fast.cols, fast.rows = 1, 2
+for i = 0, 400 do
+	local seconds = 18 + i / 60
+	local first, last = FilmLayers.window(fast, seconds)
+	assert(last - first < 60, `{last - first + 1} sheets are in memory at once at {seconds} s`)
+	for _, soon in { 0, 0.5, 1 } do
+		local shown = FilmLayers.next(fast, seconds + soon, -1, 0)
+		local sheet = shown // 2 + 1
+		assert(
+			shown < 0 or sheet >= first and sheet <= last,
+			`sheet {sheet} isn't there {soon} s before {seconds + soon} s`
+		)
+	end
+	assert(seconds > 18.4 or first > last, `there are sheets at {seconds} s, long before the run`)
+end
 print("ok: the pictures of a crate's film flow into each other and always cover the screen")
