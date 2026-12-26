@@ -708,7 +708,7 @@ def own_material(wreck):
     """What some paints of a wreck are made of instead of the wrecks' sheet."""
 
     def own(paint):
-        if paint in ("stain", *W.BORDER, "print", "worn", "deep", "clod") and wreck.ground:
+        if paint in ("stain", *W.BORDER, "print", "worn", "deep", "clod", "oil", "soak") and wreck.ground:
             return grounded(paint, wreck.ground["material"], wreck.ground["color"])
         if paint in W.LIGHTS or paint == "lamp" or paint.startswith("#"):
             code = paint if paint.startswith("#") else W.LIGHTS.get(paint, "#ffa03c")
@@ -839,6 +839,8 @@ def landmark_frame():
 
 PIECES = {}
 INFO = {}
+# What plants.py makes.
+PLANTED = plants.PLANTS | plants.SCRUB
 # What tracks.py makes.
 MARKS = ("Bank1", "Bank2", "Spill", "Scorch")
 
@@ -877,14 +879,14 @@ def things():
                 for o in [o for o in bpy.data.objects if o not in before]:
                     bpy.data.objects.remove(o)
             return PIECES.get(name)
-        if name in plants.PLANTS or name in MARKS:
+        if name in PLANTED or name in MARKS:
             colors = dict(
                 zip((plants.STRAW, *plants.SAGE, plants.WOOD), (PLANTS[MAP][0], *[PLANTS[MAP][1]] * 2, PLANTS[MAP][2]))
             )
-            for group, things in plants.plants() if name in plants.PLANTS else tracks.marks():
+            for group, things in plants.plants() if name in PLANTED else tracks.marks():
                 PIECES[group] = []
                 for thing, kind in things:
-                    if name in plants.PLANTS:
+                    if name in PLANTED:
                         code = colors[kind]
                         thing.data.materials.clear()
                         thing.data.materials.append(
@@ -894,8 +896,8 @@ def things():
                     PIECES[group].append((thing.data, Matrix(), kind))
                     if thing.name in scene.collection.objects:
                         bpy.data.objects.remove(thing)
-            if name in plants.PLANTS:
-                for group in plants.PLANTS:
+            if name in PLANTED:
+                for group in PLANTED:
                     PIECES[group] = [part[:2] for part in PIECES[group]]
             return PIECES[name]
         if name.startswith("Tree:") and flora:

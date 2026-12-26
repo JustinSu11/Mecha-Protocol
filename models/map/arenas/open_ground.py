@@ -25,7 +25,7 @@ import lava
 import standing as S
 import tracks
 import wrecks
-from looks import CRATER, DRY, GROWN, LOOKS
+from looks import DRY, GROWN, LOOKS
 from rocks import STACKS
 
 CELL, RADIUS = arena_places.CELL, arena_places.RADIUS
@@ -33,6 +33,17 @@ CELL, RADIUS = arena_places.CELL, arena_places.RADIUS
 LANDMARK_SEEN = 2600
 # How many groups of plants a map gets. On the black lava grow only lichens, and three maps have hundreds of trees already.
 PLANTS = {"glacier": 130, "fairground": 900, "watch_hill": 420, "caldera": 90, "slag_works": 260}
+# How many patches of dense plants a map has at the feet of rocks, along the roads and where two grounds meet. Hardly anything grows
+# on ice and lava.
+PATCHES = {
+    "glacier": 0,
+    "caldera": 90,
+    "slag_works": 220,
+    "crevasse": 300,
+    "dry_dock": 260,
+    "watch_hill": 320,
+    "fairground": 420,
+}
 # A dead mech makes no way longer than this, as a share of the straight one. mixes.py allows 1.4.
 LONGER = 1.3
 # How far from its lift somebody walked before their footprints end.
@@ -51,6 +62,8 @@ EDGES, EDGE_SEEN = 20, 330
 TRAIL, CRATERS, CLUMPS = (4, 6), 16, 2
 # Half of the steel frame around a lift, and how far the widest bush reaches from its place at size 1.
 FRAME, BUSH = 80, 30
+# The same for the strips of light plants (SCRUB in plants.py).
+STRIP = 4
 # So many trees, crystals or corals of the map's own a player sees from each lift. If there are fewer, up to two groups grow this far
 # in front of it, at most this far beside its view (in degrees).
 GROVE, GROVE_AT, GROVE_ASIDE = 9, (150, 400), 34
@@ -844,7 +857,15 @@ def fill(name, land, kinds):
     # No tufts on the narrow ledges and rims of cliffs, where they seem to hang in the air. The Crevasse is all narrow valleys.
     most = 20 if name == "crevasse" else 30
     plantable &= ndimage.maximum_filter(ground.height, 13) - ndimage.minimum_filter(ground.height, 13) < most
-    arena_places.put_plants(places, land["faces"], kind, PLANTS.get(name, 420), trees=trees, free=plantable)
+    plants = {"trees": trees, "free": plantable, "patches": PATCHES[name], "agaves": name == "dry_dock"}
+    arena_places.put_plants(places, land["faces"], kind, PLANTS.get(name, 420), **plants)
+    # The long strips of a patch reach further than the groups that put_plants keeps away from the lifts.
+    places.fixed = [
+        place
+        for place in places.fixed
+        if not place["piece"].startswith("Scrub")
+        or not over_lift(ground.pads, land["faces"], place["at"][0], -place["at"][2], STRIP * place["scale"][0])
+    ]
     put_edges(name, places, land["faces"], kind, plantable)
     # Nobody leaves footprints in ice. Salt takes them.
     before = sum(place["piece"] != "Footprints" for place in places.fixed)
