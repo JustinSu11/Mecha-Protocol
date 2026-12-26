@@ -1,0 +1,56 @@
+MAPLOOK watch_hill has 51 meshes of its own in memory, 111705 triangles
+MAPLOOK watch_hill all meshes are there
+12505 squares in 280.29281750007067 seconds
+6744 of 291406 hanging columns taken off
+MAPLOOK watch_hill 32 lifts have their plates and lids
+MAPLOOK watch_hill ground written in 282 s
+ground against the map at 3000 places: 2.12 on average, half within 0.02, 95 of 100 within 0.41, worst 583.14
+MAPLOOK watch_hill 12 kinds of wrecks, 85 small things, 7519 pieces
+MAPLOOK watch_hill 8 screens show the new pictures
+MAPLOOK OK watch_hill build, 294 s 
+MAPLOOK watch_hill 0 lifts are up
+MAPLOOK watch_hill the mech is bot 2 with 5 different parts
+MAPLOOK watch_hill shows air with 0 small things, 0 patches of grass and 5 mechs, 1920 x 1080
+MAPLOOK OK watch_hill view air, 6 s 
+signs on the picture: HARBOR at 639,1084; BUILD SITE at 1535,653; QUARRY at 1046,779; CONTAINERS at 905,186; TANK FARM at 604,282; TOWN at 1548,231; REFINERY at 285,342; ANTENNAS at 656,160; TRAINS at 1493,389; POWER PLANT at 1072,123
+MAPLOOK watch_hill 0 lifts are up
+MAPLOOK watch_hill shows hero with 546 small things, 390 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK watch_hill view hero, 6 s 
+signs on the picture: CONTAINERS at 1073,473; TANK FARM at 382,448; ANTENNAS at 693,458; POWER PLANT at 1438,401
+MAPLOOK watch_hill 0 lifts are up
+MAPLOOK watch_hill shows place with 443 small things, 394 patches of grass and 4 mechs, 1920 x 1080
+MAPLOOK OK watch_hill view place, 6 s 
+signs on the picture: QUARRY at 622,208; CONTAINERS at 1744,139; TANK FARM at 1183,196; REFINERY at 885,155; ANTENNAS at 1370,187
+MAPLOOK watch_hill 1 lifts are up
+MAPLOOK watch_hill shows lift4 with 310 small things, 453 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK watch_hill view lift4, 6 s 
+signs on the picture: HARBOR at 1036,166; BUILD SITE at 701,268; QUARRY at 764,200; TOWN at 273,223; TRAINS at 469,241
+MAPLOOK watch_hill 1 lifts are up
+MAPLOOK watch_hill shows lift8 with 587 small things, 436 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK watch_hill view lift8, 6 s 
+signs on the picture: CONTAINERS at 671,205; TANK FARM at -25,150; TOWN at 1390,183; ANTENNAS at 111,208; TRAINS at 1653,161; POWER PLANT at 841,124
+MAPLOOK watch_hill 1 lifts are up
+MAPLOOK watch_hill shows lift12 with 540 small things, 316 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK watch_hill view lift12, 6 s 
+signs on the picture: BUILD SITE at 1481,166; QUARRY at 1788,141; CONTAINERS at 467,189; TANK FARM at 606,258; TOWN at 976,231; TRAINS at 1174,230; POWER PLANT at 521,355
+MAPLOOK watch_hill 1 lifts are up
+MAPLOOK watch_hill shows lift16 with 220 small things, 389 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK watch_hill view lift16, 6 s 
+signs on the picture: HARBOR at 1328,297; BUILD SITE at 1022,145; QUARRY at 1249,242; TOWN at 746,143; TRAINS at 981,206
+MAPLOOK watch_hill 1 lifts are up
+MAPLOOK watch_hill shows lift20 with 762 small things, 352 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK watch_hill view lift20, 6 s 
+signs on the picture: HARBOR at -21,100; CONTAINERS at 1481,188; TANK FARM at 996,211; REFINERY at 817,197; ANTENNAS at 1296,117
+MAPLOOK watch_hill 1 lifts are up
+MAPLOOK watch_hill shows lift24 with 833 small things, 372 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK watch_hill view lift24, 6 s 
+signs on the picture: CONTAINERS at 806,210; TANK FARM at 373,194; TOWN at 1783,100; REFINERY at -14,124; ANTENNAS at 634,271; TRAINS at 1035,273; POWER PLANT at 1046,164
+MAPLOOK watch_hill 1 lifts are up
+MAPLOOK watch_hill shows lift28 with 707 small things, 312 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK watch_hill view lift28, 6 s 
+signs on the picture: HARBOR at 1719,234; BUILD SITE at 1238,150; QUARRY at 1596,176; TOWN at 678,106; TRAINS at 1160,210
+MAPLOOK watch_hill 1 lifts are up
+MAPLOOK watch_hill shows lift0 with 174 small things, 391 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK watch_hill view lift0, 6 s 
+signs on the picture: HARBOR at 1628,225; BUILD SITE at 1217,271; QUARRY at 1474,237; TOWN at 868,162; TRAINS at 1113,210; POWER PLANT at 1973,105
+Memory after the build: Studio 15.2 GB, 20.8 GB free on the PC
