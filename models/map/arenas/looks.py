@@ -318,13 +318,14 @@ def own_kinds(name):
         ground = usual(name)["ground"]
         oily = "#4a4036"
         return {
-            1: ("Ground", mixed(ground, oily, 0.45)),
+            1: ("Ground", mixed(ground, oily, 0.3)),
             # The layers of the cliffs: slag gray, and pale dust on the ledges and tops.
             5: ("Slate", "#605b5c"),
             6: ("Basalt", "#958269"),
             # Cracked slag crust, and dark oily earth: with the pale ash three grounds that keep apart.
             8: ("Sandstone", "#76604f"),
-            9: ("Cobblestone", oily),
+            # Pure oil in patches on the pale ash looked like the coat of a cow.
+            9: ("Cobblestone", mixed(ground, oily, 0.6)),
         }
     if name == "caldera":
         # Two tones between the black around the lava and the rust of the roads (ash() in lava.py): dark brown ash, and

@@ -196,7 +196,7 @@ def canals(height, wet, pads):
 
 
 # The acid and the darker scum that drifts on it, as Roblox gets them. Neon comes out 1.7 times brighter: no channel burns out.
-ACID, SCUM = [45, 105, 12], [24, 58, 10]
+ACID, SCUM = [45, 105, 12], [35, 83, 11]
 
 
 def acid_tiles(land):

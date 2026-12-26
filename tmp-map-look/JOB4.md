@@ -26,7 +26,7 @@ the ground with footprints, ruts and craters, and all the work of the artists on
    map builds: anything white, black, floating, a checkerboard, a missing mesh or a mech in the ground gets reported. Don't move a camera to
    make a picture prettier. Only if it is inside of something, move it and say by how much.
 6. Push the pictures and the lines (`shots3/<map>-log.txt`) to the branch you may push to after each map, while the next one builds. The
-   order: `crevasse`, `slag_works`, `caldera`, `dry_dock`, `fairground`, `watch_hill`, `glacier`. Before each one: at least 4 GB of memory
+   order: `crevasse`, `caldera`, `dry_dock`, `fairground`, `watch_hill`, `glacier`, `slag_works`. Before each one: at least 4 GB of memory
    free, or stop there and report.
 7. After the last picture **close the window at once** without saving, take the plugins out of the Plugins folder, put "Show Hover Over" and the edit quality back as they were, and push the
    file `tmp-map-look/CLOSED4` (one line: the time, and how many Studio windows are open on the PC). Other threads wait for it.
