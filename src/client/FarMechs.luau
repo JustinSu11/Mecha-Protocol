@@ -16,8 +16,8 @@ local TICK = 0.25
 -- Seconds until a mech gets new boxes again after it lost or got a block. Joining the blocks of a giant takes a phone a few frames.
 local AGAIN = 2
 
--- The boxes in `folder` are out of date once the mech lost or got a block.
-type Far = { folder: Folder?, isOld: boolean, builtAt: number }
+-- `gear` has the box of each gun or leg. The boxes are out of date once the mech lost or got a block.
+type Far = { gear: { [Instance]: BasePart }, folder: Folder?, isOld: boolean, builtAt: number }
 
 local mechsFar: { [Instance]: Far } = {}
 
@@ -26,6 +26,7 @@ local function clear(far: Far)
 		far.folder:Destroy()
 		far.folder = nil
 	end
+	table.clear(far.gear)
 end
 
 -- A box that moves along with `piece`.
@@ -66,6 +67,7 @@ local function build(mech: Instance, body: BasePart, far: Far)
 	clear(far)
 	far.isOld, far.builtAt = false, os.clock()
 	local cells: { ChassisBoxes.Cube }, gear: { BasePart }, sizes: { Vector3 } = {}, {}, {}
+	local pieces: { BasePart } = {}
 	for _, block in mech:GetChildren() do
 		if not block:IsA("BasePart") then
 			continue
@@ -84,7 +86,8 @@ local function build(mech: Instance, body: BasePart, far: Far)
 			end
 		elseif FarShape.isGear(block.Name) or FarShape.isFull(block.Name) then
 			local piece = biggest(block)
-			table.insert(gear, piece)
+			table.insert(gear, block)
+			table.insert(pieces, piece)
 			table.insert(sizes, piece.Size)
 		end
 	end
@@ -95,8 +98,10 @@ local function build(mech: Instance, body: BasePart, far: Far)
 		boxOn(body, CFrame.new(box.middle), box.size, Color3.fromHex(box.look)).Parent = folder
 	end
 	for _, index in FarShape.gear(sizes, #boxes) do
-		local piece = gear[index]
-		boxOn(piece, CFrame.identity, FarShape.inside(piece.Size), piece.Color).Parent = folder
+		local piece = pieces[index]
+		local box = boxOn(piece, CFrame.identity, FarShape.inside(piece.Size), piece.Color)
+		box.Parent = folder
+		far.gear[gear[index]] = box
 	end
 	folder.Parent = mech
 	far.folder = folder
@@ -108,10 +113,16 @@ function FarMechs.start()
 	end
 	local mechs = assert(workspace:WaitForChild("Mechs", math.huge))
 	EachChild.watch(mechs, function(mech)
-		local far: Far = { folder = nil, isOld = false, builtAt = 0 }
+		local far: Far = { gear = {}, folder = nil, isOld = false, builtAt = 0 }
 		mechsFar[mech] = far
 		local function changed(item: Instance)
 			far.isOld = far.isOld or item:IsA("BasePart")
+			-- A gun that breaks off leaves without its box, which would fall down on its own.
+			local box = far.gear[item]
+			if box then
+				far.gear[item] = nil
+				box:Destroy()
+			end
 		end
 		local arriving, leaving = mech.ChildAdded:Connect(changed), mech.ChildRemoved:Connect(changed)
 		return function()
