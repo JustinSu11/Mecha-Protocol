@@ -23,6 +23,8 @@ show in Play, so all pictures come from Edit in one session.
    harbor_in, building_site_up, crushed_cars_in, container_yard_in, town_in, quarry_in, train_wreck_in, power_plant_in. No panels, no selection
    boxes and no grid in the pictures. Keep the mouse pointer outside of the 3D view, because Studio draws a thin white outline around what is under it. Don't move a camera to make a picture prettier. Only if the camera, the mech or the pilot is inside of
    something, move that one in `critic` in your copy, and say so with the numbers.
+   Each view also prints `ALOOK speed ...` (frames a second, times, draw calls and triangles), measured while nothing else is asked of Studio. These
+   lines go into the log. Report the three slowest views. Nothing has to be fast here, it's only a first idea.
    Look at each one yourself: anything white, black, floating, a checkerboard, a missing mesh or a mech in the ground gets reported.
 5. Two other lights: `"sky 2"` and `"sky 3"`, with pictures of `hero`, `air` and `pad20` each (the view has to be set again after the sky) as `shots5/sky2-<name>.jpg` and
    `shots5/sky3-<name>.jpg`, then `"sky 1"`.

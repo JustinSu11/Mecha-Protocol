@@ -426,6 +426,30 @@ local function lifts(plan)
 	say(`{up} lifts are up`)
 end
 
+-- A first idea of the frame rate, long before the test in Play: this build has no simpler shapes for far away, so it's the worst case.
+local function speed()
+	local stats = game:GetService("Stats")
+	local frames, began, gpu, cpu = 0, os.clock(), 0, 0
+	while os.clock() - began < 2 do
+		game:GetService("RunService").Heartbeat:Wait()
+		frames += 1
+		gpu += stats.RenderGPUFrameTime
+		cpu += stats.RenderCPUFrameTime
+	end
+	say(
+		string.format(
+			"speed %.0f frames a second, GPU %.4f, CPU %.4f, %d draw calls, %d triangles, shadows %d calls, %d triangles",
+			frames / (os.clock() - began),
+			gpu / frames,
+			cpu / frames,
+			stats.SceneDrawcallCount,
+			stats.SceneTriangleCount,
+			stats.ShadowsDrawcallCount,
+			stats.ShadowsTriangleCount
+		)
+	)
+end
+
 local function view(name)
 	local plan = assert(require(HERE.critic).views[name], `there is no view {name}`)
 	clear()
@@ -451,6 +475,7 @@ local function view(name)
 	say(
 		`shows {name} with {count} small things and {if cover then #cover:GetChildren() else 0} patches, {size.X} x {size.Y}`
 	)
+	speed()
 end
 
 local function sky(number)
