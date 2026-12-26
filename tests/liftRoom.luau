@@ -76,7 +76,7 @@ local LiftSites = luau.load(fs.readFile("src/server/LiftSites.luau"), {
 
 local function sites(wide: number, height: number): number
 	bridge = height
-	return #LiftSites.find(thing({ ArenaApothem = 1500 }), Vector3.new(wide / 2, 0, wide / 2))
+	return #LiftSites.find(thing({ ArenaApothem = 1500 }), Vector3.new(wide / 2, 0, wide / 2), 1)
 end
 -- A mech of 120 studs comes up on a lift 136 wide, and one of 330 studs on a lift 360 wide (docs/maps/giant-bay.md).
 assert(sites(136, 200) > 0, "A small lift doesn't come up under a bridge at 200")

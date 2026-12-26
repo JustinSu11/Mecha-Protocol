@@ -225,7 +225,7 @@ Justin's words, 2026-12-18: "Thrusters should let a mech fly but there should be
 
 Justin's words, 2026-12-18: "The lifts should take them up at a random place in the arena, but evenly distanced from the over teams". They are not a fixed ring.
 
-- **Anywhere in the arena,** between the wrecks in the middle as much as on the outer ground. The places are new every match, because the server looks for free, level ground after the arena is rebuilt.
+- **Anywhere in the arena,** between the wrecks in the middle as much as on the outer ground. The places are new every match, because the server looks for free, level ground after the arena is rebuilt. An arena that prepared a place for each lift, with a frame, a road and something to see in front of it, uses only those, and which squad gets which one is random. The arenas built since 2026-12-24 have 32 of them (Claude's choice, after 7 of 9 lifts came up 42 to 286 studs beside such a place on 2026-12-25). Squads then stand about as evenly as before: for 9 squads the farthest neighbor is on average 1.15 times as far as the closest, and for 32 it is 2.8 instead of 2.6 times.
 - **Evenly spaced.** Every squad is about equally far from the squad nearest to it, at most 1.25 times as far as any other squad. Where the level ground is too uneven for that, the squads come up as far apart as the ground allows instead. That is Claude's choice, so lifts never come up on top of each other. The fewer squads there are, the further apart they come up. 
 - **A squad always comes up together** on one lift that fits its largest mechs side by side.
 

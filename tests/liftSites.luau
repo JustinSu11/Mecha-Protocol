@@ -38,6 +38,7 @@ local arena = {
 }
 -- The marked places, in the middle of level squares. The farthest is 6,560 studs from the middle.
 local pads = {}
+local allFace = false
 for column = math.floor((MIDDLE.X - 6560) / 1100), math.floor((MIDDLE.X + 6560) / 1100) do
 	for row = math.floor((MIDDLE.Z - 6560) / 1100), math.floor((MIDDLE.Z + 6560) / 1100) do
 		local at = CFrame.new(column * 1100 + 220, 0, row * 1100 + 220)
@@ -47,7 +48,7 @@ for column = math.floor((MIDDLE.X - 6560) / 1100), math.floor((MIDDLE.X + 6560) 
 			table.insert(pads, {
 				CFrame = if faces then at * CFrame.Angles(0, math.rad(8 + 90 * (#pads // 2)), 0) else at,
 				GetAttribute = function()
-					return if faces then true else nil
+					return if faces or allFace then true else nil
 				end,
 				IsA = function()
 					return true
@@ -140,7 +141,7 @@ local environment = {
 local LiftSites = luau.load(fs.readFile("src/server/LiftSites.luau"), { environment = environment :: any })()
 
 math.randomseed(1)
-local sites = LiftSites.find(yard, HALF)
+local sites = LiftSites.find(yard, HALF, SQUADS)
 assert(#sites >= SQUADS, `Only {#sites} places for the lifts of {SQUADS} squads`)
 -- All of them in the arena, well inside its wall.
 for _, site in sites do
@@ -170,4 +171,18 @@ end
 assert(rays >= 16000, `Only {rays} rays, so this ground is easier to search than the real one`)
 assert(now <= LEFT, string.format("The search takes %.1f seconds, so ready squads wait for it", now))
 assert(longest < FRAME, string.format("The search holds up a frame for %.1f ms", longest * 1000))
-print("ok: places for the lifts are found within the shortest break")
+
+-- An arena that says which way every lift faces has a view, a road and a frame for each. No lift comes up beside them.
+allFace = true
+local prepared = LiftSites.find(yard, HALF, SQUADS)
+assert(#prepared == SQUADS, `{#prepared} places on an arena that prepared {SQUADS}`)
+for _, site in prepared do
+	local isMarked = false
+	for _, pad in pads do
+		isMarked = isMarked or (site.Position - pad.CFrame.Position).Magnitude < 1
+	end
+	assert(isMarked, "A lift comes up beside the places that the arena prepared")
+end
+print(
+	"ok: places for the lifts are found within the shortest break, and only on the prepared ones where there are enough"
+)
