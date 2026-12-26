@@ -13,12 +13,14 @@ from scipy import ndimage
 from scipy.spatial import cKDTree
 
 import arena_export
+import lava
 import open_ground
 from looks import CRATER, CRUST, LEDGES, LEVEL, LOOKS, MEADOW, MEASURED, mixed, rgb, shaded, usual
 
 # What the ground of each map is made of in Roblox: its main ground, and its second one.
 MAIN = {"glacier": "Snow", "fairground": "LeafyGrass", "watch_hill": "LeafyGrass"}
-SECOND = {"salt": "Pavement", "ice": "Ice", "water": "Pavement", "lava": "CrackedLava", "acid": "Pavement"}
+# Under a pool lies only its floor, so no two of them share a map.
+SECOND = dict.fromkeys(("salt", "water", "lava", "acid"), "Pavement") | {"ice": "Ice"}
 
 
 def cracked(ice):
@@ -76,16 +78,8 @@ def lying(name, look, height, slope):
     if kind == "lava":
         axis = np.linspace(-3200, 3200, len(height))
         crater = np.hypot(axis[None, :], axis[:, None]) < CRATER
-        return look & np.where(crater, height < LEVEL[name] + 4, slope < 25)
+        return look & crater & (height < LEVEL[name] + 4)
     return look & (height < LEVEL[name] + 3) & (slope < 28)
-
-
-def bank(pool):
-    """The cells around a lake of water, acid or lava where no plant grows: gravel in a strip of 30 to 90 studs of the game."""
-    cells = arena_export.middles(pool.astype(float)) >= 0.5
-    noise = lambda size, seed: arena_export.noise(cells.shape, size, seed)
-    away = ndimage.distance_transform_edt(~cells) * arena_export.CELL
-    return (away < 24 + noise(130, 35) * 14 + noise(24, 36) * 6) & ~cells
 
 
 def looks(name):
@@ -115,9 +109,11 @@ def looks(name):
     out = {"id": name.title().replace("_", "")}
     if look["second"]:
         kind, color, _, glow = look["second"]
-        kinds[arena_export.SECOND] = SECOND[kind], glow or color
+        kinds[arena_export.SECOND] = SECOND[kind], color
         if kind in ("water", "acid"):
-            out["pool"] = {"height": LEVEL[name], "color": [round(v) for v in rgb(color)]}
+            out["pool"] = {"height": LEVEL[name], "color": [round(v) for v in rgb(color)], "material": "Glass"}
+        if kind == "lava":  # its tiles are known when the ponds are dug
+            out["pool"] = {"height": LEVEL[name], "color": lava.COLOR, "hot": lava.HOT, "material": "Neon"}
     right = MEASURED.get(name, {})
     out["kinds"] = [
         (material, right.get(material) or [round(v) for v in rgb(code, material)]) for material, code in kinds
@@ -131,17 +127,12 @@ def main(name):
     height, second = ground["h"].astype(float), ground["look"] > 0
     second = lying(name, second, height, ground["slope"])
     if name == "caldera":
-        height = np.where(second, np.maximum(height, LEVEL[name]), height)
+        height, melt = lava.lake(height, second)
     if name == "glacier":
         second = cracked(second)
     if name == "dry_dock":
         second = drifted(second)
     pads = np.load(run + "pads.npy")
-    if name == "caldera":
-        with open(run + "fixed.json") as file:
-            things = open_ground.around(json.load(file), np.load(run + "solids.npy"))
-        about = dict(h=height, slope=ground["slope"], road=ground["road"], pads=pads, sites=ground["sites"])
-        second |= open_ground.fissures(about, things)
     from land import SIDE
     from importlib import import_module
 
@@ -162,9 +153,19 @@ def main(name):
         # What the wind left against the lifts has the color of the drifts there (usual() in looks.py).
         blown=arena_export.ROAD if usual(name)["dust"] == usual(name)["road"] else arena_export.DUST,
         **({"second": second} if second.any() else {}),
-        **({"shore": bank(second)} if (LOOKS[name]["second"] or [None])[0] in ("water", "acid", "lava") else {}),
+        **(
+            {"shore": open_ground.bank(second)}
+            if (LOOKS[name]["second"] or [None])[0] in ("water", "acid", "lava")
+            else {}
+        ),
     )
+    if name == "caldera":
+        land["melt"], land["pools"] = melt, np.array(lava.pools_of_the_lake(second), float)
     open_ground.fill(name, land, look["kinds"])
+    if name == "caldera":
+        look["pool"]["tiles"] = lava.tiles(land)
+        with open(run + "looks.json", "w") as file:
+            json.dump(look, file, indent=1)
     arena_export.main(run + "land.npz", run + "studio", run + "looks.json", run + "prints.json")
 
 

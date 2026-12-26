@@ -109,14 +109,20 @@ STOPS = {
     ),
     "caldera": (
         (
-            (("derrick", "red"), ("tall_tank", "bone"), ("tall_tank", "sage")),
-            (("shop", "bone"), ("cabin", "ochre"), ("cabin", "teal"), ("cottage3", "bone")),
-            (("truck", "red"), ("dumper", "ochre"), ("dumper", "teal", "flat")),
+            (("derrick", "red"), ("tall_tank", "rusted"), ("tall_tank", "old_sage")),
+            (("shop", "old_sage"), ("cabin", "old_ochre"), ("cabin", "old_teal"), ("cottage3", "brick")),
+            (("truck", "red"), ("dumper", "old_ochre"), ("dumper", "old_teal", "flat")),
         ),
         (
-            (("bent_derrick", "ochre"), ("derrick", "orange")),
-            (("tall_tank", "bone"), ("tall_tank", "teal"), ("cabin", "bone"), ("cabin", "ochre"), ("tall_tank", "sage", "flat")),
-            (("truck", "ochre"), ("dumper", "red"), ("box", "bone")),
+            (("bent_derrick", "old_ochre"), ("derrick", "old_orange")),
+            (("tall_tank", "rusted"), ("tall_tank", "old_teal"), ("cabin", "old_slate"), ("cabin", "old_ochre"), ("tall_tank", "brick", "flat")),
+            (("truck", "old_ochre"), ("dumper", "red"), ("box", "rusted")),
+        ),
+        # Where the ore leaves: a crane over a short train, and no tanks.
+        (
+            (("mast_crane", "old_ochre"), ("transformer", "old_slate")),
+            (("barn", "brick"), ("cabin", "old_slate"), ("cabin", "old_sage")),
+            (("engine", "rusted"), ("opencar", "brick")),
         ),
     ),
     "slag_works": (

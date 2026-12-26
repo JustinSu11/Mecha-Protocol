@@ -20,6 +20,7 @@ import arena_land
 import arena_places
 import camps
 import footing
+import lava
 import standing as S
 import tracks
 import wrecks
@@ -72,37 +73,12 @@ def disks(places, grown=0.0):
     return inside
 
 
-def fissures(land, things):
-    """Where lava comes out of cracks in the ground, at least one in front of each lift, so the first look says which map this is.
-    They lie side by side in one direction, as at a fissure vent (https://en.wikipedia.org/wiki/Fissure_vent)."""
-    side = np.arange(land["h"].shape[0]) * CELL - RADIUS
-    across, along = np.meshgrid(side, side)
-    noise = lambda size, seed: arena_export.noise(land["h"].shape, size, seed)
-    bend, wide = noise(30, 71) * 11 + noise(9, 72) * 5, np.clip(noise(34, 73) + 1.05, 0.35, 1.9) * 5
-    around_lifts = [(x, y, 120) for x, y in land["pads"]] + [(x, y, 300) for x, y, *_ in land["sites"]]
-    free = ~(disks(things, 14) | disks(around_lifts)) & (land["slope"] < 18) & (land["road"] > 106)
-    free &= np.hypot(across, along) > CRATER
-    room = ndimage.distance_transform_edt(free) * CELL
-    lava, random = np.zeros(free.shape, bool), np.random.default_rng(5)
-    for x, y in land["pads"]:
-        far = np.hypot(across - x, along - y)
-        aside = np.degrees(np.arctan2(along - y, across - x) - math.atan2(-y, -x))
-        good = np.argwhere((room > 30) & (far > 170) & (far < 430) & (np.abs((aside + 180) % 360 - 180) < 38))
-        if not len(good):
-            continue
-        row, column = good[random.integers(len(good))]
-        turned, half = math.radians(28 + random.uniform(-25, 25)), random.uniform(150, 260)
-        # A main crack and two shorter ones that split off it, so it reads as broken ground and not as a puddle.
-        for start, split, part in ((0.0, 0.0, 1.0), (-0.25, 0.6, 0.5), (0.3, -0.7, 0.4)):
-            cx = side[column] + start * half * math.cos(turned) + math.cos(turned + split) * half * part * abs(start)
-            cy = side[row] + start * half * math.sin(turned) + math.sin(turned + split) * half * part * abs(start)
-            u = (across - cx) * math.cos(turned + split) + (along - cy) * math.sin(turned + split)
-            v = (along - cy) * math.cos(turned + split) - (across - cx) * math.sin(turned + split)
-            lava |= (
-                np.abs(v - bend * min(1, part * 1.2))
-                < wide * part**0.5 * np.clip(1 - np.abs(u / half / part) ** 3, 0, 1)
-            ) & free
-    return lava
+def bank(pool):
+    """The cells around a lake of water, acid or lava where no plant grows: gravel in a strip of 30 to 90 studs of the game."""
+    cells = arena_export.middles(pool.astype(float)) >= 0.5
+    noise = lambda size, seed: arena_export.noise(cells.shape, size, seed)
+    away = ndimage.distance_transform_edt(~cells) * arena_export.CELL
+    return (away < 24 + noise(130, 35) * 14 + noise(24, 36) * 6) & ~cells
 
 
 def dunes(land, taken, wet):
@@ -435,6 +411,12 @@ def fill(name, land, kinds):
     land["faces"] = np.array(
         arena_places.look(seen, [arena_places.game(place) for place in robots.fixed], goals), float
     )
+    if name == "caldera":
+        lava.ponds(land, things, solids)
+        second = land["second"]
+        wet = ndimage.binary_dilation(second, iterations=5)
+        lake = wet & liquid
+        land["shore"] = bank(second)
     land["h"], land["slope"] = level(land)
     for thing in fixed:
         if thing["kind"] == "tree":

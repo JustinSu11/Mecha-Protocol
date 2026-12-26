@@ -6,7 +6,7 @@
 --   ground.write(yard, 20) writes 20 squares of 128 studs and prints the seconds, to time it first
 --   ground.write(yard)     writes all 12,500 squares, with a pause every tenth of a second (about 15 minutes)
 --   ground.marks(yard)     puts the lift pads and the wreck sites on it, and moves today's lifts there
---   ground.pools(yard)     covers the pools of a map that has some with water or acid
+--   ground.pools(yard)     covers the pools of a map that has some with water, acid or lava
 --   ground.compare(yard, 5000) prints how far the ground is off the map, and returns each error, the smallest first
 --
 -- The arena stands around the attribute Middle of `yard.Arena`, or else around the middle of the yard. Everything within
@@ -1151,10 +1151,21 @@ function Ground.pools(yard)
 	if not Map.pool then
 		return
 	end
-	readMap()
 	local folder = Instance.new("Folder")
 	folder.Name = "Pools"
-	local middle, last = middleOf(yard), Map.side - 1
+	local middle = middleOf(yard)
+	-- Lava has tiles of its own, at the height of each pool: x, height, z, width, depth and 1 for the hotter color.
+	if Map.pool.tiles then
+		for _, at in Map.pool.tiles do
+			local tile = mark("Pool", Vector3.new(at[4], 1, at[5]), middle + Vector3.new(at[1], at[2], at[3]), folder)
+			tile.Material, tile.Transparency = Map.pool.material, 0
+			tile.Color = if at[6] == 1 then Map.pool.hot else Map.pool.color
+		end
+		folder.Parent = arena
+		return
+	end
+	readMap()
+	local last = Map.side - 1
 	local across = math.floor(POOL / Map.step)
 	for row = 0, last, across do
 		for column = 0, last, across do
@@ -1172,7 +1183,8 @@ function Ground.pools(yard)
 					RADIUS - (row * Map.step + wide / 2)
 				)
 				local tile = mark("Pool", Vector3.new(wide, 1, wide), middle + at, folder)
-				tile.Material, tile.Color, tile.Transparency = Enum.Material.Glass, Map.pool.color, 0.25
+				local material = Map.pool.material or Enum.Material.Glass
+				tile.Material, tile.Color, tile.Transparency = material, Map.pool.color, 0.25
 			end
 		end
 	end

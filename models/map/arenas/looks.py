@@ -106,7 +106,7 @@ GROUND = {
     "fairground": dict(ground="#896faa", road="#b09a68", rock="#4a2010"),
     # Chalk hills: where people walk, the grass is gone and the pale rock shows, as on the South Downs Way.
     "watch_hill": dict(ground="#67a636", road="#b8955c", rock="#8d8872"),
-    "caldera": dict(ground="#3b3a3e", road="#a8543a", rock="#9a9ba6"),
+    "caldera": dict(ground="#413a39", road="#a8543a", rock="#9a9ba6"),
     "slag_works": dict(ground="#8a8d8d", road="#686a69", rock="#4a3c42"),
 }
 # How high the second ground of a map reaches, on the map of 6,400 studs: water, acid and lava stand level at this height, and salt
@@ -170,7 +170,7 @@ PLANTS = {
     "crevasse": ("#d9c06a", "#c49a58", "#d0c4b4"),
     "fairground": ("#d6c069", "#5f3f9c", "#7a6853"),
     "watch_hill": ("#cdc463", "#2f6a24", "#7a6853"),
-    "caldera": ("#a8a58c", "#8b8f6c", "#2c2829"),
+    "caldera": ("#96805a", "#6f6a4c", "#453430"),
     "slag_works": ("#c8b545", "#7d5a35", "#cfc6b8"),
 }
 
@@ -237,7 +237,7 @@ BANDS = {
     "crevasse": "#83708c",
     "fairground": "#d8b083",
     "watch_hill": "#8d8a7c",
-    "caldera": "#94452f",
+    "caldera": "#88483a",
     "slag_works": "#9a6139",
 }
 
