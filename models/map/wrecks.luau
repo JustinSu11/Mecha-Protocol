@@ -31,6 +31,9 @@ local LAYERS: { [string]: { material: Enum.Material, bright: Vector3 }? } = {
 	band = { material = Enum.Material.Limestone, bright = Vector3.new(1.31, 1.29, 1.12) },
 	low = { material = Enum.Material.Slate, bright = Vector3.new(0.91, 0.9, 0.91) },
 }
+-- Roblox draws the shadow of a cliff only near the camera. Further away the sun shone on the edges of the rocks in it, as thin white
+-- lines on a dark wall. This is how much of their color the tops of those rocks keep.
+local SHADED = 0.45
 -- Roblox tints a mesh with the rock's picture paler and pinker than the terrain with the same color. This is what makes a rock's
 -- red look like the ground's, measured in pictures of the game.
 local MESH_RED = Vector3.new(0.98, 0.9, 0.81)
@@ -140,6 +143,8 @@ export type Place = {
 	set: boolean?,
 	-- True where the cliff goes on over such a rock: a pale top in the middle of a wall looks like a shelf.
 	bald: boolean?,
+	-- True where the cliff stands between such a rock and the sun (arenas/pieces.py).
+	shaded: boolean?,
 	-- The ground that a footprint lies on.
 	ground: { material: string, color: string }?,
 }
@@ -269,7 +274,8 @@ return function(
 		part.Anchored = true
 		part.CanTouch = false
 		-- A rock is its own solid shape. Its pale top is a second mesh that lies on it, and a bald one is as red as the rest.
-		local isRock, isBald = item.group == "rock", mesh.paint == "bald"
+		local isShaded = mesh.paint == "shaded"
+		local isRock, isBald = item.group == "rock", mesh.paint == "bald" or isShaded
 		local isTop = isBald or mesh.paint == "top"
 		local onGround = groundColor(item, mesh.paint)
 		part.CanCollide, part.CanQuery = isRock and not isTop, isRock and not isTop
@@ -289,7 +295,7 @@ return function(
 			part.Color = if isTop and not isBald
 				then topColor
 				elseif mesh.paint == "band" then brighter(rockColor, bright)
-				else brighter(brighter(rockColor, meshRed), bright)
+				else brighter(brighter(rockColor, meshRed), if isShaded then Vector3.one * SHADED else bright)
 			if string.find(item.name, "Face") ~= 1 then
 				part.MaterialVariant = fine(part.Material)
 			end
@@ -353,9 +359,11 @@ return function(
 				-- The bright slabs around a lift looked like bathroom tiles: they are old concrete under the map's dust.
 				own.Color = dustColor:Lerp(SLAB, 0.3)
 			end
-			if list.colors and (item.name:find("^LostMech") or item.name:find("^Giant")) then
-				-- What has lain there for years is dirty with the map's own dust. Clean and pale, they looked like toys on every map.
-				own.Color = own.Color:Lerp(dustColor, 0.35)
+			if list.colors and not (item.name:find("^Stadium") or item.name:find("^LiftFrame")) then
+				-- What has lain there for years is dirty with the map's own dust. Clean and pale, the dead mechs, the houses and the
+				-- cars looked like toys on every map, and a plate of a wall on a dark cliff like a missing picture.
+				local isOld = item.name:find("^LostMech") or item.name:find("^Giant") or item.name:find("^PlateWall")
+				own.Color = own.Color:Lerp(dustColor, if isOld then 0.35 else 0.22)
 			end
 			own.Parent = part
 		end
@@ -766,16 +774,18 @@ return function(
 		folder.Name = "Landmarks"
 		local made: { [string]: Model } = {}
 		for _, place in list.fixed do
-			local key = `{place.piece} {place.tint} {place.bald} {if place.ground then place.ground.color else ""}`
+			local key = `{place.piece} {place.tint} {place.bald} {place.shaded} {if place.ground
+				then place.ground.color
+				else ""}`
 			if not made[key] then
 				local item = table.clone(items[place.piece])
 				item.ground = place.ground or item.ground
-				if place.bald then
+				if place.bald or place.shaded then
 					item.meshes = table.clone(item.meshes)
 					for index, mesh in item.meshes do
 						if mesh.paint == "top" then
 							item.meshes[index] = table.clone(mesh)
-							item.meshes[index].paint = "bald"
+							item.meshes[index].paint = if place.shaded then "shaded" else "bald"
 						end
 					end
 				end

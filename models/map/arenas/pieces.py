@@ -9,6 +9,7 @@ Needs what pack.py wrote.
 """
 
 import json
+import math
 import sys
 from importlib import import_module
 
@@ -33,6 +34,17 @@ from looks import LOOKS, MEADOW, PLANTS, hexed, mixed, usual
 from props import FALLS, made
 
 GROW = wrecks.GROW
+
+
+def in_shade(ground, x, y, z):
+    """Whether the land stands between the sun and a rock that is set into a cliff, seen from just in front of the cliff."""
+    east, north, up = arena_export.SUN
+    level = math.hypot(east, north)
+    slope = [ground.at(x + a, y + b) - ground.at(x - a, y - b) for a, b in ((24, 0), (0, 24))]
+    steep = math.hypot(*slope) or 1
+    x, y = x - slope[0] / steep * 32, y - slope[1] / steep * 32
+    ways = range(arena_places.CELL, 600, arena_places.CELL)
+    return any(ground.at(x + east / level * way, y + north / level * way) > z + 24 + way * up / level for way in ways)
 
 
 class Tree:
@@ -219,7 +231,7 @@ def main(name):
                 "meshes": [mesh | {"color": color}],
             }
         )
-    fixed = []
+    fixed, ground = [], arena_places.Land(run + "land.npz")
     for path in ("fixed.json", "open.json"):  # what dress.py and open_ground.py put down
         with open(run + path) as file:
             placed = json.load(file)
@@ -237,6 +249,8 @@ def main(name):
                 "at": [round(v * GROW, 3) for v in at[:3]] + at[3:],
             }
             place |= {key: thing[key] for key in ("ground", "set", "bald") if key in thing}
+            if thing.get("set") and in_shade(ground, x, y, z):
+                place["shaded"] = True
             if "scale" in thing:
                 wide, deep, high = thing["scale"]
                 place["scale"] = [wide, high, deep]
@@ -255,7 +269,6 @@ def main(name):
     lost = {place["piece"] for place in fixed} - known
     assert not lost, f"nobody makes {lost}"
     fixed += stadium.places()
-    ground = arena_places.Land(run + "land.npz")
     here = next(place["at"] for place in fixed if place["piece"] == names[name])
     settled(next(item["small"] for item in listed if item["name"] == names[name]), here, ground)
     always, high = [solid, *arena_places.standing(ground, fixed)], arena_places.ground_of(ground)
