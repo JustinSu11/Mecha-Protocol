@@ -848,7 +848,7 @@ MARKS = ("Bank1", "Bank2", "Spill", "Scorch")
 def things():
     flora = module("flora", folders.HERE / "flora.py")
     lm = importlib.import_module(MAP)  # in landmarks/
-    listed = []
+    listed, waiting = [], []  # everything gets put down at the end: take() goes through all objects each time
     for path in (f"{OUT}/fixed.json", f"{OUT}/open.json"):
         if os.path.exists(path):
             listed += json.load(open(path))
@@ -856,7 +856,7 @@ def things():
         STONES.update(getattr(lm, "KINDS", {}))
         PIECES[MAP] = take(lm.landmark)
         if not any(it["piece"] == MAP for it in listed):
-            put(PIECES[MAP], landmark_frame())
+            waiting.append((PIECES[MAP], landmark_frame()))
             INFO["landmark"] = landmark_frame()
     boulder = None
 
@@ -944,7 +944,7 @@ def things():
                 for (thing, frame, paint), at in zip(here.props, under)
             ]
             here.meshes = {}
-            put(take(lambda: here), M)
+            waiting.append((take(lambda: here), M))
             continue
         if name.startswith("Tree:"):  # groves share their leaves' color
             name = f"{name}:{flora.grove(a[0], a[1])}"
@@ -965,12 +965,14 @@ def things():
                     data.materials.append(grounded(paint, **it["ground"]))
                     PIECES[key].append((data, at))
             name = key
-        put(PIECES[name], M)
+        waiting.append((PIECES[name], M))
         if name == MAP:
             INFO["landmark"] = M
     if "landmark" not in INFO and lm:
-        put(PIECES[MAP], landmark_frame())
+        waiting.append((PIECES[MAP], landmark_frame()))
         INFO["landmark"] = landmark_frame()
+    for piece, M in waiting:
+        put(piece, M)
     INFO["count"] = len(listed)
 
 
