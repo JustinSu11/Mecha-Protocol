@@ -1,0 +1,80 @@
+MAPLOOK fairground has 115 meshes of its own in memory, 161180 triangles
+MAPLOOK fairground all meshes are there
+12505 squares in 269.64795620006043 seconds
+1035 of 47769 hanging columns taken off
+MAPLOOK fairground 32 lifts and 96 plates in all have their new picture
+MAPLOOK fairground ground written in 271 s
+ground against the map at 3000 places: 2.11 on average, half within 0.02, 95 of 100 within 0.61, worst 581.89
+MAPLOOK fairground 11 paints of cars have their new picture
+MAPLOOK fairground 12 kinds of wrecks, 106 small things, 11143 pieces
+MAPLOOK fairground 8 screens show the new pictures
+MAPLOOK OK fairground build, 286 s
+
+MAPLOOK fairground 0 lifts are up
+MAPLOOK fairground the mech is bot 2 with 5 different parts
+MAPLOOK fairground 4 mechs far away have a dark patch under them
+MAPLOOK fairground 10 signs have a copy in front of the camera
+MAPLOOK fairground shows air with 0 small things, 0 patches of grass and 5 mechs, 1920 x 1080
+MAPLOOK OK fairground view air, 7 s
+
+MAPLOOK fairground 0 lifts are up
+MAPLOOK fairground 1 mechs far away have a dark patch under them
+MAPLOOK fairground 8 signs have a copy in front of the camera
+MAPLOOK fairground shows hero with 470 small things, 225 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK fairground view hero, 7 s
+
+MAPLOOK fairground 0 lifts are up
+MAPLOOK fairground 2 mechs far away have a dark patch under them
+MAPLOOK fairground 10 signs have a copy in front of the camera
+MAPLOOK fairground shows place with 197 small things, 328 patches of grass and 4 mechs, 1920 x 1080
+MAPLOOK OK fairground view place, 7 s
+
+MAPLOOK fairground 1 lifts are up
+MAPLOOK fairground 0 mechs far away have a dark patch under them
+MAPLOOK fairground 6 signs have a copy in front of the camera
+MAPLOOK fairground shows lift4 with 678 small things, 207 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK fairground view lift4, 7 s
+
+MAPLOOK fairground 1 lifts are up
+MAPLOOK fairground 0 mechs far away have a dark patch under them
+MAPLOOK fairground 10 signs have a copy in front of the camera
+MAPLOOK fairground shows lift8 with 439 small things, 213 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK fairground view lift8, 7 s
+
+MAPLOOK fairground 1 lifts are up
+MAPLOOK fairground 0 mechs far away have a dark patch under them
+MAPLOOK fairground 10 signs have a copy in front of the camera
+MAPLOOK fairground shows lift12 with 106 small things, 235 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK fairground view lift12, 7 s
+
+MAPLOOK fairground 1 lifts are up
+MAPLOOK fairground 0 mechs far away have a dark patch under them
+MAPLOOK fairground 4 signs have a copy in front of the camera
+MAPLOOK fairground shows lift16 with 385 small things, 180 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK fairground view lift16, 7 s
+
+MAPLOOK fairground 1 lifts are up
+MAPLOOK fairground 0 mechs far away have a dark patch under them
+MAPLOOK fairground 7 signs have a copy in front of the camera
+MAPLOOK fairground shows lift20 with 441 small things, 353 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK fairground view lift20, 7 s
+
+MAPLOOK fairground 1 lifts are up
+MAPLOOK fairground 0 mechs far away have a dark patch under them
+MAPLOOK fairground 10 signs have a copy in front of the camera
+MAPLOOK fairground shows lift24 with 202 small things, 228 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK fairground view lift24, 7 s
+
+MAPLOOK fairground 1 lifts are up
+MAPLOOK fairground 0 mechs far away have a dark patch under them
+MAPLOOK fairground 6 signs have a copy in front of the camera
+MAPLOOK fairground shows lift28 with 343 small things, 158 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK fairground view lift28, 7 s
+
+MAPLOOK fairground 1 lifts are up
+MAPLOOK fairground 0 mechs far away have a dark patch under them
+MAPLOOK fairground 8 signs have a copy in front of the camera
+MAPLOOK fairground shows lift0 with 298 small things, 196 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK fairground view lift0, 7 s
+
+Memory after the build: Studio 14.6 GB, 17.3 GB of RAM free
