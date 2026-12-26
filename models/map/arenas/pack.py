@@ -484,9 +484,10 @@ def looks(name):
         kind, color, _, glow = look["second"]
         kinds[arena_export.SECOND] = SECOND[kind], color
         if kind in ("water", "acid"):
-            # Glass is clear up close and a mirror from far, with a dead straight border between the two. Acid glows.
+            # Glass is clear up close and a mirror from far, with a dead straight border between the two. Acid glows. Water on
+            # SmoothPlastic turned pure white where it mirrored the sun or the sky, and Rubber is nearly smooth without that shine.
             raw, material = (
-                (ACID_TONES[BUBBLE][0], "Neon") if kind == "acid" else ([round(v) for v in rgb(color)], "SmoothPlastic")
+                (ACID_TONES[BUBBLE][0], "Neon") if kind == "acid" else ([round(v) for v in rgb(color)], "Rubber")
             )
             out["pool"] = {"height": LEVEL[name], "color": raw, "material": material}
         if kind == "lava":  # its tiles are known when the ponds are dug

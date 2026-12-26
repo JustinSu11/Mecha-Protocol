@@ -30,6 +30,8 @@ PICTURES = (*(f"screen{i}" for i in range(1, 5)), "crowd", "cars_color", "cars_n
 # Around the front mech of a picture, in studs of the game: nothing stands and no ground is steep this close. Nothing higher
 # than TALL is between it and the camera, and in `hero` the ground under its feet is level.
 CLEAR, STEEP, TALL, FEET, LEVEL = 45, 25, 40, 30, 4
+# Half of how wide a mech is, in studs of the game: this far it stays from the solid boxes of a place.
+HALF = 45
 import folders  # noqa: E402
 
 if MAP != "shared":
@@ -261,6 +263,36 @@ def place_spot(high, steep, was):
     raise ValueError("no spot for the picture `place`")
 
 
+def solids(pieces, models):
+    """The solid boxes of what stands on the map, in studs of the game: those of the places that always stand and of the wreck on
+    each site, as `roll` turns it."""
+    models, step = {model["name"]: model for model in models}, 2 * scene.R / (len(scene.HIGH) - 1)
+    stood = [
+        (place["piece"], np.array(place["at"][:3], float), np.array(place["at"][3:], float).reshape(3, 3))
+        for place in pieces["fixed"]
+    ]
+    for site, (name, turned) in wrecked():
+        x, y = scene.LAND["sites"][site][:2]
+        at = np.array((x * GROW, scene.HIGH[round((y + scene.R) / step), round((x + scene.R) / step)], -y * GROW))
+        c, s = math.cos(math.radians(turned)), math.sin(math.radians(turned))
+        stood.append((name, at, np.array(((c, 0, s), (0, 1, 0), (-s, 0, c)))))
+    for name, at, turn in stood:
+        for box in models.get(name, {}).get("solid") or []:
+            frame = np.array(box["at"], float)
+            yield at + turn @ frame[:3], turn @ frame[3:].reshape(3, 3), np.array(box["size"], float) / 2
+
+
+def free(boxes, x, y, floor):
+    """Whether a mech at a place of the plan, on ground this high in studs of the game, is clear of all the boxes."""
+    for middle, turn, half in boxes:
+        away = np.array((x * GROW, middle[1], -y * GROW)) - middle
+        aside = np.maximum(np.abs(turn.T @ away) - half, 0)
+        top = middle[1] + np.abs(turn[1]) @ half
+        if top > floor + 6 and math.hypot(aside[0], aside[2]) < HALF:
+            return False
+    return True
+
+
 def views(pieces, models, shared):
     """The cameras of scene.py, with the mechs in them."""
     high = tops(pieces, models, shared)
@@ -280,10 +312,17 @@ def views(pieces, models, shared):
     east, north = way(turned)
     print(MAP, "place: mech was at", before, "and is at", studs(x + back * east, y + back * north))
     cast = [(x + back * east, y + back * north, turned)]
+    boxes = list(solids(pieces, models))
+    near = sorted(
+        ((a, b) for a in range(-120, 121, 30) for b in range(-150, 151, 30)), key=lambda shift: math.hypot(*shift)
+    )
     for d, u, h in ((210, -70, 30), (260, 90, 200), (400, -120, 170)):
-        px, py = x + east * d + north * u, y + north * d - east * u
-        if abs(ground(px, py) - ground(x, y)) < 90:
-            cast.append((px, py, turned + h))
+        for ahead, aside in near:
+            px, py = x + east * (d + ahead) + north * (u + aside), y + north * (d + ahead) - east * (u + aside)
+            apart = all(math.hypot(px - mx, py - my) > 2 * HALF / GROW for mx, my, _ in cast)
+            if apart and abs(ground(px, py) - ground(x, y)) < 90 and free(boxes, px, py, ground(px, py) * GROW):
+                cast.append((px, py, turned + h))
+                break
     text += shown("place", x, y, turned, up, -12, wide_open, cast)
 
     x, y, up, tx, ty, tz = HERO[MAP]

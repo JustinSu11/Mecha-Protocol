@@ -198,6 +198,22 @@ local function build(
 	local middle = (spots[1] + spots[2]) / 2
 	local other = (spots[3] + spots[4]) / 2
 	local low = Vector3.new(hit.Position.X, math.min(middle.Y, other.Y, hit.Position.Y), hit.Position.Z)
+	if grows == nil then
+		-- Its corners, too: the ground between two hollows can be level on both lines.
+		local all = { hit.Position, unpack(spots) }
+		for _, x in { -reach.X, reach.X } do
+			for _, z in { -reach.Z, reach.Z } do
+				local under = floorUnder(at + turned * Vector3.new(x, 0, z), params)
+				if not under then
+					return false
+				end
+				table.insert(all, under.Position)
+			end
+		end
+		if not Rules.liesFlat(low, up, all) then
+			return false
+		end
+	end
 	local model = template:Clone()
 	model:ScaleTo(size)
 	model:PivotTo(CFrame.fromMatrix(low - up * deep * size, (spots[1] - spots[2]).Unit, up))

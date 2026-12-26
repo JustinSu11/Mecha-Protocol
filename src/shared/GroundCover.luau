@@ -48,9 +48,23 @@ local LITTER_SIZE = { 0.8, 1.35 }
 -- pressed most of it into the roads. Spread evenly it was confetti (critics, 2026-12-26), so it lies in drifts with calm ground between.
 local LITTER, LITTER_BARE, LITTER_ROAD = 1, 0.1, 0.15
 
+-- A carpet of litter is one stiff piece and its stones are low. Where the ground is this many studs off its plane, the rest of
+-- it is buried, and what still shows stands in a straight row.
+local BEND = 2
+
 -- In studs from the middle of a lift: no patch has its middle on the lift or on the slabs around it, and nothing of a patch
 -- reaches over its steel frame.
 local SLABS, FRAME = 250, 200
+
+-- Whether a carpet that lies at `at`, with `up` as its normal, touches the ground at all of `spots`.
+function GroundCover.liesFlat(at: Vector3, up: Vector3, spots: { Vector3 }): boolean
+	for _, spot in spots do
+		if math.abs((spot - at):Dot(up)) > BEND then
+			return false
+		end
+	end
+	return true
+end
 
 -- Whether a patch is on a lift. `x` and `z` are its middle as the lift is turned, and `reach` is how far it goes out from there.
 function GroundCover.isOnLift(x: number, z: number, reach: number): boolean

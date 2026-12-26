@@ -164,6 +164,8 @@ local BLOCKS = { { 170, 48 }, { 68, 18 } }
 local LEDGE = 110
 -- Rock that is thinner than twice this many cells is taken off, or it stands up as a needle.
 local THIN = 5
+-- A hollow under an overhang of at most this many cells is filled: no mech fits into it, and it showed as a black hole.
+local HOLLOW = 12
 -- How far a block looks for the ground near it, and how far from its middle it looks for the way the cliff faces, in studs.
 local NEAR, SIDEWAYS = 36, 22
 
@@ -810,6 +812,39 @@ local function cliff(all, wide, spot, foot, isRock, across, along, wave, calm)
 	end
 end
 
+-- Fills the low hollows in one column of a square, then tells how high it is filled from the ground, in cells, and what is filled
+-- above that, as pairs of a first and a last cell. `fill` and `materials` are by height.
+local function settle(fill, materials, column, layers)
+	local ground, runs = 0, {}
+	local last = 0
+	for y = 1, layers do
+		if fill[y][column] >= 0.4 then
+			local gap = y - last - 1
+			if last > 0 and gap > 0 and gap <= HOLLOW then
+				for under = last + 1, y - 1 do
+					fill[under][column], materials[under][column] = 1, materials[y][column]
+				end
+				gap = 0
+			end
+			if gap == 0 and #runs == 0 then
+				ground = y
+			elseif gap == 0 then
+				runs[#runs][2] = y
+			else
+				table.insert(runs, { y, y })
+			end
+			last = y
+		end
+	end
+	-- Only the ground itself ends softly. Higher up, a cell that is hardly filled shows as a crumb in the air.
+	for y = ground + 2, layers do
+		if fill[y][column] < 0.4 then
+			fill[y][column], materials[y][column] = 0, Enum.Material.Air
+		end
+	end
+	return ground, runs
+end
+
 -- Takes off what hangs in the air. `solid` holds for each column how high it is filled from below, in cells over FLOOR, and `hung`
 -- lists what is filled above that: its column, its first and its last cell. A ledge touches the cliff through its neighbors.
 local function clean(from, solid, hung)
@@ -1067,24 +1102,8 @@ function Ground.write(yard, most)
 			local column, under = (x + a - 1) * SIDE + z + b - 1, (bottom - FLOOR) / CELL
 			if cut then
 				table.insert(cuts, { a, b })
-				-- The cells from the ground up are one piece. What comes over the first gap hangs.
-				local isSolid, run = true, nil
 				for y = 1, layers do
 					local share, kind = cut(bottom + (y - 0.5) * CELL)
-					if isSolid then
-						if share < 0.4 then
-							isSolid = false
-						else
-							buffer.writeu16(solid, column * 2, under + y)
-						end
-					elseif share < 0.4 then
-						share, run = 0, nil
-					elseif run then
-						run.last = under + y
-					else
-						run = { x = x + a - 1, z = z + b - 1, first = under + y, last = under + y, isHeld = false }
-						table.insert(hung, run)
-					end
 					fill[a][y][b] = share
 					materials[a][y][b] = if share == 0
 						then Enum.Material.Air
@@ -1104,6 +1123,19 @@ function Ground.write(yard, most)
 			end
 		end
 		trim(fill, materials, cuts, layers)
+		-- What hangs is found in what is left after that: what was cut off a thread stayed in the air as a stone.
+		for _, cut in cuts do
+			local a, b = cut[1], cut[2]
+			local ground, runs = settle(fill[a], materials[a], b, layers)
+			local column, under = (x + a - 1) * SIDE + z + b - 1, (bottom - FLOOR) / CELL
+			buffer.writeu16(solid, column * 2, under + ground)
+			for _, run in runs do
+				table.insert(
+					hung,
+					{ x = x + a - 1, z = z + b - 1, first = under + run[1], last = under + run[2], isHeld = false }
+				)
+			end
+		end
 		terrain:WriteVoxels(place, CELL, materials, fill)
 		return true
 	end, most)

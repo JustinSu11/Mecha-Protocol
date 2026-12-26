@@ -386,13 +386,9 @@ def torn(kind, height, roads, keep):
     clumps = np.clip(0.7 + noise(shape, 70, 91), 0, 1.7)
     push = []
     for seed in (92, 95):
-        tongues, mid, fine = (
-            noise(shape, size, seed + i).astype(np.float32) * far for i, (size, far) in enumerate(TORN)
-        )
+        tongues, mid, fine = (noise(shape, size, seed + i).astype(np.float32) * far for i, (size, far) in enumerate(TORN))
         drawn = sum(
-            ndimage.map_coordinates(
-                tongues + mid, (rows + k * flow_north, columns + k * flow_east), order=1, mode="nearest"
-            )
+            ndimage.map_coordinates(tongues + mid, (rows + k * flow_north, columns + k * flow_east), order=1, mode="nearest")
             for k in (-2, 0, 2)
         )
         push.append(drawn / 3 + fine * clumps)
@@ -769,6 +765,9 @@ def main(source, folder, looks=None, listed=None):
         craters=land["craters"] if "craters" in land else (),
     )
     kind = calm(kind, height, kind == ROCK, listed["fixed"]) if listed else kind
+    pool = json.loads(pathlib.Path(looks).read_text()).get("pool") if own else None
+    if pool and "tiles" not in pool:  # the floor's color above the water showed as dark teeth along the far shore
+        kind[(kind == SECOND) & (height > pool["height"] - 0.2)] = GRAVEL
     height = np.minimum(grown(height), EDGE_TOP + EDGE_RISE * inward * GROW)
     assert height.max() < HIGHEST, f"a rock is {height.max():.0f} studs high"
 
