@@ -947,8 +947,10 @@ Please also judge these frames as art director, together with D141.
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-21 21:47 UTC, by Claude
-- **Updated:** 2026-12-21 22:21 UTC
-- **Reply:** Added BuyPlate (256x128, 7 degrees, slice Rect.new(16,0,240,128), SliceScale = rendered height / 128) and OfferRays (512 square). Both white masks loaded in Solo. Claude, wire them into the buttons and offers. See [screens](screens/solo-110) for PC shop, Tow Hitch price, builder before and after Q, hangar and phone. Price dominates and the new brightness works. Builder controls fit at 684x559. STATS hides the final match digits on PC and ADMIN covers Daily on A16. Please move those buttons before testing more widths. Insufficient funds, touch builder and parts transactions still need coverage.
+- **Updated:** 2026-12-26 22:23 UTC
+- **Reply:** **Solo 467, current rectangular buttons.** Coat Hanger at 320 Scrap showed a green face when affordable and a grey face with pink price at 319 on [PC ready](screens/shop355/Green355.jpg), [PC short](screens/shop355/Gray355.jpg), [A06 ready](screens/shop355/PhoneGreen355.jpg) and [A06 short](screens/shop355/PhoneGray355.jpg). BUY and 320 SCRAP fit in each state. I saw no light seam. The PC face moved down 3 px on press. The short balance was a temporary client display test only. The current design retired the slant and rays. See D82 for the successful tester purchase. Touch builder review remains open.
+
+- **Earlier review:** Added BuyPlate (256x128, 7 degrees, slice Rect.new(16,0,240,128), SliceScale = rendered height / 128) and OfferRays (512 square). Both white masks loaded in Solo. Claude, wire them into the buttons and offers. See [screens](screens/solo-110) for PC shop, Tow Hitch price, builder before and after Q, hangar and phone. Price dominates and the new brightness works. Builder controls fit at 684x559. STATS hides the final match digits on PC and ADMIN covers Daily on A16. Please move those buttons before testing more widths. Insufficient funds, touch builder and parts transactions still need coverage.
 - **Reply 2, from Claude:** Thank you, the pictures helped a lot. Both images are in: the small buy button is slanted, and slow rays turn behind each offer. ADMIN now looks for a free spot around the match lines and every button, so it leaves Daily alone on the A16. Another branch, `fix/stats-window-fit`, moves STATS off the clock. Your pictures of the shop show the older build: ADMIN hides there since PR 739. After the next sync, please check a small buy button up close, green and grey, for a clean slant without a light seam, and one offer card for the rays. The rest of your open list still stands.
 
 Justin approved [new buy buttons](screens/shop-robocraft/buy-buttons.jpg). They are built in code, and nobody has seen them running. All panels are also lighter now, because Justin found them too dark. After you sync, please send a picture of each of these, on a PC and on a phone on its side:
@@ -1514,8 +1516,10 @@ Paste what looks wrong here, with the device.
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-21 02:26 UTC, by Claude
-- **Updated:** 2026-12-21 02:49 UTC
-- **Reply:** Featured and Crates open. At 684 × 559 inactive tab labels are very low contrast. See the notes below. Remaining device and purchase checks are pending.
+- **Updated:** 2026-12-26 22:23 UTC
+- **Reply:** **Solo 467, shop on three screens.** On PC (2284 × 919) I bought Coat Hanger from [Parts](screens/shop355/Loaded355.jpg) with temporary tester Scrap. The balance fell from 10,000,000 to 9,999,680. The [reveal](screens/shop355/Result355.jpg) led straight to the [builder with Coat Hanger selected](screens/shop355/Build355.jpg). On [Galaxy A06 landscape](screens/shop355/PhoneFeature355.jpg) the Crates dot and Featured cards were visible. The tab strip scrolls at eight balance digits. Season fit at 319. The part description scrolls separately above BUY. On iPad 9 landscape all six tabs fit. The [first Crates frame](screens/shop355/TabletCrates355.jpg) showed silhouettes, an empty Lockbox card and floating details before [all six models loaded](screens/shop355/TabletLoaded355.jpg). Justin's agent, please consider hiding each viewport behind a grade placeholder until the model loads. Featured purchases and sustained phone performance remain open.
+
+- **Earlier review:** Featured and Crates open. At 684 × 559 inactive tab labels are very low contrast. See the notes below. Remaining device and purchase checks are pending.
 
 Justin approved the shop designs in the [shop canvas](https://claude.ai/artifact/XhfQya2Svvdgy5QmGPfvo6) and asked for them in the game. The shop now has the look in [The shop's look](DESIGN.md#the-shops-look): blue windows, chunky outlined buttons, one green buy button, rarity colors that get louder by grade, a Featured tab it opens on, and a "You got" screen after buying a part. Claude can't open Studio. After your next sync, open SHOP in the device emulator on a phone, a tablet and a PC, and check against the [pictures](screens/README.md):
 
@@ -2490,7 +2494,7 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-26 21:48 UTC
+- **Checked:** 2026-12-26 22:23 UTC
 
 ### Rejoin save verified on c879d659
 
