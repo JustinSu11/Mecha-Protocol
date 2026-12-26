@@ -27,9 +27,14 @@ didn't open, never touch RoomNoita. Nothing here needs Play, the front window, t
    down the bytes again. Push everything it printed and both numbers as `crate-film/out/upload/loading.txt`. Close our window without saving, take
    the plugin out.
 
-## D. After "go pictures 2": the 17 pictures that changed since, about 2 minutes
-8. Take the 343 pictures (326 + 17 `surface_*`) and the plugin from the newest commit, then the same as in step 4. The IDs of the first round are
-   kept, so only 17 are new: `KINGPIN PICTURES DONE, 343 pictures, 17 new, 0 failed`. If it wants to upload more than 17, stop and tell me.
-   Free, no save, no publish, minimized, as before.
-9. Push every `MESH` and `PICTURE` line it prints for all 343 as `crate-film/out/upload/ids-pictures-2.txt`. Close our window without saving, take the plugin
-   out, delete the pictures this job put into `content\crate-film`.
+## D. After "go pictures 2": the smaller pictures and the light ones for phones, about 20 minutes
+Everything is a little smaller now, and phones get the large pictures at half the size. Same yes as above, free, no save, no publish, minimized.
+8. Take the 379 pictures (362 + 17 `surface_*`) and the plugin from the newest commit into `content\crate-film` and the Plugins folder, then open
+   `KingpinPicturePlace-upload.rbxlx`. The 365 IDs of the first round are built into the plugin (module `2`), so nothing goes up twice: only 284 are new, and
+   it stops by itself before a 285th. It has to end with `KINGPIN PICTURES DONE, 379 pictures, 284 new, 0 failed`.
+9. Push every `MESH` and `PICTURE` line it prints as `crate-film/out/upload/ids-pictures-2.txt`, at once, before you close anything.
+10. Close our window without saving. Then open `KingpinPicturePlace-compare.rbxlx` with the same plugin and wait for `MEM2 DONE`, about 1 minute. This only works once,
+    because Studio keeps what it has loaded. If the plugin lost its IDs because the window was ended hard, build the lines of `ids-pictures-2.txt` into module `2` for this
+    test, but then leave its list of the 365 old ones as it is and only fill the setting, because the test picks the pictures that are NOT in module `2`.
+11. Push the `MEM2` lines as `crate-film/out/upload/loading-2.txt`. Close our window without saving, take the plugin out, delete the pictures this job put into
+    `content\crate-film`.
