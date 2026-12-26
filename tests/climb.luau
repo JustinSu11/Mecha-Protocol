@@ -12,13 +12,13 @@ local function walk(rise: number, travel: number, studs: number): number
 end
 
 -- Long slopes count in full, and the result doesn't depend on how often the game looks.
-assert(math.abs(walk(1, 1, 300) - 1) < 0.01 and math.abs(walk(0.5, 1, 300) - 0.5) < 0.01)
-assert(math.abs(walk(0.5, 0.5, 40) - walk(2, 2, 40)) < 0.01, "Frame rate changed the slope")
+assert(math.abs(walk(1, 1, 750) - 1) < 0.01 and math.abs(walk(0.5, 1, 750) - 0.5) < 0.01)
+assert(math.abs(walk(0.5, 0.5, 100) - walk(2, 2, 100)) < 0.01, "Frame rate changed the slope")
 assert(walk(0, 1, 300) == 0 and walk(-1, 1, 300) == 0, "Flat ground and downhill cost nothing")
 assert(Climb.next(0.5, 0, 0) == 0.5, "Standing still changed the slope")
 -- One bump passes quickly.
 local bump = Climb.next(0, 14, 1)
-for _ = 1, 100 do
+for _ = 1, 250 do
 	bump = Climb.next(bump, 0, 1)
 end
 assert(bump < 0.05)
@@ -33,7 +33,7 @@ local function keeps(...: string): number
 	return MechStats.of(build).climb
 end
 assert(keeps("JunkWheel") < keeps("JunkLeg") and keeps("JunkLeg") < keeps("JunkTrack"))
-assert(keeps("JunkHoverPad") == 1 and keeps("JunkSpiderLeg") == 1)
+assert(keeps("JunkRotor") == 1 and keeps("JunkSpiderLeg") == 1)
 assert(keeps("JunkLeg", "JunkWheel") == keeps("JunkWheel"), "A mix climbs like its worst type")
 assert(keeps("JunkWheel", "JunkSpiderLeg") == 1, "Grip works for the whole mech")
 local lost = MechStats.of({

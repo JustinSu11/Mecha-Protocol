@@ -1,6 +1,7 @@
 --!strict
--- What the mechs around the camera sound like while they move, repair and lose or regain a shield. Guns, hits and steps
--- are played where their effects are shown. A cloak hides a mech's sounds from other players, as it hides its dust.
+-- What the mechs around the camera sound like while they move, when a kill repairs them, and when they lose or regain a
+-- shield. Guns, hits and steps are played where their effects are shown. A cloak hides a mech's sounds from other
+-- players, as it hides its dust.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -16,15 +17,15 @@ local MechSounds = {}
 
 -- A mech that leaves the ground faster than this, in studs per second, jumped. A slower one walked off an edge.
 local JUMPS = 12
--- How loud hover pads are while the mech floats on the spot. They reach full volume at full speed.
-local HUM = 0.6
+-- For how many seconds a mech is heard being repaired after a kill.
+local HEALS_FOR = 1.2
 
 -- What a mech has, counted again when it gains or loses a part.
 type Has = {
 	blocks: { BasePart },
 	wheels: boolean,
 	tracks: boolean,
-	pads: boolean,
+	rotors: boolean,
 	thrusters: boolean,
 	launchers: { BasePart },
 }
@@ -35,12 +36,12 @@ local watched: { [Model]: { RBXScriptConnection } } = {}
 
 local function count(blocks: { BasePart }): Has
 	local has: Has =
-		{ blocks = blocks, wheels = false, tracks = false, pads = false, thrusters = false, launchers = {} }
+		{ blocks = blocks, wheels = false, tracks = false, rotors = false, thrusters = false, launchers = {} }
 	for _, block in blocks do
 		local job, part = Parts.jobs[block.Name], Parts.list[block.Name]
 		has.wheels = has.wheels or job == "Wheel"
 		has.tracks = has.tracks or job == "Track"
-		has.pads = has.pads or part.hover ~= nil
+		has.rotors = has.rotors or part.lifts ~= nil
 		has.thrusters = has.thrusters or part.thrust ~= nil
 		if part.gun and part.gun.charge then
 			table.insert(has.launchers, block)
@@ -55,7 +56,7 @@ end
 
 -- Whether its thrusters push it along or lift it.
 local function fires(mech: Instance): boolean
-	return mech:GetAttribute("Thrusting") == true or mech:GetAttribute("Lifting") == true
+	return mech:GetAttribute("Thrusting") ~= nil or mech:GetAttribute("Lifting") == true
 end
 
 local function move(mech: Model, root: BasePart, before: Before)
@@ -77,7 +78,7 @@ local function move(mech: Model, root: BasePart, before: Before)
 		if share > 0 then
 			GameSounds.play("Land", at, share)
 		end
-	elseif before.stands and not stands and velocity.Y > JUMPS and not thrusts then
+	elseif before.stands and not stands and velocity.Y > JUMPS and not thrusts and not mech:GetAttribute("Lifting") then
 		GameSounds.play("Jump", at)
 	end
 	before.fall = if stands then 0 else math.max(before.fall, -velocity.Y)
@@ -88,8 +89,13 @@ local function move(mech: Model, root: BasePart, before: Before)
 
 	local speed = Vector3.new(velocity.X, 0, velocity.Z).Magnitude
 	local roll = GameSound.roll(speed)
-	if has.pads then
-		GameSounds.keep("Hover", mech, at, HUM + (1 - HUM) * roll)
+	if has.rotors then
+		local still, fast = GameSound.hover(speed)
+		if not GameSounds.has("HoverFast") then
+			still = math.sqrt(still ^ 2 + fast ^ 2)
+		end
+		GameSounds.keep("Hover", mech, at, still)
+		GameSounds.keep("HoverFast", mech, at, fast)
 	end
 	if stands and roll > 0 then
 		if has.wheels then
@@ -115,6 +121,11 @@ local function lock(before: Before)
 	end
 end
 
+local function number(mech: Instance, name: string): number?
+	local value = mech:GetAttribute(name)
+	return if typeof(value) == "number" then value else nil
+end
+
 local function hear(mech: Model, root: BasePart)
 	local blocks, before = WorkingParts.of(mech), befores[mech]
 	if not before then
@@ -131,22 +142,17 @@ local function hear(mech: Model, root: BasePart)
 	end
 	move(mech, root, before)
 	lock(before)
-	if mech:GetAttribute("Repairing") == true then
+	local healedAt = number(mech, "KillHealedAt")
+	if healedAt and workspace:GetServerTimeNow() - healedAt < HEALS_FOR then
 		GameSounds.keep("Repair", mech, root.Position)
 	end
-end
-
-local function number(mech: Instance, name: string): number?
-	local value = mech:GetAttribute(name)
-	return if typeof(value) == "number" then value else nil
 end
 
 local function watch(mech: Instance)
 	if not mech:IsA("Model") then
 		return
 	end
-	local isOwn = mech.Name == tostring(Players.LocalPlayer.UserId)
-	local shield, scrap = number(mech, "Shield"), number(mech, "Scrap")
+	local shield = number(mech, "Shield")
 	local connections = {}
 	watched[mech] = connections
 	table.insert(
@@ -165,10 +171,7 @@ local function watch(mech: Instance)
 				return
 			end
 			if was > 0 and now <= 0 then
-				local mirror = mech:FindFirstChild(GameSound.MIRROR) and GameSounds.play("MirrorBreak", root.Position)
-				if not mirror then
-					GameSounds.play("ShieldBreak", root.Position)
-				end
+				GameSounds.play("ShieldBreak", root.Position)
 			elseif was <= 0 and now > 0 then
 				GameSounds.play("ShieldUp", root.Position)
 			end
@@ -183,19 +186,6 @@ local function watch(mech: Instance)
 			end
 		end)
 	)
-	if isOwn then
-		table.insert(
-			connections,
-			mech:GetAttributeChangedSignal("Scrap"):Connect(function()
-				local was, now = scrap, number(mech, "Scrap")
-				scrap = now
-				-- Repairs only take Scrap away.
-				if was and now and now > was then
-					GameSounds.play("Scrap")
-				end
-			end)
-		)
-	end
 end
 
 local function forget(mech: Model)

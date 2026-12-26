@@ -13,7 +13,7 @@ local TipEdge = require(script.Parent:WaitForChild("TipEdge"))
 local InviteAlert = {}
 
 -- `place` takes how far down another alert above this one reaches, in pixels, or 0. Call it again and again while the
--- card shows.
+-- card shows. `isAlone` says whether the screen has room for this card only, as a phone on its side.
 export type Alert = {
 	gui: ScreenGui,
 	card: Frame,
@@ -23,12 +23,15 @@ export type Alert = {
 	no: TextButton,
 	join: TextButton,
 	place: (above: number) -> (),
+	isAlone: () -> boolean,
 }
 
 -- Screens lower than this get the phone's sizes, in pixels.
 local SHORT = 500
 -- Between two alerts, between the two buttons, and from the card to the right edge of the screen.
 local GAP, BUTTON_GAP, EDGE = 6, 4, 16
+-- What the card leaves free beside it on an upright phone: its own edge, and the menu's square buttons with a gap.
+local MENU = EDGE + 60
 -- An open wheel catches every click below it, so the card goes in front of it meanwhile.
 local ORDER, ORDER_OVER_WHEEL = 2, 6
 
@@ -88,22 +91,20 @@ function InviteAlert.create(guiName: string, color: Color3, yes: string): Alert
 	end
 
 	local above = 0
-	-- Below the hangar's tip and any alert above, where the edge column says the right side starts.
+	-- Below the hangar's tip, an upright phone's row of buttons and any alert above, where the edge column says the right
+	-- side starts.
 	local function move()
 		local screen = TvScale.size(gui)
 		local top = EdgeColumn.topRight(screen.X, screen.Y)
-		local lowest = math.max(TipEdge.of(gui), linesReach(card.Size.X.Offset), above)
+		local cards = math.max(TipEdge.of(gui), EdgeColumn.rowEnds(screen.X, screen.Y))
+		local lowest = math.max(cards, linesReach(card.Size.X.Offset), above)
 		card.Position = UDim2.new(1, -EDGE, 0, math.max(top, lowest + GAP))
 	end
 	local function place()
-		local isShort = TvScale.size(gui).Y < SHORT
-		local width, pad = if isShort then 230 else 280, if isShort then 8 else 12
 		local screen = TvScale.size(gui)
-		if not isShort and EdgeColumn.folds(screen.X, screen.Y) then
-			-- On an upright phone it stands as low as the menu button at the left edge, so it ends beside it.
-			local menu = EdgeColumn.burger(screen.Y, false).x + EdgeColumn.HEIGHT
-			width = math.min(width, screen.X - EDGE - GAP - menu)
-		end
+		local isShort = screen.Y < SHORT
+		-- The narrowest phones have less room beside the menu's button.
+		local width, pad = if isShort then 230 else math.min(280, screen.X - MENU), if isShort then 8 else 12
 		local fromText, nameText = if isShort then 12 else 13, if isShort then 14 else 16
 		local fromHigh, nameHigh = ShopUi.text(fromText), ShopUi.text(nameText)
 		local barAt = 6 + fromHigh + nameHigh + 4
@@ -137,6 +138,9 @@ function InviteAlert.create(guiName: string, color: Color3, yes: string): Alert
 			above = reach
 			-- The tip comes and goes, so this is looked at each time.
 			move()
+		end,
+		isAlone = function(): boolean
+			return TvScale.size(gui).Y < SHORT
 		end,
 	}
 end

@@ -5,21 +5,24 @@
 local ContentProvider = game:GetService("ContentProvider")
 local Debris = game:GetService("Debris")
 local GuiService = game:GetService("GuiService")
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
-local Bubble = require(Shared:WaitForChild("Bubble"))
+local MechSize = require(Shared:WaitForChild("MechSize"))
 local EffectColor = require(Shared:WaitForChild("EffectColor"))
 local FxImages = require(Shared:WaitForChild("FxImages"))
 local ShotFx = require(Shared:WaitForChild("ShotFx"))
 local Vfx = require(Shared:WaitForChild("Vfx"))
+local PlayerSettings = require(script.Parent:WaitForChild("PlayerSettings"))
 local Round = require(script.Parent:WaitForChild("Round"))
 
 local Bursts = {}
 
--- Further away than this, nothing shows, and from `LIGHT_FROM` only the light layers. Both in studs.
+-- Further away than this, only the player's own hits and exploding mechs show, and from `LIGHT_FROM` only the light
+-- layers. Both in studs.
 local FARTHEST, LIGHT_FROM = 1500, 500
 -- With this many particles in the air, only the light layers of a new effect show. With `FULL` of them, one that plays
 -- often doesn't show at all. A rare one, such as an EMP or an exploding mech, always does.
@@ -125,7 +128,8 @@ local function ball(layer: Vfx.Layer, at: CFrame, scale: number)
 	part.Material = MATERIALS[layer.look or "Neon"]
 	part.Color = colorOf(layer)
 	-- A dull ball is the dark copy behind a see-through one, so it starts mostly clear.
-	part.Transparency = if layer.look == "Smoke" then 0.6 else 0
+	-- With fewer flashes, a glowing ball shows through.
+	part.Transparency = if layer.look == "Smoke" then 0.6 elseif layer.look then 0 else 1 - PlayerSettings.flash(1)
 	part.Size = Vector3.one * layer.from * scale
 	part.CFrame = at
 	part.Parent = workspace
@@ -143,26 +147,8 @@ local function ball(layer: Vfx.Layer, at: CFrame, scale: number)
 	Debris:AddItem(part, layer.lasts)
 end
 
--- Spreads the plane of a ring over a bubble of the radius `dome`. Its circle goes from one radius to the other.
-local function spread(part: Part, at: CFrame, dome: number, from: number, to: number, lasts: number)
-	local middle = at.Position - at.LookVector * dome
-	local start = os.clock()
-	local age = 0
-	repeat
-		age = math.min((os.clock() - start) / lasts, 1)
-		local share = if GuiService.ReducedMotionEnabled
-			then 1
-			else TweenService:GetValue(age, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-		local wide, high = Bubble.wave(dome, from + (to - from) * share)
-		part.Size = Vector3.new(wide * 2 / RING_FILLS, wide * 2 / RING_FILLS, 0.1)
-		part.CFrame = at.Rotation + middle + at.LookVector * high
-		RunService.PreRender:Wait()
-	until age >= 1
-end
-
--- A circle that spreads over the surface the effect sits on. `dome` is the radius of the bubble it runs over, if that
--- surface is one.
-local function ring(layer: Vfx.Layer, at: CFrame, effectScale: number, dome: number?)
+-- A circle that spreads over the surface the effect sits on.
+local function ring(layer: Vfx.Layer, at: CFrame, effectScale: number)
 	local scale = if layer.fixed then 1 else effectScale
 	local part = plain("EffectRing")
 	part.Transparency = 1
@@ -175,7 +161,8 @@ local function ring(layer: Vfx.Layer, at: CFrame, effectScale: number, dome: num
 	gui.Face = Enum.NormalId.Front
 	gui.CanvasSize = Vector2.new(400, 400)
 	gui.LightInfluence = 0
-	gui.MaxDistance = FARTHEST
+	-- No limit. Whether it is close enough to show was decided before.
+	gui.MaxDistance = 0
 	gui.Parent = part
 	local fade = TweenInfo.new(layer.lasts, LINEAR)
 	if layer.soft then
@@ -206,9 +193,7 @@ local function ring(layer: Vfx.Layer, at: CFrame, effectScale: number, dome: num
 	end
 	part.Parent = workspace
 	local width = layer.to * scale / fills
-	if dome then
-		task.spawn(spread, part, at, dome, layer.from * scale / 2, layer.to * scale / 2, layer.lasts)
-	elseif GuiService.ReducedMotionEnabled then
+	if GuiService.ReducedMotionEnabled then
 		part.Size = Vector3.new(width, width, 0.1)
 	else
 		TweenService:Create(part, TweenInfo.new(layer.lasts, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
@@ -310,13 +295,9 @@ local function ours(emitter: ParticleEmitter, layer: Vfx.Layer, picture: Vfx.Pic
 		emitter.FlipbookMode = Enum.ParticleFlipbookMode.OneShot
 	end
 	emitter.LightEmission = picture.glow
-	-- What burns shines by itself. Smoke, dust and metal are lit like everything around them.
-	if picture.glow > 0 then
-		emitter.LightInfluence = 0
-		emitter.Brightness = picture.bright
-	else
-		emitter.LightInfluence = 1
-	end
+	-- What burns shines by itself, as bright as the player wants it. Smoke, dust and metal are lit like everything around
+	-- them.
+	emitter.LightInfluence = if picture.glow > 0 then 0 else 1
 	local clear = layer.clear or 0
 	emitter.Transparency = NumberSequence.new({ point(0, clear), point(picture.fades, clear), point(1, 1) })
 	if layer.cools then
@@ -473,7 +454,7 @@ local function shine(made: Made, lamp: PointLight)
 		return
 	end
 	lights += 1
-	lamp.Brightness = made.layer.from
+	lamp.Brightness = PlayerSettings.flash(made.layer.from)
 	lamp.Enabled = true
 	TweenService:Create(lamp, TweenInfo.new(made.layer.lasts, LINEAR), { Brightness = 0 }):Play()
 	task.delay(made.layer.lasts, function()
@@ -499,25 +480,32 @@ function Bursts.facing(position: Vector3, normal: Vector3): CFrame
 	return CFrame.lookAlong(position, normal, up)
 end
 
--- Whether a place is close enough to show an effect, and whether only its light layers show there.
-function Bursts.seen(position: Vector3): (boolean, boolean)
+-- Whether a gun is on the player's own mech. Guns reach further than `FARTHEST`, and players see what their shots do.
+function Bursts.isOwn(gun: BasePart?): boolean
+	local mech = gun and gun.Parent
+	return mech ~= nil and mech.Name == tostring(Players.LocalPlayer.UserId)
+end
+
+-- Whether a place is close enough to show an effect, and whether only its light layers show there. With `always`, it is
+-- close enough however far away it is.
+function Bursts.seen(position: Vector3, always: boolean?): (boolean, boolean)
 	local camera = workspace.CurrentCamera
 	if not camera then
 		return false, true
 	end
-	local distance = (position - camera.CFrame.Position).Magnitude
+	local distance = (position - camera.CFrame.Position).Magnitude - MechSize.pulledBack(camera)
 	local isPhone = UserInputService.PreferredInput == Enum.PreferredInput.Touch
-	return distance <= FARTHEST, isPhone or GuiService.ReducedMotionEnabled or distance > LIGHT_FROM
+	return always == true or distance <= FARTHEST, isPhone or GuiService.ReducedMotionEnabled or distance > LIGHT_FROM
 end
 
 -- Where the parts of an effect go that aren't at its middle: `to` is where its line ends, and `floor` is the ground
 -- that its ring spreads over, looking away from it. `on` is the block that was hit or that fired, for the layers that
--- stick to it. `dome` is the radius of the bubble it sits on. With `only`, just that kind of layer shows.
-export type Places = { to: Vector3?, floor: CFrame?, on: BasePart?, dome: number?, only: Vfx.Kind? }
+-- stick to it. With `only`, just that kind of layer shows. With `always`, it shows however far away it is.
+export type Places = { to: Vector3?, floor: CFrame?, on: BasePart?, only: Vfx.Kind?, always: boolean? }
 
 -- Plays an effect. `at` looks away from the surface it sits on, or the way it flies. Returns whether it played.
 function Bursts.show(effect: Vfx.Effect, at: CFrame, scale: number, places: Places?): boolean
-	local isSeen, isLight = Bursts.seen(at.Position)
+	local isSeen, isLight = Bursts.seen(at.Position, places and places.always)
 	if not isSeen or (effect.often and particles >= FULL) then
 		return false
 	end
@@ -561,6 +549,9 @@ function Bursts.show(effect: Vfx.Effect, at: CFrame, scale: number, places: Plac
 			if made.picture and made.picture.whole then
 				emitter.Rotation = turn
 			end
+			if made.picture and made.picture.glow > 0 then
+				emitter.Brightness = PlayerSettings.flash(made.picture.bright)
+			end
 			count += layer.count or 0
 			play(layer, function()
 				emitter:Emit(layer.count or 0)
@@ -580,7 +571,7 @@ function Bursts.show(effect: Vfx.Effect, at: CFrame, scale: number, places: Plac
 			end)
 		elseif layer.kind == "Ring" then
 			play(layer, function()
-				ring(layer, floor, scale, places and places.dome)
+				ring(layer, floor, scale)
 			end)
 		elseif layer.kind == "Line" then
 			local to = places and places.to

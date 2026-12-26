@@ -7,6 +7,8 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local HudText = require(Shared:WaitForChild("HudText"))
 local TouchLayout = require(Shared:WaitForChild("TouchLayout"))
 local UiText = require(Shared:WaitForChild("UiText"))
+local FightButton = require(script.Parent:WaitForChild("FightButton"))
+local FightQueue = require(script.Parent:WaitForChild("FightQueue"))
 local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
 local PadKeys = require(script.Parent:WaitForChild("PadKeys"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
@@ -23,9 +25,11 @@ local KEY_ROOM, WIDE_KEY_ROOM = 28, 34
 local XP_COLOR = Color3.fromHex("#4fb3ff")
 -- Each has a button of its own on a controller, which is free while the player walks around.
 -- An arrow of the D-pad is the same on every controller, so it is written here.
+-- The first one queues for the next match, on the same button as FIGHT.
+local AGAIN = "Fight again"
 local CHOICES: { { name: string, detail: string, code: Enum.KeyCode, pad: string? } } = {
+	{ name = AGAIN, detail = "Next match", code = FightButton.PAD },
 	{ name = "Watch", detail = "See who wins", code = Enum.KeyCode.DPadLeft, pad = "◀" },
-	{ name = "Practice", detail = "Test your mech", code = Enum.KeyCode.DPadRight, pad = "▶" },
 	{ name = "Hangar", detail = "Build and shop", code = Enum.KeyCode.ButtonB },
 }
 
@@ -55,8 +59,11 @@ local function isOnFoot(player: Player): boolean
 end
 
 -- Returns a function to call often. It takes the phase of the match, what the player's last match paid, whether
--- something else needs the screen, and the size of the screen.
-function AfterDeath.create(parent: Instance): (string, HudText.Earned?, boolean, Vector2) -> ()
+-- something else needs the screen, and the size of the screen. `fight` asks the server through FightQueue.
+function AfterDeath.create(
+	parent: Instance,
+	fight: (join: boolean | "home") -> ()
+): (string, HudText.Earned?, boolean, Vector2) -> ()
 	local player = Players.LocalPlayer
 	local card = Ui.panel(parent)
 	card.Name = "AfterDeath"
@@ -86,7 +93,7 @@ function AfterDeath.create(parent: Instance): (string, HudText.Earned?, boolean,
 	local onPad: { [Enum.KeyCode]: () -> () } = {}
 	for at, choice in CHOICES do
 		local button = Ui.button(card, "")
-		Ui.tint(button, if at == 1 then "Picked" else "Plain")
+		Ui.tint(button, if at == 1 then "Main" else "Plain")
 		local name = Ui.label(button, string.upper(choice.name), 20, Ui.fonts.title)
 		local detail = Ui.label(button, choice.detail, 13)
 		for _, label in { name, detail } do
@@ -98,9 +105,16 @@ function AfterDeath.create(parent: Instance): (string, HudText.Earned?, boolean,
 			isDone = true
 			card.Visible = false
 			local ask = ReplicatedStorage:FindFirstChild("Downtime")
-			-- Hangar changes nothing on the server, which only counts it.
+			-- Hangar changes nothing on the server, which only counts it. On a match's server it also goes to a hangar.
+			if choice.name == AGAIN then
+				fight(true)
+				return
+			end
 			if ask and ask:IsA("RemoteEvent") then
 				ask:FireServer(choice.name)
+			end
+			if choice.name == "Hangar" and FightQueue.isMatchServer() then
+				fight("home")
 			end
 		end
 		button.Activated:Connect(choose)
@@ -119,6 +133,8 @@ function AfterDeath.create(parent: Instance): (string, HudText.Earned?, boolean,
 			-- The results card says it all, and the next match may go on without them.
 			isDone = true
 		end
+		-- Queued another way, such as with Enter: the card has nothing left to offer.
+		isDone = isDone or (earned ~= nil and player:GetAttribute("Queued") == true)
 		card.Visible = earned ~= nil and not isDone and not isBusy and isOnFoot(player)
 		wasShown = wasShown or card.Visible
 		listen(card.Visible)
@@ -172,7 +188,8 @@ function AfterDeath.create(parent: Instance): (string, HudText.Earned?, boolean,
 			if isSmall and choice.key.Visible then
 				left = if isWide then WIDE_KEY_ROOM else KEY_ROOM
 			end
-			choice.name.TextSize = Ui.text(20, 15)
+			-- "FIGHT AGAIN" needs smaller letters to fit a third of a narrow card.
+			choice.name.TextSize = if isTight then Ui.text(17, 13) else Ui.text(20, 15)
 			choice.detail.TextSize = Ui.text(13, 11)
 			-- Beside a wide name a narrow card has no room for the second line.
 			choice.detail.Visible = not (isTight and left == WIDE_KEY_ROOM)

@@ -11,6 +11,7 @@ local TweenService = game:GetService("TweenService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Crates = require(Shared:WaitForChild("Crates"))
 local FirstBuild = require(Shared:WaitForChild("FirstBuild"))
+local GameSound = require(Shared:WaitForChild("GameSound"))
 local Grades = require(Shared:WaitForChild("Grades"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local PartCount = require(Shared:WaitForChild("PartCount"))
@@ -21,7 +22,6 @@ local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local Pad = require(script.Parent:WaitForChild("Pad"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
-local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local RevealScreen = {}
@@ -32,7 +32,7 @@ local PADS = 3
 local TURN_SPEED, RISE_TIME, RISE_AFTER, RISE_FROM = 0.8, 0.45, 0.12, 0.06
 local LIST_ROW = RevealLayout.ROW
 
-type Pad = { frame: Frame, view: ViewportFrame, name: TextLabel, edge: Frame }
+type Pad = { frame: Frame, view: ViewportFrame, name: TextLabel, limit: UITextSizeConstraint, edge: Frame }
 type Screen = {
 	gui: ScreenGui,
 	banner: TextLabel,
@@ -80,7 +80,6 @@ local function close()
 			ProximityPromptService.Enabled = true
 			GuiService.TouchControlsEnabled = true
 		end
-		UiSounds.play("Close")
 	end
 	local back = restore
 	restore = nil
@@ -130,8 +129,10 @@ local function make(): Screen
 		name.Position = UDim2.fromScale(0.5, 1)
 		name.Size = UDim2.new(1, 0, 0, 28)
 		name.TextXAlignment = Enum.TextXAlignment.Center
-		name.TextWrapped = false
-		name.TextTruncate = Enum.TextTruncate.AtEnd
+		-- On a phone a long name shrinks instead of being cut off.
+		name.TextScaled = true
+		local limit = Instance.new("UITextSizeConstraint")
+		limit.Parent = name
 		-- The hangar behind it is bright, so the name gets a plate, with a line in the grade's color on top.
 		name.BackgroundColor3 = Ui.colors.steel
 		name.BackgroundTransparency = Ui.PANEL_FADE
@@ -139,7 +140,7 @@ local function make(): Screen
 		edge.Size = UDim2.new(1, 0, 0, 3)
 		edge.BorderSizePixel = 0
 		edge.Parent = name
-		pads[at] = { frame = frame, view = view, name = name, edge = edge }
+		pads[at] = { frame = frame, view = view, name = name, limit = limit, edge = edge }
 	end
 
 	local list = Ui.panel(back)
@@ -180,7 +181,7 @@ local function make(): Screen
 			local spot = layout.pads[at]
 			pad.frame.Position = UDim2.fromOffset(spot.x, spot.y)
 			pad.frame.Size = UDim2.fromOffset(spot.w, spot.h)
-			pad.name.TextSize = Ui.text(if layout.isCompact then 14 elseif at == 1 then 22 else 17)
+			TvScale.limit(pad.limit, Ui.text(if layout.isCompact then 14 elseif at == 1 then 22 else 17), 9)
 		end
 		list.Position = UDim2.fromOffset(layout.list.x, layout.list.y)
 		list.Size = UDim2.fromOffset(layout.list.w, layout.list.h)
@@ -263,7 +264,7 @@ function RevealScreen.show(ids: { string }, from: string?, openAnother: (() -> (
 	screen = shown
 	local best = Parts.list[kinds[1]]
 	local color = Ui.gradeColor(best.grade)
-	shown.banner.Text = string.upper(`{Grades.names[best.grade]} {if from then "drop" else "part"}!`)
+	shown.banner.Text = string.upper(`{Grades.shown[best.grade]} {if from then "drop" else "part"}!`)
 	shown.banner.BackgroundColor3 = color
 	if ProximityPromptService.Enabled and not HangarMenu.isOpen() then
 		hasTurnedOff = true
@@ -273,10 +274,6 @@ function RevealScreen.show(ids: { string }, from: string?, openAnother: (() -> (
 	end
 	-- Its size is only known while it shows.
 	shown.gui.Enabled = true
-	-- It only shows what the server already handed out.
-	if not GameSounds.has("Reveal") then
-		UiSounds.play("Success")
-	end
 	local layout = shown.place(if from then #kinds else 0)
 	for at, pad in shown.pads do
 		local id = kinds[at]
@@ -287,7 +284,7 @@ function RevealScreen.show(ids: { string }, from: string?, openAnother: (() -> (
 			PartPreview.part(pad.view, id)
 			PartPreview.pad(pad.view, tint)
 			pad.name.Text = string.upper(part.name)
-			pad.name.TextColor3 = tint
+			pad.name.TextColor3 = Ui.gradeText(part.grade)
 			pad.edge.BackgroundColor3 = tint
 			local spot = layout.pads[at]
 			pad.frame.Position = UDim2.new(0, spot.x, RISE_FROM, spot.y)
@@ -301,7 +298,7 @@ function RevealScreen.show(ids: { string }, from: string?, openAnother: (() -> (
 			)
 			TweenService:Create(pad.frame, rise, { Position = UDim2.fromOffset(spot.x, spot.y) }):Play()
 			task.delay((at - 1) * RISE_AFTER, function()
-				GameSounds.play("Reveal")
+				GameSounds.play("Reveal", nil, nil, GameSound.REVEAL_STEPS[at])
 			end)
 		end
 	end

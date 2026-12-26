@@ -15,7 +15,8 @@ type Stats = { [string]: number }
 type Claim = { stat: string, times: number?, is: number?, was: number?, within: number? }
 
 -- "Part grades": every grade is 5% of the Junk part stronger than the one before. Only these numbers grow.
-local GROWS = { health = true, carry = true, impact = true, thrust = true, shield = true, damage = true, far = true }
+local GROWS =
+	{ health = true, carry = true, impact = true, cut = true, thrust = true, shield = true, damage = true, far = true }
 -- "Collisions": a part that isn't made for hitting has an impact rating of 2, at every grade.
 local USUAL_IMPACT = 2
 
@@ -29,6 +30,7 @@ local function statsOf(part: Parts.Part): Stats
 	add("speed", part.speed)
 	add("carry", part.carry)
 	add("impact", part.impact)
+	add("cut", part.cut)
 	add("recoil", part.recoil)
 	add("thrust", part.thrust)
 	add("climb", part.climb)
@@ -54,8 +56,9 @@ local function statsOf(part: Parts.Part): Stats
 	if gun then
 		add("damage", gun.damage)
 		add("range", gun.range)
-		-- What a player notices is the time from one shot to the next, with the charge in it.
-		add("every", gun.cooldown + (gun.charge or 0))
+		-- What a player notices is the time from one shot to the next, with the charge in it. A missile launcher only
+		-- locks once, before its first shot.
+		add("every", gun.cooldown + (if gun.fly then 0 else gun.charge or 0))
 		add("charge", gun.charge)
 		add("pellets", gun.pellets)
 		add("spread", gun.spread)
@@ -92,7 +95,7 @@ local function read(text: string, plain: Stats): { Claim }?
 	if percent and (word == "more" or word == "less") then
 		local stat = MORE[what]
 		if what == "damage" then
-			stat = if has("damage") then "damage" else "impact"
+			stat = if has("damage") then "damage" elseif has("cut") then "cut" else "impact"
 		end
 		return if stat then { { stat = stat, times = factor(percent, word == "more") } } else nil
 	end
@@ -122,11 +125,14 @@ local function read(text: string, plain: Stats): { Claim }?
 		{ any = "^jumps (%d+)%% less far$", stat = "far", isUp = false },
 		{ any = "^reaches (%d+)%% further$", stat = "far", isUp = true },
 		{ any = "^reaches (%d+)%% less far$", stat = "far", isUp = false },
+		{ any = "^hides the mech for (%d+)%% longer$", stat = "lasts", isUp = true },
+		{ any = "^hides the mech for (%d+)%% less time$", stat = "lasts", isUp = false },
 		{ any = "^jams for (%d+)%% longer$", stat = "lasts", isUp = true },
 		{ any = "^jams for (%d+)%% less time$", stat = "lasts", isUp = false },
 		{ any = "^takes (%d+)%% longer to work again$", stat = "wait", isUp = true },
 		{ any = "^works again (%d+)%% sooner$", stat = "wait", isUp = false },
 		{ any = "^reloads (%d+)%% slower$", stat = "every", isUp = true },
+		{ any = "^reloads (%d+)%% faster$", stat = "every", isUp = false },
 		{ any = "^each hit is (%d+)%% weaker$", stat = "damage", isUp = false },
 		{ any = "^repairs (%d+)%% more$", stat = "rate", isUp = true },
 		{ any = "^repairs (%d+)%% less$", stat = "rate", isUp = false },
@@ -189,9 +195,11 @@ local function read(text: string, plain: Stats): { Claim }?
 	local fixed: { [string]: { Claim } } = {
 		["nothing"] = {},
 		["nothing special"] = {},
+		["shimmers only within half the distance"] = { { stat = "far", times = 0.5 } },
 		["hovers twice as long"] = { { stat = "float", times = 2 } },
 		["half the spread"] = { { stat = "spread", times = 0.5 } },
 		["each shot deals 3 times the damage"] = { { stat = "damage", times = 3 } },
+		["fires twice as often"] = { { stat = "every", times = 0.5 } },
 		["fires at a third of the rate"] = { { stat = "every", times = 3 } },
 		["leaves half of a spin"] = { { stat = "steady", is = 0.5 } },
 		["it fires as often as a plain cannon"] = { { stat = "every", times = 1 } },
@@ -235,7 +243,7 @@ end
 
 local idOf: { [string]: string } = {}
 for id, part in Parts.list do
-	idOf[`{part.name} ({Grades.names[part.grade]})`] = id
+	idOf[`{part.name} ({Grades.shown[part.grade]})`] = id
 end
 
 local wrong: { string } = {}
@@ -246,10 +254,15 @@ local function check(isRight: boolean, message: string)
 end
 
 -- The numbers a part of `grade` should have if its row says `claims`.
-local function expect(claims: { Claim }, junk: Stats, grade: number): (Stats, Stats)
+local function expect(claims: { Claim }, junk: Stats, grade: number, isCloak: boolean): (Stats, Stats)
 	local wanted: Stats, within: Stats = {}, {}
 	for stat, value in junk do
-		wanted[stat] = if GROWS[stat] then value * (1 + 0.05 * (grade - 1)) else value
+		local grows = GROWS[stat]
+		-- A higher grade hides a mech for longer, and isn't seen from further.
+		if isCloak and (stat == "far" or stat == "lasts") then
+			grows = stat == "lasts"
+		end
+		wanted[stat] = if grows then value * (1 + 0.05 * (grade - 1)) else value
 	end
 	local rate: number? = nil
 	for _, claim in claims do
@@ -309,7 +322,7 @@ for line in string.gmatch(fs.readFile("docs/DESIGN.md"), "[^\r\n]+") do
 				end
 			end
 		end
-		local wanted, within = expect(claims, junk, part.grade)
+		local wanted, within = expect(claims, junk, part.grade, job == "Cloak")
 		local has = statsOf(part)
 		for stat, value in wanted do
 			local real = has[stat]

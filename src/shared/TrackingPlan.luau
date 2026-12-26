@@ -26,7 +26,6 @@ TrackingPlan.funnels = {
 			"Reached practice arena",
 			"Hit the target",
 			"Destroyed the target",
-			"Repaired",
 			"Opened the Rustbox",
 			"Ready in an airlock",
 			"First match launched",
@@ -110,13 +109,15 @@ TrackingPlan.events = {
 	PartsFused = "counted, with the grade made",
 	GiftSent = "counted, with what was given",
 	RobuxSpent = "Robux paid, with what was bought",
+	ServerMove = "counted, with Sent, Arrived or Failed and whether to a match or a hangar server",
+	SecondsToArena = "seconds from leaving for a match's server until the lift is up in the arena",
 } :: { [string]: string }
 
 -- The most different details each event can send. Events that aren't here send none. Roblox puts everything after 8,000
 -- different combinations of the three fields into "Other", so tests/tracking.luau adds these up.
 TrackingPlan.mostDetails = {
 	SessionEnd = 18,
-	LeftFrom = 75,
+	LeftFrom = 84,
 	NewcomerStep = 11,
 	SkippedFirstFight = 6,
 	LeftMidMatch = 6,
@@ -131,11 +132,12 @@ TrackingPlan.mostDetails = {
 	InputUsed = 3,
 	CrateRules = 3,
 	FriendJoined = 2,
-	ScreenOpened = 19,
+	ScreenOpened = 22,
 	CratesOpened = 10,
 	PartsFused = 12,
 	GiftSent = 14,
 	RobuxSpent = 14,
+	ServerMove = 6,
 } :: { [string]: number }
 
 -- What a client may say it is played with. These are Roblox's names.
@@ -151,6 +153,7 @@ TrackingPlan.screens = {
 	"Season",
 	"Inventory",
 	"Achievements",
+	"Borders",
 	"Daily",
 	"Travel",
 	"Invite",
@@ -162,6 +165,8 @@ TrackingPlan.screens = {
 	"Titles",
 	"Builder",
 	"Tablet",
+	"Settings",
+	"Outfit",
 }
 
 -- Where a player goes, as one path through the game. Roblox draws it as a flow chart of who went where next.

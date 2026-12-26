@@ -180,61 +180,97 @@ for _, row in tableOf({ "Place", "Reward" }) do
 	end
 end
 
--- Account levels
-local levels, fights = string.match(doc, "There are (%d+) levels so far, about (%d+) decent fights in all")
-assert(levels and fights, "The design doc doesn't say how many levels there are")
-same("The number of levels", Levels.HIGHEST, tonumber(levels))
-local needed = Levels.xpFor(Levels.HIGHEST) / 200
-if math.abs(needed - numberIn(fights)) > 5 then
-	same("The number of decent fights to the last level", needed, numberIn(fights))
+-- Account levels: which crate each gives, and what the curve comes to. An "Every 50th" row stands above the ranges.
+local levelRows = tableOf({ "Levels", "Crate for each level" })
+local special: { number } = {}
+for _, row in levelRows do
+	local every = string.match(row[1], "^Every (%d+)th$")
+	if every then
+		table.insert(special, numberIn(every))
+	end
+end
+for _, row in levelRows do
+	local every = string.match(row[1], "^Every (%d+)th$")
+	local first, last = string.match(row[1], "^(%d+) to (%d+)$")
+	local from = tonumber(first) or numberIn(row[1])
+	local upTo = tonumber(last) or from + 100
+	for level = from, upTo, if every then from else 1 do
+		if not every and special[1] and level % special[1] == 0 then
+			continue
+		end
+		same(`The crate of level {level}`, Crates.list[Levels.crate(level)].name, row[2])
+	end
+end
+local first, step, most, from = string.match(
+	doc,
+	"level 2 takes (%d+) XP, about one decent fight, and each level after it takes (%d+) more, up to ([%d,]+) XP at level (%d+)"
+)
+assert(first and step and most and from, "The design doc doesn't say how much XP levels take")
+same("The XP for level 2", Levels.xpFor(2), numberIn(first))
+same("The XP each level adds", Levels.xpFor(3) - 2 * Levels.xpFor(2), numberIn(step))
+same("The XP of a late level", Levels.xpFor(numberIn(from) + 5) - Levels.xpFor(numberIn(from) + 4), numberIn(most))
+
+-- The Junk-Grade numbers of every weapon, from the table under "Balance from Robocraft".
+local weapons: { [string]: { string } } = {}
+for _, row in tableOf({ "Weapon, Junk grade", "Damage" }) do
+	weapons[(string.gsub(string.lower(row[1]), " ", ""))] = row
+end
+for job in Grades.parts do
+	local part, row = Parts.list[`Junk{job}`], weapons[string.lower(job)]
+	local gun = part.gun
+	same(`Whether a {job} shoots`, gun ~= nil, row ~= nil)
+	if gun and row then
+		local has =
+			{ gun.damage, gun.cooldown, math.round(gun.alone * 100), gun.full, gun.energy, gun.range, part.health }
+		for index, value in has do
+			same(`Number {index} of a Junk {job}`, value, numberIn(row[index + 1]))
+		end
+		local pellets = string.match(row[2], "of (%d+) pellets")
+		same(`The pellets of a Junk {job}`, gun.pellets, if pellets then tonumber(pellets) else nil)
+	end
+end
+-- What the text says about single weapons, copied from there.
+local said: { [string]: { [string]: number } } = {
+	Scattergun = { spread = 3 },
+	Launcher = { splash = 44 },
+	Mortar = { splash = 80, lob = 2 },
+	Flak = { flak = 85 },
+	Missile = { charge = 2.5, seek = 12, fly = 700 },
+	Seeker = { seek = 8 },
+}
+for job, numbers in said do
+	local gun: any = Parts.list[`Junk{job}`].gun
+	for name, wanted in numbers do
+		same(`The {name} of a Junk {job}`, gun[name], wanted)
+	end
 end
 
--- The Junk-Grade numbers of every weapon, written out from the table under "Combat and damage".
-type Numbers = { [string]: number }
-local weapons: { [string]: Numbers } = {
-	MachineGun = { rate = 60, range = 1200 },
-	Cannon = { damage = 120, every = 2.5, range = 2000 },
-	Railgun = { damage = 300, every = 6, range = 3500 },
-	Scattergun = { damage = 12, pellets = 8, spread = 6, every = 1.2, range = 500 },
-	Launcher = { damage = 50, every = 2, splash = 30, range = 1500 },
-	Mortar = { damage = 160, every = 5, splash = 50, lob = 2, range = 2500 },
-	Flak = { damage = 25, every = 0.6, flak = 60, range = 2500 },
-	Missile = { damage = 140, every = 4, charge = 1.5, seek = 12, fly = 700, range = 2200 },
-	Seeker = { rate = 30, seek = 8, range = 900 },
-	Drone = { rate = 40, range = 1000 },
-	RepairBeam = { rate = 40, range = 600 },
-	Fist = { rate = 120, range = 70 },
+-- Speed and health of the movement parts. Both kinds of spider legs have the same numbers.
+local MOVES: { [string]: { string } } = {
+	Wheels = { "Wheel" },
+	["Spider legs"] = { "SpiderLeg", "ArchSpiderLeg" },
+	Rotors = { "Rotor" },
+	Wings = { "Wing" },
+	["Reverse-joint legs"] = { "ReverseLeg" },
+	Tracks = { "Track" },
+	Legs = { "Leg" },
+	["Quadruped legs"] = { "QuadLeg" },
+	["Roller-skating legs"] = { "SkateLeg" },
 }
-for job in Grades.parts do
-	local gun = Parts.list[`Junk{job}`].gun
-	local numbers = weapons[job]
-	if not gun then
-		same(`Whether a {job} shoots`, false, numbers ~= nil)
-		continue
-	end
-	assert(numbers, `This test has no numbers for a {job}. Take them from the design doc`)
-	local every = gun.cooldown + (gun.charge or 0)
-	local has: { [string]: number? } = {
-		damage = gun.damage,
-		every = every,
-		rate = gun.damage * (gun.pellets or 1) / every,
-		range = gun.range,
-		pellets = gun.pellets,
-		spread = gun.spread,
-		splash = gun.splash,
-		lob = gun.lob,
-		flak = gun.flak,
-		seek = gun.seek,
-		charge = gun.charge,
-		fly = gun.fly,
-	}
-	for name, wanted in numbers do
-		local real = has[name]
-		if not real or math.abs(real - wanted) > 1e-6 then
-			same(`The {name} of a Junk {job}`, real, wanted)
-		end
+local moved = 0
+for _, row in tableOf({ "Part", "Speed, in studs a second" }) do
+	for _, job in assert(MOVES[row[1]], row[1]) do
+		moved += 1
+		local part = Parts.list[`Junk{job}`]
+		same(`The speed of a Junk {job}`, part.speed, numberIn(row[2]))
+		same(`The health of a Junk {job}`, part.health, numberIn(row[3]))
 	end
 end
+local movers = 0
+for id, part in Parts.list do
+	movers += if part.kind == "Movement" and id == `Junk{Parts.jobs[id]}` then 1 else 0
+end
+same("The number of movement parts in the table", moved, movers)
 
 assert(#wrong == 0, `The game differs from the design doc:\n{table.concat(wrong, "\n")}`)
 print("ok: odds, prices, goals, rewards, levels and weapons are the ones in the design doc")

@@ -24,6 +24,10 @@ Skies.EXPOSURE = 0.5
 Skies.DIFFUSE = 0.6
 Skies.SPECULAR = 0.4
 
+-- How thick the haze is. Measured in Studio on 2026-12-24: a black and white board keeps about 3/4 of its contrast across
+-- the 6,400 studs of the hangar's yard. At 0.16 it kept 3/5, and at 0.22 under 1/5.
+Skies.HAZE = 0.12
+
 Skies.list = {
 	Clear = {
 		clock = 13.6,
@@ -33,7 +37,7 @@ Skies.list = {
 		wind = Vector3.new(4, 0, 1),
 		clouds = { cover = 0.3, density = 0.3, color = Color3.fromRGB(255, 255, 255) },
 		air = {
-			density = 0.16,
+			density = Skies.HAZE,
 			haze = 0.5,
 			glare = 0,
 			color = Color3.fromRGB(242, 228, 210),
@@ -49,7 +53,7 @@ Skies.list = {
 		wind = Vector3.new(21, 0, 5),
 		clouds = { cover = 0.62, density = 0.45, color = Color3.fromRGB(246, 246, 250) },
 		air = {
-			density = 0.16,
+			density = Skies.HAZE,
 			haze = 0.5,
 			glare = 0,
 			color = Color3.fromRGB(242, 228, 210),
@@ -65,7 +69,7 @@ Skies.list = {
 		wind = Vector3.new(8, 0, 3),
 		clouds = { cover = 0.5, density = 0.4, color = Color3.fromRGB(255, 232, 200) },
 		air = {
-			density = 0.22,
+			density = Skies.HAZE,
 			haze = 1.5,
 			glare = 0.25,
 			color = Color3.fromRGB(255, 212, 160),

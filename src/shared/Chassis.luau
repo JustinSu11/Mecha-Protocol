@@ -17,9 +17,9 @@ export type Kind = {
 	surface: string,
 }
 
--- The medium block has the numbers the plain cube always had. The others stand to it as in Robocraft, where a medium
--- block has 2000 health and weighs 10, a heavy one 2800 and 70, a light one 1500 and 0.8, and a compact one 4500 and 2.5
--- while it takes three times the CPU (https://wikiwiki.jp/robocraftjp/Chassis).
+-- The medium block has the numbers the plain cube always had. The others stand to it as in Robocraft's last version, where a
+-- medium block has 2100 health and weighs 10, a heavy one 2800 and 70, a light one 1500 and 0.8, and a compact one 4500 and
+-- 2.5 while it takes three times the CPU.
 Chassis.KINDS = {
 	{
 		name = "Medium",
@@ -34,7 +34,7 @@ Chassis.KINDS = {
 		name = "Heavy",
 		prefix = "Heavy",
 		power = 5,
-		health = 45,
+		health = 43,
 		weight = 14,
 		color = { 101, 107, 115 },
 		surface = "HeavyBlock",
@@ -43,7 +43,7 @@ Chassis.KINDS = {
 		name = "Light",
 		prefix = "Light",
 		power = 5,
-		health = 24,
+		health = 23,
 		weight = 0.2,
 		color = { 217, 221, 225 },
 		surface = "LightBlock",
@@ -52,7 +52,7 @@ Chassis.KINDS = {
 		name = "Compact",
 		prefix = "Compact",
 		power = 15,
-		health = 72,
+		health = 69,
 		weight = 0.5,
 		counts = 3,
 		color = { 115, 156, 162 },

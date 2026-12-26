@@ -35,7 +35,7 @@ What each shape shares: the joints in `LegSkin.SHAPES`, one black knee, a black 
 | --- | --- | --- | --- | --- |
 | Coat Hanger, `JunkArchSpiderLeg` | The sample Justin approved: the thigh hangs over the knee, one scythe below | Patched from grey-blue and rusted plates, worn at every edge | None | 14,451 |
 | Crowbar, `SalvageArchSpiderLeg` | A square girder and a stilt with a small cap on the knee | Tool red and bare steel | None | 15,725 |
-| Fire Escape, `StreetArchSpiderLeg` | Two rails that run into a pair of long fins | Iron-red paint over dark green steel | None | 17,423 |
+| Fast Lane, `StreetArchSpiderLeg` | Two rails that run into a pair of long fins | Iron-red paint over dark green steel | None | 17,423 |
 | Riot Hook, `RiotArchSpiderLeg` | A slim spear, and a shin that ends in a sting above the knee | Midnight blue and grey with a red band | None | 14,388 |
 | Field Tripod, `MilitaryArchSpiderLeg` | Three tiles, and one straight greave | Olive drab with sand marks | None | 14,501 |
 | Siege Ladder, `SiegeArchSpiderLeg` | A crane's cylinder, and two blocks over a bare spring | Tarred wood brown and iron with brass | None | 12,707 |

@@ -25,6 +25,7 @@ local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local Ui = require(script.Parent:WaitForChild("Ui"))
 local UiImages = require(script.Parent:WaitForChild("UiImages"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
+local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
 
 local ShopUi = {}
 
@@ -119,9 +120,9 @@ local ITEM_STRIP, ITEM_PLATE = pick(20, 17), pick(80, 62)
 local ITEM_ART = pick(0.81, 0.45)
 -- The room at the sides of the plate, and from its top to the name, the second line and the price.
 local PLATE_SIDE, NAME_TOP, DETAIL_TOP, PRICE_TOP = pick(8, 5), pick(5, 3), pick(29, 20), pick(53, 39)
--- The gear in front of a price, as a share of its letters, how far they are behind it, and the gap after an old price.
+-- The nut in front of a price, as a share of its letters, how far they are behind it, and the gap after an old price.
 local COIN_SHARE, COIN_GAP, OLD_GAP = 1.14, 5, 6
--- The player's Scrap in a heading: its letters, the gear, and the room at each side. Without the gear it says "SCRAP ",
+-- The player's Scrap in a heading: its letters, the nut, and the room at each side. Without the nut it says "SCRAP ",
 -- which is this many times as wide as its letters are tall.
 local SCRAP_TEXT, SCRAP_ICON, SCRAP_SIDE, SCRAP_WORD = pick(17, 14), pick(19, 14), pick(10, 6), 3.11
 -- How long the shine takes to cross a card of the top grades, in seconds.
@@ -148,6 +149,7 @@ local RAISED_LINE = Color3.fromHex(HEX.raised)
 ShopUi.gradeColor = Ui.gradeColor
 ShopUi.list = Ui.list
 ShopUi.fillRow = Ui.fillRow
+ShopUi.textRoom = Ui.textRoom
 ShopUi.textWidth = Ui.textWidth
 ShopUi.fitText = Ui.fitText
 ShopUi.hug = Ui.hug
@@ -490,6 +492,10 @@ function ShopUi.tabs(parent: Instance, names: { string }): { [string]: TextButto
 		tab.Size = UDim2.fromOffset(tabWidth(name), TAB_HEIGHT)
 		tab.TextSize = ShopUi.text(TAB_TEXT, TAB_TEXT)
 		tab.TextWrapped = false
+		-- Roblox's own darker color can stay on after the pointer left, which turned the white tab grey in Studio. The
+		-- flip already shows what the player is on.
+		tab.AutoButtonColor = false
+		tab:AddTag(UiSounds.PRESSABLE)
 		-- The red dot for something new, on the tab's top right corner.
 		local dot = Instance.new("Frame")
 		dot.Name = "New"
@@ -606,8 +612,8 @@ function ShopUi.window(parent: Instance, name: string): Window
 	return { frame = frame, header = header, title = title, close = close, body = body }
 end
 
--- The gear that stands for Scrap, or nothing until it is uploaded.
-local function gear(parent: Instance, size: number): ImageLabel?
+-- The gold nut that stands for Scrap, or nothing until it is uploaded.
+local function nut(parent: Instance, size: number): ImageLabel?
 	local image = UiImages.icon("Scrap")
 	if not image then
 		return nil
@@ -622,13 +628,13 @@ local function gear(parent: Instance, size: number): ImageLabel?
 	return icon
 end
 
--- About how wide the panel of `ShopUi.scrapPill` is with this amount. The gear is narrower than the word.
+-- About how wide the panel of `ShopUi.scrapPill` is with this amount. The nut is narrower than the word.
 function ShopUi.scrapWidth(amount: number): number
 	local before = if UiImages.icon("Scrap") then SCRAP_ICON + COIN_GAP else SCRAP_WORD * SCRAP_TEXT
 	return 2 * SCRAP_SIDE + math.ceil(before) + TextPx.number(UiText.number(amount), SCRAP_TEXT)
 end
 
--- A small panel with the gear and the player's Scrap. Call `show` with the amount.
+-- A small panel with the nut and the player's Scrap. Call `show` with the amount.
 function ShopUi.scrapPill(parent: Instance): (TextLabel, (amount: number) -> ())
 	local pill = ShopUi.label(parent, "", 17, ShopUi.fonts.number)
 	pill.TextSize = ShopUi.text(SCRAP_TEXT, SCRAP_TEXT)
@@ -637,7 +643,7 @@ function ShopUi.scrapPill(parent: Instance): (TextLabel, (amount: number) -> ())
 	pill.TextColor3 = ShopUi.colors.scrap
 	pill.TextWrapped = false
 	pill.AutomaticSize = Enum.AutomaticSize.X
-	local icon = gear(pill, SCRAP_ICON)
+	local icon = nut(pill, SCRAP_ICON)
 	local room = Instance.new("UIPadding")
 	room.PaddingLeft = UDim.new(0, SCRAP_SIDE + if icon then SCRAP_ICON + COIN_GAP else 0)
 	room.PaddingRight = UDim.new(0, SCRAP_SIDE)
@@ -880,7 +886,8 @@ end
 
 -- A picked thing's place on a page: it stands in the world itself, with no box, over a glow of its grade's color.
 -- It turns slowly by itself, unless the player asked for less motion, and a drag turns it by hand. Call `turn` every frame while it shows.
-function ShopUi.stand(parent: Instance): Stand
+-- A pilot shows their face instead: `aim` points the camera at one, and only a controller, which can't drag, turns it.
+function ShopUi.stand(parent: Instance, aim: ((view: ViewportFrame, turn: number) -> ())?): Stand
 	local floor = oval(parent, "Floor")
 	floor.Position = UDim2.fromScale(0.5, 0.82)
 	floor.Size = UDim2.fromScale(0.8, 0.16)
@@ -898,7 +905,7 @@ function ShopUi.stand(parent: Instance): Stand
 	KeyNames.follow(hint, function()
 		hint.Visible = not KeyNames.onPad()
 	end)
-	local angle = PartPreview.TURN
+	local angle = if aim then 0 else PartPreview.TURN
 	local held: InputObject? = nil
 	local lastX = 0
 	view.InputBegan:Connect(function(input)
@@ -927,10 +934,14 @@ function ShopUi.stand(parent: Instance): Stand
 			floor.BackgroundColor3 = color
 		end,
 		turn = function(step: number)
-			if not held and not GuiService.ReducedMotionEnabled then
+			if not held and not GuiService.ReducedMotionEnabled and (not aim or KeyNames.onPad()) then
 				angle += step * STAND_TURN
 			end
-			PartPreview.aim(view, angle)
+			if aim then
+				aim(view, angle)
+			else
+				PartPreview.aim(view, angle)
+			end
 		end,
 	}
 end
@@ -1020,7 +1031,7 @@ function ShopUi.grade(item: Item, grade: number, muted: boolean?)
 	local strip = item.button:FindFirstChild("Grade")
 	if strip and strip:IsA("TextLabel") then
 		strip.BackgroundColor3 = color
-		strip.Text = Grades.names[grade] or ""
+		strip.Text = Grades.shown[grade] or ""
 	end
 	-- From grade 10, a band of light sweeps across the picture.
 	local shine = art:FindFirstChild("Shine")
@@ -1057,13 +1068,13 @@ function ShopUi.grade(item: Item, grade: number, muted: boolean?)
 	item.name.TextColor3 = if muted then ShopUi.colors.dim else ShopUi.colors.bone
 end
 
--- Writes a price, such as "14,400 SCRAP", with a gear instead of the word, and one in Robux in white with Roblox's own
+-- Writes a price, such as "14,400 SCRAP", with a nut instead of the word, and one in Robux in white with Roblox's own
 -- icon. A crate can have both, with the Scrap first. `old` is the price it had before a deal. A price the player can't
 -- pay yet turns red and gets a lock, for who can't see the red. Anything that is no price stays as it is written.
 function ShopUi.writePrice(label: TextLabel, text: string, canPay: boolean?, old: number?)
 	local offer = BuyText.read(text)
 	local isRobux = offer ~= nil and offer.currency == "Robux" and offer.words == ""
-	-- What a crate says after the number, where a gear can stand before it instead.
+	-- What a crate says after the number, where a nut can stand before it instead.
 	local both = string.gsub(text, BuyText.SMALL_SCRAP, "")
 	local isBoth = both ~= text
 	local isScrap = isBoth or (offer ~= nil and offer.currency == "Scrap" and offer.words == "")
@@ -1084,7 +1095,7 @@ function ShopUi.writePrice(label: TextLabel, text: string, canPay: boolean?, old
 		was:Destroy()
 	end
 	local size = math.round(letters * COIN_SHARE)
-	local coin = if icon and icon:IsA("ImageLabel") then icon elseif isScrap then gear(label, size) else nil
+	local coin = if icon and icon:IsA("ImageLabel") then icon elseif isScrap then nut(label, size) else nil
 	if coin then
 		coin.Visible = isScrap
 	end

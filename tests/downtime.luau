@@ -4,6 +4,7 @@ local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
 local WatchList = require("../src/server/WatchList")
+local MechSize = require("../src/shared/MechSize")
 
 local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
 
@@ -11,7 +12,7 @@ local function load(name: string, modules: any, services: any, more: any): any
 	local environment = {
 		game = {
 			GetService = function(_, service)
-				return services[service]
+				return services[service] or { Shared = { MechSize = MechSize } }
 			end,
 		},
 		script = { Parent = modules },
@@ -41,10 +42,15 @@ end
 function mech:PivotTo(to)
 	self.frame = to
 end
+-- One of the biggest mechs, which are 330 studs.
+function mech:GetAttribute(name)
+	return if name == "Size" then 330 else nil
+end
 local Downtime = load("Downtime", {
 	ClearSpot = {
-		find = function(zone)
+		find = function(zone, beyond)
 			assert(zone == "zone", "It looked for room in the wrong place")
+			assert(beyond == 105, "It looked for too little room for the biggest mech")
 			return Vector3.new(500, 3, 600)
 		end,
 	},
@@ -295,6 +301,7 @@ local walker, sitter, late = newPlayer(), newPlayer(), newPlayer()
 table.insert(fighting, {
 	Name = "30",
 	PrimaryPart = {},
+	AncestryChanged = { Connect = function() end },
 	IsA = function()
 		return true
 	end,

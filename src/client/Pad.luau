@@ -36,6 +36,8 @@ local windows: { Window } = {}
 local openCount = 0
 local backs: { [GuiObject]: () -> () } = {}
 local menu: { GuiButton } = {}
+-- The one that opens the others, and what closes them again.
+local opener: GuiButton?, closeMenu: (() -> boolean)? = nil, nil
 local inMenu = false
 local linked = 0
 local current: Window? = nil
@@ -208,6 +210,16 @@ function Pad.tabs(frame: GuiObject, turnTab: (step: number) -> ())
 	end
 end
 
+-- Where a controller starts in a watched window, each time it opens or changes its tab. Without it, or while `first`
+-- finds nothing, that is the top left button.
+function Pad.first(frame: GuiObject, first: () -> GuiObject?)
+	for _, window in windows do
+		if window.frame == frame then
+			window.first = first
+		end
+	end
+end
+
 -- For a watched window with pages inside: `stepBack` leaves the page that is open and returns true, or returns false
 -- on the first page, where B closes the window.
 function Pad.steps(frame: GuiObject, stepBack: () -> boolean)
@@ -218,9 +230,13 @@ function Pad.steps(frame: GuiObject, stepBack: () -> boolean)
 	end
 end
 
--- Adds a button to the ones that left on the D-pad reaches on foot.
-function Pad.addMenu(button: GuiButton)
+-- Adds a button to the ones that left on the D-pad reaches on foot. With `close` it is the one that opens the others, so
+-- a controller starts on it. B then runs `close` first, which says whether the menu was open.
+function Pad.addMenu(button: GuiButton, close: (() -> boolean)?)
 	table.insert(menu, button)
+	if close then
+		opener, closeMenu = button, close
+	end
 	button.Destroying:Connect(function()
 		local at = table.find(menu, button)
 		if at then
@@ -256,9 +272,17 @@ end
 -- The buttons are in screens of their own, so each one is told its neighbors.
 local function link(shown: { GuiButton })
 	linked = #shown
+	local boxes: { PadPick.Box } = {}
+	for _, button in shown do
+		table.insert(boxes, { x = button.AbsolutePosition.X, y = middle(button).Y, width = button.AbsoluteSize.X })
+	end
 	for at, button in shown do
-		button.NextSelectionUp = shown[PadPick.step(at, -1, #shown)]
-		button.NextSelectionDown = shown[PadPick.step(at, 1, #shown)]
+		button.NextSelectionUp = shown[PadPick.below(boxes, at, -1)]
+		button.NextSelectionDown = shown[PadPick.below(boxes, at, 1)]
+		-- Left doesn't go round the end: from the left edge it would jump to FIGHT, and A would queue by accident.
+		local left = PadPick.beside(boxes, at, -1)
+		button.NextSelectionLeft = if boxes[left].x < boxes[at].x then shown[left] else button
+		button.NextSelectionRight = shown[PadPick.beside(boxes, at, 1)]
 	end
 end
 
@@ -268,15 +292,26 @@ local function enterMenu(): boolean
 		return false
 	end
 	link(shown)
-	choose(shown[1])
+	choose(if opener and table.find(shown, opener) then opener else shown[1])
 	inMenu = true
 	ContextActionService:BindActionAtPriority(MENU_ACTION .. "Back", function(_, state)
 		if state == Enum.UserInputState.Begin then
-			leaveMenu()
+			if opener and closeMenu and closeMenu() then
+				choose(opener)
+			else
+				leaveMenu()
+			end
 		end
 		return Enum.ContextActionResult.Sink
 	end, false, PRIORITY, Enum.KeyCode.ButtonB)
 	return true
+end
+
+-- Takes a controller that is on one of these buttons to another one, such as the first of a menu that just opened.
+function Pad.toMenu(button: GuiButton)
+	if inMenu then
+		choose(button)
+	end
 end
 
 local function onPad(_: string, state: Enum.UserInputState, input: InputObject): Enum.ContextActionResult
@@ -368,13 +403,17 @@ local function step(seconds: number)
 		local selected = GuiService.SelectedObject
 		if not KeyNames.onPad() or not selected or not isShown(selected) then
 			leaveMenu()
-		else
-			-- More of them show once a folded menu opens.
-			local shown = shownMenu()
-			if #shown ~= linked then
-				link(shown)
-			end
 		end
+	end
+	-- View selects one of them too, also in a mech, which has other ones. More of them show once a folded menu opens.
+	local picked = GuiService.SelectedObject
+	if picked and picked:IsA("GuiButton") and table.find(menu, picked) then
+		local shown = shownMenu()
+		if #shown ~= linked then
+			link(shown)
+		end
+	else
+		linked = 0
 	end
 	if not open or GuiService.MenuIsOpen or UserInputService:GetFocusedTextBox() then
 		return

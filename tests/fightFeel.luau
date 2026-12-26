@@ -8,9 +8,19 @@ assert(FightFeel.flash(0.1) > FightFeel.flash(0.02))
 assert(FightFeel.flash(1) == 0.7 and FightFeel.flash(0.5) == 0.7)
 
 -- A flash is gone in well under a second.
-assert(FightFeel.fade(0.7, 0) == 0.7)
-assert(FightFeel.fade(0.7, 0.3) > 0 and FightFeel.fade(0.7, 0.3) < 0.7)
-assert(FightFeel.fade(0.7, 0.6) < 1e-9 and FightFeel.fade(0.25, 5) == 0)
+local function after(strength: number, seconds: number): number
+	for frame = 1, math.round(seconds * 60) do
+		strength = FightFeel.fade(strength, 1 / 60, frame / 60)
+	end
+	return strength
+end
+assert(FightFeel.fade(0.7, 0, 0) == 0.7)
+assert(after(0.7, 0.3) > 0 and after(0.7, 0.3) < 0.7)
+assert(after(0.7, 0.8) < 1e-9 and after(0.25, 0.8) == 0)
+-- Quick hits, five a second, make a steady glow. Blinking red more than three times a second can hurt some people.
+assert(after(FightFeel.flash(0.001), 0.2) >= 0.25, "A machine gun's hits make the screen blink")
+-- So do mechs that keep pushing each other, which trade a hit every half second. A hit can show a frame or two late.
+assert(after(FightFeel.flash(0.001), 0.5 + 2 / 60) >= 0.25, "Two mechs that push each other make the screen blink")
 
 -- The pulse only runs between the danger line and the explosion.
 assert(FightFeel.pulse(1, 0) == 0 and FightFeel.pulse(0.41, 0.3) == 0)
@@ -45,9 +55,9 @@ for x = 0, width, 7 do
 		end
 	end
 end
--- On an upright phone, Boost is where the line would be. A button beside it doesn't matter.
-local boost = { left = 208, right = 256, top = 366, bottom = 414 }
-local _, top = FightFeel.statusSpot(179.5, 327, 359, 718, { boost })
+-- On an upright phone, Spot is where the line would be. A button beside it doesn't matter.
+local spot = { left = 208, right = 256, top = 366, bottom = 414 }
+local _, top = FightFeel.statusSpot(179.5, 327, 359, 718, { spot })
 assert(top == 273, "The line has to go above the crosshair")
 _, top = FightFeel.statusSpot(179.5, 327, 359, 718, { { left = 300, right = 348, top = 366, bottom = 414 } })
 assert(top == 361, "A button beside the line moved it")
@@ -62,6 +72,13 @@ assert(
 	FightFeel.lostSpot(100, 124, 180, 20, { left = 120, right = 300, top = 60, bottom = 126 }) == 90,
 	"Off the screen"
 )
+-- On an upright phone of 360 by 800, BLINK covered the damage count and the energy beside the crosshair. They go to its
+-- other side there. Sideways, the button is far enough away.
+local blink = { left = 244, right = 298, top = 372, bottom = 426 }
+assert(FightFeel.side(180, 52, 90, 370, 392, { spot, blink }) == -1, "BLINK covers the damage count")
+assert(FightFeel.side(180, 55, 44, 415, 431, { blink }) == -1, "BLINK covers the energy")
+assert(FightFeel.side(333, 52, 90, 157, 179, { { left = 490, right = 544, top = 160, bottom = 214 } }) == 1, "It moved")
+assert(FightFeel.side(180, 52, 90, 370, 392, {}) == 1, "Nothing is in the way")
 print("ok: the line under the crosshair stays on the screen, hit flashes fade and the low Power pulse stays in range")
 
 -- A pilot whose gun broke off reads which kind, and without any gun left what they can still do.
@@ -70,12 +87,16 @@ local before = WeaponPick.guns({ "JunkCannon", "JunkMachineGun", "JunkMachineGun
 assert(#before == 3, "A repair beam harms nothing, so it isn't a gun")
 local after = WeaponPick.guns({ "JunkMachineGun", "JunkRepairBeam" })
 local gone = WeaponPick.lost(before, after)
-assert(FightFeel.lostGuns(gone, #after, true, 100) == "2 GUNS LOST", "Many at once are one line")
-assert(FightFeel.lostGuns({ "Cannon" }, 1, true, 100) == "CANNON LOST")
-assert(FightFeel.lostGuns({}, 0, true, 100) == nil, "Nothing broke off")
-local last = "CANNON LOST: NO GUNS LEFT\nRam them, or "
-assert(FightFeel.lostGuns({ "Cannon" }, 0, true, 100) == last .. "stand still and repair")
-assert(FightFeel.lostGuns({ "Cannon" }, 0, true, 0) == last .. "find Scrap to repair", "Only Scrap repairs")
-assert(FightFeel.lostGuns({ "Cannon" }, 0, false, 0) == last .. "leave the arena to repair", "Practice arenas")
+assert(FightFeel.lostGuns(gone, #after, true, 1) == "2 GUNS LOST", "Many at once are one line")
+assert(FightFeel.lostGuns({ "Cannon" }, 1, true, 1) == "CANNON LOST")
+assert(FightFeel.lostGuns({}, 0, true, 1) == nil, "Nothing broke off")
+local last = "CANNON LOST: NO GUNS LEFT\nRam them"
+assert(FightFeel.lostGuns({ "Cannon" }, 0, true, 1) == last .. ", a kill repairs you")
+assert(FightFeel.lostGuns({ "Cannon" }, 0, false, 1) == last .. ", or leave the arena to repair", "Practice arenas")
+-- The first fight gives a new player's guns back within 0.2 seconds. The line only flashed (Studio, 2026-12-25).
+assert(FightFeel.lostGuns({ "Cannon" }, 0, false, 0.2) == nil, "It waits for a repair")
+-- A kill that repaired something says how much, for a moment.
+assert(FightFeel.healed(2400.6, 0) == "Kill repair +2,400" and FightFeel.healed(2400, 10) == nil)
+assert(FightFeel.healed(0, 0) == nil, "A whole mech has nothing to say")
 -- A mech that never had a gun has lost none, so its crosshair stays away.
 assert(WeaponPick.hasGun({ "Cannon" }) and not WeaponPick.hasGun({ "" }) and not WeaponPick.hasGun({ "RepairBeam" }))

@@ -238,7 +238,7 @@ A lesson has a heading with the next free number and these lines:
 
 - **Meant:** On a walking mech, the slopes, the guns and the models bounced with every step, while the plain cubes between them stood still. Gaps opened and closed all over the body. Justin saw it in a film and named it as poor animation, and then in a match while watching another mech.
 - **Sure:** yes
-- **Do:** Hang everything solid that isn't a leg, wheel or track on the same moving part, hover pads too. `src/shared/BodyParts.luau` says what belongs to it. Judge motion from pictures in quick succession, about 20 a second, never from a few stills.
+- **Do:** Hang everything solid that isn't a leg, wheel or track on the same moving part, rotors and wings too. `src/shared/BodyParts.luau` says what belongs to it. Judge motion from pictures in quick succession, about 20 a second, never from a few stills.
 - **From:** Justin, 2026-12-24
 - **Check:** `tests/joinedCubes.luau`
 - **Repeats:** 0
@@ -631,12 +631,12 @@ A lesson has a heading with the next free number and these lines:
 
 ### L68. What a pilot uses has a pilot's size
 
-- **Meant:** The pilot rig and the build desk were drawn at about twice the size of the player who stands at them. Everything else in the hangar has a mech's size, and nobody put a pilot next to these two.
+- **Meant:** The pilot rig and the build desk were drawn at about twice the size of the player who stands at them. Everything else in the hangar has a mech's size, and nobody put a pilot next to these two. It came back in the new arena, where a tank's spiral stairs looked as if a mech could walk up them.
 - **Sure:** my reading
-- **Do:** Put a 5-stud pilot beside everything a player touches, sits in or reads up close, and look at it from the player's own camera. Worktops come to the hip, grips to the elbow, and what stands around a pilot is at most half as high again as they are. Whatever a pilot stands on is solid.
+- **Do:** Put a 5-stud pilot beside everything a player touches, sits in or reads up close, and look at it from the player's own camera. Worktops come to the hip, grips to the elbow, and what stands around a pilot is at most half as high again as they are. Whatever a pilot stands on is solid. The same goes for everything people would have built, also where no player gets: stairs, doors, railings, cars and containers have [their real-life size](maps/arena-scale.md). Show it with a pilot and a mech in the same picture.
 - **From:** Justin, 2026-12-24
 - **Check:** `tests/station.luau`
-- **Repeats:** 0
+- **Repeats:** 1
 
 ### L72. Bright is part of the fun, a dark arena is not a mood
 
@@ -645,6 +645,15 @@ A lesson has a heading with the next free number and these lines:
 - **Do:** Light every place for how it feels to play in, first of all the ground and the shade that players look at, not only the sky. Compare the average brightness of Studio pictures from cockpit height with the numbers in [The arena](DESIGN.md#the-arena) before showing it. Never add a sky, map or theme that is dark overall.
 - **From:** Justin, 2026-12-24
 - **Check:** `tests/skies.luau`
+- **Repeats:** 0
+
+### L83. The mechs are the giants, everywhere
+
+- **Meant:** The arena had a container ship, an oil rig and cooling towers in their real size, all larger than a mech. Each was right on paper, but it made the mechs look small, and players should feel larger than life in them. What people built should look as if a mech could crush it.
+- **Sure:** yes
+- **Do:** Before building anything for a map, put it beside a mech of 100 studs. What people built ends below its hip, and only rock, hills and dead giants are bigger. Pick things that are small in real life too, instead of shrinking large ones, so L68 still holds. The rules are in [How large things in the arena are](maps/arena-scale.md).
+- **From:** Justin, 2026-12-24
+- **Check:** `tests/smallThings.luau`
 - **Repeats:** 0
 
 ### L74. Before adding a marker or a hint to the fight, look up whether Robocraft has it
@@ -680,7 +689,7 @@ A lesson has a heading with the next free number and these lines:
 - **Sure:** yes
 - **Do:** The camera moves in long takes and never cuts. To get from one place to another, the camera really travels there. One take meets the next only while it flies through something, such as a cloud, and what the scene is about, such as the crate or the sun, stays in sight the whole time, with the same size, place and brightness on both sides. A blank picture or a haze in between reads as a cut too. Every color change gets a second or more and goes over white heat, so it never shows another grade's color on the way. Every sound rings into the next one, and a held note runs under the whole film. A pause is a dip, never digital silence. Hits keep their hard start. When he names one thing that jumps, look for everything else that does.
 - **From:** Justin, 2026-12-25
-- **Check:** by eye: an outside critic, which means a fresh agent that didn't build the film and gets only the finished video and Justin's words, looks at it picture by picture before Justin sees it. It goes back until the critic finds no cut. Claude also measures the biggest step between two pictures and every place where a sound stops dead
+- **Check:** by eye: an outside critic, which means a fresh agent that didn't build the film and gets only the finished video and Justin's words, looks at it picture by picture before Justin sees it. It goes back until the critic finds no cut. Claude also measures the biggest step between two pictures and every place where a sound stops dead. In Roblox `tests/crateFilmFlow.luau` finds a jump of the camera, the crate or the light
 - **Repeats:** 1
 
 ### L78. Similar changes get tested together, as one update
@@ -708,4 +717,31 @@ A lesson has a heading with the next free number and these lines:
 - **Do:** Look for bugs once a day and fix similar ones together in one update. Right away only when nobody can play, players lose progress or purchases, or the check fails on `dev`. At the release, look up how other studios do it and replace this.
 - **From:** Justin, 2026-12-26
 - **Check:** by eye: whoever sets up or changes a scheduled run looks how often it searches for bugs
+- **Repeats:** 0
+
+### L82. A reward has to look like a prize, not like a shape
+
+- **Meant:** The level borders were outlines in one flat color, and the one for level 120 was hardly bigger than the one for level 10. Justin called them bad and asked for references.
+- **Sure:** my reading
+- **Do:** Look up how games that are known for that kind of reward draw it before drawing the first one. Then build it from real pieces of metal with light on them, and let size, layers and material grow from the first to the last. Show the whole row at the smallest size it gets in the game, next to the references.
+- **From:** Justin, 2026-12-25
+- **Check:** by eye: Claude, the row of all twelve at 34 pixels next to the references, before Justin sees it
+- **Repeats:** 0
+
+### L84. "However Robocraft does it" is the whole answer
+
+- **Meant:** Justin read that a sound was for boost that runs out, and wrote that our thrusters shouldn't run out if Robocraft's never did. On a card with three ways to do that he picked none and typed "However robocraft does it", the same words as a day before about health for kills. Our sprint with a meter was an idea of our own that Robocraft doesn't have.
+- **Sure:** my reading
+- **Do:** Look up how Robocraft did it, all of it: also which key it had and who could do it. Build that, link the sources, and take out what we added on top. A card is only for a choice that Robocraft doesn't answer, or where its answer can't work with ours.
+- **From:** Justin, 2026-12-25
+- **Check:** `tests/mechDrive.luau`
+- **Repeats:** 0
+
+### L81. Details get judged by someone who didn't make them
+
+- **Meant:** Justin was asked to approve the new arena from its pictures, and asked for an agent that critiques its details instead. Something this large shouldn't reach them before somebody who didn't build it has looked for its faults.
+- **Sure:** my reading
+- **Do:** Before Justin sees a new map or another large piece of art, a fresh agent that never saw how it was built looks at its pictures next to real references, grades them and names each fault with its place. Fix what it finds and let it look again. `docs/maps/arena-critique.md` says how, and what it found so far.
+- **From:** Justin, 2026-12-25
+- **Check:** by eye: the table of rounds in `docs/maps/arena-critique.md` has a new row before a map goes to Justin
 - **Repeats:** 0

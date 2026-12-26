@@ -17,7 +17,7 @@ local function check(room: TouchLayout.Room, jumpSize: number, label: string)
 				or at.x + at.size <= spot.x
 				or spot.y + size <= at.y
 				or at.y + at.size <= spot.y
-			-- A mech that can sink floats on hover pads alone, so it never has skating legs.
+			-- A mech gets Sink in the air, on kneeling legs, and never with skating legs on the ground.
 			local never = (name == "Sink" and other == "Skate") or (name == "Skate" and other == "Sink")
 			-- The emotes are for a pilot on foot, and the rest are for the mech.
 			never = never or name == "Emote" or other == "Emote"
@@ -37,13 +37,13 @@ end
 local small = { width = 211.5, top = -140, bottom = 140, jump = { x = 116.5, y = 50, size = 70 } }
 check(small, 70, "a small phone on its side")
 local spots = TouchLayout.spots(small)
-assert(spots.Ability.y == -70 and spots.Boost.y == -6 and spots.Repair.y == 58)
+assert(spots.Ability.y == -70 and spots.Spot.y == -6)
 assert(spots.Emote, "The Emote button has no place, so Roblox may put it on Jump")
 assert(spots.Skate.y == -6)
--- Spot is right beside Boost, as in docs/screens/robocraft/tags.jpg.
-assert(spots.Spot.y == spots.Boost.y and spots.Spot.x + SIZE + 16 == spots.Boost.x)
+-- Spot is right under the ability, where Boost was until 2026-12-25.
+assert(spots.Spot.x == spots.Ability.x and not spots.Boost)
 -- The design draws Fire at 84 pixels, and Justin approved it on 2026-12-21. A playtest found it at 48, like the rest.
-assert(spots.Fire.size == 84 and spots.Boost.size == 48)
+assert(spots.Fire.size == 84 and spots.Spot.size == 48)
 for _, screen in { { 685, 280 }, { 750, 323 }, { 844, 390 }, { 390, 760 } } do
 	local width, height = screen[1], screen[2]
 	local jump = { x = width * 0.3 - 95, y = height / 2 - 90, size = 70 }
@@ -79,11 +79,13 @@ local function besideJump(width: number, height: number, label: string)
 	local emote = TouchLayout.spots({ width = width - left, top = -top, bottom = height - top, jump = jump }).Emote
 	assert(emote.x + SIZE < jump.x, `Emote isn't to the left of Jump on {label}`)
 	assert(emote.y + SIZE == jump.y + size, `Emote isn't level with the bottom of Jump on {label}`)
-	if EdgeColumn.folds(width, height) then
-		for at = 1, 9 do
-			local spot = EdgeColumn.folded(at, width, height, false)
+	-- Nine buttons in the open menu, and from the narrowest phone on its side also ADMIN.
+	if EdgeColumn.isSmall(width, height) then
+		local count = if width < 640 then 9 else 10
+		for at = 1, count do
+			local spotX, spotY, wide = EdgeColumn.grid(at, count, width, height, false)
 			local x, y = left + emote.x, top + emote.y
-			local apart = x >= spot.x + 150 or y >= spot.y + 22 or y + SIZE <= spot.y - 22
+			local apart = x >= spotX + wide or x + SIZE <= spotX or y >= spotY + 22 or y + SIZE <= spotY - 22
 			assert(apart, `Emote covers button {at} of the open menu on {label}`)
 		end
 	end
@@ -119,7 +121,7 @@ for _, screen in { { 402, 778 }, { 360, 740 }, { 360, 640 }, { 750, 381 }, { 640
 	local left, top = width * 0.7, height / 2
 	local at = { x = width - side - left, y = height - up - top, size = jump }
 	local spots = TouchLayout.spots({ width = width - left, top = -top, bottom = height - top, jump = at })
-	for _, name in { "Boost", "Repair", "Fire", "Sink" } do
+	for _, name in { "Spot", "Fire", "Sink" } do
 		local spot = spots[name]
 		local apart = left + spot.x >= right or top + spot.y + spot.size <= bottom - BAR_HIGH
 		assert(apart, `The Power bar covers {name} on {label}`)

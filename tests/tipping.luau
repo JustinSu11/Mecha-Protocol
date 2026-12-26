@@ -5,8 +5,15 @@ local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
 
 local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
-local Tipping =
-	luau.load(fs.readFile("src/shared/Tipping.luau"), { environment = { Vector3 = Vector3, CFrame = CFrame } })()
+local Tipping = luau.load(fs.readFile("src/shared/Tipping.luau"), {
+	environment = {
+		Vector3 = Vector3,
+		CFrame = CFrame,
+		require = function()
+			return require("../src/shared/Pace")
+		end,
+	},
+})()
 local Parts = require("../src/shared/Parts")
 local FRAME = 1 / 60
 
@@ -70,14 +77,14 @@ local up = Tipping.rotation(Vector3.xAxis * math.rad(90)).UpVector
 assert((up - Vector3.xAxis).Magnitude < 1e-6, "Leaning 90 degrees toward +X puts its top there")
 assert(Tipping.rotation(Vector3.zero) == CFrame.identity, "Upright, it isn't turned")
 
--- Turning: a steady car in its hardest turn at full speed, 110 studs a second at 2 radians a second, leans about 25
+-- Turning: a steady car in its hardest turn at full speed, 275 studs a second at 2 radians a second, leans about 25
 -- degrees and stays up. The most top-heavy one rolls over.
 local GRAVITY = 196.2
 local function turn(balance: number): (number, boolean)
 	local state = Tipping.new()
 	local most = 0
 	for _ = 1, 4 * 60 do
-		Tipping.sway(state, Vector3.new(-220, 0, 0), FRAME, GRAVITY, balance)
+		Tipping.sway(state, Vector3.new(-550, 0, 0), FRAME, GRAVITY, balance)
 		Tipping.step(state, FRAME, false)
 		most = math.max(most, math.deg(state.lean.Magnitude))
 	end
@@ -88,14 +95,20 @@ assert(not steadyDown and steadyLean > 20 and steadyLean < 35, `A steady car lea
 local _, shakyDown = turn(0.6)
 assert(shakyDown, "A top-heavy car rolls over in a hard turn")
 local away = Tipping.new()
-Tipping.sway(away, Vector3.new(-220, 0, 0), FRAME, GRAVITY, 1)
+Tipping.sway(away, Vector3.new(-550, 0, 0), FRAME, GRAVITY, 1)
 assert(away.speed.X > 0, "It leans away from the middle of the turn")
 
 -- Justin decided on 2026-12-22 that the heaviest hits, or several landing together, can knock a mech over. One railgun
 -- shot doesn't topple a usual walker, two close together do, and so do three cannon shots. A tall one falls from a single
 -- strong shot. A car stays up through all of it. It comes out the same however many frames a second the game runs at.
 local Shove = require("../src/shared/Shove")
-local WALKER, TALL, CAR, WHOLE = 0.31, 0.2, 2, 2640
+local BotBuilds = require("../src/server/BotBuilds")
+local WALKER, TALL, CAR = 0.31, 0.2, 2
+-- The health of a usual walker, the first of the bots.
+local WHOLE = 0
+for _, placed in BotBuilds.list[1] do
+	WHOLE += Parts.list[placed.id].health
+end
 local function volley(stance: number, id: string, shots: number, apart: number, rate: number)
 	local hit = Tipping.new()
 	local shove = Shove.of(id)

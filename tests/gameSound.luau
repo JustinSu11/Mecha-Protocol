@@ -6,7 +6,6 @@ local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
 local GameSound = require("../src/shared/GameSound")
 local Parts = require("../src/shared/Parts")
-local Sets = require("../src/shared/Sets")
 local SoundFiles = require("../src/shared/SoundFiles")
 local UiSound = require("../src/shared/UiSound")
 local Vector3 = roblox.Vector3
@@ -47,8 +46,8 @@ for id, part in Parts.list do
 	assert(farthest and farthest >= 1.25 * (gun.range + 320), `{id} hits from out of hearing`)
 end
 assert(GameSound.fire("JunkLegs") == nil)
--- Four machine guns fire every 0.15 seconds each, and a shot lasts 0.37 seconds. None of them cuts another off.
-assert(list.MachineGun.most >= 4 / 0.15 * 0.37)
+-- Four machine guns fire 10 shots a second, and a shot lasts 0.37 seconds. None of them cuts another off.
+assert(list.MachineGun.most >= 10 * 0.37)
 -- Whoever hears a cannon fire also hears it hit.
 assert(list[GameSound.armor("JunkCannon")].farthest == list.Cannon.farthest)
 
@@ -64,43 +63,65 @@ end
 
 -- A harder hit is louder, and one bullet is still heard.
 local hit = GameSound.hit
-assert(hit(300) > hit(120) and hit(120) == 1 and hit(120) > hit(9) and hit(0) > 0 and hit(100000) <= 1.5)
+assert(hit(360) > hit(224) and hit(224) == 1 and hit(224) > hit(32) and hit(0) > 0 and hit(100000) <= 1.5)
 assert(GameSound.clash(200) == 1 and GameSound.clash(20) < 1 and GameSound.clash(1) > 0 and GameSound.clash(9999) == 1)
 -- A small hop is only heard as steps, and a deep fall is louder than a short one.
 assert(GameSound.land(20) == 0 and GameSound.land(70) > 0.5 and GameSound.land(120) > GameSound.land(70))
 -- What rolls is silent while it stands, and louder the faster it is.
-assert(GameSound.roll(0) == 0 and GameSound.roll(1) == 0 and GameSound.roll(60) == 1)
-assert(GameSound.roll(30) > 0 and GameSound.roll(30) < GameSound.roll(50))
+assert(GameSound.roll(0) == 0 and GameSound.roll(1) == 0 and GameSound.roll(150) == 1)
+assert(GameSound.roll(75) > 0 and GameSound.roll(75) < GameSound.roll(125))
 -- Better crates sound better, with the same four steps as the show.
 assert(GameSound.crate(1) == "CrateOpen1" and GameSound.crate(3) == "CrateOpen1")
 assert(
 	GameSound.crate(4) == "CrateOpen2" and GameSound.crate(7) == "CrateOpen3" and GameSound.crate(12) == "CrateOpen4"
 )
-assert(GameSound.alert(10) == "Alert" and GameSound.alert(11) == "AlertRare" and GameSound.alert(12) == "AlertRare")
 
--- Every set from Extinction Grade on has a voice, and nothing below has one.
-local withVoice = 0
-for _, set in Sets.list do
-	if set.grade >= 10 then
-		withVoice += 1
-	end
-end
-assert(withVoice == 15, "A set has no voice yet: mix one, or this list is wrong")
+-- Justin on 2026-12-25, on the sets and on three Forbidden parts: they "should just use the same sounds as the part it
+-- belongs to, i.e., if it is a cannon it makes cannon sounds".
+local plain: { [string]: string } = {}
 for id, part in Parts.list do
-	for _, isHit in { true, false } do
-		local voice = GameSound.voice(id, isHit)
-		assert(not voice or (part.grade >= 10 and list[voice]), `{id} has the voice {voice}`)
-		assert(voice or part.grade < 10 or not Sets.of[id], `{id} has no voice`)
+	local job = Parts.jobs[id]
+	if part.gun then
+		local sound = `{GameSound.fire(id)} {GameSound.armor(id)} {GameSound.burst(id, false)}`
+		plain[job] = plain[job] or sound
+		assert(plain[job] == sound, `{id} doesn't sound like every other {job}`)
 	end
 end
-assert(Parts.list[GameSound.MIRROR], "The mirror shield has another ID now")
-assert(
-	GameSound.voice("ForbiddenEmp2", false) == "DragonEmp" and GameSound.voice("ForbiddenBlink2", false) == "WolfBlink"
-)
--- A strong part isn't louder than a weak one: with its voice, a sound has the power it has alone.
-for _, name in { "Railgun", "MachineGun", "Emp", "Hit", "Blade", "Drone" } do
-	local down, over = GameSound.shares(name)
-	assert(down < 1 and down > 0.5 and over > 0 and over <= 1, `{name} drowns in its voice`)
+-- Those that he wants silent, because they play at the same time as something else or only annoy.
+for _, name in
+	{
+		"Paint",
+		"Invite",
+		"Announce",
+		"AlertRare",
+		"Emote",
+		"Dance",
+		"SquadUp",
+		"HitSelf",
+		"PartLost",
+		"DomeHit",
+		"EnergyEmpty",
+		"AbilityReady",
+	}
+do
+	assert(not list[name], `{name} is silent since 2026-12-25`)
+end
+
+-- Rotors on the spot sound like one thing and at full speed like another, and in between nobody hears a step: the two
+-- together only get louder with speed, and slowly.
+local still, fast = GameSound.hover(0)
+assert(still > 0.4 and still < 1 and fast == 0)
+still, fast = GameSound.hover(9999)
+assert(still < 1e-6 and math.abs(fast - 1) < 1e-6)
+local before = 0
+for speed = 0, 200 do
+	still, fast = GameSound.hover(speed)
+	local power = math.sqrt(still ^ 2 + fast ^ 2)
+	assert(
+		power >= before - 1e-6 and (speed == 0 or power < before * 1.05),
+		`The rotors jump at {speed} studs a second`
+	)
+	before = power
 end
 
 -- Justin on 2026-12-24, on a cannon's shell: "if it hits metal than B if it hits terrain then A".
@@ -125,9 +146,7 @@ for _, file in fs.readDir("src/client") do
 	end
 end
 for name in list do
-	if not GameSound.isVoice(name) then
-		assert(string.find(sources, `"{name}"`, 1, true), `Nothing plays {name}`)
-	end
+	assert(string.find(sources, `"{name}"`, 1, true), `Nothing plays {name}`)
 end
 
 -- Whoever makes the sounds works from this list, so none is missing there.
@@ -230,7 +249,10 @@ local function client(rules: any): any
 				end,
 			},
 			require = function(name)
-				return if name == "GameSound" then rules else {}
+				return if name == "GameSound"
+					then rules
+					elseif name == "MechSize" then (require)("../src/shared/MechSize")
+					else {}
 			end,
 			workspace = { CurrentCamera = camera, Terrain = {} },
 			Instance = { new = make },
@@ -239,8 +261,8 @@ local function client(rules: any): any
 			Random = {
 				new = function()
 					return {
-						NextNumber = function()
-							return 0
+						NextNumber = function(_, _, most)
+							return most
 						end,
 					}
 				end,
@@ -312,14 +334,23 @@ assert(#heard == 1 and heard[1].name == "Hit", "A railgun's hit is silent until 
 local full = table.clone(GameSound)
 full.list = table.clone(list)
 local number = 0
+local volumes: { [string]: number } = {}
 for name, sound in list do
 	local copy = table.clone(sound)
 	copy.takes = {}
 	for index, take in sound.takes do
 		number += 1
 		copy.takes[index] = { asset = number, volume = take.volume }
+		volumes[`rbxassetid://{number}`] = take.volume
 	end
 	full.list[name] = copy
+end
+-- How loud a sound plays next to the volume of its own recording, since each recording of a machine gun has its own.
+local function share(sound: Heard): number
+	return sound.volume / volumes[sound.id]
+end
+local function isPlain(sound: Heard): boolean
+	return math.abs(share(sound) - 1) < 1e-6
 end
 sounds = client(full)
 -- One shot is heard once, also when it goes on through a part it broke.
@@ -336,14 +367,14 @@ wait(0.15)
 fire({ gun = rivet })
 assert(heard[1].id ~= first, "The same recording twice in a row")
 -- Out of hearing, nothing plays.
-assert(fire({ gun = gun("JunkMachineGun", Vector3.new(3000, 0, 0)) }) == 0)
-assert(fire({ gun = gun("JunkRailgun", Vector3.new(3000, 0, 0)) }) == 1)
+assert(fire({ gun = gun("JunkScattergun", Vector3.new(3000, 0, 0)) }) == 0)
+assert(fire({ gun = gun("JunkMachineGun", Vector3.new(3000, 0, 0)) }) == 1)
 wait(1)
 local mech, enemy = {}, {}
 local left = gun("JunkMachineGun", near, mech)
 
--- Four machine guns on a mech fire 27 times a second. They are heard as one fast gun, not as an echo, and are louder than
--- one gun alone. Another mech's gun counts for itself.
+-- Shots of one mech that come 27 times a second are heard as one fast gun, not as an echo, and are louder than one gun
+-- alone. Another mech's gun counts for itself.
 local four = {}
 for index = 1, 4 do
 	four[index] = gun("JunkMachineGun", near, mech)
@@ -351,62 +382,35 @@ end
 local loud, times = 0, 0
 for shot = 0, 26 do
 	times += fire({ gun = four[shot % 4 + 1] })
-	loud = if heard[1] then heard[1].volume else loud
+	loud = if heard[1] then share(heard[1]) else loud
 	wait(1 / 27)
 end
-local alone = list.MachineGun.takes[1].volume
 assert(times >= 9 and times <= 17, `{times} shots in a second`)
-assert(loud > 1.2 * alone and loud < 1.5 * alone, "Four guns are as loud as one, or far too loud")
+assert(loud > 1.2 and loud < 1.5, "Four guns are as loud as one, or far too loud")
 wait(0.1)
 fire({ gun = four[1] }, { gun = gun("JunkMachineGun", near, enemy) })
-assert(#heard == 2 and heard[2].volume == alone, "One mech's gun silences another's")
+assert(#heard == 2 and isPlain(heard[2]), "One mech's gun silences another's")
+wait(1)
+-- Four machine guns fire 10 times a second, and each of their shots is heard.
+for shot = 0, 9 do
+	assert(fire({ gun = four[shot % 4 + 1] }) == 1 and isPlain(heard[1]), "A shot of four guns is lost")
+	wait(0.1)
+end
 wait(1)
 fire({ gun = four[1] })
 wait(0.02)
 assert(fire({ gun = four[2] }) == 0, "Two shots of one mech at once")
 wait(1)
 fire({ gun = four[1] })
-assert(heard[1].volume == alone, "A new burst starts too loud")
+assert(isPlain(heard[1]), "A new burst starts too loud")
 wait(1)
 table.clear(heard)
 for _ = 1, 6 do
 	fire({ gun = left })
-	assert(#heard == 1 and heard[1].volume == alone, "A gun that fires alone loses a shot")
+	assert(#heard == 1 and isPlain(heard[1]), "A gun that fires alone loses a shot")
 	wait(0.15)
 end
 wait(1)
-
--- A gun of a high set has its voice on top, and a fast one only now and then.
-local special: string? = nil
-for id in Sets.of do
-	if GameSound.fire(id) == "MachineGun" and GameSound.voice(id, false) then
-		special = id
-	end
-end
-assert(special, "No set has a machine gun")
-local loudest = gun(special)
-assert(fire({ gun = loudest }) == 2 and heard[1].volume < list.MachineGun.takes[1].volume)
-wait(0.15)
-assert(
-	fire({ gun = loudest }) == 1 and heard[1].volume == list.MachineGun.takes[1].volume,
-	"It is quieter without its voice"
-)
-wait(GameSound.VOICE_GAP)
-assert(fire({ gun = loudest }) == 2)
--- Its hit has a voice too, also right after the shot.
-table.clear(heard)
-sounds.voiced("Burst", special, loudest, true, near)
-assert(#heard == 2 and heard[2].name == GameSound.voice(special, true), "The blast has no voice after the shot")
--- So does the hit of every gun of a high set.
-for id in Sets.of do
-	local voice = GameSound.voice(id, true)
-	if voice and GameSound.fire(id) and GameSound.isVoice(voice) then
-		wait(1)
-		table.clear(heard)
-		sounds.hit({}, near, 50, id)
-		assert(heard[2] and heard[2].name == voice, `The hit of {id} has no voice`)
-	end
-end
 
 -- Four machine guns on one mech are heard as separate hits, and a harder hit always gets through.
 local target, other = {}, {}
@@ -463,11 +467,16 @@ frames(1 / 30, thrust)
 local full_volume = list.Thrust.takes[1].volume
 local thrusts = playing("Thrust")
 assert(#thrusts == 1 and thrusts[1].Looped and thrusts[1].Volume < full_volume / 2, "The loop starts with a click")
+-- Justin on 2026-12-25: "make sure the transition between the burn and light is smooth". `ThrustStart` is 0.8 seconds
+-- long and dies away from its middle on, so the burn has to rise under it all that time.
+frames(0.3, thrust)
+local rising = thrusts[1].Volume / full_volume
+assert(rising > 0.3 and rising < 0.8, `The burn is at {rising} while the light dies away`)
 spot = Vector3.new(50, 0, 0)
 frames(2, thrust)
 assert(#heard == 1, "A loop starts again and again")
 assert(math.abs(thrusts[1].Volume - full_volume) < 1e-6 and thrusts[1].Parent.WorldPosition == spot)
-frames(0.6)
+frames(1)
 assert(#playing("Thrust") == 0, "The loop goes on after its mech is gone")
 -- The next one uses the same voice, so a match doesn't fill up with sounds.
 local count = #made
@@ -495,6 +504,20 @@ assert(#playing("Thrust") == 0)
 sounds.play("CrateRattle")
 sounds.stop("CrateRattle")
 assert(playing("CrateRattle")[1].FadesTo == 0)
+
+-- Sounds repeat with a small change in pitch. Those with notes don't, so that a crate's chord and the parts that show
+-- up in it stay in one key. Three parts make a chord: each one sounds higher, all within an octave of the file.
+sounds.play("CrateLand")
+assert(playing("CrateLand")[1].PlaybackSpeed ~= 1, "Every repeat sounds the same")
+for _, name in { "CrateOpen4", "Fuse", "Reward", "LevelUp", "Win", "Reveal" } do
+	sounds.play(name)
+	assert(playing(name)[1].PlaybackSpeed == 1, `{name} is out of tune`)
+end
+local steps = GameSound.REVEAL_STEPS
+assert(#steps == 3 and steps[1] == 0 and steps[2] > steps[1] and steps[3] > steps[2] and steps[3] < 12)
+finish()
+sounds.play("Reveal", nil, nil, steps[3])
+assert(math.abs(playing("Reveal")[1].PlaybackSpeed - 1.498) < 0.001, "The third part has to sound a fifth higher")
 
 -- A far sound never cuts off a near one. Nearer than `near`, every sound is at full volume and counts as near.
 sounds = client(full)
@@ -549,6 +572,37 @@ sounds.play("PartBreak", Vector3.new(1100, 0, 0))
 assert(#heard == 0)
 sounds.play("PartBreak", near)
 assert(#heard == 1, "A sound that never played holds the next one back")
+
+-- The camera follows a mech of 330 studs from 900 studs away. Its own steps are heard, and another mech's there aren't.
+sounds = client(full)
+local root = {
+	Position = Vector3.new(0, 0, -900),
+	Parent = {
+		GetAttribute = function()
+			return 330
+		end,
+	},
+	IsA = function()
+		return true
+	end,
+}
+local looking = camera :: any
+looking.CameraSubject = root
+table.clear(heard)
+sounds.play("Step", root.Position - Vector3.new(0, 165, 0))
+assert(#heard == 1, "A giant mech's own steps are silent")
+sounds.play("Step", Vector3.new(1400, 0, 0))
+assert(#heard == 1, "Another mech's steps carry farther than before")
+-- The camera of a mech of 120 studs hangs 320 studs back, one of 330 studs 880. A gun that hits from the far side is
+-- heard as from 320 studs behind the mech, see "You hear any gun that could hit you" in docs/DESIGN.md.
+local reach = list.Cannon.farthest
+looking.CFrame = { Position = Vector3.zero }
+root.Position = Vector3.new(0, 0, -880)
+sounds.play("Cannon", Vector3.new(0, 0, -880 - (reach - 320) + 1))
+assert(#heard == 2, "A giant mech gets hit by a gun that its pilot doesn't hear")
+sounds.play("Cannon", Vector3.new(0, 0, -880 - (reach - 320) - 1))
+assert(#heard == 2, "A gun carries farther for the pilot of a giant mech than for others")
+looking.CameraSubject = nil
 
 -- The player's own warning is heard over the fight: the rest drops by 6 dB under it.
 assert(list.LowPower.warns and not list.MissileLock.warns)

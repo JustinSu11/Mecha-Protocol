@@ -8,9 +8,11 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TeleportService = game:GetService("TeleportService")
 local AdminActions = require(ReplicatedStorage.Shared.AdminActions)
+local Arenas = require(ReplicatedStorage.Shared.Arenas)
 local Levels = require(ReplicatedStorage.Shared.Levels)
 local Docks = require(script.Parent.Docks)
 local Match = require(script.Parent.Match)
+local MatchServers = require(script.Parent.MatchServers)
 local MechHealth = require(script.Parent.MechHealth)
 local MoveGuard = require(script.Parent.MoveGuard)
 local PlayerData = require(script.Parent.PlayerData)
@@ -132,7 +134,7 @@ function AdminTools.heal(userId: number): Result
 	if not player or not mech then
 		return result(false, "That player isn't piloting a mech")
 	end
-	MechHealth.repair(mech, math.huge, math.huge)
+	MechHealth.repair(mech)
 	return result(true, `Healed {player.Name}'s mech`)
 end
 
@@ -154,6 +156,11 @@ function AdminTools.freeze(userId: number, on: boolean): Result
 	end
 	frozen[player] = if on then true else nil
 	root.Anchored = on
+	local mech = Docks.piloted(player)
+	if mech and not on then
+		-- Roblox forgets whose device moves something that was anchored.
+		Docks.handOver(player, mech)
+	end
 	return result(true, `{if on then "Froze" else "Unfroze"} {player.Name}`)
 end
 
@@ -381,7 +388,7 @@ end
 
 function AdminTools.match(step: "start" | "skip" | "end"): Result
 	Match.command(step)
-	return result(true, if step == "end" then "Ending the fight" else "Starting")
+	return result(true, if step == "end" then "Ending the fight" else "Starting, if anyone is queued")
 end
 
 function AdminTools.bots(squads: number): Result
@@ -398,7 +405,7 @@ function AdminTools.move(admin: Player, step: AdminActions.MoveStep): Result
 			return result(false, "There is no arena")
 		end
 		local loaded = pcall(function()
-			admin:RequestStreamAroundAsync(yard:GetPivot().Position, 30)
+			admin:RequestStreamAroundAsync(Arenas.middle(yard), 30)
 		end)
 		return result(loaded, if loaded then "" else "The arena didn't load")
 	end
@@ -416,7 +423,7 @@ function AdminTools.move(admin: Player, step: AdminActions.MoveStep): Result
 			reserved.ReservedServerId = HttpService:GenerateGUID(false)
 			options = reserved
 		end
-		TeleportService:TeleportAsync(game.PlaceId, { admin }, options)
+		TeleportService:TeleportAsync(MatchServers.home(), { admin }, options)
 	end)
 	if moved then
 		return result(true, "")

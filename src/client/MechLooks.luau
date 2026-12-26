@@ -11,6 +11,7 @@ local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local BodyParts = require(Shared:WaitForChild("BodyParts"))
 local Detail = require(Shared:WaitForChild("Detail"))
+local MechSize = require(Shared:WaitForChild("MechSize"))
 local Drawing = require(Shared:WaitForChild("Drawing"))
 local Looks = require(Shared:WaitForChild("Looks"))
 local MechLayout = require(Shared:WaitForChild("MechLayout"))
@@ -694,7 +695,8 @@ local function refresh(mechs: Instance)
 		local now = shown[mech]
 		local distance = (root.CFrame.Position - camera.CFrame.Position).Magnitude
 		-- Plants and drawings stand still, so they also show for players who asked for less motion.
-		local strength = Detail.wake(distance, isPhone, false, now and now.strength) :: Strength?
+		local strength =
+			Detail.wake(MechSize.looksAway(mech, distance), isPhone, false, now and now.strength) :: Strength?
 		if now and now.strength ~= strength then
 			remove(mech)
 		end

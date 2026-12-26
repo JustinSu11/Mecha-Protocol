@@ -1,7 +1,8 @@
 --!strict
--- Drops a crate onto a lit pad in the player's dock, where it rattles and bursts open. The server has already decided
--- what is inside, and the light always shows the true grade. The name of the best part appears when the lid opens. The
--- hangar stays visible the whole time, as Justin asked on 2026-12-21.
+-- Opens a crate. A few parts have a film: see CrateFilms. For all others a crate drops onto a lit pad in the player's
+-- dock, where it rattles and bursts open. The server has already decided what is inside, and the light always shows the
+-- true grade. The name of the best part appears when the lid opens. The hangar stays visible the whole time then, as
+-- Justin asked on 2026-12-21.
 local Players = game:GetService("Players")
 local GuiService = game:GetService("GuiService")
 local ProximityPromptService = game:GetService("ProximityPromptService")
@@ -10,11 +11,13 @@ local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local AlertLayout = require(Shared:WaitForChild("AlertLayout"))
 local Celebration = require(Shared:WaitForChild("Celebration"))
+local CrateFilms = require(Shared:WaitForChild("CrateFilms"))
 local Crates = require(Shared:WaitForChild("Crates"))
+local FilmPlace = require(Shared:WaitForChild("FilmPlace"))
 local Grades = require(Shared:WaitForChild("Grades"))
 local Parts = require(Shared:WaitForChild("Parts"))
-local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
-local Pad = require(script.Parent:WaitForChild("Pad"))
+local CrateFilm = require(script.Parent:WaitForChild("CrateFilm"))
+local SkipCover = require(script.Parent:WaitForChild("SkipCover"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 
 local CrateScene = {}
@@ -27,8 +30,8 @@ local Cases = require(script.Parent:WaitForChild("CrateModels"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
 -- How far below the mech to look for the dock's deck.
 local DECK_BELOW = 20
--- The plates behind the words at the top and bottom edge: how high they are and how far from the edge, in pixels.
-local TOP_PLATE, SKIP_PLATE, EDGE = Ui.pick(44, 32), Ui.pick(34, 28), 12
+-- How high the plate with the heading is, in pixels.
+local TOP_PLATE = Ui.pick(44, 32)
 -- How far the camera moves in while the crate rattles, in studs.
 local PUSH_IN = 1.6
 -- The room the camera keeps when there is no crate on the pad, in studs.
@@ -38,22 +41,6 @@ local NO_CRATE = Vector3.new(16, 11, 12)
 local SHORT_BACK, SHORT_DOWN = 1.2, 0.16
 
 local playing = false
-
--- Words on a small plate at the top or bottom edge.
-local function addPlate(parent: Instance, atTop: boolean, words: string, size: number): TextLabel
-	local label = Ui.label(parent, words, size, Ui.fonts.title)
-	label.AnchorPoint = Vector2.new(0.5, if atTop then 0 else 1)
-	label.Position = UDim2.new(0.5, 0, if atTop then 0 else 1, if atTop then EDGE else -EDGE)
-	label.AutomaticSize = Enum.AutomaticSize.X
-	label.Size = UDim2.fromOffset(0, if atTop then TOP_PLATE else SKIP_PLATE)
-	label.BackgroundColor3 = Ui.colors.steel
-	label.BackgroundTransparency = Ui.PANEL_FADE
-	label.TextWrapped = false
-	Ui.pad(label, 16, 0)
-	Ui.corner(label, 2)
-	Ui.stroke(label)
-	return label
-end
 
 -- Big words over the scene, with a soft shadow so they read against anything.
 local function addWords(parent: Instance, height: number, size: number, color: Color3): TextLabel
@@ -95,6 +82,8 @@ type Show = {
 	small: string,
 	from: number,
 	ends: number,
+	-- What plays instead, if it loads.
+	film: CrateFilms.Film?,
 }
 
 -- Plays a show in the dock, and returns when it is over, skipped or interrupted. Returns false without showing anything
@@ -114,6 +103,33 @@ local function run(show: Show): boolean
 	end
 	if mech:GetAttribute("InMatch") == true then
 		return false
+	end
+	-- Anything that calls the player away ends the show.
+	local function isAway(): boolean
+		return not mech.Parent or mech:GetAttribute("Piloted") == true or humanoid.Health <= 0
+	end
+	-- A phone's thumbstick and jump button would lie over the crate. A seat may have turned them off already.
+	local hadControls = GuiService.TouchControlsEnabled
+	GuiService.TouchControlsEnabled = false
+	local function bringControls()
+		if hadControls then
+			GuiService.TouchControlsEnabled = true
+		end
+	end
+	-- The film plays in the yard, which only the hangar with the giant bays has.
+	local yard = workspace:FindFirstChild("SoloYard")
+	local yardMiddle = yard and yard:GetAttribute("HangarMiddle")
+	if show.film and typeof(yardMiddle) == "Vector3" then
+		playing = true
+		-- This also closes the hangar windows.
+		ProximityPromptService.Enabled = false
+		local played = CrateFilm.play(show.film, FilmPlace.landing(yardMiddle, mech:GetPivot().Position), isAway)
+		ProximityPromptService.Enabled = true
+		playing = false
+		if played then
+			bringControls()
+			return true
+		end
 	end
 	local crate: Model?, lid: Model? = nil, nil
 	if id then
@@ -149,32 +165,18 @@ local function run(show: Show): boolean
 	gui.DisplayOrder = 10
 	gui.IgnoreGuiInset = true
 	gui.ResetOnSpawn = false
-	local skip = Instance.new("TextButton")
-	skip.Size = UDim2.fromScale(1, 1)
-	skip.BackgroundTransparency = 1
-	skip.Text = ""
-	skip.Parent = gui
-	addPlate(skip, true, string.upper(show.heading), 24)
-	local skipWords = addPlate(skip, false, "TAP ANYWHERE TO SKIP", 15)
-	skipWords.TextColor3 = Ui.colors.dim
-	-- No box around the whole screen while a controller has it selected.
-	local noBox = Instance.new("Frame")
-	noBox.BackgroundTransparency = 1
-	skip.SelectionImageObject = noBox
+	local cover = SkipCover.add(gui, Vector2.new(0.5, 1))
+	SkipCover.plate(cover.button, Vector2.new(0.5, 0), string.upper(show.heading), 24, TOP_PLATE)
 	-- On a short screen the words move up, clear of the plate below them.
 	local isShort = TvScale.at(camera.ViewportSize).Y < AlertLayout.SMALL
 	local wordsAt = if isShort then 0.66 else 0.76
 	-- The grade is the big news, and the part's own name stands below it.
-	local gradeName = addWords(skip, wordsAt, 52, color)
+	local gradeName = addWords(cover.button, wordsAt, 52, color)
 	gradeName.Text = string.upper(show.big)
-	local partName = addWords(skip, wordsAt, 24, Ui.colors.bone)
+	local partName = addWords(cover.button, wordsAt, 24, Ui.colors.bone)
 	partName.Position = UDim2.new(0.5, 0, wordsAt, (Ui.text(52) + Ui.text(24)) / 2)
 	partName.Text = show.small
 	local revealed = false
-	local skipped = false
-	skip.Activated:Connect(function()
-		skipped = true
-	end)
 
 	-- This also closes the hangar windows, and keeps the builder and the rig from taking the camera.
 	ProximityPromptService.Enabled = false
@@ -198,21 +200,11 @@ local function run(show: Show): boolean
 	local mouth = Burst.PAD_HIGH + if crate then crateSize.Y * 0.8 else 0
 	local burst = Burst.build(deckFrame, mouth, grade, color, Celebration.lightShare(id))
 	gui.Parent = player:WaitForChild("PlayerGui")
-	-- A controller's button only skips while the screen is selected.
-	KeyNames.follow(skip, function()
-		local onPad = KeyNames.onPad()
-		local press = if onPad then `PRESS {string.upper(KeyNames.pad(Enum.KeyCode.ButtonA))}` else "TAP ANYWHERE"
-		skipWords.Text = `{press} TO SKIP`
-		if onPad then
-			Pad.keep(skip)
-		elseif GuiService.SelectedObject == skip then
-			GuiService.SelectedObject = nil
-		end
-	end)
+	cover.listen()
 
 	playing = true
 	local started = os.clock()
-	while not skipped and mech.Parent and mech:GetAttribute("Piloted") ~= true and humanoid.Health > 0 do
+	while not cover.isSkipped() and not isAway() do
 		local now = os.clock() - started + show.from
 		if now >= show.ends then
 			break
@@ -256,17 +248,16 @@ local function run(show: Show): boolean
 	if crate then
 		crate:Destroy()
 	end
-	if GuiService.SelectedObject == skip then
-		GuiService.SelectedObject = nil
-	end
+	cover.close()
 	gui:Destroy()
 	hide(mech, false)
 	camera.CameraType = Enum.CameraType.Custom
 	ProximityPromptService.Enabled = true
+	bringControls()
 	return true
 end
 
--- Opens a crate. `best` is the ID of the best part inside. Shows nothing if the mech isn't in its dock or the crate ID is
+-- Opens a crate. `best` is the ID of the best part inside. A few have a film. Shows nothing if the mech isn't in its dock or the crate ID is
 -- unknown.
 function CrateScene.play(id: string, best: string)
 	local crate, part = Crates.list[id], Parts.list[best]
@@ -276,10 +267,12 @@ function CrateScene.play(id: string, best: string)
 			grade = part.grade,
 			color = Ui.gradeColor(part.grade),
 			heading = crate.name,
-			big = Grades.names[part.grade],
+			big = Grades.shown[part.grade],
 			small = part.name,
 			from = 0,
 			ends = Crates.OPENING_TIME,
+			-- A film can't hold still, so whoever asked for less motion gets the short scene.
+			film = if GuiService.ReducedMotionEnabled then nil else CrateFilms.find(id, best),
 		})
 	end
 end

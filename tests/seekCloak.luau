@@ -171,9 +171,9 @@ local function fire(id: string, off: number, cloaked: boolean, build: { { any } 
 	now += 10
 	hits = 0
 	local shots = Weapons.fire(shooter, target, 1)
-	-- A missile locks before it leaves.
+	-- A missile locks for 2.5 seconds before it leaves.
 	if #shots == 0 then
-		for _ = 1, 20 do
+		for _ = 1, 30 do
 			now += 0.1
 			shots = Weapons.fire(shooter, target, 1)
 			if #shots > 0 then

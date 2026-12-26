@@ -1,11 +1,13 @@
 --!strict
 -- Shows what abilities and losses do to a mech, on every device: the crack of a blink at both ends, the shell of an
--- EMP and the arcs on the mechs it jammed, sparks where a part breaks off, and the blast of a mech that explodes.
+-- EMP and the arcs on the mechs it jammed, the skin of light of a cloak going on and off, sparks where a part breaks
+-- off, and the blast of a mech that explodes.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Ability = require(Shared:WaitForChild("Ability"))
+local MechSize = require(Shared:WaitForChild("MechSize"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local ShotFx = require(Shared:WaitForChild("ShotFx"))
 local Bursts = require(script.Parent:WaitForChild("Bursts"))
@@ -54,7 +56,7 @@ local function carried(mech: Model): string?
 end
 
 -- `from` is where its pivot was before the jump.
-local function blink(mech: Model, id: string, from: CFrame, middle: Vector3, height: number)
+local function blink(mech: Model, from: CFrame, middle: Vector3, height: number)
 	task.wait(ARRIVES)
 	if not mech.Parent or mech:GetAttribute("Cloaked") == true then
 		return
@@ -63,7 +65,7 @@ local function blink(mech: Model, id: string, from: CFrame, middle: Vector3, hei
 	local scale = height / HEIGHT
 	Bursts.play("BlinkOut", UP + left, scale, { to = here, floor = Bursts.floor(left) })
 	Bursts.play("BlinkIn", UP + here, scale, { floor = Bursts.floor(here) })
-	GameSounds.voiced("Blink", id, mech, false, here)
+	GameSounds.play("Blink", here)
 end
 
 local function used(mech: Model)
@@ -75,13 +77,51 @@ local function used(mech: Model)
 	if ability.name == "Blink" then
 		local from = mech:GetAttribute("BlinkFrom")
 		if typeof(from) == "CFrame" then
-			blink(mech, id, from, place.middle, place.height)
+			blink(mech, from, place.middle, place.height)
 		end
-	else
+	elseif ability.name == "Emp" then
 		local middle = middleOf(place)
-		Bursts.play("Emp", UP + middle, ability.far / 200, { floor = Bursts.floor(middle) })
-		GameSounds.voiced("Emp", id, mech, false, middle)
+		local scale = (ability.far + MechSize.beyond(mech)) / 200
+		Bursts.play("Emp", UP + middle, scale, { floor = Bursts.floor(middle) })
+		GameSounds.play("Emp", middle)
 	end
+end
+
+-- A cloaking part going on or off.
+local function cloaked(mech: Model, isOn: boolean)
+	local place = measure(mech)
+	local middle = middleOf(place)
+	local name = if isOn then "CloakOn" else "CloakOff"
+	Bursts.play(name, UP + middle, place.height / HEIGHT)
+	GameSounds.play(name, middle)
+end
+
+-- Watches a mech's cloaking part. `CloakSeen` is only set by that part, which tells it from the passive. It can arrive
+-- or go a moment before or after `Cloaked`, so both are read once both had the time to.
+local function watchCloak(mech: Model): { RBXScriptConnection }
+	local function isCloaking(): boolean
+		return mech:GetAttribute("Cloaked") == true and mech:GetAttribute("CloakSeen") ~= nil
+	end
+	-- A mech that arrives here cloaked shows nothing: that would give it away.
+	local isOn = isCloaking()
+	local function check()
+		if not isOn and mech.Parent and isCloaking() then
+			isOn = true
+			cloaked(mech, true)
+		elseif isOn and mech:GetAttribute("Cloaked") ~= true then
+			isOn = false
+			if mech.Parent then
+				cloaked(mech, false)
+			end
+		end
+	end
+	local function later()
+		task.defer(check)
+	end
+	return {
+		mech:GetAttributeChangedSignal("Cloaked"):Connect(later),
+		mech:GetAttributeChangedSignal("CloakSeen"):Connect(later),
+	}
 end
 
 -- Measures every mech again, and puts one arc somewhere on each one whose weapons are jammed.
@@ -120,7 +160,8 @@ local function blast(explosion: Explosion)
 			break
 		end
 	end
-	if Bursts.show(ShotFx.hits.Wreck, UP + at, height / HEIGHT, { floor = Bursts.floor(at) }) then
+	-- Mechs rarely explode, and whoever shot one from afar has to see it.
+	if Bursts.show(ShotFx.hits.Wreck, UP + at, height / HEIGHT, { floor = Bursts.floor(at), always = true }) then
 		explosion.Visible = false
 	end
 	GameSounds.play("Explode", at)
@@ -151,6 +192,9 @@ function AbilityEffects.start()
 				end
 			end),
 		}
+		for _, connection in watchCloak(mech) do
+			table.insert(watches[mech], connection)
+		end
 	end
 	mechs.ChildAdded:Connect(watch)
 	mechs.ChildRemoved:Connect(function(mech)

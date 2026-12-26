@@ -1,0 +1,110 @@
+"""Hands a map's ground to arena_export.py: python3 pack.py <map>
+
+Reads what land.py and dress.py wrote. Fills the open ground (open_ground.py), and writes <map>/land.npz and <map>/looks.json, then
+the modules for Studio into <map>/studio/.
+"""
+
+import json
+import sys
+
+import folders
+import numpy as np
+from scipy.spatial import cKDTree
+
+import arena_export
+import open_ground
+from looks import CRUST, LOOKS, MEASURED, mixed, rgb, shaded, usual
+
+# What the ground of each map is made of in Roblox: its main ground, and its second one.
+MAIN = {"glacier": "Snow", "fairground": "LeafyGrass", "watch_hill": "LeafyGrass"}
+SECOND = {"salt": "Limestone", "ice": "Ice", "water": "Pavement", "lava": "CrackedLava", "acid": "Pavement"}
+# What the patches are made of where it isn't a cracked crust.
+MEADOW = ("fairground", "watch_hill")
+# How high water and acid stand, on the map of 6,400 studs. The lava in the middle of its crater is level at this height.
+POOL = {"fairground": -8, "slag_works": -11}
+LAVA, CRATER = -70, 700
+
+
+def cracked(ice):
+    """The ice without its cracks and snowdrifts, where the snow of the ground shows. Plain ice looks like plastic from far away."""
+    axis = np.linspace(-3200, 3200, len(ice))
+    x, y = np.meshgrid(axis, axis)
+    noise = lambda size, seed: arena_export.noise(ice.shape, size, seed)
+    spots = np.c_[(x + noise(90, 31) * 22).ravel(), (y + noise(90, 32) * 22).ravel()]
+    lines = np.zeros(ice.shape, bool)
+    # Between the plates of ice: long cracks that are wide, and short ones that come and go.
+    for plate, wide, some in ((190, 5, -9), (75, 4.2, 0.35)):
+        steps = np.arange(-3300, 3300, plate)
+        middles = np.stack(np.meshgrid(steps, steps), -1).reshape(-1, 2)
+        middles = middles + np.random.default_rng(plate).uniform(-0.45, 0.45, middles.shape) * plate
+        near = cKDTree(middles).query(spots, k=2, workers=-1)[0].reshape(*ice.shape, 2)
+        lines |= (near[..., 1] - near[..., 0] < wide) & (noise(240, plate) > some)
+    drifts = noise(330, 33) + noise(80, 34) * 0.4 > 0.62
+    return ice & ~lines & ~drifts
+
+
+def looks(name):
+    look, found = LOOKS[name], usual(name)
+    ground, road, rock = found["ground"], found["road"], found["rock"]
+    main = MAIN.get(name, "Sand"), ground
+    # In the order of arena_ground.luau.
+    kinds = [
+        main,
+        ("Ground", mixed(ground, road, 0.45)),
+        ("Mud", road),
+        # What many mechs drove on is paler.
+        ("Salt", shaded(road, 1.18)),
+        ("Rock", rock),
+        ("Slate", shaded(rock, 0.86)),
+        ("Basalt", shaded(rock, 1.2)),
+        main,
+        ("Grass" if name in MEADOW else "Sandstone", mixed(ground, *CRUST[name])),
+        ("Cobblestone", mixed(ground, rock, 0.55)),
+    ]
+    # The id in src/shared/Maps.luau, such as DryDock.
+    out = {"id": name.title().replace("_", "")}
+    if look["second"]:
+        kind, color, _, glow = look["second"]
+        kinds[arena_export.SECOND] = SECOND[kind], glow or color
+        if name in POOL:
+            out["pool"] = {"height": POOL[name], "color": [round(v) for v in rgb(color)]}
+    right = MEASURED.get(name, {})
+    out["kinds"] = [(material, right.get(material) or [round(v) for v in rgb(code, material)]) for material, code in kinds]
+    return out
+
+
+def main(name):
+    run = folders.run(name)
+    ground = np.load(run + "ground.npz")
+    height, second = ground["h"].astype(float), ground["look"] > 0
+    if name == "caldera":
+        axis = np.linspace(-3200, 3200, len(height))
+        crater = np.hypot(axis[None, :], axis[:, None]) < CRATER
+        height = np.where(second & crater, np.maximum(height, LAVA), height)
+    if name == "glacier":
+        second = cracked(second)
+    from land import SIDE
+    from importlib import import_module
+
+    roads = []
+    lines = np.load(run + "lines.npy", allow_pickle=True)
+    for number, ((half, _), line) in enumerate(zip(import_module(f"specs.{name}").ROADS, lines)):
+        roads.append(np.c_[line[:, :2], np.full(len(line), number), np.full(len(line), half <= SIDE)])
+    look = looks(name)
+    with open(run + "looks.json", "w") as file:
+        json.dump(look, file, indent=1)
+    land = dict(
+        h=height,
+        slope=ground["slope"],
+        road=ground["road"],
+        roads=np.concatenate(roads).astype(float),
+        pads=np.load(run + "pads.npy"),
+        sites=ground["sites"],
+        **({"second": second} if second.any() else {}),
+    )
+    open_ground.fill(name, land, look["kinds"])
+    arena_export.main(run + "land.npz", run + "studio", run + "looks.json")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])

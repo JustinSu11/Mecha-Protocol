@@ -3,6 +3,7 @@
 -- admins, and the server checks every press again. Built from the design in docs/screens/admin/.
 -- Everyone runs the announcement banner, because announcements reach every player.
 local CollectionService = game:GetService("CollectionService")
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -10,6 +11,7 @@ local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 -- First, so it notes the time the scripts started before the other modules load. See its top.
 local MoveTest = require(script.Parent:WaitForChild("MoveTest"))
+local Announcement = require(script.Parent:WaitForChild("Announcement"))
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local AdminActions = require(Shared:WaitForChild("AdminActions"))
 local Crates = require(Shared:WaitForChild("Crates"))
@@ -17,7 +19,6 @@ local EdgeColumn = require(Shared:WaitForChild("EdgeColumn"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local ScreenFit = require(Shared:WaitForChild("ScreenFit"))
 local UiText = require(Shared:WaitForChild("UiText"))
-local GameSounds = require(script.Parent:WaitForChild("GameSounds"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local Pad = require(script.Parent:WaitForChild("Pad"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
@@ -41,9 +42,11 @@ local NARROW, LIST_SHARE = 700, 0.35
 local NOTE_WIDTH, PICK_WIDTH = 100, 160
 -- The left thumb steers in this much of the bottom of a phone.
 local THUMB = 96
-local TOAST_FOR, BANNER_FOR = 4, 8
+local TOAST_FOR = 4
 -- Seconds between two reloads of the player list while it shows.
 local RELOAD_EVERY = 2
+-- Its place in the hangar's menu, after all others.
+local MENU_ORDER = 9
 -- How long a switch takes to slide, the same as the window's pop.
 local SLIDE = TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 
@@ -352,53 +355,6 @@ local function uptime(seconds: number): string
 	return if minutes < 60 then `{minutes} min` else `{math.floor(minutes / 60)} h {minutes % 60} min`
 end
 
--- The bar at the top of everyone's screen that shows an admin's announcement.
-local function startBanner(player: Player)
-	local event = ReplicatedStorage:WaitForChild("AdminAnnounce", math.huge)
-	if not event or not event:IsA("RemoteEvent") then
-		return
-	end
-	local gui = Instance.new("ScreenGui")
-	TvScale.fit(gui)
-	gui.Name = "AdminAnnouncement"
-	gui.DisplayOrder = 5
-	gui.ResetOnSpawn = false
-	local label = Ui.label(gui, "", 20, Ui.fonts.strong)
-	label.AnchorPoint = Vector2.new(0.5, 0)
-	label.Position = UDim2.new(0.5, 0, 0, 12)
-	label.Size = UDim2.new(1, -40, 0, 0)
-	label.BackgroundTransparency = 0
-	label.TextXAlignment = Enum.TextXAlignment.Center
-	label.Visible = false
-	label.BackgroundColor3 = Ui.colors.plate
-	Ui.corner(label, 14)
-	Ui.stroke(label)
-	Ui.pad(label, 18, 12)
-	Ui.fitText(label)
-	local limit = Instance.new("UISizeConstraint")
-	limit.MaxSize = Vector2.new(760, math.huge)
-	limit.Parent = label
-	gui.Parent = player:WaitForChild("PlayerGui")
-	local shownAt = 0
-	event.OnClientEvent:Connect(function(from: unknown, text: unknown)
-		if type(from) ~= "string" or type(text) ~= "string" then
-			return
-		end
-		-- Plain text, so a message can't change how the banner looks.
-		label.Text = `{from}: {text}`
-		label.Visible = true
-		Ui.pop(label)
-		GameSounds.play("Announce")
-		local at = os.clock()
-		shownAt = at
-		task.delay(BANNER_FOR, function()
-			if shownAt == at then
-				label.Visible = false
-			end
-		end)
-	end)
-end
-
 local shownFrame: Frame? = nil
 
 -- Whether the window is open.
@@ -408,7 +364,7 @@ end
 
 function AdminScreen.start()
 	local player = Players.LocalPlayer
-	task.spawn(startBanner, player)
+	task.spawn(Announcement.start, player)
 	-- The server marks admins as they join. Nobody else gets the panel built at all.
 	while player:GetAttribute("Admin") ~= true do
 		player:GetAttributeChangedSignal("Admin"):Wait()
@@ -435,10 +391,25 @@ function AdminScreen.start()
 	Ui.flat(open)
 	open.BackgroundColor3 = PURPLE
 	open.TextColor3 = Ui.colors.ink
+	-- On foot in the hangar it is the last button in the menu instead, because Justin wants only three at the left edge.
+	local folded = HangarMenu.edgeButton(gui, "ADMIN")
+	local setFolded = HangarMenu.addEdge(folded, MENU_ORDER)
+	local isFolded = false
 	-- The builder and the crate scene turn prompts off while they are up, and the button would cover the builder's bar.
-	-- It would also cover the heading of a hangar window or the leaderboard.
+	-- It would also cover the heading of a hangar window, the leaderboard or the match results.
 	RunService.PreRender:Connect(function()
-		open.Visible = ProximityPromptService.Enabled and not HangarMenu.isOpen() and not Tablet.isOpen()
+		if isFolded ~= HangarMenu.isOnFoot() then
+			isFolded = not isFolded
+			setFolded(isFolded)
+		end
+		open.Visible = ProximityPromptService.Enabled
+			and not HangarMenu.isOpen()
+			and not HangarMenu.showsResults()
+			and not Tablet.isOpen()
+			and not isFolded
+		-- A controller's View looks at the front window first and picked this one. It should land on the shop. On foot this
+		-- button is in the menu, where the D-pad reaches it.
+		open.Selectable = GuiService.SelectedObject ~= nil
 	end)
 
 	local stage = Instance.new("Frame")
@@ -1153,16 +1124,16 @@ function AdminScreen.start()
 		local state = ReplicatedStorage:FindFirstChild("MatchState")
 		local phase = state and state:GetAttribute("Phase")
 		local timeLeft = state and state:GetAttribute("TimeLeft")
-		local ready = state and state:GetAttribute("Ready")
-		local needed = state and state:GetAttribute("Needed")
+		local players = state and state:GetAttribute("Players")
+		local joining = state and state:GetAttribute("Bots")
 		local clock = if typeof(timeLeft) == "number" then UiText.clock(timeLeft) else ""
 		phaseText.Text = if phase == "Break"
-			then `Break · next fight in {clock}`
+			then if timeLeft == 0 then "Break · no match starting yet" else `Break · next fight in {clock}`
 			elseif phase == "Fight" then `Fighting · {clock} left`
 			elseif typeof(phase) == "string" then `{phase} · {clock}`
 			else "No match yet"
-		readyText.Text = if typeof(ready) == "number" and typeof(needed) == "number"
-			then `{ready} squads ready of {needed} needed`
+		readyText.Text = if typeof(players) == "number" and typeof(joining) == "number"
+			then `{players} players waiting, {joining} bots`
 			else ""
 		local set = state and state:GetAttribute("AdminBots")
 		botText.Text = AdminActions.botsLine(if typeof(set) == "number" then set else nil)
@@ -1315,7 +1286,7 @@ function AdminScreen.start()
 			end
 		end
 		local hud = playerGui:FindFirstChild("MatchHud")
-		for _, name in { "MatchPlate", "SquadScores", "NextMatch", "Skip" } do
+		for _, name in { "MatchPlate", "SquadScores", "NextMatch", "LevelAndScrap", "Skip" } do
 			avoid(hud and hud:FindFirstChild(name, true))
 		end
 		local weapons = playerGui:FindFirstChild("WeaponBar")
@@ -1328,17 +1299,19 @@ function AdminScreen.start()
 			avoid(control)
 		end
 		local screen = TvScale.size(gui)
-		local corner = EdgeColumn.admin(screen.X, screen.Y, HangarMenu.tall())
-		local home: ScreenFit.Box = { x = corner.x, y = corner.y, width = 96, height = 44 }
+		local x, y = EdgeColumn.admin(screen.X, screen.Y)
+		local home: ScreenFit.Box = { x = x, y = y, width = 96, height = 44 }
 		open.Position = UDim2.fromOffset(ScreenFit.free(home, blockers, screen.X, screen.Y - THUMB, 8))
 	end)
-	open.Activated:Connect(function()
+	local function toggle()
 		frame.Visible = not frame.Visible
 		if frame.Visible then
 			Ui.pop(frame)
 			pick(current)
 		end
-	end)
+	end
+	open.Activated:Connect(toggle)
+	folded.Activated:Connect(toggle)
 	Pad.onBack(window.close, function()
 		frame.Visible = false
 		closeCover()

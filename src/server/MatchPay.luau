@@ -3,6 +3,7 @@
 -- it right away, because they may leave before the match ends. If their squad wins without them, the rest follows.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Achievements = require(ReplicatedStorage.Shared.Achievements)
+local BestStat = require(ReplicatedStorage.Shared.BestStat)
 local BuildRules = require(ReplicatedStorage.Shared.BuildRules)
 local FriendBonus = require(ReplicatedStorage.Shared.FriendBonus)
 local Levels = require(ReplicatedStorage.Shared.Levels)
@@ -12,7 +13,7 @@ local Fights = require(script.Parent.Fights)
 local FriendsHere = require(script.Parent.FriendsHere)
 local Funnels = require(script.Parent.Funnels)
 local PlayerData = require(script.Parent.PlayerData)
-local Scavenging = require(script.Parent.Scavenging)
+local RandomItemPolicy = require(script.Parent.RandomItemPolicy)
 local ServerBoosts = require(script.Parent.ServerBoosts)
 local Showcase = require(script.Parent.Showcase)
 
@@ -20,6 +21,8 @@ local MatchPay = {}
 
 -- What each player got for the match so far, before boosts.
 local paid: { [Player]: Rewards.Payout } = {}
+-- Each player's best numbers from before this match, so a second pick in it compares with the same ones.
+local bests: { [Player]: BestStat.Stats } = {}
 
 -- Forgets what a player got for the last match.
 local function forget(player: Player)
@@ -27,6 +30,10 @@ local function forget(player: Player)
 		player:SetAttribute(`Earned{name}`, nil)
 	end
 	player:SetAttribute("Won", nil)
+	for _, name in { "", "Value", "Title", "Note" } do
+		player:SetAttribute(`EarnedBest{name}`, nil)
+	end
+	player:SetAttribute("EarnedStats", nil)
 end
 
 local function rank(player: Player, mech: Model, build: BuildRules.Build?)
@@ -47,23 +54,53 @@ local function rank(player: Player, mech: Model, build: BuildRules.Build?)
 	end)
 end
 
+-- Publishes the one number the results show big. Call it again when the numbers have changed.
+local function highlight(player: Player, mech: Model)
+	local mine, others = Fights.stats(mech)
+	local save = PlayerData.get(player)
+	if not mine or not save then
+		return
+	end
+	-- The small numbers beside it on the results, in this order.
+	player:SetAttribute("EarnedStats", `{mine.kills} {mine.parts} {mine.damage} {mine.survived}`)
+	bests[player] = bests[player] or BestStat.bests(save.feats)
+	local pick = BestStat.pick(mine, others, bests[player])
+	player:SetAttribute("EarnedBest", if pick then pick.id else nil)
+	player:SetAttribute("EarnedBestValue", if pick then pick.value else nil)
+	player:SetAttribute("EarnedBestTitle", if pick then pick.title else nil)
+	player:SetAttribute("EarnedBestNote", if pick then pick.note else nil)
+	PlayerData.recordBests(player, mine)
+end
+
+-- Gives a player a match's Scrap and XP, and returns the XP that counted for their account level. `xp` has the boosts
+-- in it and `unboosted` doesn't. Every level gives a crate and an XP boost costs Robux, so where paid random items
+-- aren't allowed, what the boost added only counts for the season.
+local function earn(player: Player, scrap: number, xp: number, unboosted: number): number
+	local counts = if RandomItemPolicy.allows(player) then xp else unboosted
+	PlayerData.earn(player, scrap, counts, xp - counts)
+	return counts
+end
+
 -- Pays for the whole match. `won` is nothing while the player's squad can still win. `build` is what they launched with.
 local function pay(player: Player, mech: Model, build: BuildRules.Build?, won: boolean?)
 	local isWin = won == true
 	local normal = Fights.payout(mech, isWin)
 	paid[player] = normal
-	-- Server boosts, Overtime and friends on the server add to the normal pay, never to the Scrap still held from the arena.
-	local payout = ServerBoosts.apply(normal)
+	-- Server boosts, Overtime and friends on the server add to the normal pay.
+	local payout = ServerBoosts.apply(normal, player)
 	local overtime = PlayerData.useOvertime(player, normal.scrap)
 	local friends = FriendBonus.scrap(normal.scrap, FriendsHere.count(player))
-	local scrap = payout.scrap + overtime + friends + Scavenging.held(mech)
+	local scrap = payout.scrap + overtime + friends
 	local save = PlayerData.get(player)
-	local xp = if save then Levels.matchXp(save.xp, payout.xp) else payout.xp
-	PlayerData.earn(player, scrap, xp)
+	local before = if save then save.xp else nil
+	local boosted = if before then Levels.matchXp(before, payout.xp) else payout.xp
+	local unboosted = if before then Levels.matchXp(before, normal.xp) else normal.xp
+	local xp = earn(player, scrap, boosted, unboosted)
 	player:SetAttribute("EarnedScrap", scrap)
 	player:SetAttribute("EarnedOvertime", overtime)
 	player:SetAttribute("EarnedFriends", friends)
 	player:SetAttribute("EarnedXP", xp)
+	highlight(player, mech)
 	-- Only for the results card. The server already paid the win out.
 	player:SetAttribute("Won", isWin)
 	local feats = Fights.feats(mech, isWin)
@@ -106,15 +143,15 @@ end
 local function payRest(player: Player, mech: Model, before: Rewards.Payout, won: boolean)
 	local normal = Rewards.rest(Fights.payout(mech, won), before)
 	if normal.scrap > 0 or normal.xp > 0 then
-		local rest = ServerBoosts.apply(normal)
+		local rest = ServerBoosts.apply(normal, player)
 		local overtime = if earned(player, "EarnedOvertime") > 0 then normal.scrap else 0
 		local friends = FriendBonus.scrap(normal.scrap, FriendsHere.count(player))
 		local scrap = rest.scrap + overtime + friends
-		PlayerData.earn(player, scrap, rest.xp)
+		local xp = earn(player, scrap, rest.xp, normal.xp)
 		player:SetAttribute("EarnedScrap", earned(player, "EarnedScrap") + scrap)
 		player:SetAttribute("EarnedFriends", earned(player, "EarnedFriends") + friends)
 		player:SetAttribute("EarnedOvertime", earned(player, "EarnedOvertime") + overtime)
-		player:SetAttribute("EarnedXP", earned(player, "EarnedXP") + rest.xp)
+		player:SetAttribute("EarnedXP", earned(player, "EarnedXP") + xp)
 	end
 	if not won then
 		return
@@ -128,8 +165,8 @@ local function payRest(player: Player, mech: Model, before: Rewards.Payout, won:
 	end
 end
 
--- Call when a player's mech is destroyed. `isAlone` is whether nobody is left in the squad to win it. Safe to call on
--- every tick.
+-- Call when a player's mech is destroyed, or when they leave the game in the middle of a match. `isAlone` is
+-- whether nobody who is left can win it for them. Safe to call on every tick.
 function MatchPay.out(player: Player, mech: Model, build: BuildRules.Build?, isAlone: boolean)
 	if not paid[player] then
 		pay(player, mech, build, if isAlone then false else nil)
@@ -143,6 +180,8 @@ function MatchPay.finish(player: Player, mech: Model, build: BuildRules.Build?, 
 		pay(player, mech, build, won)
 		return
 	end
+	-- They are out, but their last shots and everyone else's numbers went on.
+	highlight(player, mech)
 	payRest(player, mech, before, won)
 	if not wasAlone then
 		Funnels.result(player, won, build)
@@ -152,6 +191,7 @@ end
 -- Forgets the last match.
 function MatchPay.clear()
 	table.clear(paid)
+	table.clear(bests)
 end
 
 -- Call when a new match starts, with everyone on the server. Those who sit it out would see the last match's card at
@@ -161,6 +201,12 @@ function MatchPay.begin(players: { Player })
 	for _, player in players do
 		forget(player)
 	end
+end
+
+-- `begin` for one player who comes late. What everyone else got stays.
+function MatchPay.join(player: Player)
+	paid[player], bests[player] = nil, nil
+	forget(player)
 end
 
 return MatchPay

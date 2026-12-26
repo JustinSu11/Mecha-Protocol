@@ -29,10 +29,11 @@ for id, part in Parts.list do
 		assert(isBlock or snap.face ~= part.mount, `{id} has a snap where it joins its parent`)
 	end
 end
--- The Junk-Grade parts: those of the MVP in the design doc without the plate, the shield, the arched spider leg, the three newer kinds of legs, and the
--- railgun, scattergun, splash launcher, mortar, flak, missile and seeker, the repair beam, the two ability
--- parts, the drone and the five kinds of rod. tests/chassis.luau checks the body blocks.
-for kind, count in { Structure = 6, Movement = 9, Weapon = 12, Utility = 6 } do
+-- The Junk-Grade parts: those of the MVP in the design doc without the plate, the shield, the arched spider leg, the
+-- three newer kinds of legs, the rotor, the wing and the railgun, scattergun, splash launcher, mortar, flak, missile and
+-- seeker, the repair beam, the three ability parts, the drone and the five kinds of rod. tests/chassis.luau checks the
+-- body blocks.
+for kind, count in { Structure = 6, Movement = 10, Weapon = 12, Utility = 7 } do
 	assert(kinds[kind] == count, `Expected {count} {kind} parts, got {kinds[kind]}`)
 end
 

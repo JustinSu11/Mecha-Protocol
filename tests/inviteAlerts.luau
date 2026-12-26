@@ -65,11 +65,15 @@ local ReplicatedStorage = {
 		return remotes[name]
 	end,
 }
+-- The cards' screens, by name.
+local screens: { [string]: any } = {}
 local player = {
 	UserId = 1,
 	WaitForChild = function()
 		return {
-			FindFirstChild = function() end,
+			FindFirstChild = function(_, name: string)
+				return screens[name]
+			end,
 		}
 	end,
 }
@@ -85,19 +89,36 @@ local services: { [string]: any } = {
 
 -- The card of each alert, by the name of its screen.
 local cards: { [string]: any } = {}
+-- Whether the screen has room for one card only, and below what each card was told to stand.
+local isPhone = false
+local reached: { [string]: number } = {}
 local InviteAlert = {
 	create = function(name: string)
-		local card = thing({ Visible = false, Position = { Y = { Offset = 0 } }, Size = { Y = { Offset = 0 } } })
+		local card = thing({ Visible = false, Position = { Y = { Offset = 60 } }, Size = { Y = { Offset = 100 } } })
 		cards[name] = card
+		local attributes: { [string]: any } = {}
+		screens[name] = {
+			SetAttribute = function(_, key: string, value: any)
+				attributes[key] = value
+			end,
+			GetAttribute = function(_, key: string)
+				return attributes[key]
+			end,
+		}
 		return {
-			gui = thing({ SetAttribute = function() end }),
+			gui = screens[name],
 			card = card,
 			from = thing(),
 			name = thing(),
 			fill = thing(),
 			no = thing({ Activated = signal() }),
 			join = thing({ Activated = signal() }),
-			place = function() end,
+			place = function(above: number)
+				reached[name] = above
+			end,
+			isAlone = function()
+				return isPhone
+			end,
 		}
 	end,
 }
@@ -236,4 +257,22 @@ look()
 squad, clan = shows()
 assert(not squad and not clan, "an invite stays over the builder")
 
-print("Invites wait until the builder closes")
+prompts.Enabled = true
+look()
+look()
+assert(reached.SquadAlert == 160, "the squad's card doesn't stand below the clan's")
+
+-- A phone on its side has room for one card. The squad's goes first, and then the clan's still has its turn.
+isPhone = true
+look()
+look()
+squad, clan = shows()
+assert(squad and not clan, "two invites lie on top of each other on a phone")
+assert(reached.SquadAlert == 0, "the squad's card leaves room for one that isn't there")
+now += 61
+look()
+look()
+squad, clan = shows()
+assert(not squad and clan, "the clan's invite doesn't come after the squad's")
+
+print("Invites wait until the builder closes, and for each other on a phone")

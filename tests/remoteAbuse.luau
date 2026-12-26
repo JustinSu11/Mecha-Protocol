@@ -118,9 +118,15 @@ local world = StandIns.server({
 			return {}
 		end,
 	}),
+	["server/Outfits"] = watched(
+		"Outfits",
+		{ start = function() end },
+		{ of = { "", nil, {} }, wear = { true }, offer = { true }, share = { "ABCDEFGH" } }
+	),
+	["server/MatchFinder"] = watched("MatchFinder", {}, { home = { true }, leave = { true } }),
 	["server/PilotFiles"] = watched("PilotFiles", { knows = yes }, { here = { {} }, of = { {} } }),
 	["server/PlayTime"] = watched("PlayTime", {}),
-	["server/Scavenging"] = watched("Scavenging", {}),
+	["server/Queue"] = watched("Queue", {}, { join = { true } }),
 	["server/Showcase"] = watched("Showcase", { start = function() end, knows = yes }, {
 		board = { {} },
 		browse = { {} },
@@ -143,6 +149,7 @@ local world = StandIns.server({
 		end,
 	},
 	["server/Tracking"] = StandIns.silent(),
+	["server/TryDrive"] = watched("TryDrive", { forget = function() end }, { stop = { true } }),
 	["server/Weapons"] = watched("Weapons", { onPunch = function() end, onSpill = function() end }, { fire = { {} } }),
 })
 
@@ -377,6 +384,12 @@ for _, entry in remotes do
 		local count = random(5)
 		send({ anything(), anything(), anything(), anything(), anything() }, count)
 	end
+	-- Everyone has two mechs, so some garbage names the cheater's own other one, which is theirs to pick.
+	if name == "SelectMech" then
+		local mine = assert(PlayerData.get(cheater))
+		assert(mine.builds[mine.selected], "SelectMech picked a mech they don't have")
+		before[2].selected = mine.selected
+	end
 	if not same(before, snapshot()) then
 		report(`{name} changes a save or another player's mech`, "after garbage")
 	end
@@ -396,6 +409,7 @@ local REAL: { [string]: { any } } = {
 	Clan = { "info" },
 	Crouch = { true },
 	Downtime = { "Watch" },
+	Fight = { true },
 	Fire = { Vector3.new(1, 2, 3), 1, block, Vector3.new(0, 0, 0) },
 	FuseParts = { "SalvageCannon", { JunkCannon = 10 } },
 	LeaveMech = {},
@@ -404,14 +418,16 @@ local REAL: { [string]: { any } } = {
 	MarkForbidden = { "" },
 	OpenCrate = { "Rustbox", "Weapon", true },
 	OrderEmotes = { {} },
+	Outfit = { "open" },
 	PickWeapon = { "Railgun" },
 	QuickTravel = { "Shop" },
-	Repair = {},
 	SaveBuild = { {} },
 	SaveSchemes = { {} },
+	SaveSettings = { {} },
 	ScreenOpened = { "Shop" },
 	InputUsed = { "Touch" },
 	SelectMech = { 1 },
+	SetPartGoal = { "JunkCannon" },
 	Skate = {},
 	SkipFirstFight = {},
 	SpareParts = {},
@@ -420,8 +436,10 @@ local REAL: { [string]: { any } } = {
 	SquadSign = { "look" },
 	Stats = { "here" },
 	Tablet = { "board" },
-	Thrust = { true },
+	Thrust = { Vector3.new(0, 0, -1) },
+	TestDrive = { true },
 	TradePart = { "buy", "JunkCannon" },
+	TryPart = { "SalvageCannon" },
 	Watch = { 1 },
 	WearLook = { "" },
 	WearTitle = { "" },
@@ -453,6 +471,18 @@ for _, entry in remotes do
 	docked = name ~= "LeaveMech"
 	if name == "SaveBuild" then
 		args = { StandIns.copy(save.builds[save.selected]) }
+	end
+	-- A real call in which one number is none. The garbage above only hits these by luck.
+	for index, value in args do
+		if type(value) == "number" then
+			for _, wrong in { nan, inf, -inf } do
+				local swapped = table.clone(args)
+				swapped[index] = wrong
+				world.now += 100
+				call(name, remote, swapped, #args)
+				world.pass(0)
+			end
+		end
 	end
 	local function marks(): string
 		local attributes = {}

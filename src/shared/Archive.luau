@@ -29,6 +29,9 @@ Archive.BOARD_SIZE = 50
 -- An upload is hidden once this many different players reported it, so one player alone can't hide a build.
 local HIDDEN_AFTER = 3
 local LONGEST_ID = 50
+-- No name is longer than this in bytes, with room for spaces around it. Trimming a much longer text of spaces would
+-- freeze the server.
+local LONGEST_RAW = 200
 local SETTLE_TRIES = 5
 local WEEK = 7 * 24 * 60 * 60
 -- 1 January 1970 was a Thursday, so weeks that start on Monday at 00:00 UTC start 4 days later.
@@ -62,7 +65,7 @@ end
 
 -- A name a player typed, with spaces trimmed. Returns nothing if it is empty or too long.
 function Archive.readName(raw: unknown): string?
-	if type(raw) ~= "string" then
+	if type(raw) ~= "string" or #raw > LONGEST_RAW then
 		return nil
 	end
 	local name = string.match(raw, "^%s*(.-)%s*$") or ""
@@ -220,7 +223,7 @@ function Archive.ghosts(build: BuildRules.Build, owned: { [string]: number }): {
 end
 
 -- The ways to move that the archive can be filtered by. Each is how the types of its parts end.
-Archive.MOVEMENT = { "Leg", "Wheel", "Track", "HoverPad" }
+Archive.MOVEMENT = { "Leg", "Wheel", "Track", "Rotor", "Wing" }
 
 -- Whether a build has a movement part of that type. Mechs can mix several.
 function Archive.movesBy(build: BuildRules.Build, movement: string): boolean

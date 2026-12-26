@@ -6,8 +6,10 @@ local Achievements = require(ReplicatedStorage.Shared.Achievements)
 local Damage = require(ReplicatedStorage.Shared.Damage)
 local FirstFight = require(ReplicatedStorage.Shared.FirstFight)
 local MechDrive = require(ReplicatedStorage.Shared.MechDrive)
+local Pace = require(ReplicatedStorage.Shared.Pace)
 local Parts = require(ReplicatedStorage.Shared.Parts)
 local Passives = require(ReplicatedStorage.Shared.Passives)
+local Blades = require(script.Parent.Blades)
 local Contact = require(script.Parent.Contact)
 local MechHealth = require(script.Parent.MechHealth)
 local RamSpeed = require(script.Parent.RamSpeed)
@@ -20,6 +22,9 @@ type Motion = { position: Vector3, velocity: Vector3, spin: Vector3 }
 local REPEAT_AFTER = 0.5
 -- No part counts as moving faster than this, whatever a player's device reports.
 local TOP_SPEED = 300
+-- Driving counts for less than it is, because mechs drive `Pace` times faster than the damage of a hit was tuned for.
+-- They fall and spin as fast as they always did.
+local DRIVING = Vector3.new(1 / Pace, 1, 1 / Pace)
 
 -- How each mech moved before the latest physics step. A hit has already slowed it down by the time Touched runs.
 local before: { [Model]: Motion } = {}
@@ -52,10 +57,10 @@ local function motionOf(mech: Model): Motion
 	return { position = motion.position, velocity = velocity, spin = spin }
 end
 
--- How fast a mech was moving along `direction` at the point where it was hit. Far out on a spinning mech that is
--- faster than near its middle.
+-- How fast a mech was moving along `direction` at the point where it was hit, as the damage counts it. Far out on a
+-- spinning mech that is faster than near its middle.
 local function approach(motion: Motion, at: Vector3, direction: Vector3): number
-	local velocity = motion.velocity + motion.spin:Cross(at - motion.position)
+	local velocity = motion.velocity * DRIVING + motion.spin:Cross(at - motion.position)
 	return math.clamp(velocity:Dot(direction), -TOP_SPEED, TOP_SPEED)
 end
 
@@ -74,6 +79,12 @@ local function shareDealt(mech: Model, motion: Motion): number
 	local share = if MechHealth.hasPassive(mech, "Crush") then Passives.CRUSH_SHARE else 1
 	local own = mech:GetAttribute(if MechDrive.isSkating(mech) then "SkateSpeed" else "Speed")
 	if typeof(own) == "number" and MechHealth.hasPassive(mech, "Ramjet") then
+		local air = mech:GetAttribute("AirSpeed")
+		local root = mech.PrimaryPart
+		-- Off the ground, its rotors or wings are what carry it.
+		if typeof(air) == "number" and air > 0 and root and not MechDrive.grounded(mech, root) then
+			own = air
+		end
 		local velocity = motion.velocity
 		share *= Passives.ramjet(Vector3.new(velocity.X, 0, velocity.Z).Magnitude, own)
 	end
@@ -182,7 +193,7 @@ local function touched(mech: Model, block: BasePart, other: BasePart)
 	for _, hit in hits do
 		if hit.damage > 0 then
 			MechHealth.hitPart(hit.mech, hit.index, hit.damage, hit.by, meansOf(hit.with))
-			if shreds(hit.with) then
+			if shreds(hit.with) and MechHealth.mayHurt(hit.by, hit.mech) then
 				MechHealth.shred(hit.mech, hit.index)
 			end
 		end
@@ -216,6 +227,7 @@ function Collisions.add(mech: Model)
 	end
 	-- Repairs can add parts later.
 	mech.ChildAdded:Connect(watch)
+	Blades.add(mech, clashes)
 end
 
 return Collisions

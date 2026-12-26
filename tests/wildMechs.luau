@@ -4,7 +4,6 @@ local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
 local serde = require("@lune/serde")
-local Boost = require("../src/shared/Boost")
 local Brackets = require("../src/shared/Brackets")
 local BuildEdit = require("../src/shared/BuildEdit")
 local BuildRules = require("../src/shared/BuildRules")
@@ -14,6 +13,7 @@ local Damage = require("../src/shared/Damage")
 local Flight = require("../src/shared/Flight")
 local MechLayout = require("../src/shared/MechLayout")
 local MechStats = require("../src/shared/MechStats")
+local Pace = require("../src/shared/Pace")
 local Parts = require("../src/shared/Parts")
 local Repair = require("../src/shared/Repair")
 local SaveRecord = require("../src/shared/SaveRecord")
@@ -174,20 +174,21 @@ for number, build in mechs do
 		end
 		local chance = random(20)
 		if chance == 1 and alive() then
-			local scrap = random(200)
-			local spent = Repair.step(state, random(), scrap)
-			check(spent >= 0 and spent <= scrap + 1e-6, `A repair cost {spent} of {scrap} Scrap`)
+			-- What a small mech's destruction gives back.
+			local given = random(2000)
+			local _, restored = Repair.mend(state, given)
+			check(restored >= 0 and restored <= given + 1e-6, `A repair of {given} gave {restored} health`)
 			fine()
 		elseif chance == 2 and alive() then
 			Damage.refillShield(state, Damage.SHIELD_WAIT, random() * 3)
 			Damage.restoreShield(state)
 			fine()
 		end
-		-- Halfway through, a squad's repairs make it whole again, once.
+		-- Halfway through, destroying a bigger mech makes it whole again, once.
 		if not repaired and alive() and hits > 3 and Damage.powerLeft(state) < 0.7 then
 			repaired = true
-			timed("Repair.step", function()
-				return Repair.step(state, 1e9, math.huge), 0
+			timed("Repair.mend", function()
+				return Repair.mend(state, math.huge), 0
 			end)
 			check(Repair.next(state) == nil and Repair.condition(state) > 1 - 1e-9, "A repaired mech isn't whole")
 			check(math.abs(Damage.powerLeft(state) - 1) < 1e-9, "A repaired mech is missing Power")
@@ -208,9 +209,8 @@ for number, build in mechs do
 		local result = Damage.hit(state, index, 1000)
 		check(result.dealt == 0 and #result.lost == 0, "A dead mech still takes hits")
 	end
-	local spent, joined = Repair.step(state, 1e9, math.huge)
-	local mended, gave = Repair.mend(state, 1e9)
-	check(spent == 0 and #joined == 0 and #mended == 0 and not gave, "A dead mech can be repaired")
+	local mended, gave = Repair.mend(state, math.huge)
+	check(#mended == 0 and gave == 0, "A dead mech can be repaired")
 	check(not Damage.restoreShield(state), "A dead mech gets its shield back")
 	check(same(state.health, healths) and same(state.attached, on), "A dead mech changed")
 
@@ -338,7 +338,7 @@ for _, id in sorted do
 	local part = Parts.list[id]
 	local punches = part.gun ~= nil and part.gun.punch == true
 	local shape =
-		`{table.concat(part.size, " ")} {part.mount} {part.mountHeight} {part.gap} {part.kind} {part.hover} {punches}`
+		`{table.concat(part.size, " ")} {part.mount} {part.mountHeight} {part.gap} {part.kind} {part.lifts} {punches}`
 	if not shapes[shape] then
 		shapes[shape] = true
 		table.insert(ids, id)
@@ -372,17 +372,29 @@ end
 -- Driving --------------------------------------------------------------------------------------------------------------
 
 local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
-local Tipping =
-	luau.load(fs.readFile("src/shared/Tipping.luau"), { environment = { Vector3 = Vector3, CFrame = CFrame } })()
+local Tipping = luau.load(fs.readFile("src/shared/Tipping.luau"), {
+	environment = {
+		Vector3 = Vector3,
+		CFrame = CFrame,
+		require = function(name: string)
+			assert(name == "./Pace", name)
+			return Pace
+		end,
+	},
+})()
 local modules: { [string]: any } = {
-	["./Boost"] = Boost,
 	["./Climb"] = Climb,
 	["./Flight"] = Flight,
+	["./Pace"] = Pace,
 	["./Parts"] = Parts,
 	["./Steering"] = Steering,
 	["./Tipping"] = Tipping,
 }
 -- Level ground at 0.
+-- What the ground is part of: no mech.
+local GROUND = {
+	FindFirstAncestorWhichIsA = function() end,
+}
 local MechDrive = luau.load(fs.readFile("src/shared/MechDrive.luau"), {
 	environment = {
 		require = function(name: string)
@@ -395,11 +407,11 @@ local MechDrive = luau.load(fs.readFile("src/shared/MechDrive.luau"), {
 			Gravity = 196.2,
 			Blockcast = function(_, start, _, way)
 				return if start.Position.Y + way.Y <= 0
-					then { Position = Vector3.zero, Distance = start.Position.Y - 0.5 }
+					then { Position = Vector3.zero, Distance = start.Position.Y - 0.5, Instance = GROUND }
 					else nil
 			end,
 			Raycast = function(_, from)
-				return { Position = Vector3.new(from.X, 0, from.Z) }
+				return { Position = Vector3.new(from.X, 0, from.Z), Instance = GROUND }
 			end,
 		},
 		RaycastParams = {
@@ -433,14 +445,16 @@ local function driven(stats: MechStats.Stats): (any, any, any, { [string]: any }
 			attributes[string.upper(string.sub(name, 1, 1)) .. string.sub(name, 2)] = value
 		end
 		attributes.CanCrouch = new.crouch
-		attributes.Push, attributes.FeetLow, attributes.FeetHigh =
-			vector(new.push), vector(new.feetLow), vector(new.feetHigh)
+		attributes.FeetLow, attributes.FeetHigh = vector(new.feetLow), vector(new.feetHigh)
+		attributes.PushAhead, attributes.PushBack = new.push.ahead, new.push.back
+		attributes.PushLeft, attributes.PushRight = new.push.left, new.push.right
 		attributes.SkateSpeed = if new.skate then new.skate.speed else 0
 		attributes.SkateHold = if new.skate then new.skate.hold else 0
 		attributes.SkateClimb = if new.skate then new.skate.climb else 0
 	end
 	set(stats)
 	local move, face = thing("LinearVelocity"), thing("AlignOrientation")
+	move.VectorVelocity = Vector3.zero
 	face.CFrame, face.MaxAngularVelocity = CFrame.new(), 1
 	local at = Vector3.new(0, stats.height + 1, 0)
 	local root: any = {
@@ -479,7 +493,7 @@ for number = 1, #mechs, 3 do
 	local direction = Vector3.new(random() - 0.5, 0, random() - 0.5)
 	local function drive(sinking: boolean)
 		for step = 1, 10 do
-			MechDrive.step(mech, direction, 0.05, step % 2 == 0, Vector3.zAxis, true, step % 3 == 0, sinking)
+			MechDrive.step(mech, direction, 0.05, Vector3.zAxis, step % 3 == 0, sinking)
 			steady(move.VectorVelocity, "Its velocity")
 			steady(move.MaxAxesForce, "Its force")
 			steady(face.CFrame, "Its facing")

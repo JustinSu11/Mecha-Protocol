@@ -7,6 +7,7 @@ local Bubble = require("../src/shared/Bubble")
 local Damage = require("../src/shared/Damage")
 local Parts = require("../src/shared/Parts")
 local FxImages = require("../src/shared/FxImages")
+local FxMeshes = require("../src/shared/FxMeshes")
 local Sets = require("../src/shared/Sets")
 local ShotFx = require("../src/shared/ShotFx")
 local Vfx = require("../src/shared/Vfx")
@@ -56,11 +57,11 @@ local function check(name: string, effect: Vfx.Effect)
 			assert(reason and #reason >= 20, `{name}: it has no {what}, and doesn't say why`)
 		end
 	end
-	assert(
-		byNumber[1] and byNumber[2] and byNumber[3] and byNumber[7],
-		`{name}: it needs a core, body, dark copy and tail`
-	)
-	local core, body, tail = byNumber[1][1], byNumber[2][1], byNumber[7][#byNumber[7]]
+	-- The honeycomb of a shield is the body of these two, and it is faint on purpose.
+	local isComb = name == "Ripple" or name == "ShieldBreak"
+	assert(byNumber[1] and byNumber[7], `{name}: it needs a core and a tail`)
+	assert(isComb or (byNumber[2] and byNumber[3]), `{name}: it needs a body and a dark copy`)
+	local core, tail = byNumber[1][1], byNumber[7][#byNumber[7]]
 	-- The core comes first and goes first, and the tail goes last, so the effect fades instead of popping off.
 	for _, layer in effect.layers do
 		assert(core.at <= layer.at and ends(core) <= ends(layer), `{name}: its core outlasts layer {layer.layer}`)
@@ -68,8 +69,11 @@ local function check(name: string, effect: Vfx.Effect)
 	end
 	assert(tail.at >= ends(core), `{name}: its tail starts before the core is gone`)
 	assert(ends(tail) == Vfx.length(effect))
-	for _, dark in byNumber[3] do
-		assert(brightness(dark.color) < brightness(body.color) / 2, `{name}: its dark copy isn't darker than its body`)
+	for _, dark in byNumber[3] or {} do
+		assert(
+			brightness(dark.color) < brightness(byNumber[2][1].color) / 2,
+			`{name}: its dark copy isn't darker than its body`
+		)
 	end
 	assert(core.light, `{name}: nothing of it is left on a phone`)
 	for _, glow in byNumber[8] or {} do
@@ -88,7 +92,19 @@ for _, list in { Vfx.effects, ShotFx.muzzles, ShotFx.hits } do
 		check(name, effect)
 	end
 end
-assert(count == 23, "An effect was added or removed: update this test and docs/DESIGN.md")
+assert(count == 27, "An effect was added or removed: update this test and docs/DESIGN.md")
+
+-- Justin on 2026-12-25: "explosions should carry the sound / linger longer". The sound that he picked for an exploding
+-- mech is loud for 1.35 seconds and heard for 3.1, so something of it still shows then, on every device.
+for _, isLight in { false, true } do
+	local lasts = 0
+	for _, layer in ShotFx.hits.Wreck.layers do
+		if layer.light or not isLight then
+			lasts = math.max(lasts, ends(layer))
+		end
+	end
+	assert(lasts >= 3.1, `An exploding mech is still heard when its smoke is gone, {lasts} seconds after the blast`)
+end
 
 -- Justin wants bright skies (2026-12-24). A picture that only adds light turns white in front of a cloud, so every one
 -- mostly covers what is behind it.
@@ -103,6 +119,9 @@ for name, picture in Vfx.pictures do
 	end
 end
 assert(FxImages.Ring, "The ring of dust isn't uploaded")
+for _, name in { "ShieldBall", "ShieldTile" } do
+	assert(FxMeshes[name], `The mesh {name} of a shield isn't uploaded`)
+end
 
 -- With a shared limit, four jammed mechs each went dark for up to 1.25 seconds.
 assert(not Vfx.effects.Jammed.often, "Every jammed mech shows its arcs, however many there are")
@@ -145,6 +164,19 @@ for _, layer in Vfx.effects.BlinkOut.layers do
 	end
 end
 
+-- A cloak going on gives the mech away for no longer than half a second: a skin that closes in, with nothing on the
+-- ground. Going off it opens outward, and is brighter.
+local on, off = Vfx.effects.CloakOn, Vfx.effects.CloakOff
+assert(Vfx.length(on) <= 0.5 + 1e-9, "A cloak that goes on shows too long")
+for _, each in { { on, false }, { off, true } } do
+	local skin = each[1].layers[2]
+	assert(skin.layer == 2 and skin.look == "ForceField" and (skin.to > skin.from) == each[2], "The skin goes wrong")
+	for _, layer in each[1].layers do
+		assert(layer.kind ~= "Ring", "A ring on the ground shows where a cloaking mech stands")
+	end
+end
+assert(off.layers[1].to > on.layers[1].from and off.layers[1].to > on.layers[1].to, "Going off isn't brighter")
+
 -- Every gun in the game fires, flies and hits in a way that fits what it does.
 local function has(effect: Vfx.Effect, puff: string): boolean
 	for _, layer in effect.layers do
@@ -178,7 +210,8 @@ for id, part in Parts.list do
 		local onSurface, scale = ShotFx.hit(id, false)
 		local inAir, airScale = ShotFx.hit(id, true)
 		assert(onSurface == HITS[kind], `{id}: a {kind} hits like a {onSurface}`)
-		assert(look.hits[onSurface] and scale >= 0.5 and scale <= 2, `{id}: no such effect`)
+		-- The widest burst is a mortar's with half again the 80 studs of the usual one, and an effect is 50 studs at scale 1.
+		assert(look.hits[onSurface] and scale >= 0.5 and scale <= 1.5 * 80 / 50, `{id}: no such effect`)
 		if gun.splash then
 			-- The ring ends exactly where the damage does.
 			local ring = find(look.hits.Burst, "Ring")
@@ -270,11 +303,10 @@ local _, kick = Damage.clash(junk.JunkLeg, junk.JunkFrame, 60, 0, 1, 1)
 assert(math.abs(ShotFx.clash(kick) - 1) < 0.01, `A kick deals {kick}`)
 assert(ShotFx.clash(5) < 1 and ShotFx.clash(300) > 1.5 and ShotFx.clash(1e4) == 2)
 
--- A shield ripples on its bubble, between the shooter and the part that was hit.
+-- A shield lights up on its bubble, between the shooter and the part that was hit.
 local Vector3 = roblox.Vector3
 local middle: any = Vector3.new(10, 50, 0)
-local width = Bubble.width(Vector3.new(40, 100, 60) :: any)
-assert(width == 120)
+local width = 120
 local function entry(from: any, to: any): any
 	return Bubble.entry(from, to, middle, width)
 end
@@ -307,22 +339,12 @@ assert(shows(Bubble.spills(140, 20)) == "bubble armor", "The missile that broke 
 assert(Bubble.spills(140, 0) == nil, "A missile into a mech without a shield needs no word from the server")
 assert(Bubble.spills(0, 0) == nil, "A missile that did no damage showed on the armor")
 
--- The edge of a wave stays on the bubble while it grows, also on a bubble that is smaller than the wave.
-for _, radius in { 12, 50, 110 } do
-	local last = math.huge
-	for wave = 0, 40 do
-		local wide, high = Bubble.wave(radius, wave)
-		assert(math.abs(math.sqrt(wide * wide + high * high) - radius) < 0.51, "The wave leaves the bubble")
-		assert(high > 0 and high <= last and wide <= wave, "The wave jumps")
-		last = high
-	end
-end
-
 -- Justin ruled out camera shake. No effect here may move the view.
 for _, file in
 	{
 		"Bursts",
 		"Hits",
+		"Honeycombs",
 		"AbilityEffects",
 		"Menders",
 		"Shells",

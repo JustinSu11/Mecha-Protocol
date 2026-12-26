@@ -2,7 +2,7 @@
 -- The part grades above Junk: their names, and the name of each grade's version of every part.
 local Grades = {}
 
--- Grade 1 is Junk. A part's ID is its grade's name and then its job, such as MilitaryCannon.
+-- Grade 1 is Junk. A part's ID is its name here and then its job, such as MilitaryCannon. Players read `Grades.shown`.
 Grades.names = {
 	"Junk",
 	"Salvage",
@@ -18,7 +18,19 @@ Grades.names = {
 	"Forbidden",
 }
 
--- Light enough to read on a dark background. They run from dull metal to bright, then red for Forbidden.
+-- What players read for each grade. Only this list changes when a grade gets a new name: `names` has to stay, because saves,
+-- the models and the shared place all use the part IDs that are made from it.
+Grades.shown = table.clone(Grades.names)
+Grades.shown[9] = "Meltdown"
+Grades.shown[12] = "Calamity"
+
+-- The shown name with its article, such as "an Extinction".
+function Grades.one(grade: number): string
+	local name = Grades.shown[grade]
+	return `{if string.find(name, "^[AEIOU]") then "an" else "a"} {name}`
+end
+
+-- Light enough to read on a dark background. They run from dull metal to bright, then red for the highest.
 Grades.colors = {
 	"9A9A9A",
 	"B88A5B",
@@ -80,7 +92,7 @@ local parts: { [string]: { string } } = {
 	},
 	ArchSpiderLeg = {
 		"Crowbar",
-		"Fire Escape",
+		"Fast Lane",
 		"Riot Hook",
 		"Field Tripod",
 		"Siege Ladder",
@@ -108,7 +120,7 @@ local parts: { [string]: { string } } = {
 		"Scaffold Leg",
 		"Fire Hydrant",
 		"Roadblock",
-		"Gun Emplacement",
+		"Blast Wall",
 		"Siege Tower",
 		"War Elephant",
 		"Hanging Mountain",
@@ -156,18 +168,31 @@ local parts: { [string]: { string } } = {
 		"Pilgrimage",
 		"Scorched Path",
 	},
-	HoverPad = {
-		"Shop Fan",
-		"Turbo Fan",
-		"Downwash",
-		"Lift Fan",
-		"Storm Fan",
-		"Banner Wind",
-		"Cyclone Pad",
-		"Hurricane Pad",
-		"Dead Sky",
-		"Ascension",
-		"Weightless Void",
+	Rotor = {
+		"Box Fan",
+		"Whirlybird",
+		"Crowd Chopper",
+		"Airlift",
+		"Sky Crane",
+		"Battle Standard",
+		"Atlas Rotor",
+		"Cyclone Blades",
+		"Amber Gyre",
+		"Halo of Dawn",
+		"Widowmaker",
+	},
+	Wing = {
+		"Ironing Board",
+		"Cardboard Glider",
+		"Riot Kite",
+		"Strike Wing",
+		"Siege Glider",
+		"Night Talon",
+		"Stone Condor",
+		"Last Siren",
+		"Cinder Wing",
+		"Glory Wing",
+		"Impossible Angle",
 	},
 	Cannon = {
 		"Second Shot",
@@ -177,7 +202,7 @@ local parts: { [string]: { string } } = {
 		"Wallbreaker",
 		"Warcry",
 		"Groundbreaker",
-		"Cataclysm Cannon",
+		"Meltdown Cannon",
 		"Dinosaur Killer",
 		"Wrath",
 		"World-Breaker",
@@ -350,6 +375,19 @@ local parts: { [string]: { string } } = {
 		"Vanishing Point",
 		"Pillar of Light",
 		"Elsewhere",
+	},
+	Cloak = {
+		"Dust Sheet",
+		"Tinted Glass",
+		"Smoke Screen",
+		"Camo Net",
+		"Fog of War",
+		"Cloak and Dagger",
+		"Whiteout",
+		"Fata Morgana",
+		"Hollow Shroud",
+		"Total Eclipse",
+		"Never Was",
 	},
 	Emp = {
 		"Fridge Magnet",

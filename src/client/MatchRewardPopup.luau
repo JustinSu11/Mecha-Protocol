@@ -9,9 +9,9 @@ local MatchRewards = require(Shared:WaitForChild("MatchRewards"))
 local AfterDeath = require(script.Parent:WaitForChild("AfterDeath"))
 local GameSounds = require(script.Parent:WaitForChild("GameSounds"))
 local ShopUi = require(script.Parent:WaitForChild("ShopUi"))
-local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
 local CrateScene = require(script.Parent:WaitForChild("CrateScene"))
 local Pad = require(script.Parent:WaitForChild("Pad"))
+local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local RevealScreen = require(script.Parent:WaitForChild("RevealScreen"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
 local UiImages = require(script.Parent:WaitForChild("UiImages"))
@@ -24,7 +24,9 @@ local POP_TIME = 0.45
 -- The size of the card in pixels, how far down the screen its middle is, and the room it keeps to the edges.
 local WIDE, HIGH, MIDDLE, MARGIN = 440, 330, 0.56, 12
 -- The room at the card's sides, the plate with the reward, its line on top and its picture, in pixels.
-local SIDE, PLATE_AT, PLATE_HIGH, EDGE, ICON = 16, 60, 148, 3, 48
+local SIDE, PLATE_AT, PLATE_HIGH, EDGE, ICON = 16, 60, 148, 3, 72
+-- How often it looks whether the player is in their mech, in seconds.
+local LOOK_EVERY = 0.1
 -- A crate's color, and how much of the reward's color the top of its plate has.
 local CRATE_COLOR, TINT = Color3.fromHex("#c77dff"), 0.27
 
@@ -63,13 +65,19 @@ function MatchRewardPopup.start()
 	edge.Size = UDim2.new(1, 0, 0, EDGE)
 	edge.BorderSizePixel = 0
 	edge.Parent = plate
-	-- The gear or a crate. Until the picture is uploaded, the words below say what it is.
+	-- The Scrap, or the model of the crate.
 	local picture = Instance.new("ImageLabel")
 	picture.BackgroundTransparency = 1
 	picture.AnchorPoint = Vector2.new(0.5, 0)
-	picture.Position = UDim2.new(0.5, 0, 0, PLATE_AT + 24)
+	picture.Position = UDim2.new(0.5, 0, 0, PLATE_AT + 12)
 	picture.Size = UDim2.fromOffset(ICON, ICON)
 	picture.Parent = card
+	local crate = Instance.new("ViewportFrame")
+	crate.BackgroundTransparency = 1
+	crate.AnchorPoint = picture.AnchorPoint
+	crate.Position = picture.Position
+	crate.Size = UDim2.fromOffset(1.5 * ICON, ICON)
+	crate.Parent = card
 
 	local function line(text: string, size: number, y: number, font: Font?): TextLabel
 		local label = ShopUi.label(card, text, size, font or ShopUi.fonts.title)
@@ -111,9 +119,6 @@ function MatchRewardPopup.start()
 	end)
 
 	local function hide()
-		if isOpen then
-			UiSounds.play("Close")
-		end
 		isOpen = false
 		card.Visible = false
 	end
@@ -129,25 +134,20 @@ function MatchRewardPopup.start()
 		local color = if reward.scrap then colors.scrap else CRATE_COLOR
 		ShopUi.fade(plate, colors.steel:Lerp(color, TINT), colors.steel)
 		edge.BackgroundColor3 = color
-		local image = UiImages.icon(if reward.scrap then "Scrap" else "SHOP")
-		picture.Image = image or ""
-		picture.Visible = image ~= nil
-		-- The gear has colors of its own.
-		picture.ImageColor3 = if reward.scrap then Color3.new(1, 1, 1) else color
+		picture.Visible, crate.Visible = reward.scrap ~= nil, reward.crate ~= nil
+		if reward.crate then
+			PartPreview.crate(crate, reward.crate)
+		else
+			picture.Image = UiImages.scrapReward(reward.scrap or 0) or ""
+		end
 		bar.set(math.min(matches, last) / last, colors.meter)
 		local nextOne = MatchRewards.nextOne(matches)
-		if nextOne then
-			local more = nextOne.matches - matches
-			nextLine.Text = `Next: <b>{MatchRewards.describe(nextOne)}</b> after `
-				.. `<font color="#ffffff"><b>{more} more {if more == 1 then "match" else "matches"}</b></font>`
-		else
-			nextLine.Text = "That's every reward today. New ones at midnight UTC."
-		end
+		local more = nextOne.matches - matches
+		nextLine.Text = `Next: <b>{MatchRewards.describe(nextOne)}</b> after `
+			.. `<font color="#ffffff"><b>{more} more {if more == 1 then "match" else "matches"}</b></font>`
 		isOpen = true
 		card.Visible = true
-		if not GameSounds.play("Reward") then
-			UiSounds.play("Success")
-		end
+		GameSounds.play("Reward")
 		scale.Scale = 0.4
 		TweenService
 			:Create(scale, TweenInfo.new(POP_TIME, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = fit() })
@@ -170,7 +170,13 @@ function MatchRewardPopup.start()
 	-- The server sets the match counts of the rewards a match earned as soon as the player is out, which can be a moment
 	-- before the match ends. It clears them at the next launch.
 	local state = ReplicatedStorage:WaitForChild("MatchState")
-	local isTold = false
+	local mechs = assert(workspace:WaitForChild("Mechs", math.huge))
+	local isTold, wasPiloting = false, false
+	-- In the mech the mouse is locked and turns the view, so nobody could press Nice!, and FIGHT waited behind the card.
+	local function isPiloting(): boolean
+		local mech = mechs:FindFirstChild(tostring(player.UserId))
+		return mech ~= nil and mech:GetAttribute("Piloted") == true
+	end
 	local function check()
 		local earned = player:GetAttribute("EarnedMatchRewards")
 		if typeof(earned) ~= "string" or earned == "" then
@@ -181,7 +187,9 @@ function MatchRewardPopup.start()
 		-- In the middle of a match it is on the card for a destroyed mech. Over the results it would hide the table, and
 		-- the table would show through it, so it waits until they close.
 		local phase = state:GetAttribute("Phase")
-		if isTold or phase == "Fight" or phase == "End" or AfterDeath.wasShown() then
+		-- The scores on the results can stay open into the break.
+		local isOver = player:GetAttribute("ResultsUp") == true
+		if isTold or isOver or isPiloting() or phase == "Fight" or phase == "End" or AfterDeath.wasShown() then
 			return
 		end
 		local matches = tonumber(string.split(earned, " ")[1])
@@ -191,7 +199,18 @@ function MatchRewardPopup.start()
 		end
 	end
 	player:GetAttributeChangedSignal("EarnedMatchRewards"):Connect(check)
+	player:GetAttributeChangedSignal("ResultsUp"):Connect(check)
 	state:GetAttributeChangedSignal("Phase"):Connect(check)
+	while true do
+		local now = isPiloting()
+		if now and not wasPiloting then
+			hide()
+		elseif wasPiloting and not now then
+			check()
+		end
+		wasPiloting = now
+		task.wait(LOOK_EVERY)
+	end
 end
 
 return MatchRewardPopup

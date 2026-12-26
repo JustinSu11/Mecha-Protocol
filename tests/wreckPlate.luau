@@ -6,7 +6,8 @@ local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
 
-local card, prompts, results = 0, 0, false
+local card, prompts, fight = 0, 0, 0
+local now = 0
 local fire: ((string, string?) -> ())? = nil
 local gui: any = nil
 local HEIGHT = 720
@@ -41,6 +42,11 @@ local modules: { [string]: any } = {
 			return card
 		end,
 	},
+	FightButton = {
+		room = function()
+			return fight
+		end,
+	},
 	HangarPrompts = {
 		room = function()
 			return prompts
@@ -49,9 +55,6 @@ local modules: { [string]: any } = {
 	HangarMenu = {
 		isOpen = function()
 			return false
-		end,
-		showsResults = function()
-			return results
 		end,
 	},
 	ShopUi = {
@@ -94,6 +97,11 @@ local WreckPlate = luau.load(luau.compile(fs.readFile("src/client/WreckPlate.lua
 					return name
 				end,
 			},
+		},
+		os = {
+			clock = function()
+				return now
+			end,
 		},
 		require = function(name)
 			return modules[name]
@@ -144,15 +152,50 @@ assert(bottom() > 260, "The plate covers CLIMB IN")
 card, prompts = 0, 0
 look()
 assert(bottom() == alone, "The plate doesn't come back down")
-results, prompts = true, 260
+fight = 300
 look()
-assert(bottom() > 260, "The plate covers CLIMB IN under the results")
+assert(bottom() > 300, "The plate covers the FIGHT button")
+-- The match results wait for it. See tests/resultsBand.luau.
+assert(WreckPlate.isUp(), "The results don't know that the plate is up")
+fight = 0
+now += 3.9
+look()
+assert(
+	gui:FindFirstChildOfClass("Frame").Visible and WreckPlate.isUp(),
+	"The plate is gone before its 4 seconds are over"
+)
+now += 0.2
+look()
+assert(
+	not gui:FindFirstChildOfClass("Frame") and not WreckPlate.isUp(),
+	"The plate stays, and the results wait for ever"
+)
 
 assert(gui:FindFirstChildOfClass("UIScale"), "On a TV, the plate is as small as on a PC")
 showing = coroutine.create(destroyed)
 look("Someone", "Banner")
 assert(gui:FindFirstChildOfClass("UIScale"), "On a TV, the second plate is as small as on a PC")
 bottom()
+
+-- When the match goes on without the player, the FIGHT button and the level came up under the plate after 0.2 seconds, seen in
+-- Studio with two players on 2026-12-25. Both wait until it is gone and the pilot is awake. The HUD needs a whole game to
+-- run, so this reads what each of them asks.
+local hud = fs.readFile("src/client/Hud.luau")
+assert(
+	string.find(hud, "local isDown = WreckPlate.isUp() or not isAwake(player)", 1, true),
+	"Nothing knows the pilot is down"
+)
+for name, part in { isThere = "The level row", isHidden = "The FIGHT button" } do
+	local from = assert(string.find(hud, `\n\t\tlocal {name} = `, 1, true), `No {name} in the HUD`)
+	local rule = string.sub(hud, from, (string.find(hud, "\n\t\t[^\t]", from + 1)))
+	assert(string.find(rule, "isDown", 1, true), `{part} comes up under the plate that says who destroyed the mech`)
+end
+
+-- The card with the pay came up 0.7 seconds before the plate was gone, right under it.
+assert(
+	string.find(hud, "updateAfterDeath(shown.phase, shown.earned, isCovered or WreckPlate.isUp(), screen)", 1, true),
+	"The card with the pay comes up under the plate"
+)
 
 -- No other screen may empty itself that way either.
 for _, name in fs.readDir("src/client") do

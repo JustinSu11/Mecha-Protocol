@@ -7,6 +7,7 @@ local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local IndoorLight = require(Shared:WaitForChild("IndoorLight"))
 local Levels = require(Shared:WaitForChild("Levels"))
+local Loading = require(Shared:WaitForChild("Loading"))
 local GameSounds = require(script.Parent:WaitForChild("GameSounds"))
 
 local MatchSounds = {}
@@ -31,6 +32,11 @@ local function place(yard: Instance, state: Instance): string?
 		return "Hangar"
 	end
 	local camera = workspace.CurrentCamera
+	-- The hangar with a yard is a place of its own, far from the arenas.
+	local yardMiddle = yard:GetAttribute("HangarMiddle")
+	if camera and typeof(yardMiddle) == "Vector3" then
+		return if IndoorLight.isHome(camera.Focus.Position - yardMiddle) then "Hangar" else "Arena"
+	end
 	local apothem, middle = yard:GetAttribute("ArenaApothem"), yard:GetAttribute("Middle")
 	if not camera or typeof(apothem) ~= "number" or typeof(middle) ~= "Vector3" then
 		return nil
@@ -57,17 +63,10 @@ function MatchSounds.start()
 		return mech ~= nil and mech:GetAttribute("InMatch") == true
 	end
 
-	-- A break with enough squads ends in a launch. With too few, the match waits and counts down later.
-	local function launchesNext(): boolean
-		local phase, ready, needed =
-			state:GetAttribute("Phase"), state:GetAttribute("Ready"), state:GetAttribute("Needed")
-		local isEnough = typeof(ready) == "number" and typeof(needed) == "number" and ready >= needed
-		return phase == "Countdown" or (phase == "Break" and isEnough)
-	end
-
 	state:GetAttributeChangedSignal("TimeLeft"):Connect(function()
 		local left = state:GetAttribute("TimeLeft")
-		local isReady = player:GetAttribute("Ready") == true and launchesNext()
+		-- The break only has a clock while somebody waits, so it ends in a launch.
+		local isReady = player:GetAttribute("Ready") == true and state:GetAttribute("Phase") == "Break"
 		if isReady and typeof(left) == "number" and left >= 1 and left <= COUNTS then
 			GameSounds.play("Countdown")
 		end
@@ -84,9 +83,23 @@ function MatchSounds.start()
 	end)
 
 	local ridesFrom: number? = nil
-	yard:GetAttributeChangedSignal("LiftState"):Connect(function()
-		local lift = yard:GetAttribute("LiftState")
+	-- Someone who joins late has a lift of their own, so both can change what counts for them.
+	local function readLift(): unknown
+		return Loading.lift(player:GetAttribute("Lift"), yard:GetAttribute("LiftState"))
+	end
+	local lastLift = readLift()
+	local function onLift()
+		local lift = readLift()
+		if lift == lastLift then
+			return
+		end
+		lastLift = lift
 		if lift == "Launching" and isFighter() then
+			if state:GetAttribute("HasYard") == true then
+				-- No airlock, so no door. The lift is all there is.
+				ridesFrom = os.clock()
+				return
+			end
 			ridesFrom = os.clock() + DOOR_SHUTS
 			task.wait(DOOR_SHUTS - DOOR_SLAMS)
 			if ridesFrom then
@@ -98,7 +111,9 @@ function MatchSounds.start()
 				GameSounds.play("FightStart")
 			end
 		end
-	end)
+	end
+	yard:GetAttributeChangedSignal("LiftState"):Connect(onLift)
+	player:GetAttributeChangedSignal("Lift"):Connect(onLift)
 
 	local xp = player:GetAttribute("XP")
 	player:GetAttributeChangedSignal("XP"):Connect(function()

@@ -55,6 +55,11 @@ export type Band = {
 	runs: number,
 	-- One clean line without the dots, such as lightning or a thin outline.
 	solid: boolean?,
+	-- Soft like smoke, instead of the dot with its rays.
+	soft: boolean?,
+	-- Lies flat, instead of facing the camera. A wide one that bends around something ends in a straight edge at its sides if
+	-- it faces the camera.
+	flat: boolean?,
 	bright: number,
 	shines: number,
 	on: string?,
@@ -92,6 +97,11 @@ export type Ring = {
 	clear: number,
 	-- Lies in its own plane like a disc, instead of facing the camera.
 	flat: boolean?,
+	-- Made of smoke, instead of the dot with its rays.
+	soft: boolean?,
+	-- How far along the ring its streaks start, as a share of one. A streak fades at both ends, so two rings that are half a
+	-- streak apart close each other's gaps.
+	phase: number?,
 	light: boolean?,
 }
 -- A soft line of light that fades from its start to its end. Its `streaks` run to its end, `speed` studs a second.
@@ -112,9 +122,6 @@ export type Line = {
 	picture: string?,
 	light: boolean?,
 }
--- A flat model that lies on the ground under the part, from PartModels. It fades out up to `reach` studs below, and turns `spin`
--- radians a second. Its Glow has the color `core`.
-export type Ground = { model: string, reach: number, spin: number, falls: string? }
 -- Another model from PartModels that hangs on a bone, turned by `lean` around x, y and z. It wears the paint of the part.
 export type Prop = { model: string, at: { number }, lean: { number }, on: string }
 -- A ball of clear glass around a spot.
@@ -143,7 +150,6 @@ export type Scene = {
 	lamps: { Lamp },
 	rings: { Ring }?,
 	lines: { Line }?,
-	ground: Ground?,
 	-- Every mech carries the whole model already, so no full one with bones goes over it. Such a scene costs much less.
 	plain: boolean?,
 	-- The meshes of a plain model that a bone moves, by name, such as `Body_Glow.LawA`.
@@ -154,7 +160,7 @@ export type Scene = {
 	glass: Glass?,
 	-- The model rolls, and the effect doesn't roll with it.
 	rolls: boolean?,
-	-- The color of a thruster's own flame, when it isn't orange. The big flame while the pilot boosts takes it too.
+	-- The color of a thruster's own flame, when it isn't orange. The big flame while it pushes takes it too.
 	burns: string?,
 }
 

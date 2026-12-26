@@ -37,17 +37,17 @@ for id, part in Parts.list do
 end
 -- All pellets of a scattergun count as one shot.
 local bolts = gunOf("JunkScattergun")
-assert(Recoil.shotDamage(bolts) == 12 * 8)
+assert(Recoil.shotDamage(bolts) == 51 * 8)
 -- Fists punch instead, and a repair beam doesn't kick.
 assert(Recoil.kick(gunOf("JunkFist"), 20) == 0)
 assert(Recoil.kick(gunOf("JunkRepairBeam"), 20) == 0)
 
--- A heavy hit rocks the starter mech 2.5 degrees, and a heavy shot rocks its own mech back 1.5. Heavier mechs rock less,
+-- A heavy hit, of 360 damage, rocks the starter mech 2.5 degrees, and a heavy shot rocks its own mech back 1.5. Heavier mechs rock less,
 -- and nothing rocks further than 4 degrees.
-assert(near(math.deg(Recoil.rock(300, Recoil.HIT_ROCK, 1)), 2.5, 1e-6))
-assert(near(math.deg(Recoil.rock(300, Recoil.FIRE_ROCK, 1)), 1.5, 1e-6))
-assert(Recoil.rock(300, Recoil.HIT_ROCK, 1.5) < Recoil.rock(300, Recoil.HIT_ROCK, 1))
-assert(Recoil.rock(30, Recoil.HIT_ROCK, 1) < Recoil.rock(300, Recoil.HIT_ROCK, 1))
+assert(near(math.deg(Recoil.rock(360, Recoil.HIT_ROCK, 1)), 2.5, 1e-6))
+assert(near(math.deg(Recoil.rock(360, Recoil.FIRE_ROCK, 1)), 1.5, 1e-6))
+assert(Recoil.rock(360, Recoil.HIT_ROCK, 1.5) < Recoil.rock(360, Recoil.HIT_ROCK, 1))
+assert(Recoil.rock(36, Recoil.HIT_ROCK, 1) < Recoil.rock(360, Recoil.HIT_ROCK, 1))
 assert(near(math.deg(Recoil.rock(100000, Recoil.HIT_ROCK, 0.85)), 4, 1e-6))
 
 -- The muzzle tips up in the world however the gun is mounted: upright, on its side as on the roof, or upside down. It never

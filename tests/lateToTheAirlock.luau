@@ -2,6 +2,7 @@
 -- so they must not be left in the pit under it. Roblox and the world are stand-ins.
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
+local localMatches = require("./lib/localMatches")
 local roblox = require("@lune/roblox")
 local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
 
@@ -69,6 +70,9 @@ local function thing(position: any): any
 	value.PivotTo = function(self, frame)
 		self.frame = frame
 	end
+	value.GetExtentsSize = function()
+		return Vector3.new(60, 100, 60)
+	end
 	value.FindFirstChild = noop
 	return value
 end
@@ -110,10 +114,14 @@ local services = {
 	ReplicatedStorage = {
 		Shared = {
 			Achievements = require("../src/shared/Achievements"),
+			Arenas = require("../src/shared/Arenas"),
+			BestStat = require("../src/shared/BestStat"),
 			Brackets = require("../src/shared/Brackets"),
 			BuildRules = {},
+			DockPlan = require("../src/shared/DockPlan"),
 			FriendBonus = require("../src/shared/FriendBonus"),
 			Levels = require("../src/shared/Levels"),
+			MechSize = require("../src/shared/MechSize"),
 			Rewards = require("../src/shared/Rewards"),
 			Scoreboard = require("../src/shared/Scoreboard"),
 		},
@@ -201,6 +209,9 @@ modules.BotSquads = setmetatable({
 	board = function()
 		return {}
 	end,
+	ready = function()
+		return 0
+	end,
 	arrived = function()
 		return 0
 	end,
@@ -223,6 +234,11 @@ modules.PlayerData = setmetatable({
 		return { xp = 0, feats = {}, builds = { {} }, selected = 1 }
 	end,
 }, { __index = nothing })
+modules.TryDrive = {
+	isOn = function(player: any)
+		return player:GetAttribute("Trying") ~= nil
+	end,
+}
 modules.Squads = {
 	of = function(player)
 		return player.UserId
@@ -238,6 +254,7 @@ modules.Squads = {
 	end,
 }
 modules.ArenaRotation = nothing
+modules.BlastWalls = nothing
 modules.Funnels = nothing
 modules.MechHealth = nothing
 modules.MoveGuard = nothing
@@ -248,11 +265,22 @@ modules.Dome = {
 }
 modules.ClanHall = nothing
 modules.Showcase = nothing
-modules.Scavenging = nothing
 modules.ServerBoosts = nothing
 modules.FriendsHere = nothing
+localMatches(modules)
 for _, name in
-	{ "ReadyCheck", "SpawnPlan", "ArenaLaunch", "BotPlan", "Standings", "MatchClock", "Fights", "MatchPay", "Match" }
+	{
+		"ReadyCheck",
+		"SpawnPlan",
+		"ArenaLaunch",
+		"BotPlan",
+		"Standings",
+		"MatchClock",
+		"Fights",
+		"MatchPay",
+		"Queue",
+		"Match",
+	}
 do
 	modules[name] = load(name)
 end

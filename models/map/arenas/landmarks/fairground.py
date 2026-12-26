@@ -1,0 +1,600 @@
+"""The Great Tree: one ancient tree over the crossing of the roads, with a crown like an umbrella in autumn leaves, and a fair
+under it that a mech walked through. It follows the dragon blood trees of Socotra, whose branches fork again and again into a
+flat, dense crown: https://en.wikipedia.org/wiki/Dracaena_cinnabari
+Its bark has the strongly interlacing ridges of a tree that grew fast on good soil:
+https://www.purdue.edu/fnr/extension/stories-in-the-bark-patterns-and-growth"""
+
+import math
+
+import bmesh
+import numpy as np
+from scipy import ndimage as nd
+
+from nature import Landmark, Rock, smoothstep
+from small import *
+from draw import METER, round_rail
+
+KINDS = {
+    "pale": dict(code="#9b7863", rough=0.85, grain=0.2),
+    "bark": dict(code="#8d6754", rough=0.85, grain=0.22),
+    "furrow": dict(code="#684639", rough=0.95, grain=0.2),
+    "gold": dict(code="#ffbe26", rough=0.6, glow=0.22),
+    "leaf": dict(code="#f57c14", rough=0.65, glow=0.14),
+    "ember": dict(code="#c9431c", rough=0.75, glow=0.08),
+    "bulb": dict(code="#ffe28a", rough=0.3, glow=3.0),
+}
+
+# --- the tree, in studs ---------------------------------------------------------------------------------------------------
+
+STRANDS = [(math.radians(a), thick) for a, thick in ((6, 23), (58, 20), (112, 22), (160, 24), (212, 21), (258, 19), (312, 23))]
+TWIST = 1.25  # how far the trunk turns up to its fork
+DEEP, HIGH = 0.74, 0.16  # how deep in a furrow the bark is dark, and up to where it is bleached
+
+
+def round_(a, far, z):
+    return (math.cos(a) * far, math.sin(a) * far, z)
+
+
+def raw(w, kind, points, faces):
+    """A mesh of my own among the stones, in one of the KINDS."""
+    n = len(points)
+    w.stones.setdefault(kind, []).append(
+        (np.array(points, np.float32), np.array(faces), np.ones(n, np.float32), np.zeros(n, np.float32), np.zeros(n, np.float32))
+    )
+
+
+def branch(w, points, sides=7):
+    """A tapered branch through points of (x, y, z, radius), with a ridged section."""
+    out, faces, side = [], [], None
+    path = [Vector(p[:3]) for p in points]
+    for i, (p, (*_, r)) in enumerate(zip(path, points)):
+        d = (path[min(i + 1, len(path) - 1)] - path[max(i - 1, 0)]).normalized()
+        side = d.orthogonal().normalized() if side is None else (side - d * side.dot(d)).normalized()
+        for k in range(sides):
+            a = 2 * math.pi * k / sides + i * 0.35
+            m = r * (1.12 if k % 2 else 0.9) * w.random.uniform(0.92, 1.08)
+            out.append(p + (side * math.cos(a) + d.cross(side) * math.sin(a)) * m)
+    for i in range(len(path) - 1):
+        for k in range(sides):
+            a, b = i * sides + k, i * sides + (k + 1) % sides
+            faces += [(a, b, b + sides), (a, b + sides, a + sides)]
+    out.append(path[-1] + (path[-1] - path[-2]).normalized() * points[-1][3] * 2)
+    last = (len(path) - 1) * sides
+    faces += [(last + k, last + (k + 1) % sides, len(out) - 1) for k in range(sides)]
+    raw(w, "bark", out, faces)
+
+
+def furrows(r, limbs):
+    """Bark on a field made of limbs, each a list of (x, y, z, radius): furrows run along every limb, split and meet again.
+    Returns how deep in a furrow each point of the field is, from 0 to 1."""
+    near = np.nonzero(np.abs(r.d) < 16)
+    p = np.stack([r.x[near], r.y[near], r.z[near]], 1)
+    best = np.full(len(p), 1e6, np.float32)
+    at = np.zeros((len(p), 3), np.float32)  # beside the limb twice, and along it
+    for k, points in enumerate(limbs):
+        points = np.array(points, np.float32)
+        side, far = np.array((1.0, 0.0, 0.0), np.float32), 97.0 * k
+        for a, b in zip(points, points[1:]):
+            along = b[:3] - a[:3]
+            long = float(np.linalg.norm(along))
+            along /= long
+            side = side - along * side.dot(along)
+            side /= np.linalg.norm(side)
+            q = p - a[:3]
+            t = np.clip(q @ along, 0, long)
+            off = q - t[:, None] * along
+            d = np.linalg.norm(off, axis=1) - (a[3] + (b[3] - a[3]) * t / long)
+            new = d < best
+            best[new] = d[new]
+            at[new] = np.stack([off @ side, off @ np.cross(along, side), far + t], 1)[new]
+            far += long
+    x, y, z = at.T
+    net = np.abs(r.noise(x / 9 + 9, y / 9, z / 80) - 0.5)
+    depth = 1 - smoothstep(0.0, 0.24, net)
+    out = np.zeros_like(r.d)
+    out[near] = depth
+    r.d[near] += 5.4 * (depth - 0.45)
+    r.d = nd.gaussian_filter(r.d, 0.9)  # without this the grid shows as steps in the furrows
+    return nd.gaussian_filter(out, 0.9)
+
+
+def parted(points, faces, level):
+    """Cuts every triangle where the last column of `points` passes `level`, so that two tones meet in a clean line."""
+    above = points[:, -1] > level
+    many = above[faces].sum(1)
+    cut = faces[(many == 1) | (many == 2)]
+    alone = np.where(above[cut].sum(1) == 1, above[cut].argmax(1), (~above[cut]).argmax(1))
+    a, b, c = (cut[np.arange(len(cut)), (alone + k) % 3] for k in range(3))
+    edges, new = np.unique(np.sort(np.concatenate([np.stack([a, b], 1), np.stack([a, c], 1)]), 1), axis=0, return_inverse=True)
+    one, two = points[edges[:, 0]], points[edges[:, 1]]
+    t = (level - one[:, -1:]) / (two[:, -1:] - one[:, -1:])
+    p, q = np.split(new.ravel() + len(points), 2)
+    whole = faces[(many == 0) | (many == 3)]
+    return np.concatenate([points, one + (two - one) * t]), np.concatenate(
+        [whole, np.stack([a, p, q], 1), np.stack([p, b, c], 1), np.stack([p, c, q], 1)]
+    )
+
+
+def trunk(w):
+    """Seven stems wound around each other: below they run out as roots, above they part as the mighty limbs."""
+    r = Rock((-215, -215, -48), (215, 215, 268), 1.8, seed=31)
+    limbs = []
+
+    def limb(points, soft):
+        limbs.append(points)
+        r.limb(points, soft)
+
+    r.limb([(0, 0, -48, 36), (0, 0, 40, 25), (0, 0, 120, 18)], 8)
+    for k, (a, thick) in enumerate(STRANDS):
+        stem = [(far, z, t) for far, z, t in ((34, -48, 1.05), (27, 0, 1.0), (23, 45, 0.9), (23, 95, 0.88), (31, 135, 0.86))]
+        pts = [(*round_(a + TWIST * max(z, 0) / 135, far, z), thick * t) for far, z, t in stem]
+        top = a + TWIST
+        reach, lift = (1.0, 1.1, 0.95, 1.05, 0.9, 1.12, 0.98)[k], (0, 8, -7, 5, -10, 3, -3)[k]
+        pts += [
+            (*round_(top + 0.12, 58 * reach, 172 + lift), thick * 0.74),
+            (*round_(top + 0.06, 92 * reach, 212 + lift), thick * 0.6),
+            (*round_(top + 0.16, 132 * reach, 240 + lift), thick * 0.42),
+        ]
+        limb(pts, 5)
+    # Two roots arch high enough that a mech of 40 studs walks under them.
+    for a, turned in ((math.radians(150), 0.2), (math.radians(312), -0.16)):
+        foot = round_(a + turned, 138, 0)
+        low = w.ground_at(foot[0], foot[1])
+        pts = [
+            (*round_(a - turned, 16, 96), 19),
+            (*round_(a - turned * 0.5, 56, 92), 15),
+            (*round_(a, 96, 76), 12),
+            (*round_(a + turned * 0.6, 124, 45), 11),
+            (*foot[:2], low + 6, 13),
+            (*round_(a + turned * 1.4, 150, low - 18), 9),
+        ]
+        limb(pts, 9)
+    # The others crawl over the ground and dive into it.
+    for a, far, turned in ((12, 175, 0.3), (66, 135, -0.25), (108, 160, 0.2), (205, 182, -0.3), (248, 130, 0.34), (357, 120, -0.4)):
+        a = math.radians(a)
+        pts = [(*round_(a - turned, 20, 52), 20)]
+        for t, high, thick in ((0.34, 20, 15), (0.55, 6, 11), (0.76, 8, 8.5), (1.0, -9, 5)):
+            x, y, _ = round_(a + turned * math.sin(t * 5), far * t, 0)
+            pts.append((x, y, w.ground_at(x, y) + high, thick))
+        limb(pts, 10)
+    r.warp(46, 6)
+    r.wear(((34, 2.6),))
+    depth = furrows(r, limbs)
+    w.stone(r, "bark", 26000, 14.0)
+    # Deep in its furrows the bark is dark, and its ridges are bleached.
+    v, f, dark, edge, crust = w.stones["bark"].pop()
+    each = np.column_stack([v, dark, edge, crust, nd.map_coordinates(depth, ((v - r.low) / r.step).T, order=1, mode="nearest")])
+    for level in (DEEP, HIGH):
+        each, f = parted(each, f, level)
+    v, dark, edge, crust, inside = each[:, :3], *each[:, 3:].T
+    inside = inside[f].mean(1)
+    deep, streak = inside > DEEP, inside < HIGH
+    # Wood has no sharp edges, also not where one tone meets the next.
+    across = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]])
+    normals = np.zeros_like(v)
+    for k in range(3):
+        np.add.at(normals, f[:, k], across)
+    normals /= np.maximum(np.linalg.norm(normals, axis=1, keepdims=True), 1e-9)
+    for kind, faces in (("bark", f[~deep & ~streak]), ("pale", f[~deep & streak]), ("furrow", f[deep])):
+        w.stones.setdefault(kind, []).append((v, faces, dark, edge, crust, normals))
+
+
+def icosphere():
+    bm = bmesh.new()
+    bmesh.ops.create_icosphere(bm, subdivisions=3, radius=1.0)
+    bm.verts.ensure_lookup_table()
+    out = np.array([v.co for v in bm.verts], np.float32), np.array([[v.index for v in f.verts] for f in bm.faces])
+    bm.free()
+    return out
+
+
+def clump(w, ball, at, wide, high, noise, top="gold", side="leaf"):
+    """A cushion of leaves with a torn outline: a lumpy flat heart, and rosettes of pointed leaves all over it."""
+    r = w.random
+    unit, faces = ball
+    c = Vector(at)
+    off = np.array([r.uniform(0, 40) for _ in range(3)], np.float32)
+    lumps = noise(*(unit * 1.9 + off).T)
+    a = np.arctan2(unit[:, 1], unit[:, 0])
+    ragged = 1 + 0.3 * np.sin(a * 3 + off[0]) * np.sin(a * 5 + off[1]) + (lumps - 0.5) * 0.9
+    p = unit * ragged[:, None] * np.array((wide * 0.82, wide * 0.82, high * 0.8), np.float32)
+    p[unit[:, 2] < 0, 2] *= 0.35
+    p += np.array(c, np.float32)
+    under = unit[faces].mean(1)[:, 2] < -0.1
+    raw(w, "leaf", p, faces[under])
+    raw(w, side, p, faces[~under])
+    made = {}
+    for n in range(int(wide * 1.42)):
+        turn_, up = r.uniform(0, 2 * math.pi), r.uniform(-0.45, 1.0)
+        flat = math.sqrt(1 - up * up)
+        way = Vector((math.cos(turn_) * flat, math.sin(turn_) * flat, up))
+        torn = 1 + 0.3 * math.sin(turn_ * 3 + off[0]) * math.sin(turn_ * 5 + off[1])
+        root = c + Vector((way.x * wide * 0.74 * torn, way.y * wide * 0.74 * torn, way.z * high * 0.72))
+        out = Vector((way.x, way.y, way.z * 1.6 + 0.25)).normalized()
+        kind = top if up > 0.3 and r.random() < 0.85 else "gold" if r.random() < 0.3 else "ember" if up < 0.3 and r.random() < 0.16 else side
+        verts, tris = made.setdefault(kind, ([], []))
+        u = out.orthogonal().normalized()
+        v = out.cross(u)
+        for leaf in range(5):
+            b = leaf * 1.2566 + n
+            spread = u * math.cos(b) + v * math.sin(b)
+            long = r.uniform(8, 14) * (1.25 if up < 0.25 else 1.0)
+            tip = root + (out * 0.62 + spread * 0.85).normalized() * long
+            across = out.cross(spread).normalized() * long * 0.2
+            m = len(verts)
+            verts.extend((root - across, root + across, root + out * long * 0.2 + spread * long * 0.3, tip))
+            tris.extend(((m, m + 3, m + 2), (m + 2, m + 3, m + 1), (m, m + 1, m + 3)))
+    for kind, (verts, tris) in made.items():
+        raw(w, kind, verts, tris)
+
+
+def crown(w):
+    r = w.random
+    ball = icosphere()
+    noise = Rock((0, 0, 0), (1, 1, 1), 1.0, seed=5).noise
+    tips = []
+    # Rings of clumps, lower toward the rim: an umbrella. Where two are missing, the sky shows through.
+    for count, far, z, wide, first in ((1, 0, 326, 50, 0), (6, 70, 322, 45, 0.3), (10, 128, 304, 39, 0.05), (16, 188, 276, 34, 0.2)):
+        for k in range(count):
+            a = first + 2 * math.pi * k / count + r.uniform(-0.09, 0.09)
+            f = far * r.uniform(0.91, 1.1)
+            tips.append((a, f, z + r.uniform(-10, 10) - (8 if k % 2 else 0) * (far > 0), wide * r.uniform(0.82, 1.14)))
+    for a, far, z, wide in tips:
+        x, y, _ = round_(a, far, 0)
+        clump(w, ball, (x, y, z), wide, wide * 0.42, noise)
+        # its branch, from the nearest of the mighty limbs
+        k = min(range(len(STRANDS)), key=lambda k: abs(math.remainder(a - STRANDS[k][0] - TWIST - 0.1, 2 * math.pi)))
+        top = STRANDS[k][0] + TWIST
+        lift = (0, 8, -7, 5, -10, 3, -3)[k]
+        if far < 100:
+            start = (*round_(top + 0.12, 56, 170 + lift), 10)
+        elif far < 160:
+            start = (*round_(top + 0.07, 88, 208 + lift), 9)
+        else:
+            start = (*round_(top + 0.15, 122, 234 + lift), 8)
+        end = Vector((x, y, z - wide * 0.12))
+        a0 = Vector(start[:3])
+        elbow = a0.lerp(end, 0.55) + Vector((r.uniform(-8, 8), r.uniform(-8, 8), -r.uniform(2, 12)))
+        branch(w, [start, (*elbow, 6.0), (*end, 3.4)])
+        for _ in range(3):  # it forks again under the leaves
+            b = r.uniform(0, 2 * math.pi)
+            fork = elbow.lerp(end, r.uniform(0.15, 0.6))
+            twig = end + Vector((math.cos(b) * wide * 0.6, math.sin(b) * wide * 0.6, r.uniform(-2, 5)))
+            branch(w, [(*fork, 3.6), (*fork.lerp(twig, 0.5) - Z * 4, 2.6), (*twig, 1.5)], 5)
+    # Smaller cushions fill in under the middle, between the two upper layers.
+    for k in range(7):
+        x, y, _ = round_(k * 0.9 + 0.5, 92 + (k % 3) * 30, 0)
+        clump(w, ball, (x, y, 278 - (k % 3) * 12), 27, 10, noise, "leaf", "leaf")
+    # Fallen leaves in drifts between the roots.
+    for k in range(330):
+        a, far = r.uniform(0, 2 * math.pi), r.uniform(48, 215)
+        kind = ("gold", "leaf", "leaf", "ember")[k % 4]
+        verts, tris = [], []
+        cx, cy, _ = round_(a, far, 0)
+        for i in range(5):
+            x, y = cx + r.uniform(-9, 9), cy + r.uniform(-9, 9)
+            b, long = r.uniform(0, 6.3), r.uniform(0.6, 1.4)
+            pts = [(x + math.cos(b + t) * long * s, y + math.sin(b + t) * long * s) for t, s in ((0, 1), (1.7, 0.5), (3.14, 1), (4.6, 0.5))]
+            m = len(verts)
+            verts.extend((px, py, w.ground_at(px, py) + 0.5) for px, py in pts)
+            tris.extend(((m, m + 1, m + 2), (m, m + 2, m + 3)))
+        raw(w, kind, verts, tris)
+
+
+# --- the fair, in meters ----------------------------------------------------------------------------------------------------
+
+
+def ferris_wheel(w):
+    """A Ferris wheel of 15 meters."""
+    r, hub, n = 6.6, 8.2, 14
+    at = lambda i, y, far=r: Vector((math.cos(2 * math.pi * i / n) * far, y, hub + math.sin(2 * math.pi * i / n) * far))
+    for i in range(n):
+        for y in (-0.8, 0.8):
+            w.bar("any", "steel", at(i, y), at(i + 1, y), 0.24)
+            w.bar("bone", "steel", at(i, y, r * 0.55), at(i + 1, y, r * 0.55), 0.14)
+            w.rod("bone", (0, y * 0.5, hub), at(i, y), 0.12)
+        w.bar("any", "steel", at(i, -0.8), at(i, 0.8), 0.14)
+        cab = Matrix.Translation(at(i, 0))
+        color = ("red", "ochre", "bone", "slate")[i % 4]
+        w.rod("slate", cab @ Vector(), cab @ Vector((0, 0, -0.5)), 0.12)
+        w.box(color, "calm", (1.5, 1.2, 0.65), cab @ move(0, 0, -1.55), (1.08, 1.08))
+        for x in (-0.65, 0.65):
+            for y in (-0.5, 0.5):
+                w.rod(color, cab @ Vector((x, y, -1.25)), cab @ Vector((x, y, -0.55)), 0.09)
+        w.box(color, "calm", (1.7, 1.4, 0.18), cab @ move(0, 0, -0.45), (0.5, 0.5))
+    w.tube("ochre", "steel", [(0.3, -1.6), (0.75, -1.3), (0.75, 1.3), (0.3, 1.6)], move(0, 0, hub) @ turn(90, "X"), 4, 3, caps="steel")
+    for y in (-1.5, 1.5):
+        for x in (-4.2, 4.2):
+            w.bar("bone", "steel", (x, y * 1.35, -0.4), (0, y, hub), 0.45)
+        w.bar("bone", "steel", (-2.1, y * 1.18, hub * 0.5), (2.1, y * 1.18, hub * 0.5), 0.25)
+    w.box("slate", "steel", (7, 3.2, 0.5), move(0, 0, 0.25))
+    stair(w, "ochre", (5.6, -0.8, 0), (3.2, -0.8, 1.0), Matrix(), 1.2)
+
+
+def cone(w, frame, rings, n=14, colors=("red", "bone"), keep=None):
+    """Canvas in stripes: rings of (radius, height) from the lowest one up."""
+    for i in range(n):
+        if keep and not keep(i):
+            continue
+        a, b = 2 * math.pi * i / n, 2 * math.pi * (i + 1) / n
+        for (r0, z0), (r1, z1) in zip(rings, rings[1:]):
+            points = [(math.cos(a) * r0, math.sin(a) * r0, z0), (math.cos(b) * r0, math.sin(b) * r0, z0)]
+            points += [(math.cos(b) * r1, math.sin(b) * r1, z1), (math.cos(a) * r1, math.sin(a) * r1, z1)]
+            w.face(colors[i % len(colors)], "calm", [frame @ Vector(p) for p in points])
+
+
+def valance(w, frame, radius, z, n=14, colors=("bone", "red")):
+    """The scalloped edge that hangs from a canvas roof."""
+    for i in range(n * 2):
+        a, b = math.pi * i / n, math.pi * (i + 1) / n
+        low = 0.75 if i % 2 else 0.4
+        pts = [(math.cos(a) * radius, math.sin(a) * radius, z - low), (math.cos(b) * radius, math.sin(b) * radius, z - low)]
+        pts += [(math.cos(b) * radius, math.sin(b) * radius, z), (math.cos(a) * radius, math.sin(a) * radius, z)]
+        w.face(colors[i % 2], "calm", [frame @ Vector(p) for p in pts])
+
+
+def flag(w, frame, z, paint="ochre"):
+    w.rod("slate", frame @ Vector((0, 0, z - 0.3)), frame @ Vector((0, 0, z + 1.8)), 0.12)
+    pts = [frame @ Vector(p) for p in ((0, 0, z + 1.1), (1.6, 0.15, z + 1.4), (1.6, 0.15, z + 1.45), (0, 0, z + 1.8))]
+    w.face(paint, "calm", pts)
+    w.face(paint, "calm", [pts[1], pts[0], pts[3], pts[2]])
+
+
+def horse(w, frame, paint):
+    w.box(paint, "calm", (1.15, 0.38, 0.5), frame @ move(0, 0, 0.85), (0.86, 0.8), cut=0.08)
+    w.bar(paint, "calm", frame @ Vector((0.4, 0, 0.95)), frame @ Vector((0.78, 0, 1.55)), 0.26)
+    w.box(paint, "calm", (0.55, 0.24, 0.24), frame @ move(0.93, 0, 1.55) @ turn(28, "Y"), (0.7, 0.8))
+    for x, lean in ((-0.45, -0.25), (-0.3, 0.1), (0.3, -0.05), (0.45, 0.35)):
+        w.rod(paint, frame @ Vector((x, 0, 0.7)), frame @ Vector((x + lean, 0, 0.05)), 0.16)
+    w.rod("slate", frame @ Vector((-0.55, 0, 1.0)), frame @ Vector((-0.95, 0, 0.55)), 0.2)
+    w.box("red", "calm", (0.45, 0.42, 0.12), frame @ move(-0.05, 0, 1.14))
+
+
+def carousel(w, radius=5.0):
+    w.tube("any", "calm", [(radius * 1.02, -0.5), (radius * 1.02, 0.4), (radius, 0.6)], Matrix(), 14, 1, caps="steel")
+    w.tube("ochre", "calm", [(radius * 1.05, 0.28), (radius * 1.05, 0.44)], Matrix(), 14, 1)
+    w.tube("bone", "calm", [(1.15, 0.5), (0.9, 1.0), (0.9, 3.6), (1.15, 4.1)], Matrix(), 8, 1)
+    for k in range(10):
+        here = turn(k * 36) @ move(radius * 0.74, 0, 0.6)
+        w.rod("ochre", here @ Vector((0, 0, 0)), here @ Vector((0, 0, 3.6)), 0.12)
+        horse(w, here @ turn(90) @ move(0, 0, 0.25 * (k % 2)), ("bone", "ochre", "slate", "any")[k % 4])
+    top = move(0, 0, 4.2)
+    cone(w, top, [(radius * 1.12, 0), (radius * 0.62, 1.1), (radius * 0.2, 2.6), (0.12, 3.3)])
+    valance(w, top, radius * 1.12, 0)
+    for k in range(14):
+        a = k * 0.4488
+        w.rod("slate", top @ Vector((math.cos(a) * radius * 1.1, math.sin(a) * radius * 1.1, -0.05)), top @ Vector((0, 0, 0.9)), 0.1)
+    flag(w, top, 3.3, "any")
+
+
+def tent(w, radius=4.0):
+    """A round tent in stripes of bone and the color of each copy."""
+    stripes = ("any", "bone")
+    wall = radius * 0.62
+    cone(w, Matrix(), [(radius, -0.3), (radius, wall)], 14, stripes, lambda i: i != 10)
+    cone(w, Matrix(), [(radius * 1.14, wall), (radius * 0.55, wall + radius * 0.42), (0.14, wall + radius * 1.1)], 14, stripes)
+    valance(w, Matrix(), radius * 1.14, wall, colors=stripes[::-1])
+    for i in range(7):
+        a = i * 0.8976
+        p = Vector((math.cos(a) * radius * 1.14, math.sin(a) * radius * 1.14, wall))
+        w.rod("slate", p, (p.x * 1.55, p.y * 1.55, -0.2), 0.06)
+    flag(w, Matrix(), wall + radius * 1.1)
+
+
+def trodden_tent(w, radius=4.0):
+    """The canvas lies on what stood in it, and some of the poles stick out."""
+    r = w.random
+    rings = [(radius * 1.45, 0.08), (radius * 0.9, 0.55), (radius * 0.55, 0.3), (radius * 0.2, 1.4), (0.1, 1.5)]
+    cone(w, turn(3, "X"), rings, 12, ("any", "bone"), lambda i: i != 5)
+    for k in range(5):
+        a = r.uniform(0, 6.3)
+        p = Vector((math.cos(a) * radius, math.sin(a) * radius, 0.15))
+        w.bar("slate", "steel", p, p + Vector((r.uniform(-2.5, 2.5), r.uniform(-2.5, 2.5), r.uniform(0.2, 1.8))), 0.18)
+
+
+def stall(w):
+    r = w.random
+    w.box("bone", "ribbed", (3.2, 1.0, 1.05), move(0, -0.7, 0.5), cut=0.04)
+    w.box("ochre", "calm", (3.4, 1.2, 0.12), move(0, -0.7, 1.08))
+    w.box("any", "calm", (3.2, 0.16, 2.3), move(0, 1.1, 1.1))
+    for x in (-1.6, 1.6):
+        w.bar("slate", "steel", (x, -1.2, -0.3), (x, -1.2, 2.4), 0.14)
+        w.bar("slate", "steel", (x, 1.1, -0.3), (x, 1.1, 2.9), 0.14)
+    for i in range(6):
+        x0, x1 = -1.8 + i * 0.6, -1.2 + i * 0.6
+        color = ("any", "bone")[i % 2]
+        w.face(color, "calm", [Vector(p) for p in ((x0, -1.75, 2.3), (x1, -1.75, 2.3), (x1, 1.25, 3.05), (x0, 1.25, 3.05))])
+        w.face(color, "calm", [Vector(p) for p in ((x0, -1.75, 2.0), (x1, -1.75, 2.0), (x1, -1.75, 2.3), (x0, -1.75, 2.3))])
+    for i in range(7):
+        color = ("bone", "ochre", "any")[i % 3]
+        w.tube(color, "calm", [(0.12, 0), (0.2, 0.18), (0.08, 0.36)], move(-1.3 + i * 0.43, -0.7 + r.uniform(-0.3, 0.3), 1.14), 1, 6, caps="calm")
+
+
+def spokes(w, frame, radius=0.6):
+    w.tube("slate", "steel", [(radius, -0.09), (radius, 0.09)], frame, 2, 5)
+    w.tube("ochre", "calm", [(0.13, -0.14), (0.13, 0.14)], frame, 1, 6, caps="steel")
+    for k in range(4):
+        a = k * 0.785
+        p = Vector((math.cos(a) * radius, math.sin(a) * radius, 0))
+        w.rod("ochre", frame @ p, frame @ -p, 0.08)
+
+
+def caravan(w):
+    """A showman's living wagon with a bowed roof."""
+    w.box("slate", "machine", (5.2, 1.6, 0.25), move(0, 0, 0.75))
+    w.box("any", "ribbed", (5.0, 2.3, 1.9), move(0, 0, 1.85), (1.02, 1.05), cut=0.05)
+    rows = []
+    for x in (-2.8, 0, 2.8):
+        rows.append([Vector((x, -math.cos(math.pi * j / 6) * 1.38, 2.78 + math.sin(math.pi * j / 6) * 0.62)) for j in range(7)])
+    w.surface("bone", "calm", rows, (2, 2))
+    for x in (-2.55, 2.55):
+        w.box("bone", "calm", (0.12, 2.2, 0.42), move(x, 0, 3.0), (1, 0.6))
+    for x in (-1.4, 0.2):
+        for side in (-1.2, 1.2):
+            w.box("slate", "machine", (0.8, 0.1, 0.75), move(x, side, 2.1))
+            w.box("ochre", "calm", (1.0, 0.2, 0.1), move(x, side, 1.68))
+    door(w, move(1.7, -1.2, 0.95) @ turn(-90), "slate", 0.9, 1.7)
+    stair(w, "ochre", (1.7, -2.4, 0), (1.7, -1.3, 0.95), Matrix(), 0.9)
+    w.tube("slate", "steel", [(0.16, 0), (0.16, 0.8), (0.26, 0.95)], move(-1.6, 0.5, 3.2), 1, 6, caps="steel")
+    for x in (-1.7, 1.5):
+        for y in (-1.22, 1.22):
+            spokes(w, move(x, y, 0.6) @ turn(90, "X"))
+    w.bar("slate", "steel", (2.6, 0, 0.75), (4.2, 0, 0.2), 0.16)
+
+
+def track_at(t):
+    """The little coaster's loop: how it runs, with one high hill of 7.5 meters."""
+    a = t * 2 * math.pi
+    z = 1.4 + 5.6 * math.exp(-((t - 0.3) / 0.12) ** 2) + 2.6 * math.exp(-((t - 0.68) / 0.09) ** 2)
+    return Vector((math.cos(a) * 12, math.sin(a) * 6.5 + math.sin(2 * a) * 1.2, z))
+
+
+def coaster_ride(w):
+    n = 56
+    for i in range(n):
+        p, q = track_at(i / n), track_at((i + 1) / n)
+        side = Vector((-(q - p).y, (q - p).x, 0)).normalized() * 0.55
+        for s in (-1, 1):
+            w.bar("any", "steel", p + side * s, q + side * s, 0.22)
+        w.bar("bone", "steel", p - side - Z * 0.12, p + side - Z * 0.12, 0.18)
+        if i % 3 == 0:
+            for s in (-1, 1):
+                w.rod("bone", (p.x + side.x * s * 1.8, p.y + side.y * s * 1.8, -0.5), p + side * s, 0.2)
+            if p.z > 2.5:
+                w.rod("bone", (p.x + side.x * 1.4, p.y + side.y * 1.4, p.z * 0.4), p - side, 0.12)
+    for k in range(4):  # its train
+        t = 0.19 + k * 0.032
+        p, q = track_at(t), track_at(t + 0.01)
+        here = Matrix.Translation(p) @ (q - p).to_track_quat("X", "Z").to_matrix().to_4x4()
+        w.box("ochre", "calm", (1.9, 1.3, 0.75), here @ move(0, 0, 0.6), (0.9, 0.94), cut=0.12)
+        w.box("slate", "machine", (0.3, 1.0, 0.7), here @ move(-0.45, 0, 1.2))
+        w.box("slate", "machine", (0.9, 1.05, 0.12), here @ move(0.1, 0, 1.0))
+        if not k:
+            w.box("ochre", "calm", (0.7, 1.1, 0.5), here @ move(1.15, 0, 0.55), (0.3, 0.5))
+
+
+def helter_skelter(w):
+    """A helter-skelter of 12 meters: a striped tower with a slide wound around it."""
+    w.tube("bone", "calm", [(2.7, -0.5), (2.5, 0.4), (1.7, 8.6)], Matrix(), 10, 1, keep=None)
+    cone(w, Matrix(), [(2.56, 0.4), (2.14, 4.4)], 10, ("any", "bone"))
+    cone(w, Matrix(), [(2.14, 4.4), (1.74, 8.5)], 10, ("bone", "any"))
+    rows = []
+    for i in range(61):
+        t = i / 60
+        a = t * 2.6 * 2 * math.pi
+        z = 8.4 * (1 - t) + 0.45
+        inner = 1.75 + 0.8 * t
+        rows.append([Vector((math.cos(a) * (inner + d), math.sin(a) * (inner + d), z + h)) for d, h in ((0, 0), (1.3, -0.12), (1.45, 0.55))])
+    w.surface("ochre", "calm", rows, (2, 2), back="calm")
+    for i in range(0, 60, 5):
+        p = rows[i][1]
+        low = p
+        w.rod("slate", Vector((low.x, low.y, -0.4)), p, 0.12)
+    w.tube("slate", "calm", [(2.3, 8.5), (2.3, 8.8)], Matrix(), 10, 1, caps="steel")
+    round_rail(w, "bone", 2.25, 8.8, Matrix(), gap=1.2)
+    for k in range(6):
+        a = k * 1.047
+        w.rod("bone", Vector((math.cos(a) * 1.7, math.sin(a) * 1.7, 8.8)), Vector((math.cos(a) * 1.7, math.sin(a) * 1.7, 10.4)), 0.16)
+    cone(w, Matrix(), [(2.4, 10.3), (1.1, 11.3), (0.12, 12.4)], 10, ("any", "bone"))
+    flag(w, Matrix(), 12.4)
+    door(w, move(2.55, 0, 0), "slate", 0.9, 1.9)
+
+
+own(carousel, tent, trodden_tent, stall, caravan, coaster_ride, falls=(ferris_wheel, helter_skelter))
+
+
+def bulbs(w, p, q, sag=1.0):
+    """A string of lamps between two points, in meters, with flags between the bulbs."""
+    p, q = Vector(p), Vector(q)
+    n = max(3, round((q - p).length / 1.6))
+    at = lambda i: p.lerp(q, i / n) - Z * sag * math.sin(math.pi * i / n)
+    verts, faces = [], []
+    for i in range(n):
+        w.rod("slate", at(i), at(i + 1), 0.05)
+        a, b = at(i).lerp(at(i + 1), 0.15), at(i).lerp(at(i + 1), 0.75)
+        low = a.lerp(b, 0.5) - Z * 0.8
+        for pts in ((a, low, low, b), (b, low, low, a)):
+            w.face(("red", "ochre", "teal", "bone")[i % 4], "calm", pts)
+        if i:
+            c = METER @ (at(i) - Z * 0.22)
+            m = len(verts)
+            verts.extend(c + Vector(d) * 0.3 for d in ((1, 0, 0), (0, 1, 0), (-1, 0, 0), (0, -1, 0), (0, 0, 1.3), (0, 0, -1.3)))
+            for k in range(4):
+                faces.extend(((m + k, m + (k + 1) % 4, m + 4), (m + (k + 1) % 4, m + k, m + 5)))
+    raw(w, "bulb", verts, faces)
+
+
+def lights(w, spots, high=4.6):
+    """Poles at some places in studs, with lamps strung from each to the next. A trodden one leans and drags its string."""
+    tops = []
+    for i, (x, y, lean) in enumerate(spots):
+        f = w.at(x, y, 0, 1)
+        top = f @ Vector((high * math.sin(lean), 0, high * math.cos(lean)))
+        w.bar("slate", "steel", f @ Vector((0, 0, -0.4)), top, 0.22)
+        tops.append(top)
+    for i, (p, q) in enumerate(zip(tops, tops[1:])):
+        bulbs(w, p, q, 1.3)
+
+
+def midway(w, start, end, pairs, trodden):
+    """Two rows of stalls that face each other along a way, between places in studs."""
+    p, q = Vector((*start, 0)), Vector((*end, 0))
+    way = q - p
+    side = Vector((-way.y, way.x, 0)).normalized() * 9
+    heading = math.degrees(math.atan2(way.y, way.x))
+    for i in range(pairs * 2):
+        at = p + way * ((i // 2 + 0.4 * (i % 2)) / pairs) + side * (1 if i % 2 else -1)
+        # A stall's counter faces its own -Y, which both rows turn toward the way between them.
+        f = w.at(at.x, at.y, heading + (0 if i % 2 else 180) + w.random.uniform(-7, 7), 3)
+        w.put("stall", f @ FLAT if i in trodden else f, ("teal", "red", "ochre", "red")[(i * 3) % 4])
+
+
+def fair(w):
+    pick = w.random
+    # South-west: the Ferris wheel and the stalls, some of them trodden.
+    w.put("ferris_wheel", w.at(-168, -138, 38, 9), "teal")
+    w.put("carousel", w.at(-112, -188, 0, 11), "teal")
+    w.put("carousel", w.at(148, 150, 0, 11) @ FLAT, "red")
+    midway(w, (-206, -176), (-88, -232), 6, (2, 3, 7))
+    midway(w, (80, -186), (168, -190), 4, (1, 6))
+    midway(w, (-176, 158), (-96, 152), 3, (4,))
+    w.put("tent", w.at(-166, -224, 10, 11) @ Matrix.Scale(1.35, 4), "red")
+    w.put("tent", w.at(-112, -256, 0, 8) @ Matrix.Scale(0.85, 4), "teal")
+    w.put("trodden_tent", w.at(-196, -232, 0, 8) @ Matrix.Scale(0.8, 4), "ochre")
+    w.put("caravan", w.at(-190, -262, 62, 6), "teal")
+    w.put("caravan", w.at(-96, -238, -24, 6) @ FLAT, "red")
+    w.put("truck", w.at(-130, -276, -18, 5) @ FLAT, "ochre")
+    crates(w, w.at(-150, -262, 0, 3), 9, 7)
+    lights(w, ((-204, -250, 0), (-170, -240, 0.1), (-136, -238, 0), (-100, -262, 0.9)))
+    w.put("tent", w.at(-240, -130, 0, 8) @ Matrix.Scale(0.9, 4), "teal")
+    w.put("trodden_tent", w.at(-70, -168, 0, 8) @ Matrix.Scale(0.85, 4), "ochre")
+    # South-east: the helter-skelter and the coaster.
+    w.put("coaster_ride", w.at(168, -112, 20, 24), "red")
+    w.put("helter_skelter", w.at(112, -138, 200, 6), "red")
+    w.put("tent", w.at(214, -168, 0, 13) @ Matrix.Scale(1.9, 4), "red")
+    w.put("trodden_tent", w.at(190, -52, 0, 8) @ Matrix.Scale(0.9, 4), "red")
+    # North: where the showmen live, and the big top that was trodden flat.
+    w.put("trodden_tent", w.at(-100, 196, 0, 16) @ Matrix.Scale(2.125, 4), "red")
+    w.put("tent", w.at(-176, 128, 0, 9) @ Matrix.Scale(1.1, 4), "teal")
+    for i, (x, y, t) in enumerate(((-140, 172, 15), (-160, 196, 40), (60, 214, -20), (92, 196, -62), (-222, -62, 80), (230, -108, 110))):
+        f = w.at(x, y, t, 6)
+        w.put("caravan", f @ FLAT if i in (1, 4) else f, ("red", "teal", "ochre")[i % 3])
+    for i, (x, y, t) in enumerate(((-236, -188, 35), (-206, -222, 48), (184, -206, -15), (20, 222, 160), (-44, 206, 100))):
+        f = w.at(x, y, t, 5)
+        w.put("truck", f @ FLAT if i == 3 else f, ("red", "ochre", "teal")[i % 3])
+    for x, y, count in ((-145, -150, 9), (130, -165, 8), (-120, 170, 9), (-205, -205, 7)):
+        crates(w, w.at(x, y, pick.uniform(0, 90), 3), count, 6)
+    lights(w, ((-232, -106, 0), (-192, -152, 0), (-148, -168, 0.1), (-128, -228, 0.9), (-88, -198, 0), (-58, -214, 0)))
+    lights(w, ((74, -158, 0), (104, -200, 0), (146, -174, -0.8), (176, -150, 0), (228, -140, 0)))
+    lights(w, ((-190, 160, 0), (-132, 150, 0), (-74, 172, 0.7), (-48, 228, 0)))
+    w.tracks([(-330, -250, 0), (-196, -205, 0), (-130, -212, 0), (-70, -160, 0), (-30, -92, 0), (40, -84, 0)], 36, 11)
+    w.tracks([(250, -10, 0), (190, -56, 0), (124, -186, 0), (60, -260, 0)], 36, 11)
+    w.tracks([(-260, 250, 0), (-116, 194, 0), (10, 130, 0), (140, 152, 0), (250, 190, 0)], 36, 11)
+
+
+def landmark():
+    w = Landmark("GreatTree", "fairground", 31)
+    trunk(w)
+    crown(w)
+    fair(w)
+    return w

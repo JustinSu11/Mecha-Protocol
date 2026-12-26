@@ -28,6 +28,7 @@ local ground = {
 	IsDescendantOf = function()
 		return false
 	end,
+	FindFirstAncestorWhichIsA = function() end,
 }
 local ticks: { (number) -> () } = {}
 local function none() end
@@ -97,12 +98,16 @@ local function load(path: string, extra: { [string]: any }): any
 end
 
 local modules: { [string]: any } = {
-	["./Boost"] = require("../src/shared/Boost"),
 	["./Climb"] = require("../src/shared/Climb"),
 	["./Flight"] = require("../src/shared/Flight"),
+	["./Pace"] = require("../src/shared/Pace"),
 	["./Parts"] = require("../src/shared/Parts"),
 	["./Steering"] = require("../src/shared/Steering"),
-	["./Tipping"] = load("src/shared/Tipping.luau", {}),
+	["./Tipping"] = load("src/shared/Tipping.luau", {
+		require = function()
+			return require("../src/shared/Pace")
+		end,
+	}),
 }
 local MechDrive = load("src/shared/MechDrive.luau", {
 	require = function(name)
@@ -115,6 +120,7 @@ local services: { [string]: any } = {
 			Aim = require("../src/shared/Aim"),
 			Flight = require("../src/shared/Flight"),
 			MechDrive = MechDrive,
+			Pace = require("../src/shared/Pace"),
 			Parts = require("../src/shared/Parts"),
 			WeaponPick = {},
 		},
@@ -131,16 +137,17 @@ local siblings: { [string]: any } = {
 	WayGrid = require("../src/server/WayGrid"),
 	BotBrain = require("../src/server/BotBrain"),
 	Remotes = { Fire = {} },
+	-- No circle closes here.
+	ArenaStorm = {
+		way = none,
+		holds = function()
+			return true
+		end,
+	},
 	MechHealth = {
 		hitSince = none,
 		condition = function()
 			return 1
-		end,
-	},
-	Scavenging = {
-		nearest = none,
-		held = function()
-			return 0
 		end,
 	},
 	Weapons = { release = none },
@@ -183,6 +190,7 @@ local function newMech(steer: string, at, look): any
 		}
 	end
 	move, face = thing("LinearVelocity"), thing("AlignOrientation")
+	move.VectorVelocity = Vector3.zero
 	face.CFrame = CFrame.lookAlong(Vector3.zero, look)
 	face.MaxAngularVelocity = 0
 	local position = Vector3.new(at.X, stats.height + 1, at.Z)
@@ -201,6 +209,7 @@ local function newMech(steer: string, at, look): any
 	local attributes: { [string]: any } = {
 		Height = stats.height,
 		HoverGap = 0,
+		AirSpeed = 0,
 		FeetLow = Vector3.new(-10, -stats.height, -10),
 		FeetHigh = Vector3.new(10, 0, 10),
 		Speed = stats.speed,
@@ -208,7 +217,10 @@ local function newMech(steer: string, at, look): any
 		Steer = stats.steer,
 		Balance = 1,
 		Climb = 1,
-		Push = Vector3.zero,
+		PushAhead = 0,
+		PushBack = 0,
+		PushLeft = 0,
+		PushRight = 0,
 		Hold = stats.hold,
 		Heft = stats.heft,
 		Fly = 0,
@@ -296,17 +308,13 @@ environment.workspace.Raycast = function(_, from, way)
 	local down = way.X == 0 and way.Z == 0
 	return {
 		Position = if down then from * Vector3.new(1, 0, 1) else from,
-		Instance = {
-			IsDescendantOf = function()
-				return false
-			end,
-		},
+		Instance = ground,
 	}
 end
 local function chase(steer: string, from, enemyAt, what: string)
 	local mech = newMech(steer, from, Vector3.new(0, 0, -1))
 	local enemy = newMech(steer, enemyAt, Vector3.new(0, 0, 1))
-	Bots.add(mech, { miss = 0, reaction = 0, repairsBelow = 0 }, function()
+	Bots.add(mech, { miss = 0, reaction = 0 }, function()
 		return { mech, enemy }
 	end)
 	local seconds, nearest = 0, math.huge
@@ -363,7 +371,7 @@ for _, steer in { "strafe", "car", "tank" } do
 	}
 	local mech = newMech(steer, Vector3.zero, Vector3.new(0, 0, -1))
 	local enemy = newMech(steer, Vector3.new(0, 0, -350), Vector3.new(0, 0, 1))
-	Bots.add(mech, { miss = 0, reaction = 0, repairsBelow = 0 }, function()
+	Bots.add(mech, { miss = 0, reaction = 0 }, function()
 		return { mech, enemy }
 	end)
 	local from, still, longest = Vector3.zero, 0, 0
@@ -388,7 +396,7 @@ walls = {
 }
 local mech = newMech("strafe", Vector3.zero, Vector3.new(0, 0, -1))
 local enemy = newMech("strafe", Vector3.new(0, 0, -350), Vector3.new(0, 0, 1))
-Bots.add(mech, { miss = 0, reaction = 0, repairsBelow = 0 }, function()
+Bots.add(mech, { miss = 0, reaction = 0 }, function()
 	return { mech, enemy }
 end)
 local backed, farthest = 0, 0
@@ -445,7 +453,7 @@ mech.Parent, mech.PrimaryPart = nil, nil
 -- up and stopped again.
 environment.workspace.Raycast = function(_, from, way)
 	if way.X == 0 and way.Z == 0 then
-		return { Position = from * Vector3.new(1, 0, 1) }
+		return { Position = from * Vector3.new(1, 0, 1), Instance = ground }
 	end
 	for ahead = 0, way.Magnitude, 5 do
 		if blocked(from + way.Unit * ahead, 0) then
@@ -461,11 +469,11 @@ environment.workspace.Raycast = function(_, from, way)
 	end
 	return nil
 end
--- How far a Junk-Grade Bucket of Bolts and Scrap Cannon reach, from the part list in DESIGN.
+-- How far a Junk-Grade Bucket of Bolts and Scrapshot reach, from the table of weapon numbers in DESIGN.
 local GUNS = {
-	car = { id = "JunkScattergun", reach = 500 },
-	tank = { id = "JunkCannon", reach = 2000 },
-	strafe = { id = "JunkCannon", reach = 2000 },
+	car = { id = "JunkScattergun", reach = 750 },
+	tank = { id = "JunkCannon", reach = 2260 },
+	strafe = { id = "JunkCannon", reach = 2260 },
 }
 local function duel(steer: string, enemyAt)
 	local gunned = newMech(steer, Vector3.zero, Vector3.new(0, 0, -1))
@@ -482,7 +490,7 @@ local function duel(steer: string, enemyAt)
 	end
 	local enemy = newMech(steer, enemyAt, Vector3.new(0, 0, 1))
 	-- It never gets to fire, because this is about how it drives.
-	Bots.add(gunned, { miss = 0, reaction = math.huge, repairsBelow = 0 }, function()
+	Bots.add(gunned, { miss = 0, reaction = math.huge }, function()
 		return { gunned, enemy }
 	end)
 	return gunned, enemy
@@ -558,6 +566,28 @@ for _, gap in { 7, 3 } do
 		local longest = longestStay(steer, Vector3.new(0, 0, -1200), 40)
 		assert(longest < 10, `A {steer} bot between three wrecks stood still for {longest // 1} seconds`)
 	end
+end
+
+-- "The arena closes in" (DESIGN): a bot outside the circle goes back in before it fights on, even with its enemy in plain
+-- sight, and finds its way around a wreck on that way too.
+for _, steer in { "strafe", "car", "tank" } do
+	walls = { { at = Vector3.new(0, 0, 400), size = Vector3.new(300, 0, 60) } }
+	local middle, radius = Vector3.new(0, 0, 1200), 500
+	local gunned = duel(steer, Vector3.new(0, 0, -200))
+	local function off(): number
+		return ((gunned.PrimaryPart.Position - middle) * Vector3.new(1, 0, 1)).Magnitude
+	end
+	siblings.ArenaStorm.way = function()
+		return if off() > radius then middle else nil
+	end
+	local seconds = 0
+	while off() > radius do
+		run(gunned)
+		seconds += FRAME
+		assert(seconds < 60, `A {steer} bot outside the circle was still {off() - radius // 1} studs away from it`)
+	end
+	siblings.ArenaStorm.way = none
+	gunned.Parent, gunned.PrimaryPart = nil, nil
 end
 
 -- Two bots that hunt each other around a wreck have to find each other and fight ("Bots walk up to enemies, circle and
@@ -636,7 +666,7 @@ for _, steer in { "strafe", "tank" } do
 				table.insert(rivals, rival)
 			end
 			for index, rival in rivals do
-				Bots.add(rival, { miss = 0, reaction = 0.5 + 0.5 * index, repairsBelow = 0 }, function()
+				Bots.add(rival, { miss = 0, reaction = 0.5 + 0.5 * index }, function()
 					return rivals
 				end)
 			end

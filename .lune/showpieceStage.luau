@@ -65,6 +65,9 @@ local function thing(class: string): any
 	function methods.Emit(_, count)
 		self.emitted = (self.emitted or 0) + count
 	end
+	function methods.SetTextureOffset(object, offset)
+		object.offset = offset
+	end
 	function methods.ClearAllChildren()
 		table.clear(self.children)
 	end
@@ -117,7 +120,9 @@ function ShowpieceStage.new()
 			end,
 		},
 	} :: { [string]: any }
-	for _, name in { "Detail", "EffectColor", "LightningDragon", "ShowpieceKit", "ShowpieceScenes", "Upright" } do
+	for _, name in
+		{ "Detail", "EffectColor", "LightningDragon", "MechSize", "ShowpieceKit", "ShowpieceScenes", "Upright" }
+	do
 		modules[name] = require(`../src/shared/{name}`)
 	end
 	local folder = {}

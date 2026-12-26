@@ -324,6 +324,27 @@ local hold = hawk:FindFirstChild("Fan1").Value
 assert(math.abs(hold:GetAttribute("Rest").UpVector.Z) > 0.999, "The propeller turns about the wrong line")
 assert(isAt((hold.C0 * hold.C1:Inverse()).Position, HEAD), "The propeller hangs in the wrong place")
 assert(isAt((hold.C0 * hold.C1:Inverse()).UpVector, Vector3.yAxis), "The propeller lies on its side")
+-- What glows on the blades of a rotor turns about the hub with them, even when its own middle is somewhere else. In Studio on
+-- 2026-12-24 the glow of two rotors turned about a point 4 to 6 studs beside the hub, and swung away from the blades.
+modelOf("GodRotor", {
+	{ name = "Body_Primary.Fan", channel = "Primary", at = Vector3.new(0, 2, 0) },
+	{ name = "Body_Glow.Fan", channel = "Glow", at = Vector3.new(4, 5, -2) },
+})
+for _, name in { "Primary", "Glow" } do
+	models:FindFirstChild("GodRotor"):FindFirstChild(name):FindFirstChild(`Body_{name}.Fan`):SetAttribute("Fan", true)
+end
+local rotor = PartBlock.create("GodRotor", 1, at)
+for index = 1, 2 do
+	local link = rotor:FindFirstChild(`Fan{index}`)
+	assert(link and link.Value, "The blades or their glow can't turn")
+	local joint = link.Value
+	local rest = joint:GetAttribute("Rest")
+	assert(rest.Position.X == 0 and rest.Position.Z == 0, `{joint.Part1.Name} turns about a point beside the hub`)
+	assert(math.abs(rest.UpVector.Y) > 0.999, `{joint.Part1.Name} turns about the wrong line`)
+	-- Before it turns, it is where the model has it.
+	local rests = if joint.Part1.Name == "Body_Glow.Fan" then Vector3.new(4, 5, -2) else Vector3.new(0, 2, 0)
+	assert(isAt((joint.C0 * joint.C1:Inverse()).Position, rests), `{joint.Part1.Name} hangs in the wrong place`)
+end
 -- A drone without a rotor still gets a joint for each piece that its scene moves.
 modelOf("ColossusDrone", { { name = "Body_Primary", channel = "Primary", at = FOOT } })
 local still = PartBlock.create("ColossusDrone", 1, CFrame.new())

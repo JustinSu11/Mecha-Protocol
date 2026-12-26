@@ -3,6 +3,7 @@ local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
 local Ability = require("../src/shared/Ability")
+local MechSize = require("../src/shared/MechSize")
 local Parts = require("../src/shared/Parts")
 
 local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
@@ -33,14 +34,24 @@ local Abilities = luau.load(fs.readFile("src/server/Abilities.luau"), {
 	environment = {
 		game = {
 			GetService = function()
-				return { Shared = { Ability = Ability, Parts = Parts } }
+				return { Shared = { Ability = Ability, MechSize = MechSize, Parts = Parts } }
 			end,
 		},
 		script = {
 			Parent = {
+				-- tests/cloaking.luau runs the real one.
+				Cloaking = {
+					isOn = function()
+						return false
+					end,
+				},
 				MechHealth = {
 					enemiesOf = function()
 						return enemies
+					end,
+					-- tests/yard.luau tries who may hurt whom.
+					mayHurt = function()
+						return true
 					end,
 				},
 				MoveGuard = { pause = function() end, watch = function() end },
@@ -116,6 +127,19 @@ now = ends + 1
 Abilities.use(mechWith("StreetEmp"))
 assert(target:GetAttribute("JammedUntil") == now + short.lasts, "An EMP that is over still counted")
 
+-- Two of the biggest mechs, 330 studs, stand side by side with their middles 340 apart. An EMP reaches 80 studs from the side
+-- of a 120-stud mech to the side of another, and as far between these.
+for _, apart in { 340, 420 } do
+	local giant, other = mechWith("JunkEmp"), mechWith("JunkFrame")
+	giant:SetAttribute("Size", 330)
+	other:SetAttribute("Size", 330)
+	other.pivot = CFrame.new(apart, 50, 0)
+	enemies = { other }
+	Abilities.use(giant)
+	assert((other:GetAttribute("JammedUntil") ~= nil) == (apart == 340), `An EMP between giants {apart} studs apart`)
+end
+enemies = { target }
+
 -- A blink that can go somewhere uses the ability up.
 local blinker = mechWith("JunkBlink")
 -- Every device draws a line from where it left, and may see it arrive first. So the place is there before the count.
@@ -129,7 +153,7 @@ function blinker.SetAttribute(self, name: string, value)
 end
 Abilities.use(blinker)
 assert(leftFrom and leftFrom.Position == Vector3.new(0, 50, 0), "A blink doesn't say where it left")
-assert(math.abs(blinker.pivot.Position.Z + 150) < 1e-3 and blinker:GetAttribute("AbilityReadyAt") == now + 12)
+assert(math.abs(blinker.pivot.Position.Z + 150) < 1e-3 and blinker:GetAttribute("AbilityReadyAt") == now + 26)
 Abilities.use(blinker)
 assert(math.abs(blinker.pivot.Position.Z + 150) < 1e-3, "It blinked again before it was ready")
 -- One that can't, at the edge of a practice arena or right at a wall, doesn't.

@@ -98,9 +98,21 @@ local function forget(character: Model)
 		item.ik:Destroy()
 		item.target:Destroy()
 	end
-	if body.hips then
+	-- Only if they are dropped: other clothes can have moved the hips since.
+	if body.hips and body.drop > 0 then
 		setHips(body.hips, 0)
 	end
+end
+
+-- Whether the pilot still has the limbs this was made for. Roblox swaps them when the pilot changes clothes.
+local function isWhole(character: Model, body: Body): boolean
+	for _, item in { body.feet[1].limb, body.feet[2].limb, body.head, body.hand } do
+		local from, to = item.ik.ChainRoot, item.ik.EndEffector
+		if not from or not to or from.Parent ~= character or to.Parent ~= character then
+			return false
+		end
+	end
+	return not body.hips or body.hips.joint:IsDescendantOf(character)
 end
 
 local function make(character: Model, humanoid: Humanoid, root: BasePart): Body?
@@ -236,6 +248,10 @@ local function update(character: Model, heads: { BasePart }, eye: Vector3, secon
 	if not isFree or not root or not root:IsA("BasePart") or not humanoid then
 		forget(character)
 		return
+	end
+	local old = bodies[character]
+	if old and not isWhole(character, old) then
+		forget(character)
 	end
 	local body = bodies[character] or make(character, humanoid, root)
 	if not body then

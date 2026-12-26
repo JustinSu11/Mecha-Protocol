@@ -143,8 +143,11 @@ local WITH_TOP = {
 	ForbiddenRepairBeam = true,
 }
 
--- Whether a gun has a second model, its mirror image, for the left of a mech.
+-- Whether a gun or a wing has a second model, its mirror image, for the left of a mech.
 function Barrel.isMirrored(id: string): boolean
+	if Parts.jobs[id] == "Wing" then
+		return true
+	end
 	return HELD_ON_ONE_SIDE[Parts.jobs[id]] == true and (Parts.list[id].grade <= TOP_UP_TO or WITH_TOP[id] == true)
 end
 

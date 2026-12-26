@@ -8,7 +8,6 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Clans = require(Shared:WaitForChild("Clans"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local ClanLink = require(script.Parent:WaitForChild("ClanLink"))
-local GameSounds = require(script.Parent:WaitForChild("GameSounds"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local InviteAlert = require(script.Parent:WaitForChild("InviteAlert"))
 local ShopUi = require(script.Parent:WaitForChild("ShopUi"))
@@ -21,13 +20,13 @@ local PROBLEM_TIME = 4
 -- `tagColor` is the color of a clan's tag, and `onJoined` runs after the player joined.
 function ClanAlert.start(tagColor: string, onJoined: () -> ())
 	local player = Players.LocalPlayer
+	local playerGui = player:WaitForChild("PlayerGui")
 	local mechs = assert(workspace:WaitForChild("Mechs", math.huge))
 	local alert = InviteAlert.create("ClanAlert", Color3.fromHex(tagColor), "Join")
 	local gui, card, from, name, fill = alert.gui, alert.card, alert.from, alert.name, alert.fill
 	local no, join = alert.no, alert.join
 
 	local shown: string? = nil
-	local heard: string? = nil
 	-- The clan whose answer is on its way, and a problem to show in place of who asked.
 	local answering: string? = nil
 	local problem: string? = nil
@@ -39,7 +38,11 @@ function ClanAlert.start(tagColor: string, onJoined: () -> ())
 		-- The clan window has its own list, and nothing covers a match or its results. The prompts are off in the builder
 		-- and while a crate or a reward shows, which the card would cover too.
 		local isBusy = not ProximityPromptService.Enabled or HangarMenu.isOpen() or HangarMenu.showsResults()
-		local wanted = invite ~= nil and not inMatch and not isBusy
+		-- Where only one card has room, a squad's invite goes first: it ends after 60 seconds, a clan's after 120.
+		local squad = playerGui:FindFirstChild("SquadAlert")
+		local reach = squad and squad:GetAttribute("Bottom")
+		local isSecond = alert.isAlone() and typeof(reach) == "number" and reach > 0
+		local wanted = invite ~= nil and not inMatch and not isBusy and not isSecond
 		if not invite or not wanted then
 			card.Visible = false
 			gui:SetAttribute("Bottom", 0)
@@ -52,11 +55,6 @@ function ClanAlert.start(tagColor: string, onJoined: () -> ())
 		if not card.Visible then
 			card.Visible = true
 			ShopUi.pop(card)
-		end
-		-- Not again when the card comes back after a window closed.
-		if heard ~= invite.clan then
-			heard = invite.clan
-			GameSounds.play("Invite")
 		end
 		-- The alerts of the server stand below it. See Hud.
 		gui:SetAttribute("Bottom", card.Position.Y.Offset + card.Size.Y.Offset)

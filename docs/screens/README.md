@@ -36,7 +36,6 @@ What the game's own code draws since 2026-12-24, next to the pictures above. Dra
 
 Claude's choices, not Justin's:
 
-- On a phone the hangar's buttons stay folded into one hamburger button, as Justin asked on 2026-12-21. The design shows them open.
 - FIRE and the other touch buttons keep their places, where a thumb already knows them.
 - The X has no "[ESC]" beside it, because Esc opens Roblox's own menu.
 - The timers of offers sit on a dark plate, so they can be read on any picture.
@@ -108,7 +107,7 @@ Justin asked for short tips that show only the first time on 2026-12-23. Claude 
 
 ## Alerts and boosts
 
-Approved by Justin on 2026-12-21, with the note that the first alerts got in the way too much. They are small lines in the top right corner, after the server messages of Sol's RNG. The scene behind them is only a sketch, and the panels use the lighter slate blue in the game.
+Approved by Justin on 2026-12-21, with the note that the first alerts got in the way too much. They are small lines in the top right corner, after the server messages of Sol's RNG. The scene behind them is only a sketch, and the panels use the lighter slate blue in the game. Since 2026-12-25 a rare part has a silent card at the top in the middle instead, so the rare-drop frame shows the old form. See [Server alerts](../DESIGN.md).
 
 | What | PC above, phone sideways below |
 | --- | --- |
@@ -225,7 +224,7 @@ Not approved by Justin yet.
 
 ## Daily: match rewards and contracts
 
-Redesigned by Claude on 2026-12-21 with the roblox-ui-creation skill, in the shop's look, which Justin chose for every screen. Justin OK'd it the same day. The design is [this canvas](https://claude.ai/artifact/GdXc2DVomdK6CeCXNAoSka), which only Justin can open. One window, DAILY, with two tabs, plus a card that pops up at the end of a match that earned a reward. The coin and crate icons are coded stand-ins until their images are uploaded. Counts and times are sample data.
+Redesigned by Claude on 2026-12-21 with the roblox-ui-creation skill, in the shop's look, which Justin chose for every screen. Justin OK'd it the same day. The design is [this canvas](https://claude.ai/artifact/GdXc2DVomdK6CeCXNAoSka), which only Justin can open. One window, DAILY, with two tabs, plus a card that pops up at the end of a match that earned a reward. The coins are drawn as [the pictures of Scrap](#icons) and the crates as their own models. Counts and times are sample data.
 
 | Screen | PC above, phone sideways below |
 | --- | --- |
@@ -293,9 +292,23 @@ Designed by Claude on 2026-12-21 in the Robocraft look, with layouts after Roboc
 | Pilot wheel, from [the emote design](https://claude.ai/artifact/C7gDh6jCyPVTj4QE5e95VC), approved by Justin on 2026-12-21 | [interact-wheel](emotes/interact-wheel.jpg), its icons are `icons/wheel-*.png`. Its Report slice was dropped |
 | Squad invite | [squad-invite](stats/squad-invite.jpg) |
 
+## Pilot outfits
+
+Designed by Claude on 2026-12-25, after Justin asked for outfits "However brookhaven does it", with the layout of [Brookhaven's avatar editor](https://brookhaven.fandom.com/wiki/Avatar_Editor) in the look of our shop. He has seen the picture and the pictures from Studio, and said the same day to put it in. Drawn by the game's own code without Roblox. The figure and the hats are stand-ins, because the real pictures belong to the people who made them. The rules are in [Pilot outfits](../DESIGN.md#pilot-outfits).
+
+| Screen | PC above, phone sideways below |
+| --- | --- |
+| Searching the Marketplace, with what the pilot wears at the left | [search](outfit/search.jpg) |
+| Skin colors | [skin](outfit/skin.jpg) |
+| Saved outfits and codes, with one X pressed once | [saved](outfit/saved.jpg) |
+
+On an upright phone the five tabs get a line of their own, and the search moves below the pilot.
+
 ## Icons
 
-`icons/` holds the menu icons from the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e): white with a dark outline on a transparent 256 × 256 picture, so the button's own color shows behind them. Claude drew the one of the Leaderboard on 2026-12-24 to match them, because the design has none for it. Once uploaded to Roblox, their ids go in `src/client/UiImages.luau`.
+`icons/` holds the menu icons from the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e): white with a dark outline on a transparent 256 × 256 picture, so the button's own color shows behind them. Claude drew the one of the Leaderboard on 2026-12-24 to match them, because the design has none for it, and the shirt of OUTFIT on 2026-12-25. `border-1.png` to `border-12.png` and `star.png` are the level borders, which `models/borders/borders.py` builds. `scrap.png`, `scrap-pile.png`, `scrap-heap.png` and `xp.png` stand for what players earn, and `models/icons/icons.py` builds them. Once uploaded to Roblox, their ids go in `src/client/UiImages.luau`.
+
+**What players earn** got new pictures on 2026-12-25, because Justin asked to update the resource icons such as Scrap. Claude drew them, and Justin said yes to uploading them the same day. [Before and after](resource-icons.jpg). One gold nut stands for Scrap wherever it is a price or a balance. A reward of Scrap shows a handful, and from 800 on a heap, so more looks like more. XP is two blue stripes, like a rank. They follow [Rust's Scrap](https://wiki.facepunch.com/rust/item/scrap) (real junk metal with a dark outline), the [currencies of Pet Simulator 99](https://bloxodes.com/wiki/pet-simulator-99/currencies) (one tilted, thick object) and [these icon rules](https://pixune.com/blog/how-to-design-game-icons/) (the outline first, one light, checked at its real size).
 
 ## Fight HUD: weapon energy
 
@@ -311,17 +324,25 @@ Added by Claude on 2026-12-21 to the same Fight frames: the crosshair is now dra
 
 ## Fight HUD: Robocraft's keys
 
-Added by Claude on 2026-12-21 to the same Fight frames, after Justin chose Robocraft's keys: the Boost button's key reads Ctrl, and on a phone a mech on nothing but hover pads gets a blue SINK button above FIRE. In the game it sits in the Skate button's place. Jump uses Roblox's own button. See [Robocraft's keys](../DESIGN.md#movement-and-controls). Same pictures as above.
+Added by Claude on 2026-12-21 to the same Fight frames, after Justin chose Robocraft's keys: the Boost button's key read Ctrl, and on a phone a mech that can sink gets a blue SINK button above FIRE. In the game it sits in the Skate button's place. Jump uses Roblox's own button. **The BOOST button and its dial left the game on 2026-12-25,** because Justin wants thrusters to work as in Robocraft, where they fire by themselves. So the older pictures of the fight still show both. On a phone SPOT sits where BOOST was, and on a PC two dials are left, SPOT and the ability (Claude's choice). See [Robocraft's keys](../DESIGN.md#movement-and-controls). Same pictures as above.
 
 ## Fight HUD: knocked over
 
 Added by Claude on 2026-12-21 as the "Knocked over" frames of the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e), after Justin chose that mechs can tip over: a dark panel with KNOCKED OVER in red, then a ring that counts down "Get up in 2", then a gold GET UP button with its key (Space, A on a gamepad, JUMP on a phone). Below the crosshair on a PC, above it on a phone, clear of FIRE. See [Mechs tip over](../DESIGN.md#movement-and-controls). Not approved by Justin yet. Pictures: [PC, ready to get up](hud/knocked-over-pc.jpg), [phone, waiting](hud/knocked-over-phone.jpg).
 
+## Fight HUD: a kill repairs
+
+Added by Claude on 2026-12-24, after Justin decided that no Scrap lies in the arena, that a kill gives health back and that standing still to repair goes. The Repair dial, the Repair button on a phone and the line with the held Scrap are gone from every Fight frame, and the other dials and buttons stay where they were. For 2.5 seconds after such a kill, "Kill repair +2,400" stands on a dark plate under the crosshair. See [Health and Scrap in a match](../DESIGN.md#health-and-scrap-in-a-match). Not approved by Justin yet. Pictures from the game's own code: [PC](hud/kill-repair-pc.jpg), [phone](hud/kill-repair-phone.jpg). Older pictures on this page still show the Repair button.
+
 ## Fight HUD: who wrecked you
 
-Designed by Claude on 2026-12-22, for the Wreck banner Justin picked that day. A destroyed player sees it for 4 seconds: the plain plate, or the red one if the other player bought it. It moves down to the edge while the match results are up. The idea comes from [Call of Duty's calling cards](https://callofduty.fandom.com/wiki/Calling_Card) and from [Pixel Gun 3D's kill cam](https://pg3d.wiki.gg/wiki/Kill_Cam_(PG3D)), which shows the destroyed player who did it.
+Designed by Claude on 2026-12-22, for the Wreck banner Justin picked that day. A destroyed player sees it for 4 seconds: the plain plate, or the red one if the other player bought it. The match results, the FIGHT button and the level wait until it is gone. The idea comes from [Call of Duty's calling cards](https://callofduty.fandom.com/wiki/Calling_Card) and from [Pixel Gun 3D's kill cam](https://pg3d.wiki.gg/wiki/Kill_Cam_(PG3D)), which shows the destroyed player who did it.
 
 | What | PC | Phone |
 | --- | --- | --- |
 | Plain, for everyone | [pc](hud/wrecked-plain-pc.jpg) | [phone](hud/wrecked-plain-phone.jpg) |
 | Wreck banner | [pc](hud/wrecked-banner-pc.jpg) | [phone](hud/wrecked-banner-phone.jpg) |
+
+## The yard: the big screens
+
+Drafted by Claude on 2026-12-24. Justin picked this one over a table of scores, and asked for the top performers of the lobby by their stats instead of every mech. The four screens on the stage show one mech at a time, with its pilot's name and stats, and the pilot's place behind it: [mechs](yard/mechs.jpg). The dashes at the bottom are the turns of one round. While nobody is good enough yet, a screen says NOBODY YET and shows no mech. The [strip](yard/strip.jpg) below each screen says when the next match starts and how many pilots are in, or how to join while nobody is. While a fight is on, the screens show the [scores](yard/scores.jpg) of the best five squads, and the strips the time and the mechs that are left. Until the results close, LIVE says FINAL. Names and numbers are sample data. The screens are in the world, so there is no phone frame: a phone shows the same ones.

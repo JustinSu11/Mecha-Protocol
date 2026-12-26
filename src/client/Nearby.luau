@@ -2,7 +2,9 @@
 -- Runs an animation for every mech near the camera, less often for the ones further away.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
-local Detail = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Detail"))
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Detail = require(Shared:WaitForChild("Detail"))
+local MechSize = require(Shared:WaitForChild("MechSize"))
 
 local Nearby = {}
 
@@ -25,7 +27,8 @@ function Nearby.animate(animate: (mech: Model, root: BasePart, seconds: number) 
 			end
 			-- A random start spreads the distant mechs over different frames.
 			local since = (waited[mech] or math.random() / 10) + seconds
-			local every = Detail.interval((root.Position - camera.CFrame.Position).Magnitude)
+			local distance = (root.Position - camera.CFrame.Position).Magnitude
+			local every = Detail.interval(MechSize.looksAway(mech, distance))
 			if every and since >= every then
 				waited[mech] = 0
 				animate(mech, root, since)

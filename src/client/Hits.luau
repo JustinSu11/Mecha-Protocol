@@ -30,8 +30,8 @@ type Struck = { hit: RaycastResult, mech: Model?, place: Vector3 }
 local NEAR = 5
 -- A shot that is shorter than this points nowhere.
 local SHORTEST = 0.05
--- How big the ripple of a small shot is next to that of a heavy one.
-local SMALL_RIPPLE = 0.5
+-- How big the flash on a shield is for a small shot, and at most for a big blast.
+local SMALL_RIPPLE, MOST_RIPPLE = 0.55, 1.5
 -- How far from a surface the floor below a blast is looked for, in studs, and how much a surface has to face up to count
 -- as ground and not as a wall.
 local OFF_SURFACE, GROUND = 2, 0.5
@@ -86,8 +86,8 @@ local function hear(
 )
 	local hit, mech = struck.hit, struck.mech
 	local block = hit.Instance
+	-- Justin on 2026-12-25, on a shot into the force field around the arena: "No sound for this".
 	if block.Parent and block.Parent.Name == "Dome" then
-		GameSounds.play("DomeHit", at)
 		return
 	end
 	if (mech and mech == gun.Parent) or stats.mend then
@@ -142,6 +142,7 @@ local function draw(shot: Barrel.Shot, struck: Struck?, isSpill: boolean)
 	if not gun or not stats or not look or way.Magnitude < SHORTEST then
 		return
 	end
+	local isOwn = Bursts.isOwn(gun)
 	local name, scale = ShotFx.hit(gun.Name, struck == nil, shot.bursts)
 	if not name then
 		-- The server says that it hit a mech, but on this device that part has moved on or broken off already.
@@ -150,7 +151,7 @@ local function draw(shot: Barrel.Shot, struck: Struck?, isSpill: boolean)
 			local ripples, reaches = Bubble.shows(shot.soaked)
 			hearOnMech(gun, shot.to, gun, stats, ripples and not isSpill, reaches)
 			if reaches then
-				Bursts.show(look.hits[onArmor], Bursts.facing(shot.to, -way.Unit), size)
+				Bursts.show(look.hits[onArmor], Bursts.facing(shot.to, -way.Unit), size, { always = isOwn })
 			end
 		end
 		return
@@ -158,10 +159,10 @@ local function draw(shot: Barrel.Shot, struck: Struck?, isSpill: boolean)
 	local effect = look.hits[name]
 	if name == "Burst" or name == "AirBurst" then
 		local inAir = shot.bursts == true
-		GameSounds.voiced(GameSound.burst(gun.Name, inAir), gun.Name, gun, true, shot.to)
+		GameSounds.play(GameSound.burst(gun.Name, inAir), shot.to)
 	end
 	if not struck or shot.bursts then
-		Bursts.show(effect, CFrame.lookAlong(shot.to, way), scale)
+		Bursts.show(effect, CFrame.lookAlong(shot.to, way), scale, { always = isOwn })
 		return
 	end
 	local hit, mech, block = struck.hit, struck.mech, struck.hit.Instance
@@ -174,8 +175,9 @@ local function draw(shot: Barrel.Shot, struck: Struck?, isSpill: boolean)
 		local wave, reaches = Shields.struck(shot, hit)
 		isOnArmor, ripples = reaches, wave ~= nil
 		if wave then
-			local size = if name == "Hit" then SMALL_RIPPLE else scale
-			Bursts.play("Ripple", Bursts.facing(wave.at, wave.normal), size, { dome = wave.radius })
+			local size = if name == "Hit" then SMALL_RIPPLE else math.min(scale, MOST_RIPPLE)
+			Bursts.play("Ripple", Bursts.facing(wave.at, wave.normal), size, { on = block, always = isOwn })
+			Shields.light(block.Parent, wave, name == "Hit", isOwn)
 		end
 	end
 	if not isSpill and isInOwnShield(shot, mech) then
@@ -195,9 +197,9 @@ local function draw(shot: Barrel.Shot, struck: Struck?, isSpill: boolean)
 		local off = if hit.Normal.Y > GROUND then Vector3.yAxis else hit.Normal
 		local floor = Bursts.floor(at + off * OFF_SURFACE)
 		local only: Vfx.Kind? = if hasOwn(gun.Name) then "Ring" else nil
-		Bursts.show(effect, facing, scale, { floor = floor, only = only })
+		Bursts.show(effect, facing, scale, { floor = floor, only = only, always = isOwn })
 	elseif isOnArmor and not hasOwn(gun.Name) then
-		Bursts.show(effect, facing, scale, { on = block })
+		Bursts.show(effect, facing, scale, { on = block, always = isOwn })
 	end
 end
 
@@ -214,7 +216,7 @@ function Hits.start()
 			clashes.OnClientEvent:Connect(function(at: Vector3, damage: number, blade: string?)
 				Bursts.show(ShotFx.hits.Grind, Bursts.facing(at, Vector3.yAxis), ShotFx.clash(damage))
 				if blade then
-					GameSounds.voiced("Blade", blade, blade, true, at)
+					GameSounds.play("Blade", at)
 				else
 					GameSounds.play("Ram", at, GameSound.clash(damage))
 				end

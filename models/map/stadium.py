@@ -1,0 +1,520 @@
+"""The arena wall: a show stadium in 48 straight segments, full of spectators, rebuilt after every match.
+
+Real references (ideas and proportions only): steep upper bowls, ribbon boards and cantilever roofs with a strut behind
+  https://www.aia.org/design-excellence/award-winners/sofi-stadium-and-hollywood-park
+  https://www.dezeen.com/2026/07/17/historic-stadium-architecture/
+the Colosseum's masts
+  https://en.wikipedia.org/wiki/Velarium
+and the loud TV-show look of the Capitol
+  https://www.wallpaper.com/art/film/inside-the-design-of-panem-the-dystopian-world-of-the-hunger-games
+
+A segment's frame: x along the wall, y outward, z up, the inner foot at y = 0. Every kind has the same two ends.
+"""
+
+import math
+import random
+
+import bpy  # noqa: F401  mathutils comes with it
+from mathutils import Matrix, Vector
+
+from wrecks import GROW, Wreck, describe, frame, move, pieces, turn
+
+SEGMENTS, SECTORS = 48, 8
+RADIUS = 3104.0
+HALF = math.tan(math.pi / SEGMENTS)
+# The screen's glass in the segment's frame: x0, x1, and the y and z of its lower and of its upper edge.
+SCREEN = (-150.0, 150.0, -8.0, 184.0, -20.0, 334.0)
+# The middle of the floodlights over the tower.
+BANK = move(0, 46, 404) @ turn(-10, "X")
+
+# The seating decks. Each: (y, z) of its front edge's foot. A deck is a ribbon board, a rake of seats that goes DECK_RUN back
+# and DECK_RISE up, and a shaded walk behind it, under the next deck. Above some decks lies a floor of glass boxes.
+TILE = 46.0  # what the crowd picture covers, in studs
+BOARD, DECK_RUN, DECK_RISE, PITCH, BOXES = 3.0, 18.0, 20.0, 30.0, 8.5
+BOXED = (1, 3)
+DECKS = [(11.0 + 12.0 * k, 137.0 + PITCH * k + BOXES * sum(b < k for b in BOXED)) for k in range(7)]
+FLOOR = 4.1
+STEPS, STANDING = 5, 4.6
+NOSE = 3.3  # how far the steps stand out from the line that a deck rises along
+# The ribbon boards along the decks shine in the color of their sector (SECTORS in draw.py), so they read as lines of light from
+# the other side, and players know which side it is. Every seventh is white.
+WHITE = 7
+# Where the stairs between the blocks of the crowd are, from -1 to 1 along a segment.
+BLOCKS = (-1, -0.64, -0.3, 0.03, 0.37, 0.7, 1)
+
+
+def hw(y):
+    """Half the width of a segment at depth y, so that neighbours meet."""
+    return (RADIUS + y) * HALF
+
+
+def free(w, paint, points, uv):
+    """A face with UVs of its own, which may run beyond 0 to 1."""
+    verts, faces, uvs, round_ = w._mesh(paint, 0.0)
+    n = len(verts)
+    verts.extend(w.base @ Vector(p) for p in points)
+    faces.append((n, n + 1, n + 2, n + 3))
+    uvs.append(tuple(uv))
+    round_.append(False)
+
+
+def strip(w, paint, kind, a, b, parts=1, out=False):
+    """A band over the whole width from a = (y, z) up to b. `kind` can be a list that the panels take in turn.
+
+    It is seen from the arena, or with `out` from outside.
+    """
+    kinds = kind if isinstance(kind, list) else [kind]
+    s = -1 if out else 1
+    for i in range(parts):
+        t0, t1 = 2 * i / parts - 1, 2 * (i + 1) / parts - 1
+        w.face(
+            paint,
+            kinds[i % len(kinds)],
+            [
+                (s * t0 * hw(a[0]), a[0], a[1]),
+                (s * t1 * hw(a[0]), a[0], a[1]),
+                (s * t1 * hw(b[0]), b[0], b[1]),
+                (s * t0 * hw(b[0]), b[0], b[1]),
+            ],
+            0.0,
+        )
+
+
+def rect(w, paint, kind, x, y, z, wide, tall):
+    """A small upright face with its foot's middle at (x, y, z)."""
+    s = wide / 2
+    w.face(paint, kind, [(x - s, y, z), (x + s, y, z), (x + s, y, z + tall), (x - s, y, z + tall)], 0.0)
+
+
+def quad(w, paint, kind, x0, x1, y0, z0, y1, z1):
+    """A face toward the arena, its lower edge at (y0, z0) and its upper at (y1, z1)."""
+    w.face(paint, kind, [(x0, y0, z0), (x1, y0, z0), (x1, y1, z1), (x0, y1, z1)], 0.0)
+
+
+def box(w, paint, kind, size, at, taper=(1, 1), shift=(0, 0)):
+    w.box(paint, kind, size, move(*at), taper, shift, cut=0.0)
+
+
+def bar(w, paint, kind, p, q, thick, deep=None):
+    w.bar(paint, kind, p, q, thick, deep, cut=0.0)
+
+
+def door(w, x, y, z):
+    """A door for people, 2.5 high and 1.25 wide, in a pale frame."""
+    rect(w, "bone", "calm", x, y - 0.15, z, 2.1, 3.0)
+    rect(w, "slate", "machine", x, y - 0.3, z, 1.25, 2.5)
+
+
+def lower_wall(w):
+    """Smooth closed armor that mechs drive against, of many plates."""
+    strip(w, "red", "rust", (0, -40), (0, 1))
+    at = lambda z: 0.0 if z <= 16 else (z - 16) / 90 * 6  # the wall's lean
+    rows, cols, dice = (1, 16, 46, 76, 106), 10, random.Random(5)
+    for z0, z1 in zip(rows, rows[1:]):
+        for i in range(cols):
+            a, b = 2 * i / cols - 1, 2 * (i + 1) / cols - 1
+            paint = "ochre" if dice.random() < 0.06 else "red"
+            w.face(
+                paint,
+                dice.choice(("calm", "calm", "calm", "rust")),
+                [(a * hw(at(z0)), at(z0), z0), (b * hw(at(z0)), at(z0), z0), (b * hw(at(z1)), at(z1), z1), (a * hw(at(z1)), at(z1), z1)],
+                0.0,
+            )
+    for i in range(1, cols):  # seams and, on each second one, a low rib
+        x = (2 * i / cols - 1) * hw(3)
+        bar(w, "red", "steel", (x, -0.4, 1), (x, 5.4, 105), 1.3, 1.0)
+    for x in (-68, 68):  # big gates for mechs, each with a door for people beside it
+        quad(w, "slate", "steel", x - 30, x + 30, -0.9, 1, -0.9, 16)
+        quad(w, "slate", "steel", x - 30, x + 30, -0.9, 16, 2.6, 68)
+        for k in range(1, 6):
+            z = 1 + k * 11.2
+            quad(w, "slate", "machine", x - 30, x + 30, -1.1 + at(z), z, -1.1 + at(z + 1), z + 1)
+        for dx in (-32, 32):
+            bar(w, "ochre", "hazard", (x + dx, -1.2, 1), (x + dx, 3.4, 68), 4, 2.5)
+        bar(w, "ochre", "calm", (x - 34, 3.0, 70), (x + 34, 3.0, 70), 4, 3)
+        door(w, x + 39, -0.6, 1)
+    for x in (-136, 0, 136):
+        door(w, x, -0.7, 1)
+    strip(w, "ochre", "hazard", (6, 106), (6.4, 111), 8)
+    strip(w, "red", "calm", (6.4, 111), (8, 119), 6)
+    strip(w, "slate", "machine", (8, 119), (8.5, 121.5))  # a floor of windows
+    strip(w, "red", "calm", (8.5, 121.5), (11, 132), 6)
+    strip(w, "bone", "calm", (8.3, 126), (9.2, 130), 6)
+    for i in range(-19, 20):  # its window frames
+        quad(w, "bone", "calm", i * 10 - 0.3, i * 10 + 0.3, 7.8, 119, 8.3, 121.5)
+    strip(w, "red", "calm", (11, 132), (11, 137), 4)
+
+
+def deck(w, k, y, z):
+    """One tier of the stands: board, rail, seats with their crowd, tunnel mouths and the shaded walk behind."""
+    dice = random.Random(100 + k)
+    turn_ = 0.24 if k % 2 else -0.24  # where the ribbon board changes its color
+    for n, (t0, t1) in enumerate(((-1, turn_), (turn_, 1))):
+        quad(w, "light" if (k * 2 + n) % WHITE == 3 else "tier", "calm", t0 * hw(y), t1 * hw(y), y, z, y, z + BOARD)
+    foot, top = (y + 0.3, z + BOARD), (y + DECK_RUN, z + BOARD + DECK_RISE)
+    quad(w, "bone", "calm", -hw(y), hw(y), y - 0.2, z + BOARD + 1.04, y - 0.2, z + BOARD + 1.24)  # the front rail
+    shift, seen = dice.random(), k * 0.37
+    # Fans of one color sit together: a third of the blocks belongs to another team, and none of those are side by side.
+    guests = {(k * 2 + 1) % 6, (k * 2 + 4) % 6} if k % 3 else {k % 6}
+    # The stairs between two blocks run a little aside from those of the decks above and below.
+    edges = [t + (dice.uniform(-0.05, 0.05) if abs(t) < 1 else 0) for t in BLOCKS]
+
+    def people(a, b):  # a band of the crowd from a = (y, z) up to b
+        nonlocal seen
+        high = math.hypot(b[0] - a[0], b[1] - a[1]) / TILE
+        for n, (t0, t1) in enumerate(zip(edges, edges[1:])):
+            pts = [(t0 * hw(a[0]), *a), (t1 * hw(a[0]), *a), (t1 * hw(b[0]), *b), (t0 * hw(b[0]), *b)]
+            free(w, "fans" if n in guests else "crowd", pts, [(p[0] / TILE + shift, seen + v) for p, v in zip(pts, (0, 0, high, high))])
+        seen += high
+
+    # In steps, because a mech looks up at the stands and would see a flat slope only as a thin line.
+    run, rise = (top[0] - foot[0]) / STEPS, (top[1] - foot[1]) / STEPS
+    for i in range(STEPS):
+        y0, z0 = foot[0] + run * i, foot[1] + rise * i
+        people((y0, z0), (y0 + run * 0.15, z0 + rise))
+        people((y0 + run * 0.15, z0 + rise), (y0 + run, z0 + rise))
+    for t in edges[1:-1]:  # the stairs between the blocks, pale, so the blocks can be told apart from afar
+        x, (ya, za), (yb, zb) = t * hw(y), foot, top
+        quad(w, "bone", "slab", x - 1.5, x + 1.5, ya - NOSE, za + 0.35, yb - NOSE, zb + 0.35)
+    # Phones and torches in the crowd. They sit in groups, and from the other side they show that the stands are full.
+    for n in range(11):
+        x0, row = dice.uniform(-0.95, 0.95) * hw(y), dice.uniform(0, STEPS)
+        for _ in range(dice.randint(3, 13)):
+            x, i = x0 + dice.gauss(0, 11), int(min(max(dice.gauss(row, 1.1), 0), STEPS - 1))
+            if abs(x) > hw(y) - 3:
+                continue
+            size, up = dice.uniform(0.7, 1.15), dice.uniform(1.6, rise - 0.3)
+            rect(w, "tier" if n % 3 == 0 else "light", "calm", x, foot[0] + run * i - 0.25, foot[1] + rise * i + up, size, size)
+    on = lambda t: (foot[0] + (top[0] - foot[0]) * t, foot[1] + (top[1] - foot[1]) * t)
+    for x in (-145, -87, -29, 29, 87, 145):  # tunnel mouths, 3 high
+        x += (k % 2) * 14 - 7
+        (ya, za), (_, zb) = on(0.36), on(0.36 + 3.0 / DECK_RISE)
+        ya -= NOSE
+        quad(w, "slate", "machine", x - 2.6, x + 2.6, ya, za, ya, zb)
+        quad(w, "bone", "calm", x - 3.2, x + 3.2, ya - 0.2, zb, ya - 0.2, zb + 0.8)
+    # The walk behind, dark under the next deck, with thin columns and doors.
+    end = z + PITCH
+    strip(w, "red", "machine", (top[0], top[1] + STANDING), (top[0], end))
+    people(top, (top[0] - 0.02, top[1] + STANDING))  # those who stand behind the last row
+    for i in range(-7, 8):
+        rect(w, "bone", "calm", i * 26, top[0] - 0.3, top[1], 1.1, end - top[1])
+    strip(w, "bone", "calm", (top[0] - 0.4, top[1] + 1.0), (top[0] - 0.4, top[1] + 1.35))
+    nose = y + 12.0
+    strip(w, "red", "steel", (top[0], end - 0.05), (nose, end))  # the next deck's underside
+
+
+def boxes(w, y, z):
+    """A floor of glass boxes between two decks, one floor high."""
+    strip(w, "bone", "calm", (y, z), (y, z + 2.2), 6)
+    strip(w, "slate", "machine", (y + 0.5, z + 2.2), (y + 0.5, z + 2.2 + FLOOR), 6)
+    strip(w, "red", "steel", (y, z + 2.2 + FLOOR), (y, z + BOXES), 4)
+    dice = random.Random(int(z))
+    for i in range(-20, 21):
+        x = i * 9.8
+        if abs(x) < hw(y) - 9 and dice.random() < 0.18:  # a lit box
+            rect(w, "ochre", "calm", x + 4.9, y + 0.3, z + 2.2, 8.8, FLOOR)
+        if abs(x) < hw(y) - 1:
+            rect(w, "bone", "calm", x, y + 0.1, z + 2.2, 0.5, FLOOR)
+
+
+def seats(w):
+    for k, (y, z) in enumerate(DECKS):
+        deck(w, k, y, z)
+        if k in BOXED:
+            boxes(w, y + 12.0, z + PITCH)
+    # Grand stairs at the joints of the segments, 3 wide, half to each side.
+    for y, z in DECKS:
+        for s in (-1, 1):
+            a, b = (y, z + BOARD + 0.3), (y + DECK_RUN, z + BOARD + DECK_RISE + 0.3)
+            xa, xb = s * (hw(a[0]) - 1.6), s * (hw(b[0]) - 1.6)
+            w.face(
+                "bone",
+                "slab",
+                [
+                    (xa - 1.6, a[0] - NOSE, a[1]),
+                    (xa + 1.6, a[0] - NOSE, a[1]),
+                    (xb + 1.6, b[0] - NOSE, b[1]),
+                    (xb - 1.6, b[0] - NOSE, b[1]),
+                ],
+                0.0,
+            )
+    # Behind the top deck.
+    y, z = DECKS[-1]
+    top = z + PITCH
+    if top < 364:
+        strip(w, "red", "machine", (y + 12.0, top), (106, 364))
+
+
+def arched(w, paint, kind, a, b, lift, parts=8, out=False):
+    """A strip that rises toward its middle and meets the neighbour's at the profile (a, b)."""
+    s = -1 if out else 1
+    for i in range(parts):
+        t0, t1 = 2 * i / parts - 1, 2 * (i + 1) / parts - 1
+        up = lambda t: lift * (1 - t * t)
+        w.face(
+            paint,
+            kind,
+            [
+                (s * t0 * hw(a[0]), a[0], a[1] + up(t0)),
+                (s * t1 * hw(a[0]), a[0], a[1] + up(t1)),
+                (s * t1 * hw(b[0]), b[0], b[1] + up(t1)),
+                (s * t0 * hw(b[0]), b[0], b[1] + up(t0)),
+            ],
+            0.0,
+        )
+
+
+def roof(w, lift):
+    up = lambda x: lift * (1 - (x / hw(80)) ** 2)
+    strip(w, "red", "machine", (106, 364), (110, 384), 4)
+    # The cantilever canopy, of small panels.
+    depth = (56, 73, 90, 107, 124)
+    for i, (a, b) in enumerate(zip(depth, depth[1:])):
+        za, zb = 378 + 14 * (a - 56) / 68, 378 + 14 * (b - 56) / 68
+        arched(w, "red", "old" if i % 2 else "steel", (b, zb), (a, za), lift)
+        arched(w, "bone" if i % 2 == 0 else "red", "corrugated", (a, za + 10), (b, zb + 9), lift)
+    arched(w, "red", "rust", (124, 392), (124, 401), lift, out=True)
+    # Its front edge is an open girder of thin members.
+    n = 20
+    pts = [((2 * i / n - 1) * (hw(56) - 0.6)) for i in range(n + 1)]
+    arched(w, "bone", "calm", (55.5, 377), (55.5, 379), lift, 10)
+    arched(w, "ochre", "calm", (55.5, 389), (55.5, 391), lift, 10)
+    for i, (a, b) in enumerate(zip(pts, pts[1:])):
+        lo, hi = (a, b) if i % 2 == 0 else (b, a)
+        bar(w, "bone", "steel", (lo, 56, 378 + up(lo)), (hi, 56, 390 + up(hi)), 0.9)
+    for i in range(-12, 13):  # floodlights, 5 wide
+        x = i * 16
+        rect(w, "light", "calm", x, 54.8, 372.6 + up(x), 8.0, 4.2)
+    for i in range(-3, 4):  # thin ribs under the canopy and struts
+        x = i * 58
+        bar(w, "bone", "steel", (x, 122, 390 + up(x)), (x, 57, 377 + up(x)), 1.6)
+        bar(w, "bone", "steel", (x, 100, 362), (x, 70, 379 + up(x)), 1.4)
+    # On every joint a thin mast with cables and a flag.
+    for s in (-1, 1):
+        x = s * (hw(106) - 1.0)
+        bar(w, "bone", "steel", (x, 106, 394), (x, 106, 430), 1.6)
+        for y, z in ((60, 390), (124, 401)):
+            bar(w, "ochre", "steel", (x, 106, 424), (s * (hw(y) - 1.0), y, z), 0.5)
+    x = -hw(106) + 2
+    w.face("red", "calm", [(x, 106, 421), (x + 11, 106, 423), (x + 11, 106, 428), (x, 106, 429)], 0.0)
+    w.face("red", "calm", [(x + 11, 106.1, 423), (x, 106.1, 421), (x, 106.1, 429), (x + 11, 106.1, 428)], 0.0)
+
+
+def outside(w):
+    """The back. Nobody gets behind the wall, so it is only closed."""
+    strip(w, "red", "calm", (112, -40), (112, 322), out=True)
+    strip(w, "red", "calm", (112, 322), (110, 384), out=True)
+
+
+def segment(name, lift=24.0):
+    w = Wreck(name, seed=7, base=Matrix(), span=14)
+    w.span = 20
+    lower_wall(w)
+    w.span = 40  # high up, fewer and larger cells
+    seats(w)
+    roof(w, lift)
+    outside(w)
+    w.block((2 * hw(44), 42, 174), move(0, 23, 47))
+    w.block((2 * hw(120), 96, 266), move(0, 72, 267))
+    return w
+
+
+def stand():
+    return segment("StadiumStand")
+
+
+def glass():
+    """The middle of the screen, leaning as it does, and how long it is from its foot to its top."""
+    _, _, y0, z0, y1, z1 = SCREEN
+    lean = math.degrees(math.atan2(y0 - y1, z1 - z0))
+    return move(0, (y0 + y1) / 2, (z0 + z1) / 2) @ turn(lean, "X"), math.hypot(y0 - y1, z1 - z0)
+
+
+def front(z):
+    """How deep the glass front of the house stands at a height."""
+    return 10 - 8 * (z - 230) / 60
+
+
+def screen():
+    x0, x1, y0, z0, y1, z1 = SCREEN
+    w = segment("StadiumScreen")
+    frame, long = glass()
+    at = lambda x, y, z: frame @ Vector((x, y, z))
+    # The glass: one flat face with UVs from 0 to 1, so the game can show a picture on it.
+    free(w, "screen", [(x0, y0, z0), (x1, y0, z0), (x1, y1, z1), (x0, y1, z1)], [(0, 0), (1, 0), (1, 1), (0, 1)])
+    w.box("red", "machine", (x1 - x0 + 10, 8, long + 10), frame @ move(0, 5.5, 0), cut=0.0)
+    for s in (-1, 1):
+        w.box("ochre", "calm", (x1 - x0 + 16, 8, 6), frame @ move(0, 1, s * (long / 2 + 3.2)), cut=0.0)
+        w.box("ochre", "calm", (6, 8, long + 1), frame @ move(s * (x1 + 3.2), 1, 0), cut=0.0)
+    face = lambda paint, x, z, a, b, y=-3.3: w.face(
+        paint,
+        "calm",
+        [at(x - a / 2, y, z - b / 2), at(x + a / 2, y, z - b / 2), at(x + a / 2, y, z + b / 2), at(x - a / 2, y, z + b / 2)],
+        0.0,
+    )
+    for i in range(-12, 13):  # seams of the frame's many plates, and small lamps over it
+        face("red", i * 12.4, long / 2 + 3.2, 0.7, 6)
+        face("red", i * 12.4, -long / 2 - 3.2, 0.7, 6)
+        face("light", i * 12.4 + 6, long / 2 + 8, 6.0, 3.2, -4)
+    for i in range(1, 16):
+        for s in (-1, 1):
+            face("red", s * (x1 + 3.2), -long / 2 + i * long / 16, 6, 0.7)
+    # A catwalk with its rail under the screen.
+    w.box("red", "steel", (x1 - x0 + 16, 7, 1.0), frame @ move(0, -1, -long / 2 - 9), cut=0.0)
+    face("bone", 0, -long / 2 - 7.2, x1 - x0 + 16, 0.25, -4.6)
+    for i in range(-13, 14):  # posts every 6
+        face("bone", i * 12.0, -long / 2 - 7.9, 0.25, 1.3, -4.6)
+    # Slender trusses that hang it from the back of the bowl.
+    for x in (-112, 112):
+        w.truss("bone", at(x, 11, 40), (x, 100, 374), 8, 55, 1.1, "steel")
+        bar(w, "bone", "steel", at(x, 10, -50), (x, 50, 222), 2.5)
+        bar(w, "bone", "steel", at(x, 10, 66), (x, 57, 376), 2)
+    w.block((x1 - x0 + 34, 15, long + 26), frame @ move(0, 3, 0))
+    return w
+
+
+def tower():
+    w = segment("StadiumTower", lift=0.0)
+    # The house of the show's makers: fourteen floors of glass that lean out over the arena.
+    for i in range(14):
+        za = 230 + i * FLOOR
+        zb = za + FLOOR
+        quad(w, "bone", "calm", -80, 80, front(za), za, front(za + 1.7), za + 1.7)
+        quad(w, "slate", "calm", -80, 80, front(za + 1.7), za + 1.7, front(zb), zb)
+    for i in range(-10, 11):
+        bar(w, "bone", "steel", (i * 8, front(230) - 0.3, 230), (i * 8, front(287.4) - 0.3, 287.4), 0.45)
+    for x in (-80, -40, 0, 40, 80):
+        bar(w, "bone", "calm", (x, front(230) - 0.8, 230), (x, front(287.4) - 0.8, 287.4), 1.8)
+    dice = random.Random(9)
+    for _ in range(40):  # lit rooms
+        i, f = dice.randrange(-10, 10), dice.randrange(14)
+        za, zb = 230 + f * FLOOR + 1.3, 230 + (f + 1) * FLOOR
+        quad(w, "ochre", "calm", i * 8 + 0.4, i * 8 + 7.6, front(za) - 0.15, za, front(zb) - 0.15, zb)
+    for s in (-1, 1):  # its sides
+        x = 80 * s
+        p = [(x, 54, 230), (x, front(230), 230), (x, front(287.4), 287.4), (x, 54, 287.4)]
+        w.face("red", "steel", p if s < 0 else [p[1], p[0], p[3], p[2]], 0.0)
+        for i in range(14):
+            za = 231.3 + i * FLOOR
+            q = [(x + 0.2 * s, 50, za), (x + 0.2 * s, front(za) + 4, za), (x + 0.2 * s, front(za) + 4, za + 2), (x + 0.2 * s, 50, za + 2)]
+            w.face("slate", "machine", q if s < 0 else [q[1], q[0], q[3], q[2]], 0.0)
+    box(w, "red", "split", (166, 48, 8), (0, 30, 226), (1.02, 1.05))
+    box(w, "ochre", "calm", (170, 56, 5), (0, 24, 290), (0.96, 0.96))
+    for i in range(-14, 15):  # a rail on its roof and one under it
+        rect(w, "bone", "calm", i * 5.9, -3.5, 292.5, 0.25, 1.3)
+        rect(w, "bone", "calm", i * 5.9, 4.5, 222.5, 0.6, 3)
+    rect(w, "bone", "calm", 0, -3.6, 293.7, 168, 0.25)
+    box(w, "bone", "front", (60, 24, 16), (0, 30, 300.5), (0.8, 0.7))
+    for x in (-66, 66):
+        bar(w, "bone", "steel", (x, 26, 222), (x, 55, 196), 3)
+    for x in (-30, 30):
+        bar(w, "ochre", "steel", (x, 34, 308), (x, 34, 344), 0.8)
+    w.block((170, 52, 90), move(0, 30, 262))
+    # The floodlight mast through the roof, and its bank of small lamps that looks into the arena.
+    w.truss("bone", (0, 100, 350), (0, 56, 408), 16, 24, 1.2, "steel")
+    for x in (-52, 52):
+        bar(w, "bone", "steel", (x, 116, 394), (x * 0.5, 54, 408), 1.6)
+    for z in (-21, -7, 7, 21):
+        w.box("ochre", "calm", (170, 4, 2), BANK @ move(0, 3, z), cut=0.0)
+    w.box("slate", "machine", (170, 1, 44), BANK @ move(0, 1, 0), cut=0.0)
+    for x in range(-84, 85, 28):
+        w.box("red", "steel", (1.4, 3, 44), BANK @ move(x, 2, 0), cut=0.0)
+    for i in range(-7, 8):
+        for k in (-14, 0, 14):
+            x = i * 11.6
+            w.face(
+                "light", "calm", [BANK @ Vector((x + a, -1, k + b)) for a, b in ((-3.6, -4.2), (3.6, -4.2), (3.6, 4.2), (-3.6, 4.2))], 0.0
+            )
+    return w
+
+
+# Which bars of a digit shine: the top, the two on the right from the top, the bottom, the two on the left from the bottom, and
+# the middle. A 1 also has a foot.
+DIGITS = {1: "bcd", 2: "abged", 3: "abgcd", 4: "fgbc", 5: "afgcd", 6: "afgedc", 7: "abc", 8: "abcdefg"}
+
+
+def number(sector):
+    """The number of a sector, 150 studs high in the game, between the two gates of each of its segments."""
+    w = Wreck(f"StadiumNumber{sector}", seed=3)
+    wide, tall, thick, foot, y = 40.0, 60.0, 11.5, 34.0, -3.4
+    w.box("slate", "machine", (wide + 20, 5, tall + 18), move(0, y + 3.5, foot + tall / 2), cut=1.5)
+    for s in (-1, 1):  # what holds it on the wall
+        w.box("ochre", "calm", (wide + 24, 6, 4), move(0, y + 3, foot + tall / 2 + s * (tall / 2 + 10)), cut=0.8)
+        for x in (-22, 22):
+            w.box("slate", "steel", (5, 9, 5), move(x, y + 8, foot + tall / 2 + s * 26), cut=0.4)
+    x, z = (
+        (-wide / 2, -wide / 2 + thick, wide / 2 - thick, wide / 2),
+        (0, thick, (tall - thick) / 2, (tall + thick) / 2, tall - thick, tall),
+    )
+    bars = {
+        "a": [(0, 4), (1, 4), (2, 4)],
+        "b": [(2, 4), (2, 3), (2, 2)],
+        "c": [(2, 2), (2, 1), (2, 0)],
+        "d": [(0, 0), (1, 0), (2, 0)],
+        "e": [(0, 0), (0, 1), (0, 2)],
+        "f": [(0, 2), (0, 3), (0, 4)],
+        "g": [(0, 2), (1, 2), (2, 2)],
+    }
+    full = {cell for bar_ in DIGITS[sector] for cell in bars[bar_]}
+    if sector == 1:  # its upright stands in the middle, on a foot, and has a flag
+        x = (-thick * 1.5, -thick / 2, thick / 2, thick * 1.5)
+        full = {(1, row) for row in range(5)} | {(0, 4), (0, 0), (2, 0)}
+    for column, row in full:
+        (x0, x1), (z0, z1) = x[column : column + 2], (foot + z[row], foot + z[row + 1])
+        # The outer corners are cut, as on the back of a jersey.
+        free_ = lambda dx, dz: (column + dx, row + dz) not in full
+        points, cut = [], thick * 0.42
+        for (px, dx), (pz, dz) in (((x0, -1), (z0, -1)), ((x1, 1), (z0, -1)), ((x1, 1), (z1, 1)), ((x0, -1), (z1, 1))):
+            if free_(dx, 0) and free_(0, dz) and not free_(-dx, 0) and not free_(0, -dz):
+                points += [(px, pz - dz * cut), (px - dx * cut, pz)]
+            else:
+                points.append((px, pz))
+        middle = ((x0 + x1) / 2, (z0 + z1) / 2)
+        points.sort(key=lambda q: math.atan2(q[1] - middle[1], q[0] - middle[0]))
+        faces = [points[:4]]
+        if len(points) == 5:
+            half = tuple((a + b) / 2 for a, b in zip(points[3], points[4]))
+            faces.append([points[0], points[3], half, points[4]])
+        for corners in faces:
+            w.face("tier", "calm", [(px, y, pz) for px, pz in corners], 0.0)
+    return w
+
+
+KINDS = {"stand": stand, "screen": screen, "tower": tower}
+
+
+def fronts():
+    """What hangs in front of the stands, for arena_far.py: the corners of each front from its lower left, and where its back is."""
+    corners = lambda wide, low, high: ((-wide, low), (wide, low), (wide, high), (-wide, high))
+    middle, long = glass()
+    return {
+        "screen": [([middle @ Vector((x, 1, z)) for x, z in corners(SCREEN[1] + 6, -long / 2 - 6, long / 2 + 6)], 0)],
+        "tower": [
+            ([(x, front(z), z) for x, z in corners(80, 224, 292)], 54),
+            ([BANK @ Vector((x, 2, z)) for x, z in corners(85, -22, 22)], 56),
+        ],
+    }
+
+
+def ring():
+    """Where the 48 segments stand: (kind, Matrix), in design studs around the middle of the map."""
+    for i in range(SEGMENTS):
+        kind = "screen" if i % 6 == 0 else "tower" if i % 6 == 3 else "stand"
+        yield kind, turn(i * 360 / SEGMENTS) @ move(0, RADIUS, 0)
+
+
+def build():
+    """The three kinds of segments and the numbers of the sectors, like build() in wrecks.py."""
+    for thing in [make() for make in KINDS.values()] + [number(sector) for sector in range(1, SECTORS + 1)]:
+        yield {"group": "edge", **describe(thing, GROW)}, list(pieces(thing, GROW))
+
+
+def places():
+    """Where wrecks.luau puts the segments, for `fixed` in wrecks.json."""
+    names = {kind: make().name for kind, make in KINDS.items()}
+    for i, (kind, matrix) in enumerate(ring()):
+        x, y, z, *turned = frame(matrix)
+        # From one screen to the next is one sector, with a color and a number of its own.
+        sector = i // (SEGMENTS // SECTORS) + 1
+        for piece in (names[kind], f"StadiumNumber{sector}"):
+            yield {"piece": piece, "at": [round(v * GROW, 3) for v in (x, y, z)] + turned, "tint": sector}

@@ -212,15 +212,15 @@ local topped = BuildEdit.add(core, "JunkFrame", middle)
 local inTheWay = BuildEdit.plan(topped, MechLayout.place(topped), "JunkFrame", middle, 0, false, plenty)
 assert(inTheWay[1].blocked == "Another part is in the way")
 assert(BuildEdit.commit(topped, "JunkFrame", inTheWay) == topped, "A blocked part changes nothing")
--- Cubes on top of a 20-stud frame, 10 studs each: ten of them make a mech 120 studs tall.
+-- Cubes on top of a 20-stud frame, 10 studs each: 31 of them make a mech 330 studs tall, which is 33 cubes, the limit.
 local tower = core
-for height = 1, 10 do
+for height = 1, 31 do
 	tower = BuildEdit.add(tower, "JunkCube", { cell = cell(0, height, 0), face = 1 })
 end
-assert(#tower == 11, "Ten cubes on the frame make a mech 120 studs tall")
+assert(#tower == 32, "31 cubes on the frame make a mech 330 studs tall")
 local tooTall =
-	BuildEdit.plan(tower, MechLayout.place(tower), "JunkCube", { cell = cell(0, 11, 0), face = 1 }, 0, false, plenty)
-assert(tooTall[1].blocked == "That makes the mech bigger than 120 studs")
+	BuildEdit.plan(tower, MechLayout.place(tower), "JunkCube", { cell = cell(0, 32, 0), face = 1 }, 0, false, plenty)
+assert(tooTall[1].blocked == "That makes the mech bigger than 330 studs")
 local full = LoadTestBuild()
 assert(#full == BuildRules.MAX_PARTS, `Only {#full} parts fit`)
 local fullSpots = MechLayout.place(full)
@@ -467,7 +467,7 @@ local touching = BuildEdit.add(slope, "JunkCube", { cell = cell(0, 1, -1), face 
 local links = MechLayout.links(touching)
 assert(not table.find(links[2], 3) and table.find(links[3], 1), "A cube was joined to a slanted side")
 
--- A click that can't add anything is refused with the reason, so the builder can say it and make the Failure sound.
+-- A click that can't add anything is refused with the reason, so the builder can say it.
 local overlap = BuildEdit.plan(core, coreSpots, "JunkCube", { cell = cell(0, 0, 0), face = 4 }, 0, false, plenty)
 assert(BuildEdit.refusal(overlap) == "Another part is in the way")
 local none = BuildEdit.plan(core, coreSpots, "JunkCannon", onRight, 0, false, {})
@@ -481,6 +481,13 @@ local far: BuildRules.Build = { { id = "JunkCube", cell = { x = BuildRules.MAX_C
 local farAt = MechLayout.cellMiddle(cell(BuildRules.MAX_CELL, 0, 0))
 local spot, why = BuildEdit.targetAt(far, 1, farAt, { x = 1, y = 0, z = 0 })
 assert(spot == nil and why ~= nil, "A spot past the edge was refused without a reason")
+
+-- The mirror's hint goes on after a colon, and the sentences and names after its first letter keep their capitals.
+assert(
+	BuildEdit.mirrorHint("Nothing holds it there. Put it on a square side of a cube or a frame")
+		== "The mirrored side is left out: nothing holds it there. Put it on a square side of a cube or a frame"
+)
+assert(BuildEdit.mirrorHint("No Rivet Gun left") == "The mirrored side is left out: no Rivet Gun left")
 
 print(
 	"ok: grid edits, what falls off, turns, pointing at sides, mirroring, blocked parts, shaped cubes and 15000 random edits"

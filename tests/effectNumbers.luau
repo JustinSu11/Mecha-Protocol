@@ -82,7 +82,7 @@ local function collect(value: any)
 		end
 	end
 end
-local files = { "ShowpieceScenes", "BlackHoleGun", "DyingStar", "IceWolf", "OtherMirror", "RamClock", "Spellbook" }
+local files = { "ShowpieceScenes", "BlackHoleGun", "DyingStar", "IceWolf", "OtherMirror", "RamClock" }
 for _, file in fs.readDir("src/shared") do
 	local name = string.match(file, "^(Remake%a+)%.luau$") or string.match(file, "^(%a*Scenes)%.luau$")
 	if name then
@@ -326,7 +326,18 @@ local quiet = {
 	end,
 	stop = function() end,
 }
-local Burst = started("CrateBurst", { Bursts = { show = function() end }, GameSounds = quiet })
+local Burst = started("CrateBurst", {
+	Bursts = { show = function() end },
+	GameSounds = quiet,
+	PlayerSettings = {
+		hasFewerFlashes = function()
+			return false
+		end,
+		flash = function(strength: number)
+			return strength
+		end,
+	},
+})
 for grade = 1, 12 do
 	local burst = Burst.build(CFrame.new(10, 0, 5), 6, grade, roblox.Color3.new(1, 0.5, 0), 1)
 	check(Celebration.burst(grade, { 255, 128, 0 }, 1), `crate burst {grade}`)
