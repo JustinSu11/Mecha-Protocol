@@ -12,8 +12,8 @@ CELL, RADIUS = 4, 3200
 FIELD, ROW, FULL = 620, 28, 0.68
 # Steeper ground than this has no lavender, or it looks like stains on the cliffs.
 STEEP = 24
-# Which share of the gentle meadow becomes fields, and how many cells the smallest field has, about 300 by 300 studs.
-SHARE, SMALLEST = 0.32, 5000
+# Which share of the gentle meadow becomes fields, and how many cells the smallest field has, about 240 by 240 studs.
+SHARE, SMALLEST = 0.55, 3500
 # The kinds of ground of arena_export.py that it doesn't get as arguments: the trodden road and the two shades.
 TRODDEN, SHADES = 3, (11, 12)
 
@@ -55,7 +55,7 @@ def sow(kind, slope, yards, noise, main, deep, earth, rock):
     can = (meadow | (kind == earth) | np.isin(kind, SHADES)) & gentle & (np.hypot(east, north) < 2650)  # inside the stadium
     broad = noise(shape, 620, 78) + noise(shape, 200, 79) * 0.3
     ground = can & (broad > np.quantile(broad[can], 1 - SHARE))
-    ground = ndimage.binary_closing(ndimage.binary_opening(ground, disc(8)), disc(5)) & (slope < STEEP + 8)
+    ground = ndimage.binary_closing(ndimage.binary_opening(ground, disc(6)), disc(5)) & (slope < STEEP + 8)
     spots, count = ndimage.label(ground)
     sizes = np.bincount(spots.ravel(), minlength=count + 1)
     sizes[0] = 0
