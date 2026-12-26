@@ -1,0 +1,8 @@
+TRIAL sun direction 0.49946892261505127, 0.7691146731376648, -0.3987397849559784
+TRIAL done
+TRIAL view away
+TRIAL view mirror
+TRIAL view lowaway
+TRIAL view lowmirror
+TRIAL view ground
+TRIAL view groundlow
