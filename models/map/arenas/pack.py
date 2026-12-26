@@ -34,7 +34,7 @@ from looks import (
 # What the ground of each map is made of in Roblox: its main ground, and its second one.
 MAIN = {"glacier": "Snow", "fairground": "LeafyGrass", "watch_hill": "LeafyGrass"}
 # Under a pool lies only its floor. Salt lies on slopes, too, where Roblox draws Pavement as hard cubes.
-SECOND = {"salt": "Snow", "ice": "Ice"} | dict.fromkeys(("water", "lava", "acid"), "Pavement")
+SECOND = {"salt": "Snow", "ice": "Glacier"} | dict.fromkeys(("water", "lava", "acid"), "Pavement")
 # How bright the ground in the shade of large things is, and that in ruts and footprints, compared to the same ground beside it.
 SHADE, PRESSED = (0.72, 0.55), 0.62
 
@@ -47,7 +47,7 @@ def cracked(ice):
     spots = np.c_[(x + noise(90, 31) * 22).ravel(), (y + noise(90, 32) * 22).ravel()]
     lines = np.zeros(ice.shape, bool)
     # Between the plates of ice: long cracks that are wide, and short ones that come and go.
-    for plate, wide, some in ((270, 5, -9), (110, 4.2, 0.75)):
+    for plate, wide, some in ((270, 7.5, -9), (110, 6, 0.55)):
         steps = np.arange(-3300, 3300, plate)
         middles = np.stack(np.meshgrid(steps, steps), -1).reshape(-1, 2)
         middles = middles + np.random.default_rng(plate).uniform(-0.45, 0.45, middles.shape) * plate
@@ -56,10 +56,10 @@ def cracked(ice):
     # The snow lies ragged over the shore, and the wind drew it out across the lake in long streaks. A sheet of one color with a
     # smooth edge looks like a swimming pool.
     inside = ndimage.distance_transform_edt(ice) * (axis[1] - axis[0])
-    ragged = inside > 8 + noise(130, 37) * 30 + noise(40, 38) * 16
+    ragged = inside > 14 + noise(130, 37) * 36 + noise(40, 38) * 20
     across = x * 0.42 + y * 0.91 + noise(460, 39) * 100 + noise(120, 40) * 26
-    streaks = (np.sin(across / 31) + noise(70, 48) * 0.45 > 0.7) & (noise(260, 49) + noise(90, 50) * 0.4 > 0.12)
-    drifts = noise(330, 33) + noise(80, 34) * 0.4 > 0.62
+    streaks = (np.sin(across / 19) + noise(70, 48) * 0.6 > 0.74) & (noise(260, 49) + noise(90, 50) * 0.4 > -0.05)
+    drifts = noise(330, 33) + noise(80, 34) * 0.6 + noise(25, 35) * 0.3 > 0.7
     return ice & ragged & ~lines & ~streaks & ~drifts
 
 

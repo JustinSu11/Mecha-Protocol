@@ -282,6 +282,26 @@ def midway(placed, random):
     return more
 
 
+def weathered(placed, random):
+    """A station that the winter and the fights had their way with: nothing stands in a neat row. Each thing is moved and turned
+    a little, and some are gone, snowed in up to their windows, tipped over or burnt out."""
+    out = []
+    for name, at, paint in placed:
+        fate = random.random()
+        if fate < 0.12:
+            continue
+        at = move(random.uniform(-1.5, 1.5), random.uniform(-3.5, 3.5)) @ at @ turn(random.uniform(-28, 28))
+        if fate < 0.34:  # snowed in, deeper at one end
+            low = 1.9 if name == "snow_cabin" else 0.9
+            at = move(0, 0, -low * random.uniform(0.7, 1.2)) @ at @ turn(random.uniform(-9, 9), "Y")
+        elif fate < 0.50:  # tipped over onto its side
+            at = move(0, 0, 0.6) @ at @ turn(random.choice((-1, 1)) * random.uniform(55, 85), "X")
+        elif fate < 0.66:  # burnt out
+            paint = "slate"
+        out.append((name, at, paint))
+    return out
+
+
 def walk(index):
     """Where a mech walked through a stop, from the road between its houses to its back: a place on its way and the way it went, in
     studs of the map from the middle of the stop. Through the third stop of a map nobody went, so not every town is trampled."""
@@ -324,6 +344,8 @@ def stops(name):
         rows = STOPS[name][trade]
         stop, random = Wreck(f"Stop{index}", index), Random(index)
         placed = street(another(rows, random, town % 2) if town else rows, random)
+        if name == "glacier":
+            placed = weathered(placed, Random(index + 500))
         around = {"dry_dock": quay, "fairground": midway, "watch_hill": walls}.get(name)
         placed += around(placed, random) if around else []
         if around != quay:  # its slabs would run into each other

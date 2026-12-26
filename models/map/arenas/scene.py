@@ -391,8 +391,7 @@ def ground_material():
         elif kind == "ice":
             e1 = k.cells(1 / 150.0, warp)
             e2 = k.cells(1 / 55.0, warp)
-            sc = k.mix(k.ramp(big, 0.4, 0.6), lin("#3fc3cf"), lin("#1e8fb5"))
-            sc = k.mix(k.mul(k.ramp(mid, 0.5, 0.7), 0.6), sc, lin("#7fdce0"))
+            sc = k.mix(1.0, kinds[e.SECOND], lie(e.SECOND), "MULTIPLY")
             crack = k.math(
                 "MAXIMUM",
                 k.inv(k.ramp(e1, 0.006, 0.02)),
@@ -672,7 +671,7 @@ def stone_material(kind):
         return loose_rock("landmark", STONES["rock"]["code"]) if "rock" in STONES else loose_rock("rock")
     if STONES.get(kind, 0) is None:  # lava or acid
         code = ground_kinds()[arena_export.SECOND][1]
-        return bpy.data.materials.get("second") or flat_mat(code, 0.2, glow=0.6, name="second")
+        return bpy.data.materials.get("second") or flat_mat(code, 0.2, glow=0.0 if MAP == "glacier" else 0.6, name="second")
     if kind in STONES:
         return bpy.data.materials.get(kind) or flat_mat(name=kind, **STONES[kind])
     return None
