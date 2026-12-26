@@ -33,6 +33,10 @@ PLANTS = {
     "DeadTree1": (6, 0, 0, 1),
     "DeadTree2": (5, 0, 0, 2),
 }
+# What stands far from the camera, or in large numbers: a strip of dry grass and low bushes with a third of the triangles of the groups
+# above. Its blades and leaves are two to three times as wide, because from 400 studs away the thin ones are gone. How many wide tufts
+# and round bushes each has.
+SCRUB = {"Scrub1": (9, 0), "Scrub2": (4, 3)}
 UP = Vector((0, 0, 1))
 # What grows on the twigs of a bush, and half its width as a share of the bush: bare twigs, leaves and dry leaves.
 SPRIGS = (("root", 0.004), ("olive", 0.01), ("tip", 0.008), ("olive", 0.011), ("tip", 0.007), ("olive", 0.009))
@@ -191,6 +195,53 @@ def bush(group, pick, x, y, high):
                 group.strip(paint, [(spot - side * wide, spot + side * wide), (tip, tip)], lit)
 
 
+def wide_tuft(group, pick, x, y, high):
+    """Dry grass for far away: 14 wide blades that taper and hang over, dark at the root and straw above."""
+    blades = 14
+    for k in range(blades):
+        way, outer = k * 2.4 + pick.uniform(-0.4, 0.4), math.sqrt((k + 0.5) / blades)
+        out = Vector((math.cos(way), math.sin(way), 0))
+        side = (out.cross(UP) + out * pick.uniform(-0.6, 0.6)).normalized()
+        long, lean = high * pick.uniform(0.75, 1.1) * (1.1 - 0.4 * outer), 0.12 + outer * pick.uniform(0.45, 0.95)
+        foot = Vector((x, y, -0.5 * STUD)) + out * high * 0.3 * outer
+        low, bend = (foot + out * long * lean * t**1.7 + UP * long * (t - 0.3 * lean * t * t) for t in (pick.uniform(0.2, 0.38), 0.68))
+        tip = foot + out * long * lean * 1.05 + UP * long * (1 - 0.42 * lean)
+        half, slant = side * high * pick.uniform(0.032, 0.052), UP * high * pick.uniform(-0.05, 0.05)
+        lit = (UP * 0.8 + out * 0.6 * outer).normalized()
+        cut = (low - half - slant, low + half + slant)
+        group.strip("root", [(foot - half * 0.7, foot + half * 0.7), cut], lit)
+        # Every third one is still a little green, if the group has that color.
+        above = "olive" if k % 3 == 0 and "olive" in group.balls else "tip"
+        group.strip(above, [cut, (bend - half * 0.75, bend + half * 0.75), (tip, tip)], lit)
+
+
+def round_bush(group, pick, x, y, high):
+    """A low bush for far away: a small dark heart that nobody sees through, and wide leaves that stand out of it on all sides, so its
+    outline is torn."""
+    heart, count = [], 6
+    for up, far in ((-0.12, 0.5), (0.28, 0.6), (0.56, 0.36)):
+        ring = [(k * 2 * math.pi / count + up, far * high * pick.uniform(0.8, 1.15)) for k in range(count)]
+        heart.append([Vector((x + math.cos(a) * r, y + math.sin(a) * r, up * high)) for a, r in ring])
+    heart.append([Vector((x, y, high * 0.68))] * count)
+    for low, top in itertools.pairwise(heart):
+        for k in range(count):
+            m = (k + 1) % count
+            group.face("root", [low[k], low[m], top[k]] if top[k] == top[m] else [low[k], low[m], top[m], top[k]])
+    leaves = 66
+    for k in range(leaves):
+        # From the ground up to the top, as many everywhere.
+        rise, way = math.asin((k + 0.5) / leaves), k * 2.4 + pick.uniform(-0.3, 0.3)
+        out = Vector((math.cos(way) * math.cos(rise), math.sin(way) * math.cos(rise), math.sin(rise)))
+        spot = Vector((x, y, high * 0.02)) + out * high * 0.5
+        ahead = (out + UP * 0.35 + Vector((pick.gauss(0, 0.45), pick.gauss(0, 0.45), pick.gauss(0, 0.25)))).normalized()
+        side = ahead.cross(out * 0.4 + Vector((pick.gauss(0, 1), pick.gauss(0, 1), pick.gauss(0, 1)))).normalized()
+        side *= high * pick.uniform(0.045, 0.085)
+        end = spot + ahead * high * pick.uniform(0.3, 0.5)
+        middle = spot.lerp(end, 0.4)
+        lit = (out + UP * 0.6).normalized()
+        group.strip(("olive", "root", "olive", "tip", "olive")[k % 5], [(spot, spot), (middle - side, middle + side), (end, end)], lit)
+
+
 def agave(group, pick, x, y, high):
     """An agave: a rosette of thick leaves that are folded along their middle, with dark edges and a thorn at the tip."""
     leaves = 21
@@ -291,6 +342,17 @@ def plants():
             else:
                 paints = ("wood" if trees else "root", "olive" if "olive" in group.balls else None)
                 tuft(group, pick, x, y, pick.uniform(4.2, 6.8) * STUD, paints)
+        made.append((name, group.meshes(name)))
+    for index, (name, (tufts, bushes)) in enumerate(SCRUB.items()):
+        pick, group = random.Random(320 + index), Group(("tip", "olive", "root") if bushes else ("tip", "root"))
+        for k in range(tufts + bushes):
+            # A long strip, because it stands along the feet of rocks and the edges of roads.
+            at = ((k + 0.5) / (tufts + bushes) - 0.5) * 38 + pick.uniform(-2, 2)
+            x, y = at * STUD, pick.gauss(0, 5) * STUD
+            if k % 7 in (1, 3, 5) and k // 2 < bushes:
+                round_bush(group, pick, x, y, pick.uniform(6, 9) * STUD)
+            else:
+                wide_tuft(group, pick, x, y, pick.uniform(6.5, 9) * STUD)
         made.append((name, group.meshes(name)))
     return made
 
