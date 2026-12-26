@@ -225,6 +225,8 @@ local function light()
 	grade.Contrast, grade.Saturation, grade.TintColor = sky.grade.contrast, sky.grade.saturation, sky.grade.tint
 	grade.Parent = Lighting
 	Lighting.ClockTime, Lighting.Brightness = sky.clock, sky.sun
+	Lighting.GeographicLatitude = Skies.LATITUDE
+	say(`the sun stands toward {Lighting:GetSunDirection()}`)
 	Lighting.Ambient, Lighting.OutdoorAmbient = sky.ambient, sky.outdoors
 	Lighting.ExposureCompensation = Skies.EXPOSURE
 	Lighting.EnvironmentDiffuseScale, Lighting.EnvironmentSpecularScale = Skies.DIFFUSE, Skies.SPECULAR
