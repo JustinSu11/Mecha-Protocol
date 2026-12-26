@@ -17,3 +17,9 @@ window open while ours is, 20 GB free on C, 12 GB of memory free, no other windo
    Save as `crate-film/out/47/play.mp4`, everything it printed in the log. **Push at once** and tell me.
 6. A second recorded run the same way, `play2.mp4`, with its log. Push.
 7. `film.off()`, save as `film-job47.rbxl`, put the cube back if you hid it, close our window, tell me the end time.
+
+## C. Once more with the right kit
+The `KingpinTest.rbxm` of da176d3e was still the old one (my mistake). Its md5 now has to be the one I send you.
+8. In `film-job47.rbxl` replace `KingpinTest` with the new `crate-film/in/flow/KingpinTest.rbxm`. The pictures stay as they are.
+9. Stills 9.6 and 24.65 as `still-c-<seconds>.jpg`, then one recorded run like `play2.mp4`: `play3.mp4`, with its log. Push, tell me. Then a second one, `play4.mp4`. Push.
+10. Step 7 as above.
