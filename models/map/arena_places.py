@@ -1498,6 +1498,16 @@ def put_rubble(places, random, blocks):
     print(count, "strips of rubble, along", round(100 * covered[seen].mean()), "% of the feet that players see")
 
 
+def in_shade(land, x, y, z):
+    """Whether the land stands between the sun and a rock that is set into a cliff, seen from just in front of the cliff."""
+    east, north, up = arena_export.SUN
+    level = math.hypot(east, north)
+    slope = [land.at(x + a, y + b) - land.at(x - a, y - b) for a, b in ((24, 0), (0, 24))]
+    steep = math.hypot(*slope) or 1
+    x, y = x - slope[0] / steep * 32, y - slope[1] / steep * 32
+    return any(land.at(x + east / level * way, y + north / level * way) > z + 24 + way * up / level for way in range(CELL, 600, CELL))
+
+
 def put_cliffs(places, free=None):
     """Rocks half sunk into the cliffs that players see, along their line and with level layers. Nothing of them comes out onto
     ground where a mech drives: what stands over the terrain is on or right beside ground that is too steep for one. `free` is where
@@ -1661,6 +1671,7 @@ def put_cliffs(places, free=None):
         rises = ground(behind[..., 0], behind[..., 1]) - at[2] - high > CLIFF_TOP
         more = {"bald": True} if rises.mean() > 0.5 else {}
         bald += len(more)
+        more |= {"shaded": True} if in_shade(places.land, *at) else {}
         places.add(name, frame, scale=[round(size, 3), round(tall, 3), round(size, 3)], set=True, **more)
         front = at[:2] - normals[index] * (wrecks.ROCKS[name][1] * size / 2 + 4)
         # High up on a wall no stones lie in front of it: they would hang in the air.
