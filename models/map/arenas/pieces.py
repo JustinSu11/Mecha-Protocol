@@ -231,9 +231,12 @@ def main(name):
             }
         )
     fixed, ground = [], arena_places.Land(run + "land.npz")
+    both = []
     for path in ("fixed.json", "open.json"):  # what dress.py and open_ground.py put down
         with open(run + path) as file:
-            placed = json.load(file)
+            both.append(json.load(file))
+    walls = np.array([thing["at"][:2] for thing in sum(both, []) if thing.get("piece", "").startswith("Face")])
+    for placed in both:
         for thing in placed:
             if thing["kind"] == "wreck":
                 continue  # the game picks those for each match
@@ -241,8 +244,8 @@ def main(name):
             if thing["piece"].startswith("Boulder"):
                 z = seat(ground, thing, x, y)
             if thing["piece"].startswith("RoadScrap"):
-                around = [float(ground.at(x + dx, y + dy)) for dx in (-12, 12) for dy in (-12, 12)]
-                if max(around) - min(around) > 14:
+                around = [float(ground.at(x + dx, y + dy)) for dx in (-20, 0, 20) for dy in (-20, 0, 20)]
+                if max(around) - min(around) > 18 or np.hypot(*(walls - (x, y)).T).min() < 36:
                     continue  # scrap doesn't stay on the ledge of a cliff, where it looked glued to the wall
             at = Matrix((turn[0:3], turn[3:6], turn[6:9])).to_4x4()
             at.translation = (x, y, z)

@@ -1475,10 +1475,9 @@ def fill(name, land, kinds):
             frozen_in(places, robots.fixed, second)
     # The dead mechs' come last: pack.py paints over the stains of some maps, but not over craters.
     land["craters"] = np.concatenate([craters, scars.marks(mechs)])
-    # Banks of thrown earth are parts, which Roblox draws paler than the grass, and on the sand of the dried sea gray: pale
-    # plates on the one, gray bars on the other.
-    if name in ("watch_hill", "dry_dock"):
-        places.fixed = [place for place in places.fixed if not place["piece"].startswith("Bank")]
+    # Banks of thrown earth are parts, which Roblox draws paler than the ground around them: from a lift they were a dashed line of
+    # beige bars, like paint on a road.
+    places.fixed = [place for place in places.fixed if not place["piece"].startswith("Bank")]
     print(name, sum(place["piece"] != "Footprints" for place in places.fixed) - before, "parts of craters and stones")
     np.savez(run + "land.npz", **land)
     # The footprints are part of the ground, so they go where arena_export.py takes them from.
