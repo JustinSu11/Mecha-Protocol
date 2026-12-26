@@ -20,12 +20,15 @@ So no sound goes into a pull request before a critic has passed it. Give this pa
 - The finished file has something in it that the generator's file doesn't have.
 - A script made it, or helped with more than the list above.
 
-**Then: does it sound built from code?** `HeavyHit-g` and `PartBreak-g` came out of the generator and passed this page, and Justin still wrote "This sounds like it was built with code instead of the sound generator" and "Too sharp also sounds like it was built with code". So where a sound comes from isn't enough. For everything that **hits, breaks or blows up**, [tells.js](tells.js) has to stay inside both limits:
+**Then: does it sound built from code?** `HeavyHit-g` and `PartBreak-g` came out of the generator and passed this page, and Justin still wrote "This sounds like it was built with code instead of the sound generator" and "Too sharp also sounds like it was built with code". So where a sound comes from isn't enough. For everything that **hits, breaks or blows up**, [tells.js](tells.js) has to stay inside all three limits:
 
 | Look at | It passes when | Hits and blasts he picked | What he sent back |
 | --- | --- | --- | --- |
 | The start | At most 25% above 1000 Hz and 10% above 3000 Hz | 1 to 18%, and 0 to 9% | `HeavyHit-g` 63 and 26%, `PartBreak-g` 47 and 28% |
 | The ring | At most 20% of it is thin steady lines | 0 to 17%, the electric `RailgunHit` 22% | `HeavyHit-g` 48%, `Hit` and `HeavyHit` of round 2 93 to 100% |
+| A second hit | It comes back by at most 4 dB | 0 to 2 dB, `PartBreak-h` 3.9 dB | `HeavyHit-h` 5.3 dB |
+
+**One hit is one hit.** About `HeavyHit-h` Justin wrote "This sounds like 2 parts a launch and a hit". It fades to 7.5 dB below its loudest, then swells up again until 0.9 s, almost as loud as the blow itself. So the first blow is the loudest moment, and from there everything only gets quieter: debris, echoes and rattling stay under it. Only what really happens in steps is free of this limit: `Blink`, `DoorShut`, `CrateRattle`, and a mech that falls over (`Wrecked-a`, 6.7 dB, which he picked).
 
 Two hits on a tank in War Thunder have 1% and 12% of thin lines, the clang that `HeavyHit-g` was built on has 32%. A few pure tones that die away evenly are what a script makes too. A real hit is a rough mix of many things. **These limits win over the reference:** if it is sharper or rings more, the sound still has to stay inside. They come from the sounds he has judged so far, and five that he sent back would pass them (`MortarBurst-c` and `-d`, `ShieldHit-c` and `-d`, `Ram-g`), so they catch a lot and not everything. Guns, engines, warnings, menus and crates are free of them.
 
