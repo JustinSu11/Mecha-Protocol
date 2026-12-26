@@ -109,7 +109,8 @@ GROUND = {
     "fairground": dict(ground="#80699a", road="#b09a68", rock="#4a2010"),
     # Chalk hills: where people walk, the grass is gone and the pale rock shows, as on the South Downs Way.
     "watch_hill": dict(ground="#678b41", road="#ab9a72", rock="#c3b6a2"),
-    "caldera": dict(ground="#413a39", road="#a8543a", rock="#9a9ba6"),
+    # The black is a step lighter than fresh lava, and the rock is a warm dark brown-gray: pale cold rock looked like concrete.
+    "caldera": dict(ground="#4c4443", road="#a8543a", rock="#6c5a54"),
     "slag_works": dict(ground="#908c83", road="#66625e", rock="#665049"),
 }
 # How high the second ground of a map reaches, on the map of 6,400 studs: water, acid and lava stand level at this height, and salt
@@ -160,7 +161,7 @@ CRUST = {
     "slag_works": ("#d9cc7a", 0.16),  # its crust has a color of its own (own_kinds)
 }
 # What lies on the ledges of the cliffs, where it isn't just paler rock: snow, and sulfur.
-LEDGES = {"glacier": "#e3ecf3", "slag_works": "#a8936f"}
+LEDGES = {"caldera": "#5e4a43", "glacier": "#e3ecf3", "slag_works": "#a8936f"}
 # What grows on the open ground: the color of the grass, of the bushes and of dead wood. The bushes are green samphire on the salt
 # (https://en.wikipedia.org/wiki/Tecticornia), dwarf birch in fall (https://en.wikipedia.org/wiki/Betula_nana) in the snow, and
 # lavender in its fields. On the lava grow only lichens, as in Timanfaya
@@ -174,7 +175,7 @@ PLANTS = {
     "crevasse": ("#c59d4c", "#8d8a48", "#d0c4b4"),
     "fairground": ("#d6c069", "#6e5890", "#7a6853"),
     "watch_hill": ("#cdc463", "#2f6a24", "#7a6853"),
-    "caldera": ("#96805a", "#6f6a4c", "#453430"),
+    "caldera": ("#96805a", "#75685a", "#77675c"),
     "slag_works": ("#c8b545", "#7d5a35", "#8f877e"),
 }
 
@@ -324,6 +325,10 @@ def own_kinds(name):
             8: ("Sandstone", "#76604f"),
             9: ("Cobblestone", oily),
         }
+    if name == "caldera":
+        # Two tones between the black around the lava and the rust of the roads (ash() in lava.py): dark brown ash, and
+        # burnt red toward the edge of the map.
+        return {1: ("Ground", "#5c443c"), 8: ("Sandstone", "#633c33")}
     if name not in MEADOW:
         return {}
     found = usual(name)

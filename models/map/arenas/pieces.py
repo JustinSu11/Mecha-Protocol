@@ -132,6 +132,8 @@ def main(name):
         if group == "tree":
             about = {"group": group, **wrecks.describe(thing, GROW), "material": "Wood"}
             colors = flora.tints(thing.kind)
+            if name == "caldera":  # burnt wood here is ash brown, or a bush is a black fork
+                colors = [dict(tint, wood="#6e6056", leaf2="#a08a7c") for tint in colors]
             about["meshes"] = []
             for m in meshes:
                 # The core of a crystal is Neon, which shows its color as it is.

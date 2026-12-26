@@ -110,18 +110,18 @@ STOPS = {
     "caldera": (
         (
             (("derrick", "red"), ("tall_tank", "rusted"), ("tall_tank", "old_sage")),
-            (("shop", "old_sage"), ("cabin", "old_ochre"), ("cabin", "old_teal"), ("cottage3", "brick")),
+            (("shop", "old_sage"), ("cabin", "old_ochre"), ("cabin", "old_teal"), ("cottage3", "brick"), ("cottage", "old_slate", "flat"), ("cabin", "rusted")),
             (("truck", "red"), ("dumper", "old_ochre"), ("dumper", "old_teal", "flat")),
         ),
         (
             (("bent_derrick", "old_ochre"), ("derrick", "old_orange")),
-            (("tall_tank", "rusted"), ("tall_tank", "old_teal"), ("cabin", "old_slate"), ("cabin", "old_ochre"), ("tall_tank", "brick", "flat")),
+            (("tall_tank", "rusted"), ("tall_tank", "old_teal"), ("cabin", "old_slate"), ("cabin", "old_ochre"), ("tall_tank", "brick", "flat"), ("cottage2", "old_sage", "flat")),
             (("truck", "old_ochre"), ("dumper", "red"), ("box", "rusted")),
         ),
         # Where the ore leaves: a crane over a short train, and no tanks.
         (
             (("mast_crane", "old_ochre"), ("transformer", "old_slate")),
-            (("barn", "brick"), ("cabin", "old_slate"), ("cabin", "old_sage")),
+            (("barn", "brick"), ("cabin", "old_slate"), ("cabin", "old_sage"), ("cottage", "brick", "flat"), ("cabin", "rusted")),
             (("engine", "rusted"), ("opencar", "brick")),
         ),
     ),
@@ -194,23 +194,23 @@ def bent(placed, radius):
     return out
 
 
-def street(rows, random):
+def street(rows, random, gap=GAP, road=STREET):
     """Where everything of a stop stands: its name, its frame in meters and its paint."""
     behind, houses, parked = rows
     placed, deep = [], 0
-    for things, line in ((parked, -STREET), (houses, 0), (quarter(houses), None), (behind, None)):
+    for things, line in ((parked, -road), (houses, 0), (quarter(houses), None), (behind, None)):
         sizes = [more[0] if more and more[0] != "flat" else 1 for _, _, *more in things]
         ends = [[v * size for v in extent(name)] for (name, *_), size in zip(things, sizes)]
-        long = sum(right - left for left, _, right, _ in ends) + GAP * (len(things) - 1)
+        long = sum(right - left for left, _, right, _ in ends) + gap * (len(things) - 1)
         x = -long / 2
         for (name, paint, *more), size, (left, front, right, back) in zip(things, sizes, ends):
             # What is parked ends at the road, the houses begin there, and what is tall stands behind the deepest one.
-            y = line - back if things is parked else (deep + GAP if line is None else line) - front
+            y = line - back if things is parked else (deep + gap if line is None else line) - front
             frame = move(x - left, y) @ turn(random.uniform(-4, 4))
             if name in ("boat", "tug") and things is parked and not more:  # aground, so it lies on its side
                 frame = frame @ turn(random.choice((-1, 1)) * random.uniform(9, 16), "X") @ move(0, 0, -0.4)
             placed.append((name, frame @ FLAT if more == ["flat"] else frame @ turn(0).Scale(size, 4), paint))
-            x += right - left + GAP
+            x += right - left + gap
         if things is not parked:
             deep = max(at.translation.y + extent(name)[3] for name, at, _ in placed)
     return placed
@@ -353,7 +353,9 @@ def stops(name):
         town, trade = divmod(index - 1, len(STOPS[name]))
         rows = STOPS[name][trade]
         stop, random = Wreck(f"Stop{index}", index), Random(index)
-        placed = street(another(rows, random, town % 2) if town else rows, random)
+        rows = another(rows, random, town % 2) if town else rows
+        # On the volcano the huts crowd together.
+        placed = street(rows, random, 0.8, 7) if name == "caldera" else street(rows, random)
         if name == "glacier":
             placed = weathered(placed, Random(index + 500))
         around = {"dry_dock": quay, "fairground": midway, "watch_hill": walls}.get(name)
@@ -362,7 +364,10 @@ def stops(name):
             # A fair is long, and in a tight bend its rows would run into each other.
             least, most = (85, 160) if name == "fairground" else (38, 90)
             placed = bent(placed, random.choice((-1, 1)) * random.uniform(least, most))
-        for thing, frame, paint in placed:
+        for number, (thing, frame, paint) in enumerate(placed):
+            # The shaking ground left some of the volcano's huts and tanks leaning.
+            if name == "caldera" and number % 4 == 1 and frame.to_scale()[2] > 0.5:
+                frame = frame @ turn(random.choice((-1, 1)) * random.uniform(8, 16), "Y") @ move(0, 0, -0.3)
             stop.props.append((thing, stop.base @ frame, paint))
         reach_ = [stop.base.inverted() @ frame.translation for _, frame, _ in stop.props]
         ends = max(abs(at.x) for at in reach_) + 7
