@@ -1,4 +1,5 @@
-// Three numbers for a hit: how sharp it starts, how much it rings, and whether it comes back like a second hit.
+// Six numbers. For a hit or a gun: how sharp it starts, how much it rings, whether it comes back like a second hit,
+// and whether a gun bangs twice. For everything else: how many tones it has, and how loud the generator's whine is.
 // CRITIC.md says what they mean and where the limits come from. Nothing is saved or sent.
 //
 // 1. Start `python -m http.server` in the folder with your sounds and open that page.
@@ -87,5 +88,52 @@ window.tells = async (file) => {
 		when = (i * 1200) / rate
 	}
 	const second = `it comes back by ${back.toFixed(1)} dB${back >= 1 ? ` at ${when.toFixed(2)} s` : ""}`
-	return `${file}: ${above(1000)}% of the start is above 1000 Hz, ${above(3000)}% above 3000 Hz, ${rings}, ${second}`
+
+	// The double bang: the same within the first 0.35 s, for two shots so close that the levels above melt them into one.
+	// Each level covers 0.02 s, one every 0.005 s. The first bang is over once it has dropped by 3 dB.
+	const quick = []
+	for (let from = 0; from + 960 < wave.length; from += 240) {
+		quick.push(10 * Math.log10(total(Array.from(wave.slice(from, from + 960), (value) => value ** 2)) / 960 + 1e-9))
+	}
+	const loud = Math.max(...quick)
+	const first = quick.slice(quick.findIndex((level) => level > loud - 20)).slice(0, 70)
+	let high = -Infinity
+	let low = Infinity
+	let again = 0
+	let at = 0
+	first.forEach((level, i) => {
+		if (low > high - 3 && level > high) high = low = level
+		low = Math.min(low, level)
+		if (level < loud - 10 || level - low <= again) return
+		again = level - low
+		at = i * 0.005
+	})
+	const twice = `a gun bangs again by ${again.toFixed(1)} dB${again >= 1 ? ` at ${at.toFixed(2)} s` : ""}`
+
+	// The tones: how many separate ones lie within 20 dB of the strongest, in 0.34 s from the loudest sample on.
+	const long = 16384
+	const spectrum = powers(Math.max(0, loudest - 2048), long, true)
+	const bin = (hertz) => Math.round((hertz * long) / rate)
+	const strongest = Math.max(...spectrum.slice(bin(60), bin(8000)))
+	const tones = []
+	Array.from({ length: bin(8000) - bin(60) }, (_, i) => i + bin(60))
+		.filter((i) => spectrum[i] > strongest / 100 && spectrum[i] >= spectrum[i - 1] && spectrum[i] >= spectrum[i + 1])
+		.sort((a, b) => spectrum[b] - spectrum[a])
+		.forEach((i) => tones.every((other) => Math.abs(i - other) > bin(60)) && tones.push(i))
+	const many = `${tones.length} tone${tones.length === 1 ? "" : "s"} within 20 dB of the strongest`
+
+	// The whine: a thin tone at 10,240 Hz that the generator sometimes leaves behind. Its share of 0.09 s, where it is worst,
+	// as long as the sound is within 20 dB of its loudest.
+	let whine = -Infinity
+	const parts = []
+	for (let from = 0; from + 4096 <= wave.length; from += 2048) {
+		const now = powers(from, 4096, true)
+		const near = now.slice(811, 939).sort((a, b) => a - b)
+		const thin = now.slice(865, 884)
+		parts.push([total(now), Math.max(...thin) > 20 * near[64] ? total(thin) : 0])
+	}
+	const most = Math.max(...parts.map(([all]) => all))
+	for (const [all, thin] of parts) if (all > most / 100) whine = Math.max(whine, 10 * Math.log10(thin / all))
+	const whines = whine > -60 ? `its whine at 10240 Hz is at ${whine.toFixed(0)} dB` : "no whine"
+	return `${file}: ${above(1000)}% of the start is above 1000 Hz, ${above(3000)}% above 3000 Hz, ${rings}, ${second}, ${twice}, ${many}, ${whines}`
 }
