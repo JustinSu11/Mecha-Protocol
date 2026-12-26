@@ -98,6 +98,7 @@ three or four of them at a time. From round 2 on they got the first arena's pict
 | 3 (three maps) | 3.9 to 4.9, the first arena 5.3 | the crystals, coral and trees of a map in hardly any first view, plants in the color of the rock, a needle in the color of the cliffs, a fair of specks | crystals, coral and trees around the lifts, plants in a color of their own, a dark needle |
 | 4 | 4.0 to 5.1, the first arena 4.9 and 5.5 | nothing at the foot of the cliffs, small things spread too thin, rock and ground of one color, a wave like a wall | fallen blocks at the cliffs, twice as many stops, one beside the other, new rock and road colors, a wave of ice sheets with icicles and snow, a stronger geyser |
 | 5 (Dry Dock, the first arena's setup) | 5.8, by point 5 to 7 | small things like litter, borders of ground like cut paper, nothing that leads to the arch from the air, crates for wrecks | streets on trodden ground, one hue from loose ground to road, and from now on pictures out of Roblox instead of drawings |
+| 6 (all seven, the first real Roblox pictures, one critic for each map) | 4.8 to 5.3, by point 3 to 7 | the ground in patches, dark stairs on slopes, lava that was beige from far, lakes in two tones with a straight edge, landmarks that look built from blocks, small things without a place of their own | one kind of loose ground with footprints and tracks on it, lava of glowing tiles, lakes and acid with one color and waves, carved cliff walls, new coral, wave, crystals, chalk, lavender in rows and harbors |
 
 What they taught, on top of the rules above:
 
@@ -123,5 +124,9 @@ What they taught, on top of the rules above:
   houses wall to wall, a road, what is parked in front, and trodden ground under all of it (`camps.py`).
 - Roblox makes a pale ground about 2.3 times as bright as its color, so salt, snow and sand burn out sooner than in a drawing. Studio can
   show meshes that nobody uploaded (`AssetService:CreateEditableMesh` in a plugin), so look there first.
+- Roblox draws some terrain materials as hard cubes, among them Brick, Concrete, Pavement and WoodPlanks. On a slope they turn into dark
+  stairs, so they only lie on flat ground. Snow, LeafyGrass, Ice and Glacier are smooth, and any color and picture can go on them.
+- Cracked lava is beige from far, and glass is clear up close and a mirror from the next tile on. Lava is made of glowing tiles, and water
+  and acid of solid ones.
 - All eight arenas get the same brief, the same kinds of pictures and the same bar: 8 on all eight points. A grade next to another map says
   nothing about the bar.
