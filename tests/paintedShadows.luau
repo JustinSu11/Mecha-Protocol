@@ -31,4 +31,18 @@ end
 
 local rotation = fs.readFile("src/server/ArenaRotation.luau")
 assert(rotation:find("GeographicLatitude = Skies.LATITUDE", 1, true), "The sky doesn't set the sun's latitude")
+-- Near the camera Roblox's own shadow falls on the painted one, so both together were nearly black (a critic on 2026-12-26).
+-- The painted shade is about 18% darker than the loose sand and its core about 30%.
+local ground = fs.readFile("models/map/arena_ground.luau")
+for name, darker in { SHADE = 0.18, DARKEST = 0.3 } do
+	local red, green, blue =
+		ground:match(`KINDS%[{name}%][^\n]*\n[^\n]-sand%.R %* ([%d.]+), sand%.G %* ([%d.]+), sand%.B %* ([%d.]+)`)
+	assert(red and green and blue, `arena_ground.luau has no color for {name}`)
+	-- How bright it is, as eyes weigh the three colors, on the first arena's sand.
+	local sand = { 154 * 0.2126, 124 * 0.7152, 86 * 0.0722 }
+	local r, g, b = assert(tonumber(red)), assert(tonumber(green)), assert(tonumber(blue))
+	local got = 1 - (sand[1] * r + sand[2] * g + sand[3] * b) / (sand[1] + sand[2] + sand[3])
+	assert(math.abs(got - darker) <= 0.02, `{name} is {math.round(got * 100)}% darker than the sand`)
+end
+
 print("ok: every sky's sun fits the painted shadows")

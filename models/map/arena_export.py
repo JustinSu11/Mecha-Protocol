@@ -51,7 +51,13 @@ SHADE, DARKEST = 11, 12
 # What a road is made of in the shade, on the maps with their own colors, and in footprints on all of them.
 PRINT = 13
 # How much darker than open sand each kind of ground is.
-DARKNESS = {CRUST: -0.03, DUST: 0, PATCH: 0.07, RUT: 0.14, ROAD: 0.22, GRAVEL: 0.075, SHADE: 0.28, DARKEST: 0.45}
+# The painted shade is light, because near the camera Roblox lays its own shadow on top of it.
+DARKNESS = {CRUST: 0.135, DUST: 0, PATCH: 0.07, RUT: 0.14, ROAD: 0.22, GRAVEL: 0.06, SHADE: 0.18, DARKEST: 0.3}
+# The second ground of a map without colors of its own: cracked red earth, in the place of the loosest sand, with small patches
+# of gravel around it. It covers this share of the open sand, in areas of 200 to 800 studs of the game.
+EARTH, EARTH_SHARE = CRUST, 0.3
+# Trodden earth reaches this far around a wreck site, in studs of the map, and then thins out in patches.
+TRODDEN, THINNING = 290, 120
 # Where the painted shadows point to the sun, as east, north and up: the sun at 9.6 o'clock and latitude 0. All skies have theirs
 # on this side and about as high (Skies.luau), so one painted shadow fits them all. Far away Roblox casts none.
 SUN = (0.539, 0.399, 0.742)
@@ -408,6 +414,8 @@ def paint(
     kind = np.zeros(shape, np.uint8)
     for ground, least in WORN:
         kind[worn + fine >= (least or -9)] = ground
+    if not own:  # the first arena has no loosest sand: its kind is the red earth
+        kind[kind == CRUST] = DUST
     # What a map spilled on its own ground. Roads stay as they are.
     if stains is not None:
         spilled = (stains > 0) & (kind != ROAD)
@@ -435,8 +443,11 @@ def paint(
     strip = ndimage.binary_dilation(gravel, iterations=2)
     kind[gravel & ~mixed] = DUST
     kind[mixed & strip & ~rock] = GRAVEL
+    if not own:
+        second_ground(kind, rock, hollow, roads, sites)
     away = nearest(routes(roads, lifts))[0] + noise(shape, 110, 1) * 4 + noise(shape, 26, 12) * 1.5
-    kind[away < ROUTE] = RUT
+    # A main route of a map without colors of its own is as dark as a road, or nobody sees it from the air.
+    kind[away < ROUTE] = RUT if own else ROAD
     if second is not None:
         kind[second] = SECOND
     hung = np.full(shape, np.inf), np.full(shape, -np.inf)
@@ -447,11 +458,42 @@ def paint(
     if own:
         # A road of another color than its ground stays that road in the shade.
         dark[(dark > 0) & ((kind == ROAD) | (kind == RUT))] = PRINT
+    else:
+        # The light shade is lighter than a road, so a road stays as it is in it.
+        dark[(dark == SHADE) & (kind == ROAD)] = 0
     kind[dark > 0] = dark[dark > 0]
     kind[rock] = ROCK
     if meadow:
         kind = lavender.sow(kind, slope, yards, noise, DUST, CRUST, PATCH, ROCK)
     return kind
+
+
+def second_ground(kind, rock, hollow, roads, sites):
+    """Puts red earth and gravel over a part of the open sand: more in hollows, at the feet of rocks, along the ways and around
+    the wreck sites, so that one sees from afar that a place is near. Dunes stay sand."""
+    shape = kind.shape
+    axis = (np.arange(shape[0]) + 0.5) * CELL - RADIUS
+    cells = np.c_[np.tile(axis, shape[0]), np.repeat(axis, shape[1])]
+
+    def far_from(points):
+        return cKDTree(points).query(cells, workers=-1)[0].reshape(shape)
+
+    open_ = ~rock & np.isin(kind, (DUST, PATCH)) & (np.hypot(*cells.T).reshape(shape) < RADIUS)
+    score = noise(shape, 230, 101) + noise(shape, 70, 102) * 0.35 + hollow * 0.7
+    score += np.clip(1 - (ndimage.distance_transform_edt(~rock) * CELL - 10) / 70, 0, 1) * 0.8
+    score += np.clip(1 - (far_from(roads[:, :2]) - 60) / 70, 0, 1) * 0.5
+    if len(sites):
+        ring = far_from(np.array([site[:2] for site in sites]))
+        ring += noise(shape, 120, 105) * 48 + noise(shape, 40, 106) * 24
+        score += np.clip((TRODDEN + THINNING - ring) / THINNING, 0, 1) * 2.2
+    least = np.quantile(score[open_], 1 - EARTH_SHARE)
+    core = without_specks(score + noise(shape, 16, 103) * 0.12 > least, 40)
+    # The border is ragged: small patches of gravel, which is between sand and earth in color, or the edge looks cut out.
+    fringe = (score + noise(shape, 12, 104) * 0.55 > least - 0.2) & ndimage.binary_dilation(core, iterations=6)
+    kind[fringe & ~core & open_] = GRAVEL
+    kind[core & open_] = EARTH
+    # Stones lie in it here and there, or a large area of one color looks like a spill of paint.
+    kind[without_specks(noise(shape, 34, 107) + noise(shape, 10, 108) * 0.5 > 1.25, 6) & core & open_] = GRAVEL
 
 
 def grown(z):

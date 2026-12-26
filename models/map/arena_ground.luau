@@ -40,18 +40,19 @@ local POOL = 800
 -- was driven on more, and is only a little darker than the one before: Roblox draws a hard border between two materials, and with
 -- colors that are further apart the ground looked like camouflage.
 local KINDS = {
-	{ material = Enum.Material.Sand, color = Color3.fromRGB(175, 137, 92) },
-	{ material = Enum.Material.Ground, color = Color3.fromRGB(163, 126, 84) },
-	{ material = Enum.Material.Mud, color = Color3.fromRGB(137, 104, 71) },
-	{ material = Enum.Material.Salt, color = Color3.fromRGB(150, 115, 77) },
+	{ material = Enum.Material.Sand, color = Color3.fromRGB(154, 124, 86) },
+	{ material = Enum.Material.Ground, color = Color3.fromRGB(144, 114, 78) },
+	{ material = Enum.Material.Mud, color = Color3.fromRGB(121, 95, 66) },
+	{ material = Enum.Material.Salt, color = Color3.fromRGB(133, 104, 72) },
 	{ material = Enum.Material.Rock, color = Color3.fromRGB(131, 86, 66) },
 	{ material = Enum.Material.Slate, color = Color3.fromRGB(119, 77, 60) },
 	-- The pale layers of the rock. Lighter ones looked like spots of paint on the cliffs.
 	{ material = Enum.Material.Basalt, color = Color3.fromRGB(168, 119, 80) },
 	-- The place of a second ground, which this arena doesn't have.
-	{ material = Enum.Material.Sand, color = Color3.fromRGB(175, 137, 92) },
-	{ material = Enum.Material.Sandstone, color = Color3.fromRGB(179, 142, 96) },
-	{ material = Enum.Material.Cobblestone, color = Color3.fromRGB(168, 124, 83) },
+	{ material = Enum.Material.Sand, color = Color3.fromRGB(154, 124, 86) },
+	-- Cracked red earth, the second ground of this arena (second_ground in arena_export.py).
+	{ material = Enum.Material.Sandstone, color = Color3.fromRGB(141, 104, 73) },
+	{ material = Enum.Material.Cobblestone, color = Color3.fromRGB(148, 113, 79) },
 	{ material = Enum.Material.Limestone, color = Color3.fromRGB(171, 111, 74) },
 }
 if Map.kinds then
@@ -60,14 +61,14 @@ if Map.kinds then
 end
 local ROAD, RUT, ROCK, DARK, LIGHT, SECOND, CRUST, GRAVEL = 3, 4, 5, 6, 7, 8, 9, 10
 local SHADE, DARKEST, PRINT = 12, 13, 14
--- The shadows of large things: the loose sand 28% and 45% darker, and a little cooler, as shade under a blue sky is. Snow and
+-- The shadows of large things: the loose sand 18% and 30% darker, and a little cooler, as shade under a blue sky is. Snow and
 -- leafy grass only lend their smooth shape: Roblox draws brick, concrete, pavement and planks as cubes, which makes stairs of
 -- every slope. The other maps bring their own.
 local sand = KINDS[1].color
 KINDS[SHADE] = KINDS[SHADE]
-	or { material = Enum.Material.Snow, color = Color3.new(sand.R * 0.7, sand.G * 0.715, sand.B * 0.77) }
+	or { material = Enum.Material.Snow, color = Color3.new(sand.R * 0.81, sand.G * 0.825, sand.B * 0.87) }
 KINDS[DARKEST] = KINDS[DARKEST]
-	or { material = Enum.Material.LeafyGrass, color = Color3.new(sand.R * 0.525, sand.G * 0.54, sand.B * 0.6) }
+	or { material = Enum.Material.LeafyGrass, color = Color3.new(sand.R * 0.69, sand.G * 0.705, sand.B * 0.76) }
 -- What a foot pressed into a road is darker than the road, on every map.
 KINDS[PRINT] = KINDS[PRINT] or { material = Enum.Material.Asphalt, color = KINDS[ROAD].color:Lerp(Color3.new(), 0.22) }
 -- The orange layers of the rock. A map without a color for them has its plain rock there.
