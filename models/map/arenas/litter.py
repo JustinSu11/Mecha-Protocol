@@ -21,7 +21,7 @@ BITS = {
     "glacier": ("chip", "Glacier", "#b9d3e2"),
     "crevasse": ("shard", "Slate", "#8b78a8"),
     "fairground": ("leaf", "Fabric", "#b8682c"),
-    "watch_hill": ("chip", "Limestone", "#c9c4b4"),
+    "watch_hill": ("chip", "Limestone", "#c6b48c"),
     "caldera": ("chip", "Basalt", "#7c4a3c"),
     "slag_works": ("leaf", "CorrodedMetal", "#8a5636"),
 }
