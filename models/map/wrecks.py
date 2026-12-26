@@ -4668,19 +4668,27 @@ def plate_wall(name="PlateWall", torn=2, heights=(150, 124, 160, 132), held=True
     machine_box(w, move(26, 19, 0))
     for side in (-1, 1):
         prop(w, (side * 50, 60, 0), (side * 44, 9, 100), 7)
-    for x, y, long, wide, high in (  # sand that the wind blew against its foot
-        (-70, -9, 44, 26, 5.6),
-        (-30, -10, 36, 22, 4.4),
-        (34, -8, 30, 20, 4.8),
-        (72, -9, 40, 28, 6.0),
-        # Its back: heaps up to the bolts of its feet, on two thirds of its length. The wall stands 2 lower than the sand around it.
-        (-60, 16, 78, 58, 8.6),
-        (-14, 17, 48, 50, 7.4),
-        (52, 16, 74, 58, 8.8),
-        (92, 8, 46, 46, 7.0),
-    ):
-        mound(w, "sand", x, y, w.random.uniform(-8, 8), long, wide, high, under=6.4)
+        # Under its plate it goes on down, or the plate hangs in the air where the ground falls away.
+        w.box("slate", "machine", (16, 14, 26), move(side * 50, 60, -12.2), (0.9, 0.9), cut=0.8)
     w.base = METER
+    # Sand that the wind blew against its foot, and behind it up to the bolts of its feet. As small things, each drift goes down to
+    # the ground under it: as part of the wall they ended in the air on a slope.
+    for x, y, turned, long, wide, high in (
+        (-63, -8, 0, 36, 16, 3.4),
+        (-24, -8, 4, 30, 14, 2.6),
+        (24, -8, -5, 27, 13, 2.8),
+        (63, -8, 0, 34, 17, 3.8),
+        (-66, 10, 180, 34, 20, 4.8),
+        (-34, 10, 172, 32, 24, 4.2),
+        (0, 10, 184, 30, 18, 3.6),
+        (36, 10, 176, 36, 23, 4.8),
+        (72, 10, 180, 32, 19, 4.2),
+        (-90, 2, -90, 22, 15, 3.2),
+        (90, 3, 90, 24, 16, 3.6),
+    ):
+        x, y = x / METER[0][0], y / METER[0][0]
+        size = Matrix.Diagonal((long / 12, wide / 8.4, high / 12, 1))
+        w.put("sand_drift", move(x, y) @ turn(turned) @ size, "ochre")
     for z in (39, 90):  # gangways on its two beams
         rail(w, "ochre", [(-68, 13.6 - z * 0.05, z), (68, 13.6 - z * 0.05, z)])
     scaffold(w, move(-66, -9.6, -3) @ turn(0), 12, 6, 2.2)
@@ -5060,6 +5068,200 @@ def reach(wreck):
     return max(far)
 
 
+# --- the ground of the small groups ---------------------------------------------------------------------------------------
+# What stands beside the lifts (KITS in arena_places.py) stood on clean sand like toys. Each group gets a yard under it, which is
+# always there, and sand that leans on its large pieces.
+
+
+def dune(w, long, wide, high, tail, seed):
+    """A drift of sand in meters, with its crest along X and its slip face toward +Y, where a wall holds it up. `tail` bends its
+    ends away from the wall. Past its edge it goes on down at the slope that sand lies at, so on a slope of the ground it never ends
+    in the air. It is drawn far too high and always stands at less than half of that: what is this low already, no mech stamps
+    flat (src/shared/SmallThings.luau)."""
+    dice, count, rings = random.Random(seed), 30, (0.22, 0.45, 0.66, 0.84, 1.0)
+    a, b, c = (dice.uniform(0, 6.28) for _ in range(3))
+    points = [Vector((0, 0, high))]
+    for r in rings:
+        for i in range(count):
+            t = 2 * math.pi * i / count
+            # Tongues of several sizes in its border, more in front than at the wall.
+            torn = 1 + (0.13 * math.sin(3 * t + a) + 0.1 * math.sin(5 * t + b) + 0.06 * math.sin(9 * t + c)) * r
+            x, y = math.cos(t) * r * torn * long / 2, math.sin(t) * r * torn
+            y *= wide * (0.3 if y > 0 else 0.7)
+            y -= tail * (2 * x / long) ** 2
+            along_ = max(0.0, 1 - r**2.3) ** (1.1 if math.sin(t) > 0 else 1.6)
+            points.append(Vector((x, y, high * along_ * (1 + 0.1 * math.sin(2 * t + b)))))
+    edge = len(points) - count
+    for p in points[edge : edge + count]:  # about 35 degrees at the steel walls, where it stands widest and pours over an edge
+        out = Vector((p.x, p.y + tail * (2 * p.x / long) ** 2, 0)).normalized()
+        points.append(p + out * 11 + Vector((0, 0, -62)))
+    faces = [(0, 1 + i, 1 + (i + 1) % count) for i in range(count)]
+    for k in range(len(rings)):
+        for i in range(count):
+            j, n = (i + 1) % count, 1 + k * count
+            faces.append((n + i, n + count + i, n + count + j, n + j))
+    w.flat("sand", points, faces, True)
+
+
+def sand_drift(w):
+    """Sand against a wall."""
+    dune(w, 12, 8.4, 12, 0.0, 3)
+
+
+def sand_tail(w):
+    """Sand in the lee of something narrow, with two horns."""
+    dune(w, 12, 6.4, 12, 2.6, 8)
+
+
+PROPS.update({f.__name__: f for f in (sand_drift, sand_tail)})
+
+
+def cut_off(outline, p, way):
+    """The part of an outline on the side of the line through p that `way` points to."""
+    kept = []
+    for a, b in itertools.pairwise([*outline, outline[0]]):
+        here, there = (a - p).dot(way), (b - p).dot(way)
+        if here >= 0:
+            kept.append(a)
+        if here * there < 0:
+            kept.append(a.lerp(b, here / (here - there)))
+    return kept
+
+
+def shard(w, outline, thick, frame):
+    """One piece of a broken slab of concrete, with its worn edges cut."""
+    n, looks = len(outline), w._rect("concrete", 11, 11)
+    a, b, c, d = looks
+    spot = lambda p: (a + (c - a) * min(1, max(0, 0.5 + p.x / 13)), b + (d - b) * min(1, max(0, 0.5 + p.y / 13)))
+    verts, faces, uvs, round_ = w._mesh("old_paving", 0.12)
+    start = len(verts)
+    verts.extend(w.base @ frame @ Vector((p.x, p.y, z)) for z in (0, -thick) for p in outline)
+    faces.append(tuple(range(start, start + n)))
+    uvs.append(tuple(spot(p) for p in outline))
+    round_.append(False)
+    for i in range(n):
+        j = (i + 1) % n
+        faces.append((start + i, start + n + i, start + n + j, start + j))
+        (u, v), (x, y) = spot(outline[i]), spot(outline[j])
+        uvs.append(((u, v), (u, v + 0.02), (x, y + 0.02), (x, y)))
+        round_.append(False)
+
+
+def shattered(w, x, y, turned, long, wide, cuts, gone=0.0):
+    """A slab of a yard that something heavy fell on: it broke along a few lines, and each part sank or tipped on its own. The parts
+    at its corners are gone more often. Gives the middle of each part that is still there."""
+    dice, parts = w.random, [[Vector((i * long / 2, j * wide / 2)) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))]]
+    for _ in range(cuts):
+        p, a = Vector((dice.uniform(-0.3, 0.3) * long, dice.uniform(-0.3, 0.3) * wide)), dice.uniform(0, math.pi)
+        way = Vector((math.cos(a), math.sin(a)))
+        parts = [half for part in parts for half in (cut_off(part, p, way), cut_off(part, p, -way)) if len(half) > 2]
+    here, left = move(x, y) @ turn(turned), []
+    for part in parts:
+        middle_ = sum(part, Vector((0, 0))) / len(part)
+        size = max((q - middle_).length for q in part)
+        edge = abs(middle_.x) / long + abs(middle_.y) / wide
+        if size < 1.1 or dice.random() < gone * edge * 2:
+            continue
+        # A crack around each part, and a corner or two that crumbled.
+        part = [middle_ + (q - middle_) * (1 - min(0.3, dice.uniform(0.25, 0.7) / size)) for q in part]
+        part = [q - middle_ for q in part]
+        lies = turn(dice.uniform(-5, 5), "X") @ turn(dice.uniform(-5, 5), "Y") @ turn(dice.uniform(-4, 4))
+        shard(w, part, 1.5, here @ move(middle_.x, middle_.y, dice.uniform(0.75, 1.5)) @ lies)
+        left.append(here @ Vector((middle_.x, middle_.y, 1.2)))
+    return left
+
+
+def earth_of(w, long, wide, ruts_):
+    """Dark, trampled earth, a low hump with a torn border that dips under the sand around it. `ruts_` are the ways that wheels
+    took through it, each as three points."""
+    dice, cell = w.random, 1.5
+    a, b, c, d = (dice.uniform(0, 6.28) for _ in range(4))
+    ways_ = []
+    for p, q, r in ruts_:
+        p, q, r = Vector(p), Vector(q), Vector(r)
+        ways_.append([p * (1 - t) ** 2 + q * 2 * t * (1 - t) + r * t * t for t in np.linspace(0, 1, 40)])
+    count = int(long * 0.62 / cell), int(wide * 0.62 / cell)
+
+    def high(x, y):
+        t = math.atan2(y / wide, x / long)
+        torn = 1 + 0.13 * math.sin(2 * t + a) + 0.12 * math.sin(3 * t + b) + 0.09 * math.sin(7 * t + c) + 0.05 * math.sin(13 * t + d)
+        far = 2 * math.hypot(x / long, y / wide) / torn
+        up = 0.95 * (1 - min(far, 1.3) ** 3) + 0.16 * math.sin(x * 0.5 + a) * math.sin(y * 0.62 + b) * (far < 1)
+        up += dice.uniform(-0.1, 0.1) * (far < 0.9)
+        for way in ways_:
+            near = min((Vector((x, y)) - p).length for p in way)
+            up += (-0.5 if 0.7 < near < 2.3 else 0.22 if near < 3.6 else 0) * (far < 0.9)
+        return max(up, -1.6), far
+
+    used, points, faces = {}, [], []
+    grid = {(i, j): high(i * cell, j * cell) for i in range(-count[0], count[0] + 1) for j in range(-count[1], count[1] + 1)}
+    for i, j in grid:
+        four = [(i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)]
+        if any(k not in grid for k in four) or min(grid[k][1] for k in four) > 1.12:
+            continue
+        for k in four:
+            if k not in used:
+                used[k] = len(points)
+                points.append(Vector((k[0] * cell, k[1] * cell, grid[k][0])))
+        faces.append(tuple(used[k] for k in four))
+    w.flat("stain", points, faces, True)
+
+
+def torn_sheet(w, x, y, turned, long, wide, curl):
+    """A plate of steel that was ripped off something, bent up at one end, with a rib on its back."""
+    here, z, lean = move(x, y) @ turn(turned), 0.7, 6.0
+    p = Vector((-long / 2, 0, z))
+    for k in range(4):
+        way = Vector((math.cos(math.radians(lean)), 0, math.sin(math.radians(lean))))
+        part = long / 4
+        middle_ = here @ Matrix.Translation(p + way * part / 2) @ turn(-lean, "Y")
+        w.box("rusted", "rust", (part * 1.03, wide * (1 - 0.12 * k * (k % 2)), 0.24), middle_, (1, 1), cut=0.05)
+        w.box("rusted", "steel", (part, 0.3, 0.5), middle_ @ move(0, wide * 0.28, 0.3))
+        p, lean = p + way * part, lean + curl
+    w.rod("rusted", here @ (p + Vector((0, -wide * 0.3, 0))), here @ (p + Vector((0.9, -wide * 0.4, 0.8))), 0.12)
+
+
+def group_yard(kind):
+    """The yard under a small group: trampled earth 1.5 times as wide as the group, slabs that broke under it, and what broke off.
+    Drawn in meters. It is only looked at, so nothing in it is solid."""
+    w = Wreck(f"GroupYard{kind}", 80 + kind)
+    long, wide, ruts_, slabs = (
+        (66, 48, [((-36, -20), (-6, -16), (36, -26))], ((-9, 3, 8, 27, 17, 5), (15, 6, -14, 17, 13, 4))),
+        (60, 52, [((-14, -34), (-4, -8), (-34, 14))], ((6, 6, -24, 30, 15, 5), (-15, -8, 12, 14, 12, 3))),
+        (70, 46, [((-38, 4), (0, -17), (36, -12))], ((-14, 8, 30, 18, 15, 4), (9, -1, 4, 24, 14, 5), (24, 12, 40, 11, 10, 2))),
+    )[kind - 1]
+    earth_of(w, long, wide, ruts_)
+    dice, left = w.random, []
+    for x, y, turned, *size, cuts in slabs:
+        left += shattered(w, x, y, turned, *size, cuts, 0.55)
+    for p in left[::2]:  # the steel that was in the concrete
+        for k in range(dice.randint(2, 4)):
+            way = turn(dice.uniform(0, 360)) @ Vector((1, 0, 0.25))
+            q = p + way * dice.uniform(1.5, 4) - Vector((0, 0, 0.6))
+            w.rod("rusted", q, q + way * dice.uniform(1.2, 2.6) + Vector((0, 0, dice.uniform(0.2, 1.6))), 0.13)
+    for k in range(17):  # pieces of all sizes, close together where something came down and few farther out
+        a, far = dice.uniform(0, 6.28), dice.uniform(0.25, 0.95) ** 0.8
+        x, y, size = math.cos(a) * far * long * 0.47, math.sin(a) * far * wide * 0.47, dice.uniform(0.8, 3.0) * (1.2 - 0.5 * far)
+        lies = move(x, y, 0.75 * (1 - far**3) + size * 0.16) @ turn(dice.uniform(0, 180))
+        lies = lies @ turn(dice.uniform(-32, 32), "X") @ turn(dice.uniform(-32, 32), "Y")
+        if k % 3 == 2:
+            w.bar("rusted", "steel", lies @ Vector((-size * 1.2, 0, 0)), lies @ Vector((size * 1.2, 0, 0.3)), 0.45, 0.3)
+        else:
+            shard(
+                w,
+                [q.to_2d() * size * dice.uniform(0.75, 1.1) for q in (X, X * 0.3 + Y * 0.8, Y * 0.6 - X * 0.8, -X - Y * 0.3, -Y * 0.8)],
+                size * 0.8,
+                lies,
+            )
+    for x, y, turned, size, curl in (
+        ((-25, -9, 30, 7, 14), (22, -14, 200, 5, 22), (3, 17, 80, 6, 10)),
+        ((21, -13, 150, 7.5, 12), (-24, 8, 330, 5.5, 20)),
+        ((-24, -10, 70, 6.5, 18), (27, -6, 310, 7.5, 10), (0, -17, 185, 4.5, 24)),
+    )[kind - 1]:
+        torn_sheet(w, x, y, turned, size, size * 0.55, curl)
+    return w
+
+
 # --- out of Blender ---------------------------------------------------------------------------------------------------
 
 # Roblox takes at most 20,000 triangles in one mesh, and a part of at most 2,048 studs.
@@ -5253,6 +5455,9 @@ def build():
     for kind in (1, 2, 3):
         frame_ = lift_frame(kind)
         yield {"group": "mark", **describe(frame_, GROW)}, list(pieces(frame_, GROW))
+    for kind in (1, 2, 3):
+        yard_ = group_yard(kind)
+        yield {"group": "mark", **describe(yard_, GROW)}, list(pieces(yard_, GROW))
     for name, things in tracks.marks():
         meshes = []
         for thing, paint in things:
