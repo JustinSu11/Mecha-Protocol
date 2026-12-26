@@ -343,6 +343,14 @@ Designed by Claude on 2026-12-22, for the Wreck banner Justin picked that day. A
 | Plain, for everyone | [pc](hud/wrecked-plain-pc.jpg) | [phone](hud/wrecked-plain-phone.jpg) |
 | Wreck banner | [pc](hud/wrecked-banner-pc.jpg) | [phone](hud/wrecked-banner-phone.jpg) |
 
+## Fight HUD: signs on the lights over the places
+
+Designed by Claude on 2026-12-26, after two critics of the arena found that nobody can tell which place lies where. Each beam of light over a place carries a dark plate with the place's name in white and a rim in the place's own color. A plate keeps its size on the screen at any distance, and the light over the place that comes next is wider and has a larger plate. The idea comes from the beam over a base in Robocraft and from the zone names in War Robots. The frames are painted over a picture of the arena from Roblox.
+
+| What | PC | Phone |
+| --- | --- | --- |
+| Three places in view, BUILD SITE comes next | [pc](hud/place-signs-pc.jpg) | [phone](hud/place-signs-phone.jpg) |
+
 ## The yard: the big screens
 
 Drafted by Claude on 2026-12-24. Justin picked this one over a table of scores, and asked for the top performers of the lobby by their stats instead of every mech. The four screens on the stage show one mech at a time, with its pilot's name and stats, and the pilot's place behind it: [mechs](yard/mechs.jpg). The dashes at the bottom are the turns of one round. While nobody is good enough yet, a screen says NOBODY YET and shows no mech. The [strip](yard/strip.jpg) below each screen says when the next match starts and how many pilots are in, or how to join while nobody is. While a fight is on, the screens show the [scores](yard/scores.jpg) of the best five squads, and the strips the time and the mechs that are left. Until the results close, LIVE says FINAL. Names and numbers are sample data. The screens are in the world, so there is no phone frame: a phone shows the same ones.
