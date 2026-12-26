@@ -75,7 +75,7 @@ def fissures(land, things):
     side = np.arange(land["h"].shape[0]) * CELL - RADIUS
     across, along = np.meshgrid(side, side)
     noise = lambda size, seed: arena_export.noise(land["h"].shape, size, seed)
-    bend, wide = noise(46, 71) * 9 + noise(15, 72) * 4, np.clip(noise(34, 73) + 1.05, 0, 1.9) * 10
+    bend, wide = noise(30, 71) * 11 + noise(9, 72) * 5, np.clip(noise(34, 73) + 1.05, 0.35, 1.9) * 5
     around_lifts = [(x, y, 120) for x, y in land["pads"]] + [(x, y, 300) for x, y, *_ in land["sites"]]
     free = ~(disks(things, 14) | disks(around_lifts)) & (land["slope"] < 18) & (land["road"] > 106)
     free &= np.hypot(across, along) > CRATER
@@ -88,10 +88,17 @@ def fissures(land, things):
         if not len(good):
             continue
         row, column = good[random.integers(len(good))]
-        turned, half = math.radians(28 + random.uniform(-25, 25)), random.uniform(110, 210)
-        u = (across - side[column]) * math.cos(turned) + (along - side[row]) * math.sin(turned)
-        v = (along - side[row]) * math.cos(turned) - (across - side[column]) * math.sin(turned)
-        lava |= (np.abs(v - bend) < wide * np.clip(1 - np.abs(u / half) ** 3, 0, 1)) & free
+        turned, half = math.radians(28 + random.uniform(-25, 25)), random.uniform(150, 260)
+        # A main crack and two shorter ones that split off it, so it reads as broken ground and not as a puddle.
+        for start, split, part in ((0.0, 0.0, 1.0), (-0.25, 0.6, 0.5), (0.3, -0.7, 0.4)):
+            cx = side[column] + start * half * math.cos(turned) + math.cos(turned + split) * half * part * abs(start)
+            cy = side[row] + start * half * math.sin(turned) + math.sin(turned + split) * half * part * abs(start)
+            u = (across - cx) * math.cos(turned + split) + (along - cy) * math.sin(turned + split)
+            v = (along - cy) * math.cos(turned + split) - (across - cx) * math.sin(turned + split)
+            lava |= (
+                np.abs(v - bend * min(1, part * 1.2))
+                < wide * part**0.5 * np.clip(1 - np.abs(u / half / part) ** 3, 0, 1)
+            ) & free
     return lava
 
 

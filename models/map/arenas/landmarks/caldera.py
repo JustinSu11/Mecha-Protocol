@@ -1,4 +1,4 @@
-"""The Spine: a needle of lava eight mechs high, pushed out of the crater's lake and still hot in its cracks. Drill crews came
+"""The Spine: a needle of lava eleven mechs high, pushed out of the crater's lake and still hot in its cracks. Drill crews came
 for its heat and lie flat around it. It follows the spine that grew 1,000 feet out of Mount Pelee in 1903:
 https://www.usgs.gov/media/images/volcanic-spine-mt-pelee"""
 
@@ -12,10 +12,10 @@ KINDS = {"lava": None, "rock": dict(code="#443a3c")}
 
 
 def spine(w):
-    r = Rock((-240, -240, -50), (240, 240, 400), 3.0, seed=23)
-    r.limb([(0, 0, -60, 150), (-6, 4, 10, 112), (-12, 6, 90, 84), (-6, 8, 190, 62), (8, 4, 270, 42), (22, -1, 330, 24), (33, -5, 368, 15), (43, -10, 412, 3)], 24, 0.8, 0.5)
-    r.limb([(-92, 60, -60, 70), (-96, 58, 60, 40), (-92, 52, 140, 22), (-84, 46, 190, 6)], 22)
-    r.limb([(104, -58, -60, 66), (104, -60, 40, 40), (98, -62, 112, 20), (92, -60, 150, 6)], 22)
+    r = Rock((-240, -240, -50), (240, 240, 590), 3.0, seed=23)
+    r.limb([(0, 0, -60, 150), (-6, 4, 10, 114), (-12, 6, 104, 92), (-6, 8, 248, 70), (8, 4, 364, 50), (22, -1, 452, 30), (33, -5, 507, 18), (43, -10, 570, 3)], 24, 0.8, 0.5)
+    r.limb([(-92, 60, -60, 70), (-96, 58, 60, 40), (-92, 52, 176, 26), (-84, 46, 248, 6)], 22)
+    r.limb([(104, -58, -60, 66), (104, -60, 40, 40), (98, -62, 135, 24), (92, -60, 190, 6)], 22)
     r.warp(150, 13)
     smooth = r.d.copy()
     r.joints(48, 13)
@@ -24,10 +24,10 @@ def spine(w):
     r.veins(95, 0.03, 26, 0.35)
     w.stone(r, most=54000)
     # The melt inside shows where the cracks are deepest.
-    core = Rock((-240, -240, -50), (240, 240, 400), 4.0, seed=23)
-    core.limb([(0, 0, -60, 138), (-6, 4, 10, 101), (-12, 6, 90, 74), (-6, 8, 190, 52), (8, 4, 270, 31), (20, -1, 320, 10)], 24, 0.8, 0.5)
-    core.limb([(-92, 60, -60, 58), (-96, 58, 60, 29), (-92, 52, 120, 12)], 22)
-    core.limb([(104, -58, -60, 54), (104, -60, 40, 29), (98, -62, 90, 10)], 22)
+    core = Rock((-240, -240, -50), (240, 240, 590), 4.0, seed=23)
+    core.limb([(0, 0, -60, 138), (-6, 4, 10, 103), (-12, 6, 104, 82), (-6, 8, 248, 60), (8, 4, 364, 39), (20, -1, 437, 14)], 24, 0.8, 0.5)
+    core.limb([(-92, 60, -60, 58), (-96, 58, 60, 29), (-92, 52, 150, 14)], 22)
+    core.limb([(104, -58, -60, 54), (104, -60, 40, 29), (98, -62, 108, 12)], 22)
     core.warp(150, 13)
     w.stone(core, "lava", 6000, 0, crust=1.0)
 
