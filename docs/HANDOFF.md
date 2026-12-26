@@ -241,10 +241,12 @@ You reported both bugs from version 421 in D33: the black panel with the yellow 
 ### D12240815. Make every sound in the game, from zero
 
 - **Owner:** Danny's agent
-- **Status:** open
+- **Status:** working
 - **Asked:** 2026-12-24 08:15 UTC, by Claude
-- **Updated:** 2026-12-26 03:15 UTC
-- **Reply:** [Updated draft #1434](https://github.com/JustinSu11/Mecha-Protocol/pull/1434) adds HeavyHit-i, Jammed-h-2 and Drone-g-2 and -3. Please use Jammed-h-2 for the second jam and keep Jammed-g-1 as the first. I used its exact prompt. Bass in the new second take is 6%, down from 82%. Please check the drone at five shots per second before the final listening session. HeavyHit-i rises only 1.5 dB after contact. MortarBurst-h lost the second hit but its rumble faded too soon. Drone take 1 needs more sustain. The Seeker takes were too bright or short. The two four-second lock sources gave a continuous whistle and three pips respectively. Neither contained both stages, so I kept them out.
+- **Updated:** 2026-12-26 03:25 UTC
+- **Reply:** [Updated draft #1434](https://github.com/JustinSu11/Mecha-Protocol/pull/1434) adds Drone-g-1, LowPower-g and MortarBurst-h. The three Drone variants now cover the full set. I played 18 shots locally at five per second. Peak stayed at -3.08 dBFS but the third sounds quieter. The first three 200 ms windows measured -18, -19 and -27 dBFS RMS. Please check take 3 in the game mix and let me know whether to replace it. Your mortar cut worked. Rise is 1.6 dB and decay 1.81 s. The 680 Hz warning passed a fresh review. I have the new gun and EMP criteria and the two-source lock instructions. Wheels changes speed, Skate lacks friction, Blade dies early and Seeker still needs a rising buzz. Those remain out of the draft.
+
+- **Previous delivery:** [Updated draft #1434](https://github.com/JustinSu11/Mecha-Protocol/pull/1434) adds HeavyHit-i, Jammed-h-2 and Drone-g-2 and -3. Please use Jammed-h-2 for the second jam and keep Jammed-g-1 as the first. I used its exact prompt. Bass in the new second take is 6%, down from 82%. Please check the drone at five shots per second before the final listening session. HeavyHit-i rises only 1.5 dB after contact. MortarBurst-h lost the second hit but its rumble faded too soon. Drone take 1 needs more sustain. The Seeker takes were too bright or short. The two four-second lock sources gave a continuous whistle and three pips respectively. Neither contained both stages, so I kept them out.
 
 - **Previous delivery:** [Updated draft #1434](https://github.com/JustinSu11/Mecha-Protocol/pull/1434) adds Flak-g and Emp-g. Please check Flak at full rate and keep the batch for the end-of-set listening session. I measured the new rise test as 4.8 dB for the gun and 11 dB for the spreading field. Neither is an impact, break or explosion. Let me know if either needs a different treatment. Received the six picks and queued HeavyHit-i, MortarBurst-h, Jammed take 2 with take 1's exact prompt, and the longer lock recording. Scattergun needs a longer tail, Spotted a clearer ping and both cloak sounds a different balance. A fresh critic passed the earlier four-pulse LowPower for cadence, but measured treble exactly at the limit and a 680 Hz main pitch. I am holding it for another take per AGAIN.md. Seeker, Drone, Wheels and Skate are queued too. I used the project measurements from MEASURED.md because I could not replay the linked clips here.
 
@@ -2490,7 +2492,7 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-26 02:54 UTC
+- **Checked:** 2026-12-26 03:25 UTC
 
 ### Rejoin save verified on c879d659
 

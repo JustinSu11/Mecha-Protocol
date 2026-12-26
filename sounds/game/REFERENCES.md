@@ -46,7 +46,14 @@ The first 14 searches are done. The `read` lines are from Danny's agent, the `me
 - **Reference:** measured, [the Javelin in Modern Warfare 2](https://www.youtube.com/watch?v=Y-n6rx612hA), 0:00: three quiet beeps at 0.18, 0.78 and 1.39 s, each 0.1 s long, 0/0/15/85, strongest at 4,640 and 2,460 Hz. At 2.01 s one tone, 11 dB louder and held for 0.84 s, 0/0/95/5, three pitches at once: 2,790, 3,020 and 3,260 Hz
 - **Reference:** measured, [the Javelin in Call of Duty 4](https://www.youtube.com/watch?v=6IL-tOXLj38), 0:00: four beeps about 0.5 s apart, then from 2.84 s the same three pitches for 1.75 s, 10 dB louder, 0/0/90/10
 - **Reference:** measured, [the JOKR in Modern Warfare](https://www.youtube.com/watch?v=i1Q6s6nq1qY), 0:00: a beep every 0.4 s (0.14, 0.54, 0.95 s), 14 dB down after 0.1 s and 28 dB down after 0.2 s, about 0/0/45/55, strongest at 2,300 to 2,390 and 4,100 Hz. The clip ends at 1.88 s, before the lock, so it can't show the held tone
-- **Idea:** Make the transition from searching to locked unmistakable within 1.5 seconds. Check the relative level and timing of the held buzz against JOKR.
+- **Built on:** [Javelin](https://www.youtube.com/watch?v=Y-n6rx612hA), 2.1 s
+- **Idea:** Keep the three tracking pulses separate and reserve the last 0.84 s for the continuous buzz.
+- **Prompt:** Quiet triple chirp into a long vibrating warning. A cockpit targeting device makes three short quiet electronic blips evenly spaced, then switches to one continuous louder nasal buzzer tone with a distinct wobbling texture. Warm midrange small speaker. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
+- **Made with:** Codex's sound generator. Original [tracking WAV](raw/MissileLock-g-pips.wav). In mono, used 0.11 s each from 0.169, 0.788 and 1.408 s, with 5 ms edge fades and 0.11 s of quiet from the same file after each. Set the pulses 13 dB below the buzz by RMS, about 10 dB by peak. The second recording follows at 0.66 s without overlap. Both use the same EQ at -5 dB through 700 Hz, +6 dB from 850 to 2720 Hz and -6 dB from 2950 Hz up, interpolated between bands.
+- **Prompt:** One isolated, dry cockpit lock-confirmation buzz. Start immediately at full strength and hold steady for one second. Three closely spaced electronic resonances around 1390, 1510 and 1620 Hz fuse into one dense, finely vibrating rasp. Clear, urgent, rounded highs. Cut off cleanly. No lead-in beeps, pulsing, pitch sweep, hiss, clipping or reverb. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/MissileLock-g.wav). I folded to mono, cut at 0.081 s, kept 0.84 s after the three pips, faded the edges and set linear gain before the 1.5 s Vorbis export.
+- **Ours:** `MissileLock-g.ogg` Tracking at 0.03, 0.25 and 0.47 s, then a 0.81 s buzz at 0.69 s. Buzz 0/3/88/9, treble -15 dB, peaks 1453, 1922 and 2438 Hz.
+- **Critic:** passed for three pips followed by a stronger steady buzz. The reference allows the lower octave and shorter pauses.
 
 ### LowPower
 
@@ -189,6 +196,10 @@ Previous G version, returned by Justin.
 - **Made with:** Codex's sound generator. Original [WAV](raw/Emp-g.wav). I folded to mono, cut at 0.060 s, raised the bands below 185 Hz and from 185 to 1200 Hz by 6 dB each, raised 1200 to 2900 Hz by 2 dB and cut 2900 to 20000 Hz by 6 dB, faded the edges and set linear gain before the 2.5 s Vorbis export.
 - **Ours:** `Emp-g.ogg` Starts at 0.05 s and drops 20 dB in 1.82 s. Whole 52/13/27/8, -14 dB above 6 kHz. Peaks at 117, 234 and 1078 Hz. Start 44% and 11%, ring 2%.
 - **Critic:** passed as a spreading field. Bass rises from 9% to 60% under the crackle.
+- **Prompt:** Original 2.5-second EMP field. Start instantly with a coarse electrical flutter and fine, soft sparks. The field rushes outward, reaching full width and maximum loudness by 0.35 seconds. As the sparks recede, a heavy, uneven transformer hum takes over and winds down into silence. One continuous event. No boom, impact, piercing hiss. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/Emp-h.wav). Folded to mono, trimmed at 0.408 s, adjusted 0 to 180 Hz by -4 dB, 800 to 2900 Hz by +4 dB, 3000 to 20000 Hz by -3 dB, faded the edges and set linear gain for a 2.5 s Vorbis export.
+- **Ours:** `Emp-h.ogg` The first 0.39 s uses 0.14 to 0.53 s of Emp-g with its original prompt and source above. At 0.39 s the new 2.11 s hum follows with 3 ms edge fades and no overlap. Peak at 0.412 s. Loudest 50 ms starts at 0.482 s. Combined decay 2.39 s. Whole 53/19/22/6, treble -16 dB, peaks 141, 352 and 1055 Hz. Start 51% and 22%, ring 59%, rise 8.2 dB.
+- **Critic:** passed for the revised field timing. The crackle gives way to the hum before the wave reaches its full radius.
 
 ### HitMark
 
@@ -278,6 +289,10 @@ Previous G version, returned by Justin.
 - **Made with:** Codex's sound generator. Original [WAV](raw/Flak-g.wav). I folded to mono, cut at 0.059 s, cut below 180 Hz by 5 dB, raised 200 to 800 Hz by 5 dB and 3000 to 20000 Hz by 6 dB, faded the edges and set linear gain before the 0.6 s Vorbis export.
 - **Ours:** `Flak-g.ogg` Starts at 0.02 s and falls 20 dB in 0.48 s. Whole 37/56/5/1, -24 dB above 6 kHz. Peaks at 70, 258 and 422 Hz. Start 5% and 2%, ring 0%.
 - **Critic:** passed by measurement. The 70 Hz peak matches and the report fades within the 0.6 s firing interval.
+- **Prompt:** Start immediately. A loud lone cannon report from a long gun barrel in a field. One hollow punchy bang then a short low barrel resonance falling off steadily by half a second. Real full frequency gunshot recording without secondary sounds. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/Flak-h.wav). Folded to mono, trimmed at 0.029 s, adjusted 0 to 150 Hz by -2 dB, 3000 to 20000 Hz by +3 dB, faded the edges and set linear gain for a 0.6 s Vorbis export.
+- **Ours:** `Flak-h.ogg` Report decays in 0.50 s. Whole 59/34/4/3, treble -21 dB, peaks at 164, 47 and 352 Hz. Start 6% and 3%, ring 1%, rise 0 dB.
+- **Critic:** passed for Flak-h. The 4.8 dB second rise in G is gone.
 
 ### Drone
 
@@ -296,3 +311,13 @@ Previous G version, returned by Justin.
 - **Made with:** Codex's sound generator. Original [WAV](raw/Drone-g-1.wav). Folded to mono, trimmed at 0.021 s, adjusted 0 to 160 Hz by +3 dB, 175 to 450 Hz by -3 dB, 800 to 3000 Hz by +4 dB, 3000 to 20000 Hz by +6 dB, faded the edges and set linear gain for a 0.3 s Vorbis export.
 - **Ours:** `Drone-g-1.ogg` One shot in 0.30 s. Decay 0.09 s. Whole 51/36/11/2, treble -19 dB, peaks at 47, 164 and 117 Hz. Start 3% and 1%, too short for ring. Rise 0 dB.
 - **Critic:** passed for take 1 using the same prompt as take 2. The 47 Hz peak matches and the shot fits the 0.10 s interval.
+
+### CloakOn
+
+- **Reference:** measured, [Spy watch engages](https://www.youtube.com/watch?v=e-KckG7pONI&t=2s), 0:02: At 2.7 s, whole 54/26/16/5 with a 117 Hz body. From [MEASURED.md](MEASURED.md).
+- **Built on:** [Spy watch engages](https://www.youtube.com/watch?v=e-KckG7pONI&t=2s), 0:02
+- **Idea:** Fold the higher air sound into a low hum in 0.6 seconds.
+- **Prompt:** Instant science fiction camouflage field engages. A sustained breathy suction rush with low bass whoosh and static together for 0.6 seconds, deep electric rumble gradually swallowed up by silence. Weight and air texture in equal measure. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/CloakOn-g.wav). Folded to mono, trimmed at 0.218 s, adjusted 0 to 190 Hz by +5 dB, 300 to 1850 Hz by +6 dB, 2000 to 20000 Hz by -6 dB, faded the edges and set linear gain for a 0.6 s Vorbis export.
+- **Ours:** `CloakOn-g.ogg` A 0.50 s decay. Whole 47/33/13/8, above 6 kHz -13 dB. Peaks 47, 328 and 281 Hz. Attack 74% and 66%, ring 20%, rise 0.1 dB.
+- **Critic:** passed for cloak activation. The bright air falls into the low hum. The sharpness and ring limits apply to impacts.
