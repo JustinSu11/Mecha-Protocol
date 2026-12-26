@@ -94,7 +94,25 @@ end, function(x, z)
 end)
 print("TRIAL patches from the left as `edges` sees them: hard, ragged, mixed over 48, mixed over 112 studs")
 
+-- Question 4: which material keeps the color of acid (front row) and of water (back row), whether one looks toward the sun or away from it?
+-- From the left: Rubber, Metal, Foil, Neon in a dark color, Plaster, Fabric.
+local POOLS = BASE + Vector3.new(0, 60, 16000)
+for row, color in { Color3.fromRGB(41, 62, 26), Color3.fromRGB(28, 69, 84) } do
+	for index, material in { "Rubber", "Metal", "Foil", "Neon", "Plaster", "Fabric" } do
+		local tile = Instance.new("Part")
+		tile.Name, tile.Anchored = `Trial{material}`, true
+		tile.Size, tile.Material, tile.Color = Vector3.new(290, 4, 290), (Enum.Material :: any)[material], color
+		tile.Position = POOLS + Vector3.new((index - 3.5) * 300, 0, (row - 1.5) * -300)
+		tile.Parent = workspace
+	end
+end
+
 local VIEWS = {
+	-- The map's cameras look along -Z in `air` and `hero`, and the sun stands along X.
+	poolsnorth = { POOLS + Vector3.new(0, 300, 1300), POOLS },
+	poolssouth = { POOLS + Vector3.new(0, 300, -1300), POOLS },
+	poolseast = { POOLS + Vector3.new(-1700, 300, 0), POOLS },
+	poolswest = { POOLS + Vector3.new(1700, 300, 0), POOLS },
 	far = { BASE + Vector3.new(0, 700, 5200), BASE + Vector3.new(0, 150, 0) },
 	near = { BASE + Vector3.new(0, 420, 2300), BASE + Vector3.new(0, 250, 0) },
 	edges = { EDGES + Vector3.new(0, 420, 1500), EDGES + Vector3.new(0, 0, 0) },
