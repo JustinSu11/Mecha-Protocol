@@ -42,4 +42,14 @@ MAPLOOK OK slag_works view lift28, 6 s
 MAPLOOK slag_works 1 lifts are up
 MAPLOOK slag_works shows lift0 with 146 small things, 113 patches of grass and 1 mechs, 1920 x 1080
 MAPLOOK OK slag_works view lift0, 6 s 
-Memory after the build: Studio 13.5 GB, 15.9 GB free on the PC
+MAPLOOK slag_works has 43 meshes of its own in memory, 101828 triangles
+MAPLOOK slag_works all meshes are there
+12505 squares in 322.26709079998545 seconds
+6349 of 261294 hanging columns taken off
+MAPLOOK slag_works 32 lifts have their plates and lids
+MAPLOOK slag_works ground written in 324 s
+ground against the map at 3000 places: 2.33 on average, half within 0.02, 95 of 100 within 0.50, worst 582.34
+MAPLOOK slag_works 12 kinds of wrecks, 73 small things, 4586 pieces
+MAPLOOK slag_works 8 screens show the new pictures
+MAPLOOK OK slag_works build, 333 s 
+Memory after the build: Studio 14 GB, 15.1 GB free on the PC
