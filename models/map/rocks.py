@@ -58,7 +58,7 @@ SOFT, PLATE = 2.6, 3.4
 # A stack stands in almost every place, so there are four of them.
 STACKS = ("Stack", "StackFlat", "StackSplit", "StackLean")
 # How many triangles one may have.
-TOWER_MOST, BOULDER_MOST, BLOCK_MOST = 12500, 2500, 1000
+TOWER_MOST, BOULDER_MOST, BLOCK_MOST = 15000, 2500, 1000
 # How many cells of its grid the light of a rock is smoothed over, on a piece of cliff wall more: there, an edge that the sun hits is a
 # pale line on a wall in the shade. And how far inside of each triangle it is taken, as a share of the rock's size.
 CALM, CALM_FACE, INSET = 0.7, 1.3, 0.017
@@ -638,7 +638,7 @@ def tower_rock(name, seed, towers, room=None):
     if not room:
         shape = plugged(field, shape)
     around_ = 2 * (long + wide) * high
-    return skin(name, field, shape, round(min(TOWER_MOST, 2600 + around_ * 0.12)))
+    return skin(name, field, shape, round(min(TOWER_MOST, 4400 + around_ * 0.19)))
 
 
 def arch(seed=29):
