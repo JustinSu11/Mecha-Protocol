@@ -55,6 +55,23 @@ def harbor(w):
     w.tracks([(210, -300, 0), (150, -236, 0), (72, -196, 0), (-36, -232, 0), (-90, -300, 0)], 20, 11)
 
 
+def quay(w):
+    """A slab of the harbor's quay, 8 by 6 meters, with the seam to the next one. It goes far into the ground, so no gap shows
+    where the ground falls."""
+    w.box("paving", "slab", (7.9, 5.9, 1.9), move(0, 0, -0.6), cut=0.22, bare="b")
+
+
+def quay_edge(w):
+    """The wall of the quay toward the water that is gone: a lip of dark stone with two posts that the boats were tied to."""
+    w.box("slate", "calm", (7.9, 1.3, 2.4), move(0, 0, -0.55), (1.0, 0.8), cut=0.28, bare="b")
+    for x in (-2.4, 2.4):
+        w.box("slate", "steel", (0.55, 0.55, 0.7), move(x, 0, 0.95), (0.8, 0.8), cut=0.12, bare="b")
+        w.box("ochre", "steel", (0.8, 0.8, 0.25), move(x, 0, 1.42), (0.75, 0.75), cut=0.08, bare="b")
+
+
+own(quay, quay_edge)
+
+
 def landmark():
     w = Landmark("NeedlesEye", "dry_dock", 11)
     arch(w)

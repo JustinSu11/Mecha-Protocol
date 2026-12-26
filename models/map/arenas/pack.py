@@ -40,16 +40,24 @@ def cracked(ice):
 
 
 def drifted(salt):
-    """The salt with a ragged edge, and with sand that the wind blew over it in long streaks along the old harbor. A plain white
-    sheet with a smooth edge looks like paper."""
+    """The salt as a crust of plates, as on a dried lake: whole in the middle with thin ridges of sand between them, and toward
+    its rim the gaps open and more and more plates are missing, so it thins out into the sand. A white sheet with one edge looks
+    like paint (https://en.wikipedia.org/wiki/Salt_pan_(geology))."""
     axis = np.linspace(-3200, 3200, len(salt))
     x, y = np.meshgrid(axis, axis)
     noise = lambda size, seed: arena_export.noise(salt.shape, size, seed)
     inside = ndimage.distance_transform_edt(salt) * (axis[1] - axis[0])
-    ragged = inside > 24 + noise(150, 41) * 42 + noise(45, 42) * 20
-    across = x * 0.37 + y * 0.93 + noise(420, 43) * 90 + noise(110, 44) * 22
-    streaks = (np.sin(across / 34) + noise(60, 45) * 0.35 > 0.72) & (noise(300, 46) + noise(90, 47) * 0.4 > 0.22)
-    return salt & ragged & ~streaks
+    share = np.clip((inside + noise(150, 41) * 40 + noise(45, 42) * 12 - 12) / 150, 0, 1)
+    spots = np.c_[(x + noise(70, 43) * 12).ravel(), (y + noise(70, 44) * 12).ravel()]
+    steps = np.arange(-3300, 3300, 58)
+    middles = np.stack(np.meshgrid(steps, steps), -1).reshape(-1, 2)
+    middles = middles + np.random.default_rng(45).uniform(-24, 24, middles.shape)
+    near, which = cKDTree(middles).query(spots, k=2, workers=-1)
+    near = near.reshape(*salt.shape, 2)
+    there = np.random.default_rng(46).random(len(middles))[which[:, 0]].reshape(salt.shape) < share**0.8
+    gap = near[..., 1] - near[..., 0]
+    ridges = (gap < 3 + 15 * (1 - share)) & ((noise(240, 47) > -0.4) | (share < 0.8))
+    return salt & there & ~ridges
 
 
 def lying(name, look, height, slope):

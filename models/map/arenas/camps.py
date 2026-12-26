@@ -146,11 +146,31 @@ def street(rows, random):
             # What is parked ends at the road, the houses begin there, and what is tall stands behind the deepest one.
             y = line - back if things is parked else (deep + GAP if line is None else line) - front
             frame = move(x - left, y) @ turn(random.uniform(-4, 4))
+            if name in ("boat", "tug") and things is parked and not more:  # aground, so it lies on its side
+                frame = frame @ turn(random.choice((-1, 1)) * random.uniform(9, 16), "X") @ move(0, 0, -0.4)
             placed.append((name, frame @ FLAT if more == ["flat"] else frame @ turn(0).Scale(size, 4), paint))
             x += right - left + GAP
         if things is not parked:
             deep = max(at.translation.y + extent(name)[3] for name, at, _ in placed)
     return placed
+
+
+def quay(placed, random):
+    """A harbor's floor: a quay under the houses, with its edge along the road, and the boats below it. Some slabs broke away."""
+    ends = [at.translation.x for _, at, _ in placed]
+    deep = max(at.translation.y for _, at, _ in placed) + 3
+    count = max(1, round((max(ends) - min(ends) + 6) / 8))
+    first = (max(ends) + min(ends)) / 2 - (count - 1) * 4
+    tiles = []
+    for i in range(count):
+        x = first + i * 8
+        tiles.append(("quay_edge", move(x, -STREET + 1.6), "slate"))
+        rows = math.ceil((deep + STREET - 2.2) / 6)
+        for j in range(rows):
+            if j == rows - 1 and random.random() < 0.4:
+                continue
+            tiles.append(("quay", move(x, -STREET + 5.2 + j * 6), "slate"))
+    return tiles
 
 
 def stops(name):
@@ -159,7 +179,8 @@ def stops(name):
     stops = {}
     for index, rows in enumerate(STOPS[name], 1):
         stop, random = Wreck(f"Stop{index}", index), Random(index)
-        for thing, frame, paint in street(rows, random):
+        placed = street(rows, random)
+        for thing, frame, paint in placed + (quay(placed, random) if name == "dry_dock" else []):
             stop.props.append((thing, stop.base @ frame, paint))
         reach_ = [stop.base.inverted() @ frame.translation for _, frame, _ in stop.props]
         ends = max(abs(at.x) for at in reach_) + 7

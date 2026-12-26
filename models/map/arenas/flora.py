@@ -415,6 +415,7 @@ def tables(seed, height, plates):
                 [(middle.x * 0.2, middle.y * 0.2, 0), middle * 0.6, middle - Vector((0, 0, H * 0.03))],
                 [H * 0.07, H * 0.045, H * 0.06],
                 6,
+                role="leaf2",
             )
             ways, tilt = 16, Vector((r.uniform(-0.16, 0.16), r.uniform(-0.16, 0.16), 0))
             spread = [wide * r.uniform(0.82, 1.14) for _ in range(ways)]
@@ -431,8 +432,10 @@ def tables(seed, height, plates):
 
             under, rim, inner = row(0.9, 0.0), row(1.0, 0.045), row(0.86, 0.04)
             next_to = lambda n: [[k, (k + 1) % ways, (k + 1) % ways + n, k + n] for k in range(ways)]
-            t.add("wood", [*under, *rim], next_to(ways))
-            t.add("wood", [*under, middle - Vector((0, 0, H * 0.04))], [[(k + 1) % ways, k, ways] for k in range(ways)])
+            t.add("leaf2", [*under, *rim], next_to(ways))
+            t.add(
+                "leaf2", [*under, middle - Vector((0, 0, H * 0.04))], [[(k + 1) % ways, k, ways] for k in range(ways)]
+            )
             t.add("leaf", [*rim, *inner], next_to(ways))
             t.add(
                 "leaf2", [*inner, middle + Vector((0, 0, H * 0.012))], [[k, (k + 1) % ways, ways] for k in range(ways)]
