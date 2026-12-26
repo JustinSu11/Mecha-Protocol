@@ -281,6 +281,9 @@ return function(
 		local look = not isPlate
 			and mesh.paint
 			and looks[if mesh.paint == "screen" then `screen{((tint or 1) - 1) % SCREENS + 1}` else mesh.paint]
+		-- Without a picture and without a color a mesh stands there in plain white, as all plants once did. "any" gets its color later.
+		local isBare = not look and mesh.paint ~= "any" and part.Color == Color3.new(1, 1, 1)
+		assert(not isBare, `{mesh.name} has neither a paint nor a color in the list`)
 		if look then
 			local own = look:Clone()
 			if mesh.paint == "crowd" or mesh.paint == "fans" then
