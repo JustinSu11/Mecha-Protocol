@@ -14,7 +14,7 @@ from draw import METER, Y, along
 # The crystals go from dark to light. Nothing on them is white, or their edges look like strips of tape.
 TINTS = ("deep", "violet", "lilac", "pink", "pink")
 KINDS = {
-    "deep": dict(code="#2c155c", rough=0.08, glow=0.1),
+    "deep": dict(code="#3b2372", rough=0.08, glow=0.1),
     "violet": dict(code="#4a2288", rough=0.08, glow=0.12),
     "lilac": dict(code="#713cac", rough=0.08, glow=0.14),
     "pink": dict(code="#a56cc8", rough=0.08, glow=0.18),
@@ -37,9 +37,9 @@ def mesh(w, kind, points, triangles):
     all_triangles.extend([(n + a, n + b, n + c) for a, b, c in triangles])
 
 
-def crystal(w, base, way, long, thick, kinds=LIGHT, cap="chisel", chips=1.0, solid=True):
+def crystal(w, base, way, long, thick, kinds=LIGHT, cap="chisel", chips=1.0, solid=True, snapped=False):
     """A six-sided crystal from `base` along `way`, with cut edges, ledges where it grew and chips. `cap` is how it ends:
-    "chisel" comes to a slanted blade, "broken" is snapped off in jagged steps."""
+    "chisel" comes to a slanted blade, "broken" is snapped off in jagged steps. A `snapped` one broke off at its foot, too."""
     r = w.random
     base, way = Vector(base), Vector(way).normalized()
     u = way.orthogonal().normalized()
@@ -119,9 +119,16 @@ def crystal(w, base, way, long, thick, kinds=LIGHT, cap="chisel", chips=1.0, sol
         for i in range(12):
             mesh(w, "pink" if i % 3 == 0 else TINTS[kinds[2]], [tips[i], tips[(i + 1) % 12], middle], [(0, 1, 2)])
     mesh(w, TINTS[kinds[0]], rows[0], [(0, i + 1, i) for i in range(1, 11)])
-    if long > 100:  # two cracks that glow, each a thin zigzag just over a side
-        for side in (1, 4):
-            start, run = r.uniform(0.08, 0.2), r.uniform(0.3, 0.46)
+    # Where it broke, long pale spikes stand out of the face, no two alike.
+    breaks = ([(tips, way, TINTS[kinds[2]])] if cap == "broken" else []) + ([(rows[0], -way, TINTS[kinds[1]])] if snapped else [])
+    for face, out, tint_ in breaks:
+        middle = sum(face, Vector()) / 12
+        for i in range(0, 12, 2):
+            root = face[i].lerp(middle, r.uniform(0.15, 0.55)) - out * thick * 0.25
+            splinter(w, root, out + (root - middle) / thick * r.uniform(0.1, 0.5), thick * r.uniform(0.6, 1.9), thick * r.uniform(0.16, 0.3), "pink" if i % 6 == 0 else tint_)
+    if long > 90:  # cracks that glow, each a thin zigzag just over a side that ends in a point, some with a branch
+        for side in (1, 4, 2) if long < 230 else (1, 4, 2, 5, 0):
+            start, run = r.uniform(0.06, 0.3), r.uniform(0.18, 0.44)
             path = []
             for k in range(7):
                 t = start + run * k / 6
@@ -132,8 +139,12 @@ def crystal(w, base, way, long, thick, kinds=LIGHT, cap="chisel", chips=1.0, sol
                 p = left.lerp(right, r.uniform(0.3, 0.7))
                 out = p - (base + way * (long * t))
                 path.append((p + out.normalized() * 1.6, (right - left).normalized() * thick * 0.06 * math.sin(math.pi * (k + 0.6) / 7.2)))
-            for (p, a), (q, b) in zip(path, path[1:]):
-                mesh(w, "crack", [p - a, p + a, q + b, q - b], [(0, 1, 2), (0, 2, 3)])
+            for k, ((p, a), (q, b)) in enumerate(zip(path, path[1:])):
+                taper = 0.2 if k == len(path) - 2 else 1.0
+                mesh(w, "crack", [p - a, p + a, q + b * taper, q - b * taper], [(0, 1, 2), (0, 2, 3)])
+            p, a = path[r.randrange(2, 5)]
+            end = p + a.normalized() * thick * r.choice((-0.4, 0.4)) + way * thick * r.uniform(0.2, 0.7)
+            mesh(w, "crack", [p - way * thick * 0.07, p + way * thick * 0.07, end], [(0, 1, 2)])
     if solid:
         count = max(1, round(long * 0.84 / 45))
         for k in range(count):
@@ -253,7 +264,7 @@ def broken(w):
         if cap == "chisel":  # the tip half: its broken end looks back at the other one
             base = base + Vector((-way.x, -way.y, 0)) * 112
         way.z = (w.ground_at(x + way.x * long, y + way.y * long) - w.ground_at(x, y)) / long
-        crystal(w, base, way, long, thick, LIGHT, cap)
+        crystal(w, base, way, long, thick, LIGHT, cap, snapped=cap == "chisel")
     for _ in range(30):
         x, y = -252 + r.gauss(0, 30), -220 + r.gauss(0, 22)
         size = r.uniform(7, 30)

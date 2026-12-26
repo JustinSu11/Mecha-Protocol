@@ -187,6 +187,8 @@ def put_groves(name, land, faces, solids, free, trees):
     # Right at an edge the ground in Roblox can lie much lower than here, and it would stand in the air.
     edge = ndimage.maximum_filter(land.height, 7) - ndimage.minimum_filter(land.height, 7) > 14
     free = free & ~edge & (land.road > ROAD_EDGE + 14)
+    if kind == "crystal":  # never on a ledge, where a cluster seems to hang in the air
+        free &= land.height - ndimage.minimum_filter(land.height, 41) < 20
     room = ndimage.uniform_filter(free.astype(np.float32), 25)
     cell = lambda v: np.clip(((np.asarray(v) + RADIUS) / CELL).astype(int), 0, len(axis) - 1)
 
