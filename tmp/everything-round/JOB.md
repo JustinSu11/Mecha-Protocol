@@ -348,6 +348,10 @@ Pull, build the code again (step 5). Start from the copy with the new arena, `ev
     - Cost: with 15 bots beyond 500 studs, `Stats.RenderCPUFrameTime`, `SceneDrawcallCount` and `HeartbeatTimeMs`, average of 5 seconds at level 1, with the boxes and with the folders taken out.
     - Own mech with its boxes on: it drives, turns and jumps as without them (speed over 5 seconds, both ways).
 
+66. **Far boxes, last look.** Everything of step 65 passed on 2026-12-26 except two things, both changed since: `huge` at level 1 from 640 studs lost its top (now up to 64 boxes for the body), and
+    the giant's legs were stubs (now one box each for thigh, shin and foot). Look at both at level 1, and once more at open legs at 500 studs at the highest level: no box may stand out.
+    If the mesh is uploaded by then (`MESH` in `Client.FarMechs` isn't empty), use that one and nothing local.
+
 ## Report
 
 After A, after B and after C: what matched, what didn't, each red error with its script and line, what you skipped, and free memory before and in Play. For each thing
