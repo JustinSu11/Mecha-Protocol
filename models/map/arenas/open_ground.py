@@ -17,6 +17,7 @@ from mathutils import Matrix, Vector
 from scipy import ndimage
 
 import arena_export
+import lavender
 import arena_land
 import arena_places
 import camps
@@ -838,6 +839,25 @@ def fill(name, land, kinds):
                 thing["scale"] = [(0.12, 0.17, 0.23, 0.31)[int(abs(x * 7.3 + y * 3.1)) % 4]] * 3
         with open(run + "fixed.json", "w") as file:
             json.dump(fixed, file, separators=(",", ":"))
+    if name == "fairground":  # lavender along the rows of its fields: the straw of a clump in the color of the fields
+        lifts = np.c_[ground.pads, land["faces"]]
+        noise = arena_export.noise
+        fields = arena_export.paint(  # as it will be in the game, with the rows
+            middles(ground.height),
+            middles(ground.slope),
+            ground.roads,
+            middles(second.astype(float)) >= 0.5,
+            lifts=np.c_[ground.pads, land["faces"]],
+            shore=land.get("shore"),
+            blown=land["blown"],
+            yards=land["yards"],
+            meadow=True,
+            sites=ground.sites,
+            own=True,
+        )
+        for x, y, way, paler in lavender.beds(fields, noise, arena_export.DUST, arena_export.CRUST, lifts):
+            frame = Matrix.Translation((x, y, ground.at(x, y) - 0.2)) @ Matrix.Rotation(way, 4, "Z")
+            places.add("Meadow3" if paler else "Meadow1", frame, scale=[4.2, 4.0, 4.2])
     arena_places.put_road_stones(places, land["faces"], kind)
     arena_places.put_fallen(places, blocks=(), free=dry & ~wet)
     arena_places.put_cliffs(places, dry)

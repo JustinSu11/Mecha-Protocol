@@ -443,8 +443,7 @@ def in_shade(out):
         out["id"] == "Fairground"
     ):  # its shadows fall on lavender and on tan earth, and violet ones looked like paint on the earth
         road = out["kinds"][arena_export.PATCH]  # its earth: shade and footprints off a way that is much darker than it
-        brown = shown_as(road[0], ground[0], road[1])
-        ground = ground[0], [(a + b) / 2 for a, b in zip(ground[1], brown)]
+        ground = road  # the shade lies on the earth, also where rocks stand beside a field
     free = [material for material in ("Snow", "LeafyGrass") if material not in used]
     steps = [(free[0], SHADE[0]), (free[1], SHADE[1])] if len(free) == 2 else [(free[0], sum(SHADE) / 2)] * 2
     for (material, color), (dark, much), cool in zip(
