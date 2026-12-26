@@ -406,6 +406,10 @@ Previous G version, returned by Justin.
 - **Made with:** Codex's sound generator. Original [WAV](raw/Countdown-i.wav). Folded to mono, trimmed at 0.0280 s, adjusted 0 to 800 Hz by -6 dB, 800 to 3000 Hz by +6 dB, faded the edges and set linear gain for a 0.3 s Vorbis export.
 - **Ours:** `Countdown-i.ogg` I used a 150 ms wooden strike at 165% of the following tone's peak and 235 ms from raw/Countdown-g.wav at 0.021 s with an 85 ms equal-power crossfade. Whole 0/7/92/1, treble -26 dB, peaks 1055, 2461 and 375 Hz, decay 0.28 s.
 - **Critic:** passed with two tones overall and six in the loudest 90 ms. No whine. I listened to ten repetitions at one-second intervals.
+- **Prompt:** Starts immediately. Single short resonant wooden xylophone strike at 1050 Hz with strong simultaneous woody overtones near 2100 Hz. Sweet gentle tap that rings for 0.30 seconds then fades. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/Countdown-i.wav). Folded to mono, trimmed at 0.0280 s, adjusted 0 to 800 Hz by -6 dB, 800 to 3000 Hz by +6 dB, faded the edges and set linear gain for a 0.3 s Vorbis export.
+- **Ours:** `Countdown-j.ogg` Same 150 ms wooden strike and 235 ms ring from raw/Countdown-g.wav at 0.021 s as Countdown-i, blended over 85 ms with the ring reduced 12 dB. Whole 0/23/74/3, treble -21 dB, peaks 2461, 375 and 1055 Hz, decay 0.27 s.
+- **Critic:** passed the D12240815 correction with six tones in the loudest 90 ms.
 
 ### Blade
 
@@ -520,6 +524,10 @@ Previous G version, returned by Justin.
 - **Critic:** passed with separate lift and weapon clacks at 0.13 and 0.57 s and no beep.
 - **Prompt:** 2.2-second close field recording of one heavy shell striking thick tank armor. Start at contact, the loudest instant. A deep, blunt hull thump and gritty steel crunch land together. The same vibration fades steadily into a low, uneven panel shudder, silent by the end. Muted highs, clean headroom. No launch, approach, second swell, distinct echoes, ringing or distortion. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
 - **Made with:** Codex's sound generator. Second recording [WAV](raw/FightStart-g-arm.wav).
+- **Prompt:** Close exterior field recording of one incoming shell hammering thick tank armor. A broad, blunt steel slam buckles the panel, shaking the entire chassis. Deep rolling vibration swells beneath rough grinding metal as loose bolts chatter and small fragments scatter across the hull. Uneven rattles linger for 1.8 seconds and fade naturally by 2.2 seconds. No gunshot, sharp initial crack, gong, or sustained musical tone. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/FightStart-g.wav). Folded to mono, trimmed at 0.1120 s, adjusted 0 to 200 Hz by -3 dB, 200 to 3150 Hz by +3 dB, faded the edges and set linear gain for a 2.6 s Vorbis export.
+- **Ours:** `FightStart-h.ogg` Same 550 ms first cut, 2.11 s arm recording at 0.120 s and 60 ms blend as FightStart-g. Both cuts use this EQ. Whole 60/26/12/2, treble -23 dB, peaks 70, 164 and 305 Hz, decay 0.75 s.
+- **Critic:** passed the revised phone balance with both clacks intact.
 
 ### Unplug
 
@@ -530,6 +538,10 @@ Previous G version, returned by Justin.
 - **Made with:** Codex's sound generator. Original [WAV](raw/Unplug-g.wav). Folded to mono, trimmed at 0.0810 s, adjusted 0 to 180 Hz by +4 dB, 220 to 770 Hz by +2 dB, 800 to 22000 Hz by -6 dB, faded the edges and set linear gain for a 1.2 s Vorbis export.
 - **Ours:** `Unplug-g.ogg` I blended the 1.05 s power-down into 190 ms from raw/Place-g-1.wav at 4.48 s, with a 40 ms equal-power join and the catches at 64% peak. Whole 27/62/10/1, treble -24 dB, peaks 352, 47 and 258 Hz. Decay 1.13 s.
 - **Critic:** passed with a drop from 350 to 170 Hz before the clamps release.
+- **Prompt:** Starts immediately. Electric motor powers off in 1.2 seconds. The motor's rich low whirr sweeps steadily down in pitch from 470 Hz to 150 Hz, collapses into silence, and a pair of catches click open. Soft dry close recording. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/Unplug-g.wav). Folded to mono, trimmed at 0.1500 s, adjusted 0 to 180 Hz by +4 dB, 220 to 770 Hz by +2 dB, 800 to 22000 Hz by -6 dB, faded the edges and set linear gain for a 1.2 s Vorbis export.
+- **Ours:** `Unplug-h.ogg` I joined 1.05 s of motor to 190 ms from Place-g-1.wav at 4.48 s with a 40 ms blend and catches at 90% peak. Whole 1/84/13/1, treble -25 dB, peaks 352, 258 and 492 Hz, decay 1.15 s.
+- **Critic:** passed with the start 8 dB below the motor body.
 
 ### Skate
 
@@ -554,6 +566,14 @@ Previous G version, returned by Justin.
 - **Made with:** Codex's sound generator. Original [WAV](raw/Arena-c.wav). Folded to mono, trimmed at 0.0000 s, adjusted 200 to 2500 Hz by +5 dB, 3150 to 22000 Hz by -5 dB, joined the ends over 10 ms and rotated by 30 s and set linear gain for a 60 s Vorbis export.
 - **Ours:** `Arena-c.ogg` The original instrumental has 80 evenly spaced percussion accents in 60 s. Whole 90/8/0/2, treble -17 dB, peaks 47, 117 and 305 Hz. The last sentence of the generation prompt conflicted with the instrumental request. The result is music.
 - **Critic:** passed with a clean wrap. The internal join at 30.01 s dips for 10 ms. Listen for the lighter beat there.
+- **Prompt:** Seamless stereo game ambience. Standing on a heap of broken machines in a vast dry wasteland. A broad low wind moves across rusted wrecks. A continuous heavy industrial drone from far away, muffled diesel rumble and faint rattling sheet metal carried on the air. Soft unchanging background texture with deep bass and just a little upper air. Already playing at the first instant. Constant level and perspective through the end, ends on the same wind and machinery as the beginning, no foreground events. No music, speech, or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/Arena-d.wav). Folded to mono, trimmed at 0.6500 s, adjusted 0 to 140 Hz by -2 dB, 145 to 760 Hz by -6 dB, 2900 to 22000 Hz by +6 dB, used the resulting Arena-d render for the cut below and set linear gain for a 20.3 s Vorbis export.
+- **Ours:** `Arena-h.ogg` Cut 16.5 to 25.2 s from Arena-d and joined over 1 s. Whole 58/37/4/0, treble -32 dB, peaks 117, 234 and 469 Hz.
+- **Critic:** passed with the loudest second 2.82 dB above the median.
+- **Prompt:** Original instrumental electronic game background, dark and slow at 80 BPM in 4/4. Rough growling synth bass, gritty audible midrange from 300 Hz to 2 kHz, distant sustained low metal chords, quiet soft muted drums, no hi-hats or melody. Background for a vast scrap arena. Consistent level, same chords and steady pulse. Starts already playing and continues in full through the end, seamless loop without any fade. Original game cue, isolated, no vocals, speech or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/Arena-g.wav). Folded to mono, trimmed at 3.0000 s, adjusted 0 to 256 Hz by -6 dB, 4000 to 22000 Hz by +6 dB, joined over 0.5 s and rotated by 24 s and set linear gain for a 48 s Vorbis export.
+- **Ours:** `Arena-g.ogg` I kept four complete 12 s phrases while the music was still playing. Whole 73/24/4/0, treble -34 dB, peaks 70, 211 and 328 Hz.
+- **Critic:** passed with 27% midrange and a 0.9 dB change between adjacent 10 ms windows across the seam.
 
 ### Win
 
@@ -570,6 +590,14 @@ Previous G version, returned by Justin.
 - **Critic:** passed with three rising notes following a mechanical hit.
 - **Prompt:** Close exterior field recording of one incoming shell hammering thick tank armor. A broad, blunt steel slam buckles the panel, shaking the entire chassis. Deep rolling vibration swells beneath rough grinding metal as loose bolts chatter and small fragments scatter across the hull. Uneven rattles linger for 1.8 seconds and fade naturally by 2.2 seconds. No gunshot, sharp initial crack, gong, or sustained musical tone. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
 - **Made with:** Codex's sound generator. Opening [WAV](raw/Win-d-hit.wav).
+- **Prompt:** Immediate huge sub-bass impact. A sci-fi reactor surges upward in a broad wash of energy and bright resonant metal, then rings into silence over 3.5 seconds. Powerful triumphant victory sound effect, deep bass dominant, no melody. Original game cue, isolated, no vocals, speech or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/Win-c.wav). Folded to mono, trimmed at 0.0010 s, adjusted 0 to 195 Hz by -6 dB, 220 to 3000 Hz by +6 dB, faded the edges and set linear gain for a 4 s Vorbis export.
+- **Ours:** `Win-g.ogg` I kept the 10240 Hz notch 200 Hz wide and lowered gain linearly in dB from 1.6 s to -24 dB at 3.9 s. Whole 78/18/3/1, treble -24 dB, peaks 47, 141 and 234 Hz, decay 2.99 s.
+- **Critic:** passed with an even decay and no whine.
+- **Prompt:** Four-second instrumental victory stinger. Huge bass drum hit at the start, then just three strong rising brass notes played by a low orchestra, the last one broad and ringing into silence. Heavy low frequencies dominate, triumphant and concise. Original game cue, isolated, no vocals, speech or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/Win-d.wav). Folded to mono, trimmed at 0.0450 s, adjusted 800 to 22000 Hz by +3 dB, faded the edges and set linear gain for a 4 s Vorbis export.
+- **Ours:** `Win-h.ogg` Only the brass take. I reduced the first 880 ms by 5 dB, restored full gain by 1 s and faded the final 400 ms. Whole 64/16/20/0, treble -34 dB, peaks 70, 141 and 1055 Hz, decay 2.37 s.
+- **Critic:** passed the D12240815 single-hit correction. The specific mix has less treble than the original reference.
 
 ### Lose
 
@@ -586,3 +614,11 @@ Previous G version, returned by Justin.
 - **Critic:** passed with two descending notes and the strongest event starting at 1.07 s.
 - **Prompt:** Immediate heavy steel clunk which cuts power to a factory machine. A loud industrial electric motor winds down audibly from high rpm and dies, followed by two small metallic relay clicks. Low chunky mechanical recording with a bright metal edge, dark and final. Three seconds. Original game cue, isolated, no vocals, speech or clipping.
 - **Made with:** Codex's sound generator. Shared opening [WAV](raw/Lose-stop.wav).
+- **Prompt:** Immediate heavy steel clunk which cuts power to a factory machine. A loud industrial electric motor winds down audibly from high rpm and dies, followed by two small metallic relay clicks. Low chunky mechanical recording with a bright metal edge, dark and final. Three seconds. Original game cue, isolated, no vocals, speech or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/Lose-stop.wav). Folded to mono, trimmed at 0.1400 s, adjusted 200 to 3000 Hz by +3 dB, faded the edges and set linear gain for a 3.2 s Vorbis export.
+- **Ours:** `Lose-g.ogg` Only the shutdown take. Gain rises 12 dB from 0.18 to 0.4 s after the blow, with an 800 ms final fade. Whole 34/58/7/1, treble -25 dB, peaks 211, 117 and 281 Hz, decay 1.68 s.
+- **Critic:** passed the single-source correction with the motor audible after impact.
+- **Prompt:** Original 3 second defeat stinger. Immediate low drum and two slow descending bass trombone notes. Strongest blow one second in, dark and final, resonant metallic tail fading naturally away. No accompaniment. Original game cue, isolated, no vocals, speech or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/Lose-d.wav). Folded to mono, trimmed at 0.1000 s, adjusted 0 to 192 Hz by +6 dB, 210 to 750 Hz by -2 dB, 2000 to 21000 Hz by +6 dB, faded the edges and set linear gain for a 3.2 s Vorbis export.
+- **Ours:** `Lose-h.ogg` As in Lose-d, with the opening from raw/Lose-stop.wav now at 0.171 s for 150 ms, 69% peak, 70 ms blend. Whole 52/41/7/0, treble -32 dB, peaks 188, 117 and 305 Hz, decay 1.72 s.
+- **Critic:** passed under D12240815 with the loudest event at 0.98 s.
