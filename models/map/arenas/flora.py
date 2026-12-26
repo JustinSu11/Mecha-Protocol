@@ -507,9 +507,113 @@ def tables(seed, height, plates):
     return make
 
 
+def split_clump(t, centre, size, tufts):
+    """A cluster of leaves with a dark underside: the same ragged lump as Tree.clump, but what looks down is in the dark
+    color ("leaf") and what looks up in the light one ("leaf2")."""
+    whole = Tree(t.r.randrange(10**6))
+    whole.clump("all", centre, size, tufts=tufts)
+    verts, faces = whole.geo["all"]
+    dark, light = [], []
+    for face in faces:
+        a, b, c = (verts[i] for i in face[:3])
+        (light if (b - a).cross(c - a).normalized().z > -0.05 else dark).append(face)
+    for role, part in (("leaf", dark), ("leaf2", light)):
+        used = sorted({i for face in part for i in face})
+        number = {old: new for new, old in enumerate(used)}
+        t.add(role, [verts[i] for i in used], [[number[i] for i in face] for face in part])
+
+
+def oak(seed, height, spread):
+    """A broad oak: a short thick trunk that forks into heavy limbs, and a wide round crown of many clusters of leaves."""
+
+    def make():
+        t = Tree(seed)
+        r, H = t.r, height
+        fork = Vector((0, 0, H * 0.3))
+        t.tube(
+            [(0, 0, -4), (0, 0, 2.2), (H * 0.02, 0, H * 0.17), fork],
+            [H * 0.1, H * 0.08, H * 0.058, H * 0.05],
+            8,
+            flare=1.1,
+        )
+        clusters = [(0.0, 0.0, 0.84, 0.2)]
+        clusters += [
+            (math.cos(k * TAU / 4) * 0.34 * spread, math.sin(k * TAU / 4) * 0.34 * spread, 0.55 + 0.05 * (k % 2), 0.2)
+            for k in range(4)
+        ]
+        clusters += [
+            (math.cos(k * TAU / 3 + 0.8) * 0.2 * spread, math.sin(k * TAU / 3 + 0.8) * 0.2 * spread, 0.7, 0.21)
+            for k in range(3)
+        ]
+        for x, y, z, wide in clusters:
+            end = Vector((x, y, z)) * H
+            if x or y:
+                elbow = fork.lerp(end, 0.55) + Vector((0, 0, -0.03 * H))
+                t.tube([fork, elbow, end], [H * 0.036, H * 0.024, H * 0.008], 4)
+            wide *= r.uniform(0.85, 1.15)
+            split_clump(t, end, (wide * H, wide * H, wide * H * 0.58), 6)
+        return t.meshes()
+
+    return make
+
+
+def poplar(seed, height):
+    """A slim poplar, a column of upright clusters on a straight trunk."""
+
+    def make():
+        t = Tree(seed)
+        r, H = t.r, height
+        t.tube(
+            [(0, 0, -4), (0, 0, 2.2), (0, 0, H * 0.45), (0, 0, H * 0.9)],
+            [H * 0.045, H * 0.033, H * 0.022, H * 0.006],
+            7,
+            flare=0.7,
+        )
+        for k, wide in enumerate((0.1, 0.135, 0.14, 0.125, 0.1, 0.07)):
+            a = k * 2.4
+            centre = Vector((math.cos(a) * 0.03, math.sin(a) * 0.03, 0.27 + 0.135 * k)) * H
+            wide *= r.uniform(0.9, 1.1)
+            split_clump(t, centre, (wide * H, wide * H, H * 0.11), 12)
+        return t.meshes()
+
+    return make
+
+
+def bare_tree(seed, height):
+    """A dead tree: a crooked gray trunk and bare forked limbs."""
+
+    def make():
+        t = Tree(seed)
+        r, H = t.r, height
+        top = Vector((H * 0.08, 0, H * 0.72))
+        mid = Vector((-H * 0.02, H * 0.02, H * 0.38))
+        t.tube(
+            [(0, 0, -4), (0, 0, 2.2), mid, top],
+            [H * 0.085, H * 0.065, H * 0.04, H * 0.02],
+            7,
+            flare=1.2,
+            tip=False,
+            jag=H * 0.07,
+        )
+        for k in range(7):
+            a, share = k * 2.4, 0.4 + 0.085 * k
+            start = mid.lerp(top, max(share - 0.4, 0) / 0.6)
+            out = Vector((math.cos(a), math.sin(a), r.uniform(0.3, 0.9))).normalized()
+            elbow = start + out * H * r.uniform(0.18, 0.26)
+            end = elbow + (out + Vector((r.uniform(-0.4, 0.4), r.uniform(-0.4, 0.4), 0.8))).normalized() * H * 0.2
+            t.tube([start, elbow, end], [H * 0.026, H * 0.015, 0.001], 4)
+            t.tube(
+                [elbow, elbow + Vector((math.cos(a + 1.3), math.sin(a + 1.3), 0.5)) * H * 0.13], [H * 0.012, 0.001], 3
+            )
+        return t.meshes()
+
+    return make
+
+
 KINDS = {
     "autumn": [A, B, C],
-    "green": [A, B, C],
+    # Watch Hill: an oak, a poplar, a low wide tree and a dead one (chalk_trees in open_ground.py).
+    "green": [oak(31, 58, 1.0), poplar(7, 84), oak(44, 42, 1.25), bare_tree(19, 56)],
     "snow": [pine(5, 86, 0.27, 7, 0.015), pine(9, 60, 0.36, 5, -0.03), pine(14, 74, 0.22, 7, 0.06, bare=0.75)],
     "burnt": [burnt(4, 62, 0), burnt(12, 46, 1)],
     # A tall spire with few others, a low wide bed of many, and a middle one that leans apart.
@@ -520,7 +624,7 @@ KINDS = {
 _autumn = [("#b5592a", "#d08a3e"), ("#8f3530", "#b5523c"), ("#b8943a", "#d8b458")]
 _crystal = [("#9554c8", "#5c2a94"), ("#a44c9c", "#6c2676"), ("#7c62c4", "#43308c")]
 _coral = [("#cc9478", "#7c5042"), ("#c2889a", "#6e4656"), ("#988cac", "#524a66")]
-_green = [("#2b661f", "#47902a"), ("#1f5c3c", "#2f7c48")]
+_green = [("#1f4c17", "#4f9a2c"), ("#173f2b", "#38814a")]
 COLORS = {
     "autumn": {"wood": "#6b4330", "leaf": _autumn[0][0], "leaf2": _autumn[0][1], "leaves": _autumn},
     "green": {"wood": "#71492f", "leaf": _green[0][0], "leaf2": _green[0][1], "leaves": _green},

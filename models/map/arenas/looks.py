@@ -112,7 +112,7 @@ GROUND = {
     # The lavender showed pale and milky in Studio (#a28aba), so it's deeper and less pink than the approved color by a step.
     "fairground": dict(ground="#80699a", road="#725f40", rock="#4a2010"),
     # Chalk hills: where people walk, the grass is gone and the pale rock shows, as on the South Downs Way.
-    "watch_hill": dict(ground="#647f36", road="#ac9870", rock="#bba786"),
+    "watch_hill": dict(ground="#647f36", road="#ac9870", rock="#bba786", loose="#a99877"),
     # The black is a step lighter than fresh lava, and the rock is a warm brown-gray: darker, its walls in the shade were black in
     # Studio, and pale cold rock looked like concrete. The ways are tan, a good third lighter than the ground beside them.
     "caldera": dict(ground="#4c4443", road="#92644c", rock="#a08f88"),

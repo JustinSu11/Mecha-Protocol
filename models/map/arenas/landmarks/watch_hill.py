@@ -16,9 +16,9 @@ from draw import METER, along, round_rail
 from wrecks import hand
 
 KINDS = {
-    "granite": dict(code="#b3ab93", rough=0.9, grain=0.24),
-    "worn": dict(code="#8c856c", rough=0.92, grain=0.3),
-    "pale": dict(code="#bdb498", rough=0.88, grain=0.18),
+    "granite": dict(code="#868070", rough=0.9, grain=0.24),
+    "worn": dict(code="#a4572b", rough=0.92, grain=0.3),
+    "pale": dict(code="#8e8773", rough=0.88, grain=0.18),
     "lichen": dict(code="#858a58", rough=0.95, grain=0.35),
     "seam": dict(code="#514b3b", rough=0.95, grain=0.15),
     "moss": dict(code="#567a2c", rough=0.95, grain=0.35),
@@ -356,7 +356,8 @@ def head(w, torso_):
     neck = torso_ @ move(2, 0, 120)
     w.tube("slate", "machine", [(27, -8), (23, 4), (23, 16), (28, 22)], neck, 6, 4)
     # Bowed a little: from the torso's lean back it nods forward, and tilts its eye down to the valley.
-    h = neck @ move(8, 0, 56) @ turn(24, "Y") @ turn(-7, "X")
+    # The head is large for the body, so the eye is seen from the lifts.
+    h = neck @ move(8, 0, 68) @ turn(24, "Y") @ turn(-7, "X") @ Matrix.Scale(1.3, 4)
     masonry(w, h, [(30, -44), (44, -36), (49, -20), (49, 8)], 20, ends=False)
     dome(w, "granite", h @ move(0, 0, 8), 49, 42)
     band(w, "rusted", h, 49, 9, 9, 20)
@@ -366,7 +367,8 @@ def head(w, torso_):
     face = h @ move(42, 0, -8) @ turn(90, "Y")
     disc(w, "slate", face, [(37, -4), (37, 8), (34, 10)], "machine")
     disc(w, "old_ochre", face, [(37, 8), (36, 15), (31, 16), (30, 12)], "plain", 4)
-    disc(w, "old_bone", face, [(30, 12), (22, 15), (16.5, 15.5)], faces=4)
+    disc(w, "old_bone", face, [(30, 12), (27, 13.6)], faces=4)
+    disc(w, "glint", face, [(27, 13.6), (22, 15.4), (16.5, 15.7)], faces=4)
     disc(w, "slate", face, [(17, 15), (16, 19), (13.5, 19.5), (13, 16)], "machine", 3)
     cap(w, "glint", face @ move(0, 0, 14.5), 24.0, 2.6)  # the ring of light around its eye
     cap(w, "eye", face @ move(0, 0, 16), 13.2, 7.0)

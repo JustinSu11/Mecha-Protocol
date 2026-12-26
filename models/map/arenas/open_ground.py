@@ -748,6 +748,160 @@ def wear(places, land, faces, kind, grounds, free):
     return np.array(craters).reshape(-1, 3)
 
 
+# Watch Hill: one track winds up the hill. It follows the ramps of the land (specs/watch_hill.py), as (angle, distance from the middle).
+TRACK_UP = [
+    (44, 1330),
+    (24, 1300),
+    (24, 1215),
+    (32, 1030),
+    (38, 880),
+    (52, 855),
+    (68, 860),
+    (84, 870),
+    (86, 800),
+    (94, 650),
+    (100, 535),
+    (116, 545),
+    (132, 565),
+    (150, 590),
+    (150, 520),
+    (150, 390),
+    (150, 270),
+    (162, 160),
+    (185, 70),
+]
+
+
+def one_track(roads):
+    """The roads of Watch Hill without the rings around its hill and the many ways up it, which looked like a target from the
+    air. One winding track goes up instead. `roads` has x, y, the number of the road and whether it is a side road."""
+    rings_and_climbs = [1, *range(8, 18)]
+    roads = roads[~np.isin(roads[:, 2], rings_and_climbs)]
+    points = np.array([(r * math.cos(math.radians(a)), r * math.sin(math.radians(a))) for a, r in TRACK_UP])
+    gone = np.r_[0, np.cumsum(np.hypot(*np.diff(points, axis=0).T))]
+    along = np.arange(0, gone[-1], 8.0)
+    line = np.c_[np.interp(along, gone, points[:, 0]), np.interp(along, gone, points[:, 1])]
+    line = ndimage.gaussian_filter1d(line, 5, axis=0, mode="nearest")
+    # It bends a little, as a way that feet and wheels made.
+    line += (np.sin(along / 95)[:, None] * 16) * (line[:, ::-1] * (-1, 1)) / np.hypot(*line.T)[:, None].clip(1)
+    track = np.c_[line, np.full(len(line), 99), np.zeros(len(line))]
+    return np.concatenate([roads, track])
+
+
+def hashed(x, y):
+    """A number from 0 to 1 that belongs to a place, the same in every run."""
+    return (math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 1
+
+
+def chalk_trees(things):
+    """An oak, a poplar, a low wide tree and here and there a dead one (flora.py), from young to old."""
+    for thing in things:
+        if thing.get("kind") == "tree":
+            x, y = thing["at"][:2]
+            which = int(np.searchsorted((0.36, 0.66, 0.92), hashed(x, y)))
+            thing["piece"] = f"Tree:green:{which}"
+            much = (0.7, 0.85, 1.0, 1.2, 1.5)[int(hashed(y, x) * 5)]
+            thing["scale"] = [round(GROWN["green"] * much, 3)] * 3
+
+
+def cover_rocks(land, robots, solids, fixed):
+    """Two or three great rocks in the open fields in front of each lift, so a mech has something to hide behind. They stand beside
+    the lift's view, never straight ahead, and only where the biggest mech still gets everywhere."""
+    random = np.random.default_rng(61)
+    taken = np.concatenate(
+        [solids[:, :2], [frame.translation.xy for frame in map(frame_of, fixed)], land["sites"][:, :2], land["pads"]]
+    )
+    near = cKDTree(taken)
+    rows = []
+    for (x, y), turned in zip(land["pads"], land["faces"]):
+        count = 0
+        for _ in range(40):
+            if count == 3:
+                break
+            way = math.radians(turned + random.choice((-1, 1)) * random.uniform(16, 58))
+            far = random.uniform(170, 520)
+            a, b = x + far * math.cos(way), y + far * math.sin(way)
+            if math.hypot(a, b) > RADIUS - 200 or math.hypot(a, b) < 500 or near.query((a, b))[0] < 95:
+                continue
+            if any(math.dist((a, b), row[:2]) < 190 for row in rows) or cKDTree(land["pads"]).query((a, b))[0] < 165:
+                continue
+            if float(S.at(land["slope"], a, b)) > 16:
+                continue
+            size = float(random.uniform(0.42, 0.62))
+            if not robots.fits([(a, b, 56 * size, 0)], None):
+                continue
+            count += 1
+            rows.append((a, b))
+            for u, v, much, tall in ((a, b, size, 1.35), (a + 46 * size, b + 30 * size, size * 0.55, 1.0)):
+                frame = Matrix.Translation((u, v, float(S.at(land["h"], u, v)) + 4 * much)) @ Matrix.Rotation(
+                    random.uniform(0, 6.28), 4, "Z"
+                )
+                entry = S.entry(f"Boulder{int(random.integers(1, 7))}", frame, "boulder", (much, much, much * tall))
+                fixed.append(entry | {"cover": True, "sunk": True})
+    print("watch_hill", len(rows), "great rocks for cover in front of the lifts")
+
+
+def chalk_green(places, land, kind, free, things, trees):
+    """Carpets of long grass in patches, in two greens, with bushes among them and around the trees, and small stones at the foot of
+    every boulder. `things` are the boulders, `trees` the places of the trees."""
+    random = np.random.default_rng(63)
+    axis = arena_places.AXIS
+    cell = lambda v: np.clip(np.rint((np.asarray(v) + RADIUS) / CELL).astype(int), 0, len(axis) - 1)
+    roads = cKDTree(land.roads[:, :2])
+    pads = cKDTree(land.pads)
+    steep = ndimage.maximum_filter(land.slope, 5)
+    edge = ndimage.maximum_filter(land.height, 9) - ndimage.minimum_filter(land.height, 9) > 16
+    cells = np.minimum(cell(axis), kind.shape[0] - 1)
+    open_ = free & ~edge & (steep < 20) & (kind[np.ix_(cells, cells)] != arena_export.ROCK)
+    for x, y in land.pads:
+        rows, columns = (np.abs(axis - v) < 112 for v in (y, x))
+        open_[np.ix_(rows, columns)] = False
+    for x, y, *_ in land.sites:
+        open_[disks([(x, y, 270)])] = False
+    noise = arena_export.noise(open_.shape, 90, 64) + arena_export.noise(open_.shape, 34, 65) * 0.5
+    tone = arena_export.noise(open_.shape, 45, 66)
+
+    def fits(x, y):
+        return open_[cell(y), cell(x)] and roads.query((x, y))[0] > 34
+
+    def put(piece, x, y, size, sunk=0.6):
+        frame = Matrix.Translation((x, y, land.at(x, y) - sunk)) @ Matrix.Rotation(random.uniform(0, 6.28), 4, "Z")
+        places.add(piece, frame, scale=[round(float(size), 2)] * 3)
+
+    grid = np.arange(-RADIUS + 100, RADIUS - 100, 21.0)
+    spots = np.array([(x, y) for x in grid for y in grid]) + random.uniform(-7, 7, (len(grid) ** 2, 2))
+    far = pads.query(spots)[0]
+    seen = (far < 390) | (np.hypot(*spots.T) < 1000)
+    spots = spots[seen]
+    value = noise[cell(spots[:, 1]), cell(spots[:, 0])]
+    spots = spots[value > np.quantile(value, 0.68)]
+    spots = [spot for spot in spots if fits(*spot)]
+    order = random.permutation(len(spots))[:2600]
+    for index in order:
+        x, y = spots[index]
+        put("Meadow3" if tone[cell(y), cell(x)] > 0.15 else "Meadow1", x, y, random.uniform(3.4, 4.8))
+        if random.random() < 0.1:
+            put(
+                f"Brush{random.integers(1, 3)}",
+                x + random.uniform(-10, 10),
+                y + random.uniform(-10, 10),
+                random.uniform(3.6, 5.6),
+            )
+    for x, y in trees:
+        for piece, share, size in (("Meadow1", 0.6, 3.2), ("Brush1", 0.3, 3.4)):
+            a, b = x + random.uniform(-22, 22), y + random.uniform(-22, 22)
+            if random.random() < share and fits(a, b):
+                put(piece, a, b, size * random.uniform(0.8, 1.25))
+    for x, y, size in things:
+        start = random.uniform(0, 6.28)
+        for k in range(3):
+            way, out = start + k * 2.1 + random.uniform(-0.6, 0.6), 56 * size + random.uniform(-3, 7)
+            a, b = x + out * math.cos(way), y + out * math.sin(way)
+            if free[cell(b), cell(a)] and pads.query((a, b))[0] > 160:
+                put(f"Rubble{random.integers(1, 4)}", a, b, max(0.16, size * random.uniform(0.5, 0.8)), 0.0)
+    print("watch_hill", len(order), "carpets of grass, in patches")
+
+
 def fill(name, land, kinds):
     """Takes what pack.py gives to arena_export.py, and gives it back with the dunes and the way each lift looks. `kinds` are the
     materials and colors of the ground. Everything else goes into <map>/open.json."""
@@ -755,6 +909,14 @@ def fill(name, land, kinds):
     with open(run + "fixed.json") as file:
         fixed = json.load(file)
     varied(fixed)
+    if name == "watch_hill":
+        land["roads"] = one_track(land["roads"])
+        fixed = [thing for thing in fixed if not thing.get("cover")]
+        chalk_trees(fixed)
+        for thing in fixed:  # a third of a boulder lies in the ground
+            if thing["piece"].startswith("Boulder") and not thing.get("sunk"):
+                thing["at"][2] = round(thing["at"][2] - 11 * thing["scale"][2], 2)
+                thing["sunk"] = True
     solids = np.load(run + "solids.npy")
     things = around(fixed, solids)
     rest, grid = solids[len(S.LC) :], S.Now.grid
@@ -800,6 +962,9 @@ def fill(name, land, kinds):
         lake = wet & liquid
         land["shore"] = bank(second)
     land["h"], land["slope"] = level(land)
+    if name == "watch_hill":
+        cover_rocks(land, robots, solids, fixed)
+        things = np.concatenate([things, [(*t["at"][:2], 56 * t["scale"][0]) for t in fixed if t.get("cover")]])
     for thing in fixed:
         if thing["kind"] == "tree":
             thing["at"][2] = round(float(S.at(land["h"], *thing["at"][:2])) - 2, 2)
@@ -949,6 +1114,10 @@ def fill(name, land, kinds):
     # The footprints are part of the ground, so they go where arena_export.py takes them from.
     with open(run + "prints.json", "w") as file:
         json.dump({"prints": arena_places.prints_of([arena_places.game(place) for place in places.fixed])[1]}, file)
+    if name == "watch_hill":
+        boulders = [(*t["at"][:2], t["scale"][0]) for t in fixed if t["piece"].startswith("Boulder")]
+        trees = [t["at"][:2] for t in fixed + groves if t["kind"] == "tree"]
+        chalk_green(places, ground, kind, dry & ~wet, boulders, trees)
     stands = [place for place in robots.fixed + places.fixed if place["piece"] != "Footprints"]
     listed = [upright(place) for place in stands] + [S.entry(piece, frame, "stop") for piece, frame in placed] + groves
     with open(run + "open.json", "w") as file:
