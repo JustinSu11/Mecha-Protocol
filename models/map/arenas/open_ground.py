@@ -567,13 +567,101 @@ def varied(fixed, name):
 
 
 def sized(things):
-    """Gives the firs of Glacier Steps unlike sizes, 45 to 90 studs: firs of one size in a tight clump looked like copies. It sets
-    the size and never multiplies the one that is there: each run of pack.py writes fixed.json again, and firs grew to 12 times."""
+    """Gives the firs of Glacier Steps unlike sizes, from 0.6 to 1.4 of the usual one, and fells or snaps some: firs of one size
+    in a tight clump looked like copies. It sets size and lean and never multiplies what is there: each run of pack.py writes
+    fixed.json again, and firs grew to 12 times."""
     for thing in things:
         if thing.get("kind") == "tree":
             x, y = thing["at"][:2]
-            much = (0.22, 0.28, 0.36, 0.25, 0.42, 0.31)[int(abs(x * 7.3 + y * 3.1)) % 6]
+            much = (0.19, 0.24, 0.45, 0.29, 0.34, 0.21, 0.40)[int(abs(x * 7.3 + y * 3.1)) % 7]
+            fate = int(abs(x * 3.7 + y * 11.9)) % 11
+            way = Matrix.Rotation((x * 0.37 + y * 0.53) % 6.28, 3, "Z")
             thing["scale"] = [much] * 3
+            if fate == 0:  # fallen
+                way = way @ Matrix.Rotation(1.47, 3, "Y")
+            elif fate == 1:  # snapped off: a thick stump of a tree
+                thing["scale"] = [much, much, round(much * 0.4, 3)]
+            elif fate == 2:  # leaning with the wind
+                way = way @ Matrix.Rotation(0.3, 3, "Y")
+            thing["at"][3:] = [round(v, 5) for row in way for v in row]
+
+
+def drifts(land, water):
+    """Low ridges of wind-packed snow (sastrugi) on the open snow of Glacier Steps, all drawn out the way the wind blows: their
+    height and where the hollow beside each one lies. Flat snow showed neither slope nor size."""
+    height = land["h"]
+    axis = np.arange(height.shape[0]) * CELL - RADIUS
+    east, north = np.meshgrid(axis, axis)
+    u, v = east * 0.87 + north * 0.5, north * 0.87 - east * 0.5
+    noise = lambda size, seed: arena_export.noise(height.shape, size, seed)
+    bent = v + noise(260, 141) * 34 + noise(90, 142) * 9
+    # A ridge every 130 and a second set every 83, each drawn out to many times its width.
+    crest = lambda gap, phase: np.clip(np.cos((bent / gap + phase) * 2 * math.pi), 0, 1) ** 2
+    broken = lambda long, seed: np.clip(
+        np.sin(u / long + noise(150, seed) * 2.6 + np.floor(bent / 130) * 2.4) * 2 - 0.5, 0, 1
+    )
+    ridge = np.maximum(crest(130, 0) * broken(58, 143), 0.6 * crest(83, 0.3) * broken(41, 144))
+    open_ = ~ndimage.binary_dilation(water, iterations=8) & (land["slope"] < 17) & (land["road"] > ROAD_EDGE + 10)
+    open_ &= np.hypot(east, north) < 2600  # none under the stands
+    for x, y in land["pads"]:
+        open_ &= np.hypot(east - x, north - y) > 165
+    open_ = ndimage.gaussian_filter(open_.astype(np.float32), 4) * ndimage.binary_erosion(open_, iterations=2)
+    return ridge * open_
+
+
+def snow_groups(places, land, free):
+    """Something to measure the snow by, a group every 250 to 400 studs of the game where a lift looks: blocks of ice, a dark
+    rock, tufts of dry grass or a broken tree."""
+    random = np.random.default_rng(57)
+    axis = arena_places.AXIS
+    across, along = np.meshgrid(axis, axis)
+    near = np.min([np.hypot(across - x, along - y) for x, y in land.pads], axis=0)
+    flat = ndimage.maximum_filter(land.height, 9) - ndimage.minimum_filter(land.height, 9) < 16
+    good = (
+        free
+        & flat
+        & (near > 150)
+        & (near < 800)
+        & (np.hypot(across, along) < RADIUS - 80)
+        & (land.road > ROAD_EDGE + 20)
+    )
+    spots = np.argwhere(good)
+    taken = np.empty((0, 2))
+    for row, column in spots[random.permutation(len(spots))]:
+        if len(taken) == 150:
+            break
+        x, y = axis[column], axis[row]
+        if len(taken) and np.hypot(*(taken - (x, y)).T).min() < 135:
+            continue
+        taken = np.r_[taken, [(x, y)]]
+
+        def put(piece, far, scale, lean=0.0, sink=0.0):
+            way = random.uniform(0, 6.28)
+            a, b = x + far * math.cos(way), y + far * math.sin(way)
+            frame = Matrix.Translation((a, b, land.at(a, b) - sink)) @ Matrix.Rotation(random.uniform(0, 6.28), 4, "Z")
+            places.add(piece, frame @ Matrix.Rotation(lean, 4, "Y"), scale=[round(float(v), 3) for v in scale])
+
+        kind = len(taken) % 3
+        if kind == 0:  # blocks of ice
+            for k in range(4):
+                size = random.uniform(1.6, 2.4) if k == 0 else random.uniform(0.5, 1.1)
+                put(
+                    f"Rubble{random.integers(1, 4)}",
+                    4 if k == 0 else random.uniform(16, 34),
+                    (size, size * 0.8, size * 1.6),
+                    random.uniform(-0.4, 0.4),
+                )
+        elif kind == 1:  # a dark rock out of the snow, with dry grass at its foot
+            size = random.uniform(0.17, 0.3)
+            put(f"Boulder{random.integers(1, 7)}", 0, (size, size * 0.8, size * 0.75), random.uniform(-0.2, 0.2), 2)
+            for _ in range(3):
+                put("Grass2", random.uniform(14, 30), [random.uniform(1.4, 2.2)] * 3)
+        else:  # a broken tree with its stones and grass
+            put(f"DeadTree{random.integers(1, 3)}", 0, [random.uniform(0.11, 0.18)] * 3, random.choice((0.12, 1.45)), 1)
+            put("Rubble2", random.uniform(18, 30), (0.8, 0.7, 1.2))
+            for _ in range(2):
+                put("Brush1", random.uniform(10, 26), [random.uniform(1.0, 1.6)] * 3)
+    print(len(taken), "groups on the open snow")
 
 
 def frame_of(thing):
@@ -1302,6 +1390,12 @@ def fill(name, land, kinds):
     if name == "watch_hill":
         cover_rocks(land, robots, solids, fixed)
         things = np.concatenate([things, [(*t["at"][:2], 56 * t["scale"][0]) for t in fixed if t.get("cover")]])
+    if name == "glacier":
+        ridge = drifts(land, land["second"])
+        land["h"], land["slope"] = land["h"] + 3.4 * ridge, land["slope"]
+        # A pale blue hollow lies along the lee side of each ridge.
+        beside = arena_export.middles(np.roll(ridge, 4, axis=0)) - arena_export.middles(ridge) > 0.16
+        land["stains"] = np.where(beside & (land["stains"] == 0), arena_export.PATCH, land["stains"]).astype(np.uint8)
     for thing in fixed:
         if thing["kind"] == "tree":
             thing["at"][2] = round(float(S.at(land["h"], *thing["at"][:2])) - 2, 2)
@@ -1471,6 +1565,7 @@ def fill(name, land, kinds):
     craters = wear(places, ground, land["faces"], kind, grounds, dry & ~(wet if name == "glacier" else lake))
     if name == "glacier":
         thicker(places)
+        snow_groups(places, ground, dry & ~wet & ~disks(things, 40))
         if second.any():
             frozen_in(places, robots.fixed, second)
     # The dead mechs' come last: pack.py paints over the stains of some maps, but not over craters.
