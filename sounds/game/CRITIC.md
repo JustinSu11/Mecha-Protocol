@@ -41,6 +41,8 @@ Two hits on a tank in War Thunder have 1% and 12% of thin lines, the clang that 
 
 **A note in the last column of MEASURED.md wins over these limits.** Where it asks for less above 3 kHz, take that share off and spread it over the other three bands before you compare. Where it says an octave lower, half of the reference's pitch passes.
 
+**One event can have several swells.** If measure.js divides it, but the reference does it in steps too (`Blink`, `Kill`, `Reveal`), judge all steps together: from the first start to the moment when it is 20 dB below its loudest for good.
+
 **Don't fail a sound for a single slice.** The first version of this page did that, and it was wrong. Measured on 2026-12-25: the same shot of a shotgun, played six times in one clip, has 10 to 40% below 200 Hz in its first 0.05 s, but 40 to 44% over the whole sound. And 14 shots of one flak gun differ by 23 points over the whole sound. So these limits are about as wide as one real weapon is. If good sounds still fail on one of them, say so in the handoff.
 
 **Treble is what makes steel sound like steel.** Since round 2 our sounds lost it. What lies above 6 kHz is 37 dB below the whole in the middle one of the sounds Justin picked, 71 dB in round 2 and 80 dB in round 3. The hits on a tank in War Thunder have 14 to 20 dB. A sound without it is dull, and he wrote "sounds like a filter was put over it or muffled".
