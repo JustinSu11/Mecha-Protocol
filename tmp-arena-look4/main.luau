@@ -90,19 +90,41 @@ local function own()
 	return made
 end
 
+-- A picture that isn't uploaded.
+local function painted(name)
+	local packed = EncodingService:Base64Decode(buffer.fromstring(text(name)))
+	local image = AssetService:CreateEditableImage({ Size = Vector2.new(1024, 1024) })
+	image:WritePixelsBuffer(
+		Vector2.zero,
+		Vector2.new(1024, 1024),
+		EncodingService:DecompressBuffer(packed, Enum.CompressionAlgorithm.Zstd)
+	)
+	return Content.fromObject(image)
+end
+
+-- The people in the stands: the new picture, or the uploaded one, which was made for smaller people.
+local fans, crowdNew, crowdOld = {}, nil, nil
+local function crowd(which)
+	for _, look in fans do
+		look.ColorMapContent = if which == "old" then crowdOld else crowdNew
+	end
+	say(`{#fans} stands show the {which} crowd`)
+end
+
 -- The new pictures of the big screens, which aren't uploaded either.
 local function screens(arena, ids)
 	local pictures, count = {}, 0
 	for index = 1, 4 do
-		local packed = EncodingService:Base64Decode(buffer.fromstring(text(`screen{index}`)))
-		local image = AssetService:CreateEditableImage({ Size = Vector2.new(1024, 1024) })
-		image:WritePixelsBuffer(
-			Vector2.zero,
-			Vector2.new(1024, 1024),
-			EncodingService:DecompressBuffer(packed, Enum.CompressionAlgorithm.Zstd)
-		)
-		pictures[tostring(ids[`StadiumScreen{index}`])] = Content.fromObject(image)
+		pictures[tostring(ids[`StadiumScreen{index}`])] = painted(`screen{index}`)
 	end
+	crowdNew, crowdOld = painted("crowd"), Content.fromAssetId(ids.StadiumCrowd)
+	table.clear(fans)
+	for _, look in arena:GetDescendants() do
+		if look:IsA("SurfaceAppearance") and string.match(look.ColorMap, "%d+$") == tostring(ids.StadiumCrowd) then
+			table.insert(fans, look)
+		end
+	end
+	crowd("new")
 	for _, look in arena:GetDescendants() do
 		local picture = look:IsA("SurfaceAppearance") and pictures[string.match(look.ColorMap, "%d+$")]
 		if picture then
@@ -503,7 +525,7 @@ workspace:GetAttributeChangedSignal("ArenaLook"):Connect(function()
 	busy = true
 	local began = os.clock()
 	local ok, problem = xpcall(function()
-		local step = ({ build = build, view = view, sky = sky, level = level })[words[1]]
+		local step = ({ build = build, view = view, sky = sky, level = level, crowd = crowd })[words[1]]
 		assert(step, `there is no step {words[1]}`)
 		step(words[2])
 	end, function(problem)

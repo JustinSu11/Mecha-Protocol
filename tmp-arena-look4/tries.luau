@@ -1,20 +1,19 @@
 -- Other light to try in the window: what differs from the Clear sky in Skies.luau. The first is the one in the code.
 return {
 	{},
-	-- As much light in the shade and as much haze as before.
+	-- The light of round 16.
 	{
-		sun = 4.9,
-		ambient = Color3.fromRGB(168, 164, 163),
-		outdoors = Color3.fromRGB(188, 184, 183),
-		["air.density"] = 0.12,
-		["air.haze"] = 1.6,
+		sun = 5.4,
+		ambient = Color3.fromRGB(150, 147, 148),
+		outdoors = Color3.fromRGB(170, 167, 168),
+		["air.density"] = 0.1,
+		["air.haze"] = 1.2,
+		["air.color"] = Color3.fromRGB(228, 218, 206),
+		["air.decay"] = Color3.fromRGB(200, 184, 170),
+		["grade.saturation"] = 0.18,
 	},
-	-- Even less than now.
+	-- As dark in the shade as now, with a stronger sun.
 	{
-		sun = 5.9,
-		ambient = Color3.fromRGB(132, 130, 132),
-		outdoors = Color3.fromRGB(150, 148, 150),
-		["air.density"] = 0.09,
-		["air.haze"] = 0.9,
+		sun = 6.6,
 	},
 }

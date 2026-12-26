@@ -1,7 +1,7 @@
 """Packs the plugin that shows the reworked first arena in Studio without an upload:
 
     python3 kit.py <folder with the models of wrecks.py> <wrecks.json> <folder of arena_export.py> <changed.json> <repo> <plugin.rbxmx>
-                   <folder with screen1.png to screen4.png>
+                   <folder with screen1.png to screen4.png and crowd.png>
 
 changed.json has the names of the meshes that are not uploaded as they are now. main.luau says what the plugin does.
 """
@@ -89,10 +89,10 @@ def main():
     pack = lambda raw: base64.b64encode(zstandard.ZstdCompressor(level=19, threads=-1).compress(raw)).decode()
     packed = pack(bytes(blob))
     pictures = ""
-    for index in range(1, 5):
-        picture = Image.open(SCREENS / f"screen{index}.png").convert("RGBA")
+    for name in ("screen1", "screen2", "screen3", "screen4", "crowd"):
+        picture = Image.open(SCREENS / f"{name}.png").convert("RGBA")
         assert picture.size == (1024, 1024)  # the most Roblox takes from memory
-        pictures += long(f"screen{index}", pack(picture.tobytes()))
+        pictures += long(name, pack(picture.tobytes()))
     shared = 'ReplicatedStorage:WaitForChild("Shared"):WaitForChild'
     scripts = {
         "arena_ground": (MAPS / "arena_ground.luau").read_text(),
