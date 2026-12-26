@@ -153,7 +153,18 @@ local function check(isPhone: boolean): number
 	return all
 end
 local everything = check(false)
-assert(try(0.02, "sky-day1-1") == nil, "the film plays though one of its first pictures can't be loaded")
+local without, came = try(0.02, "sky-day1-1")
+assert(without == nil, "the film plays though one of its first pictures can't be loaded")
+local after = 0
+for _, at in came do
+	after += if at > came["sky-day1-1"] then 1 else 0
+end
+assert(after == 0, `{after} pictures still fill the memory for a film that never plays`)
+-- One that breaks later must not take the others with it.
+local later = select(2, try(0.02, "buildx-1"))
+for name in ids do
+	assert(later[name] or string.find(name, "light"), `{name} never loads because another picture is broken`)
+end
 -- Both together are all there are, and a phone loads far fewer.
 halve()
 local few = check(true)

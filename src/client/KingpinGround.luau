@@ -73,12 +73,12 @@ function KingpinGround.new(
 		rods[i] = stone(pieces.loose[(i - 1) % #pieces.loose + 1], "metal", ROD, size)
 	end
 	-- The stones that rise, and how large they are and where they lie until then.
-	local risers: { Stone }, sizes: { number }, lies: { CFrame } = {}, {}, {}
+	local risers: { Stone }, full: { number }, lies: { CFrame } = {}, {}, {}
 	for i = 1, RISING do
-		sizes[i] = FilmTracks.at(rise.rises, 0, i - 1)
+		full[i] = FilmTracks.at(rise.rises, 0, i - 1)
 		lies[i] =
 			FilmTracks.pose(FilmTracks.vec(rise.risep, 0, (i - 1) * 3), FilmTracks.turn(rise.riseq, 0, (i - 1) * 4))
-		risers[i] = stone(pieces.rocks[2], "ground", RISING_ROCK, sizes[i])
+		risers[i] = stone(pieces.rocks[2], "ground", RISING_ROCK, full[i])
 	end
 
 	-- Under the slabs: dark, with light in the cracks.
@@ -138,7 +138,7 @@ function KingpinGround.new(
 			local high = FilmKit.mix(ARCH[1], ARCH[2], i * 0.618 % 1) * math.sin(math.pi * passed)
 			local share = FilmKit.mix(FLIES_FROM, 1, far)
 			local spot = Vector3.new(rests.X * share, rests.Y + high, rests.Z * share)
-			local size = sizes[i]
+			local size = full[i]
 			if one.was ~= size then
 				one.was = size
 				one.part.Size = one.size * size
