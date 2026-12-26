@@ -1,0 +1,45 @@
+MAPLOOK dry_dock has 24 meshes of its own in memory, 72484 triangles
+MAPLOOK dry_dock all meshes are there
+12505 squares in 229.42211359995417 seconds
+6082 of 253741 hanging columns taken off
+MAPLOOK dry_dock 32 lifts have their plates and lids
+MAPLOOK dry_dock ground written in 231 s
+ground against the map at 3000 places: inf on average, half within 0.01, 95 of 100 within 0.36, worst inf
+MAPLOOK dry_dock 12 kinds of wrecks, 69 small things, 4835 pieces
+MAPLOOK dry_dock 8 screens show the new pictures
+MAPLOOK OK dry_dock build, 337 s 
+MAPLOOK dry_dock 1 lifts are up
+MAPLOOK dry_dock the mech is bot 2 with 5 different parts
+MAPLOOK dry_dock shows air with 0 small things, 0 patches of grass and 5 mechs, 1920 x 1080
+MAPLOOK OK dry_dock view air, 6 s 
+MAPLOOK dry_dock 0 lifts are up
+MAPLOOK dry_dock shows hero with 1199 small things, 108 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK dry_dock view hero, 6 s 
+MAPLOOK dry_dock 0 lifts are up
+MAPLOOK dry_dock shows place with 1536 small things, 135 patches of grass and 4 mechs, 1920 x 1080
+MAPLOOK OK dry_dock view place, 6 s 
+MAPLOOK dry_dock 1 lifts are up
+MAPLOOK dry_dock shows lift4 with 720 small things, 112 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK dry_dock view lift4, 6 s 
+MAPLOOK dry_dock 1 lifts are up
+MAPLOOK dry_dock shows lift8 with 480 small things, 91 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK dry_dock view lift8, 6 s 
+MAPLOOK dry_dock 1 lifts are up
+MAPLOOK dry_dock shows lift12 with 1468 small things, 111 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK dry_dock view lift12, 6 s 
+MAPLOOK dry_dock 1 lifts are up
+MAPLOOK dry_dock shows lift16 with 815 small things, 121 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK dry_dock view lift16, 6 s 
+MAPLOOK dry_dock 1 lifts are up
+MAPLOOK dry_dock shows lift20 with 1401 small things, 96 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK dry_dock view lift20, 6 s 
+MAPLOOK dry_dock 1 lifts are up
+MAPLOOK dry_dock shows lift24 with 1192 small things, 123 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK dry_dock view lift24, 6 s 
+MAPLOOK dry_dock 1 lifts are up
+MAPLOOK dry_dock shows lift28 with 949 small things, 114 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK dry_dock view lift28, 6 s 
+MAPLOOK dry_dock 1 lifts are up
+MAPLOOK dry_dock shows lift0 with 905 small things, 134 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK dry_dock view lift0, 6 s 
+Memory after the build: Studio 11.4 GB, 12.5 GB free on the PC
