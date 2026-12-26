@@ -192,7 +192,7 @@ function Launch.survey(yard: Model)
 	local mine = surveys
 	sites = nil
 	task.spawn(function()
-		local ok, found = pcall(LiftSites.find, yard, lifts[1].half)
+		local ok, found = pcall(LiftSites.find, yard, lifts[1].half, #lifts)
 		if not ok then
 			warn(`The search for lift places failed: {found}`)
 		end
