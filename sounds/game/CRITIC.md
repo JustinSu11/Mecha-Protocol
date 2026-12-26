@@ -33,6 +33,10 @@ So no sound goes into a pull request before a critic has passed it. Give this pa
 
 Two hits on a tank in War Thunder have 1% and 12% of thin lines, the clang that `HeavyHit-g` was built on has 32%. A few pure tones that die away evenly are what a script makes too. A real hit is a rough mix of many things. **These limits win over the reference:** if it is sharper or rings more, the sound still has to stay inside. They come from the sounds he has judged so far, and five that he sent back would pass them (`MortarBurst-c` and `-d`, `ShieldHit-c` and `-d`, `Ram-g`), so they catch a lot and not everything. Guns only have the last two, and engines, warnings, menus and crates are free of all four.
 
+**No bare beep.** A tick, a ping, a warning or a sound of the menus has at least two tones within 20 dB of the strongest. tells.js counts them. One tone alone is what a script makes, and nothing that he picked is one, except for the low hum of `Lift-b`. `LowPower-g` and `Countdown-g` came out of the generator as one bare tone and had to go back.
+
+**No whine.** The generator sometimes leaves a thin, steady tone at 10,240 Hz. In every sound that passed it is at -30 dB or lower. In `Spotted-g` it is at -9 dB, and once the ping fades, the whine is most of what is left. So at most -25 dB, and here a filter may help, because it only takes a flaw out: one narrow notch at 10,240 Hz, 200 Hz wide.
+
 **Then: is it the same event as the reference?** Compare the last line of measure.js, the one for the whole sound, with the row in MEASURED.md.
 
 | Look at | It passes when |
