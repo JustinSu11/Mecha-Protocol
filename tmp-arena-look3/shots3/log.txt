@@ -1,0 +1,155 @@
+ALOOK is there and waits
+ALOOK has 475 meshes of its own in memory, 2382879 triangles
+ALOOK all meshes are there
+ALOOK 32 lifts have their plates and lids
+ALOOK ground written in 348 s
+ALOOK 12 kinds of wrecks, 65 small things, 3141 pieces
+ALOOK OK build, 485 s 
+ALOOK the mech is bot 2 with 5 different parts
+ALOOK a mech of 91 studs
+ALOOK shows near with 103 small things and 105 patches, 1920 x 1080
+ALOOK OK view near, 6 s 
+ALOOK OK sky 1, 0 s 
+ALOOK OK sky 2, 0 s 
+ALOOK OK sky 3, 0 s 
+ALOOK OK sky 4, 0 s 
+ALOOK OK sky 1, 0 s 
+ALOOK a mech of 91 studs
+ALOOK shows container_yard_in with 179 small things and 92 patches, 1920 x 1080
+ALOOK OK view container_yard_in, 6 s 
+ALOOK OK sky 2, 0 s 
+ALOOK OK sky 3, 0 s 
+ALOOK OK sky 4, 0 s 
+ALOOK OK sky 1, 0 s 
+ALOOK a mech of 91 studs
+ALOOK shows pad7 with 103 small things and 106 patches, 1920 x 1080
+ALOOK OK view pad7, 6 s 
+ALOOK OK sky 2, 0 s 
+ALOOK OK sky 3, 0 s 
+ALOOK OK sky 4, 0 s 
+ALOOK OK sky 1, 0 s 
+ALOOK a mech of 91 studs
+ALOOK shows hero with 209 small things and 103 patches, 1920 x 1080
+ALOOK OK view hero, 6 s 
+ALOOK a mech of 91 studs
+ALOOK shows edge with 140 small things and 85 patches, 1920 x 1080
+ALOOK OK view edge, 6 s 
+ALOOK a mech of 91 studs
+ALOOK shows heap with 161 small things and 105 patches, 1920 x 1080
+ALOOK OK view heap, 6 s 
+ALOOK a mech of 91 studs
+ALOOK shows pad20 with 219 small things and 113 patches, 1920 x 1080
+ALOOK OK view pad20, 6 s 
+ALOOK a mech of 91 studs
+ALOOK shows antennas_up with 219 small things and 102 patches, 1920 x 1080
+ALOOK OK view antennas_up, 6 s 
+ALOOK a mech of 91 studs
+ALOOK shows robot_wreck with 237 small things and 96 patches, 1920 x 1080
+ALOOK OK view robot_wreck, 6 s 
+ALOOK a mech of 91 studs
+ALOOK shows pad3 with 214 small things and 110 patches, 1920 x 1080
+ALOOK OK view pad3, 6 s 
+ALOOK a mech of 91 studs
+ALOOK shows pad27 with 140 small things and 86 patches, 1920 x 1080
+ALOOK OK view pad27, 6 s 
+ALOOK a mech of 91 studs
+ALOOK shows pad12 with 190 small things and 101 patches, 1920 x 1080
+ALOOK OK view pad12, 6 s 
+ALOOK OK sky 4, 0 s 
+ALOOK a mech of 91 studs
+ALOOK shows hero with 209 small things and 103 patches, 1920 x 1080
+ALOOK OK view hero, 6 s 
+ALOOK a mech of 91 studs
+ALOOK shows edge with 140 small things and 85 patches, 1920 x 1080
+ALOOK OK view edge, 6 s 
+ALOOK a mech of 91 studs
+ALOOK shows heap with 161 small things and 105 patches, 1920 x 1080
+ALOOK OK view heap, 6 s 
+ALOOK a mech of 91 studs
+ALOOK shows near with 103 small things and 105 patches, 1920 x 1080
+ALOOK OK view near, 6 s 
+ALOOK a mech of 91 studs
+ALOOK shows pad7 with 103 small things and 114 patches, 1920 x 1080
+ALOOK OK view pad7, 6 s 
+ALOOK a mech of 91 studs
+ALOOK shows pad20 with 219 small things and 105 patches, 1920 x 1080
+ALOOK OK view pad20, 6 s 
+ALOOK a mech of 91 studs
+ALOOK shows antennas_up with 219 small things and 101 patches, 1920 x 1080
+ALOOK OK view antennas_up, 6 s 
+ALOOK a mech of 91 studs
+ALOOK shows robot_wreck with 237 small things and 96 patches, 1920 x 1080
+ALOOK OK view robot_wreck, 6 s 
+ALOOK a mech of 91 studs
+ALOOK shows pad3 with 214 small things and 110 patches, 1920 x 1080
+ALOOK OK view pad3, 6 s 
+ALOOK a mech of 91 studs
+ALOOK shows pad27 with 140 small things and 86 patches, 1920 x 1080
+ALOOK OK view pad27, 6 s 
+ALOOK a mech of 91 studs
+ALOOK shows pad12 with 190 small things and 101 patches, 1920 x 1080
+ALOOK OK view pad12, 6 s 
+ALOOK a mech of 91 studs
+ALOOK shows back with 265 small things and 99 patches, 1920 x 1080
+ALOOK OK view back, 6 s 
+ALOOK a mech of 91 studs
+ALOOK shows air with 103 small things and 79 patches, 1920 x 1080
+ALOOK OK view air, 6 s 
+ALOOK a mech of 91 studs
+ALOOK shows air2 with 131 small things and 93 patches, 1920 x 1080
+ALOOK OK view air2, 6 s 
+ALOOK a mech of 91 studs
+ALOOK shows refinery_in with 119 small things and 116 patches, 1920 x 1080
+ALOOK OK view refinery_in, 6 s 
+ALOOK a mech of 91 studs
+ALOOK shows tank_farm with 87 small things and 115 patches, 1920 x 1080
+ALOOK OK view tank_farm, 6 s 
+ALOOK a mech of 91 studs
+ALOOK shows harbor_in with 103 small things and 120 patches, 1920 x 1080
+ALOOK OK view harbor_in, 6 s 
+ALOOK a mech of 91 studs
+ALOOK shows building_site_up with 243 small things and 106 patches, 1920 x 1080
+ALOOK OK view building_site_up, 6 s 
+ALOOK a mech of 91 studs
+ALOOK shows refinery_in with 119 small things and 116 patches, 1920 x 1080
+ALOOK OK view refinery_in, 6 s 
+ALOOK a mech of 91 studs
+ALOOK shows crushed_cars_in with 140 small things and 103 patches, 1920 x 1080
+ALOOK OK view crushed_cars_in, 6 s 
+ALOOK a mech of 91 studs
+ALOOK shows container_yard_in with 179 small things and 92 patches, 1920 x 1080
+ALOOK OK view container_yard_in, 6 s 
+ALOOK a mech of 91 studs
+ALOOK shows town_in with 527 small things and 100 patches, 1920 x 1080
+ALOOK OK view town_in, 6 s 
+ALOOK a mech of 91 studs
+ALOOK shows quarry_in with 58 small things and 78 patches, 1920 x 1080
+ALOOK OK view quarry_in, 6 s 
+ALOOK a mech of 91 studs
+ALOOK shows train_wreck_in with 479 small things and 103 patches, 1920 x 1080
+ALOOK OK view train_wreck_in, 6 s 
+ALOOK a mech of 91 studs
+ALOOK shows power_plant_in with 81 small things and 91 patches, 1920 x 1080
+ALOOK OK view power_plant_in, 6 s 
+ALOOK OK level 1, 0 s 
+ALOOK a mech of 91 studs
+ALOOK shows near with 103 small things and 105 patches, 1920 x 1080
+ALOOK OK view near, 6 s 
+ALOOK a mech of 91 studs
+ALOOK shows pad20 with 219 small things and 105 patches, 1920 x 1080
+ALOOK OK view pad20, 6 s 
+ALOOK a mech of 91 studs
+ALOOK shows edge with 140 small things and 85 patches, 1920 x 1080
+ALOOK OK view edge, 6 s 
+ALOOK a mech of 91 studs
+ALOOK shows back with 265 small things and 99 patches, 1920 x 1080
+ALOOK OK view back, 6 s 
+ALOOK OK level 21, 0 s 
+ALOOK a mech of 91 studs
+ALOOK shows refinery_in with 119 small things and 116 patches, 1920 x 1080
+ALOOK OK view refinery_in, 6 s 
+
+--- red errors in Studio's log, none from the arena or its files
+[FLog::Error] Cache clean process failed to get available space: The system cannot find the path specified
+28 x [FLog::Error] Redundant Flag ID (Studio's own, at start)
+6 pictures answered 'No asset content representation found' while the file opened; no material variant uses them
