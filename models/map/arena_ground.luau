@@ -835,6 +835,13 @@ end
 -- Fills the low hollows in one column of a square, then tells how high it is filled from the ground, in cells, and what is filled
 -- above that, as pairs of a first and a last cell. `fill` and `materials` are by height.
 local function settle(fill, materials, column, layers)
+	-- The lowest cells are always rock: where a cliff was cut back as deep as that, the whole column hung, was taken off, and left a
+	-- hole that a mech falls through (The Caldera, 2026-12-26).
+	for y = 1, 2 do
+		if fill[y][column] < 1 then
+			fill[y][column], materials[y][column] = 1, KINDS[DARK].material
+		end
+	end
 	local ground, runs = 0, {}
 	local last = 0
 	for y = 1, layers do
@@ -1182,6 +1189,9 @@ function Ground.compare(yard, count)
 				local hit =
 					workspace:Raycast(from + Vector3.new(across, SKY, along), Vector3.yAxis * (FLOOR - SKY), rays)
 				local off = if hit then hit.Position.Y - from.Y - height else math.huge
+				if not hit then
+					print(`no ground at {across - RADIUS}, {along - RADIUS}, where the map is {height} high`)
+				end
 				table.insert(errors, math.abs(off))
 				sum += off
 			end)

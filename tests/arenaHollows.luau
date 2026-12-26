@@ -30,4 +30,11 @@ end
 assert(ground == 18, `The rock over the hollow stands on the ground now, up to cell {ground}`)
 assert(fill[25][1] == 0, "A crumb hangs in the air")
 assert(#runs == 1 and runs[1][1] == 34 and runs[1][2] == 36, "A high overhang stays, and is checked for what holds it")
-print("ok: cliffs have no low hollows and no crumbs")
+
+-- A column whose lowest cells are empty, with rock far above them: without a floor, the arena has a hole there.
+for y = 1, 40 do
+	fill[y][1], materials[y][1] = if y >= 25 and y <= 30 then 1 else 0, "Rock"
+end
+ground = settle(fill, materials, 1, 40)
+assert(ground >= 1 and fill[1][1] == 1, "A column has no floor, and a mech falls out of the arena")
+print("ok: cliffs have no low hollows and no crumbs, and every column has a floor")
