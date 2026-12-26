@@ -53,7 +53,7 @@ local function closed(yard: Instance, picture: number, sand: { number }?)
 		end
 	end
 	table.sort(pads, function(a: BasePart, b: BasePart): boolean
-		local p, q = a.Position, b.Position
+		local p, q = a.CFrame.Position, b.CFrame.Position
 		return if p.X ~= q.X then p.X < q.X else p.Z < q.Z
 	end)
 	for count, pad in pads do
