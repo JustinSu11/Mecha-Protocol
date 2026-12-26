@@ -9,8 +9,18 @@ from nature import Landmark, Rock
 from small import *
 
 # Pale warm chalk like at Etretat, so the arch is the only light rock on the map. Beds of ochre run through it, and the salt
-# of the lost sea crusts its foot ("salt": None is the map's second ground).
-KINDS = {"rock": dict(code="#eabb8c"), "snow": dict(code="#cf8a62"), "salt": None}
+# of the lost sea lies around it. Broken beds and fallen blocks as at Delicate Arch and in Arches National Park, Utah.
+KINDS = {"rock": dict(code="#eabb8c"), "snow": dict(code="#cf8a62")}
+
+
+def broken(r, wide, tall, far):
+    """Splits the rock into blocks with sharp edges, each standing out or set back by up to `far`."""
+    bend = (r.noise.rough(r.x / 90, r.y / 90, r.z / 90, 2) - 0.5) * wide * 0.7
+    k = np.floor((r.z + bend * 0.5) / tall)
+    i = np.floor((r.x + bend) / wide + k * 0.37)
+    j = np.floor((r.y - bend) / wide + k * 0.61)
+    share = np.mod(np.sin(i * 12.9898 + j * 78.233 + k * 37.719) * 43758.5453, 1.0)
+    r.d -= ((share - 0.5) * 2 * far).astype(np.float32)
 
 
 def arch(w):
@@ -21,49 +31,53 @@ def arch(w):
     r.limb([(352, 40, -60, 78), (346, 38, 40, 46), (338, 34, 130, 33), (330, 30, 196, 21), (326, 28, 232, 7)], 20, 1.1)
     r.warp(150, 24)
     r.joints(52, 13)
-    # Stumps of ledges that broke off, and bites out of the span where blocks came down.
-    for x, y, z, far, size in ((-290, -40, 92, -30, 30), (-262, 30, 190, -24, 22), (236, -20, 84, 26, 24), (60, 40, 300, 22, 19)):
-        r.limb([(x - far, y, z, size), (x + far, y, z + 6, size * 0.55)], 10, 1.1)
     for x, y, z, size in ((-128, -52, 340, 34), (30, 40, 344, 28), (-268, -86, 140, 30), (212, -56, 150, 24)):
         r.cut(np.sqrt((r.x - x) ** 2 + (r.y - y) ** 2 + (r.z - z) ** 2) - size, 4)
-    r.layers((10, 34), 8.5)
-    r.veins(95, 0.03, 11, 0.22)  # upright cracks that wander and end
-    r.wear(((90, 9.0), (30, 3.0), (11, 1.2)))
+    broken(r, 46, 34, 6.0)
+    r.layers((6, 40), 10.0)
+    r.veins(95, 0.035, 15, 0.22)  # upright cracks that wander and end
+    r.wear(((90, 7.0), (30, 2.0), (11, 0.6)))
     w.stone(r, most=52000)
     # A bed is a skin a little proud of the rock between two heights, which waver.
     height = r.z + (r.noise.rough(r.x / 130, r.y / 130, r.z * 0, 2) - 0.5) * 26 + r.x * 0.03
-    for kind, out, beds, most in (("snow", 2.0, ((68, 17), (158, 11), (252, 12)), 16000), ("salt", 3.0, ((-18, 44),), 8000)):
-        skin = Rock((-350, -160, -40), (430, 160, 380), 3.0, seed=12)
-        band = np.minimum.reduce([np.abs(height - middle) - half for middle, half in beds])
-        skin.d = np.maximum(r.d - out, band).astype(np.float32)
-        w.stone(skin, kind, most, 0)
+    # The beds are of uneven height and break off here and there, or they look like painted stripes.
+    height += (r.noise.rough(r.x / 38, r.y / 38, r.z / 60, 2) - 0.5) * 16
+    skin = Rock((-350, -160, -40), (430, 160, 380), 3.0, seed=12)
+    band = np.minimum.reduce([np.abs(height - middle) - half for middle, half in ((62, 21), (149, 6), (163, 3), (247, 13))])
+    gaps = (r.noise.rough(r.x / 55 + 9, r.y / 55, r.z / 55, 2) - 0.62) * 90
+    skin.d = np.maximum.reduce([r.d - 1.6, band, gaps]).astype(np.float32)
+    w.stone(skin, "snow", 16000, 0)
     fallen(w)
 
 
 def fallen(w):
-    """Blocks that came off the arch and lie at its feet."""
+    """Blocks that came off the arch and lie at its feet: a few big ones and many small ones around them."""
     pick = np.random.default_rng(17)
-    for heap, spots in enumerate(
-        (((-385, 50, 30), (-362, 98, 19), (-405, 4, 16)), ((280, 120, 24), (316, 140, 15)), ((452, -10, 22), (478, 26, 14)))
-    ):
-        low, high = np.min(spots, 0)[:2] - 60, np.max(spots, 0)[:2] + 60
-        ground = w.ground_at(float(spots[0][0]), float(spots[0][1]))
-        r = Rock((low[0], low[1], ground - 40), (high[0], high[1], ground + 80), 2.5, seed=20 + heap)
-        for x, y, size in spots:
-            z = w.ground_at(x, y) + size * 0.25
-            way = pick.uniform(0, math.tau)
-            dx, dy = math.cos(way) * size * 0.6, math.sin(way) * size * 0.6
-            r.limb([(x - dx, y - dy, z, size * 0.8), (x + dx, y + dy, z + size * 0.3, size * 0.62)], 3, 0.85)
-            for _ in range(5):  # broken faces, or it looks like a potato
+    feet = ((-220, 0, 130, 100), (188, 8, 95, 70), (350, 40, 90, 65))
+    for heap, (fx, fy, out_x, out_y) in enumerate(feet):
+        spots = []
+        for n in range(16):
+            way = math.tau * n / 16 + pick.uniform(-0.2, 0.2)
+            far = pick.uniform(1.0, 1.45)
+            size = pick.uniform(17, 25) if n % 5 == heap else pick.uniform(6, 13)
+            spots.append((fx + math.cos(way) * out_x * far, fy + math.sin(way) * out_y * far, size))
+        low, high = np.min(spots, 0)[:2] - 50, np.max(spots, 0)[:2] + 50
+        grounds = [w.ground_at(float(x), float(y)) for x, y, _ in spots]
+        r = Rock((low[0], low[1], min(grounds) - 30), (high[0], high[1], max(grounds) + 60), 2.5, seed=20 + heap)
+        for (x, y, size), ground in zip(spots, grounds):
+            # A slab with flat broken faces, sunk a third into the ground.
+            half = np.array((size, size * pick.uniform(0.6, 0.85), size * pick.uniform(0.45, 0.65)))
+            c, s = math.cos(a := pick.uniform(0, math.tau)), math.sin(a)
+            px, py, pz = r.x - x, r.y - y, r.z - (ground + half[2] * 0.35)
+            u, v = px * c + py * s, py * c - px * s
+            d = np.maximum.reduce([np.abs(u) - half[0], np.abs(v) - half[1], np.abs(pz + u * pick.uniform(-0.3, 0.3)) - half[2]])
+            for _ in range(3):
                 n = pick.normal(size=3)
                 n /= np.linalg.norm(n)
-                px, py, pz = r.x - x, r.y - y, r.z - z
-                flat = size * 0.55 - (px * n[0] + py * n[1] + pz * n[2])
-                r.cut(np.maximum(flat, np.sqrt(px**2 + py**2 + pz**2) - size * 1.7), 2)
-        r.warp(60, 8)
-        r.layers((8, 18), 3.0, (0.3, 0.2))
-        r.wear(((34, 3.0), (12, 1.2)))
-        w.stone(r, most=3000, solid=14.0)
+                d = np.maximum(d, px * n[0] + py * n[1] + pz * n[2] - size * 0.75)
+            r.add(d.astype(np.float32), 1.0)
+        r.wear(((30, 1.8), (11, 0.8)))
+        w.stone(r, most=5000, solid=14.0)
 
 
 def harbor(w):

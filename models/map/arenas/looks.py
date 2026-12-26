@@ -101,8 +101,9 @@ LOOKS = {
 # own takes them from the palette above. Rock is at least 15 away from the ground (CIEDE2000), or a cliff melts into it.
 GROUND = {
     # The sand is a rose sand and the rock a warm red brown: candy pink beside maroon looked like a toy. In the next pictures
-    # the pink was still milky, so it's a step warmer and darker, and the pale salt stands out from it.
-    "dry_dock": dict(ground="#b47b71", road="#8a6458", rock="#8a4d2a"),
+    # the pink was still milky, so it's a step warmer and darker, and the pale salt stands out from it. Then the whole map
+    # was tinted pink, so the sand is a sandy peach now.
+    "dry_dock": dict(ground="#b28470", road="#896757", rock="#8a4d2a"),
     # Snow that mechs packed hard is blue-gray, one hue with the snow beside it. A warm gray road looked cut out of paper.
     "glacier": dict(ground="#cbdae5", road="#869ab4", rock="#738eb9", top="#cfdae6"),
     # Teal moss, dry dusty ways and gray rock with a touch of violet: as violet as the crystals, the rock hid them and all cover. The
