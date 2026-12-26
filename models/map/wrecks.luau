@@ -32,8 +32,9 @@ local LAYERS: { [string]: { material: Enum.Material, bright: Vector3 }? } = {
 	low = { material = Enum.Material.Slate, bright = Vector3.new(0.91, 0.9, 0.91) },
 }
 -- Roblox draws the shadow of a cliff only near the camera. Further away the sun shone on the edges of the rocks in it, as thin white
--- lines on a dark wall. This is how much of their color the tops of those rocks keep.
-local SHADED = 0.45
+-- lines on a dark wall. This is how much of their color the tops of those rocks keep. With 0.45 they were black next to the camera,
+-- where the real shadow lies on them too.
+local SHADED = 0.72
 -- Roblox tints a mesh with the rock's picture paler and pinker than the terrain with the same color. This is what makes a rock's
 -- red look like the ground's, measured in pictures of the game.
 local MESH_RED = Vector3.new(0.98, 0.9, 0.81)
@@ -55,8 +56,8 @@ local HOLE = Color3.fromRGB(38, 32, 28)
 -- What oil and fire left on the ground.
 local OIL = Color3.fromRGB(84, 44, 14)
 -- The rust and the undersides of the folded sheet metal behind the cars of a heap (wreck_assets.luau). A warm brown a little darker
--- than its paint, because what is nearly black looks like holes from afar.
-local HOLLOW = Color3.fromRGB(63, 50, 40)
+-- than its paint. Nearly black, it looked like holes from afar, and twice as bright the cars in front of it got lost.
+local HOLLOW = Color3.fromRGB(42, 34, 27)
 -- How much sand each strip around a place has in its color, from the place outward (BORDER in wrecks.py).
 local BORDER: { [string]: number? } =
 	{ edge1 = 0.14, edge2 = 0.28, edge3 = 0.42, edge4 = 0.56, edge5 = 0.7, edge6 = 0.84 }
