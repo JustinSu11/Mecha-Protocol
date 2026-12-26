@@ -29,7 +29,7 @@ LOOKS = {
         light="#f4f9fc",
         rock=("#3f86b8", "#93cbe6", "#285f94", "#dff2fa"),
         road=("#6d8598", "#879dae", "#546b7e"),
-        second=("ice", "#4fb6c6", "#2f8fae", None),
+        second=("ice", "#5598bc", "#3b7499", None),
         haze="#c4e0f2",
         sun=("#fff6ea", 215, 40),
         trees="snow",
@@ -100,7 +100,8 @@ LOOKS = {
 # own takes them from the palette above. Rock is at least 15 away from the ground (CIEDE2000), or a cliff melts into it.
 GROUND = {
     "dry_dock": dict(ground="#d28f9b", road="#b7a08f", rock="#472024"),
-    "glacier": dict(ground="#cbdae5", road="#8b8479", rock="#a3b6c2"),
+    # Snow that mechs packed hard is blue-gray, one hue with the snow beside it. A warm gray road looked cut out of paper.
+    "glacier": dict(ground="#cbdae5", road="#869ab4", rock="#a3b6c2"),
     "crevasse": dict(ground="#54a18d", road="#b3a287", rock="#73668c"),
     "fairground": dict(ground="#896faa", road="#b09a68", rock="#4a2010"),
     # Chalk hills: where people walk, the grass is gone and the pale rock shows, as on the South Downs Way.
@@ -147,7 +148,7 @@ LOADING = {
 # What dried up on the ground of each map lies in patches: the map's own color, a little lighter, with so much of another one in it.
 CRUST = {
     "dry_dock": ("#f6cdd0", 0.25),
-    "glacier": ("#a5c2da", 0.3),
+    "glacier": ("#a5c2da", 0.45),
     "crevasse": ("#8fd3ba", 0.06),
     "fairground": ("#6d8446", 0.35),
     "watch_hill": ("#c3bd62", 0.15),
@@ -181,9 +182,10 @@ DARKER = 1 / 2.8
 # draws fabric about as dark. Its own textures, such as grass, aren't measured yet, except for snow, and count as 1.
 PICTURES = ("Sand", "Ground", "Mud", "Salt", "Rock", "Slate", "Basalt", "Sandstone", "Cobblestone")
 LEFT = dict.fromkeys((*PICTURES, "Fabric", "Limestone", "Concrete"), 0.6) | {"Snow": 0.8}
-# Colors that looked right in Studio. They win over what is worked out below. Glacier Steps on 2026-12-24, seen in the sun:
-# snow (221, 227, 233), ice (116, 199, 218).
-MEASURED = {"glacier": {"Snow": [155, 171, 191], "Ice": [53, 109, 132]}}
+# Colors that looked right in Studio. They win over what is worked out below. Glacier Steps in the sun on 2026-12-26: the snow
+# at (217, 221, 227) to (230, 234, 241) had no shade left, and ice at (112, 212, 234) looked like a swimming pool, so both got
+# darker, and the ice less green.
+MEASURED = {"glacier": {"Snow": [143, 161, 185], "Ice": [58, 93, 118]}}
 
 
 def linear(v):
@@ -231,7 +233,7 @@ def mixed(a, b, share):
 # usual() brings them half way to the rock, or every cliff looks like a cake with the same two layers.
 BANDS = {
     "dry_dock": "#d98f68",
-    "glacier": "#2c6696",
+    "glacier": "#6390b0",
     "crevasse": "#9d7274",
     "fairground": "#d8b083",
     "watch_hill": "#8d8a7c",

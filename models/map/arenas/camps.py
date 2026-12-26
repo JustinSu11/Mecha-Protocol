@@ -43,6 +43,12 @@ STOPS = {
             (("snow_cabin", "teal"), ("snow_cabin", "red"), ("snow_cabin", "ochre", "flat")),
             (("snow_cat", "red"), ("snow_cat", "orange"), ("truck", "teal")),
         ),
+        # A camp that a mech walked through, so not every stop is the same one.
+        (
+            (("bent_mast", "red"), ("tall_tank", "ochre", "flat"), ("tall_tank", "bone", "flat")),
+            (("snow_cabin", "orange", "flat"), ("snow_cabin", "teal"), ("snow_cabin", "red", "flat"), ("snow_cabin", "orange", "flat")),
+            (("box", "teal"), ("snow_cat", "ochre", "flat"), ("box", "red"), ("box", "ochre"), ("truck", "orange")),
+        ),
     ),
     "crevasse": (
         (
