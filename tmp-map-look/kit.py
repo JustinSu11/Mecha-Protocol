@@ -28,8 +28,14 @@ GROW, LETTERS = 2.5, 190_000
 # What isn't uploaded yet and comes from memory (`screens`, `cars` and `plates` in main.luau), as the first arena's plugin names it.
 PICTURES = (*(f"screen{i}" for i in range(1, 5)), "crowd", "cars_color", "cars_normal", "plate", "sand1", "sand2")
 # Around the front mech of a picture, in studs of the game: nothing stands and no ground is steep this close. Nothing higher
-# than TALL is between it and the camera, and in `hero` the ground under its feet is level.
-CLEAR, STEEP, TALL, FEET, LEVEL = 45, 25, 40, 30, 4
+# than TALL is between it and the camera. In `hero` the ground under its four feet, FOOT from its middle each way, differs by
+# at most LEVEL.
+CLEAR, STEEP, TALL, FOOT, LEVEL = 45, 25, 40, 35, 4
+# Sight goes through cubes this wide, in studs of the game, that something standing is in: finer than any rock, and coarse
+# enough that the places sampled on a mesh leave no holes. Pieces with these names are rock.
+CUBE, ROCKS = 8, re.compile("Cliff|Face|Boulder|Rubble|Bank|[Rr]ock")
+# A mech with its guns, in studs of the game: half as wide, and how high.
+BODY, HIGHEST = 45, 105
 # Half of how wide a mech is, in studs of the game: this far it stays from the solid boxes of a place.
 HALF = 45
 import folders  # noqa: E402
@@ -137,10 +143,24 @@ def shown(name, x, y, turned, up, tip, wide, mechs, high=None):
     )
 
 
+def cubes(places):
+    """The number of the cube that each place of the game is in."""
+    x, y, z = (np.floor(places[..., k] / CUBE).astype(np.int64) + 4096 for k in range(3))
+    return (x << 26) | (y << 13) | z
+
+
+def big_one(pieces):
+    """The landmark's model."""
+    return next(model for model in pieces["models"] if model["group"] == "fixed" and not model["name"].endswith("Camp"))
+
+
 def tops(pieces, models, shared):
     """How high anything stands over the ground, in studs of the game, on the grid of scene.HIGH: what always stands and the
     wrecks that the pictures roll. `shared` is the first arena's plugin, for the meshes that all maps have. Plants, litter and
-    what lies flat are in nobody's way."""
+    what lies flat are in nobody's way.
+
+    Also for sight: the cubes that the landmark ("mark"), rock ("rock") and all else ("other") are in, places on the landmark,
+    and places on what stands of the wreck on each site."""
     high, step = np.zeros_like(scene.HIGH), 2 * scene.R / (len(scene.HIGH) - 1)
     blob = zstandard.ZstdDecompressor().decompress(base64.b64decode(shared["meshes"]))
     about = r'name = "([^"]+)", at = (\d+), corners = (\d+), triangles = (\d+), size = Vector3.new\(([^)]+)\)'
@@ -148,6 +168,8 @@ def tops(pieces, models, shared):
     kept, random = np.load(RUN / "meshes.npz"), np.random.default_rng(1)
     models = {model["name"]: model for model in models}
     cache = {}
+    filled = {"mark": [], "rock": [], "other": []}
+    mark, own, big = [], {}, big_one(pieces)["name"]
 
     def points(name):
         """Places all over one mesh, around its middle."""
@@ -173,21 +195,31 @@ def tops(pieces, models, shared):
             cache[name] = a + (b - a) * u[:, None] + (c - a) * v[:, None]
         return cache[name]
 
-    def stand(place, at, turn):
+    def stand(place, at, turn, kind="other", site=None):
         model = models.get(place["piece"])
         if not model or model["group"] in ("plant", "litter", "track", "mark"):
             return
         frame = np.array(place["at"], float)
         here, turned = at + turn @ frame[:3], turn @ frame[3:].reshape(3, 3)
         scale = np.array(place.get("scale", (1, 1, 1)), float)
+        if place["piece"].startswith(big):
+            kind = "mark"
+        elif kind == "other" and ROCKS.search(place["piece"]):
+            kind = "rock"
         for mesh in model["meshes"]:
             places = here + (points(mesh["name"]) + mesh["middle"]) * scale @ turned.T
+            of = "rock" if kind == "other" and ROCKS.search(mesh["name"]) else kind
+            filled[of].append(np.unique(cubes(places)))
+            if place["piece"] == big:
+                mark.append(places[:: max(len(places) // 200, 1)])
+            elif site is not None and of == "other":
+                own.setdefault(site, []).append(places[:: max(len(places) // 8, 1)])
             x, y = places[:, 0] / GROW, -places[:, 2] / GROW
             inside = np.maximum(np.abs(x), np.abs(y)) < scene.R
             row, column = (np.round((v[inside] + scene.R) / step).astype(int) for v in (y, x))
             np.maximum.at(high, (row, column), places[inside, 1] - scene.HIGH[row, column])
         for thing in model.get("small", []) + model.get("rocks", []):
-            stand(thing, here, turned)
+            stand(thing, here, turned, kind, site)
 
     for place in pieces["fixed"]:
         stand(place, np.zeros(3), np.eye(3))
@@ -195,8 +227,75 @@ def tops(pieces, models, shared):
         x, y = scene.LAND["sites"][site][:2]
         at = x * GROW, scene.HIGH[round((y + scene.R) / step), round((x + scene.R) / step)], -y * GROW
         c, s = math.cos(math.radians(turned[1])), math.sin(math.radians(turned[1]))
-        stand({"piece": turned[0], "at": [*at, c, 0, s, 0, 1, 0, -s, 0, c]}, np.zeros(3), np.eye(3))
-    return high
+        stand({"piece": turned[0], "at": [*at, c, 0, s, 0, 1, 0, -s, 0, c]}, np.zeros(3), np.eye(3), site=site)
+    filled = {kind: np.unique(np.concatenate(found or [np.empty(0, np.int64)])) for kind, found in filled.items()}
+    return high, filled, np.concatenate(mark), {site: np.concatenate(found) for site, found in own.items()}
+
+
+def eye_at(x, y, up):
+    """A camera over a place of the plan, in studs of the game."""
+    return np.array((x, scene.ground(x, y) + up, -y)) * GROW
+
+
+def frame(turned, tip, wide):
+    """Ahead, right and up of a 16:9 camera, the last two as long as to the edge of the picture one stud ahead."""
+    a, b = math.radians(turned), math.radians(tip)
+    ahead = np.array((math.cos(a) * math.cos(b), math.sin(b), -math.sin(a) * math.cos(b)))
+    right = np.cross(ahead, (0, 1, 0)) / math.cos(b)
+    half = math.tan(math.radians(wide / 2))
+    return ahead, right * half, np.cross(right, ahead) * half * 9 / 16
+
+
+def on_screen(eye, view, places):
+    """Where places are in the picture, -1 to 1 from edge to edge, the middle at 0."""
+    ahead, right, over = view
+    far = np.maximum((places - eye) @ ahead, 1e-6)
+    return (places - eye) @ right / (right @ right) / far, (places - eye) @ over / (over @ over) / far
+
+
+def sight(eye, places, filled, kinds, short=CUBE * 1.5):
+    """Which places the camera sees past the ground and these kinds of things. What is `short` studs before a place does not
+    count: that is the thing itself."""
+    ways = places - eye
+    far = np.linalg.norm(ways, axis=1)
+    share = np.arange(0, far.max(), CUBE / 2) / far[:, None]
+    spots = eye + ways[:, None] * share[..., None]
+    step, last = 2 * scene.R / (len(scene.HIGH) - 1) * GROW, len(scene.HIGH) - 1
+    column = np.clip(np.round((spots[..., 0] + scene.R * GROW) / step).astype(int), 0, last)
+    row = np.clip(np.round((scene.R * GROW - spots[..., 2]) / step).astype(int), 0, last)
+    hit = spots[..., 1] < scene.HIGH[row, column]
+    keys = cubes(spots)
+    for kind in kinds:
+        if len(filled[kind]):
+            at = np.minimum(np.searchsorted(filled[kind], keys), len(filled[kind]) - 1)
+            hit |= filled[kind][at] == keys
+    return ~(hit & (share < 1 - short / far[:, None])).any(1)
+
+
+def mech_places(x, y, floor=None):
+    """Places all over a mech that stands there."""
+    floor = scene.ground(x, y) if floor is None else floor
+    foot = np.array((x, floor, -y)) * GROW
+    return foot + [(a, b, c) for a in (-30, 0, 30) for b in (15, 45, 75, HIGHEST) for c in (-30, 0, 30)]
+
+
+def whole(eye, view, x, y):
+    """Whether a mech that stands there is in the picture from its feet to its head."""
+    foot = np.array((x, scene.ground(x, y), -y)) * GROW
+    box = foot + [(a, b, c) for a in (-BODY, BODY) for b in (-4, HIGHEST) for c in (-BODY, BODY)]
+    across, up = on_screen(eye, view, box)
+    return np.abs(across).max() < 0.97 and np.abs(up).max() < 0.97
+
+
+def level(x, y, turned):
+    """Whether the ground under all four feet of a mech is as high."""
+    a = math.radians(turned)
+    ahead, aside = (
+        (math.cos(a) * FOOT / GROW, math.sin(a) * FOOT / GROW),
+        (math.sin(a) * FOOT / GROW, -math.cos(a) * FOOT / GROW),
+    )
+    feet = [(x + i * ahead[0] + j * aside[0], y + i * ahead[1] + j * aside[1]) for i in (-1, 1) for j in (-1, 1)]
+    return np.ptp(np.concatenate([disk(scene.HIGH, *spot, 10) for spot in [*feet, (x, y)]])) <= LEVEL
 
 
 def wrecked():
@@ -229,15 +328,28 @@ def clear(high, steep, eye, mech):
     return all(disk(high, *spot, 20).max() <= TALL for spot in way)
 
 
-def place_spot(high, steep, was):
-    """scene.place_view() as it was, or the nearest like it where the mech has room: a camera and its heading."""
+def place_shares(eye, view, x, y, things, filled):
+    """How much of a place the camera sees, and how much of what is in the middle half of the picture it sees past rock."""
+    spots = [(x + a, y + b) for a in range(-100, 101, 25) for b in range(-100, 101, 25)]
+    places = np.array([(a * GROW, scene.ground(a, b) * GROW + 12, -b * GROW) for a, b in spots])
+    if things is not None:
+        places = np.concatenate((places, things[:: max(len(things) // 150, 1)]))
+    across, up = on_screen(eye, view, places)
+    middle = (np.abs(across) <= 0.5) & (np.abs(up) <= 0.5)
+    seen = sight(eye, places, filled, ("rock", "mark"), 40)
+    return seen.mean(), seen[middle].mean() if middle.any() else 0.0
+
+
+def place_spot(high, steep, was, filled, own, wide):
+    """scene.place_view() as it was, or the nearest like it where the front mech has room and is whole in the picture, and no
+    rock stands before the place in the middle of it: a camera, its heading, and how far ahead of it the mech stands."""
     back, up, far = scene.arena_places.CAMERA_BACK, scene.arena_places.CAMERA_UP, scene.PLACE_FROM
     height = footing.raised(scene.H, np.load(RUN / "solids.npy"))
     at = lambda a, x, y: a[round((y + scene.R) / scene.CELL), round((x + scene.R) / scene.CELL)]
     paint = np.isin(scene.PAINT, (scene.arena_export.ROCK, scene.arena_export.SECOND))
     wet = np.pad(paint, ((0, 1), (0, 1)), mode="edge")
     found = []
-    for x, y, *_ in scene.LAND["sites"]:
+    for site, (x, y, *_) in enumerate(scene.LAND["sites"]):
         for turned in range(0, 360, 5):
             for d in (far, far - 40, far + 40, far - 80, far + 80):
                 east, north = math.cos(math.radians(turned)), math.sin(math.radians(turned))
@@ -245,8 +357,9 @@ def place_spot(high, steep, was):
                 off = abs((turned - was[2] + 180) % 360 - 180)
                 score = math.hypot(ex - was[0], ey - was[1]) / 100 + off / 30 + abs(d - far) / 80
                 if math.hypot(ex, ey) <= 2850:
-                    found.append((score, ex, ey, turned, x, y))
-    for _, ex, ey, turned, x, y in sorted(found):
+                    found.append((score, ex, ey, turned, x, y, site))
+    best = None
+    for _, ex, ey, turned, x, y, site in sorted(found):
         east, north = math.cos(math.radians(turned)), math.sin(math.radians(turned))
         eye, d = scene.ground(ex, ey) + up, math.hypot(x - ex, y - ey)
         share = np.linspace(0, 0.8, 60)
@@ -257,10 +370,26 @@ def place_spot(high, steep, was):
         fan = [(r, math.radians(turned + w)) for r in range(30, 230, 20) for w in range(-36, 37, 12)]
         if sum(low(height, *spot) - low(scene.H, *spot) > 16 for spot in fan) > 5:
             continue
-        mech = ex + back * east, ey + back * north
-        if not at(wet, *mech) and clear(high, steep, (ex, ey), mech):
-            return ex, ey, turned
-    raise ValueError("no spot for the picture `place`")
+        lens, view = eye_at(ex, ey, up), frame(turned, -12, wide)
+        for ahead in (back, back + 15, back + 30, back + 45):  # farther off where it would be cut at the lower edge
+            mech = ex + ahead * east, ey + ahead * north
+            if (
+                not at(wet, *mech)
+                and whole(lens, view, *mech)
+                and clear(high, steep, (ex, ey), mech)
+                and sight(lens, mech_places(*mech), filled, ("rock", "other", "mark")).mean() >= 0.9
+            ):
+                break
+        else:
+            continue
+        seen, middle = place_shares(lens, view, x, y, own.get(site), filled)
+        if best is None or (middle, seen) > best[0]:
+            best = (middle, seen), (ex, ey, turned, ahead)
+        if middle >= 0.98 and seen >= 0.6:
+            return ex, ey, turned, ahead
+    if best is None:
+        raise ValueError("no spot for the picture `place`")
+    return best[1]
 
 
 def solids(pieces, models):
@@ -295,7 +424,7 @@ def free(boxes, x, y, floor):
 
 def views(pieces, models, shared):
     """The cameras of scene.py, with the mechs in them."""
-    high = tops(pieces, models, shared)
+    high, filled, mark, own = tops(pieces, models, shared)
     step = 2 * scene.R / (len(scene.HIGH) - 1) * GROW
     steep = np.degrees(np.arctan(np.hypot(*np.gradient(scene.HIGH, step))))
     ground, back, up = scene.ground, scene.arena_places.CAMERA_BACK, scene.arena_places.CAMERA_UP
@@ -307,67 +436,92 @@ def views(pieces, models, shared):
         east, north = way(turned)
         text += shown(f"lift{lift}", x - back * east, y - back * north, turned, up, -12, wide_open, [(x, y, turned)])
     x, y, _, was = scene.place_view()
-    before = studs(x + back * way(was)[0], y + back * way(was)[1])
-    x, y, turned = place_spot(high, steep, (x, y, was))
+    x, y, turned, ahead = place_spot(high, steep, (x, y, was), filled, own, wide_open)
     east, north = way(turned)
-    print(MAP, "place: mech was at", before, "and is at", studs(x + back * east, y + back * north))
-    cast = [(x + back * east, y + back * north, turned)]
+    cast = [(x + ahead * east, y + ahead * north, turned)]
+    lens, view = eye_at(x, y, up), frame(turned, -12, wide_open)
     boxes = list(solids(pieces, models))
     near = sorted(
-        ((a, b) for a in range(-120, 121, 30) for b in range(-150, 151, 30)), key=lambda shift: math.hypot(*shift)
+        ((a, b) for a in range(-240, 241, 30) for b in range(-300, 301, 30)), key=lambda shift: math.hypot(*shift)
     )
     for d, u, h in ((210, -70, 30), (260, 90, 200), (400, -120, 170)):
         for ahead, aside in near:
             px, py = x + east * (d + ahead) + north * (u + aside), y + north * (d + ahead) - east * (u + aside)
             apart = all(math.hypot(px - mx, py - my) > 2 * HALF / GROW for mx, my, _ in cast)
-            if apart and abs(ground(px, py) - ground(x, y)) < 90 and free(boxes, px, py, ground(px, py) * GROW):
+            if (
+                apart
+                and abs(ground(px, py) - ground(x, y)) < 90
+                and free(boxes, px, py, ground(px, py) * GROW)
+                and disk(high, px, py, HALF).max() <= 6  # houses and tanks of the place have no solid boxes
+                and whole(lens, view, px, py)
+                and sight(lens, mech_places(px, py), filled, ("rock", "mark")).mean() >= 0.7
+            ):
                 cast.append((px, py, turned + h))
                 break
     text += shown("place", x, y, turned, up, -12, wide_open, cast)
 
     x, y, up, tx, ty, tz = HERO[MAP]
-    fov, z, dist = scene.FOV.get(MAP, 66), ground(x, y) + up, math.hypot(tx - x, ty - y)
-    turned, half = math.degrees(math.atan2(ty - y, tx - x)), math.tan(math.radians(scene.FOV.get(MAP, 66) / 2))
-    big = next(model for model in pieces["models"] if model["group"] == "fixed" and not model["name"].endswith("Camp"))
+    fov = scene.FOV.get(MAP, 66)
+    half = math.tan(math.radians(fov / 2))
+    big = big_one(pieces)
     base = next(place["at"][1] for place in pieces["fixed"] if place["piece"] == big["name"])
     kept = np.load(RUN / "meshes.npz")
     tall = max(mesh["middle"][1] + np.ptp(kept[mesh["name"] + ".places"][:, 1]) / 2 for mesh in big["meshes"])
-    top = math.atan2((base + tall) / GROW - z, dist * 0.9)
-    tip = max(math.atan2(tz - z, dist) * 0.5, top - math.atan(half * 9 / 16) * 0.86)
-    tip = min(max(math.degrees(tip), -4), 9)
+    upper = mark[mark[:, 1] > base + tall / 3]
+    upper = upper[np.random.default_rng(1).choice(len(upper), min(len(upper), 200), replace=False)]
     height = footing.raised(scene.H, np.load(RUN / "solids.npy"))
     at = lambda a, b: height[round((b + scene.R) / scene.CELL), round((a + scene.R) / scene.CELL)]
-    east, north = way(turned)
-    spots, old, cx, cy = [], [], x, y
-    # Where the mech has room nowhere in the view, the camera steps ahead or to the side, as little as it can.
-    steps = [(a, b) for a in range(-200, 321, 40) for b in range(-200, 201, 40)]
+    cx, cy, best, tries = x, y, None, 0
+    # Where the landmark is hidden or the mech has no room, the camera takes the nearest spot that will do.
+    steps = [(a, b) for a in range(-400, 401, 40) for b in range(-400, 401, 40)]
     for ahead, aside in sorted(steps, key=lambda step: math.hypot(*step)):
+        east, north = way(math.degrees(math.atan2(ty - cy, tx - cx)))
         x, y = cx + east * ahead - north * aside, cy + north * ahead + east * aside
-        z = ground(x, y) + up
-        for d in range(160, 1301, 10):
-            if d > 720 and spots:  # so far away only where nothing closer shows a mech
+        if max(abs(x), abs(y)) > 2900:
+            continue
+        z, dist = ground(x, y) + up, math.hypot(tx - x, ty - y)
+        turned = math.degrees(math.atan2(ty - y, tx - x))
+        east, north = way(turned)
+        top = math.atan2((base + tall) / GROW - z, dist * 0.9)
+        tip = max(math.atan2(tz - z, dist) * 0.5, top - math.atan(half * 9 / 16) * 0.86)
+        tip = min(max(math.degrees(tip), -4), 9)
+        lens, view = eye_at(x, y, up), frame(turned, tip, fov)
+        # Nothing right in front of the camera.
+        ways = [
+            view[0] + view[1] * a + view[2] * b for a in np.linspace(-0.9, 0.9, 9) for b in np.linspace(-0.6, 0.9, 6)
+        ]
+        if sight(lens, lens + 250 * np.array(ways), filled, ("rock", "other", "mark"), 0).mean() < 0.95:
+            continue
+        seen = sight(lens, upper, filled, ("rock", "other")).mean()
+        tries += best is not None
+        if tries > 60:  # a mech that is far off will do, when no camera this near has one close by
+            break
+        spots = []
+        for d in range(160, 721, 10):
+            if d > 440 and spots:  # so far away only where nothing closer shows a mech
                 break
             for u in (-0.55, 0.55, -0.48, 0.48, -0.4, 0.4, -0.31, 0.31, -0.22, 0.22, -0.11, 0.11, 0):
                 px, py = x + east * d + north * u * half * d, y + north * d - east * u * half * d
-                foot = ground(px, py)
-                line = [
-                    at(x + (px - x) * t, y + (py - y) * t) - (z + (foot + 20 - z) * t)
-                    for t in np.linspace(0.1, 0.9, 30)
-                ]
-                low = math.degrees(math.atan2(foot - z, d)) > tip - math.degrees(math.atan(half * 9 / 16)) * 0.84
-                if max(line) < 0 and low and at(px, py) < foot + 6:
-                    spot = abs(d - 220) / 160 + abs(abs(u) - 0.52), px, py, turned - (16 if u > 0 else -16)
-                    # What was chosen before: from fewer places, without the room.
-                    if not (ahead or aside) and d % 20 == 0 and abs(u) in (0.55, 0.4, 0.22) and (d <= 720 or not old):
-                        old.append(spot)
-                    level = np.ptp(disk(scene.HIGH, px, py, FEET)) <= LEVEL
-                    if level and clear(high, steep, (x, y), (px, py)):
-                        spots.append(spot)
-        if spots:
+                foot, heading = ground(px, py), turned - (16 if u > 0 else -16)
+                if at(px, py) < foot + 6 and whole(lens, view, px, py) and level(px, py, heading):
+                    spots.append((abs(d - 220) / 160 + abs(abs(u) - 0.52), px, py, heading))
+        for spot in sorted(spots):
+            px, py = spot[1:3]
+            if clear(high, steep, (x, y), (px, py)) and (
+                sight(lens, mech_places(px, py), filled, ("rock", "other", "mark")).mean() >= 0.9
+            ):
+                # The landmark counts first, then a mech that is near enough to be seen well.
+                near_by = math.hypot(px - x, py - y) <= 440
+                rank = min(seen, 0.85), near_by
+                if best is None or rank > best[0]:
+                    best = rank, x, y, turned, tip, spot[1:]
+                break
+        if best is not None and best[0] >= (0.85, True):
             break
-    print(MAP, "hero: mech was at", studs(*min(old)[1:3]) if old else None, end=" ")
-    print("and is at", studs(*min(spots)[1:3]) if spots else None)
-    text += shown("hero", x, y, turned, up, tip, fov, [min(spots)[1:]] if spots else [])
+    if best is None:
+        raise ValueError("no spot for the picture `hero`")
+    _, x, y, turned, tip, mech = best
+    text += shown("hero", x, y, turned, up, tip, fov, [mech])
     cast = [
         (a, b, 60 * k) for k, (a, b) in enumerate(((-1400, -900), (900, -1500), (1500, 500), (-700, 900), (300, -600)))
     ]
