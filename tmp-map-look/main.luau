@@ -246,7 +246,7 @@ local function plates(yard, dust)
 		if item:IsA("Decal") and item.Name == "LiftPlate" then
 			item.ColorMapContent = floor
 			count += 1
-		elseif item:IsA("Decal") and item.Name == "Sand" and item.Parent.Name == "LiftSand" then
+		elseif item:IsA("Decal") and (item.Name == "LiftSand" or item.Parent.Name == "LiftSand") then
 			item.ColorMapContent = sand[tonumber(string.match(item.Texture, "%d+$")) - 1]
 		end
 	end
