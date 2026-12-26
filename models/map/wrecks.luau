@@ -40,6 +40,8 @@ local SHADED = 0.72
 local MESH_RED = Vector3.new(0.98, 0.9, 0.81)
 -- What the color of old concrete is mixed from, with the ground of the map (a tint: it darkens the picture of the slabs).
 local SLAB = Color3.fromRGB(128, 128, 128)
+-- The same for the broken slabs around a lift: the gray of its curb.
+local APRON = Color3.fromRGB(71, 79, 86)
 -- Where a quarry cut into the rock, it's fresh and pale (STONE in draw.py).
 local STONE = Color3.fromRGB(178, 164, 138)
 -- The walls of a cut step, one row in them and the lowest one. They are darker than its top, or nobody sees where a step ends.
@@ -372,6 +374,10 @@ return function(
 			if mesh.paint == "paving" and list.colors then
 				-- The bright slabs around a lift looked like bathroom tiles: they are old concrete under the map's dust.
 				own.Color = dustColor:Lerp(SLAB, 0.3)
+			end
+			if mesh.paint == "apron" and list.colors then
+				-- In the first arena's brown these slabs lay on snow and moss like sheets of cardboard.
+				own.Color = dustColor:Lerp(APRON, 0.6)
 			end
 			if list.colors and not (item.name:find("^Stadium") or item.name:find("^LiftFrame")) then
 				-- What has lain there for years is dirty with the map's own dust. Clean and pale, the dead mechs, the houses and the
