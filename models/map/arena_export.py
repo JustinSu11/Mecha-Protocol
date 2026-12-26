@@ -22,6 +22,7 @@ looks like the first arena's. From wrecks.json come the footprints, which arena_
 import base64
 import json
 import pathlib
+import re
 import sys
 
 import numpy as np
@@ -58,19 +59,32 @@ AMONG, LEDGE, OVER = 96, 40, 10
 # How much darker than open sand each kind of ground is.
 # The painted shade is lighter than Roblox's own, because near the camera that one lies on top of it.
 DARKNESS = {CRUST: 0.12, DUST: 0, PATCH: 0.07, RUT: 0.14, ROAD: 0.22, GRAVEL: 0.06, SHADE: 0.2, DARKEST: 0.36}
-# The second ground of a map without colors of its own: cracked red earth, in the place of the loosest sand, with small patches
-# of gravel around it. It covers this share of the open sand, in areas of 150 to 400 studs of the game, which are PATCHY studs of the
-# map wide, and wherever people built something.
-EARTH, EARTH_SHARE, PATCHY = CRUST, 0.38, 110
-# Trodden earth reaches this far around a wreck site, in studs of the map, and then thins out in patches.
-TRODDEN, THINNING = 290, 120
+# A map without colors of its own has four other grounds in wide areas between its sand, or from the air it is one even orange: cracked
+# red earth, dark gravel, a pale salt pan and dry grass. They take the places of kinds that such a map doesn't need: the band along
+# the roads is of the same gravel, and what drives there leaves no paler tracks.
+EARTH, STONY, PAN, STEPPE = CRUST, PATCH, RUT, SECOND
+# The material and the color of three of them. All others are as arena_ground.luau lists them. Next to the open sand they have to
+# differ in hue more than in brightness: the salt is only 12% brighter, because Roblox shows it at three quarters of white.
+WIDE_LOOKS = {STONY: ("Ground", (106, 91, 72)), PAN: ("Salt", (139, 122, 98)), STEPPE: ("Grass", (117, 101, 61))}
+# About how wide an area is, in studs of the map: 1,500 to 2,500 studs of the game. Between any two of them lies sand, this wide as a
+# share of that. Smaller patches of other colors look like camouflage.
+AREA, BETWEEN = 720, 0.2
+# A place has a ground of its own this far around its middle, 1.3 times as far as its things stand, in studs of the map.
+TRODDEN = 377
+# How much of the open ground is overgrown at the feet of rocks, along the roads and around the lifts. put_plants (arena_places.py)
+# puts its plants there. From afar a plant is too thin to see, and only the ground below it shows.
+OVERGROWN = 0.055
 # Where the painted shadows point to the sun, as east, north and up: the sun at 9.6 o'clock and latitude 0. All skies have theirs
 # on this side and about as high (Skies.luau), so one painted shadow fits them all. Far away Roblox casts none.
 SUN = (0.539, 0.399, 0.742)
-# A shadow is at most this long, so no spire darkens a whole valley. In studs of the game.
-SHADOW = 420
+# How far a shadow is followed, in studs of the game: as far as that of a rock as high as HIGHEST reaches. It ended at 420 before, so
+# from the air the largest rocks, 900 studs over the ground, had the shadows of small ones.
+SHADOW = 1610
 # How soft the edge of a shadow is, in cells of the map, and how wide the dark line along the foot of a large thing is.
 SOFT_EDGE, CONTACT = 1.4, 1.0
+# How much of the sun is gone where the edge of a shadow begins, and where its core does. The edge is a little over one cell wide. With
+# the core at 0.88 it was two, and a shadow less than 44 studs of the game wide, such as a steel wall's, was all pale edge.
+EDGE, CORE = 0.35, 0.7
 # Roblox draws its own shadows this far around the camera, measured in Studio on 2026-12-26. At the start of a match the camera is
 # this far behind the middle of a lift. In studs of the map.
 OWN_SHADOWS, BEHIND = 490 / GROW, 200 / GROW
@@ -83,7 +97,8 @@ WORN = ((CRUST, 0), (DUST, 0.2), (PATCH, 0.43), (RUT, 0.6), (ROAD, 0.78))
 MAIN, SIDE = (92, 46), (44, 0)
 # Half of a main route, in studs of the map: 120 studs of the game wide. Only these few are dark, so the eye has lines to follow from
 # the air: the longest road, and from the middle of the arena one way to each side of it. TRACK is half of the way to a wreck.
-ROUTE, TRACK = 24, 12
+# A route that ends in the open gets thinner over the last ENDS studs of the map, 170 in the game.
+ROUTE, TRACK, ENDS = 24, 12, 68
 RUT_AT, RUT_WIDE = 10, 3.4
 # How deep the ruts are, and how high the earth beside them and beside the road is at most.
 DEEP, LIP, BANK = 2.2, 0.8, 3.2
@@ -196,8 +211,9 @@ def rutted(height, roads, pads, sites):
 
 
 def routes(roads, lifts=()):
-    """Points every few studs along the main routes. They run on the roads, joined where two roads meet, so none has a gap: the longest road,
-    and four ways from the middle of the arena that together pass as many lifts as they can."""
+    """Points every few studs along the main routes, and how wide the route is there, from 0 to 1. They run on the roads, joined where two
+    roads meet, so none has a gap: the longest road, and four ways from the middle of the arena that together pass as many lifts as
+    they can. Where one ends in the open, it gets thinner, or it is a blob in the middle of nowhere."""
     points = roads[:, :2]
     tree = cKDTree(points)
     same = roads[1:, 2] == roads[:-1, 2]
@@ -234,8 +250,18 @@ def routes(roads, lifts=()):
     for _ in range(4):
         # Where no way passes another lift, the one that opens up the most new road counts.
         used |= max(ways, key=lambda way: (passed(used | way).sum(), len(way - used)))
+    used = {(min(step), max(step)) for step in used}
+    # The ends of the whole net, but not those at a lift, and how far each point is from the nearest one along the routes.
+    count = np.bincount(np.array(list(used)).ravel(), minlength=len(points))
+    ends = [i for i in np.flatnonzero(count == 1) if not len(pads) or np.hypot(*(pads - points[i]).T).min() > LIFT + ROUTE + RING]
+    wide = np.ones(len(points))
+    if ends:
+        a, b = np.array(sorted(used)).T
+        net = sparse.csr_matrix((np.hypot(*(points[a] - points[b]).T) + 0.01, (a, b)), (len(points),) * 2)
+        wide = np.clip(csgraph.dijkstra(net, directed=False, indices=ends, min_only=True) / ENDS, 0, 1)
     share = np.linspace(0, 1, 12)[:, None]
-    return np.concatenate([points[i] + share * (points[j] - points[i]) for i, j in used])
+    line = np.c_[points, wide]
+    return np.concatenate([line[i] + share * (line[j] - line[i]) for i, j in sorted(used)])
 
 
 def footprints(shape, listed, hung=None):
@@ -318,8 +344,8 @@ def shade(height, rock, tall=None, hung=None):
     soft = ndimage.gaussian_filter(cast(ground, tall, hung).astype(float), SOFT_EDGE)
     soft += noise(height.shape, 30, 53) * 0.04
     kind = np.zeros(height.shape, np.uint8)
-    kind[soft > 0.4] = SHADE
-    kind[soft > 0.88] = DARKEST
+    kind[soft > EDGE] = SHADE
+    kind[soft > CORE] = DARKEST
     kind[foot_line(height, rock, tall)] = DARKEST
     return kind
 
@@ -390,7 +416,8 @@ def paint(
         coarse |= (away > half) & (away < half + 26) & (half > 20) & (noise(shape, 40, 33) > 1.1)
     # The wind left sand against a lift, or the earth of the roads. What drives onto it wore the ground around it down, and a way of
     # its own leads from one of its sides to the road.
-    rough = noise(shape, 40, 41) * 3 + noise(shape, 14, 42) * 1.2
+    # Its edge is torn, or the lifts are a field of equal squares from the air.
+    rough = noise(shape, 40, 41) * 6 + noise(shape, 14, 42) * 3.5
     tongue = np.maximum(noise(shape, 110, 43) * 34 + 6, 0) + noise(shape, 26, 44) * 3
     for x, y, turned in lifts:
         a = np.radians(turned)
@@ -457,11 +484,20 @@ def paint(
     strip = ndimage.binary_dilation(gravel, iterations=2)
     kind[gravel & ~mixed] = DUST
     kind[mixed & strip & ~rock] = GRAVEL
+    ways = routes(roads, lifts)
+    away, which = nearest(ways[:, :2])
+    away += noise(shape, 110, 1) * 4 + noise(shape, 26, 12) * 1.5
+    half = ROUTE * ways[which, 2]
     if not own:
+        kind[(kind == RUT) | (kind == SECOND)] = ROAD
+        # The gravel beside a road lies in heaps with gaps: as one band it was a gray line around every road and lift.
+        kind[(kind == PATCH) & (noise(shape, 18, 73) + noise(shape, 7, 74) * 0.6 < 0.25)] = DUST
         second_ground(kind, rock, hollow, roads, sites)
-    away = nearest(routes(roads, lifts))[0] + noise(shape, 110, 1) * 4 + noise(shape, 26, 12) * 1.5
+        overgrow(kind, rock, height, np.minimum(away - half, nearest(roads[:, :2])[0] - MAIN[1]), lifts)
+        # Its edge is torn: tongues and islands of what lies beside it, 20 to 50 studs of the game wide.
+        away += noise(shape, 14, 71) * 3.5 + noise(shape, 7, 72) * 2.5
     # A main route of a map without colors of its own is as dark as a road, or nobody sees it from the air.
-    kind[away < ROUTE] = RUT if own else ROAD
+    kind[away < half] = RUT if own else ROAD
     if second is not None:
         kind[second] = SECOND
     hung = np.full(shape, np.inf), np.full(shape, -np.inf)
@@ -491,38 +527,66 @@ def paint(
 
 
 def second_ground(kind, rock, hollow, roads, sites):
-    """Puts red earth and gravel over a part of the open sand: more in hollows, at the feet of rocks, along the ways and around
-    the wreck sites, so that one sees from afar that a place is near. Dunes stay sand."""
+    """Puts four other grounds over the open sand, in areas so wide that one sees them from the air: red earth, dark gravel, a pale salt
+    pan and dry grass, with sand between them. Each place has the one around it that is the rarest there, so one sees from afar where
+    it is."""
     shape = kind.shape
     axis = (np.arange(shape[0]) + 0.5) * CELL - RADIUS
-    cells = np.c_[np.tile(axis, shape[0]), np.repeat(axis, shape[1])]
-
-    def far_from(points):
-        return cKDTree(points).query(cells, workers=-1)[0].reshape(shape)
-
-    open_ = ~rock & np.isin(kind, (DUST, PATCH)) & (np.hypot(*cells.T).reshape(shape) < RADIUS)
-    score = noise(shape, PATCHY, 101) + noise(shape, PATCHY / 3, 102) * 0.2 + hollow * 0.7
-    score += np.clip(1 - (ndimage.distance_transform_edt(~rock) * CELL - 10) / 70, 0, 1) * 0.8
-    score += np.clip(1 - (far_from(roads[:, :2]) - 60) / 70, 0, 1) * 0.5
-    if len(sites):
-        ring = far_from(np.array([site[:2] for site in sites]))
-        ring += noise(shape, 120, 105) * 48 + noise(shape, 40, 106) * 24
-        score += np.clip((TRODDEN + THINNING - ring) / THINNING, 0, 1) * 4
-    least = np.quantile(score[open_], 1 - EARTH_SHARE)
-    # Under 180 cells, or 135 studs of the game, a patch is a speck, and many of them together are camouflage.
-    core = without_specks(score + noise(shape, 16, 103) * 0.12 > least, 180)
-    # The border is ragged: small patches of gravel, which is between sand and earth in color, or the edge looks cut out.
-    fringe = (score + noise(shape, 12, 104) * 0.55 > least - 0.2) & ndimage.binary_dilation(core, iterations=6)
-    kind[fringe & ~core & open_] = GRAVEL
-    kind[core & open_] = EARTH
+    east, north = np.meshgrid(axis, axis)
+    open_ = ~rock & np.isin(kind, (DUST, PATCH)) & (np.hypot(east, north) < RADIUS)
+    # Dunes are loose sand, and salt stays where water stood. The small waves make a strip of islands along each border, 60 to 120 studs
+    # of the game wide: a clean line looks cut out.
+    torn = lambda seed: noise(shape, 22, seed) * 0.05 + noise(shape, 9, seed + 1) * 0.045
+    first = noise(shape, AREA, 131) + torn(103)
+    second = noise(shape, AREA, 132) + hollow * 0.15 + torn(105)
+    deep = np.minimum(np.abs(first), np.abs(second)) - BETWEEN
+    areas = {(True, True): PAN, (True, False): STEPPE, (False, True): STONY, (False, False): EARTH}
+    area = np.full(shape, DUST, np.uint8)
+    for (right, up), ground in areas.items():
+        area[(deep > 0) & ((first > 0) == right) & ((second > 0) == up)] = ground
+    # Gravel is between sand and earth in color, so it lies on both sides of that border.
+    area[(np.abs(deep + noise(shape, 12, 104) * 0.05) < 0.05) & (first < 0)] = GRAVEL
+    for x, y, *_ in sites:
+        far = np.hypot(east - x, north - y)
+        around = area[(far > TRODDEN) & (far < TRODDEN * 1.6) & open_]
+        rare = min((EARTH, STONY, PAN), key=lambda ground: (around == ground).sum())
+        # Its edge runs in bays and tongues, or from the air every place lies on a coin.
+        far += noise(shape, 170, 112) * 55 + noise(shape, 60, 107) * 26 + noise(shape, 24, 108) * 10 + noise(shape, 9, 109) * 5
+        area[far < TRODDEN] = rare
     # Stones lie in it here and there, or a large area of one color looks like a spill of paint.
-    kind[without_specks(noise(shape, 34, 107) + noise(shape, 10, 108) * 0.5 > 1.25, 6) & core & open_] = GRAVEL
+    stones = without_specks(noise(shape, 34, 110) + noise(shape, 10, 111) * 0.5 > 1.6, 6)
+    area[stones & (area == EARTH)] = GRAVEL
+    area[stones & (area == PAN)] = DUST
+    # The band along a road is gravel in any area but the salt.
+    laid = open_ & ((kind == DUST) | (area == PAN))
+    kind[laid] = area[laid]
+
+
+def overgrow(kind, rock, height, road, lifts):
+    """Puts dry grass where water would stay or nobody drives: at the feet of rocks, along the roads and around the lifts, in strips
+    and patches 50 to 200 studs of the game wide. `road` is how far each cell is from the edge of the nearest road."""
+    shape = kind.shape
+    axis = (np.arange(shape[0]) + 0.5) * CELL - RADIUS
+    east, north = np.meshgrid(axis, axis)
+    level = ndimage.maximum_filter(height, 5) - ndimage.minimum_filter(height, 5) < 6
+    open_ = level & ~rock & np.isin(kind, (DUST, EARTH, STONY, GRAVEL)) & (np.hypot(east, north) < RADIUS - 100)
+    # How good a spot is, best at the foot of a rock, then beside a road, then around a lift.
+    foot = ndimage.distance_transform_edt(~rock) * CELL
+    good = np.clip(1 - np.abs(foot - 14) / 26, 0, 1) * 1.5
+    good = np.maximum(good, np.clip(1 - np.abs(road - 14) / 18, 0, 1) * 1.15)
+    for x, y, *_ in lifts:
+        far = np.maximum(np.abs(east - x), np.abs(north - y))
+        good = np.maximum(good, np.clip(1 - np.abs(far - 136) / 26, 0, 1) * 1.35)
+        open_ &= far > 104
+    good = good + noise(shape, 44, 112) * 0.55 + noise(shape, 12, 113) * 0.28 + noise(shape, 7, 114) * 0.12
+    least = np.quantile(good[open_], 1 - OVERGROWN)
+    kind[without_specks(good > least, 8) & open_] = STEPPE
 
 
 def calm(kind, height, rock, fixed):
     """The walls that hold pieces of cliff, without their orange and pale layers and without sand on ledges that are too narrow for a
     mech. Roblox blends those into the dark rock beside them, and between two sharp blocks they glowed like clouds."""
-    walls = [place for place in fixed if place.get("set")]
+    walls = [place for place in fixed if place.get("set") and not place.get("cover")]
     if not walls:
         return kind
     far = np.ones(kind.shape, bool)
@@ -563,15 +627,24 @@ def vectors(places):
     return ",\n".join(f"\t\tVector3.new({x * GROW:.0f}, {y:.2f}, {-z * GROW:.0f})" for x, z, y in places)
 
 
+def first_kinds():
+    """The material and color of each kind of ground on a map without colors of its own: those of arena_ground.luau, and WIDE_LOOKS."""
+    text = pathlib.Path(__file__).with_name("arena_ground.luau").read_text()
+    found = re.findall(r"^\t\{ material = Enum\.Material\.(\w+), color = Color3\.fromRGB\((\d+), (\d+), (\d+)\) \},$", text, re.MULTILINE)
+    assert len(found) == 11, f"arena_ground.luau lists {len(found)} kinds of ground"
+    kinds = [(name, tuple(map(int, rgb))) for name, *rgb in found]
+    return [WIDE_LOOKS.get(index, look) for index, look in enumerate(kinds)]
+
+
 def colors(looks):
     """What makes the map its own, as Luau: its id, the material and color of each kind of ground, and its pools."""
-    if not looks or looks == "-":
-        return ""
-    looks = json.loads(pathlib.Path(looks).read_text())
     color = lambda rgb: f"Color3.fromRGB({rgb[0]}, {rgb[1]}, {rgb[2]})"
-    kinds = [f"\t\t{{ material = Enum.Material.{name}, color = {color(rgb)} }},\n" for name, rgb in looks["kinds"]]
+    listed = lambda kinds: "".join(f"\t\t{{ material = Enum.Material.{name}, color = {color(rgb)} }},\n" for name, rgb in kinds)
+    if not looks or looks == "-":
+        return f"\tkinds = {{\n{listed(first_kinds())}\t}},\n"
+    looks = json.loads(pathlib.Path(looks).read_text())
     pool = looks.get("pool")
-    return f'\tid = "{looks["id"]}",\n' + f"\tkinds = {{\n{''.join(kinds)}\t}},\n" + (pools(pool, color) if pool else "")
+    return f'\tid = "{looks["id"]}",\n' + f"\tkinds = {{\n{listed(looks['kinds'])}\t}},\n" + (pools(pool, color) if pool else "")
 
 
 def pools(pool, color):

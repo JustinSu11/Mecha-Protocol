@@ -83,13 +83,13 @@ PIT, PIT_DEEP = 380, 480
 # (ground_textures.py) are that much darker than white.
 COLORS = [
     (119, 96, 64),  # sand
-    (100, 80, 57),  # the band along the roads
+    (85, 73, 58),  # dark gravel (WIDE_LOOKS in arena_export.py)
     (77, 62, 48),  # road
-    (61, 50, 39),  # tracks
+    (111, 98, 78),  # salt
     (109, 66, 47),  # rock
     (99, 59, 43),
     (131, 102, 72),  # flat tops of rock
-    (119, 96, 64),
+    (94, 81, 49),  # dry grass
     (114, 93, 68),  # crust
     (91, 68, 48),  # gravel
     (99, 74, 53),  # warm layers of rock, which only arena_ground.luau adds

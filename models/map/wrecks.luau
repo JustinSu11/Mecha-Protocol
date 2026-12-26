@@ -49,12 +49,15 @@ local DUST = Color3.fromRGB(132, 88, 55)
 local HOLE = Color3.fromRGB(38, 32, 28)
 -- What oil and fire left on the ground.
 local OIL = Color3.fromRGB(84, 44, 14)
+-- The rust and the undersides of the folded sheet metal behind the cars of a heap (wreck_assets.luau). A warm brown a little darker
+-- than its paint, because what is nearly black looks like holes from afar.
+local HOLLOW = Color3.fromRGB(63, 50, 40)
 -- How much sand each strip around a place has in its color, from the place outward (BORDER in wrecks.py).
 local BORDER: { [string]: number? } =
 	{ edge1 = 0.14, edge2 = 0.28, edge3 = 0.42, edge4 = 0.56, edge5 = 0.7, edge6 = 0.84 }
 -- What most people in a sector of the stands wear. The tint of a segment says which sector it's in (stadium.py), and the lights
 -- there have the same hue (SECTORS in draw.py).
-local SECTIONS = { "#5D80B8", "#C47D46", "#53A074", "#C0607E", "#C4A154", "#8E6CA9", "#529EA3", "#B0564A" }
+local SECTIONS = { "#5D80B8", "#C47D46", "#53A074", "#C0607E", "#D0A02E", "#8E6CA9", "#529EA3", "#B0564A" }
 -- How many pictures the big screens have (StadiumScreen1 and on). No two screens next to each other show the same.
 local SCREENS = 4
 -- How high the light over a place goes. Its bright middle stands in a dark edge, or a pale one is lost in front of the sky
@@ -315,6 +318,9 @@ return function(
 		elseif mesh.material and mesh.color then
 			part.Material, part.Color = (Enum.Material :: any)[mesh.material], Color3.fromHex(mesh.color)
 		end
+		if mesh.paint == "auto_core" then
+			part.Color = HOLLOW
+		end
 		if STANDS[item.name] and (mesh.paint == "tier" or mesh.paint == "light") then
 			part.Color = Color3.new():Lerp(part.Color, STAND_GLOW)
 		end
@@ -326,6 +332,9 @@ return function(
 		local look = not isPlate
 			and mesh.paint
 			and looks[if mesh.paint == "screen" then `screen{((tint or 1) - 1) % SCREENS + 1}` else mesh.paint]
+		-- Without a picture and without a color a mesh stands there in plain white, as all plants once did. "any" gets its color later.
+		local isBare = not look and mesh.paint ~= "any" and part.Color == Color3.new(1, 1, 1)
+		assert(not isBare, `{mesh.name} has neither a paint nor a color in the list`)
 		if look then
 			local own = look:Clone()
 			if mesh.paint == "crowd" or mesh.paint == "fans" then

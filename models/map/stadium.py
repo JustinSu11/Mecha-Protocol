@@ -30,13 +30,17 @@ BANK = move(0, 46, 404) @ turn(-10, "X")
 
 # The seating decks. Each: (y, z) of its front edge's foot. A deck is a ribbon board, a rake of seats that goes DECK_RUN back
 # and DECK_RISE up, and a shaded walk behind it, under the next deck. Above some decks lies a floor of glass boxes.
-TILE = 46.0  # what the crowd picture covers, in studs
+TILE = 46.0  # what the crowd picture covers from side to side, in studs
+# The crowd picture (stadium_textures.py): strips of people over each other, as shares of its height from the top, and how many
+# sit in one. Then the laps of a row as they look from above, and the cloth of the flags, eight beside each other.
+STRIPS, STRIP, SEATS_WIDE = 8, 112 / 1024, 12
+LAPS, CLOTH, CLOTHS = (896.5 / 1024, 979 / 1024), (982 / 1024, 1022 / 1024), 8
 BOARD, DECK_RUN, DECK_RISE, PITCH, BOXES = 3.0, 18.0, 20.0, 30.0, 8.5
 BOXED = (1, 3)
 DECKS = [(11.0 + 12.0 * k, 137.0 + PITCH * k + BOXES * sum(b < k for b in BOXED)) for k in range(7)]
 FLOOR = 4.1
-STEPS, STANDING = 5, 4.6
-NOSE = 3.3  # how far the steps stand out from the line that a deck rises along
+STEPS, STANDING = 4, 5.0
+NOSE = 4.2  # how far the steps stand out from the line that a deck rises along
 # The ribbon boards along the decks shine in the color of their sector (SECTORS in draw.py), so they read as lines of light from
 # the other side, and players know which side it is. Every seventh is white.
 WHITE = 7
@@ -202,6 +206,53 @@ def lower_wall(w):
     strip(w, "red", "calm", (11, 132), (11, 137), 4)
 
 
+# How many flags the crowd waves on each deck of a segment.
+FLAGS = 3
+
+
+def empty(strip):
+    """The seats of a strip that nobody sits on, as stadium_textures.py draws them."""
+    return {(strip * 5 + 2) % SEATS_WIDE, (strip * 5 + 2 + 5 * (strip % 4 == 0)) % SEATS_WIDE}
+
+
+def stander(w, dice, paint, x, y, z):
+    """One of the people in the picture, cut out along the head and the shoulders, with the foot of the cut at (x, y, z)."""
+    strip = dice.randrange(STRIPS)
+    seat = dice.choice([n for n in range(SEATS_WIDE) if n not in empty(strip)])
+    # The outline in pixels from the middle of the seat and from the top of the strip. The dark around the person is its rim.
+    half = [(41, 111), (43, 72), (33, 56), (23, 50), (28, 24), (18, 6)]
+    line = [(-a, b) for a, b in half] + [(a, b) for a, b in reversed(half)]
+    size = TILE / 1024 * dice.uniform(1.0, 1.12)
+    verts, faces, uvs, round_ = w._mesh(paint, 0.0)
+    n = len(verts)
+    verts.extend(w.base @ Vector((x + a * size, y, z + (111 - b) * size)) for a, b in line)
+    faces.append(tuple(reversed(range(n, n + len(line)))))
+    uvs.append(tuple(((seat + 0.5) / SEATS_WIDE + a / 1024, 1 - strip * STRIP - b / 1024) for a, b in reversed(line)))
+    round_.append(False)
+
+
+def wave(w, dice, x, y, z):
+    """A flag that somebody in the crowd waves: a pole that leans, and a cloth in three bends. Its color is the sector's in three
+    of four, and the picture has the others."""
+    size, side = dice.choice((1.0, 1.0, 1.25, 1.7)), dice.choice((-1, 1))
+    wide, tall, high, lean = 13 * size, 8 * size, 15 * size, dice.uniform(-0.25, 0.25)
+    cell = dice.randrange(CLOTHS // 2) + (CLOTHS // 2 if dice.random() < 0.25 else 0)
+    w.bar("bone", "steel", (x, y, z), (x + lean * high, y - 1.5, z + high), 0.5 * size, cut=0.0)
+    phase, bends = dice.uniform(0, 6.28), 4
+    at = lambda u, t: (
+        x + lean * (high - tall * (1 - t)) + side * wide * u,
+        y - 1.7 - 1.3 * size * math.sin(phase + u * 5) * u,
+        z + high - tall * (1 - t) + tall * 0.22 * math.sin(phase + u * 4) * u,
+    )
+    paint, (up, low) = "fans" if dice.random() < 0.2 else "crowd", CLOTH
+    for k in range(bends):
+        u, v = k / bends, (k + 1) / bends
+        pts = [(at(u, 0), u, 1 - low), (at(v, 0), v, 1 - low), (at(v, 1), v, 1 - up), (at(u, 1), u, 1 - up)]
+        if side < 0:
+            pts = [pts[1], pts[0], pts[3], pts[2]]
+        free(w, paint, [p for p, _, _ in pts], [((cell + 0.03 + 0.94 * u_) / CLOTHS, v_) for _, u_, v_ in pts])
+
+
 def deck(w, k, y, z):
     """One tier of the stands: board, rail, seats with their crowd, tunnel mouths and the shaded walk behind."""
     dice = random.Random(100 + k)
@@ -210,31 +261,59 @@ def deck(w, k, y, z):
         quad(w, "light" if (k * 2 + n) % WHITE == 3 else "tier", "calm", t0 * hw(y), t1 * hw(y), y, z, y, z + BOARD)
     foot, top = (y + 0.3, z + BOARD), (y + DECK_RUN, z + BOARD + DECK_RISE)
     quad(w, "bone", "calm", -hw(y), hw(y), y - 0.2, z + BOARD + 1.04, y - 0.2, z + BOARD + 1.24)  # the front rail
-    shift, seen = dice.random(), k * 0.37
     # Fans of one color sit together: a third of the blocks belongs to another team, and none of those are side by side.
     guests = {(k * 2 + 1) % 6, (k * 2 + 4) % 6} if k % 3 else {k % 6}
     # The stairs between two blocks run a little aside from those of the decks above and below.
     edges = [t + (dice.uniform(-0.05, 0.05) if abs(t) < 1 else 0) for t in BLOCKS]
+    seat = TILE / SEATS_WIDE
 
-    def people(a, b):  # a band of the crowd from a = (y, z) up to b
-        nonlocal seen
-        high = math.hypot(b[0] - a[0], b[1] - a[1]) / TILE
+    def rows(a, b, low, high):
+        """One row of the crowd from a = (y, z) up to b, with the picture between two heights. It starts at another seat each time.
+        In a third of the blocks some friends of the other team sit together, or each block is a rectangle of one color."""
+        shift = dice.randrange(SEATS_WIDE) + dice.random()
         for n, (t0, t1) in enumerate(zip(edges, edges[1:])):
-            pts = [(t0 * hw(a[0]), *a), (t1 * hw(a[0]), *a), (t1 * hw(b[0]), *b), (t0 * hw(b[0]), *b)]
-            free(w, "fans" if n in guests else "crowd", pts, [(p[0] / TILE + shift, seen + v) for p, v in zip(pts, (0, 0, high, high))])
-        seen += high
+            own, runs = n in guests, [(t0, t1, False)]
+            if dice.random() < 0.36:
+                many = dice.randint(3, 8) * seat / hw(a[0])
+                start = dice.uniform(t0, t1 - many)
+                near = dice.random()
+                if near < 0.33:
+                    runs = [(t0, t0 + many, True), (t0 + many, t1, False)]
+                elif near < 0.66:
+                    runs = [(t0, t1 - many, False), (t1 - many, t1, True)]
+                else:
+                    runs = [(t0, start, False), (start, start + many, True), (start + many, t1, False)]
+            for u, v, other in runs:
+                pts = [(u * hw(a[0]), *a), (v * hw(a[0]), *a), (v * hw(b[0]), *b), (u * hw(b[0]), *b)]
+                uv = [((p[0] / seat + shift) / SEATS_WIDE, 1 - q) for p, q in zip(pts, (low, low, high, high))]
+                free(w, "fans" if own != other else "crowd", pts, uv)
 
-    # In steps, because a mech looks up at the stands and would see a flat slope only as a thin line.
+    def strip_(n):
+        """The lower and the upper end of a strip of people, half a pixel inside of it."""
+        return (n + 1) * STRIP - 0.0008, n * STRIP + 0.0008
+
+    # In steps, because a mech looks up at the stands and would see a flat slope only as a thin line. A step is as high as the
+    # head and the shoulders of one row, so nobody is cut in half.
     run, rise = (top[0] - foot[0]) / STEPS, (top[1] - foot[1]) / STEPS
+    order = dice.sample(range(STRIPS), STEPS + 1)
     for i in range(STEPS):
         y0, z0 = foot[0] + run * i, foot[1] + rise * i
-        people((y0, z0), (y0 + run * 0.15, z0 + rise))
-        people((y0 + run * 0.15, z0 + rise), (y0 + run, z0 + rise))
+        rows((y0, z0), (y0 + run * 0.15, z0 + rise), *strip_(order[i]))
+        rows((y0 + run * 0.15, z0 + rise), (y0 + run, z0 + rise), *reversed(LAPS))
+        # Some of them jumped up, in groups. They stand in front of the next row and stick out over it.
+        for _ in range(dice.randint(1, 3)):
+            x = dice.uniform(-0.94, 0.94) * hw(y)
+            for _ in range(dice.randint(1, 4)):
+                stander(w, dice, "fans" if dice.random() < 0.3 else "crowd", x, y0 + run * 0.6, z0 + rise + dice.uniform(-0.3, 1.0))
+                x += seat * dice.uniform(1, 1.7)
+    for _ in range(FLAGS):  # and some wave a flag
+        x, i = dice.uniform(-0.93, 0.93) * hw(y), dice.randrange(STEPS)
+        wave(w, dice, x, foot[0] + run * i - 0.8, foot[1] + rise * i)
     for t in edges[1:-1]:  # the stairs between the blocks, pale, so the blocks can be told apart from afar
         x, (ya, za), (yb, zb) = t * hw(y), foot, top
         quad(w, "bone", "slab", x - 1.5, x + 1.5, ya - NOSE, za + 0.35, yb - NOSE, zb + 0.35)
-    # Phones and torches in the crowd. They sit in groups, and from the other side they show that the stands are full.
-    for n in range(11):
+    # Phones and torches in the crowd. They sit in groups, and few of them, or they are white grain from the other side.
+    for n in range(5):
         x0, row = dice.uniform(-0.95, 0.95) * hw(y), dice.uniform(0, STEPS)
         for _ in range(dice.randint(3, 13)):
             x, i = x0 + dice.gauss(0, 11), int(min(max(dice.gauss(row, 1.1), 0), STEPS - 1))
@@ -252,7 +331,7 @@ def deck(w, k, y, z):
     # The walk behind, dark under the next deck, with thin columns and doors.
     end = z + PITCH
     strip(w, "red", "machine", (top[0], top[1] + STANDING), (top[0], end))
-    people(top, (top[0] - 0.02, top[1] + STANDING))  # those who stand behind the last row
+    rows(top, (top[0] - 0.02, top[1] + STANDING), *strip_(order[STEPS]))  # those who stand behind the last row
     for i in range(-7, 8):
         rect(w, "bone", "calm", i * 26, top[0] - 0.3, top[1], 1.1, end - top[1])
     strip(w, "bone", "calm", (top[0] - 0.4, top[1] + 1.0), (top[0] - 0.4, top[1] + 1.35))

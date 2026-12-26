@@ -1,7 +1,8 @@
 --!strict
 -- The lights over the places show the way across the map. Up close a light would be a see-through wall (2026-12-25), so beside
 -- its mast it goes out. Thin pale lines vanished in the sky (2026-12-26): from every distance each light is at least 10 of 1,600
--- pixels wide, the next one 16 to 18, its edges are saturated and darker than the sky, and at least 70 of 255 steps away from it.
+-- pixels wide, the next one 16 to 18, its edges are darker than the sky and at least 70 of 255 steps away from it. A place's sign,
+-- its light and its masts share one color that players can learn: critics saw two blue signs side by side (2026-12-26).
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local Beams = luau.load(fs.readFile("src/shared/SiteBeams.luau"), { debugName = "SiteBeams" })()
@@ -32,28 +33,57 @@ assert(Beams.opacity(false, true) > Beams.opacity(false, false), "The next one i
 
 -- Every place's own color, as the builder of the arena has it.
 local SKY = { 0.35, 0.80, 0.93 }
-local places = 0
-for hex in
-	string.gmatch(assert(string.match(fs.readFile("models/map/wrecks.py"), "PLACES = (%b{})")), '"#%x+", "#(%x+)"%)')
+type Tone = { name: string, hue: number, full: number, bright: number }
+local tones: { Tone } = {}
+for name, hex in
+	string.gmatch(
+		assert(string.match(fs.readFile("models/map/wrecks.py"), "PLACES = (%b{})")),
+		'"([%w_]+)": %("%a+", "#%x+", "#(%x+)"%)'
+	)
 do
-	places += 1
 	local color = {}
 	for part = 1, 3 do
 		color[part] = tonumber(string.sub(hex, part * 2 - 1, part * 2), 16) :: number / 255
 	end
-	local edge = { Beams.edge(color[1], color[2], color[3]) }
+	local r, g, b = color[1], color[2], color[3]
+	local high, range = math.max(r, g, b), math.max(r, g, b) - math.min(r, g, b)
+	local hue = if high == r
+		then ((g - b) / range) % 6
+		elseif high == g then (b - r) / range + 2
+		else (r - g) / range + 4
+	local tone = { name = name, hue = hue * 60, full = range / high, bright = Beams.luminance(r, g, b) }
+	table.insert(tones, tone)
+	local edge = { Beams.edge(r, g, b) }
 	local value = math.max(table.unpack(edge))
 	local saturation = (value - math.min(table.unpack(edge))) / value
-	assert(value >= 0.449 and value <= 0.601, `#{hex}: the edge is darker than the sky: {value}`)
-	assert(saturation >= 0.7, `#{hex}: and full of color: {saturation}`)
+	assert(value <= 0.601, `#{hex}: the edge is darker than the sky: {value}`)
+	if tone.full >= 0.45 then
+		assert(value >= 0.449 and saturation >= 0.7, `#{hex}: and full of color: {value}, {saturation}`)
+	end
 	-- The difference to the sky, as the mean of red, green and blue.
 	local opacity, away = Beams.opacity(false, false), 0
 	for part = 1, 3 do
 		away += math.abs(edge[part] - SKY[part]) * opacity * 255 / 3
 	end
 	assert(away >= 70, `#{hex} against the sky: {away} steps`)
+	-- The name on the sign can be read (WCAG asks for 4.5 to 1).
+	local read = Beams.contrast(tone.bright, Beams.luminance(Beams.letters(r, g, b)))
+	assert(read >= 4.5, `The letters on the sign of {name}: {read} to 1`)
 end
-assert(places == 12, `Every place was checked: {places}`)
+assert(#tones == 12, `Every place was checked: {#tones}`)
+-- No two places look alike: 30 degrees apart on the color wheel, or one is pale and the other full, or one is much brighter.
+for a, one in tones do
+	for b = a + 1, #tones do
+		local other = tones[b]
+		local apart = math.abs((one.hue - other.hue + 180) % 360 - 180)
+		local bright = Beams.contrast(one.bright, other.bright)
+		local isPaler = math.abs(one.full - other.full) >= 0.2
+		assert(
+			apart >= 30 or bright >= 1.5 or isPaler,
+			`{one.name} and {other.name}: {apart} degrees apart, {bright} to 1 in brightness`
+		)
+	end
+end
 assert(Beams.signHeight(4000) / 4000 == Beams.signHeight(6000) / 6000, "A sign keeps its place on the screen")
 assert(Beams.next({ port = 3000, town = 2000, mine = 7000 }) == "town", "The next place is the closest one")
 assert(Beams.next({ port = 3000, town = 200, mine = 7000 }, "town") == "port", "Under a mast it is the one after that")
@@ -82,7 +112,8 @@ local function apart(signs: { typeof(sign(0, 0)) }, screen: number): { number }
 		assert(rows[a] - first.high / 2 >= screen * 0.05, `Sign {a} is on the screen: {rows[a]}`)
 		for b = a + 1, #signs do
 			local besides, over = math.abs(first.x - signs[b].x), math.abs(rows[a] - rows[b])
-			assert(besides >= 160 or over >= 40, `Signs {a} and {b} overlap: {over} pixels`)
+			-- Each has a rim of 3 pixels, and two signs whose rims touched looked like one (2026-12-26).
+			assert(besides >= 172 or over >= 52, `Signs {a} and {b} touch: {besides} and {over} pixels`)
 		end
 	end
 	return rows

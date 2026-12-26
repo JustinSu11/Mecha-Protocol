@@ -7,8 +7,9 @@ what Robocraft's round spawn pads have; everything else is ours. It is dark, bec
 map from above, and Roblox's daylight makes it about twice as bright as it is here.
 
 Ten plates with the same clean marks were the strongest pattern of the whole arena from the air (2026-12-26). So the steel is a
-quarter darker than it was, its marks are not, and the sand lies on it in pictures of its own, which lift_plates.luau turns and mixes:
-the first one lies in the corners and leaves every number free, and the second one buries a third of a lift that nobody uses.
+quarter darker than it was, its yellow marks are not, and its pale lines are narrow and only half as bright. The sand lies on it in
+pictures of its own, which lift_plates.luau turns and mixes: the first one lies in the corners and leaves every number free, and the
+second one buries a third of a lift that nobody uses.
 """
 
 import sys
@@ -19,11 +20,9 @@ from scipy import ndimage
 
 SIDE, STUDS = 2048, 360
 y, x = (np.mgrid[0:SIDE, 0:SIDE] + 0.5) / SIDE * STUDS - STUDS / 2
-STEEL, LIGHT, YELLOW, BLACK, DUST = (
-    np.array(c) / 255 for c in ((50, 55, 61), (150, 214, 226), (168, 122, 34), (24, 25, 27), (134, 107, 76))
-)
-# The sand around a lift (lift_frame in wrecks.py), or its drifts end at the edge of the plate.
-SAND = np.array((157, 116, 75)) / 255
+STEEL, LIGHT, YELLOW, BLACK, DUST = (np.array(c) / 255 for c in ((50, 55, 61), (90, 132, 141), (168, 122, 34), (24, 25, 27), (112, 87, 60)))
+# The sand is drawn in this gray, and lift_plates.luau gives it the color of what lies around the lifts of each map: sand, snow or ash.
+PALE = np.full(3, 0.85)
 
 
 def soft(size, seed):
@@ -72,7 +71,7 @@ def main(path):
     high = np.where(around < 71, 1.6 - edge(np.abs(around - 62) - 0.6, 1.2) * 1.2, high)
     paint(edge(ring), STEEL * 0.62)
     high += edge(ring, 1.2) * 1.2
-    paint(edge(np.abs(around - 78) - 1.7) * (np.abs((angle + 7.5) % 15 - 7.5) > 1.2), LIGHT)
+    paint(edge(np.abs(around - 78) - 1.4) * (np.abs((angle + 7.5) % 15 - 7.5) > 1.2), LIGHT)
     for turned in range(45, 360, 90):
         a = np.radians(turned)
         along, across = x * np.cos(a) + y * np.sin(a), y * np.cos(a) - x * np.sin(a)
@@ -98,7 +97,7 @@ def main(path):
     corner = edge(-np.minimum(np.abs(x), np.abs(y)) + 122)
     paint(edge(np.abs(square - 169) - 6.5) * corner, YELLOW)
     paint(edge(np.abs(square - 169) - 6.5) * corner * (((x + y * np.sign(x * y)) / 18 % 1) > 0.5), BLACK)
-    strip = np.abs(square - 164) - 2
+    strip = np.abs(square - 164) - 1.5
     paint(edge(strip) * (1 - corner), LIGHT)
     for a in (-1, 1):
         for b in (-1, 1):
@@ -122,7 +121,8 @@ def main(path):
 
 def drifts(path, seed, share, free):
     """Sand on `share` of the plate, as a picture that is clear everywhere else. It came over the edges in tongues along the wind,
-    thick against the frame and thin at its ends, where the tread shows through. With `free` it stays away from the four spots
+    thick against the frame and thin at its ends, where the tread shows through. It is almost white: lift_plates.luau gives it
+    the color of the map's own sand, snow or ash. With `free` it stays away from the four spots
     where a number can stand, and from the ring."""
     square, around = np.maximum(np.abs(x), np.abs(y)), np.hypot(x, y)
     a = np.radians(24 + seed * 31)
@@ -143,7 +143,7 @@ def drifts(path, seed, share, free):
     ripple = np.sin(along * 0.62 + soft(26, seed + 4) * 1.6) * np.clip(heap - 0.25, 0, 1)
     slope = ndimage.gaussian_filter(heap, 5)
     lit = np.clip((np.roll(slope, 9, 0) - slope) * 2.2, -0.16, 0.16)
-    color = SAND * (1 + soft(30, seed + 5) * 0.03 + soft(2, seed + 6) * 0.03 + ripple * 0.05 + lit)[..., None]
+    color = PALE * (1 + soft(30, seed + 5) * 0.03 + soft(2, seed + 6) * 0.03 + ripple * 0.05 + lit)[..., None]
     print(path, f"{(alpha > 0.5).mean():.0%} of the plate")
     rgba = np.dstack([np.clip(color, 0, 1), alpha])
     Image.fromarray((rgba * 255).astype(np.uint8)).resize((1024, 1024), Image.LANCZOS).save(path)
