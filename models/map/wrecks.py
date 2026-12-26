@@ -4063,8 +4063,9 @@ def burns(w, places):
 # the one before, so no border stands out.
 PAINT |= {"smoked": "#5C665D", "soot": "#4F574F"}
 SOOT = (("smoked", 0.86), ("soot", 0.68), ("asphalt", 0.5), ("dark", 0.3))
-# A spot in the calm cell of the sheet that is all paint. Rust and pale scratches looked like mold on burned steel.
-BARE = (0.085, 0.885, 0.095, 0.895)
+# A part of the calm cell of the sheet without rust, bolts and edges, and a spot in it that is all paint. Rust and pale scratches
+# looked like mold on burned steel.
+CLEAN, BARE = (0.03, 0.9, 0.17, 0.96), (0.085, 0.885, 0.095, 0.895)
 
 
 def sooted(w, frame, long, wide, seed):
