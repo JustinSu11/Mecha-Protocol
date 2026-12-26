@@ -400,11 +400,12 @@ local function lifts(plan)
 				pad = one
 			end
 		end
+		-- Worked out once: the platform is a part of the lift, so it's already turned when the shaft's turn comes.
+		local from = CFrame.new(at) * platform.CFrame.Rotation
+		local to = if pad then CFrame.new(at) * pad.CFrame.Rotation else from
 		for _, item in { lift, shaft } do
 			taken[item] = { parent = item.Parent, at = item:GetPivot() }
 			if isUp and pad then
-				local from = CFrame.new(at) * platform.CFrame.Rotation
-				local to = CFrame.new(at) * pad.CFrame.Rotation
 				item:PivotTo(to * from:ToObjectSpace(item:GetPivot()))
 			else
 				item.Parent = nil
