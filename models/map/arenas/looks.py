@@ -203,9 +203,13 @@ LEFT = dict.fromkeys((*PICTURES, "Fabric", "Limestone", "Pavement", "Asphalt"), 
 MEASURED = {
     "dry_dock": {
         "Rock": [142, 90, 80],
-        "Slate": [112, 64, 62],
-        "Limestone": [186, 138, 118],
-        "Basalt": [172, 116, 110],
+        # The dark and the pale layer hardly leave the rock's color, as on the approved picture. Twice as bright, they were stripes of
+        # paint with hard edges (measured in Roblox on 2026-12-26).
+        "Slate": [127, 78, 71],
+        "Limestone": [161, 108, 94],
+        "Basalt": [160, 105, 98],
+        # Dry salt at 85 % of white. Any brighter, it looked like spilled paint.
+        "Snow": [163, 144, 143],
     },
     "crevasse": {
         "Rock": [94, 80, 110],
@@ -215,8 +219,8 @@ MEASURED = {
     },
     "caldera": {
         "Rock": [114, 96, 92],
-        "Slate": [78, 66, 66],
-        "Limestone": [136, 108, 94],
+        "Slate": [99, 84, 81],
+        "Limestone": [124, 102, 92],
         "Basalt": [112, 98, 94],
     },
     "slag_works": {
@@ -395,7 +399,13 @@ def own_kinds(name):
         }
     if name == "caldera":
         # One dark gray in three small steps (ash() in lava.py). A burnt red one looked like camouflage.
-        return {1: ("Ground", "#5b5456"), 8: ("Ground", "#605658")}
+        # Only the ways are paler, trodden to dust, or a pilot sees one gray field without a lane in it.
+        return {
+            1: ("Ground", "#5b5456"),
+            2: ("Mud", "#8f8078"),
+            3: ("Salt", "#776b68"),
+            8: ("Ground", "#605658"),
+        }
     if name == "dry_dock":
         found = usual(name)
         ground, rock = found["ground"], found["rock"]

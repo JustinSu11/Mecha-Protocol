@@ -26,10 +26,12 @@ import edges
 import flora
 import litter
 import low_gaps
+import pack
 import plants
 import small
 import stadium
 import tracks
+import ways
 import wrecks
 from looks import GROUND, LOOKS, MEADOW, PLANTS, hexed, mixed, usual
 from props import FALLS, made
@@ -118,8 +120,18 @@ def seat(ground, thing, x, y):
     return min(float(ground.at(*spot)) for spot in around) - 0.03 * (high - low)[2] - (low + high)[2] / 2
 
 
+def recolored(name):
+    """Gives the kinds of ground the colors that looks.py has now, so a new color doesn't need pack.py."""
+    with open(folders.run(name) + "looks.json") as file:
+        look = json.load(file)
+    look["kinds"] = pack.looks(name)["kinds"]
+    with open(folders.run(name) + "looks.json", "w") as file:
+        json.dump(look, file, indent=1)
+
+
 def main(name):
     run, look, stone = folders.run(name), usual(name), stones(name)
+    recolored(name)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     names = {key: make().name for key, make in wrecks.FIXED.items()}
     listed, count, kept = [], {}, {}
@@ -343,6 +355,7 @@ def main(name):
     with open(run + "stand.json", "w") as file:
         json.dump({**prints, "models": stand, "fixed": still}, file)
     arena_export.main(run + "land.npz", run + "studio", run + "looks.json", run + "stand.json")
+    ways.add(name)
     edges.add(name)
     told = ", ".join(f"{k}: {a} meshes, {b} triangles" for k, (a, b) in count.items())
     print(name, len(fixed), "things,", len(blocks), "blocks in low gaps,", told)
