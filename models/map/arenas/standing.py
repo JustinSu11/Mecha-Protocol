@@ -228,8 +228,13 @@ def add(cs):
 # --- solids ---------------------------------------------------------------------------------------------------------
 def circles_of(w, M):
     """Circles that cover each solid box, so the measures know what blocks a view or a mech. What hangs high blocks neither."""
+    return circles_in(W.shapes(w), M)
+
+
+def circles_in(shapes, M):
+    """The same for boxes that stand at the frame M."""
     boxes = []
-    for b in W.shapes(w):
+    for b in shapes:
         m, size = M @ b["frame"], b["size"]
         sides = [m.to_3x3() @ Vector(v) for v in ((size[0], 0, 0), (0, size[1], 0), (0, 0, size[2]))]
         boxes.append((m @ Vector([-v / 2 for v in size]), sides, b["shape"] == "Cylinder"))
@@ -244,6 +249,13 @@ def solid_things(placed):
             M = Matrix((at_[3:6], at_[6:9], at_[9:12])).to_4x4()
             M.translation = Vector(at_[:3])
             yield circles_of(W.FIXED[thing["piece"]](), M)
+        elif thing["piece"] in (
+            "Fin",
+            "Arch",
+        ):  # long ones: a circle would shut the way along them or leave their ends out
+            M = Matrix((at_[3:6], at_[6:9], at_[9:12])).to_4x4()
+            M.translation = Vector(at_[:3])
+            yield circles_in(W.solids(thing["piece"], Matrix(), thing["scale"]), M)
         elif thing["kind"] == "boulder" and thing["scale"][0] * 45 >= 13:
             yield np.array([[at_[0], at_[1], thing["scale"][0] * 38, 0]])
 

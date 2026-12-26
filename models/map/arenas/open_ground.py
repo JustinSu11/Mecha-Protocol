@@ -416,7 +416,7 @@ def renewed(run):
         return not S.fine_open(S.fine_raster(rows, S.Now.worst)).all()
 
     if shut(others):
-        walls = [thing for thing in fixed if thing["kind"] == "wall"]
+        walls = [thing for thing in fixed if thing["kind"] == "wall" or thing["piece"] in ("Fin", "Arch")]
         for wall in sorted(walls, key=lambda thing: math.dist(thing["at"][:2], middle[:2])):
             own = cKDTree(np.concatenate(list(S.solid_things([wall])))[:, :2])
             rest = others[own.query(others[:, :2])[0] > 3]
@@ -437,8 +437,9 @@ def renewed(run):
 
 
 def varied(fixed):
-    """Two hands of giants stay on a map, the two farthest apart, and stacks of its own rock stand where the others were. Every
-    second wall of plates is the other one. Otherwise the same wreck shows up twice in one view."""
+    """Two hands of giants stay on a map, the two farthest apart, and stacks of its own rock stand where the others were. Otherwise
+    the same wreck shows up twice in one view. Walls of plates are fins and arches of rock: alone in the open, critics took a wall
+    of plates for an unfinished building."""
     kind = lambda name: [thing for thing in fixed if thing["piece"] == name]
     hands = kind("giant_hand")
     if len(hands) > 2:
@@ -446,9 +447,10 @@ def varied(fixed):
         for index, hand in enumerate(hand for hand in hands if hand not in kept):
             size = 0.9 - index % 3 * 0.09  # no wider than the hand, or it closes the way beside it
             hand |= {"piece": STACKS[index % len(STACKS)], "kind": "boulder", "scale": [size, size, size * 1.3]}
-    if not kind("plate_wall_2"):
-        for plates in kind("plate_wall")[1::2]:
-            plates["piece"] = "plate_wall_2"
+    for index, plates in enumerate(kind("plate_wall") + kind("plate_wall_2")):
+        # As long and as thick as the plates, so the ways beside them stay as wide.
+        size = [0.98, 0.62, 1.25] if index % 3 == 1 else [0.88 - index % 2 * 0.1, 0.56, 1.05 - index % 4 * 0.08]
+        plates |= {"piece": "Arch" if index % 3 == 1 else "Fin", "kind": "boulder", "scale": size}
 
 
 def sized(things):
