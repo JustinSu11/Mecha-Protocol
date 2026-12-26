@@ -31,7 +31,7 @@ pictures took about an hour.
    **Then six more for the haze,** 30 seconds: for `hero`, `lift8` and `lift20` set the view again, wait for `MAPLOOK OK`, set
    `game:GetService("Lighting"):FindFirstChildOfClass("Atmosphere").Density` to 0.15, 1 second, picture `shots8/<map>-h15-<view>.jpg`, then to 0.19,
    1 second, picture `shots8/<map>-h19-<view>.jpg`. Each `view` puts the density back by itself.
-   **And new pictures for the rock and the ground,** 1 minute, on `slag_works`, `dry_dock`, `caldera`, `glacier` and `fairground` only: `MapLook_cliff.rbxmx`
+   **And new pictures for the rock and the ground,** 1 minute, on every map but `crevasse`: `MapLook_cliff.rbxmx`
    goes into the Plugins folder too (Output: `CLIFF is there and waits`; if the window is already open and it doesn't load by itself, leave this out and say so).
    After the haze pictures `workspace:SetAttribute("MapCliff", "rock")`, wait for `CLIFF OK`, 3 seconds, then the views `lift8` and `lift28` again as
    `shots8/<map>-rock-<view>.jpg`. Then the same with `"all"`, 3 seconds, the views `hero`, `place`, `lift8` and `lift20` as `shots8/<map>-all-<view>.jpg`, then `"off"`.
