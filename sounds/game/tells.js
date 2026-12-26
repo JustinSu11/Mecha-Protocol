@@ -1,4 +1,4 @@
-// Two numbers that give a hit away as "built with code": how sharp it starts and how much it rings.
+// Three numbers for a hit: how sharp it starts, how much it rings, and whether it comes back like a second hit.
 // CRITIC.md says what they mean and where the limits come from. Nothing is saved or sent.
 //
 // 1. Start `python -m http.server` in the folder with your sounds and open that page.
@@ -69,5 +69,23 @@ window.tells = async (file) => {
 		return value > 6 * near[near.length >> 1]
 	})
 	const rings = frames ? `${percent(total(lines), total(part))}% of its ring is thin steady lines` : "too short to ring"
-	return `${file}: ${above(1000)}% of the start is above 1000 Hz, ${above(3000)}% above 3000 Hz, ${rings}`
+
+	// The second hit: how far it gets louder again while it is still within 10 dB of its loudest.
+	// Each level covers 0.1 s, one every 0.025 s.
+	const levels = []
+	for (let from = 0; from === 0 || from + 4800 < wave.length; from += 1200) {
+		levels.push(10 * Math.log10(total(Array.from(wave.slice(from, from + 4800), (value) => value ** 2)) / 4800 + 1e-9))
+	}
+	const top = Math.max(...levels)
+	let lowest = Infinity
+	let back = 0
+	let when = 0
+	for (let i = levels.indexOf(Math.max(...levels.slice(0, 10))); i < levels.length; i++) {
+		lowest = Math.min(lowest, levels[i])
+		if (levels[i] < top - 10 || levels[i] - lowest <= back) continue
+		back = levels[i] - lowest
+		when = (i * 1200) / rate
+	}
+	const second = `it comes back by ${back.toFixed(1)} dB${back >= 1 ? ` at ${when.toFixed(2)} s` : ""}`
+	return `${file}: ${above(1000)}% of the start is above 1000 Hz, ${above(3000)}% above 3000 Hz, ${rings}, ${second}`
 }
