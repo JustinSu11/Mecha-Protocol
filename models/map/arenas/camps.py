@@ -57,17 +57,17 @@ STOPS = {
     ),
     "fairground": (
         (
-            (("ferris_wheel", "teal"), ("tent", "red", 1.4)),
+            (("tent", "teal", 1.9), ("ferris_wheel", "teal", 1.1), ("tent", "red", 1.9)),
             (("stall", "red"), ("stall", "bone"), ("stall", "teal"), ("carousel", "red"), ("stall", "ochre"), ("stall", "red"), ("stall", "teal", "flat")),
             (("caravan", "ochre"), ("truck", "teal"), ("caravan", "bone")),
         ),
         (
-            (("helter_skelter", "ochre"), ("tent", "red", 2.0)),
+            (("tent", "teal", 1.8), ("helter_skelter", "ochre", 1.15), ("tent", "red", 1.9)),
             (("stall", "teal"), ("stall", "red"), ("stall", "ochre"), ("tent", "teal"), ("stall", "bone"), ("stall", "red")),
             (("caravan", "red"), ("caravan", "teal", "flat"), ("truck", "red")),
         ),
         (
-            (("coaster_ride", "red"), ("tent", "teal", 1.3)),
+            (("coaster_ride", "red"), ("tent", "teal", 1.9)),
             (("stall", "ochre"), ("stall", "teal"), ("stall", "red"), ("carousel", "teal"), ("stall", "bone"), ("trodden_tent", "red")),
             (("caravan", "ochre"), ("caravan", "bone"), ("sedan", "red")),
         ),
