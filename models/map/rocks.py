@@ -159,14 +159,14 @@ def beds(field, shape, seed):
     while at < field.z.max():
         level = field.z + field.noise(50, 0.5) * 0.7
         some = np.clip(field.noise(38, 2) + 0.75, 0, 1)
-        shape = shape + np.clip(1.7 - np.abs(level - at), 0, 1) * some * pick.uniform(2.4, 3.6)
+        shape = shape + np.clip(1.7 - np.abs(level - at), 0, 1) * some * pick.uniform(1.8, 2.8)
         at += pick.uniform(11, 17)
     across = field.x + field.noise(30) * 3 + field.noise(9) * 0.8
     at = field.x.min() + pick.uniform(14, 26)
     while at < field.x.max():
         some = np.clip(field.noise(34, 1.6) + 0.5, 0, 1)
-        shape = shape + np.clip(1.8 - np.abs(across - at), 0, 1) * some * 4.5
-        at += pick.uniform(17, 27)
+        shape = shape + np.clip(1.8 - np.abs(across - at), 0, 1) * some * 3
+        at += pick.uniform(28, 42)
     return shape
 
 
