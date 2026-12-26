@@ -1,0 +1,26 @@
+MEM before 1
+MEM A preload of 336 labels that are nowhere: 1.1 s, 336 answers, most 1292, now 1217
+MEM A let go 1 s later 65
+MEM A let go 5 s later 65
+MEM A let go 15 s later 65
+MEM B 15 a second, 1.5 s each: 336 there, half of them after 0.18 s, 95% after 0.23, last 0.32, 0 never in time; most 993 MB; slowest frames 24 19 18 ms
+MEM B 15 let go 1 s later 70
+MEM B 15 let go 5 s later 70
+MEM B 15 let go 15 s later 70
+MEM B 31 a second, 1.5 s each: 336 there, half of them after 0.17 s, 95% after 0.22, last 0.30, 0 never in time; most 1060 MB; slowest frames 19 18 18 ms
+MEM B 31 let go 1 s later 1060
+MEM B 31 let go 5 s later 1060
+MEM B 31 let go 15 s later 65
+MEM B 60 a second, 1.5 s each: 336 there, half of them after 0.17 s, 95% after 0.23, last 0.33, 0 never in time; most 1388 MB; slowest frames 19 18 18 ms
+MEM B 60 let go 1 s later 942
+MEM B 60 let go 5 s later 942
+MEM B 60 let go 15 s later 942
+MEM C small groups: 3.0 s, most 1246, now 228
+MEM C let go 1 s later 65
+MEM C let go 5 s later 65
+MEM C let go 15 s later 65
+MEM D all shown 1806
+MEM D let go 1 s later 1806
+MEM D let go 5 s later 65
+MEM D let go 15 s later 65
+MEM DONE
