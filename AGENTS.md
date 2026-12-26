@@ -9,7 +9,8 @@ Assume every change is broken until a machine proves otherwise.
 - **Before saying a task is done, run `lune run check` and fix the cause of every failure. Never disable a rule or weaken a test.**
 - The check runs the type check, format, lint, remote boundary rule, handoff, build and tests, and stops at the first failure. CI runs the same command.
 - `stylua src tests .lune` fixes formatting.
-- The check does not run the game. If a change affects gameplay, playtest it in Studio. If you can't, say so in the PR.
+- The check does not run the game. If a change affects gameplay, it gets played in Studio with its update. Say in the PR what to try, and that it hasn't been played yet.
+- **Play updates, not single changes.** Justin asked for this on 2026-12-26. Collect similar changes, such as everything on the shop screens, into one update. Sync it once and play all of it in one go. If something breaks, play half of the update, then half of that, until you have the change that did it. Take that one out, so the rest can go on.
 - Report what you actually ran and saw. Never claim a check or playtest you didn't do.
 - When you fix a bug, add a test that fails without the fix, if it can be tested outside Studio.
 - **A test says what the game should do, not what the code does now.** Take expected numbers from the design doc or the request, never from the code, its constants or its output. If such a test fails, fix the code.
@@ -153,6 +154,35 @@ What stays on phones and at a distance is still what [docs/HANDOFF.md](docs/HAND
 - Never commit secrets, API keys or `.ROBLOSECURITY` cookies.
 - **Everything has to work with only a controller, as on a console.** Justin asked for this on 2026-12-22. Every action gets a controller button or a button on the screen that a controller can select. A window's close button goes through `Pad.onBack` in `src/client/Pad.luau`, and a hint names its button with `src/client/KeyNames.luau`. A TV draws the screens bigger: give each new `ScreenGui` to `TvScale.fit`, and turn `AbsoluteSize` and `AbsolutePosition` into offsets with `TvScale.size` and `TvScale.at`.
 - **After changing a screen, check it:** nothing overlaps, edges and gaps line up, the right thing is on top, text is readable and not cut off on a phone, a tablet, a PC and a console, and every open, close and press uses the same few durations. Whoever can open Studio looks at it in the device emulator. If you can't, say so in the PR and ask for it in the handoff.
+
+## Which skill for what
+
+The skills are in `.agents/skills/`. Read the one that fits before you start that kind of work. Where it differs from this file or the design doc, the skill loses. Never edit one here: Justin's agent copies them from Justin's account.
+
+| Work | Skill |
+|---|---|
+| New genre, what works in it | `game-genre-research` |
+| Core loop, retention, shop, "is this fun?" | `game-design-playbook` |
+| Prices, rewards, how fast players progress | `roblox-economy-pacing` |
+| New map or level | `map-generation-workflow` |
+| Dress a map, scene or background | `kitbash-clay-pass` |
+| 3D model of a prop, building or character | `design-spec-modeling` |
+| Mechanical model, such as a crane, robot or gun | `design-spec-modeling` for the spec, then `detail-pass-part-modeling` to build it |
+| Plan or judge an effect | `layered-vfx` |
+| Build one effect in many colors | `white-layer-vfx` |
+| Effects in glowing anime style | `anime-vfx` |
+| Any sound | `layered-sound-design` |
+| New screen, or a new look for one | `roblox-ui-creation` |
+| Check a screen after building it | `game-ui-checks` |
+| Stiff animation, feet on slopes, hands on items | `roblox-ik-animations` |
+| Lag from models, or before a map ships | `roblox-model-perf-pass` |
+| Lag from scripts | no skill, start with the [MicroProfiler](https://create.roblox.com/docs/performance-optimization/microprofiler) |
+| Icon or thumbnail | `roblox-thumbnail` |
+| Justin or Danny sends a tutorial video | `video-to-skill` |
+| New Roblox game with Danny | `roblox-project-setup` |
+| New repo that isn't a Roblox game | `all-code-is-slop` |
+
+One new item from start to finish: `design-spec-modeling`, `detail-pass-part-modeling`, `layered-vfx`, `layered-sound-design`, `roblox-model-perf-pass`.
 
 ## Working together
 

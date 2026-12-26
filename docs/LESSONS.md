@@ -692,7 +692,16 @@ A lesson has a heading with the next free number and these lines:
 - **Check:** by eye: an outside critic, which means a fresh agent that didn't build the film and gets only the finished video and Justin's words, looks at it picture by picture before Justin sees it. It goes back until the critic finds no cut. Claude also measures the biggest step between two pictures and every place where a sound stops dead. In Roblox `tests/crateFilmFlow.luau` finds a jump of the camera, the crate or the light
 - **Repeats:** 1
 
-### L78. A reward has to look like a prize, not like a shape
+### L78. Similar changes get tested together, as one update
+
+- **Meant:** a Studio test for every single change costs too much time, and most of those requests stay unfinished. Similar changes get collected into one update, and the update is tested as a whole.
+- **Sure:** my reading
+- **Do:** Plan the work in updates of similar changes. Play an update once, when it is complete. If something breaks, halve it until you have the change that did it. `lune run check` still runs on every PR, because a machine does that in minutes.
+- **From:** Justin, 2026-12-26
+- **Check:** by eye: whoever writes a test request in the handoff looks for an open one of the same kind first, and adds to it
+- **Repeats:** 0
+
+### L82. A reward has to look like a prize, not like a shape
 
 - **Meant:** The level borders were outlines in one flat color, and the one for level 120 was hardly bigger than the one for level 10. Justin called them bad and asked for references.
 - **Sure:** my reading
