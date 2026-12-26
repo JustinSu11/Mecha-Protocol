@@ -50,6 +50,11 @@ CRUST, GRAVEL = 8, 9
 SHADE, DARKEST = 11, 12
 # What a road is made of in the shade, on the maps with their own colors, and in footprints on all of them.
 PRINT = 13
+# Rock among the pieces of cliff wall (`put_cliffs` in arena_places.py): one dark kind without layers. A CALM_TOP is pale where it's flat.
+DARK, CALM, CALM_TOP = 5, 14, 15
+# How far from the middle of a piece that is, how wide a ledge has to be to stay sand, so that a mech of 100 studs can stand on it, and
+# how far it lies over the ground below it at least. In studs of the map.
+AMONG, LEDGE, OVER = 96, 40, 10
 # How much darker than open sand each kind of ground is.
 # The painted shade is light, because near the camera Roblox lays its own shadow on top of it.
 DARKNESS = {CRUST: 0.135, DUST: 0, PATCH: 0.07, RUT: 0.14, ROAD: 0.22, GRAVEL: 0.06, SHADE: 0.18, DARKEST: 0.3}
@@ -503,6 +508,31 @@ def second_ground(kind, rock, hollow, roads, sites):
     kind[without_specks(noise(shape, 34, 107) + noise(shape, 10, 108) * 0.5 > 1.25, 6) & core & open_] = GRAVEL
 
 
+def calm(kind, height, rock, fixed):
+    """The walls that hold pieces of cliff, without their orange and pale layers and without sand on ledges that are too narrow for a
+    mech. Roblox blends those into the dark rock beside them, and between two sharp blocks they glowed like clouds."""
+    walls = [place for place in fixed if place.get("set")]
+    if not walls:
+        return kind
+    far = np.ones(kind.shape, bool)
+    spots = np.array([(-place["at"][2], place["at"][0]) for place in walls]) / GROW
+    rows, columns = ((spots.T + RADIUS) / CELL).astype(int).clip(0, len(kind) - 1)
+    far[rows, columns] = False
+    # Its border wanders, or the layers of the wall beside it end in a straight line.
+    among = ndimage.distance_transform_edt(far) * CELL < AMONG + noise(kind.shape, 60, 121) * 8
+    # Where a circle as wide as a mech has room, and all that such circles cover.
+    half = LEDGE / 2 / CELL
+    room = ndimage.distance_transform_edt(~rock) > half
+    wide = ndimage.distance_transform_edt(~room) <= half
+    # A corner of the open ground is narrow too, but nothing lies below it.
+    below = height - ndimage.minimum_filter(height, int(LEDGE * 1.5 / CELL)) > OVER
+    kind = kind.copy()
+    kind[among & rock] = CALM
+    kind[among & rock & ndimage.binary_dilation(wide, iterations=3)] = CALM_TOP
+    kind[among & ~rock & ~wide & below] = DARK
+    return kind
+
+
 def grown(z):
     """A height of the map in studs of the game. The floor at 1 stays where it is."""
     return 1 + (z - 1) * GROW
@@ -576,6 +606,7 @@ def main(source, folder, looks=None, listed=None):
         listed=listed,
         own=looks not in (None, "-"),
     )
+    kind = calm(kind, height, kind == ROCK, listed["fixed"]) if listed else kind
     height = np.minimum(grown(height), EDGE_TOP + EDGE_RISE * inward * GROW)
     assert height.max() < HIGHEST, f"a rock is {height.max():.0f} studs high"
 

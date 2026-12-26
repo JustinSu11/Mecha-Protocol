@@ -106,7 +106,7 @@ class Land:
             self.ways_from.append(int(np.argmax(np.min(gaps, 0))))
 
     def at(self, x, y):
-        row, column = (int(np.clip(round((v + RADIUS) / CELL), 0, len(AXIS) - 1)) for v in (y, x))
+        row, column = (min(max(round((v + RADIUS) / CELL), 0), len(AXIS) - 1) for v in (y, x))
         return float(self.height[row, column])
 
     def circles(self, corners):
@@ -1139,10 +1139,17 @@ def put_fallen(places, most=170, apart=130, blocks=BLOCKS, free=None):
 # far away with fewer triangles, so a cliff turns into large flat facets. A mesh keeps its sharp shape, and copies of one are cheap.
 # They are pieces made for this (FACES in rocks.py), which cost a third of a whole rock.
 CLIFF_SHARE = np.array((5, 4, 4, 3, 2, 3, 3)) / 24
-CLIFF_MOST = 1250
+CLIFF_MOST = 2200
 # The rounds of `put_cliffs`: how large the pieces are, and how far apart two of the same kind stand. First come large ones, then
 # smaller ones that close the gaps between them.
-CLIFF_ROUNDS = ((1.1, 1.8, 230), (0.75, 1.15, 120), (0.55, 0.9, 60), (0.4, 0.65, 40))
+CLIFF_ROUNDS = ((1.1, 1.8, 230), (0.75, 1.15, 120), (0.75, 1.15, 90), (0.55, 0.9, 60), (0.4, 0.65, 40))
+# On a slope a piece leans back with it, this far at most, in degrees, and this much less than the slope does. Upright ones stood out
+# too far with their tops, so the upper parts of the high walls, which are 50 to 70 degrees steep, stayed bare.
+CLIFF_LEAN, CLIFF_UPRIGHT = 18, 10
+# How much of what a piece covers others may cover already. They overlap sideways, so that a course runs on and doesn't end in the open.
+CLIFF_OVERLAP = 0.8
+# A top is pale where the ground behind it isn't this much higher, so that it's the rim of a cliff or of a ledge.
+CLIFF_TOP = 20
 # A cliff gets pieces from this height on (60 studs of the game).
 CLIFF_LEAST = 24
 # How far a rock stands out of the terrain at most, and how far over the rim of its cliff it may rise.
@@ -1202,15 +1209,17 @@ PERLIN = """151 160 137 91 90 15 131 13 201 95 96 53 194 233 7 225 140 36 103 30
 157 184 84 204 176 115 121 50 45 127 4 150 254 138 236 205 93 222 114 67 29 24 72 243 141 128 195 78 66 215 61 156 180"""
 
 
+PERLIN = [int(v) for v in PERLIN.split()] * 2
+
+
 def perlin(x, y, z):
-    table = [int(v) for v in PERLIN.split()] * 2
     cell = [math.floor(v) & 255 for v in (x, y, z)]
     at = [v - math.floor(v) for v in (x, y, z)]
     fade = [v * v * v * (v * (v * 6 - 15) + 10) for v in at]
     total = 0.0
     for corner in range(8):
         i, j, k = corner & 1, corner >> 1 & 1, corner >> 2
-        h = table[table[table[cell[0] + i] + cell[1] + j] + cell[2] + k] & 15
+        h = PERLIN[PERLIN[PERLIN[cell[0] + i] + cell[1] + j] + cell[2] + k] & 15
         a, b, c = at[0] - i, at[1] - j, at[2] - k
         u = a if h < 8 else b
         v = b if h < 4 else a if h in (12, 14) else c
@@ -1318,7 +1327,7 @@ def put_cliffs(places, free=None):
     smooth = ndimage.gaussian_filter(land.height.astype(np.float64), 4)
     rise_y, rise_x = np.gradient(smooth, CELL)
     steep = np.degrees(np.arctan(np.hypot(rise_x, rise_y)))
-    allowed = ndimage.maximum_filter(steep > STEEPEST, 9)
+    allowed = ndimage.maximum_filter(steep > STEEPEST, 7)
     across, along = np.meshgrid(AXIS, AXIS)
     allowed &= (land.road > 84) & (np.hypot(across, along) < RADIUS - 40) & (True if free is None else free)
     for x, y in land.pads:
@@ -1338,16 +1347,19 @@ def put_cliffs(places, free=None):
     taken = np.array(
         [(p["at"][0], -p["at"][2], TALL[p["piece"]][0]) for p in places.fixed if p["piece"] in TALL] + [(0, -40, 420)]
     )
-    bare = weights > 0.15
+    # Behind the rim of the arena stand its walls.
+    bare = (weights > 0.15) & (np.hypot(*spots.T) < RADIUS - 40)
     covered = np.zeros(len(spots), bool)
-    placed, feet, met, closed = [], [], 0, places.closed
+    placed, feet, met, bald, closed = [], [], 0, 0, places.closed
+    middles, names = np.empty((CLIFF_MOST, 3)), np.empty(CLIFF_MOST, object)
     # How high the cliff around each spot is. A piece may stand up to half in the ground, but what is higher than that needn't be tried.
     tallest = (ndimage.maximum_filter(land.height, 31) - ndimage.minimum_filter(land.height, 31))[rows, columns] + 12
+    leans = np.radians(np.clip(90 - CLIFF_UPRIGHT - steep[rows, columns], 0, CLIFF_LEAN))
     tall = FACE_TALL  # cliffs are higher than the rocks, and level layers take a stretch
     highs = np.array([wrecks.ROCKS[name][2] * tall for name in FACES])
     pushes = np.arange(-50, 57, 6)
     # How high each piece is at seven places along it, as shares of its length and its height.
-    along_ = np.linspace(-0.45, 0.45, 7)
+    along_ = np.linspace(-0.5, 0.5, 7)
     tops = {
         name: np.array(
             [max(up for x, _, a, _, _, up in TOWERS[name][1:] if abs(x - at) <= a / 2 + 0.03) for at in along_]
@@ -1369,7 +1381,7 @@ def put_cliffs(places, free=None):
         x, y = spots[index]
         normal = normals[index]
         # Never two of the same next to each other.
-        near = {name for name, at, _ in placed if np.linalg.norm(at - face[index]) < apart}
+        near = set(names[: len(placed)][((middles[: len(placed)] - face[index]) ** 2).sum(1) < apart**2])
         kinds = np.array([name not in near for name in FACES]) & (highs * 0.5 < tallest[index])
         share = CLIFF_SHARE * kinds
         if not share.sum():
@@ -1382,27 +1394,39 @@ def put_cliffs(places, free=None):
             turn = np.array(((math.cos(yaw), -math.sin(yaw)), (math.sin(yaw), math.cos(yaw))))
             tilt = band_tilt(x, y, yaw, long)
             local, low = points[name]
-            flat = local[:, :2] * size @ turn.T
+            # A low piece doesn't need to, and would lift its front off the ground.
+            lean = float(leans[index]) * random.uniform(0.7, 1.0) * min(high / 90, 1) ** 2
+            # How far it leans back at each height, and how high its points are then.
+            back, up_ = math.sin(lean), local[:, 2] * tall * math.cos(lean) - local[:, 1] * size * math.sin(lean)
+            flat = np.c_[local[:, 0] * size, local[:, 1] * size * math.cos(lean) + local[:, 2] * tall * back] @ turn.T
             deeper = random.uniform(2, 14) if high > 60 else random.uniform(1, 6)
             # From far out to deep in the cliff. Deep in, it stands higher up on the face, as the upper ones of a group do.
             all_ = flat + (x, y) + normal * pushes[:, None, None]
             under = ground(all_[..., 0], all_[..., 1])
-            backs = np.array((x, y)) + normal * (pushes[:, None] + wide / 2 + 24)
+            backs = np.array((x, y)) + normal * (pushes[:, None] + wide / 2 + 24 + high * back)
             rims = ground(backs[:, 0], backs[:, 1])
-            behind_ = np.c_[along_ * long, np.full(7, wide * 0.4 + 6)] @ turn.T
-            behind_ = behind_ + (x, y) + normal * pushes[:, None, None]
+            # One that leans has its back nearer to the front further down.
+            ends = tops[str(name)] * high * np.array((0.4, 0.7, 1))[:, None]
+            behind_ = np.stack((np.broadcast_to(along_ * long, ends.shape), wide * 0.4 + 3 + ends * back), -1) @ turn.T
+            behind_ = behind_ + (x, y) + normal * pushes[:, None, None, None]
             behind_ = ground(behind_[..., 0], behind_[..., 1])
+            tries = []
             for push, p, floor, rim, rear in zip(pushes, all_, under, rims, behind_):
-                most = float(floor[low].min()) - deeper - 0.06 * high
+                most = float((floor[low] - up_[low]).min()) - deeper - 0.06 * high
                 base = band_base(str(name), *(np.array((x, y)) + normal * push), most)
-                # Where its layers can't meet those of the ground without burying it, it stands as deep as it was drawn.
-                level = most - base <= 0.45 * high
-                # And none stands out over the rim of its cliff: it ends level with it.
-                base = base if level and str(name) in FACE_BAND else min(most, float(rim) + 2 - high)
-                z = base + local[:, 2] * tall + local[:, 0] * size * tilt
+                if base < most and most - base <= 0.45 * high:
+                    tries.append((push, p, floor, rim, rear, base, True))
+                # Where its layers can't meet those of the ground without burying it, it stands as deep as it was drawn. And none
+                # stands out over the rim of its cliff: it ends level with it.
+                tries.append((push, p, floor, rim, rear, min(most, float(rim) + 2 - high), str(name) not in FACE_BAND))
+            for push, p, floor, rim, rear, base, level in tries:
+                # It covers this spot, or a high wall only got pieces near its foot: further in they stand higher up on it.
+                if not -8 < face[index, 2] - base < high * 0.95:
+                    continue
+                z = base + up_ + local[:, 0] * size * tilt
                 up = z > floor + 3
                 if up.mean() < 0.12:
-                    break
+                    continue
                 q = p[up]
                 column, row = np.round((q.T + RADIUS) / CELL).astype(int).clip(0, len(AXIS) - 1)
                 if not allowed[row, column].all():
@@ -1415,7 +1439,7 @@ def put_cliffs(places, free=None):
                 if rim < base + high * 0.93:
                     continue
                 # Nor does any part of it stand free: nobody may see its open back, beside a spire that is narrower than it.
-                if (rear < base + tops[str(name)] * high + along_ * long * tilt - 5).any():
+                if (rear < base + ends + along_ * long * tilt - 5).any():
                     continue
                 if (np.hypot(*(taken[:, :2] - middle).T) < taken[:, 2] + long / 2).any():
                     continue
@@ -1425,22 +1449,25 @@ def put_cliffs(places, free=None):
                 d = (face[close, :2] - middle) @ turn
                 h = face[close, 2] - base
                 # A face is covered where the front of the rock stands before it.
-                behind = d[:, 1] * np.sign(normal @ turn[:, 1]) > -wide * 0.3
-                behind &= np.abs(d[:, 1]) < wide * 0.5 + 25
+                into = d[:, 1] * np.sign(normal @ turn[:, 1]) - np.clip(h, 0, high) * back
+                behind = (into > -wide * 0.3) & (into < wide * 0.5 + 25)
                 inside = close[(np.abs(d[:, 0]) < long * 0.55) & behind & (h > -8) & (h < high * 0.95)]
                 gain = weights[inside[~covered[inside]]].sum()
                 # Rocks don't run into each other more than by their ends.
-                if covered[inside].sum() > 0.6 * max(len(inside), 1):
+                if covered[inside].sum() > CLIFF_OVERLAP * max(len(inside), 1):
                     continue
                 score = gain * (1 if level else 0.55)
                 if gain > 0:
-                    found.append((score, str(name), np.array((*middle, base)), (yaw, tilt), size, inside, high, level))
+                    found.append(
+                        (score, str(name), np.array((*middle, base)), (yaw, tilt, lean), size, inside, high, level)
+                    )
         # The best one that leaves the ways as wide as they are.
-        for _, name, at, (yaw, tilt), size, inside, high, level in sorted(found, key=lambda one: -one[0])[:6]:
+        for _, name, at, (yaw, tilt, lean), size, inside, high, level in sorted(found, key=lambda one: -one[0])[:6]:
             frame = (
                 Matrix.Translation(at.tolist())
                 @ Matrix.Rotation(yaw, 4, "Z")
                 @ Matrix.Rotation(-math.atan(tilt), 4, "Y")
+                @ Matrix.Rotation(-lean, 4, "X")
             )
             circles = land.circles(corners(wrecks.solids(name, frame, (size, size, tall))))
             after = land.with_circles(circles, closed)
@@ -1451,16 +1478,25 @@ def put_cliffs(places, free=None):
         closed = after
         met += level
         covered[inside] = True
+        middles[len(placed)], names[len(placed)] = at + (0, 0, high / 2), name
         placed.append((name, at + (0, 0, high / 2), high))
-        places.add(name, frame, scale=[round(size, 3), round(tall, 3), round(size, 3)], set=True)
+        # Where the cliff goes on over it, its top is as red as the rest, or it looks like a shelf in the middle of the wall.
+        reach_ = wrecks.ROCKS[name][1] * size / 2 + high * math.sin(lean) + np.array((8, 20, 32))
+        beside = np.array((-0.3, 0, 0.3))[:, None, None] * wrecks.ROCKS[name][0] * size * (math.cos(yaw), math.sin(yaw))
+        behind = at[:2] + beside + normals[index] * reach_[:, None]
+        rises = ground(behind[..., 0], behind[..., 1]) - at[2] - high > CLIFF_TOP
+        more = {"bald": True} if rises.mean() > 0.5 else {}
+        bald += len(more)
+        places.add(name, frame, scale=[round(size, 3), round(tall, 3), round(size, 3)], set=True, **more)
         front = at[:2] - normals[index] * (wrecks.ROCKS[name][1] * size / 2 + 4)
-        feet.append((front, normals[index]))
-    # Behind the rim of the arena stand its walls.
-    seen = bare & (weights > 0.4) & (np.hypot(*spots.T) < RADIUS - 40)
+        # High up on a wall no stones lie in front of it: they would hang in the air.
+        if steep[tuple(np.round((front[::-1] + RADIUS) / CELL).astype(int).clip(0, len(AXIS) - 1))] < 38:
+            feet.append((front, normals[index]))
+    seen = bare & (weights > 0.4)
     print(
         len(placed), "rocks in the cliffs, over", round(100 * covered[seen].mean()), "% of the faces that players see;",
         "the highest ends at", round(max(at[2] + high / 2 for _, at, high in placed)),
-        "and the layers of", met, "meet those of the ground",
+        "and the layers of", met, "meet those of the ground;", bald, "have no pale top",
     )  # fmt: skip
     put_rubble(places, random, feet)
 

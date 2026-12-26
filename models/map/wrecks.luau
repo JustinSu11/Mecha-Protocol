@@ -126,6 +126,8 @@ export type Place = {
 	tint: number?,
 	-- True for a rock that is set into a cliff: it stands exactly there.
 	set: boolean?,
+	-- True where the cliff goes on over such a rock: a pale top in the middle of a wall looks like a shelf.
+	bald: boolean?,
 	-- The ground that a footprint lies on.
 	ground: { material: string, color: string }?,
 }
@@ -229,21 +231,25 @@ return function(
 		part.Position = vector(mesh.middle)
 		part.Anchored = true
 		part.CanTouch = false
-		-- A rock is its own solid shape. Its pale top is a second mesh that lies on it.
-		local isRock, isTop = item.group == "rock", mesh.paint == "top"
+		-- A rock is its own solid shape. Its pale top is a second mesh that lies on it, and a bald one is as red as the rest.
+		local isRock, isBald = item.group == "rock", mesh.paint == "bald"
+		local isTop = isBald or mesh.paint == "top"
 		local onGround = groundColor(item, mesh.paint)
 		part.CanCollide, part.CanQuery = isRock and not isTop, isRock and not isTop
 		part.Material = Enum.Material.Metal
 		part.Color = Color3.new(1, 1, 1)
 		if isRock then
 			local layer = LAYERS[mesh.paint or ""]
-			part.Material = if isTop then Enum.Material.Basalt elseif layer then layer.material else Enum.Material.Rock
+			part.Material = if isTop and not isBald
+				then Enum.Material.Basalt
+				elseif layer then layer.material
+				else Enum.Material.Rock
 			local bright = if layer then layer.bright else Vector3.one
 			if list.colors then
 				-- A layer has the hue of its rock, or on gray ones it turns green.
 				bright = Vector3.one * (1 + (bright.Y - 1) * 0.45)
 			end
-			part.Color = if isTop
+			part.Color = if isTop and not isBald
 				then topColor
 				elseif mesh.paint == "band" then brighter(rockColor, bright)
 				else brighter(brighter(rockColor, meshRed), bright)
@@ -658,10 +664,19 @@ return function(
 		folder.Name = "Landmarks"
 		local made: { [string]: Model } = {}
 		for _, place in list.fixed do
-			local key = `{place.piece} {place.tint} {if place.ground then place.ground.color else ""}`
+			local key = `{place.piece} {place.tint} {place.bald} {if place.ground then place.ground.color else ""}`
 			if not made[key] then
 				local item = table.clone(items[place.piece])
 				item.ground = place.ground or item.ground
+				if place.bald then
+					item.meshes = table.clone(item.meshes)
+					for index, mesh in item.meshes do
+						if mesh.paint == "top" then
+							item.meshes[index] = table.clone(mesh)
+							item.meshes[index].paint = "bald"
+						end
+					end
+				end
 				made[key] = build(item, place.tint)
 			end
 			local model = made[key]:Clone()
