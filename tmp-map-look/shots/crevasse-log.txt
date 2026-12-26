@@ -1,0 +1,33 @@
+MAPLOOK crevasse has 56 meshes of its own in memory, 76872 triangles
+MAPLOOK crevasse all meshes are there
+12505 squares in 391.9567856999347 seconds
+16116 of 698185 hanging columns taken off
+MAPLOOK crevasse 32 lifts have their plates and lids
+MAPLOOK crevasse ground written in 395 s
+ground against the map at 3000 places: 2.52 on average, half within 0.01, 95 of 100 within 0.64, worst 582.34
+MAPLOOK crevasse 12 kinds of wrecks, 73 small things, 4855 pieces
+MAPLOOK OK crevasse build, 404 s 
+MAPLOOK crevasse the mech is bot 2 with 5 different parts
+MAPLOOK crevasse shows lift0 with 897 small things, 87 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK crevasse view lift0, 6 s 
+MAPLOOK crevasse shows lift4 with 218 small things, 81 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK crevasse view lift4, 6 s 
+MAPLOOK crevasse shows lift8 with 140 small things, 83 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK crevasse view lift8, 6 s 
+MAPLOOK crevasse shows lift12 with 803 small things, 73 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK crevasse view lift12, 6 s 
+MAPLOOK crevasse shows lift16 with 302 small things, 86 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK crevasse view lift16, 26 s 
+MAPLOOK crevasse shows lift20 with 254 small things, 82 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK crevasse view lift20, 6 s 
+MAPLOOK crevasse shows lift24 with 184 small things, 97 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK crevasse view lift24, 6 s 
+MAPLOOK crevasse shows lift28 with 743 small things, 78 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK crevasse view lift28, 6 s 
+MAPLOOK crevasse shows hero with 962 small things, 55 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK crevasse view hero, 6 s 
+MAPLOOK crevasse shows place with 596 small things, 76 patches of grass and 4 mechs, 1920 x 1080
+MAPLOOK OK crevasse view place, 6 s 
+MAPLOOK crevasse shows air with 0 small things, 0 patches of grass and 5 mechs, 1920 x 1080
+MAPLOOK OK crevasse view air, 6 s 
+Memory after the build: Studio 14.0 GB, 9.9 GB free on the PC (another Studio window with 8.7 GB was open)
