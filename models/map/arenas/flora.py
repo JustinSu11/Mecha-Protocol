@@ -359,11 +359,11 @@ def crystals(seed, height, count, spread=1.0, lean_by=1.0, arc=TAU):
         for i in range(count):
             around = arc * i / (count - 1) + r.uniform(-0.3, 0.3)
             out = Vector((math.cos(around), math.sin(around), 0))
-            lean = math.radians(r.uniform(2, 8) if i == 0 else min(30, r.uniform(10, 28) * lean_by))
+            lean = math.radians(r.uniform(2, 8) if i == 0 else min(42, r.uniform(20, 38) * lean_by))
             way = (out * math.sin(lean) + Vector((0, 0, math.cos(lean)))).normalized()
-            long = H * (1.0 if i == 0 else r.uniform(0.28, 0.76))
+            long = H * (1.0 if i == 0 else r.uniform(0.46, 0.76))
             thick = long * r.uniform(0.13, 0.17)
-            foot = out * (0 if i == 0 else H * r.uniform(0.09, 0.22) * spread) - way * H * 0.16
+            foot = out * (0 if i == 0 else H * r.uniform(0.18, 0.3) * spread) - way * H * 0.16
             u = way.orthogonal().normalized()
             u = (
                 Matrix.Rotation(math.atan2(out.dot(way.cross(u)), out.dot(u)), 3, way) @ u
