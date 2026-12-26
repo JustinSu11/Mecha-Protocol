@@ -354,6 +354,8 @@ Pull, build the code again (step 5). Start from the copy with the new arena, `ev
 
 ## N. The Kingpin film for real, and the last looks (about 25 minutes, one client, normal Play, nothing else in Play on this PC)
 
+**Steps 67 to 72 are OFF since 2026-12-26 06:00 UTC: Justin stopped the film, and it is switched off in the code. Do them only if I say that it ships after all. Steps 73 to 75 stay.**
+
 Start from `everything-reh-d.rbxl`. Pull, `rojo build` (step 5), then `place.luau` with that file as the map and `everything-film.rbxl` as the new file. Open it.
 17 GB of memory free before. Graphics level 21 for this window only.
 
