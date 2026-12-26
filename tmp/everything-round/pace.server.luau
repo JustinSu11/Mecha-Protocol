@@ -119,7 +119,10 @@ do
 					local speed = root.AssemblyLinearVelocity
 					local params = RaycastParams.new()
 					params.FilterDescendantsInstances = { mechs }
-					local ground = workspace:Raycast(root.Position, Vector3.new(0, -3000, 0), params)
+					-- From the middle of what is left of it: the root is where the first part was, and once that is shot away it can be
+					-- beside or under the rest, inside of a slope, without anything being wrong (three false alarms on 2026-12-26).
+					local middle = mech:GetBoundingBox().Position
+					local ground = workspace:Raycast(middle, Vector3.new(0, -3000, 0), params)
 					if speed.Magnitude > 1200 or not ground then
 						told[mech] = os.clock() + 10
 						local next = math.huge
