@@ -21,6 +21,8 @@ local KingpinKit = {}
 local PART = "ForbiddenRailgun"
 -- The color of the yard's floor, for the pieces that break out of it.
 local GROUND = Color3.fromHex("827D74")
+-- A picture has to be there this many seconds before the film shows it.
+local EARLY = 0.5
 
 local function text(name: string): string
 	-- No waiting: a text that isn't there by now never comes, and the player would be stuck in the opening.
@@ -101,8 +103,9 @@ function KingpinKit.load(kit: FilmKit.Kit, onReady: () -> ())
 		for _, layers in { shot.front or {}, shot.back or {} } do
 			for _, name in layers do
 				local plate = kit.plates[name]
-				for sheet = 1, math.ceil(#plate.t / (plate.cols * plate.rows)) do
-					need(`{name}-{sheet}`, shot.at)
+				local per = plate.cols * plate.rows
+				for sheet = 1, math.ceil(#plate.t / per) do
+					need(`{name}-{sheet}`, math.max(shot.at, plate.t[(sheet - 1) * per + 1] - EARLY))
 				end
 			end
 		end

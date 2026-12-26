@@ -72,13 +72,16 @@ stubs.KingpinPictures = ids
 local KingpinKit = open("src/client/KingpinKit.luau")
 local kit = { plates = serde.decode("json", fs.readFile("src/shared/KingpinFilm/Plates.txt")) }
 
--- When each picture has to be there, by its name: the start of the first shot that shows it.
+-- When each picture has to be there, by its name: a third of a second before the film first shows a part of it, or as its shot starts.
 local function neededAt(name: string): number
 	for _, shot in KingpinShots.SHOTS do
 		for _, runs in { shot.front or {}, shot.back or {} } do
 			for _, run in runs do
-				if string.match(name, "^(%w+)%-%d+$") == run then
-					return shot.at
+				local own, number = string.match(name, "^(%w+)%-(%d+)$")
+				if own == run then
+					local plate = kit.plates[run]
+					local first = plate.t[((tonumber(number) or 1) - 1) * plate.cols * plate.rows + 1]
+					return math.max(shot.at, first - 1 / 3)
 				end
 			end
 		end
@@ -121,5 +124,5 @@ for _, pace in { 0.001, 0.02, 0.05, 0.08, 0.12, 0.5 } do
 end
 local quick = try(0.02)
 assert(quick and quick < 0.02 * count / 2, "on a fast line the film waits for pictures that would come in time")
-assert(try(0.02, "veil-3") == nil, "the film plays though one of its first pictures can't be loaded")
+assert(try(0.02, "sky-day1-1") == nil, "the film plays though one of its first pictures can't be loaded")
 print("ok: a crate's film never shows a shot without its pictures")
