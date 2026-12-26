@@ -380,6 +380,25 @@ Start from `everything-reh-d.rbxl`. Pull, `rojo build` (step 5), then `place.lua
 
 Then close the window. Keep `everything-film.rbxl` (it is the newest test place now) and delete `everything-reh-d.rbxl` only if the new one opened and played well.
 
+## O. What update 3 still has open (about 25 minutes, one client, normal Play)
+
+`everything-reh-d.rbxl` as the map (step 5) and `everything-o.rbxl` as the new file. The far boxes need the local mesh as in step 65: `FarBox.mesh` into `content/farbox`, `MESH` in `Client.FarMechs` of this
+file only, the folder out again at the end. Tester kit on, 1920 x 1080.
+
+76. **The yard's light jumps** (step 73), before the match: drive the walker from the middle to the farthest gate, camera looking back, level 21, then once at level 3. For each piece that changes its light in one
+    frame: name, distance from the camera, a picture before and after. Say honestly whether a player who isn't looking for it would notice.
+77. **CLOAK READY** (step 75), iPhone 14 sideways, in the yard and in the hangar. In the hangar the line didn't show at all last time: is that so in the PC view too, and why (energy not full, not allowed to
+    cloak there)?
+78. **One whole match as `huge`, at level 1** (`FightSeconds` 200, 15 bots). Start and zoomed out: whole mech, no hole, nothing missing at the top (step 66). Drive, turn on the spot, jump and use the
+    thrusters for a minute, once with the boxes and once with your own box folder taken out: same speed, same turning time, nothing shakes. Bots at about 1,500 and 2,500 studs: drawn. Watch the others after you are
+    destroyed: rivals and their legs are whole there too.
+79. **Losing pieces:** take a leg off a far bot and off your own mech by damage on the server (not by destroying the block), and two of a body's blocks. The boxes of the piece go in the same moment.
+80. **A real cloaking part on a far bot** (a build with one through `GiveBuild` on a second mech, or give a bot's mech the part): cloaked, not one box may show at level 1.
+81. **After the match:** which `FarBox` parts are left in `workspace`, and whose are they? Last time 38 stayed, 20 of them your own giant's. None may belong to a mech that is gone. Then a second match start: does
+    the number grow from match to match?
+82. Every `PACE OFF` line: the rule is new, it measures from the middle of what is left of a mech. Look at the bot at once if a line comes, is it really inside the ground?
+83. `yardgiant` at level 1 in the yard, legs under its feet whole (step 66), and open legs at 500 studs at the highest level.
+
 ## Report
 
 After A, after B and after C: what matched, what didn't, each red error with its script and line, what you skipped, and free memory before and in Play. For each thing
