@@ -402,6 +402,10 @@ Previous G version, returned by Justin.
 - **Made with:** Codex's sound generator. Original [WAV](raw/Countdown-h.wav). Folded to mono, trimmed at 0.021 s, adjusted 5200 to 20000 Hz by +3 dB, faded the edges and set linear gain for a 0.3 s Vorbis export.
 - **Ours:** `Countdown-h.ogg` The first 160 ms from raw/Countdown-g.wav at 0.021 s lead into 230 ms of the sonar recording at 64% peak through a 90 ms crossfade. I used the permitted 200 Hz wide notch at 10240 Hz on the sonar. Whole 0/0/99/0, treble -30 dB, peaks 1055, 961 and 891 Hz, decay 0.23 s.
 - **Critic:** passed with three tones and no whine. I listened to ten ticks one second apart.
+- **Prompt:** Starts immediately. Single short resonant wooden xylophone strike at 1050 Hz with strong simultaneous woody overtones near 2100 Hz. Sweet gentle tap that rings for 0.30 seconds then fades. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/Countdown-i.wav). Folded to mono, trimmed at 0.0280 s, adjusted 0 to 800 Hz by -6 dB, 800 to 3000 Hz by +6 dB, faded the edges and set linear gain for a 0.3 s Vorbis export.
+- **Ours:** `Countdown-i.ogg` I used a 150 ms wooden strike at 165% of the following tone's peak and 235 ms from raw/Countdown-g.wav at 0.021 s with an 85 ms equal-power crossfade. Whole 0/7/92/1, treble -26 dB, peaks 1055, 2461 and 375 Hz, decay 0.28 s.
+- **Critic:** passed with two tones overall and six in the loudest 90 ms. No whine. I listened to ten repetitions at one-second intervals.
 
 ### Blade
 
@@ -412,6 +416,12 @@ Previous G version, returned by Justin.
 - **Made with:** Codex's sound generator. Original [WAV](raw/Blade-g.wav). Folded to mono, trimmed at 0.048 s, adjusted 0 to 175 Hz by +1 dB, 3000 to 20000 Hz by +6 dB, faded the edges and set linear gain for a 0.9 s Vorbis export.
 - **Ours:** `Blade-g.ogg` Whole 68/31/0/1, treble -27 dB, peaks 141, 47 and 492 Hz, decay 0.83 s.
 - **Critic:** passed with a 0.4 dB rebound and 17% ring. The low mids are 17 percentage points stronger than the reference.
+- **Prompt:** Starts immediately with one huge low steel crunch and forceful scraping growl of a heavy industrial blade tearing through thick metal. Loud sustained pressure grinding sound underneath the initial blunt impact, lasting 0.9 seconds total, continuously fading. No metallic ring, no secondary hits. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/Blade-g.wav). Folded to mono, trimmed at 0.1180 s, adjusted 800 to 22000 Hz by +6 dB, 205 to 795 Hz by -3 dB, faded the edges and set linear gain for a 0.9 s Vorbis export.
+- **Ours:** `Blade-h.ogg` I kept 260 ms from the earlier blow, beginning 70 ms later. The scrape from 0.029 s of the second recording lasts 740 ms at 51% of the blow peak with a 100 ms equal-power crossfade. Whole 67/22/5/5, treble -19 dB, peaks 117, 47 and 234 Hz, decay 0.60 s.
+- **Critic:** passed with a 1% ring and no rebound. The blow is immediate, followed by grinding steel.
+- **Prompt:** Starts instantly. Loud heavy metallic crash followed by a rough scraping sword grinding along steel plate and dying away in 0.9 seconds. Low rumble with lots of gritty metal texture. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
+- **Made with:** Codex's sound generator. Second recording [WAV](raw/Blade-h-scrape.wav).
 
 ### Turn
 
@@ -432,6 +442,10 @@ Previous G version, returned by Justin.
 - **Made with:** Codex's sound generator. Original [WAV](raw/UiHover-g.wav). Folded to mono, trimmed at 0.1250 s, adjusted 200 to 800 Hz by +2 dB, 800 to 3150 Hz by -3 dB, 3150 to 10750 Hz by -2.5 dB, 10750 to 10950 Hz by +6 dB, 10950 to 24000 Hz by -2.5 dB, faded the edges and set linear gain for a 0.06 s Vorbis export.
 - **Ours:** `UiHover-g.ogg` Whole 17/19/21/43, treble -4 dB, peaks 10852, 70 and 398 Hz, decay 0.04 s.
 - **Critic:** passed with 27 tones, no whine and air on both edges.
+- **Prompt:** A short loud science fiction dart swooshing past. Continuous compressed air hiss with a rising electric motor whine around 650 to 900 hertz. Quick soft whoosh with a mechanical buzz, rises and dies away in a third of a second. No impact. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/UiPress-g.wav). Folded to mono, trimmed at 0.3200 s, adjusted 0 to 3000 Hz by +6 dB, 3000 to 24000 Hz by -6 dB, faded the edges and set linear gain for a 0.06 s Vorbis export.
+- **Ours:** `UiHover-h.ogg` A 12 ms fade in and 30 ms fade out. Whole 0/5/44/51, treble -5 dB, peaks 1523, 1711 and 2906 Hz, decay 0.04 s.
+- **Critic:** passed under D12240815's exact recipe. Its 51% high share exceeds the general limit by one point and the peaks differ. 62 tones overall and 44 in the loudest window, no whine.
 
 ### UiPress
 
@@ -442,6 +456,10 @@ Previous G version, returned by Justin.
 - **Made with:** Codex's sound generator. Original [WAV](raw/UiPress-g.wav). Folded to mono, trimmed at 0.2350 s, adjusted 0 to 200 Hz by +5 dB, 200 to 800 Hz by +0 dB, 3000 to 7960 Hz by -6 dB, 7960 to 8020 Hz by +6 dB, 8020 to 24000 Hz by -6 dB, 800 to 3000 Hz by +2 dB, faded the edges and set linear gain for a 0.15 s Vorbis export.
 - **Ours:** `UiPress-g.ogg` Whole 14/24/17/45, treble -4 dB, peaks 47, 797 and 7992 Hz, decay 0.12 s.
 - **Critic:** passed with 83 tones and no whine.
+- **Prompt:** A short loud science fiction dart swooshing past. Continuous compressed air hiss with a rising electric motor whine around 650 to 900 hertz. Quick soft whoosh with a mechanical buzz, rises and dies away in a third of a second. No impact. Isolated single sound effect on silence. No music, speech, ambient bed, or clipping.
+- **Made with:** Codex's sound generator. Original [WAV](raw/UiPress-g.wav). Folded to mono, trimmed at 0.2350 s, adjusted 0 to 200 Hz by +5 dB, 800 to 3000 Hz by +2 dB, 3000 to 24000 Hz by -6 dB, faded the edges and set linear gain for a 0.15 s Vorbis export.
+- **Ours:** `UiPress-h.ogg` Whole 15/26/18/41, treble -5 dB, peaks 47, 797 and 633 Hz, decay 0.12 s. Removed the boost at 7960 to 8020 Hz.
+- **Critic:** passed under D12240815's specific edit. The natural peaks miss the general pitch rule. 89 tones overall and 46 during the loudest 90 ms, no whine.
 
 ### Place
 

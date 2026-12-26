@@ -115,8 +115,8 @@ About them he wrote: "I can tell its not doing that" (searching for references),
 
 | Sound | Justin | Reference | We suggest |
 | --- | --- | --- | --- |
-| `Wheels`, 4 s, loop | "B sounds better but you need to use reference for what wheels sound like driving. Use USMC 7-tons as reference" | [Driving a 7-ton](https://www.youtube.com/watch?v=BE3N1b3z2mo): 66/18/6/10 while it drives. Its [engine](https://en.wikipedia.org/wiki/Medium_Tactical_Vehicle_Replacement) is a six-cylinder diesel with a turbo, 11.9 liters, and that fires 60 times a second at 1,200 turns a minute | A deep diesel at steady speed, big off-road tires that drone on dirt, a thin turbo whistle on top. No gear shifts and no brake hiss, because a loop would repeat them |
-| `Skate`, 4 s, loop | "B is closer, we need to hear more skating sounds, electronic skating sounds. Find references from mech medias" | [The Dom's glide in Gundam](https://www.youtube.com/watch?v=HPuuqwKLeSI): pulses of 0.4 s, then a steady electric tone, 39/4/49/7. [Boosters of Armored Core](https://www.youtube.com/watch?v=Tlmswau6--I): up in 0.5 s, then steady, 36/29/25/10 | An electric motor with one clear pitch that wavers a little, over wheels that grind along a hard floor with seams and sparks. The grinding says "skating". Without it, the sound is a hover |
+| `Wheels`, 2 to 4 s, loop | "B sounds better but you need to use reference for what wheels sound like driving. Use USMC 7-tons as reference" | [Driving a 7-ton](https://www.youtube.com/watch?v=BE3N1b3z2mo): 66/18/6/10 while it drives. Its [engine](https://en.wikipedia.org/wiki/Medium_Tactical_Vehicle_Replacement) is a six-cylinder diesel with a turbo, 11.9 liters, and that fires 60 times a second at 1,200 turns a minute | A deep diesel at steady speed, big off-road tires that drone on dirt, a thin turbo whistle on top. No gear shifts and no brake hiss, because a loop would repeat them |
+| `Skate`, 2 to 4 s, loop | "B is closer, we need to hear more skating sounds, electronic skating sounds. Find references from mech medias" | [The Dom's glide in Gundam](https://www.youtube.com/watch?v=HPuuqwKLeSI): pulses of 0.4 s, then a steady electric tone, 39/4/49/7. [Boosters of Armored Core](https://www.youtube.com/watch?v=Tlmswau6--I): up in 0.5 s, then steady, 36/29/25/10 | An electric motor with one clear pitch that wavers a little, over wheels that grind along a hard floor with seams and sparks. The grinding says "skating". Without it, the sound is a hover |
 
 **Already good, so please leave them:** `ThrustStart-a` flows into `Thrust-b` now. "Make sure the transition between the burn and light is smooth" was a matter of code: the burn rises over 0.6 seconds while the lighting dies away. For the rotors he likes both: "A sounds like in-place hovering whereas B sounds like accelerating". So `Hover-a` plays on the spot and `Hover-b` at full speed, under the name `HoverFast`.
 
@@ -182,14 +182,16 @@ Justin turned down your crates, and then both sounds of the crate film: "I dont 
 - **A chord, not a song.** "No music" in the list doesn't count for this chord.
 - **`Win`, `Lose` and `LevelUp` too:** rewards come right after them. If yours have notes, take the same ones: D minor, or F major for a brighter win.
 
+**Not yet: `CrateRattle`, `CrateOpen1` to `CrateOpen4` and `Reveal`.** Since 2026-12-26 crates open quicker, in about 1 to 5 seconds by rarity. The new lengths follow. What these rows say about the character of each sound still counts, their seconds don't.
+
 | Sound | Justin | We suggest |
 | --- | --- | --- |
-| `CrateRattle`, exactly 1.25 s | "Neither, this sounds like its the crate is loading up when it should be shaking, try clash royale as reference" | Three or four separate, uneven knocks, 0.2 to 0.3 s apart: something heavy is loose inside, and the latches clatter. Nothing rises, no motor, and hardly any notes. The only one of the eight without a chord |
-| `CrateOpen1`, 1.2 s | "Neither, find references for gatcha openings" | The lid bursts open at the very first moment of the file, in all four. Latch, steel, a deep hit, and out of it a low chord of three notes |
-| `CrateOpen2`, 1.8 s | The same | The same start. The chord gets a fourth note and a soft shimmer |
-| `CrateOpen3`, 3.2 s | The same | The same start with a deeper hit and a rush of air, and a bass note under the chord |
-| `CrateOpen4`, 5 s | The same | The same start with the deepest hit. Light and lightning shoot up to the roof: noise roars and climbs for 1 s over a chord that is already there. Then the noise stops, and the huge chord stands alone and rings |
-| `Reveal`, 0.6 s | "Neither, find references from other gatcha games" | A soft, deep tap and one short, clean note on exactly D5 (587 Hz). One file: up to three parts rise 0.12 s apart, 3 s after the lid, and the game plays them as D, F and A, which makes the chord |
+| `CrateRattle`, length follows | "Neither, this sounds like its the crate is loading up when it should be shaking, try clash royale as reference" | Three or four separate, uneven knocks, 0.2 to 0.3 s apart: something heavy is loose inside, and the latches clatter. Nothing rises, no motor, and hardly any notes. The only one of the eight without a chord |
+| `CrateOpen1`, length follows | "Neither, find references for gatcha openings" | The lid bursts open at the very first moment of the file, in all four. Latch, steel, a deep hit, and out of it a low chord of three notes |
+| `CrateOpen2`, length follows | The same | The same start. The chord gets a fourth note and a soft shimmer |
+| `CrateOpen3`, length follows | The same | The same start with a deeper hit and a rush of air, and a bass note under the chord |
+| `CrateOpen4`, length follows | The same | The same start with the deepest hit. Light and lightning shoot up to the roof: noise roars and climbs for 1 s over a chord that is already there. Then the noise stops, and the huge chord stands alone and rings |
+| `Reveal`, length follows | "Neither, find references from other gatcha games" | A soft, deep tap and one short, clean note on exactly D5 (587 Hz). One file: up to three parts rise 0.12 s apart, 3 s after the lid, and the game plays them as D, F and A, which makes the chord |
 | `Fuse`, 2.5 s | "Neither, find references from other games with this trade up system" | Ten parts are pulled together for 0.8 s, one deep stamp, then a clean chord: they became one better part |
 | `Reward`, 1.2 s | "Neither, find references from games with reward screens that shows rewards one after the other" | Three things land one after the other, 0.15 s apart, each with a soft tap and a note a step higher. The last one is a chord that rings. The game shows one card at a time, so the row is inside the sound |
 
