@@ -103,8 +103,9 @@ GROUND = {
     "glacier": dict(ground="#cbdae5", road="#8b8479", rock="#a3b6c2"),
     "crevasse": dict(ground="#54a18d", road="#b3a287", rock="#73668c"),
     "fairground": dict(ground="#896faa", road="#b09a68", rock="#4a2010"),
-    "watch_hill": dict(ground="#67a636", road="#7a522f", rock="#66675e"),
-    "caldera": dict(ground="#3b3a3e", road="#86584a", rock="#78605a"),
+    # Chalk hills: where people walk, the grass is gone and the pale rock shows, as on the South Downs Way.
+    "watch_hill": dict(ground="#67a636", road="#b8955c", rock="#8d8872"),
+    "caldera": dict(ground="#3b3a3e", road="#a8543a", rock="#9a9ba6"),
     "slag_works": dict(ground="#8a8d8d", road="#686a69", rock="#4a3c42"),
 }
 # How high the second ground of a map reaches, on the map of 6,400 studs: water, acid and lava stand level at this height, and salt
