@@ -345,11 +345,11 @@ Designed by Claude on 2026-12-22, for the Wreck banner Justin picked that day. A
 
 ## Fight HUD: signs on the lights over the places
 
-Designed by Claude on 2026-12-26, after two critics of the arena found that nobody can tell which place lies where. Each beam of light over a place carries a plate in the place's own color, with an icon and its name in black or white, whichever reads better, and a dark rim. Until the next round of critics the plates were dark with a rim in the color, and four places in red-brown to mustard looked the same. The two frames below still show that version, and the picture of the colors shows the new one, in another font. A plate keeps its size on the screen at any distance, and the light over the place that comes next is wider and has a larger plate. The plates show in front of everything, never cover each other and never leave the top of the screen. The idea comes from the beam over a base in Robocraft and from the zone names in War Robots. The frames are painted over a picture of the arena from Roblox.
+Designed by Claude on 2026-12-26, after two critics of the arena found that nobody can tell which place lies where. Each beam of light over a place carries a plate in the place's own color, with an icon and its name in black or white, whichever reads better, and a dark rim. Until the next round of critics the plates were dark with a rim in the color, and four places in red-brown to mustard looked the same. The letters in the frames are of another font than in the game. A plate keeps its size on the screen at any distance, and the light over the place that comes next is wider and has a larger plate. The plates show in front of everything, never cover each other and never leave the screen. Only three of them have the name: the next place's and those of the two closest places in view. The others are squares with only their icon, because critics of the seven other maps saw up to eleven names in one view as a wall of labels (Claude's choice). The idea comes from the beam over a base in Robocraft and from the zone names in War Robots. The frames are painted over a picture of the arena from Roblox.
 
 | What | PC | Phone |
 | --- | --- | --- |
-| Three places in view, BUILD SITE comes next | [pc](hud/place-signs-pc.jpg) | [phone](hud/place-signs-phone.jpg) |
+| Eight places in view, POWER PLANT comes next | [pc](hud/place-signs-pc.jpg) | [phone](hud/place-signs-phone.jpg) |
 | The twelve colors and icons, with their beams | [all](hud/place-signs-colors.jpg) | [the same](hud/place-signs-colors.jpg) |
 
 ## The yard: the big screens

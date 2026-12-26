@@ -8,6 +8,8 @@ GroundCover.CELL = 170
 -- A meadow is a carpet of plants, so each of its squares has this many patches more. Their squares are counted upward: Y is 0 for
 -- the patch that all ground can have, and 1 or more for those of a meadow.
 GroundCover.MEADOW = 4
+-- On open ground the same patches are litter instead, on maps with models for it (models/map/arenas/litter.py): small stones, and
+-- what else lies on such ground. From a lift, ground without it was one even color. A litter is 110 studs wide before it's grown.
 -- Plants stand in patches, or they look sown: where a patch of plants is, its square has this many groups more, close around
 -- the first. Their squares are counted downward, Y is -1 and -2. Phones have only the first of them.
 GroundCover.CLUMP = 2
@@ -41,6 +43,21 @@ local ROAD = 0.3
 -- A mech is 100 studs high, so a bush has to be 8 to 20: smaller tufts were specks from its cockpit.
 local PLANT_SIZE, MEADOW_SIZE = { 2.2, 3.4 }, { 1.3, 2.2 }
 local STONE_SIZE, ROAD_SIZE = { 0.7, 1.6 }, { 0.3, 0.5 }
+local LITTER_SIZE = { 0.8, 1.35 }
+-- How much of the ground has litter where it's dense and where it's bare, by where the plants stand closer together. Mechs
+-- pressed most of it into the roads. Spread evenly it was confetti (critics, 2026-12-26), so it lies in drifts with calm ground between.
+local LITTER, LITTER_BARE, LITTER_ROAD = 1, 0.1, 0.15
+
+-- In studs from the middle of a lift: no patch has its middle on the lift or on the slabs around it, and nothing of a patch
+-- reaches over its steel frame.
+local SLABS, FRAME = 250, 200
+
+-- Whether a patch is on a lift. `x` and `z` are its middle as the lift is turned, and `reach` is how far it goes out from there.
+function GroundCover.isOnLift(x: number, z: number, reach: number): boolean
+	local a, b = math.abs(x), math.abs(z)
+	local outside = math.sqrt(math.max(a - FRAME, 0) ^ 2 + math.max(b - FRAME, 0) ^ 2)
+	return math.max(a, b) < SLABS or outside < reach
+end
 
 function GroundCover.cell(position: Vector3): Vector3
 	return Vector3.new(position.X // GroundCover.CELL, 0, position.Z // GroundCover.CELL)
@@ -93,6 +110,17 @@ function GroundCover.fits(patch: Patch, ground: Ground): (boolean?, number)
 		return true, size(PLANT_SIZE)
 	end
 	return false, size(STONE_SIZE)
+end
+
+-- How large the litter is that lies there, for a patch that would be a meadow's. Nil where the ground stays bare.
+function GroundCover.litter(patch: Patch, ground: Ground): number?
+	local share = if ground == "road"
+		then LITTER_ROAD
+		else LITTER_BARE + (LITTER - LITTER_BARE) * math.clamp(patch.lush * 2 + 0.25, 0, 1)
+	if not patch.isMeadow or ground == "steep" or ground == "meadow" or patch.kind > share then
+		return nil
+	end
+	return LITTER_SIZE[1] + (LITTER_SIZE[2] - LITTER_SIZE[1]) * patch.share
 end
 
 return GroundCover

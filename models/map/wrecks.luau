@@ -31,9 +31,14 @@ local LAYERS: { [string]: { material: Enum.Material, bright: Vector3 }? } = {
 	band = { material = Enum.Material.Limestone, bright = Vector3.new(1.31, 1.29, 1.12) },
 	low = { material = Enum.Material.Slate, bright = Vector3.new(0.91, 0.9, 0.91) },
 }
+-- Roblox draws the shadow of a cliff only near the camera. Further away the sun shone on the edges of the rocks in it, as thin white
+-- lines on a dark wall. This is how much of their color the tops of those rocks keep.
+local SHADED = 0.45
 -- Roblox tints a mesh with the rock's picture paler and pinker than the terrain with the same color. This is what makes a rock's
 -- red look like the ground's, measured in pictures of the game.
 local MESH_RED = Vector3.new(0.98, 0.9, 0.81)
+-- What the color of old concrete is mixed from, with the ground of the map (a tint: it darkens the picture of the slabs).
+local SLAB = Color3.fromRGB(128, 128, 128)
 -- Where a quarry cut into the rock, it's fresh and pale (STONE in draw.py).
 local STONE = Color3.fromRGB(178, 164, 138)
 -- The walls of a cut step, one row in them and the lowest one. They are darker than its top, or nobody sees where a step ends.
@@ -138,6 +143,8 @@ export type Place = {
 	set: boolean?,
 	-- True where the cliff goes on over such a rock: a pale top in the middle of a wall looks like a shelf.
 	bald: boolean?,
+	-- True where the cliff stands between such a rock and the sun (arenas/pieces.py).
+	shaded: boolean?,
 	-- The ground that a footprint lies on.
 	ground: { material: string, color: string }?,
 }
@@ -152,7 +159,8 @@ export type List = {
 	}?,
 	-- Blocks that close the low gaps under them, where a small mech would get stuck (low_gaps.py).
 	fillers: { { size: { number }, at: { number } } }?,
-	colors: { rock: string, dust: string, stone: string }?,
+	-- `top` is for the ledges of the rocks, if they aren't just paler rock, such as snow.
+	colors: { rock: string, dust: string, stone: string, ground: string, top: string? }?,
 }
 
 local function vector(list: { number }): Vector3
@@ -197,7 +205,10 @@ return function(
 	local rockColor = if list.colors then Color3.fromHex(list.colors.rock) else ROCK
 	-- The sun makes a top lighter by itself. With more than this, white lines ran around each step of a gray rock.
 	local meshRed = if list.colors then Vector3.one else MESH_RED
-	local topColor = if list.colors then rockColor:Lerp(Color3.new(1, 1, 1), 0.05) else TOP
+	local topColor = if not list.colors
+		then TOP
+		elseif list.colors.top then Color3.fromHex(list.colors.top)
+		else rockColor:Lerp(Color3.new(1, 1, 1), 0.05)
 	local dustColor = if list.colors then Color3.fromHex(list.colors.dust) else DUST
 	-- Toward the red of the cliffs around it, or the quarry looks like something that was built there.
 	local stoneColor = (if list.colors then Color3.fromHex(list.colors.stone) else STONE):Lerp(rockColor, 0.18)
@@ -230,7 +241,8 @@ return function(
 		local own = Color3.fromHex(item.ground.color)
 		if list.colors then
 			-- What the wind blew over it, or the floor of a place looks like a sticker on snow or on pink sand.
-			own = own:Lerp(dustColor, 0.4)
+			-- The sand around a lift is all dust: with some of the first arena's tan in it, each lift had a pale rim on moss and ash.
+			own = own:Lerp(dustColor, if item.name:find("^LiftFrame") then 1 else 0.4)
 		end
 		if paint == "stain" then
 			return own
@@ -262,7 +274,8 @@ return function(
 		part.Anchored = true
 		part.CanTouch = false
 		-- A rock is its own solid shape. Its pale top is a second mesh that lies on it, and a bald one is as red as the rest.
-		local isRock, isBald = item.group == "rock", mesh.paint == "bald"
+		local isShaded = mesh.paint == "shaded"
+		local isRock, isBald = item.group == "rock", mesh.paint == "bald" or isShaded
 		local isTop = isBald or mesh.paint == "top"
 		local onGround = groundColor(item, mesh.paint)
 		part.CanCollide, part.CanQuery = isRock and not isTop, isRock and not isTop
@@ -282,7 +295,7 @@ return function(
 			part.Color = if isTop and not isBald
 				then topColor
 				elseif mesh.paint == "band" then brighter(rockColor, bright)
-				else brighter(brighter(rockColor, meshRed), bright)
+				else brighter(brighter(rockColor, meshRed), if isShaded then Vector3.one * SHADED else bright)
 			if string.find(item.name, "Face") ~= 1 then
 				part.MaterialVariant = fine(part.Material)
 			end
@@ -341,6 +354,16 @@ return function(
 				-- The blocks of the guests wear the color of the section across the arena.
 				local section = (tint or 1) + if mesh.paint == "fans" then #SECTIONS / 2 else 0
 				own.Color = Color3.fromHex(SECTIONS[(section - 1) % #SECTIONS + 1])
+			end
+			if mesh.paint == "paving" and list.colors then
+				-- The bright slabs around a lift looked like bathroom tiles: they are old concrete under the map's dust.
+				own.Color = dustColor:Lerp(SLAB, 0.3)
+			end
+			if list.colors and not (item.name:find("^Stadium") or item.name:find("^LiftFrame")) then
+				-- What has lain there for years is dirty with the map's own dust. Clean and pale, the dead mechs, the houses and the
+				-- cars looked like toys on every map, and a plate of a wall on a dark cliff like a missing picture.
+				local isOld = item.name:find("^LostMech") or item.name:find("^Giant") or item.name:find("^PlateWall")
+				own.Color = own.Color:Lerp(dustColor, if isOld then 0.35 else 0.22)
 			end
 			own.Parent = part
 		end
@@ -600,7 +623,8 @@ return function(
 		plain.CanCollide, plain.CanQuery, plain.CanTouch, plain.CastShadow = false, false, false, false
 		plain.Size = Vector3.new(4, LARGEST, LARGEST)
 		plain.CFrame = CFrame.new(middle - Vector3.yAxis * PLAIN_LOW) * CFrame.Angles(0, 0, math.pi / 2)
-		plain.Color = (if list.colors then dustColor else SAND):Lerp(HAZE_COLOR, HAZE)
+		-- The sun shines on all of it at once, so it's far darker than the ground, or the arena stands on a white table.
+		plain.Color = (if list.colors then dustColor else SAND):Lerp(Color3.new(), 0.4):Lerp(HAZE_COLOR, HAZE)
 		local wide = Instance.new("SpecialMesh")
 		wide.MeshType = Enum.MeshType.Cylinder
 		wide.Scale = Vector3.new(1, PLAIN / LARGEST, PLAIN / LARGEST)
@@ -665,7 +689,11 @@ return function(
 		for _, item in list.models do
 			-- The carpet of a meadow is only ever there.
 			local isMeadow = string.match(item.name, "^Meadow") ~= nil
-			if isMeadow or (item.group == "plant" or item.group == "rubble") and isUsed[item.name] then
+			if
+				isMeadow
+				or item.group == "litter"
+				or (item.group == "plant" or item.group == "rubble") and isUsed[item.name]
+			then
 				local model = Instance.new("Model")
 				model.Name = item.name
 				model:SetAttribute("Grows", item.group == "plant")
@@ -746,16 +774,18 @@ return function(
 		folder.Name = "Landmarks"
 		local made: { [string]: Model } = {}
 		for _, place in list.fixed do
-			local key = `{place.piece} {place.tint} {place.bald} {if place.ground then place.ground.color else ""}`
+			local key = `{place.piece} {place.tint} {place.bald} {place.shaded} {if place.ground
+				then place.ground.color
+				else ""}`
 			if not made[key] then
 				local item = table.clone(items[place.piece])
 				item.ground = place.ground or item.ground
-				if place.bald then
+				if place.bald or place.shaded then
 					item.meshes = table.clone(item.meshes)
 					for index, mesh in item.meshes do
 						if mesh.paint == "top" then
 							item.meshes[index] = table.clone(mesh)
-							item.meshes[index].paint = "bald"
+							item.meshes[index].paint = if place.shaded then "shaded" else "bald"
 						end
 					end
 				end

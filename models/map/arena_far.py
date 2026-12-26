@@ -174,6 +174,11 @@ class Far:
         self.uvs += uvs
         self.triangles.append([at, at + 1, at + 2])
 
+    def keep(self, count):
+        """Takes back all but the first `count` triangles."""
+        for listed, each in ((self.places, 3), (self.normals, 3), (self.uvs, 3), (self.triangles, 1)):
+            del listed[count * each :]
+
     def finish(self):
         """What wreck_upload.py packs: the name, the places and so on. The box around it gets its two specks here."""
         scale = math.ceil(2 * (self.reach + 4) / WIDEST)
@@ -799,13 +804,14 @@ def build(source, fixed, sheets, out, colors=COLORS, landmark=None, trees=None, 
     # A map with many boulders has less for each.
     lying = sum(1 for place in fixed if place["piece"].startswith("Boulder") and place.get("scale", [1])[0] >= SEEN)
     most = min(BOULDER, (wrecks.MOST - len(earth.triangles)) // max(1, lying))
-    boulders = {}
+    boulders, left_out = {}, 0
     for thing in wrecks.boulders():
         places, list_ = joined(thing)
         # Each lies on the ground as Roblox has it, which is a few studs off here.
         few = hidden(places, list_, most, 7.5)
         boulders[thing.name] = [p * GROW for p in few[0]], few[1]
-    for place in fixed:
+    # The largest trees come first, and those that the mesh has no room for are left out.
+    for place in sorted(fixed, key=lambda place: -place.get("scale", [1])[0] if "tint" in place else -math.inf):
         x, y, z, *turn = place["at"]
         m = np.array(turn).reshape(3, 3)
         # From Roblox's axes back to those of the map.
@@ -837,7 +843,13 @@ def build(source, fixed, sheets, out, colors=COLORS, landmark=None, trees=None, 
         group, _, photos, few, tree = pieces[key]
         wide, high_, deep = place.get("scale", [1, 1, 1])
         frame = Matrix.Translation(frame.translation / GROW) @ frame.to_3x3().to_4x4() @ Matrix.Diagonal((wide, deep, high_, 1))
+        had = len(wood.triangles)
         shown(wood if group == "tree" else still, photos, *few, tree, frame)
+        # finish() adds two more.
+        if len(wood.triangles) > wrecks.MOST - 2:
+            wood.keep(had)
+            left_out += 1
+    print(f"{left_out} trees have no room")
     result += [far.finish() for far in (earth, still, wood) if far.triangles]
 
     edge = Far("FarEdge", "FarWrecks", STILL)

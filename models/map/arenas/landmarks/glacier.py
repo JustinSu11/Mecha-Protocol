@@ -5,6 +5,7 @@ import math
 
 import numpy as np
 from scipy import ndimage as nd
+from scipy.spatial import cKDTree
 
 from nature import Landmark, Rock, smoothstep
 from small import *
@@ -21,9 +22,26 @@ FLOOR = [(170, -70, 80), (70, -62, 66), (-30, -66, 56)]
 # looked like a hole in the sky.
 KINDS = {
     "snow": dict(code="#f2f8fc", rough=0.8, grain=0.1),
-    "rock": dict(code="#3a98c2"),
-    "layer": dict(code="#a2d4e6", rough=0.3, grain=0.1),
+    "rock": dict(code="#3f7fae"),
+    "layer": dict(code="#93c8de", rough=0.3, grain=0.1),
+    # Light comes through the thin ice of the curl, so deep inside it glows turquoise instead of going black.
+    "deep": dict(code="#3fb0c4", rough=0.3, grain=0.1),
 }
+
+
+def faceted(rock, wide, high, seed):
+    """Breaks the skin of a field into flat facets with small steps between them, as the cliffs around it have: each piece
+    about `wide` studs across stands out or back by up to `high` and leans its own way."""
+    near = np.abs(rock.d) < high * 2.5 + 3
+    at = np.c_[rock.x[near], rock.y[near], rock.z[near]]
+    luck = np.random.default_rng(seed)
+    steps = [np.arange(low - wide, up + wide, wide) for low, up in zip(at.min(0), at.max(0))]
+    middles = np.stack(np.meshgrid(*steps, indexing="ij"), -1).reshape(-1, 3)
+    middles = middles + luck.uniform(-0.45, 0.45, middles.shape) * wide
+    which = cKDTree(middles).query(at, workers=-1)[1]
+    off = luck.uniform(-1, 1, len(middles))
+    lean = luck.normal(0, 1, (len(middles), 3)) * high / wide * 0.8
+    rock.d[near] += (off[which] * high + ((at - middles[which]) * lean[which]).sum(1)).astype(np.float32)
 
 
 def wave(w):
@@ -61,7 +79,12 @@ def wave(w):
             r.limb([(x, *top, wide), (x + 1, top[0] - 1, top[1] - 20 - long * 0.55, wide * 0.55), (x + 2, top[0] - 2, top[1] - 20 - long, 1.2)], 7)
         x += wide * r.random.uniform(1.7, 2.9)
     smooth = r.d.copy()
-    r.wear(((60, 4.5), (18, 1.6)))
+    # The curling edge is torn: bites are out of it.
+    bite = np.clip(r.noise.rough(r.x / 34 + 7, r.y / 34, r.z / 34, 3) - 0.52, 0, 1) * 90
+    r.d += bite * smoothstep(0.72, 0.95, done)
+    faceted(r, 34, 5.0, 77)
+    faceted(r, 15, 1.6, 78)
+    r.wear(((60, 3.0), (18, 1.0)))
     broken = r.x - 292 + 0.1 * r.z + (r.noise.rough(r.x * 0, r.y / 62, r.z / 62, 3) - 0.5) * 70
     # Closed also where the field ends.
     ends = np.maximum.reduce([broken, np.abs(r.x) - 324, -252 - r.y, r.y - 264])
@@ -72,18 +95,25 @@ def wave(w):
     flat = np.gradient(wide, axis=2) / np.maximum(np.sqrt(sum(g**2 for g in np.gradient(wide))), 1e-3)
     foam = smoothstep(0.66, 0.8, done) * smoothstep(120, 200, r.z)
     bare = 0.8 + (r.noise.rough(r.x / 46, r.y / 60, r.z / 60, 3) - 0.5) * 0.5 - flat - foam * 1.1
-    snow.d = np.maximum.reduce([smooth - 8 + np.clip(bare + 0.25, 0, 1) * 34, ends + 5, 60 - r.z]).astype(np.float32)
+    # The wind drew the snow into ridges. A smooth white cap had no shade and looked like plastic.
+    ridges = np.abs(np.sin((r.y + 0.35 * r.x + 26 * r.noise.rough(r.x / 60, r.y / 60, r.z / 60, 2)) / 9)) * 4.5
+    snow.d = np.maximum.reduce([smooth - 9 + ridges + np.clip(bare + 0.25, 0, 1) * 34, ends + 5, 60 - r.z]).astype(np.float32)
     r.d = np.maximum(r.d, ends).astype(np.float32)
     # The layers, a little proud of the ice. On the broken end they lie at three depths under the old skin of the wave, and on
     # the rest they run with the sheets, thick and thin and with gaps.
     curls = np.minimum.reduce([np.abs(smooth + deep) - thick for deep, thick in ((8, 3.5), (25, 5.0), (47, 6.5))])
     wide_ = 3.0 + 9.0 * r.noise.rough(r.x / 90 + 5, r.y / 55, r.z / 55, 2)
-    gaps = (0.42 - r.noise.rough(r.x / 120, r.y / 80 + 2, r.z / 80, 2)) * 60
+    gaps = (0.47 - r.noise.rough(r.x / 70, r.y / 45 + 2, r.z / 45, 3)) * 60
     flows = np.maximum.reduce([np.abs(sheet - 0.55) * 74 - wide_, gaps, 35 - r.z])
     layer = Rock((-330, -258, -40), (330, 270, 350), 3.0, seed=31)
     stripes = np.where(broken > -9, curls, flows)
     layer.d = np.maximum.reduce([r.d - 2.2, -r.d - 5, stripes]).astype(np.float32)
+    # Deep inside the hollow the ice has another color, with a ragged border, like old ice.
+    hollow = np.hypot(y + 60, z - 95) - 135 + (r.noise.rough(r.x / 40, r.y / 30, r.z / 30, 3) - 0.5) * 90
+    deep = Rock((-330, -258, -40), (330, 270, 350), 3.0, seed=31)
+    deep.d = np.maximum.reduce([r.d - 1.4, -r.d - 5, hollow, -stripes + 1.0]).astype(np.float32)
     w.stone(r, most=62000)
+    w.stone(deep, "deep", 16000, 0)
     w.stone(layer, "layer", 18000, 0)
     w.stone(snow, "snow", 14000, 0)
 
