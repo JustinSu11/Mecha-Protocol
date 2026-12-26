@@ -83,6 +83,11 @@ STOPS = {
             (("house", "red"), ("cottage", "slate"), ("house2", "bone")),
             (("bale", "ochre"), ("bale", "ochre"), ("tractor", "ochre"), ("tractor", "red", "flat"), ("dumper", "ochre")),
         ),
+        (
+            (("chapel_tower", "slate"), ("house", "slate")),
+            (("cottage", "bone"), ("cottage2", "red"), ("house2", "ochre")),
+            (("bale", "ochre"), ("bale", "ochre"), ("fence", "bone")),
+        ),
     ),
     "caldera": (
         (

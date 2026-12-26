@@ -103,7 +103,7 @@ GROUND = {
     "glacier": dict(ground="#cbdae5", road="#8b8479", rock="#a3b6c2"),
     "crevasse": dict(ground="#54a18d", road="#b3a287", rock="#8573a4"),
     "fairground": dict(ground="#896faa", road="#c2a98e", rock="#5b2c14"),
-    "watch_hill": dict(ground="#67a636", road="#977f50", rock="#6a7050"),
+    "watch_hill": dict(ground="#67a636", road="#7a522f", rock="#66675e"),
     "caldera": dict(ground="#4b464b", road="#7a6358", rock="#a08684"),
     "slag_works": dict(ground="#8a8d8d", road="#686a69", rock="#4a3c42"),
 }
@@ -149,7 +149,7 @@ CRUST = {
     "glacier": ("#a5c2da", 0.3),
     "crevasse": ("#8fd3ba", 0.25),
     "fairground": ("#6d8446", 0.35),
-    "watch_hill": ("#c3bd62", 0.35),
+    "watch_hill": ("#c3bd62", 0.15),
     "caldera": ("#7d767f", 0.25),
     "slag_works": ("#cdbd4c", 0.22),
 }
@@ -161,7 +161,7 @@ LEDGES = {"glacier": "#e3ecf3", "slag_works": "#a39a55"}
 # (https://www.miteco.gob.es/en/parques-nacionales-oapn/red-parques-nacionales/parques-nacionales/timanfaya/valores-naturales/ecosistemas-terrestres.html).
 # How large trees stand on the map next to how flora.py draws them. A big tree is 12 to 14 meters high, so it reaches a mech's knee.
 # Crystals and coral get a little higher, since they say which map this is.
-GROWN = {"crystal": 0.32, "coral": 0.26}
+GROWN = {"crystal": 0.32, "coral": 0.26, "green": 0.27}
 PLANTS = {
     "dry_dock": ("#d9bd86", "#7e9a78", "#b9a79a"),
     "glacier": ("#c2a873", "#8a4a35", "#5d5049"),
@@ -233,7 +233,7 @@ BANDS = {
     "glacier": "#2c6696",
     "crevasse": "#a9715d",
     "fairground": "#d8b083",
-    "watch_hill": "#d2a765",
+    "watch_hill": "#8d8a7c",
     "caldera": "#94452f",
     "slag_works": "#9a6139",
 }
