@@ -2220,14 +2220,15 @@ Players can buy a permanent account upgrade for Robux that lets them reroll up t
 - **Openings are quick and full of effects.** Justin asked for "quick opening animations" on 2026-12-26 instead of more long films, and for "more effects" in them. How is Claude's choice, after the loot boxes of Overwatch 2, the drops of Rocket League and the chests of Clash Royale:
   - Drop: streaks of light behind the crate, a flash, two waves, dust and sparks that skid away. The crate hops once. The camera never shakes.
   - Strain: white light leaks out of the seam, ribbons of light circle the crate, it draws in motes, and rings run in over the deck faster and faster. The light turns to the color of the grade once, right before the burst, and never shows another grade's color.
-  - Burst: from Warlord on the lid flies off. Rays shoot up around the pad, and the part comes out as a bright shape that spins.
-  - Reveal: the shape turns into the part itself, with its own effects, and its name shows.
+  - Burst: the lid flies off, rays shoot up around the pad, and the part comes out as a white shape that spins. The camera follows it up.
+  - Reveal: the shape turns into the part itself, with its own effects, and its name shows between the part and the crate.
+  - The light of the hangar goes down meanwhile, by a fifth for common parts and by two thirds for the best, and comes back at the end. In the first recording, white light could hardly be seen in front of the bright walls.
 - **The show matches the rarity, and the hangar stays visible behind it.** Justin decided both on 2026-12-21, wants no confetti because it looks childish, and approved [the design](screens/README.md#a-crate-opening). It is a real scene in the hangar that lights it up, never a picture over the screen. The grade of the best part sets the strength. The four groups are Claude's choice:
   - Junk to Street, 1.4 seconds: dust, a few sparks and four shafts of light.
   - Riot to Siege, 2.6 seconds: a short beam, more sparks, flying scrap, one ribbon and rays behind the part.
   - Warlord to Meltdown, 3.8 seconds: a tall beam, two shockwaves, embers, fire, two ribbons and scrap that floats up.
   - Extinction to Calamity, 5 seconds: a beam to the roof, lightning, three shockwaves and three ribbons.
-- With Reduced Motion the camera stands still and nothing spins, circles or floats. With "Fewer flashes" there is no lightning, no flicker and less light. Phones get about half of the pieces.
+- With Reduced Motion the camera cuts to the part instead of moving, the lid is simply gone, and nothing spins, circles or floats. With "Fewer flashes" there is no lightning, no flicker and less light. Phones get about half of the pieces.
 - **A top part from a Kingpin Crate gets a film of its own.** Justin asked for crate cutscenes like the ones of Genshin Impact, Wuthering Waves, Zenless Zone Zero and Where Winds Meet on 2026-12-23, and approved the first one, for the railgun, on 2026-12-25. It fills the screen, so for these openings it replaces "the hangar stays visible".
   - It starts on a bright day in our yard that turns smoothly into a dark sky while the crate falls, and the crate falls in a straight line. Justin decided this on 2026-12-24 and 2026-12-25.
   - Sky and yard look the same whatever is inside. Only what comes out of the crate shows the weapon: for the railgun, a black hole. A dark outline of a part only comes before the part itself is seen.

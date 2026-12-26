@@ -13,6 +13,12 @@ local Skies = require(Shared:WaitForChild("Skies"))
 
 local HangarLight = {}
 
+-- How much of the light of the hangar is turned down, from 0 to 1, such as around a crate that opens.
+local dimmed = 0
+function HangarLight.dim(share: number)
+	dimmed = share
+end
+
 -- The sky's haze and tint would still color the hangar and build mode. `share` is how much of them shows: 1 in the arena
 -- and 0 indoors. Every new sky brings a new haze and a new tint, so what the server set is read from each once.
 local lastAir: Atmosphere?, density = nil, 0
@@ -118,9 +124,9 @@ function HangarLight.start()
 			sun = outdoorSun * (1 - blend)
 			stops = IndoorLight.STOPS * blend
 		end
-		Lighting.Ambient = ambient
-		Lighting.OutdoorAmbient = sides
-		Lighting.Brightness = sun
+		Lighting.Ambient = ambient:Lerp(Color3.new(), dimmed)
+		Lighting.OutdoorAmbient = sides:Lerp(Color3.new(), dimmed)
+		Lighting.Brightness = sun * (1 - dimmed)
 		Lighting.ExposureCompensation = Skies.EXPOSURE + stops
 		Lighting.ClockTime = clock
 		Lighting.GeographicLatitude = latitude

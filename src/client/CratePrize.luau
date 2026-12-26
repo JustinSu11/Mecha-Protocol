@@ -25,7 +25,7 @@ local LEANS, TURNED = 0.16, 0.6
 -- Phones and players who want less motion get this share of the rays.
 local LIGHT_SHARE = 0.5
 -- The rays: how long, how wide at their end, how bright, and how fast they turn, in radians a second.
-local RAY_LONG, RAY_WIDE, RAY_BRIGHT, RAY_TURNS = 19, 5.5, 0.42, 0.35
+local RAY_LONG, RAY_WIDE, RAY_BRIGHT, RAY_TURNS = 19, 5.5, 0.65, 0.35
 local SPARKLE = "rbxasset://textures/particles/sparkles_main.dds"
 local WHITE = Color3.new(1, 1, 1)
 
@@ -61,6 +61,8 @@ function CratePrize.build(
 	model:ScaleTo(fits)
 
 	local shape = Instance.new("Highlight")
+	-- White hot, with a touch of the grade's color.
+	shape.FillColor = WHITE:Lerp(color, 0.12)
 	shape.FillTransparency = 0
 	shape.OutlineTransparency = 1
 	shape.DepthMode = Enum.HighlightDepthMode.Occluded
@@ -91,7 +93,8 @@ function CratePrize.build(
 		beam.Segments = 1
 		beam.Width0, beam.Width1 = RAY_WIDE, 0.8
 		beam.Color = ColorSequence.new(color)
-		beam.LightEmission = 1
+		-- Light that only adds up can't be seen in front of the hangar's white walls.
+		beam.LightEmission = 0.5
 		beam.LightInfluence = 0
 		beam.Brightness = PlayerSettings.flash(2)
 		-- Behind the part.
@@ -162,11 +165,8 @@ function CratePrize.build(
 		block.CFrame = CFrame.new(place) * to.Rotation * CFrame.Angles(LEANS, 0, 0) * CFrame.Angles(0, turn, 0)
 		middle.Position = place
 
-		-- White at first, then the grade's color, and then the part itself.
 		local left = Celebration.shape(times, now)
 		if left > 0 then
-			local warm = math.clamp(since / math.max(times.show - times.burst, 0.01), 0, 1)
-			shape.FillColor = WHITE:Lerp(pale, warm)
 			shape.FillTransparency = 1 - left
 		elseif shape.Parent then
 			shape:Destroy()
