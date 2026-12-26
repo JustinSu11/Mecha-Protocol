@@ -69,6 +69,10 @@ local EDGE, CORE = 0.45, 0.95
 local RING, RING_LINE, MAST = 82, 12, 77
 -- How bright the numbers of the gates glow. At full strength Roblox blurred them into blots.
 local NUMBER_GLOW = 0.4
+-- The same for the lines of light along the decks and the lamps of the stands. At full strength they were louder than the crowd
+-- and than what stands in front of them.
+local STAND_GLOW = 0.5
+local STANDS: { [string]: boolean? } = { StadiumStand = true, StadiumScreen = true, StadiumTower = true }
 local PLATE = Color3.fromRGB(20, 20, 22)
 -- Mesas in the haze stand around the stadium, or a flat blue line lies behind it. They are the rocks of the arena, as large as
 -- Roblox lets a mesh get. How many there are, how far from the middle, how much of their color is haze, and how many degrees to
@@ -272,6 +276,9 @@ return function(
 			end
 		elseif mesh.material and mesh.color then
 			part.Material, part.Color = (Enum.Material :: any)[mesh.material], Color3.fromHex(mesh.color)
+		end
+		if STANDS[item.name] and (mesh.paint == "tier" or mesh.paint == "light") then
+			part.Color = Color3.new():Lerp(part.Color, STAND_GLOW)
 		end
 		-- The plate behind a gate's number is near black, without the picture of the other dark paint.
 		local isPlate = mesh.paint == "dark" and string.find(item.name, "StadiumNumber") == 1
