@@ -703,7 +703,7 @@ def build(source, fixed, sheets, out, colors=COLORS, landmark=None, trees=None, 
     for group, makes in kinds:
         for key, make in makes.items():
             bpy.ops.wm.read_factory_settings(use_empty=True)
-            wreck = make()
+            wreck = wrecks.whole(make())
             places, list_ = loaded(wreck)
             tree = BVHTree.FromPolygons(places, list_)
             box = np.min(places, 0), np.max(places, 0)
@@ -738,7 +738,7 @@ def build(source, fixed, sheets, out, colors=COLORS, landmark=None, trees=None, 
     print(f"photos with {sharp} pixels for each stud of the map")
     for name, (group, make, photos, _, _) in pieces.items():
         bpy.ops.wm.read_factory_settings(use_empty=True)
-        looks, wreck = {}, make()
+        looks, wreck = {}, wrecks.whole(make())
         plain = plain_colors(wreck, cut)
         for paint, things in wreck.objects().items():
             looks[paint] = material(paint, sheets, plain)

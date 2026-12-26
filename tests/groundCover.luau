@@ -80,3 +80,35 @@ for x = 0, 19 do
 end
 local carpet = covered / (squares * Cover.CELL * Cover.CELL)
 assert(carpet > 0.6, `Plants cover more than 60 % of a meadow: {carpet}`)
+
+-- Two outside critics on 2026-12-26: from the lifts the tufts were "thin, evenly strewn" specks. The brief for the fix: 70% of
+-- the plants in patches 60 to 150 studs wide, with bare ground between them, and bushes 1.5 to 2 times as large.
+local inPatches, alone, lushSquares, all = 0, 0, 0, 0
+for x = -40, 39 do
+	for z = -40, 39 do
+		all += 1
+		local first = Cover.patch(Vector3.new(x, 0, z) :: any)
+		local groups = 0
+		for more = 1, Cover.CLUMP do
+			local patch = Cover.patch(Vector3.new(x, -more, z) :: any)
+			assert(patch and patch.isExtra, "A further group is always asked about")
+			local grows, size = Cover.fits(patch, "loose")
+			assert(grows ~= false, "Only plants make a patch")
+			assert(Cover.fits(patch, "road") == nil, "No patch grows on a road")
+			if grows then
+				groups += 1
+				assert(size >= 2 and size <= 3.5, `A plant is 1.5 times as large as it was, not {size}`)
+			end
+		end
+		local grows = first ~= nil and Cover.fits(first, "loose") == true
+		if groups > 0 then
+			lushSquares += 1
+			inPatches += groups + (if grows then 1 else 0)
+		elseif grows then
+			alone += 1
+		end
+	end
+end
+local patched = inPatches / (inPatches + alone)
+assert(patched > 0.6 and patched < 0.85, `About 70% of the plants stand in patches, not {patched}`)
+assert(lushSquares / all < 0.35, `Most of the ground between the patches is bare: {lushSquares / all} is not`)

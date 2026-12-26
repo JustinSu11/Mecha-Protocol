@@ -8,20 +8,39 @@ GroundCover.CELL = 170
 -- A meadow is a carpet of plants, so each of its squares has this many patches more. Their squares are counted upward: Y is 0 for
 -- the patch that all ground can have, and 1 or more for those of a meadow.
 GroundCover.MEADOW = 4
+-- Plants stand in patches, or they look sown: where a patch of plants is, its square has this many groups more, close around
+-- the first. Their squares are counted downward, Y is -1 and -2. Phones have only the first of them.
+GroundCover.CLUMP = 2
 
 -- `at` is measured from the corner of the square. `pick` and `kind` go from 0 to 1: which piece it is, and whether it grows.
-export type Patch = { at: Vector3, turn: number, share: number, kind: number, pick: number, isMeadow: boolean }
-export type Ground = "loose" | "meadow" | "road" | "steep"
+export type Patch = {
+	at: Vector3,
+	turn: number,
+	share: number,
+	kind: number,
+	pick: number,
+	isMeadow: boolean,
+	lush: number,
+	isExtra: boolean,
+}
+-- "earth" is the second ground and gravel, which lie in hollows, at the feet of rocks and along the ways.
+export type Ground = "loose" | "earth" | "meadow" | "road" | "steep"
 
 -- How likely a patch is where it's dense and where it's bare. The two take turns every 1,500 studs or so, or the ground looks
 -- sown.
 local DENSE, BARE = 1, 0.35
--- Of the patches on loose ground, this many are plants. The rest are stones.
-local PLANTS = 0.62
+-- Of the patches on loose ground between the patches of plants, this many are plants. The rest are stones.
+local PLANTS = 0.3
+-- A square is in a patch of plants where the noise is above this: on loose ground about one in five, on the second ground two.
+local LUSH, LUSH_EARTH = 0.24, 0.06
+-- How far a further group of a patch stands from the first one, in studs.
+local AROUND = { 30, 60 }
 -- A road is driven clean. Only a few small stones are left on it.
 local ROAD = 0.3
 -- How large a patch is, compared to its model.
-local PLANT_SIZE, STONE_SIZE, ROAD_SIZE = { 1.3, 2.2 }, { 0.7, 1.6 }, { 0.3, 0.5 }
+-- A mech is 100 studs high, so a bush has to be 8 to 20: smaller tufts were specks from its cockpit.
+local PLANT_SIZE, MEADOW_SIZE = { 2.2, 3.4 }, { 1.3, 2.2 }
+local STONE_SIZE, ROAD_SIZE = { 0.7, 1.6 }, { 0.3, 0.5 }
 
 function GroundCover.cell(position: Vector3): Vector3
 	return Vector3.new(position.X // GroundCover.CELL, 0, position.Z // GroundCover.CELL)
@@ -35,13 +54,24 @@ function GroundCover.patch(cell: Vector3): Patch?
 		return nil
 	end
 	local room = GroundCover.CELL
+	local at = Vector3.new(random:NextNumber(0.1, 0.9) * room, 0, random:NextNumber(0.1, 0.9) * room)
+	if cell.Y < 0 then
+		-- Around the first group of its square, whether that one is there or not.
+		local first = Random.new(cell.X * 73856093 + cell.Z * 19349663)
+		first:NextNumber()
+		local x, z = first:NextNumber(0.1, 0.9) * room, first:NextNumber(0.1, 0.9) * room
+		local way, far = cell.Y * 2.4 + first:NextNumber(0, 2 * math.pi), random:NextNumber(AROUND[1], AROUND[2])
+		at = Vector3.new(math.clamp(x + math.cos(way) * far, 0, room), 0, math.clamp(z + math.sin(way) * far, 0, room))
+	end
 	return {
-		at = Vector3.new(random:NextNumber(0.1, 0.9) * room, 0, random:NextNumber(0.1, 0.9) * room),
+		at = at,
 		turn = random:NextNumber(0, 2 * math.pi),
 		share = random:NextNumber(),
 		kind = random:NextNumber(),
 		pick = random:NextNumber(),
 		isMeadow = cell.Y > 0,
+		isExtra = cell.Y < 0,
+		lush = math.noise(cell.X / 2.3 + 0.21, cell.Z / 2.3 + 0.83),
 	}
 end
 
@@ -50,11 +80,16 @@ function GroundCover.fits(patch: Patch, ground: Ground): (boolean?, number)
 	local function size(range: { number }): number
 		return range[1] + (range[2] - range[1]) * patch.share
 	end
+	local isLush = patch.lush > (if ground == "earth" then LUSH_EARTH else LUSH)
 	if ground == "steep" or ground == "road" and patch.kind > ROAD or patch.isMeadow and ground ~= "meadow" then
+		return nil, 0
+	elseif patch.isExtra and (ground == "road" or not isLush) then
 		return nil, 0
 	elseif ground == "road" then
 		return false, size(ROAD_SIZE)
-	elseif patch.isMeadow or patch.kind < PLANTS then
+	elseif patch.isMeadow then
+		return true, size(MEADOW_SIZE)
+	elseif isLush or patch.kind < PLANTS then
 		return true, size(PLANT_SIZE)
 	end
 	return false, size(STONE_SIZE)

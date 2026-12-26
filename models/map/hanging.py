@@ -60,9 +60,12 @@ def stands(heap, held):
     return bool(any(drops) or held.overlap(heap.tree()))
 
 
-def hanging(wreck):
-    """The small things of the wreck that hang in the air, as (name, x, y, z) in studs of the map."""
+def hanging(wreck, hills=()):
+    """The small things of the wreck that hang in the air, as (name, x, y, z) in studs of the map. `hills` are the places and
+    faces of the large pieces that it shares with others."""
     held, left = Heap(), []
+    for places, faces in hills:
+        held.add(places, faces)
     for places, faces, *_ in wreck.meshes.values():
         held.add([Vector(p) for p in places], faces)
     for name, at, size in wreck.rocks:

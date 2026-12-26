@@ -57,8 +57,8 @@ PAINT = {
     # pale as other paint it lost its panel lines in the sun.
     "titan": "#677369",
     "titan_pale": "#837E72",
-    # What bends on a giant. What burned on it takes the same near black.
-    "joint": "#222428",
+    # What bends on a mech, such as rubber boots and hoses, and what burned on it. Nearly black, it looked like holes in the picture.
+    "joint": "#3F4247",
     "slate": "#66717A",
     "orange": "#C4602A",
     "blue": "#2D4B78",
@@ -83,6 +83,9 @@ PAINT = {
     "dark": "#3C322C",
     # The same in a hill of cars: rust.
     "core": "#4E342A",
+    # The two quiet paints of the cars in a heap, between rust and dusty white.
+    "car_gray": "#716A60",
+    "car_blue": "#586771",
     # One large thing in each place wears the color of its masts, toned down like paint in the sun.
     "mark_orange": "#CC6A2A",
     "mark_yellow": "#D0A62B",
@@ -133,6 +136,7 @@ class Wreck:
         self.spots = []
         self.props = []  # small things of props.py: name, place and paint
         self.rocks = []  # rocks for cover: name, place and how many times as large along each axis
+        self.hills = []  # large pieces that a place has more than once: name and place
         self.base, self.span = base, span
         self.trim = 1.0  # makes the cut edges of a scaled piece smaller
         self.quiet = {}  # for each busy cell, how many faces still can't show it again

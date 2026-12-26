@@ -26,6 +26,8 @@ local LEVEL = 0.88
 local ROADS = { [Enum.Material.Mud] = true, [Enum.Material.Salt] = true, [Enum.Material.Asphalt] = true }
 -- Where plants stand close together, on maps with models for it.
 local MEADOWS = { [Enum.Material.LeafyGrass] = true, [Enum.Material.Grass] = true }
+-- The second ground and gravel (models/map/arena_ground.luau), where patches of plants are more common.
+local EARTH = { [Enum.Material.Sandstone] = true, [Enum.Material.Cobblestone] = true }
 -- Half of a lift with the frame around it.
 local LIFT = 250
 
@@ -72,6 +74,7 @@ local function build(
 		then "steep"
 		elseif ROADS[hit.Material] then "road"
 		elseif MEADOWS[hit.Material] then "meadow"
+		elseif EARTH[hit.Material] then "earth"
 		else "loose"
 	local grows, size = Rules.fits(patch, ground)
 	if grows == nil or isOnLift(at) then
@@ -156,6 +159,9 @@ function GroundCover.start()
 					local away = Vector3.new(x, 0, z).Magnitude * Rules.CELL
 					if away <= near then
 						table.insert(steps, Vector3.new(x, 0, z))
+						for more = 1, if near == NEAR then Rules.CLUMP else 1 do
+							table.insert(steps, Vector3.new(x, -more, z))
+						end
 					end
 					if #meadow > 0 and near == NEAR and away <= MEADOW_NEAR then
 						for more = 1, Rules.MEADOW do

@@ -6,6 +6,7 @@ Sizes are studs of the drawn map, where a mech of normal size is 40 high and the
 own: they take the rock of the cliffs.
 """
 
+import itertools
 import math
 import random
 
@@ -35,10 +36,12 @@ ROCKS = {
     "FaceSteps": (170, 60, 140),
     "FaceSplit": (120, 44, 110),
     "FaceLow": (160, 44, 62),
+    "FaceLedge": (150, 40, 34),
+    "FaceBank": (120, 40, 17),
 }
-# Pieces of a cliff: they stand half in the terrain with their back to it (`put_cliffs` in arena_places.py), so that part is left out,
-# and they get by with this many triangles.
-FACES, FACE_MOST = ("FaceWide", "FaceTall", "FaceSteps", "FaceSplit", "FaceLow"), 3200
+# Pieces of a cliff: they stand half in the terrain with their back to it (`put_cliffs` in arena_places.py), so that part is left out.
+# The last two are for the low edges of canyons. None may have more triangles than this, with all its layers.
+FACES, FACE_MOST = ("FaceWide", "FaceTall", "FaceSteps", "FaceSplit", "FaceLow", "FaceLedge", "FaceBank"), 4000
 # The ground has its orange layers at the same heights everywhere, and the pieces of cliff wall continue them. So each is stretched
 # by the same share in height, and `put_cliffs` sets it down so that its layers meet those of the ground. These are the layers of
 # the ground that they show, in studs of the game over the lowest of them (LAYERS in arena_ground.luau).
@@ -46,6 +49,12 @@ FACE_TALL = 1.45
 GROUND_BANDS = ((0, 40), (198, 260), (394, 422))
 # Where the lowest layer of each begins, in studs of the drawn piece before it is stretched.
 FACE_BAND = {"FaceWide": 24.0, "FaceTall": 36.0, "FaceSteps": 28.0, "FaceSplit": 18.0, "FaceLow": 22.0}
+# How far the layers of a piece of wall wander up and down along it, in studs of the drawn piece (9 studs of the game). They end where
+# the ground has them.
+WANDER = 2.5
+# How far a soft orange layer lies behind the red ones over and under it, and how thick the pale plate on top of a wall is, in studs
+# of the drawn piece.
+SOFT, PLATE = 2.6, 3.4
 # A stack stands in almost every place, so there are four of them.
 STACKS = ("Stack", "StackFlat", "StackSplit", "StackLean")
 # How far apart the points are at which the shape of a rock is worked out, as a share of its longest side.
@@ -140,6 +149,11 @@ def weathered(field, shape, high, deep, foot):
     shape = shape - layers(field, high) * deep - field.noise(high * 0.35) * deep * 0.9
     # Blocks that broke off, large ones and small ones.
     shape = shape - field.blocks(high * 0.24, 1.3) * deep * 0.95 - field.blocks(high * 0.11, 0.8) * deep * 0.4
+    return fallen(field, shape, high, foot)
+
+
+def fallen(field, shape, high, foot):
+    """A shape with the loose stone that covers its foot up to `foot`."""
     around = np.clip(ndimage.gaussian_filter(np.maximum(shape[:, :, 2:3], 0), 2 / field.step), 0, None)
     slope = field.z - (foot - around * 0.62 + field.noise(high * 0.12)[:, :, :1] * foot * 0.16)
     shape = np.minimum(shape, slope * 0.8)
@@ -151,23 +165,91 @@ def weathered(field, shape, high, deep, foot):
     return shape
 
 
-def beds(field, shape, seed):
-    """Thin soft layers that wore out of a piece of cliff wall, and narrow upright cracks, so that no face of it is large and empty.
-    Each notch runs only along a part of the wall."""
-    pick = random.Random(f"{seed} beds")
-    at = pick.uniform(7, 12)
-    while at < field.z.max():
-        level = field.z + field.noise(50, 0.5) * 0.7
-        some = np.clip(field.noise(38, 2) + 0.75, 0, 1)
-        shape = shape + np.clip(1.7 - np.abs(level - at), 0, 1) * some * pick.uniform(1.8, 2.8)
-        at += pick.uniform(11, 17)
-    across = field.x + field.noise(30) * 3 + field.noise(9) * 0.8
-    at = field.x.min() + pick.uniform(14, 26)
-    while at < field.x.max():
-        some = np.clip(field.noise(34, 1.6) + 0.5, 0, 1)
-        shape = shape + np.clip(1.8 - np.abs(across - at), 0, 1) * some * 3
-        at += pick.uniform(28, 42)
-    return shape
+def wander(name, x):
+    """How far the layers of a piece of cliff wall lie over their own height at `x`, in studs of the drawn piece."""
+    pick, long = random.Random(f"{name} wander"), ROCKS[name][0]
+    up = 0.0
+    for size, share in ((pick.uniform(0.5, 0.7), 0.7), (pick.uniform(0.22, 0.3), 0.3)):
+        up = up + np.sin(x * 2 * math.pi / (size * long) + pick.uniform(0, 6.28)) * share
+    return up * WANDER * (1 - np.clip(np.abs(x) * 2 / long, 0, 1) ** 4)
+
+
+def courses(name, high, pick):
+    """The beds of a piece of cliff wall from the ground up: where each begins and ends, and whether it is a soft orange one."""
+    soft = [(low, up) for kind, low, up, *_ in face_layers(name, high) if kind == "band"]
+    found, at = [], 0.0
+    for low, up in [*soft, (high * 1.15, None)]:
+        # Hard beds are thick, and no two that lie on each other are alike.
+        shares = [pick.uniform(0.5, 1.7) for _ in range(max(1, round((low - at) / 17)))]
+        for share in shares:
+            thick = share / sum(shares) * (low - at)
+            start = found[-1][1] if found else 0.0
+            found.append((start, start + thick, False))
+        if up is not None:
+            found.append((low, up, True))
+            at = up
+    return found
+
+
+def wall(name, seed):
+    """A piece of cliff wall: thick beds of stone on each other, which broke along upright cracks into large blocks. The blocks stand
+    out or back a little and lean a little, so each catches the light in its own way. The orange beds are soft and wore back. Nothing
+    of it is thin: no gap goes through it, and it ends in whole blocks."""
+    long, wide, high = ROCKS[name]
+    foot, pick = heap(ROCKS[name]), random.Random(f"{name} {seed}")
+    step = max(1.15, max(ROCKS[name]) / 135)
+    field = Field((-long / 2 - 9, -wide / 2 - foot * 1.9, -4), (long / 2 + 9, wide / 2, high * 1.06), step, seed)
+    x, z = field.x[:, 0, :], field.z[:, 0, :] - wander(name, field.x[:, 0, :])
+    beds, far = courses(name, high, pick), np.full(field.x.shape, 99.0)
+    level, uneven = field.z - wander(name, field.x), field.noise(20) * 0.7
+    for middle, back, a, b, _, up in TOWERS[name]:
+        if back == 0.3:  # the block behind the others only matters for `solids`: here the others leave no gap
+            continue
+        left, right, face = (middle - a / 2) * long, (middle + a / 2) * long, (back - b / 2) * wide
+        # It ends with a whole bed, or with a thick rest of one.
+        top = up * high
+        top = min([end for _, end, _ in beds if abs(end - top) < 7] or [top], key=lambda end: abs(end - top))
+        # How far forward (toward -y) the stone reaches at each place of this tower.
+        front, cracks, before = np.full(x.shape, float(face)), [], []
+        for k, (low, _, soft) in enumerate(beds):
+            if low >= top - 1:
+                break
+            # A crack often goes on through the next bed, and now and then a block is as high as two beds.
+            cracks = [c + pick.uniform(-0.8, 0.8) for c in cracks if pick.random() < 0.72]
+            for _ in range(12):
+                c = pick.uniform(left + 9, right - 9) if right - left > 24 else None
+                if len(cracks) >= (right - left) / pick.uniform(30, 60):
+                    break
+                if c is not None and all(abs(c - other) > 15 for other in cracks):
+                    cracks.append(c)
+            sides, blocks = [left - 9, *sorted(cracks), right + 9], []
+            for i, (p, q) in enumerate(itertools.pairwise(sides)):
+                one = next((old for old in before if abs(old[0] - p) < 3 and abs(old[1] - q) < 3), None)
+                whole = one is not None and not soft and pick.random() < 0.55
+                out = pick.uniform(-3.4, 3.6) - (SOFT if soft else 4 * (pick.random() < 0.1)) if not whole else one[2]
+                lean, turned = (pick.uniform(-0.06, 0.12), pick.uniform(-0.09, 0.09)) if not whole else one[3:]
+                blocks.append((p, q, out, lean, turned))
+                # Going up, the wall steps back.
+                flat = face - out + low * 0.07 + (z - low) * lean + (x - (p + q) / 2) * turned
+                joint = 3.6 * np.clip(1.5 - np.abs(z - low) / step, 0, 1) * (k > 0) * (0.35 if soft or beds[k - 1][2] else 1)
+                split = 5.0 * np.clip(1.7 - np.abs(x - p) / step, 0, 1) * (i > 0)
+                corner = 1.5 * np.clip(1 - np.minimum(np.abs(x - p), np.abs(x - q)) / 3, 0, 1)
+                here = (x >= p) & (x < q) & (z >= (low if k else -99))
+                front = np.where(here, flat + np.maximum(np.maximum(joint * (not whole), split), corner), front)
+            before = [] if soft else blocks
+        # Toward its back the top dips, so where it ends level with the rim of a cliff it goes into the ground behind.
+        lid = level - top - pick.uniform(-0.05, 0.05) * (field.x - middle * long) - uneven + np.clip(field.y, 0, None) * 0.15
+        sides = np.maximum(left - field.x, field.x - right)
+        far = np.minimum(far, np.maximum(np.maximum(front[:, None, :] - field.y, lid), sides))
+    # Both ends get narrower toward the front, so they go into the rock around them.
+    ends = np.abs(field.x) - long / 2 + np.clip(-field.y, 0, None) * 0.3 + field.noise(22) * 1.6
+    far = np.maximum(far, ends)
+    # Its edges are worn. The blur only works on what is near the surface, or a high step would melt.
+    shape = np.where(np.abs(far) < 5, 0, far - np.clip(far, -5, 5)) + ndimage.gaussian_filter(np.clip(far, -5, 5), 0.62)
+    # Chips came off, most of them where it is sharp.
+    sharp = np.clip((shape - ndimage.gaussian_filter(shape, 2)) * -0.5 + 0.25, 0, 1)
+    shape = shape + field.noise(34) * 0.6 + np.clip(field.blocks(9) - 0.35, 0, 1) * 5 * sharp
+    return skin(name, field, fallen(field, shape, high, foot), FACE_MOST * 0.85)
 
 
 def breaks(field, shape, high, seed):
@@ -218,8 +300,9 @@ def skin(name, field, shape, most=MOST):
     )
     if name in FACES:
         wide = ROCKS[name][1]
-        back = [f for f in ball.faces if f.calc_center_median().y > wide * 0.3 or f.normal.y > 0.75 and f.calc_center_median().y > 0]
-        bmesh.ops.delete(ball, geom=back, context="FACES")
+        # A clean cut, or the back edge of a top ends in pointed triangles.
+        parts = [*ball.verts, *ball.edges, *ball.faces]
+        bmesh.ops.bisect_plane(ball, geom=parts, plane_co=(0, wide * 0.4, 0), plane_no=(0, 1, 0), clear_outer=True)
     bmesh.ops.triangulate(ball, faces=ball.faces)
     return finished(name, ball)
 
@@ -264,6 +347,8 @@ TOWERS = {
     "FaceSteps": ((-0.2, 0.2, 0.6, 0.6, 3, 1.0), (0.24, 0.22, 0.56, 0.56, -3, 0.84), (-0.34, -0.12, 0.34, 0.62, -4, 0.54), (-0.03, -0.18, 0.38, 0.6, 5, 0.38), (0.3, -0.1, 0.38, 0.62, 3, 0.6)),
     "FaceSplit": ((0.0, 0.3, 0.92, 0.5, 0, 0.66), (-0.22, 0.02, 0.52, 0.9, 5, 1.0), (0.24, 0.06, 0.5, 0.8, -5, 0.78), (0.34, -0.2, 0.34, 0.5, 5, 0.42)),
     "FaceLow": ((0.0, 0.3, 0.94, 0.5, 0, 0.8), (-0.32, 0.0, 0.36, 0.84, 4, 0.8), (0.02, 0.05, 0.38, 0.86, -4, 1.0), (0.34, -0.03, 0.34, 0.82, 5, 0.68)),
+    "FaceLedge": ((0.0, 0.3, 0.94, 0.5, 0, 0.8), (-0.3, 0.02, 0.4, 0.84, 3, 1.0), (0.08, -0.04, 0.4, 0.88, -3, 0.78), (0.36, 0.03, 0.28, 0.8, 4, 0.94)),
+    "FaceBank": ((0.0, 0.3, 0.94, 0.5, 0, 0.8), (-0.26, -0.03, 0.46, 0.84, -3, 0.96), (0.24, 0.03, 0.5, 0.88, 3, 1.0)),
 }  # fmt: skip
 # How far a leaning rock goes over, along and across, for each stud of its height.
 BEND = {"StackLean": (0.23, 0.07)}
@@ -272,6 +357,8 @@ BEND = {"StackLean": (0.23, 0.07)}
 def rock(name, seed):
     """Two to four blocks of stone, side by side with cracks between them or on top of each other, as in Sand Land's canyons,
     Monument Valley and Goblin Valley."""
+    if name in FACES:
+        return wall(name, seed)
     long, wide, high = ROCKS[name]
     foot = heap(ROCKS[name])
     x, y = long / 2 + foot * 1.9, wide / 2 + foot * 1.9
@@ -299,10 +386,7 @@ def rock(name, seed):
     if name != "StackSplit":
         shape = np.minimum(shape, ndimage.gaussian_filter(np.min(behind, 0), 1.5) + high * 0.035)
     shape = weathered(field, shape, high, high * 0.017 + 0.6, foot)
-    shape = breaks(field, shape, high, name)
-    if name in FACES:
-        return skin(name, field, beds(field, shape, name), FACE_MOST)
-    return skin(name, field, shape)
+    return skin(name, field, breaks(field, shape, high, name))
 
 
 def arch(seed=29):
@@ -454,15 +538,16 @@ def scatter():
 
 def rubble_strips():
     """Two strips of stones for the foot of a cliff, 48 studs long (120 in the game) and about 13 wide: large stones against the
-    rock, at +y, and smaller and fewer ones toward the sand. Each is half sunk. Nothing touches them."""
+    rock, at +y, in two rows, and smaller and fewer ones toward the sand, from 5 to 25 studs of the game. Each is half sunk.
+    Nothing touches them."""
     made = []
     for k in range(2):
         pick, ball = random.Random(140 + k), bmesh.new()
-        for i in range(36):
+        for i in range(50):
             # How far out from the rock it lies, from 0 to 1.
-            out = 0.0 if i < 9 else pick.random() ** 1.6
-            size = pick.uniform(3.2, 4.6) if i < 9 else pick.uniform(0.7, 2.6) * (1.15 - out * 0.7)
-            x = (i - 4) * 5.3 + pick.uniform(-2, 2) if i < 9 else pick.uniform(-24, 24)
+            out = 0.0 if i < 9 else pick.uniform(0.12, 0.3) if i < 18 else pick.random() ** 1.6
+            size = pick.uniform(2.9, 4.2) if i < 9 else pick.uniform(1.6, 2.8) if i < 18 else pick.uniform(0.8, 2.4) * (1.15 - out * 0.6)
+            x = (i % 9 - 4) * 5.3 + pick.uniform(-2, 2) if i < 18 else pick.uniform(-24, 24)
             y = 4.5 - out * 13 + pick.uniform(-1.2, 1.2)
             turned = move(x, y, size * pick.uniform(0.05, 0.3)) @ turn(pick.uniform(0, 360))
             corners = []
@@ -509,6 +594,8 @@ def top(thing):
     bmesh.ops.triangulate(ball, faces=ball.faces)
     bmesh.ops.remove_doubles(ball, verts=ball.verts, dist=1e-4)
     size = max(v.co.length for v in ball.verts)
+    face = thing.name in FACES
+    floor = heap(ROCKS[thing.name]) * 1.8 if face else -math.inf
 
     def facing():
         """How far each corner faces up, more or less than UP."""
@@ -520,8 +607,22 @@ def top(thing):
         # A narrow lip is no ledge: it keeps the paint of the rock.
         points, which, share = spread([[v.co for v in f.verts] for f in ball.faces])
         up = (np.array([[on[v] for v in f.verts] for f in ball.faces])[which] * share).sum(1) > 0
-        deep = cKDTree(points[broad(points, up, LEDGE / 2)])
-        return {v: u if u <= 0 or deep.query(v.co)[0] < STRIP / 2 else -0.05 for v, u in on.items()}
+        # On the loose stone at the foot of a cliff it would look like spilled paint.
+        up &= points[:, 2] > floor
+        deep = points[broad(points, up, LEDGE / 2)]
+        if len(deep) == 0:
+            return dict.fromkeys(on, -0.05)
+        tree = cKDTree(deep)
+        on = {v: u if u <= 0 or tree.query(v.co)[0] < STRIP / 2 else -0.05 for v, u in on.items()}
+        if face:
+            # On a wall it is a plate with a front of its own, not a skin on the top, and that front is broken.
+            flat = cKDTree(deep[:, :2])
+            for v in on:
+                at = flat.query_ball_point(v.co[:2], 4)
+                over = max((deep[k][2] for k in at), default=math.inf) - v.co.z
+                if on[v] <= 0 and -1 < over < PLATE * 3:
+                    on[v] = max(on[v], 0.25 - 0.25 * over / (PLATE * (1 + 0.8 * noise.noise(v.co * 0.11))))
+        return on
 
     # Smaller triangles where the edge runs.
     on = facing()
@@ -554,10 +655,15 @@ def top(thing):
         if len(ring) > 2 and len(set(ring)) == len(ring):
             cut.faces.new(ring)
     ball.free()
-    # A pale crumb here and there is only noise.
-    small = [
-        v for part in pieces(cut) if sum(f.calc_area() for f in {f for v in part for f in v.link_faces}) < (size * 0.12) ** 2 for v in part
-    ]
+    # A pale crumb here and there is only noise, and so is a splinter: a plate is at least a third as deep as it is wide.
+    small = []
+    for part in pieces(cut):
+        area = sum(f.calc_area() for f in {f for v in part for f in v.link_faces})
+        spread_ = (
+            np.sqrt(np.maximum(np.linalg.eigvalsh(np.cov(np.array([v.co[:2] for v in part]).T)), 0)) if face and len(part) > 2 else (1, 1)
+        )
+        if area < (size * 0.12) ** 2 or spread_[0] < spread_[1] / 3:
+            small += part
     bmesh.ops.delete(cut, geom=small, context="VERTS")
     bmesh.ops.triangulate(cut, faces=cut.faces)
     return finished(f"{thing.name}Top", cut)
@@ -589,12 +695,13 @@ def layer_ends(name, high):
 
 def face_layers(name, high):
     """The layers of a piece of cliff wall, as `layer_ends` gives them: its darker foot, and the orange layers of the ground."""
-    first = FACE_BAND[name]
+    # The low ones have none: whatever layer of the ground they stand in, a wrong one would show.
+    first = FACE_BAND.get(name, high * 9)
     made = [("low", -high, high * 0.08, 0.0, 0.0)]
     for start, end in GROUND_BANDS:
         low, up = (first + at / (2.5 * FACE_TALL) for at in (start, end))
         if up < high * HIGHEST:
-            made.append(("band", low, up, -STEP[0], 0.0))
+            made.append(("band", low, up, 0.0, 0.0))
     return made
 
 
@@ -767,7 +874,7 @@ def split(name, mesh, over):
 
         def level(p, k=k, slant=slant):
             if face:
-                return 0.0
+                return float(wander(name, p.x))
             wave = noise.noise(Vector((p.x * 3.2 / width + 9 * k, p.y * 3.2 / width, low / 7)))
             wave += 0.65 * noise.noise(Vector((p.x * 8 / width, p.y * 8 / width + 9 * k, 0.5)))
             return ground + slant.dot(p) + wave * WAVE * 1.6 * high
@@ -822,14 +929,14 @@ def strata(thing):
     All but the top collide, and together they are the whole rock."""
     whole, name = thing.data, thing.name
     whole.calc_loop_triangles()
-    most = len(whole.loop_triangles) * GROWTH
+    most = FACE_MOST if name in FACES else len(whole.loop_triangles) * GROWTH
     for ratio in THINNER:
         less = thin(whole, ratio)
         thing.data = less
         over = top(thing)  # from the whole rock, so it wins where it lies on a layer
         pale = [[over.data.vertices[i].co.copy() for i in p.vertices] for p in over.data.polygons]
         made = split(name, less, pale)
-        if sum(map(len, made.values())) <= most:
+        if sum(map(len, made.values())) + (len(pale) if name in FACES else 0) <= most:
             break
         mesh = over.data
         bpy.data.objects.remove(over)
