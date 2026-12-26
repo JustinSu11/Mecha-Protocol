@@ -1232,9 +1232,9 @@ function Ground.pools(yard)
 					-- A disc: a cylinder stood on its end.
 					tile.Shape = Enum.PartType.Cylinder
 					tile.Size = Vector3.new(1, at[4], at[5])
-					tile.CFrame = CFrame.new(tile.Position) * CFrame.Angles(0, 0, math.pi / 2)
+					tile.CFrame *= CFrame.Angles(0, 0, math.pi / 2)
 				else
-					tile.CFrame = CFrame.new(tile.Position) * CFrame.Angles(0, math.rad(at[7]), 0)
+					tile.CFrame *= CFrame.Angles(0, math.rad(at[7]), 0)
 				end
 			end
 		end

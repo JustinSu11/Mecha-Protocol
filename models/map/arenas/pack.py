@@ -36,7 +36,7 @@ MAIN = {"glacier": "Snow", "fairground": "LeafyGrass", "watch_hill": "LeafyGrass
 # Under a pool lies only its floor. Salt lies on slopes, too, where Roblox draws Pavement as hard cubes.
 SECOND = {"salt": "Snow", "ice": "Glacier"} | dict.fromkeys(("water", "lava", "acid"), "Pavement")
 # How bright the ground in the shade of large things is, and that in ruts and footprints, compared to the same ground beside it.
-SHADE, PRESSED = (0.8, 0.66), 0.62
+SHADE, PRESSED = (0.72, 0.55), 0.62
 
 
 def cracked(ice, pads):
