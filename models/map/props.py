@@ -1320,6 +1320,173 @@ def flood_mast(w):
             w.box("light", "calm", (0.16, 1.4, 1.0), move(0.6, 0, 23.8) @ turn(16, "Y") @ move(0.45, y, z))
 
 
+def car_pole(w):
+    """Cars that somebody threaded onto a steel mast, 24 meters high: the sign of the car stacks."""
+    w.box("slate", "steel", (5.4, 5.4, 0.7), move(0, 0, 0.3), (0.8, 0.8), cut=0.1)
+    for a in range(45, 405, 90):  # four feet hold the mast up, each on a plate with a bolt
+        out = turn(a) @ Vector((3.9, 0, 0))
+        w.bar("slate", "steel", (out.x, out.y, 0.2), (0, 0, 4.6), 0.34, 0.6, cut=0.05)
+        w.box("bone", "concrete", (1.7, 1.7, 0.7), move(out.x, out.y, 0.2) @ turn(a), (0.8, 0.8), cut=0.08)
+    w.tube("slate", "machine", [(0.55, 0), (0.55, 13), (0.4, 13.3), (0.4, 23.4), (0.12, 24.6)], Matrix(), 2, 6)
+    kinds = (sedan, van, sedan, sedan, van, sedan, sedan, van, sedan)
+    paints = ("any", "red", "bone", "teal", "any", "bone", "red", "any", "teal")
+    base, height = w.base, 5.2
+    for i, (kind, paint) in enumerate(zip(kinds, paints)):
+        # The mast goes in through the floor and out through the roof, and each one hangs its own way.
+        lies = turn(i * 137 + 20) @ turn((-9, 13, -15, 8, 17, -12, 11, -8, 24)[i], "Y") @ turn((7, -8, 11, -13, 5, 9, -10, 12, -6)[i], "X")
+        w.base = base @ move(0, 0, height) @ lies @ move((0.5, -0.7, 0.9, -0.4, 0.6, -0.9, 0.3, 0.7, -0.2)[i], 0, -0.7)
+        own = Wreck(w.name, i)
+        own.meshes, own.base, own.quiet = {}, w.base, w.quiet
+        kind(own)
+        for (color, cut), (verts, faces, uvs, round_) in own.meshes.items():
+            to = w.meshes.setdefault((paint if color == "any" else "bone" if color == "red" else color, cut), ([], [], [], []))
+            n = len(to[0])
+            to[0].extend(verts)
+            to[1].extend(tuple(n + k for k in face) for face in faces)
+            to[2].extend(uvs)
+            to[3].extend(round_)
+        w.base = base
+        w.tube("slate", "steel", [(0.6, 0), (1.0, 0.06), (1.0, 0.26), (0.6, 0.32)], move(0, 0, height + 1.15), 2, 5)
+        height += 2.05 if kind is sedan else 2.4
+    w.tube("any", "calm", [(0.5, 0), (0.85, 0.2), (0.85, 0.5), (0.5, 0.7)], move(0, 0, height - 0.6), 2, 6, caps="steel")
+
+
+def stone_belt(w):
+    """The conveyor belt of a quarry, 17 meters high: it carries stone up from a hopper and drops it onto a heap."""
+    low, high = Vector((-15, 0, 1.6)), Vector((9, 0, 14.6))
+    way = (high - low).normalized()
+    over = Vector((-way.z, 0, way.x))
+    for y in (-1.35, 1.35):  # two girders with braces between their rails
+        side = Vector((0, y, 0))
+        w.bar("any", "calm", low + side, high + side, 0.42, 0.3, cut=0.05)
+        w.bar("any", "calm", low + side - over * 1.5, high + side - over * 1.5 - way * 1.6, 0.34, 0.26)
+        for k in range(13):
+            a, b = low + (high - low) * (k / 13), low + (high - low) * ((k + 0.5) / 13)
+            w.bar("any", "steel", a + side, b + side - over * 1.5, 0.16)
+            w.bar("any", "steel", b + side - over * 1.5, low + (high - low) * ((k + 1) / 13) + side, 0.16)
+    lies = turn(-math.degrees(math.atan2(way.z, way.x)), "Y")
+    middle, long = (low + high) / 2, (high - low).length
+    w.box("slate", "machine", (long, 2.1, 0.22), Matrix.Translation(middle + over * 0.45) @ lies)
+    for k in range(9):  # rollers under the belt, and the round bearings at their ends
+        at = low + (high - low) * ((k + 0.5) / 9) + over * 0.24
+        w.tube("slate", "steel", [(0.2, -1.6), (0.2, 1.6)], Matrix.Translation(at) @ turn(90, "X"), 1, 5, caps="steel")
+    for at, wide in ((low, 0.75), (high, 0.95)):  # the drums at both ends
+        w.tube("slate", "steel", [(wide, -1.2), (wide, 1.2)], Matrix.Translation(at) @ turn(90, "X"), 3, 4, caps="machine")
+    dice = w.random
+    for k in range(22):  # the stone on the belt
+        at, size = low + (high - low) * ((k + 0.7) / 23) + over * 0.85, dice.uniform(0.7, 1.35)
+        turned = turn(dice.uniform(0, 180)) @ turn(dice.uniform(-30, 30), "X")
+        w.box("chalk", "concrete", (size * 1.3, size, size * 0.8), move(at.x, dice.uniform(-0.4, 0.4), at.z) @ turned, (0.6, 0.7), cut=0.1)
+    for x, spread in ((-5, 2.4), (4.5, 3.4)):  # two trestles, wider the higher they are
+        top = low.z + (x - low.x) * way.z / way.x - 1.5
+        for y in (-1, 1):
+            for lean in (-1, 1):  # two legs that meet at the girder, or a trestle is one thin stick from the side
+                foot = Vector((x + lean * top * 0.17, y * spread, 0))
+                w.bar("any", "calm", foot, (x + lean * 0.3, y * 1.35, top + lean * 0.2), 0.42, 0.4, cut=0.05)
+                w.box("chalk", "concrete", (1.5, 1.4, 0.6), move(foot.x, foot.y, 0.2), (0.8, 0.8), cut=0.08)
+            w.bar("any", "steel", (x - top * 0.105, y * spread * 0.88, top * 0.4), (x + top * 0.105, y * spread * 0.88, top * 0.4), 0.24)
+        for k in range(2):
+            z0, z1 = top * (0.12 + k * 0.42), top * (0.5 + k * 0.42)
+            y0, y1 = (spread + (1.35 - spread) * z / top for z in (z0, z1))
+            w.bar("any", "steel", (x, -y0, z0), (x, y1, z1), 0.2)
+            w.bar("any", "steel", (x, y0, z0), (x, -y1, z1), 0.2)
+    # The hopper is a funnel with thick ribs, full of stone.
+    w.box("any", "rust", (4.6, 4.6, 2.6), move(-15.4, 0, 4.2) @ turn(180, "X"), (0.5, 0.5), cut=0.1)
+    w.box("slate", "steel", (5.1, 5.1, 0.4), move(-15.4, 0, 5.6), cut=0.08)
+    for a in range(0, 360, 90):
+        for y in (-1.5, 1.5):
+            p, q = turn(a) @ Vector((2.5, y, 5.5)), turn(a) @ Vector((2.1, y * 1.2, 0))
+            w.bar("slate", "steel", (p.x - 15.4, p.y, p.z), (q.x - 15.4, q.y, q.z), 0.3)
+    for k in range(7):
+        x, y, size = dice.uniform(-1.6, 1.6), dice.uniform(-1.6, 1.6), dice.uniform(1.2, 2)
+        w.box(
+            "chalk", "concrete", (size * 1.2, size, size * 0.9), move(x - 15.4, y, 5.9) @ turn(k * 50) @ turn(20, "X"), (0.6, 0.7), cut=0.12
+        )
+    # The cabin for its motor at the top, and a walkway beside the belt.
+    w.box("any", "vents", (2.6, 3.4, 2.1), Matrix.Translation(high - way * 2.2 + over * 1.9) @ lies, (0.94, 0.94), cut=0.1)
+    w.bar("any", "hazard", high + over * 0.1 + Vector((0, -1.7, 0)), high + over * 0.1 + Vector((0, 1.7, 0)), 0.6)
+    walk = Vector((0, 2.15, 0))
+    w.bar("slate", "steel", low + walk + way * 3, high + walk - way * 2, 0.12, 1.1)
+    for z in (0.6, 1.1):
+        w.rod("any", low + walk + way * 3 + Vector((0, 0.5, z)), high + walk - way * 2 + Vector((0, 0.5, z)), 0.1)
+    for k in range(9):
+        at = low + walk + way * (3 + k * (long - 5) / 8) + Vector((0, 0.5, 0))
+        w.rod("any", at, at + Vector((0, 0, 1.1)), 0.1)
+    # The heap under its end: a cone with a rough skin, and larger stones around its foot.
+    ring, rows = 20, 7
+    skin = [[None] * (rows + 1) for _ in range(ring + 1)]
+    for i in range(ring + 1):
+        a = 2 * math.pi * (i % ring) / ring
+        for j in range(rows + 1):
+            t = j / rows
+            bumps = 1 + 0.12 * math.sin(a * 3 + j * 1.9) + 0.09 * math.sin(a * 7 + j * 4.1) + 0.06 * math.sin(a * 5 - j * 2.7)
+            far = 8.4 * math.cos(t * math.pi / 2) ** 0.9 * bumps * (1 - 0.12 * t)
+            skin[i][j] = Vector((11.2 + math.cos(a) * far, math.sin(a) * far * 0.92, -0.3 + 7.4 * t))
+    # One piece of the sheet for all of it: with several, their seams ran over the heap like tiles.
+    w.surface("chalk", "concrete", skin, (ring, rows))
+    for k in range(34):
+        a, t = k * 2.4, dice.uniform(0, 0.75)
+        far, size = (
+            8.2 * math.cos(t * math.pi / 2) ** 0.9 * (1 - 0.12 * t) + dice.uniform(-0.3, 0.7),
+            dice.uniform(0.7, 1.9) * (1 - t * 0.5),
+        )
+        at = move(11.2 + math.cos(a) * far, math.sin(a) * far * 0.92, 7.4 * t + size * 0.1)
+        w.box(
+            "chalk", "concrete", (size * 1.3, size, size * 0.85), at @ turn(k * 71) @ turn(dice.uniform(-28, 28), "X"), (0.62, 0.7), cut=0.1
+        )
+
+
+def mech_hand(w):
+    """The hand and the forearm of a dead mech, which reach 17 meters out of the sand."""
+    # wrecks.py takes the small things from this file, so this can't be at the top.
+    from wrecks import cable, piston, wide_hand
+
+    arm = turn(-17, "Y") @ turn(9, "X")
+    w.tube("slate", "machine", [(1.75, -1), (1.75, 8.2)], arm, 6, 4)
+    # Three shells of armor that get narrower, with dark gaps where the machine shows.
+    for low, high, wide, paint in ((-1.4, 2.4, 3.05, "any"), (5.4, 6.4, 2.6, "any")):
+        w.armor(paint, (wide * 1.55, wide * 1.3, high - low), arm @ move(0, 0, (low + high) / 2), (0.92, 0.92), thick=0.09, holes=0.12)
+        w.tube(
+            "slate",
+            "steel",
+            [(wide * 0.76, 0), (wide * 0.82, 0.08), (wide * 0.82, 0.36), (wide * 0.76, 0.44)],
+            arm @ move(0, 0, high),
+            6,
+            4,
+        )
+    w.box("bone", "calm", (4.2, 3.5, 0.5), arm @ move(0, 0, 2.75), (0.96, 0.96), cut=0.08)
+    for y in (-1, 1):  # pistons from the arm to the hand, on both sides
+        for x in (-1.15, 1.15):
+            piston(w, arm @ Vector((x, y * 1.75, 3.4)), arm @ Vector((x * 1.1, y * 1.35, 8.5)), 0.3, 0.42)
+    for k, (x, y) in enumerate(((2.35, 0.5), (2.3, -0.6), (-2.35, 0.2), (-2.25, -0.8))):
+        cable(w, "slate", [arm @ Vector((x, y, 2.4)), arm @ Vector((x * 1.35, y * 1.4, 5)), arm @ Vector((x * 0.8, y, 7.8))], 0.2, 5, 4)
+    # The wrist is a drum between two cheeks.
+    w.tube("slate", "machine", [(1.25, -1.9), (1.25, 1.9)], arm @ move(0, 0, 7.7) @ turn(90, "Y"), 5, 4, caps="steel")
+    for x in (-1.75, 1.75):
+        w.tube(
+            "any", "calm", [(1.5, -0.25), (1.6, -0.12), (1.6, 0.12), (1.5, 0.25)], arm @ move(x, 0, 7.7) @ turn(90, "Y"), 5, 4, caps="steel"
+        )
+    wide_hand(w, "any", arm @ move(0, 0, 8.2) @ turn(8, "Y") @ turn(9, "X"), 6)
+    # One plate came loose from the arm and hangs by its upper edge. Behind it are ribs and pipes.
+    loose = arm @ move(0, -2.35, 5.2) @ turn(-24, "X") @ turn(7, "Y")
+    w.box("any", "patched", (3.4, 0.3, 3.0), loose @ move(0, 0, -1.4), (0.94, 1), cut=0.09)
+    w.box("slate", "vents", (3.0, 0.12, 2.6), loose @ move(0, 0.2, -1.4))
+    for z in (3.0, 3.7, 4.4, 5.1):
+        w.box("slate", "steel", (3.7, 3.5, 0.24), arm @ move(0, 0, z), cut=0.05)
+    dice = w.random
+    for k in range(9):  # what fell off it
+        a, far, size = k * 2.4, dice.uniform(3.6, 6.2), dice.uniform(0.7, 1.7)
+        lies = turn(dice.uniform(0, 180)) @ turn(dice.uniform(-25, 25), "X")
+        w.box(
+            "any" if k % 3 else "slate",
+            "steel",
+            (size * 1.6, size, 0.3),
+            move(math.cos(a) * far, math.sin(a) * far, 0.2) @ lies,
+            (0.9, 0.8),
+            cut=0.05,
+        )
+
+
 def crate(w, size, frame):
     w.box("old_ochre", "steel", (size, size, size * 0.85), frame @ move(0, 0, size * 0.43), cut=0.08, bare="b")
     for z in (0.12, 0.74):
@@ -1680,14 +1847,14 @@ PROPS = {
         cottage, cottage2, cottage3, house, house2, house3, ruin, flats, flats_torn, church, shop, pumps, barn, hall, watertower, silo, tank, tall_tank, ball, cans, cans2, cans3, cans_low, cans_low2, cans_high, cans_high2, box, box2, sedan, van,
         bus, truck, truck_flat, truck_red, truck_blue, truck_ochre, boxcar, tankcar, opencar, engine, bow, hold, stern, tug, boat, quay_crane, mast_crane, digger, dumper, dish,
         transformer, pylon, pole, street_lamp, stack_pipe, column, oven, pipes, pump, cooler, cabin, fence, garden, frame_house, frame_house2, frame_house_sag, frame_house_torn, frame_house_down,
-        site_scaffold, site_net, beacon, hall_torn, tank_sunk, tank_torn, flood_mast, yard, yard2, yard3,
+        site_scaffold, site_net, beacon, hall_torn, tank_sunk, tank_torn, flood_mast, yard, yard2, yard3, car_pole, stone_belt, mech_hand,
         flats_crushed, house_crushed, hall_crushed, tank_crushed, boxcar_crushed, hold_crushed,
     )
 }  # fmt: skip
 
 
 # Thin towers, which a mech knocks over. It stamps everything else flat (src/client/SmallThings.luau).
-FALLS = {"beacon", "silo", "quay_crane", "mast_crane", "pylon", "pole", "street_lamp", "stack_pipe", "column", "flood_mast"}
+FALLS = {"beacon", "silo", "quay_crane", "mast_crane", "pylon", "pole", "street_lamp", "stack_pipe", "column", "flood_mast", "car_pole"}
 
 
 # How high something that people built may be, in meters: the hip of a mech of normal size. Thin towers reach its chest.
