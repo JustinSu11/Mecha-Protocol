@@ -1,0 +1,727 @@
+09:04:42.200 HEAL ready
+09:04:42.202 GIVE ready: Cannon Fist Flak Launcher MachineGun Missile Mortar Railgun Scattergun Seeker bigPlane bigThruster cross fourRotor full huge legsRotors lopsided mixed railFlyer saw smallPlane smallThruster starter tooHeavy twoRotor yardgiant yardlopsided yardsmall
+09:04:42.202 PACE ready
+09:04:42.202 STORM ready
+09:04:42.202 STEPS ready
+09:04:42.202 FILM ready on the server: workspace attribute FilmCrate
+09:04:42.810 Warning: Couldn't look up ID's weekly reward: ServerScriptService.Server.Showcase:64: The archive's data stores couldn't be opened
+09:04:42.812 TWO REC start
+09:04:42.812 TWO JPIC start, game time 0.14
+09:04:42.954 TWO JPIC 0.14 loaded=false clear=1.0 800x600
+09:04:42.955 TWO REC 0.14 + GUI JoinGlass
+09:04:42.955 TWO REC 0.14 + GUI JoinScreen
+09:04:43.072 FRAMES ready
+09:04:43.077 FILM ready on the client
+09:04:43.098 TWO REC 0.28 game loaded
+09:04:45.188 TWO JPIC 2.38 loaded=false clear=1.0 1920x1080
+09:04:45.762 TWO REC 2.95 + JoinScreen: MECHA PROTOCOL
+09:04:45.762 TWO REC 2.95 + JoinScreen: Your mech is ready
+09:04:45.762 TWO REC 2.95 + JoinScreen: TIP   Your saved build is never damaged. Try risky things.
+09:04:45.763 TWO REC 2.95 + JoinScreen: Connected
+09:04:45.763 TWO REC 2.95 + JoinScreen: Loading the hangar
+09:04:45.763 TWO REC 2.95 + JoinScreen: Losing a leg is no reason to stop.
+09:04:45.774 PAUSED starts nil, elsewhere, awake
+09:04:45.799 HITCH 745 ms, nil, elsewhere, camera -190 9 3969, 8482 more things than a frame before
+09:04:45.868 TWO JPIC 3.05 loaded=true clear=1.0 1920x1080
+09:04:45.894 TWO REC 3.08 - JoinScreen: MECHA PROTOCOL
+09:04:45.894 TWO REC 3.08 - GUI JoinScreen
+09:04:45.894 TWO REC 3.08 - JoinScreen: Your mech is ready
+09:04:45.894 TWO REC 3.08 - JoinScreen: TIP   Your saved build is never damaged. Try risky things.
+09:04:45.894 TWO REC 3.08 - JoinScreen: Connected
+09:04:45.894 TWO REC 3.08 - JoinScreen: Loading the hangar
+09:04:45.894 TWO REC 3.08 - JoinScreen: Losing a leg is no reason to stop.
+09:04:45.905 PAUSED ends after 131 ms nil, elsewhere, awake
+09:04:45.909 HITCH 131 ms, nil, elsewhere, camera 203 9 3971, 1302 more things than a frame before
+09:04:46.066 HITCH 116 ms, nil, elsewhere, camera 208 9 3948, 941 more things than a frame before
+09:04:46.156 TWO JPIC 3.34 gone
+09:04:46.167 TWO REC 3.35 - GUI JoinGlass
+09:04:46.181 HITCH 75 ms, nil, elsewhere, camera 208 9 3948, 1011 more things than a frame before
+09:04:46.293 HITCH 98 ms, nil, elsewhere, camera 208 9 3948, 1051 more things than a frame before
+09:04:46.346 HITCH 52 ms, nil, elsewhere, camera 208 9 3948, 249 more things than a frame before
+09:04:46.442 HITCH 76 ms, nil, elsewhere, camera 208 9 3948, 986 more things than a frame before
+09:04:46.552 HITCH 73 ms, nil, elsewhere, camera 208 9 3948, 1314 more things than a frame before
+09:04:46.646 HITCH 53 ms, nil, elsewhere, camera 208 9 3948, 700 more things than a frame before
+09:04:46.893 HITCH 110 ms, nil, elsewhere, camera 208 9 3948, 25 more things than a frame before
+09:04:47.012 HITCH 53 ms, nil, elsewhere, camera 208 9 3948, 127 more things than a frame before
+09:04:47.186 PACE phase Break
+09:04:47.202 STEPS nil took 5 s: usual step 56 ms, slowest 1% 741 ms, longest 741 ms, 279548 things, 16 MB of scripts
+09:04:47.227 HITCH 60 ms, nil, elsewhere, camera 208 9 3948, 0 more things than a frame before
+09:04:47.441 HITCH 55 ms, Break, elsewhere, camera 208 9 3948, 0 more things than a frame before
+09:04:47.935 HITCH 52 ms, Break, elsewhere, camera 208 9 3948, 0 more things than a frame before
+09:04:53.073 FRAMES Break, elsewhere: 45 a second, slowest 1% 110 ms, longest 745 ms, 4 mechs here, 115825 things, 11547 MB, 28 MB of scripts
+09:04:53.074 FRAMES cost: FrameTime 27.2 ms, RenderCPUFrameTime 6.7 ms, RenderGPUFrameTime 4.5 ms, HeartbeatTime 4 ms, PhysicsStepTime 1 ms
+09:04:56.928 FRAMES server: 39 steps a second, slowest 1% 183 ms
+09:05:02.826 TWO SKIPS frames 943, overlapping 0
+09:05:03.089 FRAMES Break, elsewhere: 60 a second, slowest 1% 24 ms, longest 28 ms, 4 mechs here, 115825 things, 11651 MB, 27 MB of scripts
+09:05:03.089 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3.9 ms, RenderGPUFrameTime 4.2 ms, HeartbeatTime 2 ms, PhysicsStepTime 0.4 ms
+09:05:03.560 GIVE PLAYER mixed 14 parts
+09:05:03.571 HITCH 79 ms, Break, elsewhere, camera 208 9 3948, 0 more things than a frame before
+09:05:06.977 FRAMES server: 60 steps a second, slowest 1% 19 ms
+09:05:13.107 FRAMES Break, elsewhere: 60 a second, slowest 1% 28 ms, longest 79 ms, 4 mechs here, 115755 things, 11823 MB, 37 MB of scripts
+09:05:13.107 FRAMES cost: FrameTime 16.8 ms, RenderCPUFrameTime 4.4 ms, RenderGPUFrameTime 4.9 ms, HeartbeatTime 2 ms, PhysicsStepTime 0.4 ms
+09:05:16.978 FRAMES server: 60 steps a second, slowest 1% 19 ms
+09:05:23.122 FRAMES Break, elsewhere: 60 a second, slowest 1% 23 ms, longest 30 ms, 4 mechs here, 115755 things, 11963 MB, 32 MB of scripts
+09:05:23.122 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 4.2 ms, RenderGPUFrameTime 4.9 ms, HeartbeatTime 2 ms, PhysicsStepTime 0.3 ms
+09:05:26.977 FRAMES server: 60 steps a second, slowest 1% 19 ms
+09:05:31.259 GIVE PLAYER starter 9 parts
+09:05:33.137 FRAMES Break, elsewhere: 60 a second, slowest 1% 24 ms, longest 29 ms, 4 mechs here, 115825 things, 12082 MB, 29 MB of scripts
+09:05:33.138 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 4 ms, RenderGPUFrameTime 4.9 ms, HeartbeatTime 1.9 ms, PhysicsStepTime 0.4 ms
+09:05:36.975 FRAMES server: 60 steps a second, slowest 1% 18 ms
+09:05:43.142 FRAMES Break, in the mech: 60 a second, slowest 1% 25 ms, longest 29 ms, 5 mechs here, 116240 things, 12221 MB, 34 MB of scripts
+09:05:43.142 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 5.5 ms, RenderGPUFrameTime 5.6 ms, HeartbeatTime 1.9 ms, PhysicsStepTime 0.4 ms
+09:05:46.976 FRAMES server: 60 steps a second, slowest 1% 18 ms
+09:05:53.155 FRAMES Break, in the mech: 60 a second, slowest 1% 25 ms, longest 49 ms, 7 mechs here, 116841 things, 12373 MB, 34 MB of scripts
+09:05:53.155 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 5.6 ms, RenderGPUFrameTime 3.7 ms, HeartbeatTime 2 ms, PhysicsStepTime 0.4 ms
+09:05:56.992 FRAMES server: 60 steps a second, slowest 1% 18 ms
+09:06:03.171 FRAMES Break, in the mech: 60 a second, slowest 1% 23 ms, longest 29 ms, 7 mechs here, 116841 things, 12474 MB, 26 MB of scripts
+09:06:03.171 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 5.1 ms, RenderGPUFrameTime 3.3 ms, HeartbeatTime 2 ms, PhysicsStepTime 0.3 ms
+09:06:06.991 FRAMES server: 60 steps a second, slowest 1% 18 ms
+09:06:13.187 FRAMES Break, in the mech: 60 a second, slowest 1% 23 ms, longest 29 ms, 7 mechs here, 116841 things, 12587 MB, 34 MB of scripts
+09:06:13.187 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 4.8 ms, RenderGPUFrameTime 3.6 ms, HeartbeatTime 1.9 ms, PhysicsStepTime 0.3 ms
+09:06:16.991 FRAMES server: 60 steps a second, slowest 1% 18 ms
+09:06:23.203 FRAMES Break, in the mech: 60 a second, slowest 1% 24 ms, longest 27 ms, 7 mechs here, 116979 things, 12692 MB, 31 MB of scripts
+09:06:23.203 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 4.3 ms, RenderGPUFrameTime 2.8 ms, HeartbeatTime 2 ms, PhysicsStepTime 0.3 ms
+09:06:26.991 FRAMES server: 60 steps a second, slowest 1% 18 ms
+09:06:33.219 FRAMES Break, in the mech: 60 a second, slowest 1% 26 ms, longest 35 ms, 7 mechs here, 116979 things, 12836 MB, 33 MB of scripts
+09:06:33.219 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3.9 ms, RenderGPUFrameTime 3.2 ms, HeartbeatTime 2 ms, PhysicsStepTime 0.4 ms
+09:06:36.990 FRAMES server: 60 steps a second, slowest 1% 19 ms
+09:06:43.223 FRAMES Break, in the mech: 60 a second, slowest 1% 25 ms, longest 28 ms, 7 mechs here, 116979 things, 12956 MB, 31 MB of scripts
+09:06:43.223 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3.6 ms, RenderGPUFrameTime 3.2 ms, HeartbeatTime 1.9 ms, PhysicsStepTime 0.3 ms
+09:06:47.006 FRAMES server: 60 steps a second, slowest 1% 18 ms
+09:06:51.599 HITCH 59 ms, Break, in the mech, camera 0 160 2137, 0 more things than a frame before
+09:06:53.237 FRAMES Break, in the mech: 60 a second, slowest 1% 27 ms, longest 59 ms, 7 mechs here, 116945 things, 13116 MB, 31 MB of scripts
+09:06:53.238 FRAMES cost: FrameTime 16.8 ms, RenderCPUFrameTime 4.4 ms, RenderGPUFrameTime 3.4 ms, HeartbeatTime 2 ms, PhysicsStepTime 0.3 ms
+09:06:57.039 FRAMES server: 60 steps a second, slowest 1% 18 ms
+09:07:03.252 FRAMES Break, in the mech: 60 a second, slowest 1% 24 ms, longest 28 ms, 7 mechs here, 116945 things, 13220 MB, 31 MB of scripts
+09:07:03.252 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3.7 ms, RenderGPUFrameTime 3.6 ms, HeartbeatTime 1.9 ms, PhysicsStepTime 0.3 ms
+09:07:05.508 HITCH 52 ms, Break, in the mech, camera 0 160 2487, 0 more things than a frame before
+09:07:07.057 FRAMES server: 60 steps a second, slowest 1% 18 ms
+09:07:10.674 HITCH 53 ms, Break, in the mech, camera 0 160 2137, 0 more things than a frame before
+09:07:13.268 FRAMES Break, in the mech: 60 a second, slowest 1% 27 ms, longest 53 ms, 7 mechs here, 116945 things, 13315 MB, 35 MB of scripts
+09:07:13.270 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3.4 ms, RenderGPUFrameTime 1.9 ms, HeartbeatTime 1.9 ms, PhysicsStepTime 0.3 ms
+09:07:17.083 FRAMES server: 60 steps a second, slowest 1% 18 ms
+09:07:23.284 FRAMES Break, in the mech: 60 a second, slowest 1% 24 ms, longest 30 ms, 7 mechs here, 116945 things, 13323 MB, 32 MB of scripts
+09:07:23.284 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 2.9 ms, RenderGPUFrameTime 1.9 ms, HeartbeatTime 1.8 ms, PhysicsStepTime 0.3 ms
+09:07:27.083 FRAMES server: 60 steps a second, slowest 1% 18 ms
+09:07:33.301 FRAMES Break, in the mech: 60 a second, slowest 1% 24 ms, longest 30 ms, 7 mechs here, 117027 things, 13339 MB, 23 MB of scripts
+09:07:33.301 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3 ms, RenderGPUFrameTime 2.3 ms, HeartbeatTime 1.8 ms, PhysicsStepTime 0.3 ms
+09:07:37.083 FRAMES server: 60 steps a second, slowest 1% 19 ms
+09:07:43.317 FRAMES Break, in the mech: 60 a second, slowest 1% 24 ms, longest 26 ms, 7 mechs here, 117027 things, 13334 MB, 31 MB of scripts
+09:07:43.317 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3.3 ms, RenderGPUFrameTime 3.3 ms, HeartbeatTime 1.9 ms, PhysicsStepTime 0.3 ms
+09:07:47.083 FRAMES server: 60 steps a second, slowest 1% 18 ms
+09:07:53.336 FRAMES Break, in the mech: 60 a second, slowest 1% 24 ms, longest 40 ms, 7 mechs here, 117027 things, 13357 MB, 28 MB of scripts
+09:07:53.336 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 2.8 ms, RenderGPUFrameTime 1.6 ms, HeartbeatTime 1.8 ms, PhysicsStepTime 0.3 ms
+09:07:57.082 FRAMES server: 60 steps a second, slowest 1% 18 ms
+09:08:03.350 FRAMES Break, in the mech: 60 a second, slowest 1% 24 ms, longest 28 ms, 7 mechs here, 117027 things, 13284 MB, 29 MB of scripts
+09:08:03.350 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3 ms, RenderGPUFrameTime 1.5 ms, HeartbeatTime 1.9 ms, PhysicsStepTime 0.3 ms
+09:08:07.082 FRAMES server: 60 steps a second, slowest 1% 18 ms
+09:08:13.365 FRAMES Break, in the mech: 60 a second, slowest 1% 24 ms, longest 27 ms, 7 mechs here, 117027 things, 13284 MB, 30 MB of scripts
+09:08:13.365 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 2.9 ms, RenderGPUFrameTime 1.7 ms, HeartbeatTime 1.8 ms, PhysicsStepTime 0.2 ms
+09:08:17.081 FRAMES server: 60 steps a second, slowest 1% 18 ms
+09:08:23.366 FRAMES Break, in the mech: 60 a second, slowest 1% 23 ms, longest 27 ms, 7 mechs here, 117027 things, 13284 MB, 35 MB of scripts
+09:08:23.366 FRAMES cost: FrameTime 16.6 ms, RenderCPUFrameTime 2.9 ms, RenderGPUFrameTime 1.7 ms, HeartbeatTime 1.8 ms, PhysicsStepTime 0.3 ms
+09:08:27.081 FRAMES server: 60 steps a second, slowest 1% 18 ms
+09:08:33.381 FRAMES Break, in the mech: 60 a second, slowest 1% 23 ms, longest 29 ms, 7 mechs here, 117027 things, 13284 MB, 33 MB of scripts
+09:08:33.381 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 2.8 ms, RenderGPUFrameTime 1.7 ms, HeartbeatTime 1.8 ms, PhysicsStepTime 0.3 ms
+09:08:37.081 FRAMES server: 60 steps a second, slowest 1% 18 ms
+09:08:43.398 FRAMES Break, in the mech: 60 a second, slowest 1% 24 ms, longest 29 ms, 7 mechs here, 117027 things, 13286 MB, 25 MB of scripts
+09:08:43.398 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 2.8 ms, RenderGPUFrameTime 1.7 ms, HeartbeatTime 1.9 ms, PhysicsStepTime 0.3 ms
+09:08:47.080 FRAMES server: 60 steps a second, slowest 1% 18 ms
+09:08:53.416 FRAMES Break, in the mech: 60 a second, slowest 1% 23 ms, longest 26 ms, 7 mechs here, 117027 things, 13286 MB, 38 MB of scripts
+09:08:53.416 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 2.9 ms, RenderGPUFrameTime 1.7 ms, HeartbeatTime 1.8 ms, PhysicsStepTime 0.3 ms
+09:08:57.079 FRAMES server: 60 steps a second, slowest 1% 18 ms
+09:09:03.430 FRAMES Break, in the mech: 60 a second, slowest 1% 23 ms, longest 27 ms, 7 mechs here, 117027 things, 13286 MB, 30 MB of scripts
+09:09:03.430 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3 ms, RenderGPUFrameTime 1.7 ms, HeartbeatTime 1.9 ms, PhysicsStepTime 0.3 ms
+09:09:07.080 FRAMES server: 60 steps a second, slowest 1% 19 ms
+09:09:13.446 FRAMES Break, in the mech: 60 a second, slowest 1% 23 ms, longest 27 ms, 7 mechs here, 117027 things, 13286 MB, 26 MB of scripts
+09:09:13.446 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 2.9 ms, RenderGPUFrameTime 1.7 ms, HeartbeatTime 1.8 ms, PhysicsStepTime 0.3 ms
+09:09:17.080 FRAMES server: 60 steps a second, slowest 1% 18 ms
+09:09:23.462 FRAMES Break, in the mech: 60 a second, slowest 1% 23 ms, longest 29 ms, 7 mechs here, 117027 things, 13286 MB, 35 MB of scripts
+09:09:23.462 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 2.9 ms, RenderGPUFrameTime 1.7 ms, HeartbeatTime 1.8 ms, PhysicsStepTime 0.3 ms
+09:09:27.079 FRAMES server: 60 steps a second, slowest 1% 18 ms
+09:09:33.480 FRAMES Break, in the mech: 60 a second, slowest 1% 24 ms, longest 31 ms, 7 mechs here, 117027 things, 13286 MB, 34 MB of scripts
+09:09:33.480 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 2.9 ms, RenderGPUFrameTime 1.7 ms, HeartbeatTime 1.8 ms, PhysicsStepTime 0.3 ms
+09:09:37.078 FRAMES server: 60 steps a second, slowest 1% 18 ms
+09:09:41.895 Warning: Couldn't look up ID's weekly reward: ServerScriptService.Server.Showcase:64: The archive's data stores couldn't be opened
+09:09:43.497 FRAMES Break, in the mech: 60 a second, slowest 1% 25 ms, longest 31 ms, 7 mechs here, 117027 things, 13286 MB, 24 MB of scripts
+09:09:43.497 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 2.9 ms, RenderGPUFrameTime 1.7 ms, HeartbeatTime 1.8 ms, PhysicsStepTime 0.2 ms
+09:09:47.081 FRAMES server: 60 steps a second, slowest 1% 18 ms
+09:09:53.511 FRAMES Break, in the mech: 60 a second, slowest 1% 24 ms, longest 32 ms, 7 mechs here, 117027 things, 13285 MB, 32 MB of scripts
+09:09:53.511 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 2.9 ms, RenderGPUFrameTime 1.7 ms, HeartbeatTime 1.8 ms, PhysicsStepTime 0.2 ms
+09:09:57.078 FRAMES server: 60 steps a second, slowest 1% 18 ms
+09:10:03.530 FRAMES Break, in the mech: 60 a second, slowest 1% 25 ms, longest 28 ms, 7 mechs here, 117027 things, 13285 MB, 38 MB of scripts
+09:10:03.530 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 2.8 ms, RenderGPUFrameTime 1.7 ms, HeartbeatTime 1.9 ms, PhysicsStepTime 0.2 ms
+09:10:07.078 FRAMES server: 60 steps a second, slowest 1% 18 ms
+09:10:13.544 FRAMES Break, in the mech: 60 a second, slowest 1% 24 ms, longest 29 ms, 7 mechs here, 117027 things, 13287 MB, 31 MB of scripts
+09:10:13.544 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 2.9 ms, RenderGPUFrameTime 1.7 ms, HeartbeatTime 1.8 ms, PhysicsStepTime 0.3 ms
+09:10:17.077 FRAMES server: 60 steps a second, slowest 1% 19 ms
+09:10:23.547 FRAMES Break, in the mech: 60 a second, slowest 1% 24 ms, longest 29 ms, 7 mechs here, 117027 things, 13286 MB, 24 MB of scripts
+09:10:23.547 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3.1 ms, RenderGPUFrameTime 1.7 ms, HeartbeatTime 2 ms, PhysicsStepTime 0.4 ms
+09:10:27.076 FRAMES server: 60 steps a second, slowest 1% 18 ms
+09:11:06.533 HEAL ready
+09:11:06.535 GIVE ready: Cannon Fist Flak Launcher MachineGun Missile Mortar Railgun Scattergun Seeker bigPlane bigThruster cloaker cross fourRotor full huge legsRotors lopsided mixed railFlyer saw smallPlane smallThruster starter tooHeavy twoRotor yardgiant yardlopsided yardsmall
+09:11:06.535 PACE ready
+09:11:06.535 STORM ready
+09:11:06.536 STEPS ready
+09:11:06.536 FILM ready on the server: workspace attribute FilmCrate
+09:11:07.057 Warning: Couldn't look up ID's weekly reward: ServerScriptService.Server.Showcase:64: The archive's data stores couldn't be opened
+09:11:07.058 TWO REC start
+09:11:07.058 TWO JPIC start, game time 0.14
+09:11:07.209 TWO JPIC 0.15 loaded=false clear=1.0 800x600
+09:11:07.209 TWO REC 0.15 + GUI JoinGlass
+09:11:07.209 TWO REC 0.15 + GUI JoinScreen
+09:11:07.279 FILM ready on the client
+09:11:07.280 FRAMES ready
+09:11:07.302 TWO REC 0.24 game loaded
+09:11:09.072 TWO JPIC 2.01 loaded=true clear=1.0 843x388
+09:11:09.676 PAUSED starts nil, elsewhere, awake
+09:11:09.710 HITCH 768 ms, nil, elsewhere, camera -190 9 3969, 9840 more things than a frame before
+09:11:09.802 TWO REC 2.74 - GUI JoinScreen
+09:11:09.815 PAUSED ends after 138 ms nil, elsewhere, awake
+09:11:09.819 HITCH 138 ms, nil, elsewhere, camera 203 9 3971, 1109 more things than a frame before
+09:11:09.917 HITCH 63 ms, nil, elsewhere, camera 208 9 3948, 393 more things than a frame before
+09:11:09.999 HITCH 55 ms, nil, elsewhere, camera 208 9 3948, 964 more things than a frame before
+09:11:10.083 TWO JPIC 3.03 gone
+09:11:10.088 TWO REC 3.03 - GUI JoinGlass
+09:11:10.095 HITCH 75 ms, nil, elsewhere, camera 208 9 3948, 637 more things than a frame before
+09:11:10.203 HITCH 72 ms, nil, elsewhere, camera 208 9 3948, 811 more things than a frame before
+09:11:10.304 HITCH 70 ms, nil, elsewhere, camera 208 9 3948, 448 more things than a frame before
+09:11:10.366 HITCH 61 ms, nil, elsewhere, camera 208 9 3948, 273 more things than a frame before
+09:11:10.468 HITCH 77 ms, nil, elsewhere, camera 208 9 3948, 1030 more things than a frame before
+09:11:10.597 HITCH 68 ms, nil, elsewhere, camera 208 9 3948, 612 more things than a frame before
+09:11:10.679 HITCH 56 ms, nil, elsewhere, camera 208 9 3948, 685 more things than a frame before
+09:11:10.771 HITCH 70 ms, nil, elsewhere, camera 208 9 3948, 319 more things than a frame before
+09:11:10.985 HITCH 52 ms, nil, elsewhere, camera 208 9 3948, 25 more things than a frame before
+09:11:11.003 PACE phase Break
+09:11:11.020 STEPS nil took 4 s: usual step 52 ms, slowest 1% 774 ms, longest 774 ms, 279598 things, 16 MB of scripts
+09:11:11.067 HITCH 60 ms, Break, elsewhere, camera 208 9 3948, 0 more things than a frame before
+09:11:17.295 FRAMES Break, elsewhere: 46 a second, slowest 1% 75 ms, longest 768 ms, 4 mechs here, 115750 things, 11176 MB, 35 MB of scripts
+09:11:17.295 FRAMES cost: FrameTime 25.6 ms, RenderCPUFrameTime 5.2 ms, RenderGPUFrameTime 1.6 ms, HeartbeatTime 3.7 ms, PhysicsStepTime 0.9 ms
+09:11:20.697 FRAMES server: 41 steps a second, slowest 1% 160 ms
+09:11:22.146 GIVE PLAYER cloaker 10 parts
+09:11:27.075 TWO SKIPS frames 972, overlapping 0
+09:11:27.308 FRAMES Break, in the mech: 60 a second, slowest 1% 26 ms, longest 30 ms, 4 mechs here, 115948 things, 11272 MB, 34 MB of scripts
+09:11:27.309 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3.3 ms, RenderGPUFrameTime 1.1 ms, HeartbeatTime 1.9 ms, PhysicsStepTime 0.3 ms
+09:11:30.697 FRAMES server: 60 steps a second, slowest 1% 19 ms
+09:11:37.325 FRAMES Break, in the mech: 60 a second, slowest 1% 24 ms, longest 33 ms, 4 mechs here, 115945 things, 11390 MB, 28 MB of scripts
+09:11:37.325 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3.5 ms, RenderGPUFrameTime 1.2 ms, HeartbeatTime 1.9 ms, PhysicsStepTime 0.3 ms
+09:11:40.696 FRAMES server: 60 steps a second, slowest 1% 18 ms
+09:11:47.325 FRAMES Break, in the mech: 60 a second, slowest 1% 23 ms, longest 26 ms, 5 mechs here, 116171 things, 11506 MB, 36 MB of scripts
+09:11:47.325 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3.4 ms, RenderGPUFrameTime 1.2 ms, HeartbeatTime 1.9 ms, PhysicsStepTime 0.4 ms
+09:11:50.693 FRAMES server: 60 steps a second, slowest 1% 18 ms
+09:11:57.342 FRAMES Break, in the mech: 60 a second, slowest 1% 25 ms, longest 32 ms, 7 mechs here, 116770 things, 11627 MB, 24 MB of scripts
+09:11:57.342 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3.2 ms, RenderGPUFrameTime 0.6 ms, HeartbeatTime 1.9 ms, PhysicsStepTime 0.4 ms
+09:12:00.694 FRAMES server: 60 steps a second, slowest 1% 18 ms
+09:12:07.356 FRAMES Break, in the mech: 60 a second, slowest 1% 25 ms, longest 26 ms, 7 mechs here, 116770 things, 11744 MB, 24 MB of scripts
+09:12:07.356 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3 ms, RenderGPUFrameTime 0.4 ms, HeartbeatTime 1.8 ms, PhysicsStepTime 0.3 ms
+09:12:10.694 FRAMES server: 60 steps a second, slowest 1% 18 ms
+09:12:32.301 FILM ready on the server: workspace attribute FilmCrate
+09:12:32.304 GIVE ready: Cannon Fist Flak Launcher MachineGun Missile Mortar Railgun Scattergun Seeker bigPlane bigThruster cloaker cross fourRotor full huge legsRotors lopsided mixed railFlyer saw smallPlane smallThruster starter tooHeavy twoRotor yardgiant yardlopsided yardsmall
+09:12:32.304 STORM ready
+09:12:32.307 HEAL ready
+09:12:32.307 PACE ready
+09:12:32.308 STEPS ready
+09:12:32.853 Warning: Couldn't look up ID's weekly reward: ServerScriptService.Server.Showcase:64: The archive's data stores couldn't be opened
+09:12:32.854 TWO REC start
+09:12:32.854 TWO JPIC start, game time 0.14
+09:12:33.010 TWO JPIC 0.16 loaded=false clear=1.0 800x600
+09:12:33.010 TWO REC 0.16 + GUI JoinGlass
+09:12:33.010 TWO REC 0.16 + GUI JoinScreen
+09:12:33.062 FRAMES ready
+09:12:33.065 FILM ready on the client
+09:12:33.085 TWO REC 0.23 game loaded
+09:12:34.922 TWO JPIC 2.07 loaded=true clear=1.0 1920x1080
+09:12:35.551 HITCH 786 ms, nil, elsewhere, camera 209 10 3946, 10476 more things than a frame before
+09:12:35.610 TWO REC 2.76 - GUI JoinScreen
+09:12:35.615 HITCH 90 ms, nil, elsewhere, camera 208 9 3948, 87 more things than a frame before
+09:12:35.679 HITCH 61 ms, nil, elsewhere, camera 208 9 3948, 601 more things than a frame before
+09:12:35.882 HITCH 83 ms, nil, elsewhere, camera 208 9 3948, 1137 more things than a frame before
+09:12:35.938 TWO JPIC 3.08 gone
+09:12:35.942 TWO REC 3.09 - GUI JoinGlass
+09:12:35.946 HITCH 65 ms, nil, elsewhere, camera 208 9 3948, 364 more things than a frame before
+09:12:36.033 HITCH 70 ms, nil, elsewhere, camera 208 9 3948, 778 more things than a frame before
+09:12:36.086 HITCH 52 ms, nil, elsewhere, camera 208 9 3948, 393 more things than a frame before
+09:12:36.187 HITCH 65 ms, nil, elsewhere, camera 208 9 3948, 634 more things than a frame before
+09:12:36.303 HITCH 85 ms, nil, elsewhere, camera 208 9 3948, 524 more things than a frame before
+09:12:36.394 HITCH 60 ms, nil, elsewhere, camera 208 9 3948, 780 more things than a frame before
+09:12:36.535 HITCH 54 ms, nil, elsewhere, camera 208 9 3948, 451 more things than a frame before
+09:12:36.814 PACE phase Break
+09:12:36.835 STEPS nil took 5 s: usual step 52 ms, slowest 1% 785 ms, longest 785 ms, 279586 things, 16 MB of scripts
+09:12:36.853 HITCH 70 ms, nil, elsewhere, camera 208 9 3948, 0 more things than a frame before
+09:12:43.073 FRAMES Break, elsewhere: 46 a second, slowest 1% 83 ms, longest 786 ms, 4 mechs here, 115847 things, 11074 MB, 28 MB of scripts
+09:12:43.073 FRAMES cost: FrameTime 25.5 ms, RenderCPUFrameTime 5.1 ms, RenderGPUFrameTime 2.2 ms, HeartbeatTime 3.8 ms, PhysicsStepTime 1 ms
+09:12:46.476 FRAMES server: 41 steps a second, slowest 1% 165 ms
+09:12:48.030 GIVE PLAYER yardgiant 368 parts
+09:12:48.057 HITCH 116 ms, Break, elsewhere, camera 208 9 3948, 0 more things than a frame before
+09:12:52.858 TWO SKIPS frames 967, overlapping 0
+09:12:53.089 FRAMES Break, elsewhere: 60 a second, slowest 1% 24 ms, longest 116 ms, 4 mechs here, 117436 things, 11183 MB, 34 MB of scripts
+09:12:53.089 FRAMES cost: FrameTime 16.8 ms, RenderCPUFrameTime 3.1 ms, RenderGPUFrameTime 1.8 ms, HeartbeatTime 1.9 ms, PhysicsStepTime 0.3 ms
+09:12:56.559 FRAMES server: 60 steps a second, slowest 1% 18 ms
+09:13:03.105 FRAMES Break, in the mech: 60 a second, slowest 1% 24 ms, longest 32 ms, 4 mechs here, 117637 things, 11301 MB, 25 MB of scripts
+09:13:03.105 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3.2 ms, RenderGPUFrameTime 1.7 ms, HeartbeatTime 1.9 ms, PhysicsStepTime 0.6 ms
+09:13:06.561 FRAMES server: 60 steps a second, slowest 1% 19 ms
+09:13:13.106 FRAMES Break, in the mech: 60 a second, slowest 1% 24 ms, longest 32 ms, 5 mechs here, 117814 things, 11414 MB, 32 MB of scripts
+09:13:13.106 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3.2 ms, RenderGPUFrameTime 1.7 ms, HeartbeatTime 2 ms, PhysicsStepTime 0.9 ms
+09:13:16.559 FRAMES server: 60 steps a second, slowest 1% 19 ms
+09:13:23.124 FRAMES Break, in the mech: 60 a second, slowest 1% 25 ms, longest 46 ms, 5 mechs here, 117820 things, 11550 MB, 31 MB of scripts
+09:13:23.124 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3 ms, RenderGPUFrameTime 1.1 ms, HeartbeatTime 1.9 ms, PhysicsStepTime 0.5 ms
+09:13:26.575 FRAMES server: 60 steps a second, slowest 1% 18 ms
+09:13:33.139 FRAMES Break, in the mech: 60 a second, slowest 1% 24 ms, longest 29 ms, 5 mechs here, 117850 things, 11669 MB, 34 MB of scripts
+09:13:33.139 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 2.8 ms, RenderGPUFrameTime 0.9 ms, HeartbeatTime 1.9 ms, PhysicsStepTime 0.4 ms
+09:13:36.576 FRAMES server: 60 steps a second, slowest 1% 18 ms
+09:13:43.157 FRAMES Break, in the mech: 60 a second, slowest 1% 26 ms, longest 33 ms, 5 mechs here, 117851 things, 11765 MB, 34 MB of scripts
+09:13:43.157 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3.1 ms, RenderGPUFrameTime 1 ms, HeartbeatTime 1.9 ms, PhysicsStepTime 1.1 ms
+09:13:46.576 FRAMES server: 60 steps a second, slowest 1% 19 ms
+09:13:53.171 FRAMES Break, in the mech: 60 a second, slowest 1% 23 ms, longest 29 ms, 5 mechs here, 117854 things, 11881 MB, 37 MB of scripts
+09:13:53.171 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3 ms, RenderGPUFrameTime 1 ms, HeartbeatTime 1.9 ms, PhysicsStepTime 1 ms
+09:13:56.574 FRAMES server: 60 steps a second, slowest 1% 19 ms
+09:14:03.187 FRAMES Break, in the mech: 60 a second, slowest 1% 25 ms, longest 29 ms, 5 mechs here, 118770 things, 12032 MB, 36 MB of scripts
+09:14:03.187 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3.1 ms, RenderGPUFrameTime 1 ms, HeartbeatTime 2 ms, PhysicsStepTime 1 ms
+09:14:06.574 FRAMES server: 60 steps a second, slowest 1% 19 ms
+09:14:13.202 FRAMES Break, in the mech: 60 a second, slowest 1% 29 ms, longest 48 ms, 5 mechs here, 118770 things, 12192 MB, 28 MB of scripts
+09:14:13.202 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 4.7 ms, RenderGPUFrameTime 3.4 ms, HeartbeatTime 2.1 ms, PhysicsStepTime 1 ms
+09:14:16.606 FRAMES server: 60 steps a second, slowest 1% 22 ms
+09:14:23.219 FRAMES Break, in the mech: 60 a second, slowest 1% 26 ms, longest 32 ms, 5 mechs here, 118770 things, 12289 MB, 33 MB of scripts
+09:14:23.219 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 4.3 ms, RenderGPUFrameTime 3.6 ms, HeartbeatTime 2.1 ms, PhysicsStepTime 1 ms
+09:14:26.606 FRAMES server: 60 steps a second, slowest 1% 19 ms
+09:14:33.235 FRAMES Break, in the mech: 60 a second, slowest 1% 26 ms, longest 33 ms, 5 mechs here, 118770 things, 12373 MB, 39 MB of scripts
+09:14:33.235 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 4 ms, RenderGPUFrameTime 3.6 ms, HeartbeatTime 2.1 ms, PhysicsStepTime 0.7 ms
+09:14:36.605 FRAMES server: 60 steps a second, slowest 1% 19 ms
+09:14:43.251 FRAMES Break, in the mech: 60 a second, slowest 1% 25 ms, longest 34 ms, 5 mechs here, 118770 things, 12490 MB, 35 MB of scripts
+09:14:43.251 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3.6 ms, RenderGPUFrameTime 3.1 ms, HeartbeatTime 2 ms, PhysicsStepTime 0.4 ms
+09:14:46.605 FRAMES server: 60 steps a second, slowest 1% 18 ms
+09:15:06.616 HEAL ready
+09:15:06.620 GIVE ready: Cannon Fist Flak Launcher MachineGun Missile Mortar Railgun Scattergun Seeker bigPlane bigThruster cloaker cross fourRotor full huge legsRotors lopsided mixed railFlyer saw smallPlane smallThruster starter tooHeavy twoRotor yardgiant yardlopsided yardsmall
+09:15:06.621 PACE ready
+09:15:06.621 STORM ready
+09:15:06.621 STEPS ready
+09:15:06.621 FILM ready on the server: workspace attribute FilmCrate
+09:15:07.190 Warning: Couldn't look up ID's weekly reward: ServerScriptService.Server.Showcase:64: The archive's data stores couldn't be opened
+09:15:07.193 TWO REC start
+09:15:07.193 TWO JPIC start, game time 0.14
+09:15:07.322 TWO JPIC 0.13 loaded=false clear=1.0 800x600
+09:15:07.322 TWO REC 0.13 + GUI JoinGlass
+09:15:07.322 TWO REC 0.13 + GUI JoinScreen
+09:15:07.440 FRAMES ready
+09:15:07.443 FILM ready on the client
+09:15:07.465 TWO REC 0.27 game loaded
+09:15:09.188 TWO JPIC 1.99 loaded=true clear=1.0 1920x1080
+09:15:09.853 HITCH 760 ms, nil, elsewhere, camera -190 9 3969, 10403 more things than a frame before
+09:15:09.908 TWO REC 2.72 - GUI JoinScreen
+09:15:09.913 HITCH 87 ms, nil, elsewhere, camera -190 8 3967, 65 more things than a frame before
+09:15:09.984 HITCH 67 ms, nil, elsewhere, camera 203 9 3971, 909 more things than a frame before
+09:15:10.081 HITCH 65 ms, nil, elsewhere, camera 208 9 3948, 722 more things than a frame before
+09:15:10.179 HITCH 79 ms, nil, elsewhere, camera 208 9 3948, 1111 more things than a frame before
+09:15:10.212 TWO JPIC 3.02 gone
+09:15:10.216 TWO REC 3.02 - GUI JoinGlass
+09:15:10.318 HITCH 79 ms, nil, elsewhere, camera 208 9 3948, 711 more things than a frame before
+09:15:10.432 HITCH 87 ms, nil, elsewhere, camera 208 9 3948, 944 more things than a frame before
+09:15:10.493 HITCH 58 ms, nil, elsewhere, camera 208 9 3948, 348 more things than a frame before
+09:15:10.583 HITCH 57 ms, nil, elsewhere, camera 208 9 3948, 662 more things than a frame before
+09:15:10.670 HITCH 61 ms, nil, elsewhere, camera 208 9 3948, 721 more things than a frame before
+09:15:10.753 HITCH 51 ms, nil, elsewhere, camera 208 9 3948, 355 more things than a frame before
+09:15:10.966 HITCH 67 ms, nil, elsewhere, camera 208 9 3948, 0 more things than a frame before
+09:15:11.063 PACE phase Break
+09:15:11.080 STEPS nil took 4 s: usual step 60 ms, slowest 1% 1100 ms, longest 1100 ms, 279473 things, 17 MB of scripts
+09:15:17.451 FRAMES Break, elsewhere: 46 a second, slowest 1% 79 ms, longest 760 ms, 4 mechs here, 115746 things, 11240 MB, 24 MB of scripts
+09:15:17.451 FRAMES cost: FrameTime 25.3 ms, RenderCPUFrameTime 5.9 ms, RenderGPUFrameTime 4.2 ms, HeartbeatTime 4 ms, PhysicsStepTime 0.8 ms
+09:15:20.788 FRAMES server: 41 steps a second, slowest 1% 165 ms
+09:15:22.299 GIVE PLAYER huge 238 parts
+09:15:22.318 HITCH 79 ms, Break, elsewhere, camera 208 9 3948, 0 more things than a frame before
+09:15:27.203 TWO SKIPS frames 971, overlapping 0
+09:15:27.467 FRAMES Break, elsewhere: 60 a second, slowest 1% 24 ms, longest 79 ms, 4 mechs here, 116413 things, 11339 MB, 35 MB of scripts
+09:15:27.467 FRAMES cost: FrameTime 16.8 ms, RenderCPUFrameTime 3.9 ms, RenderGPUFrameTime 4.4 ms, HeartbeatTime 2 ms, PhysicsStepTime 0.2 ms
+09:15:30.838 FRAMES server: 60 steps a second, slowest 1% 18 ms
+09:15:37.484 FRAMES Break, in the mech: 60 a second, slowest 1% 26 ms, longest 31 ms, 4 mechs here, 116828 things, 11452 MB, 31 MB of scripts
+09:15:37.484 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 4.5 ms, RenderGPUFrameTime 3.7 ms, HeartbeatTime 2 ms, PhysicsStepTime 0.3 ms
+09:15:37.879 HITCH 56 ms, Break, in the mech, camera -10 309 4476, 0 more things than a frame before
+09:15:40.853 FRAMES server: 60 steps a second, slowest 1% 18 ms
+09:15:42.122 HITCH 67 ms, Break, in the mech, camera -10 309 4476, 0 more things than a frame before
+09:15:47.500 FRAMES Break, in the mech: 60 a second, slowest 1% 26 ms, longest 67 ms, 4 mechs here, 116828 things, 11557 MB, 26 MB of scripts
+09:15:47.500 FRAMES cost: FrameTime 16.8 ms, RenderCPUFrameTime 3.6 ms, RenderGPUFrameTime 1.8 ms, HeartbeatTime 2 ms, PhysicsStepTime 0.3 ms
+09:15:50.887 FRAMES server: 60 steps a second, slowest 1% 18 ms
+09:15:57.519 FRAMES Break, in the mech: 60 a second, slowest 1% 23 ms, longest 28 ms, 4 mechs here, 116828 things, 11669 MB, 33 MB of scripts
+09:15:57.519 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3.4 ms, RenderGPUFrameTime 1.8 ms, HeartbeatTime 1.9 ms, PhysicsStepTime 0.3 ms
+09:16:00.887 FRAMES server: 60 steps a second, slowest 1% 18 ms
+09:16:07.531 FRAMES Break, in the mech: 60 a second, slowest 1% 24 ms, longest 27 ms, 4 mechs here, 116828 things, 11789 MB, 27 MB of scripts
+09:16:07.532 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3.3 ms, RenderGPUFrameTime 1.7 ms, HeartbeatTime 1.9 ms, PhysicsStepTime 0.3 ms
+09:16:10.885 FRAMES server: 60 steps a second, slowest 1% 19 ms
+09:16:17.532 FRAMES Break, in the mech: 60 a second, slowest 1% 24 ms, longest 29 ms, 4 mechs here, 116828 things, 11884 MB, 34 MB of scripts
+09:16:17.532 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3.4 ms, RenderGPUFrameTime 1.7 ms, HeartbeatTime 1.9 ms, PhysicsStepTime 0.3 ms
+09:16:20.886 FRAMES server: 60 steps a second, slowest 1% 19 ms
+09:16:27.547 FRAMES Break, in the mech: 60 a second, slowest 1% 24 ms, longest 29 ms, 4 mechs here, 116828 things, 11999 MB, 27 MB of scripts
+09:16:27.547 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3.4 ms, RenderGPUFrameTime 1.8 ms, HeartbeatTime 2 ms, PhysicsStepTime 0.3 ms
+09:16:30.885 FRAMES server: 60 steps a second, slowest 1% 18 ms
+09:16:36.268 HITCH 62 ms, Break, in the mech, camera -10 309 4476, 0 more things than a frame before
+09:16:37.548 FRAMES Break, in the mech: 60 a second, slowest 1% 25 ms, longest 62 ms, 4 mechs here, 116828 things, 12143 MB, 34 MB of scripts
+09:16:37.548 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3.4 ms, RenderGPUFrameTime 1.8 ms, HeartbeatTime 1.9 ms, PhysicsStepTime 0.3 ms
+09:16:40.918 FRAMES server: 60 steps a second, slowest 1% 18 ms
+09:16:47.564 FRAMES Break, in the mech: 60 a second, slowest 1% 24 ms, longest 32 ms, 4 mechs here, 116828 things, 12247 MB, 31 MB of scripts
+09:16:47.564 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3.2 ms, RenderGPUFrameTime 1.7 ms, HeartbeatTime 1.8 ms, PhysicsStepTime 0.3 ms
+09:16:50.918 FRAMES server: 60 steps a second, slowest 1% 18 ms
+09:16:57.580 FRAMES Break, in the mech: 60 a second, slowest 1% 23 ms, longest 25 ms, 4 mechs here, 116828 things, 12359 MB, 24 MB of scripts
+09:16:57.580 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3.2 ms, RenderGPUFrameTime 1.7 ms, HeartbeatTime 1.8 ms, PhysicsStepTime 0.2 ms
+09:17:00.917 FRAMES server: 60 steps a second, slowest 1% 18 ms
+09:17:07.581 FRAMES Break, in the mech: 60 a second, slowest 1% 24 ms, longest 28 ms, 4 mechs here, 116828 things, 12477 MB, 32 MB of scripts
+09:17:07.581 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3.3 ms, RenderGPUFrameTime 1.8 ms, HeartbeatTime 1.9 ms, PhysicsStepTime 0.3 ms
+09:17:10.917 FRAMES server: 60 steps a second, slowest 1% 18 ms
+09:17:17.596 FRAMES Break, in the mech: 60 a second, slowest 1% 25 ms, longest 31 ms, 4 mechs here, 116828 things, 12593 MB, 32 MB of scripts
+09:17:17.596 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3.3 ms, RenderGPUFrameTime 1.8 ms, HeartbeatTime 1.9 ms, PhysicsStepTime 0.3 ms
+09:17:20.917 FRAMES server: 60 steps a second, slowest 1% 18 ms
+09:17:27.612 FRAMES Break, in the mech: 60 a second, slowest 1% 25 ms, longest 28 ms, 4 mechs here, 116828 things, 12707 MB, 31 MB of scripts
+09:17:27.613 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3.2 ms, RenderGPUFrameTime 1.8 ms, HeartbeatTime 1.9 ms, PhysicsStepTime 0.3 ms
+09:17:30.917 FRAMES server: 60 steps a second, slowest 1% 18 ms
+09:17:37.629 FRAMES Break, in the mech: 60 a second, slowest 1% 24 ms, longest 27 ms, 4 mechs here, 116828 things, 12816 MB, 30 MB of scripts
+09:17:37.629 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3.3 ms, RenderGPUFrameTime 1.7 ms, HeartbeatTime 1.8 ms, PhysicsStepTime 0.3 ms
+09:17:40.911 FRAMES server: 60 steps a second, slowest 1% 18 ms
+09:17:47.644 FRAMES Break, in the mech: 60 a second, slowest 1% 25 ms, longest 31 ms, 4 mechs here, 116828 things, 12817 MB, 27 MB of scripts
+09:17:47.644 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3.2 ms, RenderGPUFrameTime 1.8 ms, HeartbeatTime 1.7 ms, PhysicsStepTime 0.2 ms
+09:17:50.911 FRAMES server: 60 steps a second, slowest 1% 19 ms
+09:17:57.661 FRAMES Break, in the mech: 60 a second, slowest 1% 22 ms, longest 25 ms, 4 mechs here, 116828 things, 12812 MB, 25 MB of scripts
+09:17:57.661 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3.2 ms, RenderGPUFrameTime 1.7 ms, HeartbeatTime 1.8 ms, PhysicsStepTime 0.3 ms
+09:18:00.910 FRAMES server: 60 steps a second, slowest 1% 19 ms
+09:18:09.460 FRAMES Break, in the mech: 60 a second, slowest 1% 24 ms, longest 28 ms, 4 mechs here, 116787 things, 13022 MB, 28 MB of scripts
+09:18:09.460 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3.2 ms, RenderGPUFrameTime 1.7 ms, HeartbeatTime 1.8 ms, PhysicsStepTime 0.3 ms
+09:18:23.243 FILM ready on the server: workspace attribute FilmCrate
+09:18:23.589 GIVE ready: Cannon Fist Flak Launcher MachineGun Missile Mortar Railgun Scattergun Seeker bigPlane bigThruster cloaker cross fourRotor full huge hugegun legsRotors lopsided mixed railFlyer saw smallPlane smallThruster starter tooHeavy twoRotor yardgiant yardlopsided yardsmall
+09:18:23.646 STORM ready
+09:18:23.646 PACE ready
+09:18:23.647 HEAL ready
+09:18:23.647 STEPS ready
+09:18:23.936 TWO REC start
+09:18:23.936 TWO JPIC start, game time 0.14
+09:18:23.939 TWO JPIC 0.00 loaded=false clear=1.0 800x600
+09:18:23.939 TWO REC 0.00 + GUI JoinGlass
+09:18:23.939 TWO REC 0.00 + GUI JoinScreen
+09:18:24.082 Warning: Couldn't look up ID's weekly reward: ServerScriptService.Server.Showcase:64: The archive's data stores couldn't be opened
+09:18:24.170 FILM ready on the client
+09:18:24.170 FRAMES ready
+09:18:24.194 TWO REC 0.26 game loaded
+09:18:26.075 TWO JPIC 2.14 loaded=true clear=1.0 1920x1080
+09:18:26.698 HITCH 922 ms, nil, elsewhere, camera 209 10 3946, 14845 more things than a frame before
+09:18:26.786 TWO REC 2.85 - GUI JoinScreen
+09:18:26.792 HITCH 118 ms, nil, elsewhere, camera 208 9 3948, 74 more things than a frame before
+09:18:26.874 HITCH 76 ms, nil, elsewhere, camera 208 9 3948, 497 more things than a frame before
+09:18:26.966 HITCH 59 ms, nil, elsewhere, camera 208 9 3948, 581 more things than a frame before
+09:18:27.064 HITCH 74 ms, nil, elsewhere, camera 208 9 3948, 806 more things than a frame before
+09:18:27.107 TWO JPIC 3.17 gone
+09:18:27.116 TWO REC 3.18 - GUI JoinGlass
+09:18:27.126 HITCH 60 ms, nil, elsewhere, camera 208 9 3948, 257 more things than a frame before
+09:18:27.226 HITCH 70 ms, nil, elsewhere, camera 208 9 3948, 909 more things than a frame before
+09:18:27.310 HITCH 62 ms, nil, elsewhere, camera 208 9 3948, 531 more things than a frame before
+09:18:27.472 HITCH 64 ms, nil, elsewhere, camera 208 9 3948, 539 more things than a frame before
+09:18:27.563 HITCH 64 ms, nil, elsewhere, camera 208 9 3948, 602 more things than a frame before
+09:18:28.004 PACE phase Break
+09:18:28.022 STEPS nil took 4 s: usual step 52 ms, slowest 1% 952 ms, longest 952 ms, 279268 things, 16 MB of scripts
+09:18:28.128 HITCH 99 ms, nil, elsewhere, camera 208 9 3948, 0 more things than a frame before
+09:18:34.176 FRAMES Break, elsewhere: 45 a second, slowest 1% 76 ms, longest 922 ms, 4 mechs here, 115541 things, 11159 MB, 30 MB of scripts
+09:18:34.178 FRAMES cost: FrameTime 25.9 ms, RenderCPUFrameTime 5 ms, RenderGPUFrameTime 2 ms, HeartbeatTime 3.9 ms, PhysicsStepTime 0.9 ms
+09:18:37.632 FRAMES server: 41 steps a second, slowest 1% 103 ms
+09:18:39.187 GIVE PLAYER hugegun 241 parts
+09:18:39.204 HITCH 75 ms, Break, elsewhere, camera 208 9 3948, 0 more things than a frame before
+09:18:43.945 TWO SKIPS frames 963, overlapping 0
+09:18:44.193 FRAMES Break, elsewhere: 60 a second, slowest 1% 25 ms, longest 75 ms, 4 mechs here, 116277 things, 11230 MB, 29 MB of scripts
+09:18:44.193 FRAMES cost: FrameTime 16.8 ms, RenderCPUFrameTime 3.1 ms, RenderGPUFrameTime 1.6 ms, HeartbeatTime 1.9 ms, PhysicsStepTime 0.3 ms
+09:18:47.680 FRAMES server: 60 steps a second, slowest 1% 18 ms
+09:18:54.210 FRAMES Break, in the mech: 60 a second, slowest 1% 24 ms, longest 34 ms, 4 mechs here, 116705 things, 11348 MB, 26 MB of scripts
+09:18:54.210 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3.1 ms, RenderGPUFrameTime 1.6 ms, HeartbeatTime 2 ms, PhysicsStepTime 0.4 ms
+09:18:54.809 PACE phase Launch
+09:18:54.815 STEPS Break took 27 s: usual step 17 ms, slowest 1% 23 ms, longest 76 ms, 280004 things, 19 MB of scripts
+09:18:54.845 TWO REC 30.91 + LoadingScreen: Loading The Mechyard
+09:18:54.845 TWO REC 30.91 + LoadingScreen: Every mech in this yard was somebody's favorite once.
+09:18:54.845 TWO REC 30.91 + LoadingScreen: You
+09:18:54.845 TWO REC 30.91 + LoadingScreen: and 15 bots
+09:18:54.845 TWO REC 30.91 + GUI LoadingGlass
+09:18:54.845 TWO REC 30.91 + LoadingScreen: TIP   A cloak ends when you attack or get hit.
+09:18:54.845 TWO REC 30.91 + LoadingScreen: Walking Calamity
+09:18:54.845 TWO REC 30.91 + LoadingScreen: Match found
+09:18:54.845 TWO REC 30.91 + LoadingScreen: 120
+09:18:54.845 TWO REC 30.91 + LoadingScreen: YOUR SQUAD
+09:18:54.845 TWO REC 30.91 + LoadingScreen: Lift goes up
+09:18:54.845 TWO REC 30.91 + GUI LoadingScreen
+09:18:54.845 TWO REC 30.91 + LoadingScreen: THE MECHYARD
+09:18:55.898 HITCH 70 ms, Launch, in the match, camera -11 310 4476, 0 more things than a frame before
+09:18:55.917 PAUSED starts Launch, in the match, awake
+09:18:56.191 PAUSED ends after 275 ms Launch, in the match, awake
+09:18:56.195 HITCH 151 ms, Launch, in the match, camera 13003 -39 3587, -371 more things than a frame before
+09:18:56.256 HITCH 62 ms, Launch, in the match, camera 13005 -35 3597, -206 more things than a frame before
+09:18:56.354 HITCH 99 ms, Launch, in the match, camera 13007 -30 3610, 125 more things than a frame before
+09:18:56.503 HITCH 151 ms, Launch, in the match, camera 13009 -25 3624, -62 more things than a frame before
+09:18:56.616 HITCH 111 ms, Launch, in the match, camera 13010 -22 3631, -232 more things than a frame before
+09:18:56.802 HITCH 144 ms, Launch, in the match, camera 13011 -19 3638, -338 more things than a frame before
+09:18:56.924 HITCH 122 ms, Launch, in the match, camera 13012 -18 3641, -195 more things than a frame before
+09:18:57.106 HITCH 183 ms, Launch, in the match, camera 13012 -17 3644, -220 more things than a frame before
+09:18:57.224 HITCH 116 ms, Launch, in the match, camera 13012 -16 3646, -425 more things than a frame before
+09:18:57.349 HITCH 126 ms, Launch, in the match, camera 13013 -16 3646, 21 more things than a frame before
+09:18:57.479 HITCH 130 ms, Launch, in the match, camera 13013 -16 3647, -338 more things than a frame before
+09:18:57.591 HITCH 113 ms, Launch, in the match, camera 13013 -16 3647, -351 more things than a frame before
+09:18:57.703 HITCH 69 ms, Launch, in the match, camera 13013 -16 3648, -282 more things than a frame before
+09:18:58.055 HITCH 60 ms, Launch, in the match, camera 13013 -15 3648, 0 more things than a frame before
+09:18:58.254 HITCH 87 ms, Launch, in the match, camera 13013 -15 3648, 0 more things than a frame before
+09:18:58.585 HITCH 236 ms, Launch, in the match, camera 13013 -15 3648, 77 more things than a frame before
+09:18:58.699 HITCH 114 ms, Launch, in the match, camera 13013 -15 3648, 81 more things than a frame before
+09:18:58.870 HITCH 170 ms, Launch, in the match, camera 13013 -15 3648, 113 more things than a frame before
+09:18:58.990 HITCH 121 ms, Launch, in the match, camera 13013 -15 3648, 61 more things than a frame before
+09:18:59.142 HITCH 148 ms, Launch, in the match, camera 13013 -15 3648, 71 more things than a frame before
+09:18:59.233 HITCH 93 ms, Launch, in the match, camera 13013 -15 3648, 60 more things than a frame before
+09:18:59.282 HITCH 51 ms, Launch, in the match, camera 13013 -15 3648, 0 more things than a frame before
+09:18:59.358 HITCH 77 ms, Launch, in the match, camera 13013 -15 3648, 91 more things than a frame before
+09:18:59.483 HITCH 110 ms, Launch, in the match, camera 13013 -15 3648, 0 more things than a frame before
+09:18:59.813 TWO REC 35.88 - LoadingScreen: Loading The Mechyard
+09:18:59.813 TWO REC 35.88 - LoadingScreen: Every mech in this yard was somebody's favorite once.
+09:18:59.813 TWO REC 35.88 - LoadingScreen: You
+09:18:59.813 TWO REC 35.88 - LoadingScreen: and 15 bots
+09:18:59.813 TWO REC 35.88 - LoadingScreen: TIP   A cloak ends when you attack or get hit.
+09:18:59.813 TWO REC 35.88 - LoadingScreen: Walking Calamity
+09:18:59.813 TWO REC 35.88 - LoadingScreen: Match found
+09:18:59.813 TWO REC 35.88 - LoadingScreen: 120
+09:18:59.813 TWO REC 35.88 - LoadingScreen: YOUR SQUAD
+09:18:59.813 TWO REC 35.88 - LoadingScreen: Lift goes up
+09:18:59.813 TWO REC 35.88 - GUI LoadingScreen
+09:18:59.813 TWO REC 35.88 - LoadingScreen: THE MECHYARD
+09:19:00.130 TWO REC 36.19 - GUI LoadingGlass
+09:19:00.430 FRAMES server: 47 steps a second, slowest 1% 129 ms
+09:19:01.330 HITCH 68 ms, Launch, in the match, camera 13032 105 3767, 16 more things than a frame before
+09:19:01.870 HITCH 140 ms, Launch, in the match, camera 13042 171 3835, 25 more things than a frame before
+09:19:01.990 HITCH 122 ms, Launch, in the match, camera 13043 179 3840, 51 more things than a frame before
+09:19:02.111 HITCH 122 ms, Launch, in the match, camera 13044 192 3844, 73 more things than a frame before
+09:19:02.194 HITCH 81 ms, Launch, in the match, camera 13044 192 3846, 0 more things than a frame before
+09:19:02.290 HITCH 78 ms, Launch, in the match, camera 13044 231 3847, 10 more things than a frame before
+09:19:04.216 FRAMES Launch, in the match: 39 a second, slowest 1% 151 ms, longest 236 ms, 3 mechs here, 114704 things, 11642 MB, 33 MB of scripts
+09:19:04.216 FRAMES cost: FrameTime 25.9 ms, RenderCPUFrameTime 6.2 ms, RenderGPUFrameTime 1.8 ms, HeartbeatTime 2.9 ms, PhysicsStepTime 1.5 ms
+09:19:04.365 PACE fight starts with 24 mechs in the folder
+09:19:04.370 STEPS Launch took 10 s: usual step 17 ms, slowest 1% 131 ms, longest 172 ms, 285008 things, 22 MB of scripts
+09:19:04.462 HITCH 68 ms, Fight, in the match, camera 13048 388 3870, 33 more things than a frame before
+09:19:04.575 HITCH 93 ms, Fight, in the match, camera 13048 389 3870, 8 more things than a frame before
+09:19:04.676 HITCH 77 ms, Fight, in the match, camera 13048 389 3870, 0 more things than a frame before
+09:19:04.726 HITCH 51 ms, Fight, in the match, camera 13048 389 3870, 16 more things than a frame before
+09:19:05.022 HITCH 60 ms, Fight, in the match, camera 13048 390 3871, 0 more things than a frame before
+09:19:05.169 HITCH 51 ms, Fight, in the match, camera 13048 390 3871, 9 more things than a frame before
+09:19:05.292 HITCH 68 ms, Fight, in the match, camera 13048 390 3871, 0 more things than a frame before
+09:19:05.362 HITCH 70 ms, Fight, in the match, camera 13048 390 3871, 25 more things than a frame before
+09:19:05.545 HITCH 69 ms, Fight, in the match, camera 13048 391 3871, 9 more things than a frame before
+09:19:05.632 HITCH 74 ms, Fight, in the match, camera 13048 391 3871, 555 more things than a frame before
+09:19:12.252 FRAMES server: 51 steps a second, slowest 1% 68 ms
+09:19:14.227 FRAMES Fight, in the match: 54 a second, slowest 1% 68 ms, longest 93 ms, 5 mechs here, 115016 things, 11803 MB, 31 MB of scripts
+09:19:14.227 FRAMES cost: FrameTime 18.5 ms, RenderCPUFrameTime 4.6 ms, RenderGPUFrameTime 1.2 ms, HeartbeatTime 2.2 ms, PhysicsStepTime 0.9 ms
+09:19:22.265 FRAMES server: 60 steps a second, slowest 1% 31 ms
+09:19:23.669 PACE now after 19 s: 16 left, 0 gone, most kills of those left 0
+09:19:24.242 FRAMES Fight, in the match: 60 a second, slowest 1% 28 ms, longest 40 ms, 6 mechs here, 115244 things, 11952 MB, 28 MB of scripts
+09:19:24.242 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 4.1 ms, RenderGPUFrameTime 1 ms, HeartbeatTime 2 ms, PhysicsStepTime 1.1 ms
+09:19:27.403 PACE gone Mad Pigeon 14 parts, Power 700, lived 23 s 0 kills, 122 dealt took 0.55 of its health
+09:19:27.403 HEAL repair Crooked Pigeon +154 health now 100.0% Power now 1
+09:19:29.083 PACE gone Wired Pigeon 11 parts, Power 710, lived 25 s 0 kills, 529 dealt took 0.24 of its health
+09:19:29.083 HEAL repair Rusty Pigeon +529 health now 100.0% Power now 1
+09:19:32.049 PACE gone Crooked Wrench 13 parts, Power 780, lived 28 s 0 kills, 1760 dealt took 0.56 of its health
+09:19:32.049 HEAL repair Hungry Magpie +1892 health now 100.0% Power now 1
+09:19:32.268 FRAMES server: 60 steps a second, slowest 1% 27 ms
+09:19:34.259 FRAMES Fight, in the match: 60 a second, slowest 1% 25 ms, longest 34 ms, 6 mechs here, 115373 things, 12084 MB, 31 MB of scripts
+09:19:34.259 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3.8 ms, RenderGPUFrameTime 1 ms, HeartbeatTime 2 ms, PhysicsStepTime 0.8 ms
+09:19:42.264 FRAMES server: 60 steps a second, slowest 1% 24 ms
+09:19:42.282 PACE gone Quiet Magpie 9 parts, Power 560, lived 38 s 0 kills, 352 dealt took 0.52 of its health
+09:19:42.282 HEAL repair Scrappy Sprocket +693 health now 100.0% Power now 1
+09:19:44.275 FRAMES Fight, in the match: 60 a second, slowest 1% 24 ms, longest 32 ms, 5 mechs here, 115356 things, 12214 MB, 37 MB of scripts
+09:19:44.275 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3.6 ms, RenderGPUFrameTime 1 ms, HeartbeatTime 2 ms, PhysicsStepTime 0.6 ms
+09:19:45.181 PACE gone Sleepy Pigeon 10 parts, Power 630, lived 41 s 0 kills, 416 dealt took 0.58 of its health
+09:19:45.181 HEAL repair Dusty Gasket +1004 health now 100.0% Power now 1
+09:19:49.132 PACE gone Crooked Pigeon 20 parts, Power 1480, lived 45 s 1 kills, 3223 dealt took 0.54 of its health
+09:19:49.137 HEAL repair Hungry Pigeon +1000 health now 100.0% Power now 1
+09:19:52.265 FRAMES server: 60 steps a second, slowest 1% 24 ms
+09:19:53.676 PACE now after 49 s: 10 left, 6 gone, most kills of those left 1
+09:19:54.291 FRAMES Fight, in the match: 60 a second, slowest 1% 24 ms, longest 31 ms, 4 mechs here, 117024 things, 12364 MB, 34 MB of scripts
+09:19:54.291 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3.6 ms, RenderGPUFrameTime 1.2 ms, HeartbeatTime 2.1 ms, PhysicsStepTime 0.8 ms
+09:19:54.327 PACE gone Sleepy Otter 10 parts, Power 630, lived 50 s 0 kills, 3577 dealt took 0.56 of its health
+09:19:54.327 HEAL repair Hungry Pigeon +416 health now 100.0% Power now 1
+09:20:01.577 PACE gone Grumpy Walrus 9 parts, Power 550, lived 57 s 0 kills, 3316 dealt took 0.52 of its health
+09:20:02.263 FRAMES server: 60 steps a second, slowest 1% 22 ms
+09:20:02.378 PACE gone Rusty Pigeon 10 parts, Power 630, lived 58 s 1 kills, 2860 dealt took 0.52 of its health
+09:20:04.307 FRAMES Fight, in the match: 60 a second, slowest 1% 24 ms, longest 28 ms, 3 mechs here, 116732 things, 12465 MB, 37 MB of scripts
+09:20:04.307 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3.6 ms, RenderGPUFrameTime 1.2 ms, HeartbeatTime 1.9 ms, PhysicsStepTime 0.9 ms
+09:20:07.294 PACE gone Dusty Gasket 10 parts, Power 630, lived 63 s 1 kills, 1858 dealt took 0.67 of its health
+09:20:12.262 FRAMES server: 60 steps a second, slowest 1% 21 ms
+09:20:14.323 FRAMES Fight, in the match: 60 a second, slowest 1% 24 ms, longest 27 ms, 3 mechs here, 116661 things, 12594 MB, 36 MB of scripts
+09:20:14.323 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3.5 ms, RenderGPUFrameTime 1.1 ms, HeartbeatTime 2 ms, PhysicsStepTime 0.7 ms
+09:20:22.295 FRAMES server: 60 steps a second, slowest 1% 22 ms
+09:20:23.689 PACE now after 79 s: 6 left, 10 gone, most kills of those left 3
+09:20:24.327 FRAMES Fight, in the match: 60 a second, slowest 1% 25 ms, longest 46 ms, 4 mechs here, 116845 things, 12723 MB, 37 MB of scripts
+09:20:24.327 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3.6 ms, RenderGPUFrameTime 1.1 ms, HeartbeatTime 2 ms, PhysicsStepTime 0.8 ms
+09:20:24.661 HITCH 85 ms, Fight, in the match, camera 13253 390 3547, 417 more things than a frame before
+09:20:26.542 PACE gone Bent Anvil 12 parts, Power 730, lived 82 s 0 kills, 1378 dealt took 0.69 of its health
+09:20:26.543 HEAL repair Scrappy Sprocket +253 health now 100.0% Power now 1
+09:20:32.376 FRAMES server: 60 steps a second, slowest 1% 22 ms
+09:20:34.340 FRAMES Fight, in the match: 59 a second, slowest 1% 29 ms, longest 85 ms, 4 mechs here, 117367 things, 12906 MB, 33 MB of scripts
+09:20:34.340 FRAMES cost: FrameTime 16.8 ms, RenderCPUFrameTime 3.4 ms, RenderGPUFrameTime 1 ms, HeartbeatTime 2.5 ms, PhysicsStepTime 0.7 ms
+09:20:40.283 PACE gone Hungry Magpie 8 parts, Power 640, lived 96 s 3 kills, 3023 dealt took 1.04 of its health
+09:20:40.283 HEAL repair Scrappy Sprocket +330 health now 100.0% Power now 1
+09:20:42.377 FRAMES server: 60 steps a second, slowest 1% 22 ms
+09:20:44.357 FRAMES Fight, in the match: 60 a second, slowest 1% 34 ms, longest 38 ms, 3 mechs here, 116607 things, 13054 MB, 32 MB of scripts
+09:20:44.357 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3.2 ms, RenderGPUFrameTime 1 ms, HeartbeatTime 2.9 ms, PhysicsStepTime 0.6 ms
+09:20:45.702 HITCH 59 ms, Fight, in the match, camera 12045 600 992, 0 more things than a frame before
+09:20:52.406 FRAMES server: 60 steps a second, slowest 1% 30 ms
+09:20:52.875 TWO NOGUNS seen Players.PLAYER.PlayerGui.FightFeedback.TextLabel visible true
+09:20:53.708 PACE now after 109 s: 4 left, 12 gone, most kills of those left 4
+09:20:53.822 STORM outside now: ID, Greasy Anvil
+09:20:54.357 FRAMES Fight, in the match: 60 a second, slowest 1% 39 ms, longest 59 ms, 3 mechs here, 117054 things, 13131 MB, 31 MB of scripts
+09:20:54.357 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3.5 ms, RenderGPUFrameTime 1 ms, HeartbeatTime 4.2 ms, PhysicsStepTime 1 ms
+09:21:02.438 FRAMES server: 60 steps a second, slowest 1% 30 ms
+09:21:03.840 STORM outside now: ID, Greasy Anvil
+09:21:04.374 FRAMES Fight, in the match: 60 a second, slowest 1% 38 ms, longest 43 ms, 3 mechs here, 116335 things, 13152 MB, 38 MB of scripts
+09:21:04.374 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3.8 ms, RenderGPUFrameTime 1.2 ms, HeartbeatTime 4.1 ms, PhysicsStepTime 1.8 ms
+09:21:12.474 FRAMES server: 60 steps a second, slowest 1% 31 ms
+09:21:12.825 HITCH 52 ms, Fight, in the match, camera 10708 597 1435, 0 more things than a frame before
+09:21:13.854 STORM outside now: ID, Greasy Anvil
+09:21:14.388 FRAMES Fight, in the match: 60 a second, slowest 1% 41 ms, longest 52 ms, 3 mechs here, 116156 things, 13163 MB, 36 MB of scripts
+09:21:14.388 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3.6 ms, RenderGPUFrameTime 1.1 ms, HeartbeatTime 4.3 ms, PhysicsStepTime 1.7 ms
+09:21:22.555 FRAMES server: 60 steps a second, slowest 1% 33 ms
+09:21:23.653 CLOAK on Scrappy Sprocket energy 58
+09:21:23.723 PACE now after 139 s: 4 left, 12 gone, most kills of those left 4
+09:21:23.725 PACE gone Greasy Anvil 14 parts, Power 700, lived 139 s 0 kills, 0 dealt took 0.00 of its health
+09:21:23.725 STORM gone outside Greasy Anvil (700 Power, 0 blades or arms) after 37 s
+09:21:23.855 STORM outside now: ID
+09:21:24.419 FRAMES Fight, in the match: 59 a second, slowest 1% 40 ms, longest 50 ms, 3 mechs here, 116873 things, 13185 MB, 37 MB of scripts
+09:21:24.419 FRAMES cost: FrameTime 16.8 ms, RenderCPUFrameTime 3.6 ms, RenderGPUFrameTime 1.1 ms, HeartbeatTime 4.3 ms, PhysicsStepTime 2 ms
+09:21:25.577 PACE gone ID 241 parts, Power 9820, lived 141 s 0 kills, 341 dealt took 0.04 of its health
+09:21:25.577 STORM gone outside ID (9820 Power, 0 blades or arms) after 36 s
+09:21:25.649 PAUSED starts Fight, elsewhere, dead
+09:21:25.653 HITCH 61 ms, Fight, elsewhere, camera 11885 392 2925, 831 more things than a frame before
+09:21:25.673 CLOAK off Scrappy Sprocket after 2.0 s, energy 44 inside
+09:21:25.827 HEAL pay out 0 kills, 341 dealt, 0 mended, stood 141 s won false normal 289 Scrap 36 XP shown 289 Scrap 36 XP
+09:21:25.827 HEAL pay finish 0 kills, 341 dealt, 0 mended, stood 141 s won false normal 289 Scrap 36 XP shown 289 Scrap 36 XP
+09:21:25.831 PACE fight over after 141 s: 2 left, 14 gone, most kills of those left 4
+09:21:25.831 PACE middle life of those destroyed 50 s
+09:21:25.831 PACE phase End
+09:21:25.832 STEPS Fight took 141 s: usual step 17 ms, slowest 1% 31 ms, longest 87 ms, 280439 things, 35 MB of scripts
+09:21:26.048 PAUSED ends after 398 ms End, elsewhere, dead
+09:21:29.008 HITCH 53 ms, End, elsewhere, camera 208 9 3948, -3271 more things than a frame before
+09:21:29.220 HITCH 68 ms, End, elsewhere, camera 208 9 3947, 1137 more things than a frame before
+09:21:29.303 HITCH 58 ms, End, elsewhere, camera 208 9 3947, 795 more things than a frame before
+09:21:29.566 HITCH 54 ms, End, elsewhere, camera 208 9 3947, 474 more things than a frame before
+09:21:33.037 FRAMES server: 57 steps a second, slowest 1% 45 ms
+09:21:34.427 FRAMES End, elsewhere: 57 a second, slowest 1% 50 ms, longest 68 ms, 4 mechs here, 119194 things, 13258 MB, 42 MB of scripts
+09:21:34.427 FRAMES cost: FrameTime 17.5 ms, RenderCPUFrameTime 4.5 ms, RenderGPUFrameTime 1.2 ms, HeartbeatTime 2.4 ms, PhysicsStepTime 1.7 ms
+09:21:39.405 PACE phase Break
+09:21:39.405 STEPS End took 14 s: usual step 17 ms, slowest 1% 39 ms, longest 82 ms, 281142 things, 29 MB of scripts
+09:21:39.645 HITCH 50 ms, Break, elsewhere, camera 208 9 3947, -11 more things than a frame before
+09:21:39.733 HITCH 57 ms, Break, elsewhere, camera 208 9 3947, -6 more things than a frame before
+09:21:39.783 HITCH 50 ms, Break, elsewhere, camera 208 9 3947, -66 more things than a frame before
+09:21:39.925 HITCH 59 ms, Break, elsewhere, camera 208 9 3947, -18 more things than a frame before
+09:21:39.993 HITCH 52 ms, Break, elsewhere, camera 208 9 3947, -12 more things than a frame before
+09:21:43.539 FRAMES server: 57 steps a second, slowest 1% 44 ms
+09:21:44.436 FRAMES Break, elsewhere: 57 a second, slowest 1% 50 ms, longest 59 ms, 4 mechs here, 116551 things, 13145 MB, 26 MB of scripts
+09:21:44.436 FRAMES cost: FrameTime 17.5 ms, RenderCPUFrameTime 4.4 ms, RenderGPUFrameTime 1.4 ms, HeartbeatTime 2.1 ms, PhysicsStepTime 0.7 ms
+09:21:53.536 FRAMES server: 60 steps a second, slowest 1% 18 ms
+09:21:54.439 FRAMES Break, elsewhere: 60 a second, slowest 1% 24 ms, longest 29 ms, 4 mechs here, 116551 things, 13088 MB, 37 MB of scripts
+09:21:54.439 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3.1 ms, RenderGPUFrameTime 1.4 ms, HeartbeatTime 1.8 ms, PhysicsStepTime 0.3 ms
+09:22:03.534 FRAMES server: 60 steps a second, slowest 1% 18 ms
+09:22:04.455 FRAMES Break, elsewhere: 60 a second, slowest 1% 24 ms, longest 34 ms, 4 mechs here, 116551 things, 13062 MB, 34 MB of scripts
+09:22:04.455 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3.2 ms, RenderGPUFrameTime 1.5 ms, HeartbeatTime 1.8 ms, PhysicsStepTime 0.3 ms
+09:22:13.535 FRAMES server: 60 steps a second, slowest 1% 18 ms
+09:22:14.468 FRAMES Break, elsewhere: 60 a second, slowest 1% 24 ms, longest 28 ms, 4 mechs here, 116551 things, 13061 MB, 31 MB of scripts
+09:22:14.468 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3.2 ms, RenderGPUFrameTime 1.5 ms, HeartbeatTime 1.8 ms, PhysicsStepTime 0.3 ms
+09:22:23.534 FRAMES server: 60 steps a second, slowest 1% 18 ms
+09:22:24.484 FRAMES Break, in the mech: 60 a second, slowest 1% 24 ms, longest 29 ms, 4 mechs here, 116976 things, 13063 MB, 36 MB of scripts
+09:22:24.484 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3 ms, RenderGPUFrameTime 1.6 ms, HeartbeatTime 1.8 ms, PhysicsStepTime 0.4 ms
+09:22:27.131 PACE phase Launch
+09:22:27.131 STEPS Break took 48 s: usual step 17 ms, slowest 1% 22 ms, longest 54 ms, 280093 things, 35 MB of scripts
+09:22:28.207 HITCH 69 ms, Launch, in the match, camera -11 310 4476, 0 more things than a frame before
+09:22:28.213 PAUSED starts Launch, in the match, awake
+09:22:28.428 HITCH 89 ms, Launch, in the match, camera 15070 -5 4572, -94 more things than a frame before
+09:22:28.476 PAUSED ends after 263 ms Launch, in the match, awake
+09:22:28.618 HITCH 88 ms, Launch, in the match, camera 15070 -4 4572, -291 more things than a frame before
+09:22:28.671 HITCH 54 ms, Launch, in the match, camera 15070 -4 4572, -247 more things than a frame before
+09:22:28.812 HITCH 61 ms, Launch, in the match, camera 15070 -4 4572, -323 more things than a frame before
+09:22:28.872 HITCH 61 ms, Launch, in the match, camera 15070 -4 4572, 274 more things than a frame before
+09:22:29.081 HITCH 65 ms, Launch, in the match, camera 15070 -3 4572, -164 more things than a frame before
+09:22:29.307 HITCH 140 ms, Launch, in the match, camera 15070 -3 4572, -81 more things than a frame before
+09:22:29.362 HITCH 53 ms, Launch, in the match, camera 15070 -3 4572, -47 more things than a frame before
+09:22:29.504 HITCH 103 ms, Launch, in the match, camera 15070 -3 4572, -142 more things than a frame before
+09:22:29.566 HITCH 61 ms, Launch, in the match, camera 15070 -3 4572, -165 more things than a frame before
+09:22:29.753 HITCH 163 ms, Launch, in the match, camera 15070 -3 4572, 301 more things than a frame before
+09:22:29.889 HITCH 80 ms, Launch, in the match, camera 15070 -3 4572, 7 more things than a frame before
+09:22:30.035 HITCH 54 ms, Launch, in the match, camera 15070 -3 4572, 6 more things than a frame before
+09:22:30.228 HITCH 65 ms, Launch, in the match, camera 15070 -3 4572, 0 more things than a frame before
+09:22:30.421 HITCH 66 ms, Launch, in the match, camera 15070 -3 4572, 0 more things than a frame before
+09:22:30.494 HITCH 72 ms, Launch, in the match, camera 15070 -3 4572, 55 more things than a frame before
+09:22:30.677 HITCH 129 ms, Launch, in the match, camera 15070 -3 4572, 90 more things than a frame before
+09:22:30.776 HITCH 54 ms, Launch, in the match, camera 15070 -3 4572, 17 more things than a frame before
+09:22:30.851 HITCH 61 ms, Launch, in the match, camera 15070 -3 4572, 0 more things than a frame before
+09:22:30.911 HITCH 61 ms, Launch, in the match, camera 15070 -3 4572, 87 more things than a frame before
+09:22:31.056 HITCH 64 ms, Launch, in the match, camera 15070 -3 4572, 0 more things than a frame before
+09:22:31.252 HITCH 53 ms, Launch, in the match, camera 15070 -3 4572, 0 more things than a frame before
+09:22:31.314 HITCH 61 ms, Launch, in the match, camera 15070 -3 4572, 88 more things than a frame before
+09:22:33.228 HITCH 57 ms, Launch, in the match, camera 15070 49 4572, 6 more things than a frame before
+09:22:33.370 HITCH 58 ms, Launch, in the match, camera 15070 62 4572, 25 more things than a frame before
+09:22:33.846 HITCH 68 ms, Launch, in the match, camera 14980 130 4630, 15 more things than a frame before
+09:22:33.937 HITCH 90 ms, Launch, in the match, camera 14969 136 4637, 222 more things than a frame before
+09:22:34.048 HITCH 109 ms, Launch, in the match, camera 14959 147 4644, 66 more things than a frame before
+09:22:34.111 HITCH 67 ms, Launch, in the match, camera 14955 158 4647, 6 more things than a frame before
+09:22:34.499 FRAMES Launch, in the match: 46 a second, slowest 1% 103 ms, longest 163 ms, 5 mechs here, 114927 things, 13129 MB, 29 MB of scripts
+09:22:34.499 FRAMES cost: FrameTime 21.8 ms, RenderCPUFrameTime 5.2 ms, RenderGPUFrameTime 1.9 ms, HeartbeatTime 2.3 ms, PhysicsStepTime 0.7 ms
+09:22:35.228 HITCH 57 ms, Launch, in the match, camera 14964 291 4641, 54 more things than a frame before
+09:22:35.286 HITCH 58 ms, Launch, in the match, camera 14952 297 4649, 5 more things than a frame before
+09:22:35.362 HITCH 75 ms, Launch, in the match, camera 14938 309 4658, 89 more things than a frame before
+09:22:35.459 HITCH 97 ms, Launch, in the match, camera 14923 320 4667, 54 more things than a frame before
+09:22:35.511 HITCH 52 ms, Launch, in the match, camera 14917 331 4671, 2 more things than a frame before
+09:22:36.252 FRAMES server: 47 steps a second, slowest 1% 89 ms
+09:22:36.697 PACE fight starts with 24 mechs in the folder
+09:22:36.697 STEPS Launch took 10 s: usual step 17 ms, slowest 1% 93 ms, longest 111 ms, 284547 things, 30 MB of scripts
+09:22:37.397 HITCH 52 ms, Fight, in the match, camera 14881 410 4695, 22 more things than a frame before
+09:22:41.564 CLOAK on Hungry Kettle energy 100
+09:22:41.771 CLOAK off Hungry Kettle after 0.2 s, energy 98 inside
+09:22:44.501 FRAMES Fight, in the match: 55 a second, slowest 1% 52 ms, longest 97 ms, 5 mechs here, 115672 things, 13179 MB, 37 MB of scripts
+09:22:44.501 FRAMES cost: FrameTime 18.1 ms, RenderCPUFrameTime 5.9 ms, RenderGPUFrameTime 1.2 ms, HeartbeatTime 2.3 ms, PhysicsStepTime 1.2 ms
+09:22:46.722 FRAMES server: 57 steps a second, slowest 1% 39 ms
+09:22:53.763 PACE now after 17 s: 16 left, 0 gone, most kills of those left 0
+09:22:54.506 FRAMES Fight, in the match: 60 a second, slowest 1% 25 ms, longest 31 ms, 5 mechs here, 115695 things, 13164 MB, 33 MB of scripts
+09:22:54.506 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3.5 ms, RenderGPUFrameTime 0.9 ms, HeartbeatTime 1.9 ms, PhysicsStepTime 0.8 ms
+09:22:55.177 PACE gone Mad Badger 12 parts, Power 730, lived 18 s 0 kills, 413 dealt took 0.26 of its health
+09:22:55.177 HEAL repair Crooked Piston +413 health now 100.0% Power now 1
+09:22:56.718 FRAMES server: 60 steps a second, slowest 1% 28 ms
+09:22:59.919 CLOAK on Quiet Ferret energy 52
+09:23:04.518 FRAMES Fight, in the match: 60 a second, slowest 1% 25 ms, longest 31 ms, 4 mechs here, 115354 things, 13178 MB, 33 MB of scripts
+09:23:04.518 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3.3 ms, RenderGPUFrameTime 0.9 ms, HeartbeatTime 1.9 ms, PhysicsStepTime 0.7 ms
+09:23:06.719 FRAMES server: 60 steps a second, slowest 1% 27 ms
+09:23:07.760 CLOAK off Quiet Ferret after 7.8 s, energy 2 inside
+09:23:08.457 PACE gone Hungry Kettle 10 parts, Power 580, lived 32 s 0 kills, 160 dealt took 0.39 of its health
+09:23:08.457 HEAL repair Crooked Piston +160 health now 100.0% Power now 1
+09:23:08.859 PACE gone Sleepy Ferret 11 parts, Power 710, lived 32 s 0 kills, 64 dealt took 0.55 of its health
+09:23:08.859 HEAL repair Stubborn Anvil +352 health now 100.0% Power now 1
+09:23:13.474 PACE gone Stubborn Badger 10 parts, Power 580, lived 37 s 0 kills, 1408 dealt took 0.53 of its health
+09:23:13.475 HEAL repair Stubborn Anvil +128 health now 100.0% Power now 1
+09:23:14.521 FRAMES Fight, in the match: 60 a second, slowest 1% 25 ms, longest 34 ms, 3 mechs here, 115225 things, 13189 MB, 29 MB of scripts
+09:23:14.521 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3.5 ms, RenderGPUFrameTime 1.1 ms, HeartbeatTime 2 ms, PhysicsStepTime 1.1 ms
+09:23:16.719 FRAMES server: 60 steps a second, slowest 1% 27 ms
+09:23:23.268 Warning: Couldn't look up ID's weekly reward: ServerScriptService.Server.Showcase:64: The archive's data stores couldn't be opened
+09:23:23.769 PACE now after 47 s: 12 left, 4 gone, most kills of those left 2
+09:23:24.533 FRAMES Fight, in the match: 60 a second, slowest 1% 26 ms, longest 31 ms, 4 mechs here, 115158 things, 13170 MB, 35 MB of scripts
+09:23:24.534 FRAMES cost: FrameTime 16.7 ms, RenderCPUFrameTime 3.5 ms, RenderGPUFrameTime 1.1 ms, HeartbeatTime 1.9 ms, PhysicsStepTime 1 ms
+09:23:26.718 FRAMES server: 60 steps a second, slowest 1% 25 ms
+09:23:28.764 HITCH 58 ms, Fight, in the match, camera 15118 137 4580, 790 more things than a frame before
+09:23:28.856 PACE gone ID 241 parts, Power 9820, lived 52 s 0 kills, 1092 dealt took 0.55 of its health
+09:23:28.856 HEAL repair Crooked Badger +1168 health now 100.0% Power now 1
+09:23:28.924 HITCH 91 ms, Fight, in the match, camera 15110 132 4592, 1495 more things than a frame before
+09:23:28.974 HEAL pay out 0 kills, 1092 dealt, 0 mended, stood 52 s won false normal 392 Scrap 49 XP shown 392 Scrap 49 XP
+09:23:28.975 HEAL pay finish 0 kills, 1092 dealt, 0 mended, stood 52 s won false normal 392 Scrap 49 XP shown 392 Scrap 49 XP
+09:23:28.983 PACE fight over after 52 s: 11 left, 5 gone, most kills of those left 2
+09:23:28.983 PACE middle life of those destroyed 32 s
+09:23:28.983 PACE phase End
+09:23:28.984 STEPS Fight took 52 s: usual step 17 ms, slowest 1% 31 ms, longest 124 ms, 280740 things, 40 MB of scripts
+09:23:29.069 HITCH 121 ms, Fight, elsewhere, camera 15107 130 4597, 1961 more things than a frame before
+09:23:32.266 HITCH 58 ms, End, elsewhere, camera 15107 130 4597, -367 more things than a frame before
+09:23:32.583 HITCH 78 ms, End, elsewhere, camera 208 9 3947, 1356 more things than a frame before
+09:23:32.656 HITCH 50 ms, End, elsewhere, camera 208 9 3947, 627 more things than a frame before
+09:23:32.882 HITCH 50 ms, End, elsewhere, camera 208 9 3947, 893 more things than a frame before
+09:23:34.550 FRAMES End, elsewhere: 56 a second, slowest 1% 50 ms, longest 121 ms, 4 mechs here, 124435 things, 13242 MB, 36 MB of scripts
+09:23:34.551 FRAMES cost: FrameTime 17.9 ms, RenderCPUFrameTime 4.6 ms, RenderGPUFrameTime 1.4 ms, HeartbeatTime 2.1 ms, PhysicsStepTime 2.6 ms
+09:23:37.381 FRAMES server: 56 steps a second, slowest 1% 49 ms
+09:23:42.615 PACE phase Break
+09:23:42.616 STEPS End took 14 s: usual step 17 ms, slowest 1% 41 ms, longest 95 ms, 281230 things, 40 MB of scripts
+09:23:42.924 HITCH 55 ms, Break, elsewhere, camera 208 9 3947, -12 more things than a frame before
+09:23:43.088 HITCH 123 ms, Break, elsewhere, camera 208 9 3947, -142 more things than a frame before
+09:23:43.163 HITCH 58 ms, Break, elsewhere, camera 208 9 3947, -12 more things than a frame before
+09:23:44.584 HITCH 100 ms, Break, elsewhere, camera 208 9 3947, 0 more things than a frame before
+09:23:44.593 FRAMES Break, elsewhere: 56 a second, slowest 1% 49 ms, longest 123 ms, 4 mechs here, 117565 things, 13305 MB, 27 MB of scripts
+09:23:44.593 FRAMES cost: FrameTime 17.5 ms, RenderCPUFrameTime 5.2 ms, RenderGPUFrameTime 1.5 ms, HeartbeatTime 2.1 ms, PhysicsStepTime 0.7 ms
+09:23:47.968 FRAMES server: 57 steps a second, slowest 1% 44 ms
+09:23:54.600 FRAMES Break, elsewhere: 60 a second, slowest 1% 24 ms, longest 28 ms, 4 mechs here, 117035 things, 13173 MB, 35 MB of scripts
+09:23:54.601 FRAMES cost: FrameTime 16.8 ms, RenderCPUFrameTime 3.6 ms, RenderGPUFrameTime 1.6 ms, HeartbeatTime 2 ms, PhysicsStepTime 0.4 ms
