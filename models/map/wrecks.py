@@ -4788,23 +4788,28 @@ def blast_wall():
 
 
 # What tells players from far away where they are: the material and the color of the ground around each place, and the color of
-# the ring on its two masts. Soot, oil, rust, white dust, dry grass, salt, clay and coal. The colors are darker than they look,
-# like those in arena_ground.luau.
+# its sign, its light and the ring on its two masts. Soot, oil, rust, white dust, dry grass, salt, clay and coal. The colors of the
+# ground are darker than they look, like those in arena_ground.luau.
+# Critics saw two blue signs side by side and four between red-brown and mustard, and had to read each one (2026-12-26). So the
+# harbor is blue, the containers are orange-red, the refinery orange, the power plant yellow, the quarry gray like its stone and
+# the antennas a light violet. Two colors are 30 degrees apart on the color wheel, or one is much brighter (tests/siteBeams.luau).
 PLACES = {
-    "container_yard": ("Cobblestone", "#776C58", "#FF7A1A"),
-    "power_plant": ("Cobblestone", "#5E503E", "#FFD21A"),
-    "tank_farm": ("Mud", "#372E26", "#FF3030"),
-    "crushed_cars": ("Cobblestone", "#824B29", "#C83CFF"),
-    "quarry": ("Cobblestone", "#6E624C", "#FFFFFF"),
-    "town": ("Mud", "#6A6040", "#4CFF5E"),
-    "harbor": ("Sandstone", "#8E8266", "#22C8FF"),
-    "building_site": ("Sandstone", "#8C623F", "#FF4FA8"),
-    "refinery": ("Mud", "#89673D", "#FFB01A"),
-    "antennas": ("Cobblestone", "#80756A", "#5F55FF"),
-    "robot_wreck": ("Mud", "#604638", "#B6FF2E"),
-    "train_wreck": ("Cobblestone", "#704C35", "#1AFFC8"),
+    "container_yard": ("Cobblestone", "#776C58", "#DC3A10"),
+    "power_plant": ("Cobblestone", "#5E503E", "#FFE600"),
+    "tank_farm": ("Mud", "#372E26", "#D4104A"),
+    "crushed_cars": ("Cobblestone", "#824B29", "#9A2BFF"),
+    "quarry": ("Cobblestone", "#6E624C", "#BFC0BA"),
+    "town": ("Mud", "#6A6040", "#1FC43A"),
+    "harbor": ("Sandstone", "#8E8266", "#1F6BFF"),
+    "building_site": ("Sandstone", "#8C623F", "#CC1FB8"),
+    "refinery": ("Mud", "#89673D", "#FF9A14"),
+    "antennas": ("Cobblestone", "#80756A", "#CDB9FF"),
+    "robot_wreck": ("Mud", "#604638", "#8CE61E"),
+    "train_wreck": ("Cobblestone", "#704C35", "#14E0A6"),
 }
-# These send up a beam with gaps, so nobody has to tell orange from amber or red from pink: each color has one of both kinds.
+# One large thing in each place wears the same color (`mark_` in draw.py), and so it follows where a place got a new one.
+PAINT.update(mark_orange="#BC4526", mark_cyan="#3A67B4", mark_pink="#A83F9C", mark_lilac="#A498CC")
+# These send up a beam with gaps, so nobody has to tell orange from orange-red by its color alone.
 DASHED = {"refinery", "antennas", "train_wreck", "building_site", "robot_wreck"}
 
 
@@ -4822,12 +4827,19 @@ def placed(make):
     return whole
 
 
+# What a lift is made of. From the air its concrete and its frame were the palest things in the arena, and ten lifts won over the
+# places (2026-12-26). So both are more than a quarter darker than the concrete of the places and the steel
+# of the walls, and the concrete has the dust of the ground in it.
+PAINT["apron"] = "#594C3B"
+PAINT["curb"] = "#474F56"
+
+
 def broken_slab(w, here, wide, deep, thick=3.0):
     """A slab of old concrete with its inner edge along X at `here`. It reaches `deep` toward -Y, where its edge broke off in teeth."""
     cuts = sorted(w.random.uniform(-0.4, 0.4) for _ in range(w.random.randint(2, 4)))
     line = [(-0.5, w.random.uniform(0.84, 1)), *((c, w.random.uniform(0.76, 1.05)) for c in cuts), (0.5, w.random.uniform(0.84, 1))]
     line = [(x * wide, -y * deep) for x, y in line] + [(wide / 2, 0), (-wide / 2, 0)]
-    verts, faces, uvs, round_ = w._mesh("old_paving", 0.22)
+    verts, faces, uvs, round_ = w._mesh("apron", 0.22)
     n, count = len(verts), len(line)
     verts.extend(w.base @ here @ Vector((x, y, z)) for z in (0, -thick) for x, y in line)
     # The concrete of the sheet, a different half of its cell each time.
@@ -4919,7 +4931,7 @@ def tuft(w, at, high):
 
 def lift_frame(kind):
     """What a lift is set into: a steel frame around its shaft, 3.6 studs high, with a dark gap around the plate, locks at its
-    corners and a lamp every 40 studs, and around it slabs of concrete that go under in the sand. Helicopter decks are built
+    corners and a lamp every 40 studs that looks at the plate, and around it slabs of concrete that go under in the sand. Helicopter decks are built
     this way (https://en.wikipedia.org/wiki/Helipad). Nothing collides with it. Drawn in studs of the game: the shaft is 360
     wide, and a lift doesn't grow with the map. There are three, with their own slabs and sand, because players see the edge
     of their lift in every match."""
@@ -4938,22 +4950,23 @@ def lift_frame(kind):
             x, long = (i - (count - 1) / 2) * 40, 40
             stripes = i in (0, count - 1)
             # The flat part, where the walls come out, and the curb behind it with its slope toward the sand.
-            put("ochre" if stripes else "slate", "hazard" if stripes else "steel", (long - 1.2, 8, 3), x, lid + 4, 1.0, cut=0.5)
-            put("slate", "calm", (long - 1.2, 12, 5), x, lid + 14, 1.1, taper=(1, 0.62), shift=(0, 2.2), cut=0.6)
+            put("ochre" if stripes else "curb", "hazard" if stripes else "steel", (long - 1.2, 8, 3), x, lid + 4, 1.0, cut=0.5)
+            put("curb", "calm", (long - 1.2, 12, 5), x, lid + 14, 1.1, taper=(1, 0.62), shift=(0, 2.2), cut=0.6)
             if i < count - 1:  # a lamp over each joint
-                put("slate", "steel", (7, 6.4, 2.2), x + 20, lid + 11.4, 4.2, taper=(0.8, 0.8), cut=0.3)
-                put("light", "calm", (4.2, 3.6, 0.7), x + 20, lid + 11.4, 5.5)
+                put("curb", "steel", (7, 6.4, 2.2), x + 20, lid + 11.4, 4.2, taper=(0.8, 0.8), cut=0.3)
+                # Its glass looks at the plate. On top it was a white dot from the air, and thirty of them drew a square.
+                put("light", "calm", (4.4, 0.7, 1.5), x + 20, lid + 8.3, 4.4)
             for dx in (-13, 13):
-                put("slate", "steel", (2.2, 2.2, 0.9), x + dx, lid + 4, 2.8, taper=(0.7, 0.7))
+                put("curb", "steel", (2.2, 2.2, 0.9), x + dx, lid + 4, 2.8, taper=(0.7, 0.7))
         # The lock where the two doors meet.
         if side % 2 == 0:
             put("ochre", "steel", (26, 15, 5), 0, lid + 9, 2.6, taper=(0.86, 0.8), cut=0.8)
-            put("slate", "machine", (15, 10, 3), 0, lid + 8, 6.2, taper=(0.8, 0.8), cut=0.5)
+            put("curb", "machine", (15, 10, 3), 0, lid + 8, 6.2, taper=(0.8, 0.8), cut=0.5)
         # The corner: a block with a pin that turns.
         corner = here @ move(out - 9, 9 - out)
         w.box("ochre", "calm", (22, 22, 7), corner @ move(0, 0, 2.2), (0.84, 0.84), cut=1.0, bare="b")
-        w.box("slate", "machine", (15, 15, 2), corner @ move(0, 0, 6.4), (0.9, 0.9), cut=0.5, bare="b")
-        w.box("slate", "steel", (13, 4.4, 2.6), corner @ move(0, 0, 8.2) @ turn(45), (0.9, 0.8), cut=0.4, bare="b")
+        w.box("curb", "machine", (15, 15, 2), corner @ move(0, 0, 6.4), (0.9, 0.9), cut=0.5, bare="b")
+        w.box("curb", "steel", (13, 4.4, 2.6), corner @ move(0, 0, 8.2) @ turn(45), (0.9, 0.8), cut=0.4, bare="b")
         # Slabs of concrete that sink into the sand with their broken outer edges, and none where the sand took them.
         seam = []  # where they end
         for i in range(11):
@@ -4980,7 +4993,7 @@ def lift_frame(kind):
             size = w.random.uniform(2.4, 4.4) if k % 3 == 0 else w.random.uniform(1, 2.6)
             p = here @ Vector((x + w.random.gauss(0, 7), -(out + 3 + deep * 0.85 + w.random.gauss(0, 2.5)), 0))
             # Red ones: no paint reaches the rust of the sheet, so they need no mesh of their own.
-            paint, look = w.random.choice((("old_paving", "concrete"), ("old_paving", "concrete"), ("ochre", "rust")))
+            paint, look = w.random.choice((("apron", "concrete"), ("apron", "concrete"), ("ochre", "rust")))
             pebble(w, paint, look, p, size)
         for _ in range(4):
             x, deep = w.random.choice(seam)
@@ -4990,8 +5003,9 @@ def lift_frame(kind):
                 w.random.uniform(4.5, 8),
             )
     # The color of the sand around a lift, a step darker: a part shows paler than the ground in the same color.
-    # Measured in pictures of the game on 2026-12-26: with #A57F57 it was still a tenth brighter and grayer than the ground.
-    w.ground = {"material": "Sand", "color": "#9D744B"}
+    # Measured in pictures of the game on 2026-12-26: with #A57F57 it was still a tenth brighter and grayer than the ground, and from
+    # the air #9D744B was, too.
+    w.ground = {"material": "Sand", "color": "#8C6741"}
     repaint(w, "sand", "stain")
     return w
 

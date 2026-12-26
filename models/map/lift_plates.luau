@@ -23,6 +23,9 @@ local TURNS_OVER: { [number]: boolean? } = { [6] = true, [9] = true }
 -- Concrete is rough and no metal. The picture is also a little darker on the plate, so that its lit lines stay short of white.
 local PLATE_MATERIAL, DIM = Enum.Material.Concrete, Color3.fromRGB(218, 220, 224)
 local LID, OVER, BLOWN = Vector3.new(362, 4, 362), 0.8, Color3.fromRGB(236, 210, 176)
+-- Its marks are worn: this share of them is gone, and the steel shows through. From the air ten lids with clean lines and arrows
+-- were a stronger pattern than the places (2026-12-26).
+local WORN = 0.45
 -- The sand on a lid is on a clear sheet of its own, so that it can lie there in four directions while the plate keeps its own. It is
 -- this thick and this far over the lid. It belongs to the lid, so src/server/Lifts.luau takes both out of the way of a lift.
 local SHEET, HOVER = 0.05, 0.06
@@ -69,6 +72,7 @@ local function closed(yard: Instance, picture: number, sand: { number }?)
 		top.Name = "LiftPlate"
 		top.Texture = `rbxassetid://{picture}`
 		top.Color3 = BLOWN
+		top.Transparency = WORN
 		top.Face = Enum.NormalId.Top
 		top.Parent = lid
 		lid.Parent = lids

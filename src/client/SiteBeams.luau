@@ -31,6 +31,109 @@ local NAMES: { [string]: string? } = {
 }
 -- A sign is this high in pixels on a screen 900 high, and each letter takes this much of its width. The next place's is larger.
 local SIGN, LETTER, NEXT_SIGN, SMALLEST = 40, 14, 1.2, 0.6
+-- Its icon takes a square at the left, with this share of the sign's height left free around it.
+local FREE = 0.17
+-- The icons, drawn from plain frames, so none of them is a picture that has to be uploaded. Each shape: the middle, the width and
+-- the height as shares of the icon, how far it is turned, how round its corners are (0.5 is a circle), and whether it is a hole in
+-- the shapes before it.
+type Shape = { x: number, y: number, wide: number, high: number, turn: number?, round: number?, isHole: boolean? }
+local ICONS: { [string]: { Shape }? } = {
+	-- Three containers, one on top of two.
+	ContainerYard = {
+		{ x = 0.24, y = 0.76, wide = 0.46, high = 0.34 },
+		{ x = 0.76, y = 0.76, wide = 0.46, high = 0.34 },
+		{ x = 0.5, y = 0.34, wide = 0.46, high = 0.34 },
+	},
+	-- A flash.
+	PowerPlant = {
+		{ x = 0.47, y = 0.29, wide = 0.2, high = 0.6, turn = 28 },
+		{ x = 0.5, y = 0.5, wide = 0.62, high = 0.16, turn = -12 },
+		{ x = 0.53, y = 0.71, wide = 0.2, high = 0.6, turn = 28 },
+	},
+	-- Two round tanks and the pipe between them.
+	TankFarm = {
+		{ x = 0.27, y = 0.5, wide = 0.42, high = 0.84, round = 0.3 },
+		{ x = 0.76, y = 0.62, wide = 0.4, high = 0.6, round = 0.3 },
+		{ x = 0.5, y = 0.88, wide = 1, high = 0.12 },
+		{ x = 0.27, y = 0.36, wide = 0.42, high = 0.07, isHole = true },
+		{ x = 0.76, y = 0.52, wide = 0.4, high = 0.07, isHole = true },
+	},
+	-- Two flat cars on each other.
+	CrushedCars = {
+		{ x = 0.5, y = 0.7, wide = 1, high = 0.24, round = 0.25 },
+		{ x = 0.5, y = 0.52, wide = 0.56, high = 0.2, round = 0.25 },
+		{ x = 0.22, y = 0.86, wide = 0.24, high = 0.24, round = 0.5 },
+		{ x = 0.78, y = 0.86, wide = 0.24, high = 0.24, round = 0.5 },
+		{ x = 0.5, y = 0.28, wide = 0.94, high = 0.18, turn = -7, round = 0.25 },
+		{ x = 0.47, y = 0.13, wide = 0.5, high = 0.16, turn = -7, round = 0.25 },
+	},
+	-- The steps of the pit.
+	Quarry = {
+		{ x = 0.16, y = 0.5, wide = 0.32, high = 0.9 },
+		{ x = 0.46, y = 0.66, wide = 0.32, high = 0.58 },
+		{ x = 0.79, y = 0.82, wide = 0.36, high = 0.26 },
+	},
+	-- A house.
+	Town = {
+		{ x = 0.5, y = 0.47, wide = 0.62, high = 0.62, turn = 45 },
+		{ x = 0.5, y = 0.92, wide = 1, high = 0.36, isHole = true },
+		{ x = 0.5, y = 0.72, wide = 0.64, high = 0.5 },
+		{ x = 0.5, y = 0.8, wide = 0.2, high = 0.34, isHole = true },
+	},
+	-- An anchor.
+	Harbor = {
+		{ x = 0.5, y = 0.15, wide = 0.3, high = 0.3, round = 0.5 },
+		{ x = 0.5, y = 0.15, wide = 0.12, high = 0.12, round = 0.5, isHole = true },
+		{ x = 0.5, y = 0.6, wide = 0.14, high = 0.72 },
+		{ x = 0.5, y = 0.4, wide = 0.5, high = 0.12 },
+		{ x = 0.28, y = 0.8, wide = 0.56, high = 0.15, turn = 38 },
+		{ x = 0.72, y = 0.8, wide = 0.56, high = 0.15, turn = -38 },
+	},
+	-- A crane with its load.
+	BuildingSite = {
+		{ x = 0.32, y = 0.55, wide = 0.15, high = 0.9 },
+		{ x = 0.5, y = 0.2, wide = 1, high = 0.14 },
+		{ x = 0.84, y = 0.38, wide = 0.07, high = 0.3 },
+		{ x = 0.82, y = 0.62, wide = 0.3, high = 0.24 },
+		{ x = 0.32, y = 0.94, wide = 0.5, high = 0.12 },
+	},
+	-- Three chimneys, and one of them burns.
+	Refinery = {
+		{ x = 0.18, y = 0.64, wide = 0.2, high = 0.7 },
+		{ x = 0.5, y = 0.52, wide = 0.2, high = 0.94 },
+		{ x = 0.82, y = 0.7, wide = 0.2, high = 0.58 },
+		{ x = 0.5, y = 0.92, wide = 1, high = 0.16 },
+		{ x = 0.82, y = 0.22, wide = 0.25, high = 0.25, turn = 45, round = 0.2 },
+	},
+	-- A mast that sends to both sides.
+	Antennas = {
+		{ x = 0.5, y = 0.26, wide = 0.24, high = 0.24, round = 0.5 },
+		{ x = 0.4, y = 0.68, wide = 0.11, high = 0.64, turn = 17 },
+		{ x = 0.6, y = 0.68, wide = 0.11, high = 0.64, turn = -17 },
+		{ x = 0.23, y = 0.26, wide = 0.1, high = 0.3, round = 0.5 },
+		{ x = 0.77, y = 0.26, wide = 0.1, high = 0.3, round = 0.5 },
+		{ x = 0.05, y = 0.26, wide = 0.1, high = 0.52, round = 0.5 },
+		{ x = 0.95, y = 0.26, wide = 0.1, high = 0.52, round = 0.5 },
+	},
+	-- The head of a robot.
+	RobotWreck = {
+		{ x = 0.5, y = 0.56, wide = 0.84, high = 0.68, round = 0.16 },
+		{ x = 0.5, y = 0.13, wide = 0.12, high = 0.26 },
+		{ x = 0.31, y = 0.5, wide = 0.2, high = 0.2, isHole = true },
+		{ x = 0.69, y = 0.5, wide = 0.2, high = 0.2, isHole = true },
+		{ x = 0.5, y = 0.76, wide = 0.5, high = 0.08, isHole = true },
+	},
+	-- The front of a train on its rails.
+	TrainWreck = {
+		{ x = 0.5, y = 0.42, wide = 0.68, high = 0.76, round = 0.2 },
+		{ x = 0.5, y = 0.3, wide = 0.46, high = 0.24, isHole = true },
+		{ x = 0.34, y = 0.62, wide = 0.12, high = 0.12, round = 0.5, isHole = true },
+		{ x = 0.66, y = 0.62, wide = 0.12, high = 0.12, round = 0.5, isHole = true },
+		{ x = 0.2, y = 0.9, wide = 0.12, high = 0.24, turn = 30 },
+		{ x = 0.8, y = 0.9, wide = 0.12, high = 0.24, turn = -30 },
+		{ x = 0.5, y = 0.92, wide = 0.7, high = 0.09 },
+	},
+}
 
 type Layer = { beam: Beam, isCore: boolean, clear: NumberSequence, most: number }
 -- The ring on the ground under a light: it shows only where the next place is, also right under the mast.
@@ -45,9 +148,11 @@ type Light = {
 	isNext: boolean,
 }
 
+-- A plate in the color of the place with its icon and its name.
 local function sign(foot: BasePart, color: Color3): BillboardGui?
 	local place = foot.Parent and foot.Parent:GetAttribute("ModuleId")
-	local name = if typeof(place) == "string" then NAMES[place] else nil
+	local id = if typeof(place) == "string" then place else ""
+	local name = NAMES[id]
 	if not name then
 		return nil
 	end
@@ -56,26 +161,56 @@ local function sign(foot: BasePart, color: Color3): BillboardGui?
 	board.LightInfluence = 0
 	-- Or its own light is drawn over the text, and cliffs cut it in half.
 	board.AlwaysOnTop = true
-	board:SetAttribute("Wide", #name * LETTER + 24)
-	local plate = Instance.new("TextLabel")
+	board.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	board:SetAttribute("Wide", SIGN + #name * LETTER + 14)
+	local ink = Color3.new(Rules.letters(color.R, color.G, color.B))
+	local plate = Instance.new("Frame")
+	plate.Name = "Plate"
 	plate.Size = UDim2.fromScale(1, 1)
-	plate.BackgroundColor3 = Color3.new(Rules.edge(color.R, color.G, color.B))
+	plate.BackgroundColor3 = color
 	plate.BorderSizePixel = 0
-	plate.Font = Enum.Font.Oswald
-	plate.Text = name
-	plate.TextColor3 = Color3.new(1, 1, 1)
-	plate.TextScaled = true
 	plate.Parent = board
-	local padding = Instance.new("UIPadding")
-	padding.PaddingTop, padding.PaddingBottom = UDim.new(0.08, 0), UDim.new(0.08, 0)
-	padding.PaddingLeft, padding.PaddingRight = UDim.new(0, 6), UDim.new(0, 6)
-	padding.Parent = plate
-	-- The rim in the place's own color.
+	-- A dark rim in the same color, or a bright plate runs into the bright sky.
 	local rim = Instance.new("UIStroke")
 	rim.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-	rim.Color = color
+	rim.Color = Color3.new(Rules.edge(color.R, color.G, color.B))
 	rim.Thickness = 3
 	rim.Parent = plate
+	local icon = Instance.new("Frame")
+	icon.Name = "Icon"
+	icon.BackgroundTransparency = 1
+	icon.SizeConstraint = Enum.SizeConstraint.RelativeYY
+	icon.Size = UDim2.fromScale(1 - 2 * FREE, 1 - 2 * FREE)
+	icon.Position = UDim2.new(0, 8, FREE, 0)
+	icon.Parent = plate
+	for order, shape in ICONS[id] or {} do
+		local piece = Instance.new("Frame")
+		piece.AnchorPoint = Vector2.new(0.5, 0.5)
+		piece.Position = UDim2.fromScale(shape.x, shape.y)
+		piece.Size = UDim2.fromScale(shape.wide, shape.high)
+		piece.Rotation = shape.turn or 0
+		piece.BackgroundColor3 = if shape.isHole then color else ink
+		piece.BorderSizePixel = 0
+		piece.ZIndex = order + 1
+		if shape.round then
+			local corner = Instance.new("UICorner")
+			corner.CornerRadius = UDim.new(shape.round, 0)
+			corner.Parent = piece
+		end
+		piece.Parent = icon
+	end
+	-- The name has the rest of the plate.
+	local left = SIGN / board:GetAttribute("Wide") :: number
+	local label = Instance.new("TextLabel")
+	label.Name = "PlaceName"
+	label.BackgroundTransparency = 1
+	label.Position = UDim2.fromScale(left, 0.08)
+	label.Size = UDim2.new(1 - left, -8, 0.84, 0)
+	label.Font = Enum.Font.Oswald
+	label.Text = name
+	label.TextColor3 = ink
+	label.TextScaled = true
+	label.Parent = plate
 	board.Parent = foot
 	return board
 end
