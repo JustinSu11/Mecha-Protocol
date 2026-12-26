@@ -16,8 +16,9 @@ from draw import METER, Wreck, along
 
 KINDS = {
     "crust": dict(code="#d9d3b4", rough=0.7, grain=0.16),
-    "acid": None,  # the same as in the pools of the map
-    "foam": dict(code="#eef9bd", rough=0.4, glow=0.2),
+    # Neon, so it glows as the one bright thing of the map, in the green of the pools.
+    "acid": dict(code="#74b81e", rough=0.3, glow=1.5),
+    "foam": dict(code="#9fd446", rough=0.4, glow=1.5),
 }
 # The landmark's place on the map: LANDMARK has none for this one, so it stands where scene.py and dress.py put it.
 TURNED = 17
@@ -158,7 +159,7 @@ def jets(w):
         for i in range(15):
             t = i / 14
             swell = 0.92 - 0.3 * math.sin(math.pi * min(t * 1.5, 1)) + 0.62 * smoothstep(0.55, 0.86, t)
-            radii.append(1.25 * mouth * swell * (1 - smoothstep(0.86, 1.02, t)) + mouth * 0.12 * pick.uniform(0, 1))
+            radii.append(1.75 * mouth * swell * (1 - smoothstep(0.86, 1.02, t)) + mouth * 0.12 * pick.uniform(0, 1))
             far = reach * 0.16 * t * t
             path.append(Vector((x + math.cos(WIND) * far, y + math.sin(WIND) * far, high - 4 + up * 0.92 * t)))
         tube(w, "acid", path, radii, 11)
@@ -177,13 +178,13 @@ def jets(w):
                 return start + Vector((math.cos(a) * far, math.sin(a) * far, peak * (2 * t - t * t)))
 
             whole = 1.05 + 0.5 * strong  # where it stops being one jet
-            thick = mouth * 0.26
-            tube(w, "foam", [at(i / 9 * whole) for i in range(10)], [thick * (1 - 0.75 * i / 9) for i in range(10)], 4)
+            thick = mouth * 0.55
+            tube(w, "foam", [at(i / 9 * whole) for i in range(10)], [thick * (1 - 0.6 * i / 9) for i in range(10)], 6)
             t = whole
             while t < end:
-                size = pick.uniform(0.7, 1.6) * (1 + 0.3 * (t - 1)) * mouth / 11
+                size = pick.uniform(1.4, 2.8) * (1 + 0.3 * (t - 1)) * mouth / 11
                 drop(w, at(t) + Vector([pick.uniform(-1, 1) * 5 * (t - 0.8) for _ in range(3)]), at(t + 0.05) - at(t - 0.05), size)
-                t += pick.uniform(0.025, 0.07)
+                t += pick.uniform(0.05, 0.11)
 
 
 def drop(w, p, way, size):
@@ -192,7 +193,7 @@ def drop(w, p, way, size):
     u = way.orthogonal().normalized()
     v = way.cross(u)
     around = [p + (u * math.cos(i * 2.09) + v * math.sin(i * 2.09)) * size for i in range(3)]
-    mesh(w, "foam", around + [p + way * size * 2.4, p - way * size * 8], [(0, 1, 3), (1, 2, 3), (2, 0, 3), (1, 0, 4), (2, 1, 4), (0, 2, 4)])
+    mesh(w, "foam", around + [p + way * size * 1.8, p - way * size * 3.2], [(0, 1, 3), (1, 2, 3), (2, 0, 3), (1, 0, 4), (2, 1, 4), (0, 2, 4)])
 
 
 def tube(w, kind, path, radii, sides):

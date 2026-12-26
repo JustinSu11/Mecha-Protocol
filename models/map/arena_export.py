@@ -241,7 +241,18 @@ def shade(height, rock, tall=None):
 
 
 def paint(
-    height, slope, roads, second=None, earth=None, lifts=(), shore=None, blown=DUST, yards=(), sites=(), listed=None
+    height,
+    slope,
+    roads,
+    second=None,
+    earth=None,
+    lifts=(),
+    shore=None,
+    blown=DUST,
+    yards=(),
+    stains=None,
+    sites=(),
+    listed=None,
 ):
     """What each cell of the ground is made of. `earth` is where something pushed loose earth together, and `lifts` are the
     places of the lifts with the way each of them looks, in degrees. `shore` is the bank of a lake, and `blown` what the wind left
@@ -322,6 +333,10 @@ def paint(
     kind = np.zeros(shape, np.uint8)
     for ground, least in WORN:
         kind[worn + fine >= (least or -9)] = ground
+    # What a map spilled on its own ground. Roads stay as they are.
+    if stains is not None:
+        spilled = (stains > 0) & (kind != ROAD)
+        kind[spilled] = stains[spilled]
     # What fell off a cliff lies at its foot, further out in some places than in others.
     below = height < ndimage.maximum_filter(height, 41) - 20
     fell = ndimage.distance_transform_edt(~rock) * CELL < 40 + noise(shape, 120, 13) * 32 + noise(shape, 22, 14) * 9
@@ -409,6 +424,7 @@ def main(source, folder, looks=None, listed=None):
     shore = land["shore"] if "shore" in land else None
     blown = land["blown"] if "blown" in land else DUST
     yards = land["yards"] if "yards" in land else ()
+    stains = land["stains"] if "stains" in land else None
     listed = json.loads(pathlib.Path(listed).read_text()) if listed else None
     kind = paint(
         height,
@@ -420,6 +436,7 @@ def main(source, folder, looks=None, listed=None):
         shore=shore,
         blown=blown,
         yards=yards,
+        stains=stains,
         sites=land["sites"],
         listed=listed,
     )

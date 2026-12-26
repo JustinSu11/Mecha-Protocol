@@ -82,6 +82,20 @@ def lying(name, look, height, slope):
     return look & (height < LEVEL[name] + 3) & (slope < 28)
 
 
+def brimming(height, pool):
+    """Acid either fills its bed or isn't there. A hollow that the surface hardly covers lay like a lime sticker on the ground,
+    with a pale rim around it, so it is filled in. The others are dug out to one depth, or the glass over them has many colors."""
+    level = LEVEL["slag_works"]
+    wet = height < level - 0.3
+    spots, count = ndimage.label(wet)
+    shallow = np.zeros(count + 1, bool)
+    shallow[1:] = ndimage.minimum(height, spots, range(1, count + 1)) > level - 2
+    filled = ndimage.binary_dilation(shallow[spots], iterations=6) & (height < level + 1.2)
+    height = np.where(filled, level + 1.2, height)
+    wet = pool & (height < level - 0.3)
+    return np.where(wet, np.minimum(height, level - 3), height), wet
+
+
 def looks(name):
     look, found = LOOKS[name], usual(name)
     ground, road, rock = found["ground"], found["road"], found["rock"]
@@ -126,6 +140,8 @@ def main(name):
     ground = np.load(run + "ground.npz")
     height, second = ground["h"].astype(float), ground["look"] > 0
     second = lying(name, second, height, ground["slope"])
+    if name == "slag_works":
+        height, second = brimming(height, second)
     if name == "caldera":
         height, melt = lava.lake(height, second)
     if name == "glacier":

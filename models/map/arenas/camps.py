@@ -127,14 +127,19 @@ STOPS = {
     ),
     "slag_works": (
         (
-            (("tall_tank", "bone"), ("tall_tank", "sage"), ("pipe_rack", "teal", 1.4)),
-            (("pump_house", "teal"), ("acid_pump", "ochre"), ("acid_pump", "red"), ("pump_house", "bone"), ("cabin", "ochre", "flat")),
-            (("pipe_stack", "red"), ("truck", "bone"), ("pipe_stack", "teal")),
+            (("tall_tank", "old_bone"), ("tall_tank", "old_sage"), ("pipe_rack", "rusted", 1.4)),
+            (("pump_house", "old_teal"), ("acid_pump", "ochre"), ("acid_pump", "rusted"), ("pump_house", "old_bone"), ("cabin", "old_ochre", "flat")),
+            (("pipe_stack", "rusted"), ("truck", "old_bone"), ("pipe_stack", "old_teal")),
         ),
         (
-            (("derrick", "ochre"), ("tall_tank", "teal")),
-            (("house", "bone"), ("acid_pump", "red"), ("acid_pump", "ochre", "flat"), ("cottage2", "teal")),
-            (("truck", "teal"), ("pipe_stack", "red"), ("box", "bone")),
+            (("derrick", "ochre"), ("tall_tank", "rusted")),
+            (("house", "old_bone"), ("acid_pump", "rusted"), ("acid_pump", "ochre", "flat"), ("cottage2", "old_teal")),
+            (("truck", "old_teal"), ("pipe_stack", "rusted"), ("box", "old_orange")),
+        ),
+        (  # the smelter: chimneys, an oven and the trains that carried the slag away
+            (("stack_pipe", "rusted"), ("oven", "rusted"), ("stack_pipe", "old_slate")),
+            (("engine", "old_ochre"), ("tankcar", "rusted")),
+            (("dumper", "old_ochre"), ("transformer", "old_slate"), ("dumper", "rusted", "flat")),
         ),
     ),
 }  # fmt: skip
