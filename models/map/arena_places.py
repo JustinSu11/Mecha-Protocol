@@ -836,7 +836,7 @@ def put_tracks(places, turns, kind, grounds=GROUNDS, free=None, pure=0.8, uneven
     counts = {}
     # The salt and the dry grass of a map without colors of its own (WIDE_LOOKS in arena_export.py).
     if grounds is GROUNDS:
-        grounds = {**grounds, arena_export.RUT: ("Salt", "#8B7A62"), arena_export.SECOND: ("Grass", "#75653D")}
+        grounds = {**grounds, arena_export.RUT: ("Salt", "#8B7A62"), arena_export.SECOND: ("Grass", "#7D653F")}
     # A foot is pressed into the ground itself (prints_of), so it goes anywhere but on rock, also over a border and a small wave.
     soft = (*grounds, arena_export.GRAVEL, arena_export.SHADE, arena_export.DARKEST)
 
