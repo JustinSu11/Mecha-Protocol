@@ -63,13 +63,13 @@ LOOKS = {
         ground=("#63ad30", "#4a9228"),
         patch="#357022",
         light="#9cc95a",
-        rock=("#a7a08c", "#ddd8c6", "#7f7967", "#f0ecdf"),
+        rock=("#ab9f90", "#ddd1bc", "#857a70", "#f2eadc"),
         road=("#c4a878", "#d6bd90", "#a08456"),
         second=None,
         haze="#b6daf0",
         sun=("#fff4e0", 240, 48),
         trees="green",
-        boulder="#c9c3b0",
+        boulder="#d0c4ae",
     ),
     "caldera": dict(
         ground=("#3b3a3e", "#313034"),
@@ -107,7 +107,7 @@ GROUND = {
     # The lavender showed pale and milky in Studio (#a28aba), so it's deeper and less pink than the approved color by a step.
     "fairground": dict(ground="#7b629f", road="#b09a68", rock="#4a2010"),
     # Chalk hills: where people walk, the grass is gone and the pale rock shows, as on the South Downs Way.
-    "watch_hill": dict(ground="#66913c", road="#ab9a72", rock="#8d8872"),
+    "watch_hill": dict(ground="#678b41", road="#ab9a72", rock="#c3b6a2"),
     "caldera": dict(ground="#413a39", road="#a8543a", rock="#9a9ba6"),
     "slag_works": dict(ground="#88877f", road="#66645f", rock="#4a3c42"),
 }
@@ -154,7 +154,7 @@ CRUST = {
     "crevasse": ("#8fd3ba", 0.06),
     # The second lavender, darker and bluer, in two fields of five (lavender.py).
     "fairground": ("#4a2f7c", 0.45),
-    "watch_hill": ("#c3bd62", 0.15),
+    "watch_hill": ("#a8a460", 0.2),
     "caldera": ("#69646a", 0.25),
     "slag_works": ("#d9cc7a", 0.16),
 }
@@ -184,14 +184,17 @@ DARKER = 1 / 2.8
 # How much light the texture of a material leaves. The first arena's pictures (ground_textures.py) are nearly gray, and Roblox
 # draws fabric about as dark. Its own textures, such as grass, aren't measured yet, except for snow, and count as 1.
 PICTURES = ("Sand", "Ground", "Mud", "Salt", "Rock", "Slate", "Basalt", "Sandstone", "Cobblestone")
-LEFT = dict.fromkeys((*PICTURES, "Fabric", "Limestone", "Pavement", "Asphalt"), 0.6) | {
-    "Snow": 0.8
-}
+LEFT = dict.fromkeys((*PICTURES, "Fabric", "Limestone", "Pavement", "Asphalt"), 0.6) | {"Snow": 0.8}
 # Colors that looked right in Studio. They win over what is worked out below. Glacier Steps in the sun on 2026-12-26: the snow
 # at (217, 221, 227) to (230, 234, 241) had no shade left, and ice at (112, 212, 234) looked like a swimming pool, so both got
 # darker, and the ice less green.
 # Old Fairground: the gravel at the cliffs showed as pink patches, so it's brown earth.
-MEASURED = {"glacier": {"Snow": [143, 161, 185], "Ice": [58, 93, 118]}, "fairground": {"Cobblestone": [96, 76, 60]}}
+MEASURED = {
+    "glacier": {"Snow": [143, 161, 185], "Ice": [58, 93, 118]},
+    "fairground": {"Cobblestone": [96, 76, 60]},
+    # Watch Hill: Roblox's grass showed a quarter lighter than leafy grass of the same color, as neon patches.
+    "watch_hill": {"Grass": [68, 84, 38]},
+}
 
 
 def linear(v):
@@ -247,7 +250,7 @@ BANDS = {
     "glacier": "#6390b0",
     "crevasse": "#83708c",
     "fairground": "#d8b083",
-    "watch_hill": "#8d8a7c",
+    "watch_hill": "#b0a491",
     "caldera": "#88483a",
     "slag_works": "#83614c",
 }
@@ -285,13 +288,13 @@ def own_kinds(name):
     found = usual(name)
     ground, road, rock = found["ground"], found["road"], found["rock"]
     return {
-        # Trodden grass stays near the meadow, or it lies on the hills in brown blotches.
-        1: ("Ground", mixed(ground, road, 0.42)),
+        # Trodden and dried grass stays near the meadow, or it lies on the hills in brown blotches.
+        1: ("Ground", mixed(ground, road, 0.3)),
         # Pale chalk in layers that hardly differ. A layer with the grass mixed in looked like green paint on the cliffs.
         5: ("Slate", shaded(rock, 0.93)),
         6: ("Basalt", shaded(rock, 1.09)),
         # The darker meadows of the hollows.
-        7: ("LeafyGrass", mixed(shaded(ground, 0.89), "#3f6b34", 0.2)),
+        7: ("LeafyGrass", mixed(shaded(ground, 0.9), "#3f6b34", 0.25)),
         # Rubble and scrub at the foot of the cliffs. Pale, it lay around every rock like a ghost.
-        9: ("Cobblestone", shaded(mixed(ground, rock, 0.4), 0.82)),
+        9: ("Cobblestone", shaded(mixed(ground, rock, 0.55), 0.84)),
     }
