@@ -79,6 +79,8 @@ LIFT, RING, SPUR = 72, 12, 10
 DRIFT = 40
 # How round the corners of a yard are.
 CORNER = 16
+# How a border between two grounds is torn up: noise of three sizes in studs of the map, and how many cells each pushes it.
+TORN = ((44, 2.4), (18, 1.8), (8, 1.3))
 # A script holds at most 200,000 characters.
 CHUNK = 190_000
 
@@ -313,6 +315,44 @@ def shade(height, rock, tall=None, hung=None):
     return kind
 
 
+def torn(kind, height, roads, keep):
+    """Roblox draws a hard edge between two materials, and a smooth one looks cut out with scissors. So each cell takes the ground
+    of a cell a little way off, pushed by noise of several sizes: the edge breaks into tongues and grains over 25 to 50 studs of
+    the game. They are drawn out downhill, or along the road where the land is flat, as water and wheels leave them. Rock stays
+    as it is, and nothing crosses into or out of `keep`."""
+    shape = kind.shape
+    rows, columns = np.indices(shape, np.float32)
+    north, east = np.gradient(ndimage.gaussian_filter(height, 4))
+    steep = np.hypot(east, north)
+    along = np.concatenate([np.gradient(roads[roads[:, 2] == n, :2], axis=0) for n in np.unique(roads[:, 2])])
+    along /= np.maximum(np.hypot(*along.T), 1e-6)[:, None]
+    axis = (np.arange(shape[0]) + 0.5) * CELL - RADIUS
+    cells = np.c_[np.tile(axis, shape[0]), np.repeat(axis, shape[1])]
+    near = cKDTree(roads[:, :2]).query(cells, workers=-1)[1].reshape(shape)
+    slopes = steep > 0.7
+    flow_east = np.where(slopes, east / np.maximum(steep, 1e-6), along[near, 0]).astype(np.float32)
+    flow_north = np.where(slopes, north / np.maximum(steep, 1e-6), along[near, 1]).astype(np.float32)
+    # The finest grains come in clumps, or they look like static.
+    clumps = np.clip(0.7 + noise(shape, 70, 91), 0, 1.7)
+    push = []
+    for seed in (92, 95):
+        tongues, mid, fine = (
+            noise(shape, size, seed + i).astype(np.float32) * far for i, (size, far) in enumerate(TORN)
+        )
+        drawn = sum(
+            ndimage.map_coordinates(
+                tongues + mid, (rows + k * flow_north, columns + k * flow_east), order=1, mode="nearest"
+            )
+            for k in (-2, 0, 2)
+        )
+        push.append(drawn / 3 + fine * clumps)
+    from_row = np.clip(np.rint(rows + push[0]).astype(int), 0, shape[0] - 1)
+    from_column = np.clip(np.rint(columns + push[1]).astype(int), 0, shape[1] - 1)
+    taken = kind[from_row, from_column]
+    moves = ~keep & ~keep[from_row, from_column] & (kind != ROCK) & (taken != ROCK)
+    return np.where(moves, taken, kind)
+
+
 def paint(
     height,
     slope,
@@ -328,11 +368,15 @@ def paint(
     sites=(),
     listed=None,
     own=False,
+    closed=False,
+    craters=(),
 ):
     """What each cell of the ground is made of. `earth` is where something pushed loose earth together, and `lifts` are the
     places of the lifts with the way each of them looks, in degrees. `shore` is the bank of a lake, and `blown` what the wind left
     against the lifts: sand, or the earth of the roads. In `yards` people walked and drove all day.
-    A `meadow` stands in rows (lavender.py). A map with its `own` colors has roads that aren't just darker ground."""
+    A `meadow` stands in rows (lavender.py). A map with its `own` colors has roads that aren't just darker ground, ruts on its side
+    roads, ragged borders and the shell `craters` (x, y and radius). The border of a `closed` second ground, such as water, stays
+    whole."""
     shape = height.shape
     axis = (np.arange(shape[0]) + 0.5) * CELL - RADIUS
     east, north = np.meshgrid(axis, axis)
@@ -355,8 +399,10 @@ def paint(
     fine = noise(shape, 26, 12) * 0.035 + noise(shape, 9, 19) * 0.03
     hollow = np.clip((ndimage.gaussian_filter(height, 40) - height) / 14, -1, 1)
     worn = 0.3 + noise(shape, 420, 3) * 0.05 + noise(shape, 110, 4) * 0.065 - hollow * 0.09
-    coarse = np.zeros(shape, bool)
-    for away, half, rut, clear in roads_on(east, north, shape, roads):
+    coarse, wheels = np.zeros(shape, bool), np.zeros(shape, bool)
+    for number, (away, half, rut, clear) in enumerate(roads_on(east, north, shape, roads)):
+        if number == 1:  # the side roads
+            wheels = (rut < 3.6) & (clear > 0.4) & (away < half) & (half > 20)
         # A narrow road is never as dark as a wide one, and one that ends in the open fades into the sand. Only the ruts are as
         # dark as it gets, so one sees where machines drove.
         middle = 0.09 * np.clip(half / MAIN[0], 0, 1) ** 0.4 + noise(shape, 130, 32) * 0.05
@@ -446,6 +492,23 @@ def paint(
     kind[rock] = ROCK
     if meadow:
         kind = lavender.sow(kind, slope, yards, noise, DUST, CRUST, PATCH, ROCK)
+    if own:
+        # A lift stands level on one ground.
+        keep = np.zeros(shape, bool) if second is None or not closed else second.copy()
+        for x, y, turned in lifts:
+            a = np.radians(turned)
+            u, v = (east - x) * np.cos(a) + (north - y) * np.sin(a), (north - y) * np.cos(a) - (east - x) * np.sin(a)
+            keep |= np.maximum(np.abs(u), np.abs(v)) < LIFT + 30
+        kind = torn(kind, height, roads, keep)
+        kind[wheels & ~keep & (kind != ROCK) & (True if second is None else ~second)] = PRINT
+        ragged = noise(shape, 14, 97) * 3.5 + noise(shape, 7, 98) * 1.5
+        for x, y, radius in craters:  # burnt black in the middle, a dark bowl, and rays of what the shell threw out
+            far = np.hypot(east - x, north - y) + ragged
+            rays = np.sin(np.arctan2(north - y, east - x) * 9 + x) > 0.4
+            thrown = (kind != ROCK) & ~keep
+            kind[thrown & (far < radius * (1.25 + 0.6 * rays))] = PATCH
+            kind[thrown & (far < radius)] = PRINT
+            kind[thrown & (far < radius * 0.55)] = DARKEST
     return kind
 
 
@@ -508,6 +571,9 @@ def main(source, folder, looks=None, listed=None):
     yards = land["yards"] if "yards" in land else ()
     stains = land["stains"] if "stains" in land else None
     listed = json.loads(pathlib.Path(listed).read_text()) if listed else None
+    own = looks not in (None, "-")
+    # Water, acid, lava and ice keep a whole edge. Salt and meadows don't.
+    closed = own and json.loads(pathlib.Path(looks).read_text())["kinds"][SECOND][0] in ("Pavement", "Ice")
     kind = paint(
         height,
         slope,
@@ -522,7 +588,9 @@ def main(source, folder, looks=None, listed=None):
         meadow="meadow" in land,
         sites=land["sites"],
         listed=listed,
-        own=looks not in (None, "-"),
+        own=own,
+        closed=closed,
+        craters=land["craters"] if "craters" in land else (),
     )
     height = np.minimum(grown(height), EDGE_TOP + EDGE_RISE * inward * GROW)
     assert height.max() < HIGHEST, f"a rock is {height.max():.0f} studs high"

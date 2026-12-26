@@ -258,6 +258,10 @@ def main(name):
                     "rock": hexed(look["loose"], "Rock"),
                     "dust": hexed(look["dust"], "Sand"),
                     "stone": hexed(look["stone"], "Limestone"),
+                    # The slabs around a lift are tinted toward this.
+                    "ground": look["ground"],
+                    # The ledges of a rock, on a map that names a color for them in GROUND (looks.py).
+                    **({"top": hexed(look["top"], "Rock")} if "top" in look else {}),
                 },
                 "models": listed,
                 "fixed": fixed,

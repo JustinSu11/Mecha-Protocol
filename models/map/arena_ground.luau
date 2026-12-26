@@ -217,6 +217,10 @@ local PRESSED = {
 	-- Nothing darker than this is left: the print shows by its shape.
 	[DARKEST] = DARKEST,
 }
+-- On a map with ground of its own, a road's color on loose ground is too close to it: players saw no footprint.
+if Map.kinds then
+	PRESSED[1] = PRINT
+end
 -- The earth in a rut is damp and dark, too. A rut is where a road lies this many studs deeper than what is so many studs around it.
 -- The cells of the map are too large to hold it: from them, its edge would be a saw.
 local SUNK, BESIDE = 1.7, 20

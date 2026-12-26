@@ -30,6 +30,8 @@ local LAYERS: { [string]: { material: Enum.Material, bright: Vector3 }? } = {
 -- Roblox tints a mesh with the rock's picture paler and pinker than the terrain with the same color. This is what makes a rock's
 -- red look like the ground's, measured in pictures of the game.
 local MESH_RED = Vector3.new(0.98, 0.9, 0.81)
+-- What the color of old concrete is mixed from, with the ground of the map (a tint: it darkens the picture of the slabs).
+local SLAB = Color3.fromRGB(128, 128, 128)
 -- Where a quarry cut into the rock, it's fresh and pale (STONE in draw.py).
 local STONE = Color3.fromRGB(178, 164, 138)
 -- The top of a cut step and its lowest row.
@@ -130,7 +132,8 @@ export type List = {
 	fixed: { Place },
 	-- Blocks that close the low gaps under them, where a small mech would get stuck (low_gaps.py).
 	fillers: { { size: { number }, at: { number } } }?,
-	colors: { rock: string, dust: string, stone: string }?,
+	-- `top` is for the ledges of the rocks, if they aren't just paler rock, such as snow.
+	colors: { rock: string, dust: string, stone: string, ground: string, top: string? }?,
 }
 
 local function vector(list: { number }): Vector3
@@ -161,7 +164,10 @@ return function(
 	local rockColor = if list.colors then Color3.fromHex(list.colors.rock) else ROCK
 	-- The sun makes a top lighter by itself. With more than this, white lines ran around each step of a gray rock.
 	local meshRed = if list.colors then Vector3.one else MESH_RED
-	local topColor = if list.colors then rockColor:Lerp(Color3.new(1, 1, 1), 0.05) else TOP
+	local topColor = if not list.colors
+		then TOP
+		elseif list.colors.top then Color3.fromHex(list.colors.top)
+		else rockColor:Lerp(Color3.new(1, 1, 1), 0.05)
 	local dustColor = if list.colors then Color3.fromHex(list.colors.dust) else DUST
 	-- Toward the red of the cliffs around it, or the quarry looks like something that was built there.
 	local stoneColor = (if list.colors then Color3.fromHex(list.colors.stone) else STONE):Lerp(rockColor, 0.18)
@@ -290,6 +296,10 @@ return function(
 				-- The blocks of the guests wear the color of the section across the arena.
 				local section = (tint or 1) + if mesh.paint == "fans" then #SECTIONS / 2 else 0
 				own.Color = Color3.fromHex(SECTIONS[(section - 1) % #SECTIONS + 1])
+			end
+			if mesh.paint == "paving" and list.colors then
+				-- The bright slabs around a lift looked like bathroom tiles: they are old concrete under the map's dust.
+				own.Color = Color3.fromHex(list.colors.ground):Lerp(SLAB, 0.3)
 			end
 			own.Parent = part
 		end
