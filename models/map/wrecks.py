@@ -1616,6 +1616,134 @@ def lived_in(w, prints):
             w.flat("clod", [foot - side, foot + side, tip], [(0, 1, 2), (2, 1, 0)])
 
 
+def bund(w, x0, x1, y0, y1, prints):
+    """The low wall around a group of tanks, which catches what runs out. Parts of it are kicked over or gone."""
+    for (ax, ay), (bx, by) in itertools.pairwise(((x0, y0), (x1, y0), (x1, y1), (x0, y1), (x0, y0))):
+        long = math.hypot(bx - ax, by - ay)
+        count, t = max(1, round(long / 7)), math.degrees(math.atan2(by - ay, bx - ax))
+        for i in range(count):
+            x, y = ax + (bx - ax) * (i + 0.5) / count, ay + (by - ay) * (i + 0.5) / count
+            if under(prints, x, y, 3) or blocked(w, x, y, 2) or w.random.random() < 0.07:
+                continue
+            here = move(x, y) @ turn(t)
+            if w.random.random() < 0.07:
+                here = here @ turn(w.random.choice((-1, 1)) * w.random.uniform(20, 70), "X")
+            w.box("wall", "concrete", (long / count * 0.97, 0.9, 1.6), here @ move(0, 0, 0.75), (1, 0.6), bare="b")
+            w.box("bone", "concrete", (long / count * 0.97, 0.7, 0.25), here @ move(0, 0, 1.65), bare="b")
+            w.box("wall", "concrete", (0.9, 1.3, 1.9), here @ move(-long / count / 2, 0, 0.8), (0.9, 0.7), bare="b")
+
+
+def oil(w, x, y, size, prints):
+    """A stain of oil on the slabs: a wide pale edge and a darker middle. `size` is half its width."""
+    if under(prints, x, y, size) or blocked(w, x, y, size * 0.6):
+        return
+    blot(w, "worn", x, y, size, 0.56)
+    blot(w, "deep", x + size * 0.12, y - size * 0.06, size * 0.45, 0.6)
+
+
+def fenced(w, x0, x1, y0, y1, prints):
+    """A wire fence around what bites: posts and three wires, with a gap on its south side."""
+    corners = ((x0, y0), (x1, y0), (x1, y1), (x0, y1), (x0, y0))
+    for side, ((ax, ay), (bx, by)) in enumerate(itertools.pairwise(corners)):
+        long = math.hypot(bx - ax, by - ay)
+        count = max(1, round(long / 4))
+        for i in range(count):
+            p = Vector((ax, ay, 0)).lerp(Vector((bx, by, 0)), i / count)
+            q = Vector((ax, ay, 0)).lerp(Vector((bx, by, 0)), (i + 1) / count)
+            if under(prints, p.x, p.y, 2) or (side == 0 and i in (1, 2)):
+                continue
+            w.box("slate", "steel", (0.55, 0.55, 3), move(p.x, p.y, 1.5), bare="b")
+            if under(prints, q.x, q.y, 2) or (side == 0 and i == 0):
+                continue
+            for z in (0.8, 1.7, 2.6):
+                w.rod("bone", (p.x, p.y, z), (q.x, q.y, z), 0.24)
+
+
+def ditch(w, points, prints):
+    """A cable ditch: two curbs of concrete with dark between them, under covers of which some are gone."""
+    for (ax, ay), (bx, by) in itertools.pairwise(points):
+        long = math.hypot(bx - ax, by - ay)
+        count, t = max(1, round(long / 3)), math.degrees(math.atan2(by - ay, bx - ax))
+        for i in range(count):
+            x, y = ax + (bx - ax) * (i + 0.5) / count, ay + (by - ay) * (i + 0.5) / count
+            if under(prints, x, y, 2) or blocked(w, x, y, 1):
+                continue
+            here = move(x, y) @ turn(t)
+            w.box("dark", "calm", (long / count, 1.5, 0.2), here @ move(0, 0, 0.5), bare="b")
+            for side in (-1, 1):
+                w.box("bone", "concrete", (long / count * 0.98, 0.4, 0.5), here @ move(0, side * 0.95, 0.6), bare="b")
+            if w.random.random() < 0.65:
+                askew = turn(w.random.uniform(-25, 25)) if w.random.random() < 0.12 else Matrix()
+                w.box("slate", "steel", (long / count * 0.9, 2.0, 0.2), here @ move(0, 0, 0.9) @ askew, bare="b")
+            else:
+                for offset, paint in ((-0.35, "red"), (0.3, "ochre")):
+                    w.rod(paint, here @ Vector((-long / count / 2, offset, 0.7)), here @ Vector((long / count / 2, offset, 0.7)), 0.3)
+
+
+def quay(w, x, y, turned, long, wide, prints, repairs=()):
+    """The slabs of a quay whose ground gave way: one in five sank or broke in two, and at `repairs` they were patched with
+    darker ones."""
+    here = move(x, y) @ turn(turned)
+    nx, ny = max(1, round(long / 8)), max(1, round(wide / 8))
+    sx, sy = long / nx, wide / ny
+    w.streets = getattr(w, "streets", [])
+    earlier = list(w.streets)
+    w.streets.append((here.inverted(), long / 2, wide / 2))
+    low = 0.15 - 0.02 * (len(earlier) % 8)
+    for i in range(nx):
+        for j in range(ny):
+            at = here @ move((i - (nx - 1) / 2) * sx, (j - (ny - 1) / 2) * sy, low)
+            p = at.translation
+            if under(prints, p.x, p.y, max(sx, sy) * 0.6) or any(abs((back @ p).x) < a and abs((back @ p).y) < b for back, a, b in earlier):
+                continue
+            patch = any(abs(i - a) <= 1 and 0 <= j - b <= 1 for a, b in repairs)
+            paint = "asphalt" if patch else "paving"
+            luck = 1.0 if patch else w.random.random()
+            if luck < 0.04:  # gone
+                continue
+            if luck < 0.12:  # broken in two, each piece leaning into the crack
+                t = w.random.uniform(-20, 20)
+                for side in (-1, 1):
+                    piece = at @ turn(t * 0.3) @ move(side * sx * 0.25, 0, -0.08) @ turn(side * w.random.uniform(4, 7), "Y")
+                    w.box(paint, "concrete", (sx * 0.45, sy * 0.95, 0.7), piece, bare="b")
+                continue
+            if luck < 0.22:  # sunk
+                at = at @ move(0, 0, -0.3) @ turn(w.random.uniform(-2.5, 2.5), "X") @ turn(w.random.uniform(-2.5, 2.5), "Y")
+                paint = "wall" if w.random.random() < 0.3 else paint
+            w.box(paint, "concrete", (sx * 0.97, sy * 0.97, 0.7), at, bare="b")
+
+
+def drift(w, at, long):
+    """Sand that leans on a wall along X at `at`, highest against it, with a torn edge that runs out in front (-Y)."""
+    count = 7
+    points = []
+    for i in range(count + 1):
+        x = (i / count - 0.5) * long
+        full = math.sin(math.pi * (i + 0.35) / (count + 0.7))
+        high, out = w.random.uniform(0.7, 1.2) * full, w.random.uniform(2.2, 4.2) * full + 0.3
+        points += [at @ Vector((x, 0, high + 0.2)), at @ Vector((x, -out * 0.45, high * 0.45 + 0.2)), at @ Vector((x, -out, -0.15))]
+    faces = []
+    for i in range(count):
+        for j in (0, 1):
+            a = i * 3 + j
+            faces += [(a, a + 1, a + 4), (a, a + 4, a + 3)]
+    w.flat("sand", points, faces, True)
+
+
+def at_foot(w, name, x, y, faces, prints):
+    """What lies against the walls of a house: sand that the wind drove there on half of its sides, and what people put out."""
+    long, wide = {"house": (11, 8), "cottage": (9, 7), "barn": (18, 11), "flats": (24, 10), "shop": (15, 11)}[name]
+    if under(prints, x, y, 4) or blocked(w, x, y):
+        return
+    here = move(x, y) @ turn(faces)
+    # Sand on two of the walls behind and beside, and what people put out beside the door, where the street sees it.
+    for side, run, off in w.random.sample(((180, long, wide / 2), (90, wide, long / 2), (270, wide, long / 2)), 2):
+        drift(w, here @ turn(side) @ move(w.random.uniform(-0.15, 0.15) * run, -off), run * w.random.uniform(0.8, 1.15))
+    for share in (-0.3, 0.3) if long > 20 else (w.random.choice((-0.28, 0.28)),):
+        p = here @ Vector((share * long, -wide / 2 - 1.5, 0))
+        leave(w, w.random.choice(("yard", "yard2", "yard3")), p.x, p.y, faces, prints, size=1.3)
+
+
 def town():
     """A small town that the biggest kind of mech walked through until it fell on its last houses."""
     w = Wreck("Town", 31)
@@ -1659,7 +1787,9 @@ def town():
                     continue
                 taken.append((p.x, p.y, 6))
                 faces = t + (180 if side > 0 else 0) + w.random.uniform(-4, 4)
-                leave(w, w.random.choice(houses), p.x, p.y, faces, prints)
+                name = w.random.choice(houses)
+                leave(w, name, p.x, p.y, faces, prints)
+                at_foot(w, name, p.x, p.y, faces, prints)
                 yard = Vector((p.x, p.y, 0)) + turn(t) @ Vector((0, side * 9, 0))
                 if w.random.random() < 0.75 and not any(math.hypot(yard.x - a, yard.y - b) < r for a, b, r in taken):
                     leave(w, "garden", yard.x, yard.y, faces + w.random.uniform(-10, 10), prints)
@@ -1673,6 +1803,8 @@ def town():
             kind = w.random.choice(("sedan", "sedan", "van", "sedan", "bus", "truck"))
             if not blocked(w, q.x, q.y):
                 leave(w, kind, q.x, q.y, t + w.random.choice((0, 180)) + w.random.uniform(-9, 9), prints)
+    for name, x, y in (("flats", 76, -76), ("flats", 150, -32), ("shop", -98, -88)):
+        at_foot(w, name, x, y, 0, prints)
     lived_in(w, prints)
     for x, y in ((0, 10), (-130, -110), (96, -96), (-60, 170)):
         w.spot(x, y, 2)
@@ -1694,9 +1826,25 @@ def harbor():
     dead_mech(w, "bone", "slate", -128, 112, -58, 92, "sits", 1, third="red")
     prints = steps(-214, -40, 8, 6, 26, 11) + steps(70, -196, 76, 5, 58, 26) + walked(w, -130, -176, 62, 5)
     quays = ((0, -106, 0, 330, 34), (0, -152, 0, 200, 10))
-    for x, y, t, long, wide in quays:
-        paved(w, x, y, t, long, wide, prints)
+    quay(w, *quays[0], prints, repairs=((11, 0), (27, 2)))
+    quay(w, *quays[1], prints)
     rims(w, prints, quays)
+    for x, y, size in ((-96, -104, 9), (-18, -112, 13), (52, -100, 8), (132, -110, 11), (-60, -150, 7)):
+        oil(w, x, y, size, prints)
+    for y in (-97.4, -90.6):  # the rails that the cranes ran on
+        for i in range(36):
+            x = -160 + i * 9
+            if not under(prints, x, y, 3) and not blocked(w, x, y, 1):
+                w.box("rusted", "steel", (8.8, 0.45, 0.4), move(x, y, 0.72), (1, 0.6), bare="b")
+    for i in range(30):  # bollards along the water side, and rope that was left beside some
+        x, y = -158 + i * 11, -89.6
+        if under(prints, x, y, 2) or blocked(w, x, y, 1):
+            continue
+        w.tube("ochre" if i % 3 == 0 else "slate", "calm", [(0.75, 0.4), (0.5, 0.8), (0.5, 1.5), (0.85, 1.8), (0.2, 2.1)], move(x, y), 2, 4)
+        if i % 4 == 1:
+            for k, r in enumerate((1.25, 0.95, 0.65)):
+                z = 0.52 + k * 0.24
+                w.tube("old_ochre", "calm", [(r, z), (r - 0.15, z + 0.26), (r - 0.32, z)], move(x + 2.6, y - 1.8), 2, 5)
     drifted(w, quays, prints)
 
     def coaster(x, y, turned, paint, parts):
@@ -1852,6 +2000,30 @@ def power_plant():
         paved(w, x, y, t, long, wide, prints)
     rims(w, prints, yards)
     drifted(w, yards, prints)
+    slabs = (
+        (-52, -74, 6, 72, 34),
+        (26, -112, -8, 90, 40),
+        (-24, -152, 4, 62, 36),
+        (-96, -26, 80, 70, 40),
+        (-112, 34, 10, 60, 44),
+        (96, -138, 20, 50, 34),
+        (-44, 84, -4, 56, 28),
+    )
+    for x, y, t, long, wide in slabs:
+        paved(w, x, y, t, long, wide, prints)
+    # Two yards of switchgear behind wire.
+    for x0, y0 in ((-6, -134), (-126, 18)):
+        fenced(w, x0, x0 + 40, y0, y0 + 26, prints)
+        for i in range(3):
+            for j in range(2):
+                leave(w, "transformer", x0 + 8 + i * 12.5, y0 + 7 + j * 12, 90 * j, prints, "sage")
+    ditch(w, ((-30, -74), (20, -96), (70, -100), (120, -128)), prints)
+    ditch(w, ((-72, -72), (-100, -40), (-104, 16)), prints)
+    ditch(w, ((-50, -88), (-50, -140), (-10, -170)), prints)
+    for x, y, size in ((-20, -108, 19), (48, -84, 11), (-88, -58, 14), (-60, 20, 12), (64, -144, 16), (-140, -10, 18)):
+        oil(w, x, y, size, prints)
+    for way in (((-200, -90), (-100, -130), (-20, -90), (40, -55)), ((-130, -180), (-60, -110), (-110, -40), (-70, 10))):
+        ruts(w, way, prints, "print", 1.4, 3.2, 0.58)
     row(w, "hall", 36, 10, 0, 4, 35, prints, "mark_yellow")
     row(w, "hall", 36, -8, 180, 4, 35, prints, "bone")
     row(w, "stack_pipe", 36, 27, 0, 4, 22, prints, "bone")
@@ -1874,6 +2046,13 @@ def power_plant():
     row(w, "cottage", -66, 172, 192, 5, 17, prints)
     row(w, "garden", -56, 134, 12, 4, 17, prints)
     parked(w, ((-30, 14, 90), (-24, -14, 80), (100, 50, 0), (60, 100, 10), (-56, 161, 12), (-30, 166, 12), (150, -60, 90)), prints)
+    halls = [i for i, (name, frame, _) in enumerate(w.props) if name == "hall" and abs(frame.to_3x3()[2][0]) < 0.01]
+    if halls:  # the one at the end of the southern row is torn open toward the open ground
+        k = min(halls, key=lambda i: w.props[i][1].translation.y * 4 + w.props[i][1].translation.x)
+        w.props[k] = ("hall_torn", w.base @ move(*(w.base.inverted() @ w.props[k][1].translation).to_2d()), w.props[k][2])
+    for x, y, t in ((-64, -48, 20), (58, -62, 140)):
+        leave(w, "flood_mast", x, y, t, prints)
+    floor_marks(w, prints)
     for x, y in ((0, -58), (-110, 30), (30, 130), (110, -40)):
         w.spot(x, y, 2)
     return w
@@ -1897,6 +2076,34 @@ def tank_farm():
     for x, y, t, long, wide in yards:
         paved(w, x, y, t, long, wide, prints)
     rims(w, prints)
+    walls_ = [(a, b, c, d) for a, b in ((-138, -51), (-49, 38), (40, 100)) for c, d in ((-28, 4), (15, 62))]
+    for x0, x1, y0, y1 in walls_:
+        bund(w, x0, x1, y0, y1, prints)
+    # Slabs: the floors inside the walls that still have them, and the aprons where trucks loaded.
+    slabs = (
+        (-94, -12, 0, 82, 29),
+        (-6, 38, 0, 84, 44),
+        (70, -12, 0, 56, 29),
+        (-108, -92, 8, 70, 40),
+        (-38, -124, -6, 80, 36),
+        (48, -128, 4, 60, 44),
+        (-10, -92, 0, 130, 22),
+        (112, -46, 70, 56, 36),
+        (-130, -44, 30, 48, 32),
+        (-70, 90, 3, 90, 24),
+        (50, 84, -5, 70, 30),
+    )
+    for x, y, t, long, wide in slabs:
+        paved(w, x, y, t, long, wide, prints)
+    for x, y, size in ((-58, -112, 19), (-4, -84, 12), (46, -86, 15), (-96, -56, 14), (-22, -30, 11), (104, 30, 17)):
+        oil(w, x, y, size, prints)
+    for way in (
+        ((-170, -130), (-90, -150), (-40, -100), (-12, -95)),
+        ((-200, -74), (-100, -70), (-30, -130), (30, -96)),
+        ((150, -110), (80, -148), (40, -110), (26, -94)),
+        ((-40, -97), (20, -140), (70, -70), (135, -60)),
+    ):
+        ruts(w, way, prints, "print", 1.4, 3.2, 0.58)
     for i in range(8):
         for j in range(3):
             x, y = -122 + i * 29, -12 + j * 27 + (6 if j == 1 else 0) + (6 if j == 2 else 0)
@@ -1914,6 +2121,22 @@ def tank_farm():
                 w.put("tank", move(x + w.random.uniform(-1.5, 1.5), y) @ turn(w.random.uniform(0, 360)) @ Matrix.Scale(size, 4), paint)
             if not hit and w.random.random() < 0.2:
                 leave(w, "sedan", x + 13, y + 12, 40, prints)
+    # Of those that still stand, two lost their roofs into themselves and two were ripped open.
+    standing_ = [
+        i
+        for i, (name, frame, _) in enumerate(w.props)
+        if name == "tank" and frame.to_3x3()[2][2] > 1.1 * abs(frame.to_3x3()[2][0]) and frame.translation.y < 30
+    ]
+    for k, name in zip(standing_[1::2], ("tank_sunk", "tank_torn", "tank_sunk", "tank_torn")):
+        frame, paint = w.props[k][1:]
+        if name == "tank_torn":
+            flat_ = frame.to_3x3().to_scale()[0]
+            frame = Matrix.Translation(frame.translation) @ turn(204) @ Matrix.Scale(flat_, 4)
+        w.props[k] = (name, frame, paint)
+    row(w, "pipes", -60, -138, -5, 8, 12.1, prints, "sage")
+    row(w, "pipes", 108, -20, 90, 3, 12.1, prints, "ochre")
+    for x, y, t in ((-142, -34, 40), (44, -112, 100), (108, 58, 200)):
+        leave(w, "flood_mast", x, y, t, prints)
     row(w, "ball", 0, -46, 0, 6, 19, prints, "bone", kicked=True, sizes=(0.8, 1.2))
     row(w, "tall_tank", -14, -72, 0, 8, 12, prints, "ochre", kicked=True, sizes=(0.8, 1.25))
     row(w, "pipes", 0, -58, 0, 12, 12.1, prints, "sage")
