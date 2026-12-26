@@ -1,5 +1,5 @@
 ---
-name: kitbash-clay-pass
+name: "kitbash-clay-pass"
 description: "Build a lush, painterly, smooth stylized 3D map in code (sculpted shapes, leaf-card trees, painted textures, haze), clay first, then color. Headless bpy, with Roblox export. Use to dress a map, zone, graybox or diorama."
 ---
 
