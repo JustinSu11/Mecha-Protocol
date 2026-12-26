@@ -80,6 +80,7 @@ def painted():
         LAND["shore"] if "shore" in LAND else None,
         LAND["blown"],
         LAND["yards"],
+        stains=LAND["stains"] if "stains" in LAND else None,
     )
 
 

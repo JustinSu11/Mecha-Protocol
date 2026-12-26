@@ -393,6 +393,108 @@ def frame_of(thing):
     return frame
 
 
+def cells_near(x, y, far):
+    """The cells around a place, and how far east and north of it each of them lies."""
+    axis = arena_places.AXIS[:-1] + CELL / 2
+    rows, columns = (slice(*np.searchsorted(axis, (at - far, at + far))) for at in (y, x))
+    east, north = np.meshgrid(axis[columns] - x, axis[rows] - y)
+    return (rows, columns), east, north
+
+
+def spill(land, wet, yards, taken):
+    """What the works spilled on the ground of Slag Works, in small steps from the gray of the ground to dark slag: streaks that
+    run to the canals, a yellow crust along their banks, a floor of slag under every town, and heaps of slag in empty places.
+    Gives the kinds of ground, 0 where nothing lies, and the heaps as places."""
+    middles = arena_export.middles
+    cells = middles(wet.astype(float)) >= 0.5
+    noise = lambda size, seed: arena_export.noise(cells.shape, size, seed)
+    stains = np.zeros(cells.shape, np.uint8)
+    away = ndimage.distance_transform_edt(~cells) * CELL
+    # The crust is a broken line a little way off the bank. A wide patch of it looks like a sticker.
+    ring = np.abs(away - 40 - noise(120, 81) * 12 - noise(26, 82) * 8)
+    crust = (ring < 11) & (noise(90, 83) + noise(30, 84) * 0.5 > 0.1)
+    stains[crust] = arena_export.CRUST
+    random = np.random.default_rng(83)
+    downhill = np.gradient(ndimage.gaussian_filter(away, 6), CELL)
+    core, fringe = np.zeros_like(cells), np.zeros_like(cells)
+    ragged = noise(34, 85) * 0.35 + noise(11, 86) * 0.2
+    axis = arena_places.AXIS[:-1] + CELL / 2
+    slope = middles(land["slope"])
+    spots = np.argwhere((away > 140) & (away < 1100) & (slope < 25))
+    spots = spots[random.permutation(len(spots))]
+    started = []
+    for row, column in spots:
+        x, y = axis[column], axis[row]
+        if len(started) == 80:
+            break
+        if math.hypot(x, y) > 2500 or any(math.dist((x, y), other) < 200 for other in started):
+            continue
+        started.append((x, y))
+        # Two or three side by side, of unlike length and width.
+        for strand in range(int(random.integers(1, 4))):
+            a, b = x + random.uniform(-50, 50), y + random.uniform(-50, 50)
+            wide, phase = random.uniform(20, 40), random.uniform(0, 6.3)
+            for step in range(65):
+                i, j = (int(np.clip((v + RADIUS) / CELL, 0, len(axis) - 1)) for v in (b, a))
+                if away[i, j] < 8:
+                    break
+                way = math.atan2(-downhill[0][i, j], -downhill[1][i, j]) + 0.55 * math.sin(step / 5 + phase)
+                a, b = a + 9 * math.cos(way), b + 9 * math.sin(way)
+                thick = wide * min(1.0, 0.25 + step / 26) * (1 - 0.3 * strand / 2)
+                window, east, north = cells_near(a, b, thick * 2.6)
+                far = np.hypot(east, north) / thick + ragged[window]
+                core[window] |= far < 1
+                fringe[window] |= far < 1.8
+    stains[fringe] = arena_export.PATCH
+    stains[core] = arena_export.GRAVEL
+
+    def floor(window, out):
+        """Slag trodden into the ground: dark in the middle, and one step lighter around that."""
+        out = out + noise(30, 87)[window] * 16 + noise(11, 88)[window] * 7
+        stains[window] = np.where(out < 0, arena_export.GRAVEL, np.where(out < 30, arena_export.PATCH, stains[window]))
+
+    for x, y, turned, left, front, right, back in yards:
+        window, east, north = cells_near(x, y, max(-left, -front, right, back) * 1.6 + 60)
+        u = east * math.cos(turned) + north * math.sin(turned)
+        v = north * math.cos(turned) - east * math.sin(turned)
+        out = np.hypot(
+            np.maximum(np.abs(u - (left + right) / 2) - (right - left) / 2 + 20, 0),
+            np.maximum(np.abs(v - (front + back) / 2) - (back - front) / 2 + 20, 0),
+        )
+        floor(window, out - 26)
+    # Heaps stand on open ground, away from each other, and far from any edge, or their stones hang in the air.
+    level = ndimage.maximum_filter(land["slope"], 27) < 20
+    free = ~(taken | ndimage.binary_dilation(wet, iterations=12)) & (land["road"] > 130) & level
+    spots = np.argwhere(free)
+    spots = spots[random.permutation(len(spots))]
+    heaps = []
+    for row, column in spots:
+        x, y = (float(arena_places.AXIS[v]) for v in (column, row))
+        if len(heaps) == 46:
+            break
+        if math.hypot(x, y) > 2400 or any(math.dist((x, y), other) < 260 for other in heaps):
+            continue
+        heaps.append((x, y))
+        window, east, north = cells_near(x, y, 110)
+        floor(window, np.hypot(east, north) - 36)
+    return stains, heaps
+
+
+def heap(places, x, y, random):
+    """A heap of slag out of the shared stones: a high middle and what rolled off it. A mech walks through it."""
+    main = random.uniform(0, 6.28)
+    for index in range(17):
+        far = 0 if index == 0 else 24 * math.sqrt(random.uniform(0, 1)) * (1.6 if index > 13 else 1)
+        way = main + index * 2.4
+        a, b = x + far * math.cos(way), y + far * math.sin(way)
+        size = round(float(max(0.5, 3.4 - far / 9) * random.uniform(0.75, 1.2)), 3)
+        lift = max(0.0, 1 - far / 22) * 7
+        frame = Matrix.Translation((a, b, places.land.at(a, b) + lift)) @ Matrix.Rotation(
+            random.uniform(0, 6.28), 4, "Z"
+        )
+        places.add(f"Rubble{random.integers(1, 4)}", frame, scale=[size] * 3)
+
+
 def fill(name, land, kinds):
     """Takes what pack.py gives to arena_export.py, and gives it back with the dunes and the way each lift looks. `kinds` are the
     materials and colors of the ground. Everything else goes into <map>/open.json."""
@@ -470,6 +572,12 @@ def fill(name, land, kinds):
     groves = put_groves(name, ground, land["faces"], solids, ~(disks(things, 12) | disks(around_lifts) | wet), trees)
     if groves:
         things = np.concatenate([things, [(*tree["at"][:2], 9) for tree in groves]])
+    heaps = []
+    if name == "slag_works":
+        around_all = disks(things, 50) | disks(around_lifts, 110)
+        land["stains"], heaps = spill(land, second, land["yards"], around_all)
+        np.savez(run + "land.npz", **land)
+        things = np.concatenate([things, [(x, y, 34) for x, y in heaps]])
     places, dry = Places(ground), ~disks(things, 14)
     middles = arena_export.middles
     kind = arena_export.paint(
@@ -481,6 +589,7 @@ def fill(name, land, kinds):
         shore=land.get("shore"),
         blown=land["blown"],
         yards=land["yards"],
+        stains=land.get("stains"),
     )
     code = lambda color: "#" + "".join(f"{round(v):02x}" for v in color)
     grounds = {index: (kinds[index][0], code(kinds[index][1])) for index in (0, 1, 2, 3, 8)}
@@ -491,6 +600,9 @@ def fill(name, land, kinds):
         places.add("Footprints", Matrix.Translation((x, y, ground.at(x, y))) @ Matrix.Rotation(way, 4, "Z"))
     # The tongues of a burnt spot look like black shards of glass on these pale roads.
     places.fixed = [place for place in places.fixed if place["piece"] != "Scorch"]
+    random = np.random.default_rng(84)
+    for x, y in heaps:
+        heap(places, x, y, random)
     arena_places.put_road_stones(places, land["faces"], kind)
     arena_places.put_fallen(places, blocks=(), free=dry & ~wet)
     near = [(x, y, far + 34) for x, y, far in things] + [(x, y, 290) for x, y, *_ in ground.sites]

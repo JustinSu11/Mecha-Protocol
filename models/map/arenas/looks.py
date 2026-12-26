@@ -89,7 +89,8 @@ LOOKS = {
         light="#c3c4be",
         rock=("#4a4340", "#77695f", "#2b2726", "#cdbd4c"),
         road=("#55585b", "#6a6d70", "#404346"),
-        second=("acid", "#8cc01f", "#639410", "#80bc18"),
+        # Acid as bright as a lamp: whatever blue is in it turns mint under the sky in the game.
+        second=("acid", "#b8ff00", "#639410", "#b8ff00"),
         haze="#bcdcec",
         sun=("#fff2de", 245, 50),
         trees="burnt",
@@ -107,7 +108,7 @@ GROUND = {
     # Chalk hills: where people walk, the grass is gone and the pale rock shows, as on the South Downs Way.
     "watch_hill": dict(ground="#67a636", road="#b8955c", rock="#8d8872"),
     "caldera": dict(ground="#3b3a3e", road="#a8543a", rock="#9a9ba6"),
-    "slag_works": dict(ground="#8a8d8d", road="#686a69", rock="#4a3c42"),
+    "slag_works": dict(ground="#88877f", road="#66645f", rock="#4a3c42"),
 }
 # How high the second ground of a map reaches, on the map of 6,400 studs: water, acid and lava stand level at this height, and salt
 # and ice lie in hollows below it.
@@ -153,10 +154,10 @@ CRUST = {
     "fairground": ("#6d8446", 0.35),
     "watch_hill": ("#c3bd62", 0.15),
     "caldera": ("#69646a", 0.25),
-    "slag_works": ("#cdbd4c", 0.1),
+    "slag_works": ("#d9cc7a", 0.16),
 }
 # What lies on the ledges of the cliffs, where it isn't just paler rock: snow, and sulfur.
-LEDGES = {"glacier": "#e3ecf3", "slag_works": "#a39a55"}
+LEDGES = {"glacier": "#e3ecf3", "slag_works": "#8b7d68"}
 # What grows on the open ground: the color of the grass, of the bushes and of dead wood. The bushes are green samphire on the salt
 # (https://en.wikipedia.org/wiki/Tecticornia), dwarf birch in fall (https://en.wikipedia.org/wiki/Betula_nana) in the snow, and
 # lavender in its fields. On the lava grow only lichens, as in Timanfaya
@@ -238,7 +239,7 @@ BANDS = {
     "fairground": "#d8b083",
     "watch_hill": "#8d8a7c",
     "caldera": "#94452f",
-    "slag_works": "#9a6139",
+    "slag_works": "#83614c",
 }
 
 # The maps whose ground is grass.
