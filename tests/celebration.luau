@@ -54,12 +54,16 @@ for grade = 1, 12 do
 		assert(Celebration.lid(times, now) < 0.05, "the lid stays shut until the burst, so nobody sees inside")
 		assert(Celebration.rise(now - times.burst) == 0, "the part stays inside until the burst")
 	end
-	assert(Celebration.lid(times, times.burst + 0.3) > 0.9, "then it swings open")
+	local high = Celebration.blown(0.5)
+	assert(high > 30, "then it flies off, out of sight within half a second")
 	assert(Celebration.glow(times, times.burst - 0.1) == 0 and Celebration.glow(times, times.show) == 1)
 	assert(Celebration.glow(times, times.ends) == 0, "the light fades out")
 	-- The name stands next to a bright shape first, and next to the part itself soon after.
 	assert(Celebration.shape(times, times.show) == 1 and Celebration.shape(times, times.show + 0.4) == 0)
 	assert(math.abs(Celebration.rise(times.ends - times.burst) - 1) < 0.02, "the part came to rest")
+	assert(Celebration.dim(grade, times, times.land) == 0, "the hangar is as bright as ever until the crate has landed")
+	assert(Celebration.dim(grade, times, times.ends) == 0, "the hangar gets all of its light back")
+	assert(Celebration.dim(grade, times, times.show) <= 0.7, "the hangar stays visible behind the show")
 	-- No near miss: the light is white, then turns once to the true grade and stays there.
 	assert(Celebration.tint(times, times.rattle) == 0 and Celebration.tint(times, times.burst) == 1)
 	local last = 0

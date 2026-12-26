@@ -30,20 +30,25 @@ local Light = require(script.Parent:WaitForChild("CrateLight"))
 local Cases = require(script.Parent:WaitForChild("CrateModels"))
 local Prize = require(script.Parent:WaitForChild("CratePrize"))
 local PlayerSettings = require(script.Parent:WaitForChild("PlayerSettings"))
+local HangarLight = require(script.Parent:WaitForChild("HangarLight"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
 -- How far below the mech to look for the dock's deck.
 local DECK_BELOW = 20
 -- How high the plate with the heading is, in pixels.
 local TOP_PLATE = Ui.pick(44, 32)
+-- How thick the edge of the grade's name is, in pixels.
+local EDGE = Ui.pick(4, 2.5)
 -- How far the camera moves in while the crate rattles, in studs.
 local PUSH_IN = 1.6
 -- When the crate bursts, the camera looks this far above the middle of the crate, in studs. So the part has the upper half of
--- the screen, and its name the lower one.
-local LOOK_UP = 7
+-- the screen and the crate its lower edge, with room for the name between them.
+local LOOK_UP = 16
 -- How far above the pad the middle of the part ends up over a crate's edge, and how far in front of it, toward the player.
-local PRIZE_UP, PRIZE_FRONT = 8.5, 5
+local PRIZE_UP, PRIZE_FRONT = 17, 5
 -- The part fills at most this share of the width of an upright phone.
 local PRIZE_FILLS = 0.86
+-- After this many seconds a lid that flew off is out of sight.
+local GONE = 3
 -- The room the camera keeps when there is no crate on the pad, in studs.
 local NO_CRATE = Vector3.new(16, 11, 12)
 -- On a short screen the camera stands this much farther back and looks down by this angle, in radians. That keeps the
@@ -182,9 +187,15 @@ local function run(show: Show): boolean
 	SkipCover.plate(cover.button, Vector2.new(0.5, 0), string.upper(show.heading), 24, TOP_PLATE)
 	-- On a short screen the words move up, clear of the plate below them.
 	local isShort = TvScale.at(camera.ViewportSize).Y < AlertLayout.SMALL
-	local wordsAt = if isShort then 0.66 else 0.76
+	local wordsAt = if show.prize then (if isShort then 0.54 else 0.65) elseif isShort then 0.66 else 0.76
 	-- The grade is the big news, and the part's own name stands below it.
-	local gradeName = addWords(cover.button, wordsAt, 52, color)
+	local gradeName = addWords(cover.button, wordsAt, 52, Color3.new(1, 1, 1))
+	-- White with an edge in a dark shade of the grade's color, as in the approved picture. So it can be read over the light,
+	-- which has the grade's color too.
+	local edge = Instance.new("UIStroke")
+	edge.Color = color:Lerp(Color3.new(), 0.72)
+	edge.Thickness = EDGE
+	edge.Parent = gradeName
 	gradeName.Text = string.upper(show.big)
 	local partName = addWords(cover.button, wordsAt, 24, Ui.colors.bone)
 	partName.Position = UDim2.new(0.5, 0, wordsAt, (Ui.text(52) + Ui.text(24)) / 2)
@@ -206,18 +217,21 @@ local function run(show: Show): boolean
 	if isShort then
 		after *= CFrame.Angles(-SHORT_DOWN, 0, 0)
 	end
-	-- Without a crate nothing comes up, and whoever wants less motion gets one view that shows it all.
 	local prize = show.prize
 	if not prize then
 		after = view
-	elseif GuiService.ReducedMotionEnabled then
-		view = after
 	end
 	camera.CFrame = view
 	hide(mech, true)
 	local aura = nil
 	if crate and id then
 		crate:PivotTo(landed + Vector3.yAxis * FALL_FROM)
+		-- Its shadow shows that it stands on the deck. Phones can do without.
+		for _, piece in crate:GetDescendants() do
+			if piece:IsA("BasePart") then
+				piece.CastShadow = not TvScale.isPhone()
+			end
+		end
 		crate.Parent = workspace
 		aura = Aura.build(crate, id, true)
 	end
@@ -279,10 +293,11 @@ local function run(show: Show): boolean
 					)
 					* CFrame.Angles(math.cos(now * 49) * 0.018 * rattle, 0, math.sin(now * 57) * 0.028 * rattle)
 			)
-			local isBlown = isLoud and not isStill and since >= 0
-			local pose = if isBlown
-				then Cases.blown(id, Celebration.blown(since))
-				else Cases.motion(id, Celebration.lid(times, now))
+			-- The lid flies off, up out of sight. With less motion it is just gone.
+			local flown = if isStill then GONE else since
+			local pose = if since < 0
+				then Cases.motion(id, Celebration.lid(times, now))
+				else Cases.blown(id, Celebration.blown(flown))
 			lid:PivotTo(crate:GetPivot() * pose)
 		end
 		local tint = Color3.new(1, 1, 1):Lerp(color, Celebration.tint(times, now))
@@ -293,7 +308,10 @@ local function run(show: Show): boolean
 			-- It pushes in while the crate strains, and moves on to the part from there.
 			local pushed = PUSH_IN * if since < 0 then charge else 1
 			camera.CFrame = (view * CFrame.new(0, 0, -pushed)):Lerp(after, Celebration.follow(times, now))
+		else
+			camera.CFrame = if since < 0 then view else after
 		end
+		HangarLight.dim(Celebration.dim(grade, times, now))
 		burst.update(now)
 		light.update(now, fallen)
 		if part then
@@ -321,6 +339,7 @@ local function run(show: Show): boolean
 	playing = false
 	burst.destroy()
 	light.destroy()
+	HangarLight.dim(0)
 	if part then
 		part.destroy()
 	end

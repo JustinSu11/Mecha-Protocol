@@ -29,15 +29,17 @@ local LOOSE = 0.045
 local WHITE_UNTIL, COLORED_FROM = 0.4, 0.85
 -- How long and how high the crate hops after it lands.
 local HOPS, HOP = 0.16, 0.8
--- From this strength on, the lid flies off instead of turning up, the view gets a little darker right before the burst, and
--- the color of the grade washes over it.
+-- How long the light of the hangar takes to go down after the landing, and to come back at the end.
+local DOWN, BACK = 0.3, 0.35
+-- From this strength on, the view gets a little darker right before the burst, and the color of the grade washes over it.
 Celebration.LOUD = 3
 local DIMS, DIM, WASHES, WASH = 0.28, 0.09, 0.7, 0.3
 
 -- `beam` is how high the light reaches and `beamWidth` how wide it is. `sparks` and `chunks` are thrown out and bounce.
 -- `embers` drift up after the burst. While the crate falls, `streaks` of light follow it. While it strains, `shafts` of light
 -- leak out of its seam, `ribbons` circle it, it draws in `motes` of light, `pulses` run over the deck, and `floats` of scrap
--- lift off. Then a `curtain` of rays shoots up around the pad, and `rays` turn behind the part, which `glints`.
+-- lift off. Then a `curtain` of rays shoots up around the pad, and `rays` turn behind the part, which `glints`. The hangar is
+-- bright, so its light goes down by the share `dim` meanwhile, or nobody could see all this.
 export type Look = {
 	beam: number,
 	beamWidth: number,
@@ -57,6 +59,7 @@ export type Look = {
 	curtain: number,
 	rays: number,
 	glints: number,
+	dim: number,
 }
 -- Junk to Street, Riot to Siege, Warlord to Meltdown, Extinction to Calamity.
 Celebration.looks = {
@@ -79,6 +82,7 @@ Celebration.looks = {
 		curtain = 0,
 		rays = 0,
 		glints = 0,
+		dim = 0.2,
 	},
 	{
 		beam = 12,
@@ -99,6 +103,7 @@ Celebration.looks = {
 		curtain = 10,
 		rays = 8,
 		glints = 5,
+		dim = 0.4,
 	},
 	{
 		beam = 28,
@@ -119,6 +124,7 @@ Celebration.looks = {
 		curtain = 18,
 		rays = 12,
 		glints = 9,
+		dim = 0.55,
 	},
 	{
 		beam = 60,
@@ -139,6 +145,7 @@ Celebration.looks = {
 		curtain = 26,
 		rays = 16,
 		glints = 14,
+		dim = 0.65,
 	},
 } :: { Look }
 
@@ -199,16 +206,12 @@ function Celebration.beats(times: Times, count: number): { number }
 	return beats
 end
 
--- How far the lid is open. It swings a little too far and settles at 1.
+-- How far the loose lid lifts while the crate strains, as a share of its way.
 function Celebration.lid(times: Times, now: number): number
-	local since = now - times.burst
-	if since < 0 then
-		return Celebration.charge(times, now) * LOOSE * (0.5 + 0.5 * math.sin(now * 44))
-	end
-	return 1 - math.exp(-9 * since) * math.cos(13 * since)
+	return Celebration.charge(times, now) * LOOSE * (0.5 + 0.5 * math.sin(now * 44))
 end
 
--- Where a lid that flies off is `since` seconds after the burst: how high, how far back, and how far it turned, in radians.
+-- Where the lid that flies off is `since` seconds after the burst: how high, how far back, and how far it turned, in radians.
 function Celebration.blown(since: number): (number, number, number)
 	return 75 * since, 12 * since, 7 * since
 end
@@ -236,6 +239,12 @@ end
 -- How far the view has moved on from the crate to the part, from 0 to 1.
 function Celebration.follow(times: Times, now: number): number
 	return smooth(times.burst - 0.05, times.burst + 0.5, now)
+end
+
+-- How far the light of the hangar is down, from 0 to 1.
+function Celebration.dim(grade: number, times: Times, now: number): number
+	local down = smooth(times.land, times.land + DOWN, now) * (1 - smooth(times.ends - BACK, times.ends, now))
+	return Celebration.look(grade).dim * down
 end
 
 -- How much darker the whole view is, and how much of the grade's color lies over it. Both are over in a moment.
@@ -334,15 +343,17 @@ function Celebration.landing(grade: number): Vfx.Effect
 				kind = "Puffs",
 				puff = "Haze",
 				at = 0,
-				lasts = 1.1,
+				lasts = 0.8,
 				color = DUST,
-				from = 5,
-				to = 14 * size,
+				from = 3,
+				to = 9 * size,
 				count = 10 + 3 * strength,
-				speed = 34 * size,
-				spread = 86,
+				speed = 40 * size,
+				spread = 88,
 				drag = 4,
-				clear = 0.35,
+				-- It stays low, and the crate shows through it.
+				fall = 30,
+				clear = 0.5,
 				light = true,
 			},
 			{

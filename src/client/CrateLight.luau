@@ -24,13 +24,15 @@ local SHAFTS_AROUND, SHAFTS_LEAN = 1.9, 0.45
 local SHAFTS_GO = 0.12
 -- How far from the crate the ribbons start, how close they get, and how far from the part they fly after.
 local RIBBON_FAR, RIBBON_NEAR, RIBBON_AFTER = 13, 1.5, 7.5
-local RIBBON_WIDE, RIBBON_LASTS = 0.9, 0.32
+local RIBBON_WIDE, RIBBON_LASTS = 2.4, 0.38
 -- The motes come from this far away and stop a moment before the burst, so that everything holds its breath.
 local MOTES_FROM, MOTE_LASTS, BREATH = 15, 0.6, 0.16
 -- Where the scrap floats, and what pulls it down once it is thrown.
 local FLOATS_FROM, FLOATS_TO, PULL = 8.5, 12.5, 36
 -- How far from the middle of the pad the curtain stands, how wide a ray is, and how long the curtain takes to sink.
 local CURTAIN_OUT, CURTAIN_WIDE, CURTAIN_SINKS = 10.2, 1.7, 1
+-- Where the lamp stands that lights the crate and the part from the front.
+local KEY_AT, KEY_LIGHT = Vector3.new(7, 17, 19), 4
 local SCRAP = { Color3.fromHex("59616c"), Color3.fromHex("2d333b"), Color3.fromHex("8a6a34") }
 local WHITE = Color3.new(1, 1, 1)
 
@@ -82,7 +84,8 @@ function CrateLight.build(
 		beam.Width0, beam.Width1 = far, near
 		beam.FaceCamera = true
 		beam.Segments = 1
-		beam.LightEmission = 1
+		-- Light that only adds up can't be seen in front of the hangar's white walls, so part of it covers them.
+		beam.LightEmission = 0.6
 		beam.LightInfluence = 0
 		beam.Enabled = false
 		beam.Parent = from
@@ -94,7 +97,7 @@ function CrateLight.build(
 		if it.beam.Enabled then
 			it.from.Position, it.to.Position = root * from, root * to
 			it.beam.Color = ColorSequence.new(tint)
-			it.beam.Brightness = PlayerSettings.flash(3)
+			it.beam.Brightness = PlayerSettings.flash(4)
 			it.beam.Transparency = NumberSequence.new(math.clamp(1 - bright, 0, 1))
 		end
 	end
@@ -113,8 +116,8 @@ function CrateLight.build(
 	for at = 1, shaftCount do
 		local share = if shaftCount > 1 then (at - 1) / (shaftCount - 1) * 2 - 1 else 0
 		table.insert(shafts, {
-			wide = ray(1.6, 5),
-			core = ray(0.5, 1.4),
+			wide = ray(2.4, 6.5),
+			core = ray(0.9, 2),
 			angle = share * SHAFTS_AROUND + random:NextNumber(-0.12, 0.12),
 			long = (8 + 3 * Celebration.strength(grade)) * random:NextNumber(0.65, 1),
 			phase = random:NextNumber(0, 6),
@@ -128,6 +131,9 @@ function CrateLight.build(
 		local trail = Instance.new("Trail")
 		trail.Attachment0, trail.Attachment1 = low, high
 		trail.FaceCamera = true
+		-- Soft at its edges and its tail.
+		trail.Texture = FxImages.Glow
+		trail.TextureMode = Enum.TextureMode.Stretch
 		trail.Lifetime = RIBBON_LASTS
 		trail.MinLength = 0.05
 		trail.LightEmission = 1
@@ -214,6 +220,14 @@ function CrateLight.build(
 		})
 	end
 
+	-- A lamp on the player's side keeps the crate and the part bright while the hangar is darker.
+	local key = spot()
+	key.Position = root * KEY_AT
+	local lamp = Instance.new("PointLight")
+	lamp.Range = 45
+	lamp.Brightness = 0
+	lamp.Parent = key
+
 	local beats = Celebration.beats(times, look.pulses)
 	local floor = CFrame.lookAlong(root.Position + Vector3.yAxis * 1.15, Vector3.yAxis, Vector3.zAxis)
 	local beaten = 0
@@ -223,6 +237,7 @@ function CrateLight.build(
 		local charge, glow = Celebration.charge(times, now), Celebration.glow(times, now)
 		local tint = WHITE:Lerp(color, Celebration.tint(times, now))
 		local pale = tint:Lerp(WHITE, 0.6)
+		lamp.Brightness = KEY_LIGHT * Celebration.dim(grade, times, now)
 
 		local streak = math.clamp(1 - (now - times.land) / STREAK_FADES, 0, 1) * 0.7
 		for _, it in streaks do
@@ -247,8 +262,8 @@ function CrateLight.build(
 			local from = way * edge * 0.94 + Vector3.yAxis * seam
 			local to = from + (way + Vector3.yAxis * SHAFTS_LEAN).Unit * it.long * (0.25 + 0.75 * leak)
 			local flicker = if isSteady then 1 else 0.85 + 0.15 * math.sin(now * 31 + it.phase * 5)
-			lay(it.wide, from, to, 0.55 * leak * flicker, tint)
-			lay(it.core, from, from:Lerp(to, 0.7), 0.9 * leak * flicker, pale)
+			lay(it.wide, from, to, 0.75 * leak * flicker, tint)
+			lay(it.core, from, from:Lerp(to, 0.7), leak * flicker, pale)
 		end
 
 		for _, it in ribbons do
