@@ -331,7 +331,7 @@ def crystals(seed, height, count, spread=1.0, lean_by=1.0):
     def make():
         t = Tree(seed)
         r, H = t.r, height
-        t.clump("wood", (0, 0, 0), (H * 0.36, H * 0.32, H * 0.13), tufts=0)
+        t.clump("wood", (0, 0, -H * 0.07), (H * 0.36, H * 0.32, H * 0.13), tufts=0)
         for i in range(count):
             around = TAU * i / (count - 1) + r.uniform(-0.3, 0.3)
             out = Vector((math.cos(around), math.sin(around), 0))
@@ -339,7 +339,7 @@ def crystals(seed, height, count, spread=1.0, lean_by=1.0):
             way = (out * math.sin(lean) + Vector((0, 0, math.cos(lean)))).normalized()
             long = H * (1.0 if i == 0 else r.uniform(0.28, 0.76))
             thick = long * r.uniform(0.13, 0.17)
-            foot = out * (0 if i == 0 else H * r.uniform(0.09, 0.22) * spread) - way * H * 0.1
+            foot = out * (0 if i == 0 else H * r.uniform(0.09, 0.22) * spread) - way * H * 0.16
             u = way.orthogonal().normalized()
             u = (
                 Matrix.Rotation(math.atan2(out.dot(way.cross(u)), out.dot(u)), 3, way) @ u
@@ -515,7 +515,7 @@ COLORS = {
     "green": {"wood": "#71492f", "leaf": _green[0][0], "leaf2": _green[0][1], "leaves": _green},
     "snow": {"wood": "#5c4033", "leaf": "#2c6b55", "leaf2": "#1d4a40", "snow": "#eef5ff"},
     "burnt": {"wood": "#2e2724", "leaf2": "#a8704a"},
-    "crystal": {"wood": "#342050", "snow": "#7c35b0", "leaves": _crystal},
+    "crystal": {"wood": "#665c78", "snow": "#7c35b0", "leaves": _crystal},
     "coral": {"wood": "#d9c6b2", "leaves": _coral},
 }
 

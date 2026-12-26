@@ -39,7 +39,7 @@ LOOKS = {
         ground=("#40644b", "#35543f"),
         patch="#2f4c3a",
         light="#8fd3ba",
-        rock=("#3d3454", "#76678f", "#282040", "#a797c0"),
+        rock=("#454056", "#797190", "#322d44", "#a69cb8"),
         road=("#5a625f", "#717a76", "#434a48"),
         second=None,
         haze="#b4dcea",
@@ -105,7 +105,7 @@ GROUND = {
     # Snow that mechs packed hard is blue-gray, one hue with the snow beside it. A warm gray road looked cut out of paper.
     "glacier": dict(ground="#cbdae5", road="#869ab4", rock="#738eb9", top="#cfdae6"),
     # Teal moss, dry dusty ways and violet rock. The loose rocks are lighter and warmer than the walls, so cover stands out.
-    "crevasse": dict(ground="#40644f", road="#857358", rock="#6c5d84", loose="#8b758c"),
+    "crevasse": dict(ground="#40644f", road="#94826a", rock="#6e647f", loose="#8a7d8c"),
     # The lavender showed pale and milky in Studio (#a28aba), so it's deeper and less pink than the approved color by a step.
     "fairground": dict(ground="#80699a", road="#b09a68", rock="#4a2010"),
     # Chalk hills: where people walk, the grass is gone and the pale rock shows, as on the South Downs Way.
@@ -154,7 +154,7 @@ LOADING = {
 CRUST = {
     "dry_dock": ("#efd0bc", 0.35),
     "glacier": ("#a5c2da", 0.45),
-    "crevasse": ("#8a6c35", 0.72),  # ochre dry grass and lichen (ochre() in pack.py)
+    "crevasse": ("#8a6c35", 0.16),  # dry grass and lichen, close to the moss (ochre() in pack.py)
     # The second lavender, a little darker and bluer: the other violet of its rows (lavender.py).
     "fairground": ("#514274", 0.5),
     "watch_hill": ("#a8a460", 0.2),
@@ -173,7 +173,7 @@ GROWN = {"crystal": 0.32, "coral": 0.34, "green": 0.27}
 PLANTS = {
     "dry_dock": ("#d9bd86", "#a2977a", "#b9a79a"),
     "glacier": ("#cdb98c", "#8d7466", "#5d5049"),
-    "crevasse": ("#c59d4c", "#8d8a48", "#d0c4b4"),
+    "crevasse": ("#a9984f", "#7f8a4c", "#d0c4b4"),
     "fairground": ("#d6c069", "#6e5890", "#7a6853"),
     "watch_hill": ("#cdc463", "#2f6a24", "#7a6853"),
     "caldera": ("#96805a", "#75685a", "#77675c"),
@@ -308,11 +308,11 @@ def own_kinds(name):
         found = usual(name)
         ground, road, rock = found["ground"], found["road"], found["rock"]
         return {
-            # Patches that stay near the moss, or it looks like camouflage.
-            1: ("Ground", mixed(ground, CRUST[name][0], 0.35)),  # also the ragged rim of the ochre drifts
+            # Patches that stay near the moss, or it looks like camouflage. Only the roads stand out.
+            1: ("Ground", mixed(ground, CRUST[name][0], 0.12)),  # also the ragged rim of the dry drifts
             6: ("Basalt", mixed(shaded(rock, 1.14), road, 0.12)),
-            # Dark soil and rubble at the foot of the cliffs.
-            9: ("Cobblestone", shaded(mixed(ground, rock, 0.5), 0.82)),
+            # Soil and rubble at the foot of the cliffs, a little darker than the moss.
+            9: ("Cobblestone", shaded(mixed(ground, rock, 0.2), 0.94)),
         }
     if name == "slag_works":
         ground = usual(name)["ground"]

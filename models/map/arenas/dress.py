@@ -368,6 +368,8 @@ if TREES:
         free &= np.maximum(np.abs(X - x), np.abs(Y - y)) > 88
     for x, y, *_ in sites:
         free &= np.hypot(X - x, Y - y) > 300
+    if TREES == "crystal":  # never on a ledge or a plate's edge, where a cluster seems to hang in the air
+        free &= H - nd.minimum_filter(H, 41) < 20
     free &= np.hypot(X - lx, Y - ly) > (360 if NAME != "slag_works" else 300)
     # the bluffs' feet, the shoulders above them, and the banks of water
     drop = H - nd.minimum_filter(H, 41)
