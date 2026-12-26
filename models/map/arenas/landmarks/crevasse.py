@@ -11,14 +11,15 @@ from nature import Landmark, Rock
 from small import *
 from draw import METER, Y, along
 
-# The crystals go from dark to pale. The last one only draws their sharpest edges.
-TINTS = ("deep", "violet", "lilac", "pink", "frost")
+# The crystals go from dark to light. Nothing on them is white, or their edges look like strips of tape.
+TINTS = ("deep", "violet", "lilac", "pink", "pink")
 KINDS = {
-    "deep": dict(code="#43208c", rough=0.08, glow=0.1),
-    "violet": dict(code="#6a35bd", rough=0.08, glow=0.12),
-    "lilac": dict(code="#a165e2", rough=0.08, glow=0.14),
-    "pink": dict(code="#dd92ea", rough=0.08, glow=0.18),
-    "frost": dict(code="#dfb2f0", rough=0.12, glow=0.22),
+    "deep": dict(code="#2c155c", rough=0.08, glow=0.1),
+    "violet": dict(code="#4a2288", rough=0.08, glow=0.12),
+    "lilac": dict(code="#713cac", rough=0.08, glow=0.14),
+    "pink": dict(code="#a56cc8", rough=0.08, glow=0.18),
+    # Neon in the game, which shows about 1.7 times brighter there.
+    "crack": dict(code="#7a2cb4", rough=0.2, glow=1.6),
     "spoil": dict(code="#7a639f", rough=0.95),
 }
 # What gets into the same mesh in Roblox, because it has the same color there.
@@ -54,7 +55,7 @@ def crystal(w, base, way, long, thick, kinds=LIGHT, cap="chisel", chips=1.0, sol
     for k in range(6):
         p = corners[k]
         ring += [p.lerp(corners[k - 1], 0.06), p.lerp(corners[(k + 1) % 6], 0.06)]
-    ledges = sorted(r.uniform(0.14, 0.68) for _ in range(3 if long > 100 else 1))
+    ledges = sorted(r.uniform(0.1, 0.7) for _ in range(6 if long > 100 else 2))
     stations = [(0.0, 0.9)]
     wide = r.uniform(0.98, 1.06)
     for t in ledges:
@@ -92,21 +93,22 @@ def crystal(w, base, way, long, thick, kinds=LIGHT, cap="chisel", chips=1.0, sol
     rows.append(tips)
     spots = [s for s, _ in stations] + [0.86, 1.0]
     # Each side catches the light its own way, as in a clear stone.
-    shine = [r.choice((-1, 0, 0, 1)) if k % 2 else r.choice((0, 0, 1)) for k in range(6)]
+    shine = [r.choice((-1, 0, 0, 0)) if k % 2 else r.choice((0, 0, 1)) for k in range(6)]
     tint = lambda level: TINTS[min(max(level, 0), 3)]
+    low, middle, high = kinds
     for j in range(len(rows) - 1):
         t = spots[j]
-        level = kinds[0] if t < 0.22 else kinds[1] if t < 0.58 else kinds[2]
+        level = low if t < 0.2 else max(middle - 1, low) if t < 0.44 else middle if t < 0.7 else high
         ledge = 0 < j < len(rows) - 3 and spots[j + 1] - t < 0.02
         for i in range(12):
             k = (i + 1) % 12
             a, b, c, d = rows[j][i], rows[j][k], rows[j + 1][k], rows[j + 1][i]
             side = level + shine[i // 2]
             triangles = [(0, 1, 2)] if (c - d).length < 1e-4 else [(0, 1, 2), (0, 2, 3)]
-            if (ledge and i // 2 in (j % 6, (j + 1) % 6, (j + 2) % 6)) or (j == len(rows) - 2 and i == 4):
-                mesh(w, "frost", [a, b, c, d], triangles)
+            if ledge:  # a layer where it grew, a shade darker
+                mesh(w, tint(side - 1), [a, b, c, d], triangles)
             elif i % 2 == 0:  # the cut edge between two sides
-                mesh(w, tint(side + 1) if side < 3 or t < 0.58 else "frost", [a, b, c, d], triangles)
+                mesh(w, tint(side + (1 if t > 0.5 else 0)), [a, b, c, d], triangles)
             elif t < 0.74 and r.random() < 0.55:  # a light runs through this side from corner to corner
                 mesh(w, tint(side), [a, b, c, d], [(0, 1, 2)])
                 mesh(w, tint(side + 1), [a, b, c, d], [(0, 2, 3)])
@@ -115,8 +117,23 @@ def crystal(w, base, way, long, thick, kinds=LIGHT, cap="chisel", chips=1.0, sol
     if cap == "broken":
         middle = sum(tips, Vector()) / 12 - way * (long * 0.03)
         for i in range(12):
-            mesh(w, "frost" if i % 3 == 0 else TINTS[kinds[2]], [tips[i], tips[(i + 1) % 12], middle], [(0, 1, 2)])
+            mesh(w, "pink" if i % 3 == 0 else TINTS[kinds[2]], [tips[i], tips[(i + 1) % 12], middle], [(0, 1, 2)])
     mesh(w, TINTS[kinds[0]], rows[0], [(0, i + 1, i) for i in range(1, 11)])
+    if long > 100:  # two cracks that glow, each a thin zigzag just over a side
+        for side in (1, 4):
+            start, run = r.uniform(0.08, 0.2), r.uniform(0.3, 0.46)
+            path = []
+            for k in range(7):
+                t = start + run * k / 6
+                j = max(n for n in range(len(rows) - 2) if spots[n] <= t)
+                share = (t - spots[j]) / max(spots[j + 1] - spots[j], 1e-3)
+                i = side * 2 + 1
+                left, right = rows[j][i].lerp(rows[j + 1][i], share), rows[j][(i + 1) % 12].lerp(rows[j + 1][(i + 1) % 12], share)
+                p = left.lerp(right, r.uniform(0.3, 0.7))
+                out = p - (base + way * (long * t))
+                path.append((p + out.normalized() * 1.6, (right - left).normalized() * thick * 0.06 * math.sin(math.pi * (k + 0.6) / 7.2)))
+            for (p, a), (q, b) in zip(path, path[1:]):
+                mesh(w, "crack", [p - a, p + a, q + b, q - b], [(0, 1, 2), (0, 2, 3)])
     if solid:
         count = max(1, round(long * 0.84 / 45))
         for k in range(count):
@@ -199,17 +216,24 @@ def slab(w, x, y, size, kind="rock", up=0.0):
 
 
 def shards(w):
-    for x, y, azimuth, lean, long, thick, kinds in BIG:
+    r = w.random
+    for number, (x, y, azimuth, lean, long, thick, kinds) in enumerate(BIG):
         # Tall enough to show over the plates from further away.
         long, thick = long * TALL, thick * (1 + (TALL - 1) / 2)
         way = leaning(azimuth, lean)
         foot = Vector((x, y, w.ground_at(x, y) + 12)) - way * 34
-        crystal(w, foot, way, long + 34, thick, kinds)
+        crystal(w, foot, way, long + 34, thick, kinds, "broken" if number in (2, 4, 6, 9) else "chisel")
+        # Side shards of different sizes that grew out of its stem.
+        u = way.orthogonal().normalized()
+        for k in range(5):
+            turned = Matrix.Rotation(k * 2.4 + r.uniform(-0.4, 0.4), 3, way) @ u
+            size = long * r.uniform(0.09, 0.27)
+            at = foot + way * (34 + long * r.uniform(0.04, 0.42)) + turned * thick * 0.75
+            splinter(w, at, way * r.uniform(0.6, 1.0) + turned * r.uniform(0.45, 0.9), size, size * r.uniform(0.11, 0.17), TINTS[kinds[1 + k % 2]])
         up = Vector((x, y, w.ground_at(x, y) + 40))
         sprouts(w, up.x, up.y, thick * 1.7, 5, thick * 2.6, kinds)
     mound(w, 300, 108, 158, 52, BIG[:8], 41)
     mound(w, -334, 160, 92, 36, BIG[8:], 43)
-    r = w.random
     for x, y, out in ((300, 108, 165), (-334, 160, 96)):
         for _ in range(26):
             a, far = r.uniform(0, 2 * math.pi), out * r.uniform(0.82, 1.22)

@@ -323,9 +323,10 @@ def burnt(seed, height, kind):
     return make
 
 
-def crystals(seed, height, count):
-    """A cluster like the ones at the foot of The Crevasse's landmark: one thick crystal, the others lean away from it. Each has a
-    dark foot and a bright core that runs up two of its sides, and jagged rock that they split stands around them."""
+def crystals(seed, height, count, spread=1.0, lean_by=1.0):
+    """A cluster like the ones at the foot of The Crevasse's landmark: one thick crystal, the others lean away from it, by
+    `lean_by` and as far out as `spread`. Each is dark at its foot and light at its tip, some are snapped off, a crack glows
+    in one side, and jagged rock that they split stands around them."""
 
     def make():
         t = Tree(seed)
@@ -334,11 +335,11 @@ def crystals(seed, height, count):
         for i in range(count):
             around = TAU * i / (count - 1) + r.uniform(-0.3, 0.3)
             out = Vector((math.cos(around), math.sin(around), 0))
-            lean = math.radians(r.uniform(4, 9) if i == 0 else r.uniform(20, 56))
+            lean = math.radians(r.uniform(4, 9) if i == 0 else min(68, r.uniform(20, 56) * lean_by))
             way = (out * math.sin(lean) + Vector((0, 0, math.cos(lean)))).normalized()
             long = H * (1.0 if i == 0 else r.uniform(0.28, 0.76))
             thick = long * r.uniform(0.13, 0.17)
-            foot = out * (0 if i == 0 else H * r.uniform(0.09, 0.22)) - way * 4
+            foot = out * (0 if i == 0 else H * r.uniform(0.09, 0.22) * spread) - way * H * 0.1
             u = way.orthogonal().normalized()
             u = (
                 Matrix.Rotation(math.atan2(out.dot(way.cross(u)), out.dot(u)), 3, way) @ u
@@ -356,30 +357,42 @@ def crystals(seed, height, count):
                 for up, wide in ((0, 0.92), (ledge, 1.06), (ledge + 0.02, 0.88))
             ]
             rows.append([foot + p * 0.82 + way * long * (0.82 + slant * p.dot(u) / thick) for p in ring])
-            rows.append([foot + u * p.dot(u) * 0.5 + way * long * (1 + slant * p.dot(u) / thick) for p in ring])
+            if i % 3 == 2:  # snapped off in jagged steps
+                rows.append(
+                    [foot + p * 0.5 + way * long * (0.86 + (0.1 if k % 2 else -0.02)) for k, p in enumerate(ring)]
+                )
+            else:
+                rows.append([foot + u * p.dot(u) * 0.3 + way * long * (1 + slant * p.dot(u) / thick) for p in ring])
+            if i % 3 == 2:
+                middle = sum(rows[4], Vector()) / 6 - way * long * 0.02
+                for k in range(6):
+                    t.add("leaf", [rows[4][k], rows[4][(k + 1) % 6], middle], [[0, 1, 2]])
+            else:
+                t.add("leaf", rows[4], [[0, k, k + 1] for k in range(1, 5)])
             for j in range(4):
                 for k in range(6):
                     a, b = k, (k + 1) % 6
-                    role = "wood" if j == 0 else "leaf2" if k % 2 else "leaf"
+                    # Dark at the foot, then deeper violet, and light only toward the tip.
+                    role = "wood" if j == 0 or (j == 1 and k % 3 == 0) else "leaf2" if j < 3 or k % 2 else "leaf"
                     quad = [rows[j][a], rows[j][b], rows[j + 1][b], rows[j + 1][a]]
-                    if j == 2 and k in (0, 3):  # the core: a bright strip down the middle of a side
+                    if j == 2 and k == 0:  # a crack that glows
                         p, q, s, w = quad
-                        low = [p.lerp(q, 0.3), p.lerp(q, 0.7)]
-                        high = [w.lerp(s, 0.38), w.lerp(s, 0.62)]
+                        low = [p.lerp(q, 0.44), p.lerp(q, 0.56)]
+                        high = [w.lerp(s, 0.58), w.lerp(s, 0.63)]
                         t.add(role, [p, low[0], high[0], w], [[0, 1, 2], [0, 2, 3]])
                         t.add("snow", [low[0], low[1], high[1], high[0]], [[0, 1, 2], [0, 2, 3]])
                         t.add(role, [low[1], q, s, high[1]], [[0, 1, 2], [0, 2, 3]])
                     else:
                         t.add(role, quad, [[0, 1, 2], [0, 2, 3]])
-        for i in range(9):  # the collar of broken rock
-            around = TAU * i / 9 + r.uniform(-0.25, 0.25)
+        for i in range(11):  # the collar of broken rock, sunk deep so that no edge of it hangs over a slope
+            around = TAU * i / 11 + r.uniform(-0.25, 0.25)
             out = Vector((math.cos(around), math.sin(around), 0))
             side = Vector((-out.y, out.x, 0))
-            middle = out * H * r.uniform(0.27, 0.4)
-            wide = H * r.uniform(0.05, 0.11)
+            middle = out * H * r.uniform(0.2, 0.3) * spread
+            wide = H * r.uniform(0.07, 0.13)
             tip = middle + out * wide * r.uniform(0.2, 1.0) + Vector((0, 0, H * r.uniform(0.07, 0.17)))
             low = [middle + side * wide, middle + out * wide, middle - side * wide, middle - out * wide]
-            low = [p - Vector((0, 0, 4)) for p in low]
+            low = [p - Vector((0, 0, H * 0.16)) for p in low]
             t.add("wood", low + [tip], [[k, (k + 1) % 4, 4] for k in range(4)])
         return t.meshes()
 
@@ -474,12 +487,13 @@ KINDS = {
     "green": [A, B, C],
     "snow": [pine(5, 86, 0.25, 6, 0.015), pine(9, 64, 0.27, 5, -0.02)],
     "burnt": [burnt(4, 62, 0), burnt(12, 46, 1)],
-    "crystal": [crystals(3, 88, 7), crystals(8, 64, 8), crystals(21, 74, 5)],
+    # A tall spire with few others, a low wide bed of many, and a middle one that leans apart.
+    "crystal": [crystals(3, 118, 6, 0.8, 0.7), crystals(8, 46, 11, 2.0, 1.3), crystals(21, 80, 5, 1.2, 1.15)],
     "coral": [staghorn(5, 66, 4), tables(9, 60, 4), staghorn(14, 48, 5)],
 }
 
 _autumn = [("#b5592a", "#d08a3e"), ("#8f3530", "#b5523c"), ("#b8943a", "#d8b458")]
-_crystal = [("#cf7cec", "#8a42cc"), ("#e674cc", "#a43aa8"), ("#a987f2", "#6444c4")]
+_crystal = [("#b276d8", "#682f9e"), ("#bd66b0", "#7a2d80"), ("#9a80d6", "#4b3596")]
 _coral = [("#ffc27a", "#e4582a"), ("#a8ecd6", "#12917f"), ("#ffdc7a", "#dd9410")]
 _green = [("#2b661f", "#47902a"), ("#1f5c3c", "#2f7c48")]
 COLORS = {
@@ -487,7 +501,7 @@ COLORS = {
     "green": {"wood": "#71492f", "leaf": _green[0][0], "leaf2": _green[0][1], "leaves": _green},
     "snow": {"wood": "#5c4033", "leaf": "#2c6b55", "leaf2": "#1d4a40", "snow": "#eef5ff"},
     "burnt": {"wood": "#2e2724", "leaf2": "#a8704a"},
-    "crystal": {"wood": "#42285f", "snow": "#d995ee", "leaves": _crystal},
+    "crystal": {"wood": "#342050", "snow": "#7c35b0", "leaves": _crystal},
     "coral": {"wood": "#e2c4a6", "leaves": _coral},
 }
 

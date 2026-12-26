@@ -197,6 +197,9 @@ def put_groves(name, land, faces, solids, free, trees):
     trees = list(trees)
     for (x, y), turned in zip(land.pads, faces):
         good = free & (room > 0.2) & ahead(x, y, turned, across, along)
+        if kind == "crystal":  # they grow out of the feet of cliffs, not on the open floor
+            foot = good & (ndimage.maximum_filter(land.height, 31) - land.height > 40)
+            good = foot if foot.sum() > 40 else good
         for _ in range(2):
             a, b = np.array(trees).T
             near = ahead(x, y, turned, a, b)
@@ -620,8 +623,12 @@ def fill(name, land, kinds):
             scale = [round(radius / 50, 3), round(radius / 62, 3), round(radius / 54, 3)]
             places.add(f"Boulder{index // 4 % 6 + 1}", frame, scale=scale)
     trees = () if name in NO_DEAD_TREES else ("DeadTree1", "DeadTree2")
-    arena_places.put_plants(places, land["faces"], kind, PLANTS.get(name, 420), trees=trees, free=dry & ~wet)
-    put_edges(name, places, land["faces"], kind, dry & ~wet)
+    plantable = dry & ~wet
+    if name == "crevasse":  # no tufts on the narrow ledges of the walls, where they seem to hang in the cliff
+        plantable &= ndimage.maximum_filter(ground.height, 13) - ndimage.minimum_filter(ground.height, 13) < 20
+    arena_places.put_plants(places, land["faces"], kind, PLANTS.get(name, 420), trees=trees, free=plantable)
+    edged = plantable  # the same ground for what grows along the edges
+    put_edges(name, places, land["faces"], kind, edged)
     # The footprints are part of the ground, so they go where arena_export.py takes them from.
     with open(run + "prints.json", "w") as file:
         json.dump({"prints": arena_places.prints_of([arena_places.game(place) for place in places.fixed])[1]}, file)
