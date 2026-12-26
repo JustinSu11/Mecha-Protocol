@@ -354,7 +354,7 @@ def upright(place):
     """A place as fixed.json has it: z up, and stretched along x, y and z. What is as large as a wall counts as one."""
     x, high, z, *turn = place["at"]
     flip = np.array([(1, 0, 0), (0, 0, 1), (0, -1, 0)])
-    more = {key: place[key] for key in ("ground", "set") if key in place}
+    more = {key: place[key] for key in ("ground", "set", "bald") if key in place}
     if "scale" in place:
         wide, tall, deep = place["scale"]
         more["scale"] = [wide, deep, tall]

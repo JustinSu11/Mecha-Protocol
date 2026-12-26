@@ -4059,26 +4059,26 @@ def burns(w, places):
     w.base = base
 
 
-# From the first thin smoke to the black where the fire stood: a paint, how far it covers a plate, and how far its tongues reach.
-PAINT["soot"] = "#55574F"
-SOOT = (("soot", 0.56, 1.0), ("asphalt", 0.37, 0.84), ("dark", 0.2, 0.62))
-# A part of the calm cell of the sheet without rust, bolts and edges, and a spot in it that is all paint. Rust and pale scratches
-# looked like mold on burned steel.
-CLEAN, BARE = (0.03, 0.9, 0.17, 0.96), (0.085, 0.885, 0.095, 0.895)
+# From the first thin smoke to the black where the fire stood: a paint and how much of a plate it covers. Each is a step darker than
+# the one before, so no border stands out.
+PAINT |= {"smoked": "#5C665D", "soot": "#4F574F"}
+SOOT = (("smoked", 0.86), ("soot", 0.68), ("asphalt", 0.5), ("dark", 0.3))
+# A spot in the calm cell of the sheet that is all paint. Rust and pale scratches looked like mold on burned steel.
+BARE = (0.085, 0.885, 0.095, 0.895)
 
 
 def sooted(w, frame, long, wide, seed):
-    """Soot on a plate `long` by `wide` studs in the plane of `frame`: black at its +X edge, and toward the other one it goes over
-    into thin tongues that are paler and fewer the farther they are from the fire."""
-    dice, count = random.Random(seed), round(wide / 1.5)
-    # Where the fire was hottest, the tongues reach farthest.
-    hot, spread = dice.uniform(0.3, 0.7), dice.uniform(0.35, 0.5)
-    for layer, (paint, near, far) in enumerate(SOOT):
+    """Soot on a plate `long` by `wide` studs in the plane of `frame`: black at its +X edge, and paler in soft waves toward the
+    other one. Where the fire was hottest it reaches farthest."""
+    dice, count = random.Random(seed), 14
+    hot, spread, a, b = dice.uniform(0.3, 0.7), dice.uniform(0.4, 0.55), dice.uniform(0, 6.28), dice.uniform(0, 6.28)
+    for layer, (paint, share) in enumerate(SOOT):
         ends = []
         for k in range(count + 1):
-            heat = math.exp(-(((k / count - hot) / spread) ** 2))
-            tongue = dice.random() ** 2 if k % 2 else 0
-            ends.append(min(long * (near * (0.45 + 0.55 * heat) + (far - near) * tongue * (0.3 + 0.7 * heat)), long - 1.5))
+            t = k / count
+            heat = 0.55 + 0.45 * math.exp(-(((t - hot) / spread) ** 2))
+            wave = 0.06 * math.sin(7 * t + a + layer * 0.7) + 0.035 * math.sin(17 * t + b + layer * 1.9)
+            ends.append(min(max(long * (share * heat + wave), 2.0), long - 1.5))
         for k in range(count):
             (y0, y1), z = ((v / count - 0.5) * wide for v in (k, k + 1)), 0.12 * (layer + 1)
             points = [(long / 2 - ends[k], y0, z), (long / 2, y0, z), (long / 2, y1, z), (long / 2 - ends[k + 1], y1, z)]

@@ -6,6 +6,8 @@
 --                          and the wall for the lifts into ScrapyardKit.BlastWall
 --   wrecks.small()         puts the small things (houses, buses, cranes) into ReplicatedStorage.SmallThings. Each player's
 --                          device stands them up around the wrecks (src/client/SmallThings.luau)
+--   wrecks.trails(yard)    puts what lies on the way to each site into ScrapyardKit.Trails, once for each wreck that can stand
+--                          there. ArenaRotation takes those of the wreck that it picked
 --   wrecks.landmarks(yard) puts the landmark, the scrap walls, the rocks, the trees and the stadium wall into the yard's
 --                          Arena.Landmarks, around the arena's attribute Middle, or else the middle of the yard
 --
@@ -40,7 +42,7 @@ local STONES: { [string]: number } = { stone = 0.86, stone_top = 0.92, stone_low
 -- mech walks past it looked blurred, so there and on cut stone one picture covers this share of it.
 local NEAR = 0.4
 -- The sand of the ground, for what the wind blew over streets.
-local SAND = Color3.fromRGB(154, 124, 86)
+local SAND = Color3.fromRGB(134, 108, 75)
 -- The dust of the ground, for the rims of footprints.
 local DUST = Color3.fromRGB(132, 88, 55)
 -- What the ground of a footprint gets darker by: the damp earth under the dust.
@@ -139,6 +141,12 @@ export type Place = {
 export type List = {
 	models: { Item },
 	fixed: { Place },
+	-- The ways to the places (KITS and put_trails in arena_places.py): the spots of each site, and for each wreck the groups of its
+	-- own things that lie on them.
+	trails: {
+		spots: { { site: number, group: string, at: { number } } },
+		kits: { [string]: { [string]: { Shared } } },
+	}?,
 	-- Blocks that close the low gaps under them, where a small mech would get stuck (low_gaps.py).
 	fillers: { { size: { number }, at: { number } } }?,
 	colors: { rock: string, dust: string, stone: string }?,
@@ -675,6 +683,49 @@ return function(
 		colors.Parent = folder
 		folder.Parent = ReplicatedStorage
 		return #folder:GetChildren() - 1
+	end
+
+	-- Needs the ground of the arena, because each thing goes down to it.
+	function Wrecks.trails(yard: Model): number
+		local kit = ServerStorage.ScrapyardKit
+		local old = kit:FindFirstChild("Trails")
+		if old then
+			old:Destroy()
+		end
+		local trails = list.trails
+		if not trails then
+			return 0
+		end
+		local set = (yard :: any).Arena:GetAttribute("Middle")
+		local middle: Vector3 = if typeof(set) == "Vector3" then set else yard:GetPivot().Position
+		local folder = Instance.new("Folder")
+		folder.Name = "Trails"
+		for _, spot in trails.spots do
+			local name = string.format("Slot%02d", spot.site)
+			local slot = folder:FindFirstChild(name) or Instance.new("Folder")
+			slot.Name = name
+			slot.Parent = folder
+			for wreck, groups in trails.kits do
+				local own = slot:FindFirstChild(wreck) or Instance.new("Folder")
+				own.Name = wreck
+				own.Parent = slot
+				local group: Item = {
+					name = "Trail",
+					group = "trail",
+					material = "Metal",
+					meshes = {},
+					solid = {},
+					scrap = {},
+					small = groups[spot.group],
+				}
+				local model = build(group)
+				model:PivotTo(CFrame.new(table.unpack(spot.at)) + middle)
+				settle(model)
+				model.Parent = own
+			end
+		end
+		folder.Parent = kit
+		return #trails.spots
 	end
 
 	function Wrecks.landmarks(yard: Model): number

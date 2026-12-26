@@ -48,7 +48,7 @@ local KINDS = {
 	{ material = Enum.Material.Rock, color = Color3.fromRGB(131, 86, 66) },
 	{ material = Enum.Material.Slate, color = Color3.fromRGB(119, 77, 60) },
 	-- The pale layers of the rock. Lighter ones looked like spots of paint on the cliffs.
-	{ material = Enum.Material.Basalt, color = Color3.fromRGB(168, 119, 80) },
+	{ material = Enum.Material.Basalt, color = Color3.fromRGB(158, 110, 80) },
 	-- The place of a second ground, which this arena doesn't have.
 	{ material = Enum.Material.Sand, color = Color3.fromRGB(134, 108, 75) },
 	-- Cracked red earth, the second ground of this arena (second_ground in arena_export.py). Its hue tells it from the sand more than
