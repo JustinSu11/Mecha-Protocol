@@ -27,6 +27,9 @@ local LAYERS: { [string]: { material: Enum.Material, bright: Vector3 }? } = {
 	band = { material = Enum.Material.Limestone, bright = Vector3.new(1.24, 1.32, 1.23) },
 	low = { material = Enum.Material.Slate, bright = Vector3.new(0.91, 0.89, 0.9) },
 }
+-- Roblox tints a mesh with the rock's picture paler and pinker than the terrain with the same color. This is what makes a rock's
+-- red look like the ground's, measured in pictures of the game.
+local MESH_RED = Vector3.new(0.98, 0.9, 0.81)
 -- Where a quarry cut into the rock, it's fresh and pale (STONE in draw.py).
 local STONE = Color3.fromRGB(178, 164, 138)
 -- The top of a cut step and its lowest row.
@@ -216,9 +219,12 @@ return function(
 		if isRock then
 			local layer = LAYERS[mesh.paint or ""]
 			part.Material = if isTop then Enum.Material.Basalt elseif layer then layer.material else Enum.Material.Rock
-			part.Color = if isTop then topColor elseif layer then brighter(rockColor, layer.bright) else rockColor
+			part.Color = if isTop
+				then topColor
+				elseif mesh.paint == "band" and layer then brighter(rockColor, layer.bright)
+				else brighter(brighter(rockColor, MESH_RED), if layer then layer.bright else Vector3.one)
 		elseif item.group == "rubble" then
-			part.Material, part.Color = Enum.Material.Rock, rockColor:Lerp(topColor, 0.4)
+			part.Material, part.Color = Enum.Material.Rock, brighter(rockColor, MESH_RED):Lerp(topColor, 0.15)
 		elseif item.group == "track" then
 			part.Material, part.Color = Enum.Material.Ground, dustColor
 		elseif mesh.paint == "stone" or STONES[mesh.paint or ""] then
