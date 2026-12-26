@@ -236,7 +236,7 @@ def main(name):
                 "piece": names.get(thing["piece"], thing["piece"]),
                 "at": [round(v * GROW, 3) for v in at[:3]] + at[3:],
             }
-            place |= {key: thing[key] for key in ("ground", "set") if key in thing}
+            place |= {key: thing[key] for key in ("ground", "set", "bald") if key in thing}
             if "scale" in thing:
                 wide, deep, high = thing["scale"]
                 place["scale"] = [wide, high, deep]

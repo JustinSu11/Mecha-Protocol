@@ -38,21 +38,23 @@ local POOL = 800
 -- What each part of the ground is made of, in the order of arena_export.py. The pictures are nearly gray, so the color decides.
 -- Roblox makes it about 1.3 times lighter (measured on 2026-12-25). From Sandstone over Sand, Ground and Salt to Mud each kind
 -- was driven on more, and is only a little darker than the one before: Roblox draws a hard border between two materials, and with
--- colors that are further apart the ground looked like camouflage.
+-- colors that are further apart the ground looked like camouflage. All of it is 13% darker since 2026-12-26: open sand showed at 0.72
+-- to 0.75 of white, brighter than the ground of any game it was compared with, and nothing on it stood out.
 local KINDS = {
-	{ material = Enum.Material.Sand, color = Color3.fromRGB(154, 124, 86) },
-	{ material = Enum.Material.Ground, color = Color3.fromRGB(144, 114, 78) },
-	{ material = Enum.Material.Mud, color = Color3.fromRGB(121, 95, 66) },
-	{ material = Enum.Material.Salt, color = Color3.fromRGB(133, 104, 72) },
+	{ material = Enum.Material.Sand, color = Color3.fromRGB(134, 108, 75) },
+	{ material = Enum.Material.Ground, color = Color3.fromRGB(126, 100, 69) },
+	{ material = Enum.Material.Mud, color = Color3.fromRGB(106, 84, 59) },
+	{ material = Enum.Material.Salt, color = Color3.fromRGB(117, 92, 64) },
 	{ material = Enum.Material.Rock, color = Color3.fromRGB(131, 86, 66) },
 	{ material = Enum.Material.Slate, color = Color3.fromRGB(119, 77, 60) },
 	-- The pale layers of the rock. Lighter ones looked like spots of paint on the cliffs.
-	{ material = Enum.Material.Basalt, color = Color3.fromRGB(168, 119, 80) },
+	{ material = Enum.Material.Basalt, color = Color3.fromRGB(158, 110, 80) },
 	-- The place of a second ground, which this arena doesn't have.
-	{ material = Enum.Material.Sand, color = Color3.fromRGB(154, 124, 86) },
-	-- Cracked red earth, the second ground of this arena (second_ground in arena_export.py).
-	{ material = Enum.Material.Sandstone, color = Color3.fromRGB(141, 104, 73) },
-	{ material = Enum.Material.Cobblestone, color = Color3.fromRGB(148, 113, 79) },
+	{ material = Enum.Material.Sand, color = Color3.fromRGB(134, 108, 75) },
+	-- Cracked red earth, the second ground of this arena (second_ground in arena_export.py). Its hue tells it from the sand more than
+	-- its brightness does: it is 12% darker, and the gravel between the two 6%.
+	{ material = Enum.Material.Sandstone, color = Color3.fromRGB(130, 92, 61) },
+	{ material = Enum.Material.Cobblestone, color = Color3.fromRGB(134, 99, 68) },
 	{ material = Enum.Material.Limestone, color = Color3.fromRGB(171, 111, 74) },
 }
 if Map.kinds then
@@ -61,20 +63,24 @@ if Map.kinds then
 end
 local ROAD, RUT, ROCK, DARK, LIGHT, SECOND, CRUST, GRAVEL = 3, 4, 5, 6, 7, 8, 9, 10
 local SHADE, DARKEST, PRINT = 12, 13, 14
--- The shadows of large things: the loose sand 18% and 30% darker, and a little cooler, as shade under a blue sky is. Snow and
--- leafy grass only lend their smooth shape: Roblox draws brick, concrete, pavement and planks as cubes, which makes stairs of
--- every slope. The other maps bring their own.
+-- Rock among the pieces of cliff wall (`calm` in arena_export.py): all of it is the darker rock, so what one sees between two pieces
+-- is shade. With the layers of the other cliffs, orange clouds glowed there: far away Roblox blends one material into the next. The
+-- second one is pale where it's flat, because a mech can stand there.
+local CALM, CALM_TOP = 15, 16
+-- The shadows of large things: the loose sand 20% and 36% darker, and a little cooler, as shade under a blue sky is. From afar they are
+-- the only shadows, and Roblox's own are at a third of the sand's brightness. Snow and leafy grass only lend their smooth shape:
+-- Roblox draws brick, concrete, pavement and planks as cubes, which makes stairs of every slope. The other maps bring their own.
 local sand = KINDS[1].color
 KINDS[SHADE] = KINDS[SHADE]
-	or { material = Enum.Material.Snow, color = Color3.new(sand.R * 0.81, sand.G * 0.825, sand.B * 0.87) }
+	or { material = Enum.Material.Snow, color = Color3.new(sand.R * 0.79, sand.G * 0.805, sand.B * 0.86) }
 KINDS[DARKEST] = KINDS[DARKEST]
-	or { material = Enum.Material.LeafyGrass, color = Color3.new(sand.R * 0.69, sand.G * 0.705, sand.B * 0.76) }
+	or { material = Enum.Material.LeafyGrass, color = Color3.new(sand.R * 0.625, sand.G * 0.645, sand.B * 0.71) }
 -- What a foot pressed into a road is darker than the road, on every map.
 KINDS[PRINT] = KINDS[PRINT] or { material = Enum.Material.Asphalt, color = KINDS[ROAD].color:Lerp(Color3.new(), 0.22) }
 -- The orange layers of the rock. A map without a color for them has its plain rock there.
 local WARM = if KINDS[11] then 11 else ROCK
--- Everything that isn't rock.
-local SOFT = { 1, 2, 3, 4, SECOND, CRUST, GRAVEL, SHADE, DARKEST }
+-- Everything that doesn't break into blocks as rock does. The dark rock is a ledge that is too narrow for a mech.
+local SOFT = { 1, 2, 3, 4, DARK, SECOND, CRUST, GRAVEL, SHADE, DARKEST }
 local ROADS = { [ROAD] = true, [RUT] = true, [PRINT] = true }
 -- How many studs one picture covers. The walls here are up to six mechs high, so the rock is drawn large, and each layer at
 -- another size, or it repeats.
@@ -228,7 +234,7 @@ local SUNK, BESIDE = 1.7, 20
 -- The prints of Map are looked up in squares of this many studs, by the footprints that reach into them.
 local AREA = 128
 
-local heights, kinds, rocks, edges
+local heights, kinds, rocks, edges, calms
 local prints = {}
 -- The way to the eight cells of the map around one.
 local AROUND = { -Map.side - 1, -Map.side, -Map.side + 1, -1, 1, Map.side - 1, Map.side, Map.side + 1 }
@@ -254,6 +260,24 @@ local function readMap()
 		buffer.writef32(heights, i * 4, height / Map.unit)
 	end
 	buffer.copy(kinds, 0, raw, count * 2, count)
+	-- What is calm is rock like any other for its shape. A block may stand out over the cells beside it, so they are calm, too.
+	calms = buffer.create(count)
+	local own = {}
+	for i = 2 * Map.side + 2, count - 2 * Map.side - 3 do
+		local kind = buffer.readu8(kinds, i) + 1
+		if kind == CALM or kind == CALM_TOP then
+			buffer.writeu8(kinds, i, ROCK - 1)
+			for row = -2, 2 do
+				buffer.fill(calms, i + row * Map.side - 2, 2, 5)
+			end
+			if kind == CALM then
+				table.insert(own, i)
+			end
+		end
+	end
+	for _, i in own do
+		buffer.writeu8(calms, i, 1)
+	end
 	-- 0 is no rock, and rock is worth more the more rock lies around it: 0.5, 0.75 and 1 for the first, second and third cell.
 	rocks = buffer.create(count * 4)
 	for i = 0, count - 1 do
@@ -619,6 +643,14 @@ local function isCliff(x, z)
 	return false
 end
 
+-- Whether the rock at a cell of the terrain has no layers, and whether it has no pale top either.
+local function isCalm(x, z)
+	local last = Map.side - 1
+	local column, row = math.clamp(weights(x), 0, last), math.clamp(weights(z), 0, last)
+	local calm = buffer.readu8(calms, (last - row) * Map.side + column)
+	return calm > 0, calm == 1
+end
+
 -- The kind of the rock at a height, for a column whose layers are lifted by `wave`.
 local TURN = 0
 for _, item in LAYERS do
@@ -637,8 +669,9 @@ end
 
 -- For one column of a cliff, a function that tells how full its cell at a height is and what it's made of, or nil where the
 -- ground isn't steep. `spot` is its place in `all`, the heights of the cells around it, and `foot` the lowest ground nearby. Unless the
--- map says that it's rock (`isRock`), a smooth slope up to CLIMB stays what it is, or red spots lie on the sand like paint.
-local function cliff(all, wide, spot, foot, isRock, across, along, wave)
+-- map says that it's rock (`isRock`), a smooth slope up to CLIMB stays what it is, or red spots lie on the sand like paint. One without
+-- layers is `calm`.
+local function cliff(all, wide, spot, foot, isRock, across, along, wave, calm)
 	local far = 6
 	local slopeX = (all[spot + far * wide] - all[spot - far * wide]) / (2 * far * CELL)
 	local slopeZ = (all[spot + far] - all[spot - far]) / (2 * far * CELL)
@@ -754,7 +787,10 @@ local function cliff(all, wide, spot, foot, isRock, across, along, wave)
 		end
 		local push = out(y)
 		local look = layer(y, wave)
-		if y - foot < dust then
+		if calm then
+			-- No dust on it either: its foot is often a ledge, and that would glow as well.
+			look = DARK
+		elseif y - foot < dust then
 			look = GRAVEL
 		elseif look == LIGHT and layer(y - bare, wave) ~= LIGHT then
 			look = ROCK
@@ -1020,12 +1056,14 @@ function Ground.write(yard, most)
 			-- The sun bleached what lies flat on top of a cliff, but not the lowest steps at its foot, or they look patched.
 			local over = if foot then height - foot[here] else 0
 			local isStep = over > 20 and over < 80
-			local pale = if look == ROCK and steep < CELL * 0.35 and not isStep then full - 1 else math.huge
+			local calm, isBare = isCalm(x + a - 1, z + b - 1)
+			local isPale = look == ROCK and steep < CELL * 0.35 and not isStep and not isBare
+			local pale = if isPale then full - 1 else math.huge
 			local last = cells - full
 			local skin = if look == ROCK then math.huge else full + 1 - SKIN
 			local across, along = (x + a) * CELL, (z + b) * CELL
 			local wave = waveAt(across, along)
-			local cut = foot and cliff(all, wide, here, foot[here], look == ROCK, across, along, wave)
+			local cut = foot and cliff(all, wide, here, foot[here], look == ROCK, across, along, wave, calm)
 			local column, under = (x + a - 1) * SIDE + z + b - 1, (bottom - FLOOR) / CELL
 			if cut then
 				table.insert(cuts, { a, b })
@@ -1062,7 +1100,7 @@ function Ground.write(yard, most)
 					then Enum.Material.Air
 					elseif y > pale then KINDS[LIGHT].material
 					elseif y > skin then KINDS[look].material
-					else KINDS[layer(bottom + y * CELL, wave)].material
+					else KINDS[if calm then DARK else layer(bottom + y * CELL, wave)].material
 			end
 		end
 		trim(fill, materials, cuts, layers)

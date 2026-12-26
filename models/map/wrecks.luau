@@ -6,6 +6,8 @@
 --                          and the wall for the lifts into ScrapyardKit.BlastWall
 --   wrecks.small()         puts the small things (houses, buses, cranes) into ReplicatedStorage.SmallThings. Each player's
 --                          device stands them up around the wrecks (src/client/SmallThings.luau)
+--   wrecks.trails(yard)    puts what lies on the way to each site into ScrapyardKit.Trails, once for each wreck that can stand
+--                          there. ArenaRotation takes those of the wreck that it picked
 --   wrecks.landmarks(yard) puts the landmark, the scrap walls, the rocks, the trees and the stadium wall into the yard's
 --                          Arena.Landmarks, around the arena's attribute Middle, or else the middle of the yard
 --
@@ -14,13 +16,15 @@
 -- paint. far: the meshes of the far backdrop, which only exist as uploaded assets, so a test with
 -- meshes made in memory leaves it out.
 local HttpService = game:GetService("HttpService")
+local MaterialService = game:GetService("MaterialService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 
 -- The rock of the ground (arena_ground.luau). The terrain's texture override colors parts of this material, too.
 local ROCK = Color3.fromRGB(131, 86, 66)
 -- The parts of a rock that face up are paler, as on the cliffs.
-local TOP = Color3.fromRGB(166, 129, 91)
+-- As red as the rock: a yellower one turned olive in the shade.
+local TOP = Color3.fromRGB(154, 104, 76)
 -- The two layers that show in the cliffs of the ground, compared to its rock: a soft orange one that the wind wore back, and the
 -- darker rock at the foot (`strata` in rocks.py). Each has the material that the ground shows there.
 local LAYERS: { [string]: { material: Enum.Material, bright: Vector3 }? } = {
@@ -34,10 +38,13 @@ local MESH_RED = Vector3.new(0.98, 0.9, 0.81)
 local SLAB = Color3.fromRGB(128, 128, 128)
 -- Where a quarry cut into the rock, it's fresh and pale (STONE in draw.py).
 local STONE = Color3.fromRGB(178, 164, 138)
--- The top of a cut step and its lowest row.
-local STONES = { stone_top = 1.05, stone_low = 0.84 }
+-- The walls of a cut step, one row in them and the lowest one. They are darker than its top, or nobody sees where a step ends.
+local STONES: { [string]: number } = { stone = 0.86, stone_top = 0.92, stone_low = 0.72 }
+-- Pieces of cliff wall show the rock's picture as large as the ground around them does (STUDS in arena_ground.luau). On a rock that a
+-- mech walks past it looked blurred, so there and on cut stone one picture covers this share of it.
+local NEAR = 0.4
 -- The sand of the ground, for what the wind blew over streets.
-local SAND = Color3.fromRGB(154, 124, 86)
+local SAND = Color3.fromRGB(134, 108, 75)
 -- The dust of the ground, for the rims of footprints.
 local DUST = Color3.fromRGB(132, 88, 55)
 -- What the ground of a footprint gets darker by: the damp earth under the dust.
@@ -128,12 +135,20 @@ export type Place = {
 	tint: number?,
 	-- True for a rock that is set into a cliff: it stands exactly there.
 	set: boolean?,
+	-- True where the cliff goes on over such a rock: a pale top in the middle of a wall looks like a shelf.
+	bald: boolean?,
 	-- The ground that a footprint lies on.
 	ground: { material: string, color: string }?,
 }
 export type List = {
 	models: { Item },
 	fixed: { Place },
+	-- The ways to the places (KITS and put_trails in arena_places.py): the spots of each site, and for each wreck the groups of its
+	-- own things that lie on them.
+	trails: {
+		spots: { { site: number, group: string, at: { number } } },
+		kits: { [string]: { [string]: { Shared } } },
+	}?,
 	-- Blocks that close the low gaps under them, where a small mech would get stuck (low_gaps.py).
 	fillers: { { size: { number }, at: { number } } }?,
 	-- `top` is for the ledges of the rocks, if they aren't just paler rock, such as snow.
@@ -146,6 +161,20 @@ end
 
 local function brighter(color: Color3, by: Vector3): Color3
 	return Color3.new(math.min(color.R * by.X, 1), math.min(color.G * by.Y, 1), math.min(color.B * by.Z, 1))
+end
+
+-- The name of a material of the ground with the same pictures, but finer. Without the ground's own, a part keeps the plain material.
+local function fine(material: Enum.Material): string
+	local name = `ArenaNear{material.Name}`
+	local ground = MaterialService:FindFirstChild(`YardTerrain{material.Name}`)
+	if ground and ground:IsA("MaterialVariant") then
+		local old = MaterialService:FindFirstChild(name)
+		local near = if old and old:IsA("MaterialVariant") then old else ground:Clone()
+		near.Name = name
+		near.StudsPerTile = ground.StudsPerTile * NEAR
+		near.Parent = MaterialService
+	end
+	return name
 end
 
 local function hidden(part: BasePart)
@@ -236,32 +265,41 @@ return function(
 		part.Position = vector(mesh.middle)
 		part.Anchored = true
 		part.CanTouch = false
-		-- A rock is its own solid shape. Its pale top is a second mesh that lies on it.
-		local isRock, isTop = item.group == "rock", mesh.paint == "top"
+		-- A rock is its own solid shape. Its pale top is a second mesh that lies on it, and a bald one is as red as the rest.
+		local isRock, isBald = item.group == "rock", mesh.paint == "bald"
+		local isTop = isBald or mesh.paint == "top"
 		local onGround = groundColor(item, mesh.paint)
 		part.CanCollide, part.CanQuery = isRock and not isTop, isRock and not isTop
 		part.Material = Enum.Material.Metal
 		part.Color = Color3.new(1, 1, 1)
 		if isRock then
 			local layer = LAYERS[mesh.paint or ""]
-			part.Material = if isTop then Enum.Material.Basalt elseif layer then layer.material else Enum.Material.Rock
+			part.Material = if isTop and not isBald
+				then Enum.Material.Basalt
+				elseif layer then layer.material
+				else Enum.Material.Rock
 			local bright = if layer then layer.bright else Vector3.one
 			if list.colors then
 				-- A layer has the hue of its rock, or on gray ones it turns green.
 				bright = Vector3.one * (1 + (bright.Y - 1) * 0.45)
 			end
-			part.Color = if isTop
+			part.Color = if isTop and not isBald
 				then topColor
 				elseif mesh.paint == "band" then brighter(rockColor, bright)
 				else brighter(brighter(rockColor, meshRed), bright)
+			if string.find(item.name, "Face") ~= 1 then
+				part.MaterialVariant = fine(part.Material)
+			end
 		elseif item.group == "rubble" then
 			part.Material, part.Color = Enum.Material.Rock, brighter(rockColor, meshRed):Lerp(topColor, 0.15)
+			part.MaterialVariant = fine(part.Material)
 		elseif item.group == "track" then
 			part.Material, part.Color = Enum.Material.Ground, dustColor
-		elseif mesh.paint == "stone" or STONES[mesh.paint or ""] then
-			local bright = STONES[mesh.paint or ""] or 1
+		elseif STONES[mesh.paint or ""] then
+			local bright = STONES[mesh.paint or ""]
 			-- Without ArenaStone, whose lines of the saw looked like the mortar of a wall.
 			part.Material = Enum.Material.Limestone
+			part.MaterialVariant = fine(part.Material)
 			part.Color = Color3.new(
 				math.min(stoneColor.R * bright, 1),
 				math.min(stoneColor.G * bright, 1),
@@ -547,6 +585,7 @@ return function(
 			local tall, wide = 0, 0
 			for _, mesh in kind.meshes do
 				local part = shown(kind, mesh)
+				part.MaterialVariant = "" -- so far away, the fine picture only flickers
 				part.CanCollide, part.CanQuery, part.CastShadow = false, false, false
 				part.Color = part.Color:Lerp(HAZE_COLOR, HAZE)
 				tall = math.max(tall, part.Position.Y + part.Size.Y / 2)
@@ -666,6 +705,49 @@ return function(
 		return #folder:GetChildren() - 1
 	end
 
+	-- Needs the ground of the arena, because each thing goes down to it.
+	function Wrecks.trails(yard: Model): number
+		local kit = ServerStorage.ScrapyardKit
+		local old = kit:FindFirstChild("Trails")
+		if old then
+			old:Destroy()
+		end
+		local trails = list.trails
+		if not trails then
+			return 0
+		end
+		local set = (yard :: any).Arena:GetAttribute("Middle")
+		local middle: Vector3 = if typeof(set) == "Vector3" then set else yard:GetPivot().Position
+		local folder = Instance.new("Folder")
+		folder.Name = "Trails"
+		for _, spot in trails.spots do
+			local name = string.format("Slot%02d", spot.site)
+			local slot = folder:FindFirstChild(name) or Instance.new("Folder")
+			slot.Name = name
+			slot.Parent = folder
+			for wreck, groups in trails.kits do
+				local own = slot:FindFirstChild(wreck) or Instance.new("Folder")
+				own.Name = wreck
+				own.Parent = slot
+				local group: Item = {
+					name = "Trail",
+					group = "trail",
+					material = "Metal",
+					meshes = {},
+					solid = {},
+					scrap = {},
+					small = groups[spot.group],
+				}
+				local model = build(group)
+				model:PivotTo(CFrame.new(table.unpack(spot.at)) + middle)
+				settle(model)
+				model.Parent = own
+			end
+		end
+		folder.Parent = kit
+		return #trails.spots
+	end
+
 	function Wrecks.landmarks(yard: Model): number
 		local arena = (yard :: any).Arena
 		local set = arena:GetAttribute("Middle")
@@ -678,10 +760,19 @@ return function(
 		folder.Name = "Landmarks"
 		local made: { [string]: Model } = {}
 		for _, place in list.fixed do
-			local key = `{place.piece} {place.tint} {if place.ground then place.ground.color else ""}`
+			local key = `{place.piece} {place.tint} {place.bald} {if place.ground then place.ground.color else ""}`
 			if not made[key] then
 				local item = table.clone(items[place.piece])
 				item.ground = place.ground or item.ground
+				if place.bald then
+					item.meshes = table.clone(item.meshes)
+					for index, mesh in item.meshes do
+						if mesh.paint == "top" then
+							item.meshes[index] = table.clone(mesh)
+							item.meshes[index].paint = "bald"
+						end
+					end
+				end
 				made[key] = build(item, place.tint)
 			end
 			local model = made[key]:Clone()
@@ -699,9 +790,10 @@ return function(
 				model.ModelStreamingMode = Enum.ModelStreamingMode.Default
 			end
 			-- A rock that is set into a cliff already stands where it belongs.
-			if not place.set and (group == "rock" or group == "tree" or group == "plant") then
+			if not place.set and (group == "rock" or group == "tree") then
 				at = seated(at, model, group ~= "rock")
-			elseif group == "rubble" then
+			elseif group == "rubble" or group == "plant" then
+				-- Grass is only 3 to 7 studs high: on a slope, a level group would sink on one side and hang on the other.
 				at = laid(at, model)
 			end
 			model:PivotTo(at)

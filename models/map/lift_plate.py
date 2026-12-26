@@ -1,9 +1,14 @@
 """Draws the plate that a mech stands on when a lift brings it up into the arena: python3 lift_plate.py <file.png>
+With two more files it also draws the sand that the wind left on it: python3 lift_plate.py <file.png> <sand1.png> <sand2.png>
 
 2,048 pixels show 360 studs. It is a pair of blast doors: a frame with bolts, tread on the plates, a ring with spokes around the
 place where the lift's number stands (lift_plates.luau writes it), and teeth where the two doors meet. The ring and the spokes are
 what Robocraft's round spawn pads have; everything else is ours. It is dark, because a pale plate is the brightest thing on the
 map from above, and Roblox's daylight makes it about twice as bright as it is here.
+
+Ten plates with the same clean marks were the strongest pattern of the whole arena from the air (2026-12-26). So the steel is a
+quarter darker than it was, its marks are not, and the sand lies on it in pictures of its own, which lift_plates.luau turns and mixes:
+the first one lies in the corners and leaves every number free, and the second one buries a third of a lift that nobody uses.
 """
 
 import sys
@@ -15,8 +20,10 @@ from scipy import ndimage
 SIDE, STUDS = 2048, 360
 y, x = (np.mgrid[0:SIDE, 0:SIDE] + 0.5) / SIDE * STUDS - STUDS / 2
 STEEL, LIGHT, YELLOW, BLACK, DUST = (
-    np.array(c) / 255 for c in ((66, 72, 80), (150, 214, 226), (168, 122, 34), (30, 31, 33), (134, 107, 76))
+    np.array(c) / 255 for c in ((50, 55, 61), (150, 214, 226), (168, 122, 34), (24, 25, 27), (134, 107, 76))
 )
+# The sand around a lift (lift_frame in wrecks.py), or its drifts end at the edge of the plate.
+SAND = np.array((157, 116, 75)) / 255
 
 
 def soft(size, seed):
@@ -107,11 +114,42 @@ def main(path):
     color *= (1 + soft(40, 1) * 0.05 + soft(9, 2) * 0.05 + soft(1.4, 3) * 0.035)[..., None]
     chips = (np.abs(shape) > 0.5) & (soft(2.2, 4) + soft(17, 5) * 0.7 > 1.1)
     paint(ndimage.gaussian_filter(chips.astype(float), 0.8) * 0.5, STEEL * 1.75)
-    sand = np.clip((soft(46, 6) * 0.5 + soft(11, 7) * 0.35 + (square / 180) ** 6 * 1.3 - np.clip(shape, -1, 1) * 0.5 - 1.15) * 1.4, 0, 0.62)
+    sand = np.clip((soft(46, 6) * 0.5 + soft(11, 7) * 0.35 + (square / 180) ** 6 * 1.3 - np.clip(shape, -1, 1) * 0.5 - 1.15) * 1.4, 0, 0.4)
     paint(sand, DUST)
     picture = Image.fromarray((np.clip(color, 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.UnsharpMask(1.2, 60, 2))
     picture.save(path)
 
 
+def drifts(path, seed, share, free):
+    """Sand on `share` of the plate, as a picture that is clear everywhere else. It came over the edges in tongues along the wind,
+    thick against the frame and thin at its ends, where the tread shows through. With `free` it stays away from the four spots
+    where a number can stand, and from the ring."""
+    square, around = np.maximum(np.abs(x), np.abs(y)), np.hypot(x, y)
+    a = np.radians(24 + seed * 31)
+    along, across = x * np.cos(a) + y * np.sin(a), y * np.cos(a) - x * np.sin(a)
+    # Tongues: noise that is three times as long along the wind as across it.
+    few = np.random.default_rng(seed).standard_normal((40, 40))
+    long = ndimage.map_coordinates(ndimage.gaussian_filter(few, 0.8), [along / 44 + 20, across / 15 + 20], order=3, mode="wrap")
+    heap = (square / 180) ** 3 * 1.5 + long / long.std() * 0.42 + soft(60, seed + 1) * 0.38 + soft(9, seed + 2) * 0.12
+    heap += (along / 180) * (0.5 if free else 0.85)
+    if free:
+        for cx, cy in ((110, 0), (-110, 0), (0, 110), (0, -110)):
+            heap -= 2.2 * np.clip(1.45 - np.hypot(x - cx, y - cy) / 52, 0, 1)
+        heap -= 2.0 * np.clip((96 - around) / 20, 0, 1)
+    heap -= np.quantile(heap, 1 - share)
+    # It thins out over 10 to 20 studs into single grains, so nothing looks cut out.
+    thick = np.clip(heap / 0.7 + 0.16, 0, 1)
+    alpha = np.clip(thick * 1.7 + soft(0.8, seed + 3) * 0.17 * (thick < 0.8), 0, 1) * np.clip(thick * 2.6, 0, 1)
+    ripple = np.sin(along * 0.62 + soft(26, seed + 4) * 1.6) * np.clip(heap - 0.25, 0, 1)
+    slope = ndimage.gaussian_filter(heap, 5)
+    lit = np.clip((np.roll(slope, 9, 0) - slope) * 2.2, -0.16, 0.16)
+    color = SAND * (1 + soft(30, seed + 5) * 0.03 + soft(2, seed + 6) * 0.03 + ripple * 0.05 + lit)[..., None]
+    print(path, f"{(alpha > 0.5).mean():.0%} of the plate")
+    rgba = np.dstack([np.clip(color, 0, 1), alpha])
+    Image.fromarray((rgba * 255).astype(np.uint8)).resize((1024, 1024), Image.LANCZOS).save(path)
+
+
 if __name__ == "__main__":
     main(sys.argv[1])
+    for number, name in enumerate(sys.argv[2:4]):
+        drifts(name, 11 + number * 6, (0.15, 0.31)[number], number == 0)
