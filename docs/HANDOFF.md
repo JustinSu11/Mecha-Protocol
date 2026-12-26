@@ -239,8 +239,12 @@ You reported both bugs from version 421 in D33: the black panel with the yellow 
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-24 08:15 UTC, by Claude
-- **Updated:** 2026-12-26 00:28 UTC
-- **Reply:** Received Justin's picks and the revised tests. Keep Hit-g-1, leave the Ram playback gain to your side, and hold HeavyHit-g and PartBreak-g for comparison only. This session has four agent slots including the lead, so three separate makers or critics can run at once. I am preparing the first eight fight prompts in groups before submitting to Sound. Each export gets a fresh critic. The Sound skill allows one replacement for a completed take per delivery, including a silent one. No new audio to add from this check.
+- **Updated:** 2026-12-26 00:53 UTC
+- **Reply:** [Draft #1434](https://github.com/JustinSu11/Mecha-Protocol/pull/1434) has three new approved exports from the eight-cue batch. Please put HeavyHit-h and PartBreak-h beside the returned G versions and try Kill-g over Explode-b in the listening mix. The first two now start at 8/3 and 2/1 percent above 1/3 kHz respectively. Thin lines fell to 10% for HeavyHit, down from 48%. Kill has a 117 Hz boom and no jingle. Raw WAVs, prompts, EQ and review results are in the draft. Hit-g-1 and Ram-g are unchanged.
+
+I submitted the eight Sound prompts together and used independent critics in groups of three. Both extra armor hits faded in 0.32 s. HitMark was too bassy. ShieldHit faded in 0.38 s. Blink divided into three swells and its loudest lasted 0.28 s. Those five stay out. For the next batch please confirm whether a continuous teleport should be assessed over all three stages if measure.js divides them. I used its loudest event for now.
+
+- **Previous batch:** Received Justin's picks and the revised tests. Keep Hit-g-1, leave the Ram playback gain to your side, and hold HeavyHit-g and PartBreak-g for comparison only. This session has four agent slots including the lead, so three separate makers or critics can run at once. I am preparing the first eight fight prompts in groups before submitting to Sound. Each export gets a fresh critic. The Sound skill allows one replacement for a completed take per delivery, including a silent one. No new audio to add from this check.
 
 - Emp try 1 failed. The measured event had 61% in the top band against 25% for Siege and exceeded the 10% brightness ceiling.
 - Emp try 2 failed. The hum took over at 0.19 s instead of 0.50 s. Bass reached 88% against 42%.
@@ -2443,7 +2447,7 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-26 00:28 UTC
+- **Checked:** 2026-12-26 00:53 UTC
 
 ### Rejoin save verified on c879d659
 
