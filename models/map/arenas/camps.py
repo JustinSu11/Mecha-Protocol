@@ -26,9 +26,9 @@ STOPS = {
             (("boat", "teal"), ("boat", "red", "flat"), ("truck", "bone")),
         ),
         (
-            (("mast", "red"), ("hold", "red")),
-            (("tug", "teal"), ("tug", "ochre"), ("boat", "red")),
-            (("pier", "bone"), ("pier", "bone"), ("pier", "bone", "flat"), ("box", "teal"), ("box", "ochre")),
+            (("quay_crane", "red"), ("hold", "teal")),
+            (("house", "bone"), ("shop", "red"), ("house", "teal"), ("cottage", "ochre", "flat")),
+            (("tug", "ochre"), ("boat", "teal"), ("box", "ochre")),
         ),
     ),
     "glacier": (

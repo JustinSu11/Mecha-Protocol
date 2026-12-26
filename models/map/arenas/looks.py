@@ -17,7 +17,7 @@ LOOKS = {
         light="#f6cdd0",
         rock=("#7c3b4a", "#c57880", "#4e2432", "#eab7ab"),
         road=("#7d6a70", "#927d80", "#5f5056"),
-        second=("salt", "#e4ded2", "#cfc6ba", None),
+        second=("salt", "#d9cbc4", "#c4b4ac", None),
         haze="#bfdcec",
         sun=("#fff0da", 235, 46),
         trees="coral",
@@ -161,9 +161,9 @@ LEDGES = {"glacier": "#e3ecf3", "slag_works": "#a39a55"}
 # (https://www.miteco.gob.es/en/parques-nacionales-oapn/red-parques-nacionales/parques-nacionales/timanfaya/valores-naturales/ecosistemas-terrestres.html).
 # How large trees stand on the map next to how flora.py draws them. A big tree is 12 to 14 meters high, so it reaches a mech's knee.
 # Crystals and coral get a little higher, since they say which map this is.
-GROWN = {"crystal": 0.32, "coral": 0.26}
+GROWN = {"crystal": 0.32, "coral": 0.34}
 PLANTS = {
-    "dry_dock": ("#d9bd86", "#7e9a78", "#b9a79a"),
+    "dry_dock": ("#d9bd86", "#a2977a", "#b9a79a"),
     "glacier": ("#c2a873", "#8a4a35", "#5d5049"),
     "crevasse": ("#e3c45e", "#dc8f3e", "#d0c4b4"),
     "fairground": ("#d6c069", "#5f3f9c", "#7a6853"),

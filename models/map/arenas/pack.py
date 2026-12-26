@@ -39,6 +39,19 @@ def cracked(ice):
     return ice & ~lines & ~drifts
 
 
+def drifted(salt):
+    """The salt with a ragged edge, and with sand that the wind blew over it in long streaks along the old harbor. A plain white
+    sheet with a smooth edge looks like paper."""
+    axis = np.linspace(-3200, 3200, len(salt))
+    x, y = np.meshgrid(axis, axis)
+    noise = lambda size, seed: arena_export.noise(salt.shape, size, seed)
+    inside = ndimage.distance_transform_edt(salt) * (axis[1] - axis[0])
+    ragged = inside > 24 + noise(150, 41) * 42 + noise(45, 42) * 20
+    across = x * 0.37 + y * 0.93 + noise(420, 43) * 90 + noise(110, 44) * 22
+    streaks = (np.sin(across / 34) + noise(60, 45) * 0.35 > 0.72) & (noise(300, 46) + noise(90, 47) * 0.4 > 0.22)
+    return salt & ragged & ~streaks
+
+
 def lying(name, look, height, slope):
     """Where the second ground of a map lies: only as high as it reaches, so no hill is made of water."""
     kind = (LOOKS[name]["second"] or [None])[0]
@@ -107,6 +120,8 @@ def main(name):
         height = np.where(second, np.maximum(height, LEVEL[name]), height)
     if name == "glacier":
         second = cracked(second)
+    if name == "dry_dock":
+        second = drifted(second)
     pads = np.load(run + "pads.npy")
     if name == "caldera":
         with open(run + "fixed.json") as file:
