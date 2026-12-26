@@ -87,10 +87,10 @@ LOOKS = {
         ground=("#a3a5a4", "#8b8f91"),
         patch="#6d7377",
         light="#c3c4be",
-        rock=("#4a4340", "#77695f", "#2b2726", "#cdbd4c"),
+        rock=("#514643", "#857166", "#342c2a", "#bfa77e"),
         road=("#55585b", "#6a6d70", "#404346"),
-        # Acid as bright as a lamp: whatever blue is in it turns mint under the sky in the game.
-        second=("acid", "#b8ff00", "#639410", "#b8ff00"),
+        # The floor under the acid and its wet rim are dark. The acid itself is Neon tiles (ACID in pack.py).
+        second=("acid", "#22330c", "#162208", "#22330c"),
         haze="#bcdcec",
         sun=("#fff2de", 245, 50),
         trees="burnt",
@@ -109,7 +109,7 @@ GROUND = {
     # Chalk hills: where people walk, the grass is gone and the pale rock shows, as on the South Downs Way.
     "watch_hill": dict(ground="#66913c", road="#ab9a72", rock="#8d8872"),
     "caldera": dict(ground="#413a39", road="#a8543a", rock="#9a9ba6"),
-    "slag_works": dict(ground="#88877f", road="#66645f", rock="#4a3c42"),
+    "slag_works": dict(ground="#908c83", road="#66625e", rock="#665049"),
 }
 # How high the second ground of a map reaches, on the map of 6,400 studs: water, acid and lava stand level at this height, and salt
 # and ice lie in hollows below it.
@@ -156,10 +156,10 @@ CRUST = {
     "fairground": ("#4a2f7c", 0.45),
     "watch_hill": ("#c3bd62", 0.15),
     "caldera": ("#69646a", 0.25),
-    "slag_works": ("#d9cc7a", 0.16),
+    "slag_works": ("#d9cc7a", 0.16),  # its crust has a color of its own (own_kinds)
 }
 # What lies on the ledges of the cliffs, where it isn't just paler rock: snow, and sulfur.
-LEDGES = {"glacier": "#e3ecf3", "slag_works": "#8b7d68"}
+LEDGES = {"glacier": "#e3ecf3", "slag_works": "#a8936f"}
 # What grows on the open ground: the color of the grass, of the bushes and of dead wood. The bushes are green samphire on the salt
 # (https://en.wikipedia.org/wiki/Tecticornia), dwarf birch in fall (https://en.wikipedia.org/wiki/Betula_nana) in the snow, and
 # lavender in its fields. On the lava grow only lichens, as in Timanfaya
@@ -174,7 +174,7 @@ PLANTS = {
     "fairground": ("#d6c069", "#6a4b94", "#7a6853"),
     "watch_hill": ("#cdc463", "#2f6a24", "#7a6853"),
     "caldera": ("#96805a", "#6f6a4c", "#453430"),
-    "slag_works": ("#c8b545", "#7d5a35", "#cfc6b8"),
+    "slag_works": ("#c8b545", "#7d5a35", "#8f877e"),
 }
 
 
@@ -184,9 +184,7 @@ DARKER = 1 / 2.8
 # How much light the texture of a material leaves. The first arena's pictures (ground_textures.py) are nearly gray, and Roblox
 # draws fabric about as dark. Its own textures, such as grass, aren't measured yet, except for snow, and count as 1.
 PICTURES = ("Sand", "Ground", "Mud", "Salt", "Rock", "Slate", "Basalt", "Sandstone", "Cobblestone")
-LEFT = dict.fromkeys((*PICTURES, "Fabric", "Limestone", "Pavement", "Asphalt"), 0.6) | {
-    "Snow": 0.8
-}
+LEFT = dict.fromkeys((*PICTURES, "Fabric", "Limestone", "Pavement", "Asphalt"), 0.6) | {"Snow": 0.8}
 # Colors that looked right in Studio. They win over what is worked out below. Glacier Steps in the sun on 2026-12-26: the snow
 # at (217, 221, 227) to (230, 234, 241) had no shade left, and ice at (112, 212, 234) looked like a swimming pool, so both got
 # darker, and the ice less green.
@@ -249,7 +247,7 @@ BANDS = {
     "fairground": "#d8b083",
     "watch_hill": "#8d8a7c",
     "caldera": "#88483a",
-    "slag_works": "#83614c",
+    "slag_works": "#8e5a38",
 }
 
 # The maps whose ground is grass.
@@ -280,6 +278,18 @@ def usual(name):
 
 def own_kinds(name):
     """The kinds of ground that a map colors by its own rule, by their number in pack.py."""
+    if name == "slag_works":
+        ground = usual(name)["ground"]
+        oily = "#4a4036"
+        return {
+            1: ("Ground", mixed(ground, oily, 0.45)),
+            # The layers of the cliffs: slag gray, and pale dust on the ledges and tops.
+            5: ("Slate", "#605b5c"),
+            6: ("Basalt", "#958269"),
+            # Cracked slag crust, and dark oily earth: with the pale ash three grounds that keep apart.
+            8: ("Sandstone", "#76604f"),
+            9: ("Cobblestone", oily),
+        }
     if name != "watch_hill":
         return {}
     found = usual(name)

@@ -91,7 +91,7 @@ with open(f"{OUT}/prints.json") as file:
 Image.fromarray(cliffs.marks(H0 * W.GROW, PRINTS)[::-1]).save(f"{OUT}/marks.png", compress_level=1)
 # The ground as Roblox builds it, in points of 2 studs, and every second one of them.
 FINE = cliffs.built(H0 * W.GROW, PAINT == arena_export.ROCK, PRINTS) / W.GROW
-if KIND in ("water", "acid"):
+if KIND == "water":  # acid is tiles of its own (lava_tiles)
     pool = LOOK & (H0 < LEVEL)
     H0 = np.where(pool, H0, FINE[::2, ::2]).astype(np.float32)
     FINE = np.where(np.pad(np.repeat(np.repeat(pool[:-1, :-1], 2, 0), 2, 1), ((0, 1), (0, 1))), LEVEL, FINE)
@@ -413,18 +413,9 @@ def ground_material():
             sc = k.mix(foam, sc, lin("#f0faf8"))
             sh = k.noise(0.05, k.xyz(px, k.mul(py, 1.8), 0.0), 3)
             sr = 0.07
-        elif kind == "acid":
-            shore = k.attr("shore")
-            sc = k.mix(k.ramp(mid, 0.4, 0.62), lin("#bdf22a"), lin("#72b50c"))
-            sc = k.mix(k.mul(k.ramp(small, 0.58, 0.72), 0.7), sc, lin("#e4ff7a"))
-            bubble = k.inv(k.ramp(k.cells(1 / 24.0, warp), 0.0, 0.09))
-            sc = k.mix(k.mul(bubble, k.ramp(big, 0.45, 0.6), 0.7), sc, lin("#e6ff9a"))
-            foam = k.ramp(k.add(shore, k.mul(k.math("SUBTRACT", k.noise(0.06, p), 0.5), 1.8)), 0.62, 0.9)
-            sc = k.mix(foam, sc, lin("#ecffb8"))
-            sh = k.add(k.mul(k.noise(0.04, p, 3), 1.6), k.mul(foam, 1.0))
-            sr = 0.1
-            emit = k.mul(m, 0.28)
-            ecol = lin("#86d812")
+        elif kind == "acid":  # the dark floor under the tiles and the wet rim
+            sc = lin("#22330c")
+            sh, sr = k.noise(0.05, p, 3), 0.25
         elif kind == "lava":  # its crust: the lava itself is tiles of its own (lava_tiles)
             sc = k.mix(1.0, kinds[e.SECOND], lie(e.SECOND), "MULTIPLY")
             sh, sr = relief(k, materials[e.SECOND]), 0.9

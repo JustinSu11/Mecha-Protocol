@@ -407,6 +407,14 @@ def spill(land, wet, yards, taken):
     ring = np.abs(away - 40 - noise(120, 81) * 12 - noise(26, 82) * 8)
     crust = (ring < 11) & (noise(90, 83) + noise(30, 84) * 0.5 > 0.1)
     stains[crust] = arena_export.CRUST
+    # Large soft fields, so the three grounds keep apart: dark oily earth in wide reaches along the canals, and crusts of slag
+    # away from them.
+    wander = noise(60, 89) * 0.08
+    slag = noise(700, 71) + noise(180, 72) * 0.2 + wander
+    stains[(slag > 0.8) & (away > 110)] = arena_export.CRUST
+    oily = noise(560, 73) + noise(160, 74) * 0.2 + wander + np.clip(1 - away / 260, 0, 1) * 1.1
+    stains[oily > 1.15] = arena_export.PATCH
+    stains[oily > 1.4] = arena_export.GRAVEL
     random = np.random.default_rng(83)
     downhill = np.gradient(ndimage.gaussian_filter(away, 6), CELL)
     core, fringe = np.zeros_like(cells), np.zeros_like(cells)
@@ -418,7 +426,7 @@ def spill(land, wet, yards, taken):
     started = []
     for row, column in spots:
         x, y = axis[column], axis[row]
-        if len(started) == 80:
+        if len(started) == 30:
             break
         if math.hypot(x, y) > 2500 or any(math.dist((x, y), other) < 200 for other in started):
             continue
@@ -471,6 +479,30 @@ def spill(land, wet, yards, taken):
         window, east, north = cells_near(x, y, 110)
         floor(window, np.hypot(east, north) - 36)
     return stains, heaps
+
+
+def broken_banks(places, _, pool, taken, random):
+    """Here and there the bank of a canal is a broken wall of slag stones, so no canal ends in a clean line."""
+    axis = arena_places.AXIS
+    rim = ndimage.binary_dilation(pool, iterations=4) & ~ndimage.binary_dilation(pool, iterations=1) & ~taken
+    rim &= (
+        arena_export.noise((len(axis) - 1,) * 2, 190, 77)[
+            np.ix_(*[np.minimum(np.arange(len(axis)), len(axis) - 2)] * 2)
+        ]
+        > 0.5
+    )
+    spots = np.argwhere(rim)
+    put = np.empty((0, 2))
+    for row, column in spots[random.permutation(len(spots))]:
+        if len(put) == 260:
+            break
+        x, y = float(axis[column]), float(axis[row])
+        if math.hypot(x, y) > 2500 or (len(put) and np.hypot(*(put - (x, y)).T).min() < 17):
+            continue
+        put = np.r_[put, [(x, y)]]
+        size = random.uniform(0.5, 1.1) if len(put) % 5 else random.uniform(1.4, 2.0)
+        frame = Matrix.Translation((x, y, places.land.at(x, y))) @ Matrix.Rotation(random.uniform(0, 6.28), 4, "Z")
+        places.add(f"Rubble{random.integers(1, 4)}", frame, scale=[round(float(size), 3)] * 3)
 
 
 def heap(places, x, y, random):
@@ -605,6 +637,15 @@ def fill(name, land, kinds):
     random = np.random.default_rng(84)
     for x, y in heaps:
         heap(places, x, y, random)
+    if name == "slag_works":
+        broken_banks(places, wet & liquid, second, disks(around_lifts, 20) | (land["road"] > ROAD_EDGE), random)
+        # The burnt trees in unlike sizes.
+        for thing in fixed:
+            if thing["kind"] == "tree":
+                x, y = thing["at"][:2]
+                thing["scale"] = [(0.12, 0.17, 0.23, 0.31)[int(abs(x * 7.3 + y * 3.1)) % 4]] * 3
+        with open(run + "fixed.json", "w") as file:
+            json.dump(fixed, file, separators=(",", ":"))
     arena_places.put_road_stones(places, land["faces"], kind)
     arena_places.put_fallen(places, blocks=(), free=dry & ~wet)
     arena_places.put_cliffs(places, dry)

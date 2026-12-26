@@ -141,6 +141,16 @@ STOPS = {
             (("engine", "old_ochre"), ("tankcar", "rusted")),
             (("dumper", "old_ochre"), ("transformer", "old_slate"), ("dumper", "rusted", "flat")),
         ),
+        (  # the tank farm with its pipes
+            (("silo", "old_bone"), ("tall_tank", "rusted"), ("silo", "old_sage")),
+            (("pipes", "rusted"), ("cooler", "old_teal"), ("pipes", "old_bone"), ("pump", "ochre")),
+            (("tankcar", "old_slate"), ("tankcar", "rusted"), ("truck", "old_ochre")),
+        ),
+        (  # the loading yard
+            (("mast_crane", "ochre"), ("transformer", "old_slate")),
+            (("barn", "brick"), ("transformer", "rusted"), ("cabin", "old_sage"), ("cooler", "old_bone")),
+            (("engine", "rusted"), ("opencar", "old_slate"), ("opencar", "rusted", "flat")),
+        ),
     ),
 }  # fmt: skip
 # In meters: between two things of a row, how wide the road between the houses and what is parked is, and how far its trodden ground
