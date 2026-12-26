@@ -41,6 +41,9 @@ local INSIDE = 6000
 local TOP = 0.07
 -- Signs keep this many pixels between each other and to the sides of the screen. Their rims take six of them.
 local GAP = 18
+-- So many signs on the screen say their name, the next place's and the closest ones. The others show only their icon: with eleven names in
+-- one view, critics saw a wall of labels in front of the arena (2026-12-26).
+SiteBeams.NAMED = 3
 -- The next place stays the next one until another is this much closer, or two lights would swap back and forth between two places.
 local CLOSER = 0.85
 
@@ -133,12 +136,8 @@ function SiteBeams.isInside(nearest: number): boolean
 	return nearest < INSIDE
 end
 
--- Where on the screen, from left to right, the middle of a sign goes whose light is at `x`: all of it is on the screen. Nil if
--- the light isn't, and then there is no sign.
-function SiteBeams.column(x: number, wide: number, screen: number): number?
-	if x < 0 or x > screen then
-		return nil
-	end
+-- Where on the screen, from left to right, the middle of a sign goes whose light is at `x`: all of it is on the screen.
+function SiteBeams.column(x: number, wide: number, screen: number): number
 	return math.clamp(x, GAP + wide / 2, screen - GAP - wide / 2)
 end
 

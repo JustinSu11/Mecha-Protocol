@@ -146,6 +146,9 @@ type Light = {
 	width: number,
 	strength: number,
 	isNext: boolean,
+	-- How much larger or smaller than on a screen 900 high its sign is, and whether the name shows beside the icon.
+	size: number,
+	isNamed: boolean?,
 }
 
 -- A plate in the color of the place with its icon and its name.
@@ -250,6 +253,7 @@ local function read(foot: BasePart): Light
 		width = 0,
 		strength = -1,
 		isNext = false,
+		size = 1,
 	}
 end
 
@@ -289,18 +293,25 @@ local function show(light: Light, distance: number, isNext: boolean, isInside: b
 	end
 	local board = light.sign
 	if board then
-		local size = math.max(screen / 900, SMALLEST) * (if isNext then NEXT_SIGN else 1)
-		local wide = board:GetAttribute("Wide") :: number
+		light.size = math.max(screen / 900, SMALLEST) * (if isNext then NEXT_SIGN else 1)
 		board.Enabled = strength > 0 and isInside
-		board.Size = UDim2.fromOffset(math.round(wide * size), math.round(SIGN * size))
 		board.StudsOffsetWorldSpace = Vector3.new(0, Rules.signHeight(distance), 0)
 	end
 end
 
--- `light` is where the sign's light is on the screen, from left to right.
-type Shown = { board: BillboardGui, far: number, light: number, spot: Rules.Sign }
+-- The sign with its name, or only its icon.
+local function name(board: BillboardGui, isNamed: boolean)
+	local plate = board:FindFirstChild("Plate") :: Frame
+	local label, icon = plate:FindFirstChild("PlaceName") :: TextLabel, plate:FindFirstChild("Icon") :: Frame
+	label.Visible = isNamed
+	icon.Position = if isNamed then UDim2.new(0, 8, FREE, 0) else UDim2.fromScale(FREE, FREE)
+end
 
--- Keeps the signs apart and on the screen. The next place's sign comes first, then the closest ones.
+-- `x` and `y` are where the foot of a sign is on the screen.
+type Shown = { light: Light, board: BillboardGui, far: number, x: number, y: number }
+
+-- Keeps the signs apart and on the screen. The next place's sign comes first, then the closest ones. Only the first few have a
+-- name.
 local function arrange(lights: { [Instance]: Light }, camera: Camera)
 	local screen = camera.ViewportSize
 	local signs: { Shown } = {}
@@ -308,19 +319,13 @@ local function arrange(lights: { [Instance]: Light }, camera: Camera)
 		local board = light.sign
 		if board and board.Enabled then
 			local at = camera:WorldToViewportPoint(light.foot.Position + board.StudsOffsetWorldSpace)
-			local wide, high = board.Size.X.Offset, board.Size.Y.Offset
-			local x = if at.Z > 0 then Rules.column(at.X, wide, screen.X) else nil
+			local isSeen = at.Z > 0 and at.X >= 0 and at.X <= screen.X
 			-- Not `Enabled`, which `show` sets: the two would switch it back and forth.
-			local plate = board:FindFirstChild("Plate") :: Frame?
-			if plate then
-				plate.Visible = x ~= nil
-			end
-			if x then
-				local spot = { x = x, y = at.Y, wide = wide, high = high }
-				table.insert(
-					signs,
-					{ board = board, far = if light.isNext then 0 else at.Z, light = at.X, spot = spot }
-				)
+			local plate = board:FindFirstChild("Plate") :: Frame
+			plate.Visible = isSeen
+			if isSeen then
+				local far = if light.isNext then 0 else at.Z
+				table.insert(signs, { light = light, board = board, far = far, x = at.X, y = at.Y })
 			end
 		end
 	end
@@ -329,11 +334,20 @@ local function arrange(lights: { [Instance]: Light }, camera: Camera)
 	end)
 	local spots: { Rules.Sign } = {}
 	for index, sign in signs do
-		spots[index] = sign.spot
+		local light, isNamed = sign.light, index <= Rules.NAMED
+		if light.isNamed ~= isNamed then
+			light.isNamed = isNamed
+			name(sign.board, isNamed)
+		end
+		local wide = if isNamed then sign.board:GetAttribute("Wide") :: number else SIGN
+		wide = math.round(wide * light.size)
+		spots[index] =
+			{ x = Rules.column(sign.x, wide, screen.X), y = sign.y, wide = wide, high = math.round(SIGN * light.size) }
 	end
 	for index, y in Rules.rows(spots, screen.Y) do
-		local spot = spots[index]
-		signs[index].board.SizeOffset = Vector2.new((spot.x - signs[index].light) / spot.wide, (spot.y - y) / spot.high)
+		local spot, sign = spots[index], signs[index]
+		sign.board.Size = UDim2.fromOffset(spot.wide, spot.high)
+		sign.board.SizeOffset = Vector2.new((spot.x - sign.x) / spot.wide, (spot.y - y) / spot.high)
 	end
 end
 
