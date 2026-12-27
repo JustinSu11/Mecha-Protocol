@@ -832,48 +832,67 @@ def ribs(seed, high):
 
 
 def plates(seed, high):
-    """Torn plates of a hull that stand half sunk in the sand, each bent, with a ragged upper edge and welded strips."""
+    """Three pieces of a hull that stand half sunk in the sand and lean back: a dark shell with a torn upper edge, plates of paint on its
+    outside with gaps between them, and frames on its inside that go on past the tear.
+
+    One bent sheet of a single color was a flat brown cut-out in Roblox wherever its front lay in the shade (hero, 2026-12-27). The plates
+    of the wing in the sand in Mad Max (mm-02 in critic/SOURCES.txt) show what holds up from far away."""
 
     def make():
         t = Tree(seed)
         r, H = t.r, high
-        for number, (x, y, turned, size) in enumerate(
-            ((0, 0, 0.1, 1.0), (H * 1.25, H * 0.5, 0.9, 0.66), (-H * 1.1, -H * 0.45, -0.7, 0.5))
+        for x, y, turned, size, lean in (
+            (0, 0, 0.1, 1.0, 0.5),
+            (H * 1.0, H * 1.05, 3.5, 0.78, 0.8),  # it looks the other way, so both sides of the group have one in the light
+            (-H * 1.15, -H * 0.5, -0.6, 0.55, 1.0),
         ):
-            tall, wide, lean = H * size, H * size * 1.5, r.uniform(0.25, 0.6)
+            tall, wide = H * 1.35 * size, H * 1.7 * size
             along = Vector((math.cos(turned), math.sin(turned), 0))
             back = Vector((-along.y, along.x, 0))
-            middle = Vector((x, y, 0))
-            columns, rows = 9, 5
-            top = [tall * r.uniform(0.6, 1.05) for _ in range(columns)]
+            up = (Vector((0, 0, 1)) + back * lean).normalized()
+            out = along.cross(up).normalized()  # to the front, and a little to the sky
+            foot = Vector((x, y, -H * 0.16))
+            columns = 4
+            rows = (0.5, 0.95) if size < 0.9 else (0.33, 0.7, 0.96)
+            top = [r.uniform(0.62, 1.0) for _ in range(columns + 1)]
 
-            def at(i, k, out=0.0):
-                u, v = i / (columns - 1) - 0.5, k / (rows - 1)
-                z = -H * 0.12 + (top[i] + H * 0.12) * v
-                belly = back * (lean * z + H * 0.32 * size * (u * u * 2 - 0.2) + out)
-                return middle + along * u * wide + belly + Vector((0, 0, z))
+            def at(u, v, off=0.0):
+                bow = wide * 0.26 * (0.25 - (u - 0.5) ** 2)
+                return foot + along * (u - 0.5) * wide + up * v * tall + out * (bow + off)
 
-            thick = H * 0.045
-            front = [at(i, k) for k in range(rows) for i in range(columns)]
-            behind = [at(i, k, thick) for k in range(rows) for i in range(columns)]
-            n = len(front)
-            faces = []
-            for k in range(rows - 1):
-                for i in range(columns - 1):
-                    a = k * columns + i
-                    faces.append([a, a + 1, a + columns + 1, a + columns])
-                    faces.append([n + a + 1, n + a, n + a + columns, n + a + columns + 1])
-            edge = [i for i in range(columns)] + [k * columns + columns - 1 for k in range(1, rows)]
-            edge += [(rows - 1) * columns + i for i in range(columns - 2, -1, -1)] + [
-                k * columns for k in range(rows - 2, 0, -1)
-            ]
-            for a, b in zip(edge, edge[1:] + edge[:1]):
-                faces.append([b, a, n + a, n + b])
-            t.add("rust", front + behind, faces)
-            for i in (1, 4, 7):  # strips that held the plates, a little past the torn edge
-                path = [at(i, k, -thick) for k in range(rows)]
-                path.append(path[-1] + Vector((r.uniform(-0.1, 0.1) * H, 0, H * 0.12 * size)))
-                t.tube(path, [H * 0.04] * 5 + [H * 0.025], 5, role="rib")
+            def slab(role, four, low, high_):
+                """A plate with six sides, from `low` to `high_` over the shell."""
+                corners = [at(u, v, low) for u, v in four] + [at(u, v, high_) for u, v in four]
+                sides = [[k, (k + 1) % 4, 4 + (k + 1) % 4, 4 + k] for k in range(4)]
+                t.add(role, corners, [[4, 5, 6, 7], [3, 2, 1, 0], *sides])
+
+            thick = H * 0.05
+            for i in range(columns):
+                a, b = i / columns, (i + 1) / columns
+                peak = (top[i] + top[i + 1]) / 2 + r.uniform(-0.1, 0.12)
+                m = (a + b) / 2  # each strip of the shell ends in a tooth
+                slab("rust", ((a, 0), (m, 0), (m, peak), (a, top[i])), -thick, 0)
+                slab("rust", ((m, 0), (b, 0), (b, top[i + 1]), (m, peak)), -thick, 0)
+                low = 0.02
+                for row, share in enumerate(rows):
+                    end = min(top[i], top[i + 1], peak) * share
+                    gone = r.random() < (0.0, 0.1, 0.3)[row]
+                    if not gone:
+                        lift = thick * r.uniform(0.7, 1.5)
+                        role = "leaf3" if (i + row) % 5 == 3 else "hull"
+                        slab(role, ((a + 0.012, low), (b - 0.012, low), (b - 0.02, end - 0.015), (a + 0.02, end - 0.015)), 0.02, lift)
+                    low = end + 0.015
+                if i % 2 == 0:  # what is left of its inner wall, between the frames
+                    end = min(top[i], top[i + 1]) * r.uniform(0.55, 0.85)
+                    wall = ((b - 0.03, 0.03), (a + 0.03, 0.03), (a + 0.03, end), (b - 0.03, end * 0.8))
+                    slab("hull" if i else "leaf3", wall, -thick, -thick * 1.7)
+            for i in range(columns + 1):  # frames
+                u = min(max(i / columns, 0.03), 0.97)
+                more = top[i] + r.uniform(0.02, 0.2)
+                path = [at(u, v, -thick * 1.8) for v in (0, more * 0.5, more)]
+                t.tube(path, [H * 0.05, H * 0.045, H * 0.03], 5, role="rib")
+            for v in (0.24, 0.5):
+                t.tube([at(u, v, -thick * 1.7) for u in (0.0, 0.33, 0.66, 1.0)], [H * 0.035] * 4, 5, role="rib")
         return t.meshes()
 
     return make
@@ -960,7 +979,7 @@ COLORS = {
         "snow": "#c99be4",
         "leaves": _crystal,
     },
-    "coral": {"rib": "#cfae98", "rust": "#bd7a62", "leaves": _coral},
+    "coral": {"rib": "#cfae98", "rust": "#bd7a62", "hull": "#e08a34", "leaves": _coral},
 }
 
 

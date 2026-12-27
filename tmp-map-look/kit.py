@@ -554,6 +554,9 @@ def main():
     base, used = json.loads(has["list"]), {place["piece"] for place in pieces["fixed"]}
     # The landmarks and big wrecks that only other maps have stay out.
     models = [model for model in base["models"] if model["group"] != "fixed" or model["name"] in used]
+    # A place that this map has in a version of its own (dry_wrecks.py) comes only once, or the game could pick the shared one.
+    places = {model["name"] for model in pieces["models"] if model["group"] == "module"}
+    models = [model for model in models if model["group"] != "module" or model["name"] not in places]
     known = {model["name"] for model in models} | {model["name"] for model in pieces["models"]}
     assert used <= known, used - known
     models = [model for model in models if model["group"] != "edge"] + pieces["models"]

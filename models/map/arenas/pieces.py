@@ -22,6 +22,7 @@ import arena_export
 import arena_far
 import arena_places
 import camps
+import dry_wrecks
 import edges
 import flora
 import giants
@@ -375,6 +376,7 @@ def main(name):
     rills.add(name)
     edges.add(name)
     lift_rocks.add(name)
+    dry_wrecks.add(name)
     told = ", ".join(f"{k}: {a} meshes, {b} triangles" for k, (a, b) in count.items())
     print(name, len(fixed), "things,", len(blocks), "blocks in low gaps,", told)
 
