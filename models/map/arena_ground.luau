@@ -139,6 +139,27 @@ local SHOWS = {
 		else "Sand",
 	LeafyGrass = if KINDS[1].material == Enum.Material.LeafyGrass then nil else "Gravel",
 }
+-- Sharper pictures for the maps after The Mechyard (models/map/arenas/pictures.py): ledges, cracks and stones of 5 to 60 studs with
+-- their light painted in, because a normal map does nothing in the shade. Until they're uploaded, these maps have the ones above.
+local SHARP = {
+	Cliff = { 0, 0 },
+	Earth = { 0, 0 },
+	Snow = { 0, 0 },
+	Meadow = { 0, 0 },
+}
+-- Which of them a material shows there, and how many studs one covers. No two kinds of rock are alike in size, so their layers
+-- don't line up.
+local SHARPER = {
+	Rock = { "Cliff", 240 },
+	Slate = { "Cliff", 208 },
+	Basalt = { "Cliff", 224 },
+	Limestone = { "Cliff", 232 },
+	Sand = { "Earth", 240 },
+	Ground = { "Earth", 290 },
+	Snow = { if KINDS[1].material == Enum.Material.Snow then "Snow" else "Earth", 260 },
+	Grass = { "Meadow", 220 },
+	LeafyGrass = { if KINDS[1].material == Enum.Material.LeafyGrass then "Meadow" else "Earth", 240 },
+}
 -- The yard's own dirt (models/map/arena_materials.luau): color, normal and roughness.
 local DIRT = { 138594951876413, 116356885889742, 77770858762318 }
 -- Rock lies in layers that wave a little: from the bottom up, how thick each is in studs. No two are as thick, and a quarter of a
@@ -1006,6 +1027,26 @@ local function textures()
 		variant.NormalMap = `rbxassetid://{normal}`
 		variant.RoughnessMap = `rbxassetid://{DIRT[3]}`
 		variant.StudsPerTile = STUDS[name]
+		MaterialService:SetBaseMaterialOverride(material, variant.Name)
+	end
+	for name, look in if Map.kinds then SHARPER else {} do
+		local picture = SHARP[look[1]]
+		if picture[1] == 0 then
+			continue
+		end
+		local material = (Enum.Material :: any)[name]
+		local variant = MaterialService:FindFirstChild(`YardTerrain{name}`)
+		if not variant then
+			variant = Instance.new("MaterialVariant")
+			variant.Name, variant.BaseMaterial, variant.Parent = `YardTerrain{name}`, material, MaterialService
+		end
+		-- Layers stay level only if the picture isn't turned from tile to tile.
+		variant.MaterialPattern = if look[1] == "Cliff"
+			then Enum.MaterialPattern.Regular
+			else Enum.MaterialPattern.Organic
+		variant.ColorMap, variant.NormalMap = `rbxassetid://{picture[1]}`, `rbxassetid://{picture[2]}`
+		variant.RoughnessMap = `rbxassetid://{DIRT[3]}`
+		variant.StudsPerTile = look[2]
 		MaterialService:SetBaseMaterialOverride(material, variant.Name)
 	end
 end
