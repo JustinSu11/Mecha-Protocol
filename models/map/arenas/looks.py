@@ -103,7 +103,7 @@ LOOKS = {
 # is. Critics later asked for calmer colors, and step by step three maps became the same brown desert. So these come from the
 # approved pictures: only change one if it moves toward them.
 GROUND = {
-    "dry_dock": dict(ground="#c97e8e", road="#94626c", rock="#9c5054"),  # rose salt sand under rose red rock
+    "dry_dock": dict(ground="#c28690", road="#a06c70", rock="#c87c76"),  # dusty rose sand under salmon rose rock
     # Snow that mechs packed hard is blue-gray, one hue with the snow beside it. A warm gray road looked cut out of paper.
     "glacier": dict(ground="#cbdae5", road="#869ab4", rock="#8ca7bb"),
     # Calm blue-green moss, dusty olive ways, violet rock.
@@ -175,7 +175,7 @@ LEDGES = {"caldera": "#877874", "glacier": "#e3ecf3", "slag_works": "#847e57"}
 # Crystals and coral get a little higher, since they say which map this is.
 GROWN = {"crystal": 0.32, "coral": 0.34, "green": 0.27}
 PLANTS = {
-    "dry_dock": ("#d9bd86", "#a2977a", "#b9a79a"),
+    "dry_dock": ("#d8ae8a", "#94685c", "#705048"),  # dry bushes: a dark foot, pale tips
     "glacier": ("#d6cdb4", "#929bab", "#6f6a6c"),
     "crevasse": ("#c4ad52", "#47806f", "#d0c4b4"),
     "fairground": ("#d6c069", "#6e5890", "#7a6853"),
@@ -202,14 +202,23 @@ LEFT = dict.fromkeys((*PICTURES, "Fabric", "Limestone", "Pavement", "Asphalt"), 
 # those from Roblox on 2026-12-26: there every cliff was a single color, darker and colder than approved.
 MEASURED = {
     "dry_dock": {
-        "Rock": [142, 90, 80],
-        # The dark and the pale layer hardly leave the rock's color, as on the approved picture. Twice as bright, they were stripes of
-        # paint with hard edges (measured in Roblox on 2026-12-26).
-        "Slate": [127, 78, 71],
-        "Limestone": [161, 108, 94],
-        "Basalt": [160, 105, 98],
-        # Dry salt at 85 % of white. Any brighter, it looked like spilled paint.
-        "Snow": [163, 144, 143],
+        # One family of warm salmon rose, as on the approved picture: sunlit about (215, 135, 130) in Roblox, shade about half
+        # as bright. At [142, 90, 80] the cliffs came out maroon (104, 60, 59) and nearly black in the shade.
+        "Rock": [210, 130, 124],
+        # Slightly darker red layers and pale rosy tops, close enough to the rock that they are no stripes of paint.
+        "Slate": [190, 112, 112],
+        "Limestone": [220, 148, 140],
+        "Basalt": [224, 162, 158],
+        # The ground, neighbors within a tenth of each other: dusty rose on open ground, a little darker in the old channels,
+        # a darker worn way, pale dry sand in the loose places, coarse red scree below the cliffs.
+        "Sand": [140, 89, 95],
+        "Ground": [133, 83, 88],
+        "Mud": [122, 76, 78],
+        "Salt": [130, 82, 84],
+        "Sandstone": [152, 102, 102],
+        "Cobblestone": [134, 72, 68],
+        # The salt crust, only a step paler than the dry sand around it, or it is a blob of white paint.
+        "Snow": [160, 124, 123],
     },
     "crevasse": {
         "Rock": [94, 80, 110],
@@ -333,7 +342,7 @@ def mixed(a, b, share):
 # The layers in the cliffs that have another color than the rock, as the orange ones of the first map, so a map isn't two colors.
 # usual() brings them half way to the rock, or every cliff looks like a cake with the same two layers.
 BANDS = {
-    "dry_dock": "#c98784",
+    "dry_dock": "#d89690",
     "glacier": "#96b9f0",
     "crevasse": "#857788",
     "fairground": "#d8b083",

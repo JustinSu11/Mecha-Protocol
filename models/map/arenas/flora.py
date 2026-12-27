@@ -939,7 +939,8 @@ _autumn = [("#b5592a", "#d08a3e"), ("#8f3530", "#b5523c"), ("#b8943a", "#d8b458"
 # A fifth duller than the landmark's, so the one in the middle stays special.
 _crystal = [("#c99be4", "#ae80d8"), ("#d8a2dc", "#bc86d4"), ("#b9a0e8", "#9e84da")]
 # Bone, dusty rose and faded orange, each as (middle, foot, tip) of one soft gradient.
-_coral = [("#c2a48c", "#ad8d78", "#d1b8a2"), ("#bd807c", "#a66c6e", "#cb958c"), ("#c48562", "#ab7058", "#d29c78")]
+# (middle, foot, tips): a dark foot and light tips, or a colony is one flat shape.
+_coral = [("#b0806a", "#684640", "#e8c8b4"), ("#ac6264", "#663840", "#e4a8a0"), ("#bc7450", "#6e4034", "#eab894")]
 _green = [("#3d6a28", "#54933a", "#81b650"), ("#346238", "#468543", "#6da44e")]
 COLORS = {
     "autumn": {"wood": "#6b4330", "leaf": _autumn[0][0], "leaf2": _autumn[0][1], "leaves": _autumn},

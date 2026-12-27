@@ -379,6 +379,49 @@ def wreckage(land, faces, free):
     return placed, groups
 
 
+def reefs_at_shores(places, land, ground, taken):
+    """Dead coral and dry bushes in groups on the old sea bed around the salt pans, as colonies stood along the banks of a
+    lagoon (Shark Bay, Australia): a large one in the middle, smaller ones close around it, some broken and lying. Gives
+    the corals as trees of open.json; the bushes go to `places`."""
+    random = np.random.default_rng(94)
+    axis = arena_places.AXIS
+    off = ndimage.distance_transform_edt(~land["second"]) * CELL
+    shore = (off > 24) & (off < 60) & (land["h"] < LEVEL["dry_dock"] + 6) & (land["slope"] < 16)
+    shore &= (ground.road > ROAD_EDGE + 16) & ~disks(taken, 24)
+    spots = np.argwhere(shore)
+    spots = spots[random.permutation(len(spots))]
+    hearts, placed = [], []
+    for row, column in spots:
+        if len(hearts) >= 24:
+            break
+        heart = (axis[column], axis[row])
+        if any(math.dist(heart, other) < 230 for other in hearts):
+            continue
+        hearts.append(heart)
+        main = int(random.integers(3))
+        for number in range(int(random.integers(9, 14))):
+            far = 0 if number == 0 else random.uniform(10, 38)
+            way = random.uniform(0, 6.28)
+            a, b = heart[0] + far * math.cos(way), heart[1] + far * math.sin(way)
+            r, c = (int(np.clip((v + RADIUS) / CELL, 0, len(axis) - 1)) for v in (b, a))
+            if land["second"][r, c] or land["slope"][r, c] > 22:
+                continue
+            turned = Matrix.Rotation(random.uniform(0, 6.28), 4, "Z")
+            if number % 2:  # a dry bush between them
+                frame = Matrix.Translation((a, b, ground.at(a, b) - 0.6)) @ turned
+                places.add(f"Brush{1 + number % 4 // 2}", frame, scale=[round(float(random.uniform(1.4, 2.8)), 2)] * 3)
+                continue
+            size = 0.34 if number == 0 else float(random.uniform(0.1, 0.24))
+            lies = number % 6 == 4
+            if lies:  # broken off and fallen over
+                turned = turned @ Matrix.Rotation(random.uniform(1.25, 1.55), 4, "X")
+            frame = Matrix.Translation((a, b, ground.at(a, b) - (0.5 if lies else 2))) @ turned
+            which = main if random.random() < 0.75 else int(random.integers(3))
+            placed.append(S.entry(f"Tree:coral:{which}", frame, "tree", (size,) * 3))
+    print("dry_dock", len(hearts), "colonies around the salt pans,", len(placed), "corals")
+    return placed
+
+
 def gathered(places, ground, anchors):
     """Loose stones of Dry Dock lie in groups, never sprinkled or in a row: seven of ten move to within 40 studs of the game of
     a rock, a wreck or a reef (`anchors`: x, y, how wide around), in three sizes, a third of each in the sand."""
@@ -2095,6 +2138,7 @@ def fill(name, land, kinds):
         gathered(places, ground, anchors)
         standing_ = [(x, y, far + 8) for x, y, far in things] + [(x, y, 250) for x, y, *_ in ground.sites]
         saltpans(land, standing_, ground.pads)
+        groves += reefs_at_shores(places, land, ground, standing_)
         rows = lambda p: int(np.clip((p + RADIUS) / CELL, 0, len(arena_places.AXIS) - 1))
         places.fixed = [
             p

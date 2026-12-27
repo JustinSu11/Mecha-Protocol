@@ -93,7 +93,7 @@ def drifted(salt):
     return salt & there & ~ridges
 
 
-def sea_floor(salt, pads, sites):
+def sea_floor(salt, pads, sites, height, slope):
     """What the sea left on the ground of Dry Dock, as kinds of ground for each cell: channels of damp sand that wind toward the
     arch, with bars of coral gravel on their banks, a pale rim around the salt, and old shorelines in ripples around that. Large
     soft shapes, so the sand isn't one flat pink."""
@@ -138,6 +138,13 @@ def sea_floor(salt, pads, sites):
     # Each place has a yard of the roads' earth under it, with a ragged rim, so it shows from the air and from far.
     for place in sites:
         kind[np.hypot(x - place[0], y - place[1]) + noise(90, 81) * 34 + noise(30, 82) * 12 < 200] = arena_export.RUT
+    # Coarse red scree fans out below the cliffs, further in some places than in others, only where it is flat enough for
+    # Roblox's cobbles.
+    high, steep = arena_export.middles(height), arena_export.middles(slope)
+    cliff = (steep > 36) & (ndimage.maximum_filter(high, 25) - ndimage.minimum_filter(high, 25) > 44)
+    below = ndimage.distance_transform_edt(~cliff) * arena_export.CELL
+    scree = (below < 26 + noise(90, 83) * 16 + noise(24, 84) * 9) & (steep < 22)
+    kind[scree & (high < ndimage.maximum_filter(high, 41) - 20)] = arena_export.GRAVEL
     for place in pads:
         kind[np.hypot(x - place[0], y - place[1]) < arena_export.LIFT + 60] = 0
     kind[cells] = 0
@@ -576,7 +583,7 @@ def main(name):
     if name == "slag_works":  # no dark rim: its bank is a crust of salt (spill() in open_ground.py)
         land["shore"] = np.zeros_like(land["shore"])
     if name == "dry_dock":  # before what is placed, so footprints take the color of the ground under them
-        land["stains"] = sea_floor(second, pads, ground["sites"])
+        land["stains"] = sea_floor(second, pads, ground["sites"], height, slope)
     if name == "glacier":  # a rim of rime, so the ice doesn't end against the snow in a hard line
         land["stains"] = np.where(open_ground.bank(second), arena_export.CRUST, 0).astype(np.uint8)
     land = open_ground.fill(name, land, look["kinds"])
