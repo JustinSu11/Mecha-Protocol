@@ -44,7 +44,7 @@ elif pool:
     def painted(key, color):
         global text
         text, count = re.subn(
-            r"(\bpool = \{[^\n]*\n?[^\n]*?\b%s = (?:\{ color = )?)Color3\.fromRGB\([^)]*\)" % key,
+            r"(\bpool = \{(?s:.*?)\b%s = (?:\{ color = )?)Color3\.fromRGB\([^)]*\)" % key,
             lambda found: found[1] + "Color3.fromRGB(%d, %d, %d)" % tuple(color),
             text,
         )
