@@ -1634,26 +1634,32 @@ def chalk_green(places, land, kind, free, things, trees):
 
 
 def chalk_flowers(places, land, fits, pads):
-    """Wildflowers in drifts in the meadows (litter.py): long soft bands of one kind each, poppies, ox-eye daisies or yellow
-    flowers, with calm grass between them."""
+    """Wildflowers in a few large drifts of one kind each, as in the superbloom of the Carrizo Plain
+    (https://en.wikipedia.org/wiki/Carrizo_Plain) and the poppy fields of Provence: dense in the middle, thinning out into the
+    grass at a soft edge, none between the drifts and none near the places of the wrecks."""
     random = np.random.default_rng(69)
-    drifts_, placed, count = [], [], 0
-    for _ in range(4000):
-        if len(drifts_) == 70:
+    drifts_, placed = [], []
+
+    def open_(x, y):
+        return fits(x, y) and pads.query((x, y))[0] > 140 and np.hypot(*(land.sites[:, :2] - (x, y)).T).min() > 340
+
+    for _ in range(6000):
+        if len(drifts_) == 13:
             break
-        spot = random.uniform(-RADIUS + 150, RADIUS - 150, 2)
-        if not seen_from(spot[None], pads)[0] or not fits(*spot):
+        spot = random.uniform(-RADIUS + 250, RADIUS - 250, 2)
+        if not seen_from(spot[None], pads)[0] or not open_(*spot):
             continue
-        if any(math.dist(spot, other) < 210 for other in drifts_):
+        if any(math.dist(spot, other) < 560 for other in drifts_):
             continue
         which = len(drifts_) % 3
         drifts_.append(spot)
         way = random.uniform(0, math.pi)
-        for k in range(int(random.integers(7, 16))):
-            along_, across = random.normal(0, 55), random.normal(0, 15)
+        for _ in range(300):
+            along_, across = random.normal(0, 105), random.normal(0, 48)
             x = spot[0] + along_ * math.cos(way) - across * math.sin(way)
             y = spot[1] + along_ * math.sin(way) + across * math.cos(way)
-            if not fits(x, y) or pads.query((x, y))[0] < 140 or any(math.dist((x, y), other) < 16 for other in placed):
+            out = math.hypot(along_ / 105, across / 48)  # how far out in the drift, about 1 for most
+            if not open_(x, y) or any(math.dist((x, y), other) < 18 + 8 * out for other in placed):
                 continue
             placed.append((x, y))
             rise = [
@@ -1663,13 +1669,9 @@ def chalk_flowers(places, land, fits, pads):
             tilt = Vector((-rise[0], -rise[1], 1)).to_track_quat("Z", "Y").to_matrix().to_4x4()
             frame = Matrix.Translation((x, y, land.at(x, y) - 0.4)) @ tilt
             frame = frame @ Matrix.Rotation(random.uniform(0, 6.28), 4, "Z")
-            places.add(
-                f"Meadow{4 + which}",
-                frame,
-                scale=[round(float(random.uniform(0.75, 1.15) * litter.MEADOW_GROWN), 3)] * 3,
-            )
-            count += 1
-    return count
+            size = float(np.clip(1.25 - 0.28 * out + random.uniform(-0.1, 0.1), 0.55, 1.25))
+            places.add(f"Meadow{4 + which}", frame, scale=[round(size * litter.MEADOW_GROWN, 3)] * 3)
+    return len(placed)
 
 
 def chalk_hedges(places, land, fits, pads):

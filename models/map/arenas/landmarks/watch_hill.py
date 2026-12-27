@@ -825,9 +825,136 @@ def village(w):
     w.tracks([(-280, 130, 0), (-180, 122, 0), (-108, 196, 0)], 34, 11)
 
 
+# --- the ruin of the observatory around it -----------------------------------------------------------------------------------
+
+# The way up the hill (TRACK_UP in open_ground.py): nothing is laid across it.
+WAY_UP = ((880, 38), (855, 52), (860, 68), (870, 84), (800, 86), (650, 94), (535, 100), (545, 116), (565, 132), (590, 150), (390, 150), (270, 150), (160, 162), (70, 185))
+
+
+def off_way(x, y):
+    pts = [Vector((far * math.cos(math.radians(a)), far * math.sin(math.radians(a)), 0)) for far, a in WAY_UP]
+    p = Vector((x, y, 0))
+    near = 1e9
+    for a, b in zip(pts, pts[1:]):
+        t = max(0.0, min(1.0, (p - a).dot(b - a) / (b - a).length_squared))
+        near = min(near, (p - a - (b - a) * t).length)
+    return near
+
+
+def cut_stone(w, kind, frame, size, jitter=0.12):
+    """A dressed stone that has lost its edges: six corners, none square, and a chamfer around its top."""
+    r = w.random
+    x, y, z = (v / 2 for v in size)
+    foot = ((-1, -0.7), (0, -1), (1, -0.75), (1, 0.7), (0, 1), (-1, 0.75))
+    verts = []
+    for high, inset in ((-z, 1.0), (z * 0.55, 1.0), (z, 0.82)):
+        for u, v in foot:
+            verts.append(frame @ Vector((u * x * inset * (1 + r.uniform(-jitter, jitter)), v * y * inset * (1 + r.uniform(-jitter, jitter)), high * (1 + r.uniform(-jitter, jitter)))))
+    faces = []
+    for low_ in (0, 6):
+        for k in range(6):
+            a, b = low_ + k, low_ + (k + 1) % 6
+            faces += [(a, b, b + 6), (a, b + 6, a + 6)]
+    faces += [(12, 12 + k, 13 + k) for k in range(1, 5)]
+    raw(w, kind, verts, faces)
+
+
+def ground(w, x, y):
+    return Vector((x, y, w.ground_at(x, y)))
+
+
+def terraces(w):
+    """Old retaining walls of dry stone along the slopes, as under the fields of Machu Picchu
+    (https://en.wikipedia.org/wiki/Machu_Picchu): three broken rings, low enough to step over."""
+    r = w.random
+    for far, arcs in ((300, ((15, 70), (150, 215), (255, 330))), (420, ((-25, 40), (100, 140), (185, 262), (290, 325))), (545, ((5, 62), (122, 190), (215, 250), (300, 350)))):
+        for start, end in arcs:
+            a = math.radians(start)
+            while a < math.radians(end):
+                long = r.uniform(12, 19)
+                wobble = far + 14 * math.sin(a * 7 + far)
+                x, y = wobble * math.cos(a), wobble * math.sin(a)
+                a += long / far
+                if off_way(x, y) < 45 or r.random() < 0.1:
+                    continue
+                way = Vector((-math.sin(a), math.cos(a), 0))
+                left, right = ground(w, *(Vector((x, y, 0)) - way * long / 2).xy), ground(w, *(Vector((x, y, 0)) + way * long / 2).xy)
+                if abs(left.z - right.z) > 9:
+                    continue
+                middle = (left + right) / 2
+                frame = Matrix.Translation(middle) @ (right - left).to_track_quat("X", "Z").to_matrix().to_4x4()
+                high = r.uniform(8, 12)
+                cut_stone(w, "bed", frame @ move(0, 0, high * 0.3), (long * 1.02, 10, high))
+                if r.random() < 0.6:  # the cap stones that are still there
+                    cut_stone(w, "granite", frame @ move(r.uniform(-2, 2), 0, high * 0.8 + 1) @ turn(r.uniform(-9, 9)), (long * r.uniform(0.6, 0.95), 9, 3))
+                elif r.random() < 0.5:  # or lie below the wall
+                    low_ = ground(w, x * 1.035 + r.uniform(-6, 6), y * 1.035 + r.uniform(-6, 6))
+                    cut_stone(w, "granite", Matrix.Translation(low_ + Z) @ turn(r.uniform(0, 180)) @ turn(r.uniform(-20, 20), "X"), (10, 7, 3.6))
+
+
+def steps(w):
+    """Two broad stairs that once led up to the instruments, as the stairs of Jantar Mantar in Jaipur
+    (https://en.wikipedia.org/wiki/Jantar_Mantar,_Jaipur), with treads missing and askew."""
+    r = w.random
+    for turned, start, end, wide in ((35, 235, 500, 46), (282, 230, 470, 38)):
+        a = math.radians(turned)
+        out, side = Vector((math.cos(a), math.sin(a), 0)), Vector((-math.sin(a), math.cos(a), 0))
+        far = start
+        while far < end:
+            far += 12
+            if r.random() < 0.18 or off_way(*(out * far).xy) < 40:
+                continue
+            p = ground(w, *(out * far).xy)
+            cut_stone(w, "granite", Matrix.Translation(p + Z * 0.6) @ turn(turned + 90 + r.uniform(-7, 7)), (wide * r.uniform(0.65, 1.0), 10.5, 3.2), 0.08)
+            for s in (-1, 1):  # the cheek walls
+                if r.random() < 0.7:
+                    q = ground(w, *(out * far + side * s * (wide / 2 + 5)).xy)
+                    cut_stone(w, "bed", Matrix.Translation(q + Z * 2) @ turn(turned + r.uniform(-6, 6)), (12.5, 6, r.uniform(6, 9)))
+
+
+def fallen_ring(w):
+    """Pieces of the great bronze ring that came down: curved beams with a flange at every joint, half sunk in the turf, as the
+    brass quadrants of the old observatory in Beijing (https://en.wikipedia.org/wiki/Beijing_Ancient_Observatory)."""
+    r = w.random
+    for x, y, turned, radius, sweep in ((250, -150, 20, 90, 100), (-60, 355, 160, 110, 70), (330, 150, 250, 70, 130), (-335, -215, 75, 85, 80), (170, -395, 300, 60, 95)):
+        pieces = int(sweep // 9)
+        points = []
+        for k in range(pieces + 1):
+            a = math.radians(turned + sweep * k / pieces)
+            points.append(ground(w, x + radius * (math.cos(a) - math.cos(math.radians(turned))), y + radius * (math.sin(a) - math.sin(math.radians(turned)))) + Z * 2.5)
+        for k, (p, q) in enumerate(zip(points, points[1:])):
+            frame = Matrix.Translation((p + q) / 2) @ (q - p).to_track_quat("X", "Z").to_matrix().to_4x4()
+            cut_stone(w, "worn", frame, ((q - p).length * 1.04, 15, 8), 0.02)
+            if k % 3 == 0:
+                cut_stone(w, "worn", frame @ move(-(q - p).length / 2), (5, 19, 11), 0.03)
+
+
+def old_rubble(w):
+    """Fallen blocks that the grass has taken back."""
+    r = w.random
+    spots = []
+    for _ in range(400):
+        a, far = r.uniform(0, 6.28), r.uniform(230, 620)
+        x, y = far * math.cos(a), far * math.sin(a)
+        if off_way(x, y) > 40 and len(spots) < 28 and all(math.dist((x, y), s) > 70 for s in spots):
+            spots.append((x, y))
+    green = []
+    for x, y in spots:
+        for k in range(r.randint(3, 6)):
+            p = ground(w, x + r.uniform(-14, 14), y + r.uniform(-14, 14))
+            size = (r.uniform(7, 14), r.uniform(5, 9), r.uniform(3.5, 6.5))
+            cut_stone(w, "granite", Matrix.Translation(p + Z) @ turn(r.uniform(0, 180)) @ turn(r.uniform(-25, 25), "X"), size)
+        green += [ground(w, x + r.uniform(-17, 17), y + r.uniform(-17, 17)) for _ in range(4)]
+    tufts(w, green, 6.0)
+
+
 def landmark():
     w = Landmark("Watcher", "watch_hill", 41)
     crag(w)
     giant(w)
     village(w)
+    terraces(w)
+    steps(w)
+    fallen_ring(w)
+    old_rubble(w)
     return w

@@ -283,9 +283,13 @@ MEASURED = {
     # out as (115, 158, 51) beside (108, 142, 84) on 2026-12-26. [55, 68, 40] was (100, 135, 61)
     # there. The meadow is now the fresh green of the approved picture, so the dried grass is a light olive beside it.
     "watch_hill": {
-        "Grass": [76, 90, 52],
+        # Four kinds of meadow, near each other in value: short bright grass, long dark grass with clover, straw and bare earth.
+        "LeafyGrass": [64, 80, 40],
+        "Grass": [47, 63, 35],
+        "Sand": [138, 126, 76],
+        "Ground": [128, 112, 82],
         "Rock": [160, 146, 120],
-        "Slate": [140, 128, 104],
+        "Slate": [164, 149, 122],  # the rock among the cliff pieces: darker, it lay on them as olive-black blotches
         "Limestone": [170, 156, 129],
         "Basalt": [82, 116, 52],
     },
@@ -452,14 +456,15 @@ def own_kinds(name):
         }
     return {
         # Trodden and dried grass stays near the meadow, or it lies on the hills in brown blotches.
-        1: ("Ground", mixed(ground, road, 0.3)),
-        # The layers of a chalk cliff, as at the Seven Sisters and in the Burren: cream chalk, dark bands with moss in them,
-        # pale ledges and a warm ochre bed.
-        5: ("Slate", mixed(shaded(rock, 0.82), "#5f6a34", 0.3)),
+        # Bare earth and gravel along the ways and at the feet of the cliffs.
+        1: ("Ground", mixed(ground, road, 0.75)),
+        # The layers of a chalk cliff, as at the Seven Sisters and in the Burren: cream chalk, pale ledges and a warm ochre bed.
+        5: ("Slate", mixed(shaded(rock, 0.95), "#5f6a34", 0.06)),
         6: ("Basalt", shaded(rock, 1.07)),
         10: ("Limestone", mixed(shaded(rock, 0.9), "#a88a52", 0.3)),
-        # The darker meadows of the hollows.
-        7: ("LeafyGrass", mixed(shaded(ground, 0.94), "#3f6b34", 0.15)),
-        # Mossy rubble and scrub at the foot of the cliffs. Pale, it lay around every rock like a ghost.
-        9: ("Cobblestone", shaded(mixed(ground, rock, 0.4), 0.84)),
+        # Long grass and clover in the hollows and on the slopes away from the sun.
+        7: ("Grass", mixed(shaded(ground, 0.9), "#3f6b34", 0.2)),
+        # Grass dried to straw on the dry edges.
+        8: ("Sand", mixed(ground, "#c4ac5c", 0.7)),
+        9: ("Ground", mixed(ground, road, 0.75)),
     }
