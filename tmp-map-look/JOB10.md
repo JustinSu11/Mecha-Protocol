@@ -5,7 +5,7 @@ two Studio windows on the PC in all, one of them ours, only after 3 quiet minute
 place, only our own temporary files deleted. **Start only when `tmp-map-look/READY10` is on `tmp/map-look`.** The files are named after round 10.
 
 - **New since round eight:** all seven `MapLook_<map>.rbxmx` are packed again. `MapLook_shared.rbxmx` is the same. No haze pictures. `MapTrial.rbxmx` isn't needed.
-- `MapLook_sheet.rbxmx` isn't needed: Justin turned that way of painting down. A new hand-painted sample gets its own job.
+- `MapLook_sheet.rbxmx` isn't needed: Justin turned that way of painting down. The new hand-painted sample is [PAINTFIT.md](PAINTFIT.md), after The Caldera.
 - **Order:** `dry_dock`, `watch_hill`, `caldera`, `glacier`, `fairground`, `slag_works`, `crevasse`.
 - **Pictures of each map,** 1600 x 900, `shots10/<map>-<name>.jpg`: `air`, `hero`, `place`, `lift4`, `lift8`, `lift12`, `lift16`, `lift20`, `lift24`, `lift28`,
   `lift0`. Slag Works also `lift5`, `lift21`, `lift23`, and The Crevasse `lift17`, `lift22`, `lift27`.
