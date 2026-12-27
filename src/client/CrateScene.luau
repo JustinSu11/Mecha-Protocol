@@ -360,7 +360,8 @@ local function run(show: Show): boolean
 		if aura and crate and lid then
 			local stood = now - times.land
 			local contact = if stood < 0 then 0 else math.max(0.4, 1 - stood * 2)
-			local open = math.clamp(since * 2, 0, 1)
+			-- Its own sparks go out as well while it holds its breath.
+			local open = if since < 0 then Celebration.breath(times, now) else math.min(since * 2, 1)
 			aura(crate:GetPivot(), if isStill then 0 else now, contact, open, lid:GetPivot())
 		end
 		if not stamped and not isStill and now >= times.show - STAMP_FALLS then
