@@ -1,0 +1,221 @@
+2026-12-27T11:37:ZOWN ready
+2026-12-27T11:37:PACE phase Break
+2026-12-27T11:39:PACE phase Launch
+2026-12-27T11:39:PACE fight starts with 24 mechs in the folder
+2026-12-27T11:39:FRAMES Fight, in the match: 44 a second, slowest 1% 112 ms, longest 157 ms, 6 mechs here, 136254 things, 14806 MB, 32 MB of scripts
+2026-12-27T11:39:FRAMES Fight, in the match: 55 a second, slowest 1% 46 ms, longest 76 ms, 7 mechs here, 137798 things, 14949 MB, 31 MB of scripts
+2026-12-27T11:39:PACE now after 19 s: 16 left, 0 gone, most kills of those left 0
+2026-12-27T11:39:PACE gone Quiet Toaster 10 parts, Power 630, lived 22 s 0 kills, 425 dealt took 0.74 of its health
+2026-12-27T11:39:FRAMES Fight, in the match: 59 a second, slowest 1% 30 ms, longest 37 ms, 7 mechs here, 137829 things, 15089 MB, 40 MB of scripts
+2026-12-27T11:40:FRAMES Fight, in the match: 60 a second, slowest 1% 29 ms, longest 69 ms, 7 mechs here, 138043 things, 15225 MB, 38 MB of scripts
+2026-12-27T11:40:PACE gone Sleepy Sprocket 9 parts, Power 560, lived 38 s 0 kills, 1984 dealt took 0.60 of its health
+2026-12-27T11:40:PACE gone Grumpy Toaster 13 parts, Power 780, lived 39 s 0 kills, 960 dealt took 0.63 of its health
+2026-12-27T11:40:PACE gone Salty Wrench 20 parts, Power 1500, lived 39 s 0 kills, 561 dealt took 0.79 of its health
+2026-12-27T11:40:PACE gone Dusty Walrus 10 parts, Power 580, lived 44 s 0 kills, 2445 dealt took 0.42 of its health
+2026-12-27T11:40:FRAMES Fight, in the match: 60 a second, slowest 1% 29 ms, longest 41 ms, 4 mechs here, 137743 things, 15383 MB, 35 MB of scripts
+2026-12-27T11:40:PACE now after 49 s: 11 left, 5 gone, most kills of those left 1
+2026-12-27T11:40:PACE gone Dusty Ferret 13 parts, Power 780, lived 53 s 0 kills, 3776 dealt took 0.57 of its health
+2026-12-27T11:40:FRAMES Fight, in the match: 60 a second, slowest 1% 31 ms, longest 43 ms, 4 mechs here, 137647 things, 15420 MB, 40 MB of scripts
+2026-12-27T11:40:PACE gone Dusty Wrench 13 parts, Power 780, lived 56 s 0 kills, 2752 dealt took 0.69 of its health
+2026-12-27T11:40:PACE gone Crooked Anvil 8 parts, Power 640, lived 58 s 1 kills, 3432 dealt took 0.80 of its health
+2026-12-27T11:40:FRAMES Fight, in the match: 60 a second, slowest 1% 33 ms, longest 40 ms, 4 mechs here, 137736 things, 15440 MB, 28 MB of scripts
+2026-12-27T11:40:PACE gone Rusty Kettle 10 parts, Power 580, lived 69 s 0 kills, 1013 dealt took 0.52 of its health
+2026-12-27T11:40:PACE gone Scrappy Gasket 9 parts, Power 560, lived 75 s 0 kills, 1378 dealt took 0.63 of its health
+2026-12-27T11:40:FRAMES Fight, in the match: 60 a second, slowest 1% 36 ms, longest 57 ms, 2 mechs here, 137624 things, 15460 MB, 34 MB of scripts
+2026-12-27T11:40:PACE gone Bent Sprocket 13 parts, Power 780, lived 75 s 0 kills, 1472 dealt took 0.50 of its health
+2026-12-27T11:40:PACE now after 79 s: 5 left, 11 gone, most kills of those left 4
+2026-12-27T11:40:FRAMES Fight, in the match: 59 a second, slowest 1% 43 ms, longest 61 ms, 2 mechs here, 137416 things, 15482 MB, 37 MB of scripts
+2026-12-27T11:41:FRAMES Fight, in the match: 59 a second, slowest 1% 43 ms, longest 104 ms, 2 mechs here, 137332 things, 15502 MB, 38 MB of scripts
+2026-12-27T11:41:FRAMES Fight, in the match: 58 a second, slowest 1% 45 ms, longest 53 ms, 2 mechs here, 137410 things, 15526 MB, 44 MB of scripts
+2026-12-27T11:41:PACE now after 109 s: 5 left, 11 gone, most kills of those left 4
+2026-12-27T11:41:FRAMES Fight, in the match: 60 a second, slowest 1% 39 ms, longest 45 ms, 2 mechs here, 137386 things, 15545 MB, 37 MB of scripts
+2026-12-27T11:41:PACE gone Stubborn Pigeon 20 parts, Power 1500, lived 122 s 2 kills, 3034 dealt took 1.12 of its health
+2026-12-27T11:41:FRAMES Fight, in the match: 60 a second, slowest 1% 35 ms, longest 55 ms, 2 mechs here, 137363 things, 15554 MB, 34 MB of scripts
+2026-12-27T11:41:FRAMES Fight, in the match: 60 a second, slowest 1% 30 ms, longest 42 ms, 2 mechs here, 137321 things, 15566 MB, 39 MB of scripts
+2026-12-27T11:41:PACE gone Scrappy Sprocket 10 parts, Power 630, lived 135 s 3 kills, 12634 dealt took 0.73 of its health
+2026-12-27T11:41:PACE now after 139 s: 3 left, 13 gone, most kills of those left 5
+2026-12-27T11:41:FRAMES Fight, in the match: 60 a second, slowest 1% 29 ms, longest 32 ms, 2 mechs here, 137252 things, 15568 MB, 31 MB of scripts
+2026-12-27T11:41:PACE fight over after 150 s: 3 left, 13 gone, most kills of those left 5
+2026-12-27T11:41:PACE middle life of those destroyed 56 s
+2026-12-27T11:41:PACE phase End
+2026-12-27T11:42:PACE phase Break
+2026-12-27T11:42:PACE phase Launch
+2026-12-27T11:42:PACE fight starts with 24 mechs in the folder
+2026-12-27T11:42:FRAMES Fight, in the match: 46 a second, slowest 1% 111 ms, longest 124 ms, 5 mechs here, 136402 things, 15583 MB, 39 MB of scripts
+2026-12-27T11:43:FRAMES Fight, in the match: 56 a second, slowest 1% 48 ms, longest 85 ms, 6 mechs here, 137416 things, 15594 MB, 39 MB of scripts
+2026-12-27T11:43:PACE gone Lucky Bucket 9 parts, Power 550, lived 16 s 0 kills, 522 dealt took 0.37 of its health
+2026-12-27T11:43:PACE gone Salty Bucket 14 parts, Power 700, lived 20 s 0 kills, 665 dealt took 0.42 of its health
+2026-12-27T11:43:FRAMES Fight, in the match: 60 a second, slowest 1% 28 ms, longest 34 ms, 7 mechs here, 137616 things, 15597 MB, 44 MB of scripts
+2026-12-27T11:43:PACE now after 27 s: 14 left, 2 gone, most kills of those left 1
+2026-12-27T11:43:PACE gone Stubborn Kettle 20 parts, Power 1480, lived 27 s 0 kills, 2293 dealt took 0.48 of its health
+2026-12-27T11:43:FRAMES Fight, in the match: 59 a second, slowest 1% 31 ms, longest 103 ms, 8 mechs here, 138143 things, 15600 MB, 47 MB of scripts
+2026-12-27T11:43:PACE gone Lucky Wrench 10 parts, Power 580, lived 35 s 0 kills, 416 dealt took 0.55 of its health
+2026-12-27T11:43:PACE gone Sleepy Gasket 9 parts, Power 550, lived 42 s 0 kills, 1217 dealt took 0.60 of its health
+2026-12-27T11:43:FRAMES Fight, in the match: 60 a second, slowest 1% 29 ms, longest 32 ms, 6 mechs here, 137977 things, 15595 MB, 35 MB of scripts
+2026-12-27T11:43:PACE gone Grumpy Badger 10 parts, Power 630, lived 52 s 1 kills, 1933 dealt took 0.64 of its health
+2026-12-27T11:43:FRAMES Fight, in the match: 50 a second, slowest 1% 65 ms, longest 73 ms, 5 mechs here, 137875 things, 15601 MB, 28 MB of scripts
+2026-12-27T11:43:PACE now after 57 s: 10 left, 6 gone, most kills of those left 2
+2026-12-27T11:43:PACE gone Bent Goose 20 parts, Power 1500, lived 62 s 0 kills, 847 dealt took 0.68 of its health
+2026-12-27T11:43:FRAMES Fight, in the match: 57 a second, slowest 1% 55 ms, longest 71 ms, 5 mechs here, 137704 things, 15595 MB, 45 MB of scripts
+2026-12-27T11:43:PACE gone Salty Sprocket 13 parts, Power 780, lived 64 s 0 kills, 818 dealt took 0.53 of its health
+2026-12-27T11:43:PACE gone Dusty Kettle 12 parts, Power 730, lived 68 s 0 kills, 775 dealt took 0.68 of its health
+2026-12-27T11:44:FRAMES Fight, in the match: 59 a second, slowest 1% 41 ms, longest 48 ms, 3 mechs here, 137351 things, 15592 MB, 39 MB of scripts
+2026-12-27T11:44:PACE gone Sleepy Walrus 10 parts, Power 630, lived 74 s 0 kills, 3206 dealt took 0.63 of its health
+2026-12-27T11:44:PACE gone Lucky Magpie 13 parts, Power 780, lived 77 s 0 kills, 1796 dealt took 0.57 of its health
+2026-12-27T11:44:FRAMES Fight, in the match: 58 a second, slowest 1% 43 ms, longest 49 ms, 4 mechs here, 137506 things, 15603 MB, 32 MB of scripts
+2026-12-27T11:44:PACE gone Sleepy Otter 9 parts, Power 550, lived 87 s 2 kills, 3863 dealt took 0.56 of its health
+2026-12-27T11:44:PACE now after 87 s: 4 left, 12 gone, most kills of those left 4
+2026-12-27T11:44:FRAMES Fight, in the match: 58 a second, slowest 1% 41 ms, longest 45 ms, 3 mechs here, 137399 things, 15594 MB, 35 MB of scripts
+2026-12-27T11:44:FRAMES Fight, in the match: 51 a second, slowest 1% 54 ms, longest 67 ms, 4 mechs here, 137562 things, 15594 MB, 29 MB of scripts
+2026-12-27T11:44:PACE gone Lucky Walrus 11 parts, Power 710, lived 106 s 4 kills, 3904 dealt took 0.75 of its health
+2026-12-27T11:44:ZEND 23 false nil
+2026-12-27T11:44:PACE gone Bent Ferret 8 parts, Power 640, lived 111 s 0 kills, 0 dealt took 0.00 of its health
+2026-12-27T11:44:FRAMES Fight, in the match: 54 a second, slowest 1% 57 ms, longest 76 ms, 2 mechs here, 137104 things, 15593 MB, 37 MB of scripts
+2026-12-27T11:44:PACE now after 117 s: 2 left, 14 gone, most kills of those left 5
+2026-12-27T11:44:FRAMES Fight, in the match: 56 a second, slowest 1% 52 ms, longest 66 ms, 2 mechs here, 136924 things, 15584 MB, 39 MB of scripts
+2026-12-27T11:44:ZEND done
+2026-12-27T11:45:PACE gone own mech 17 parts, Power 1170, lived 132 s 0 kills, 0 dealt took 0.00 of its health
+2026-12-27T11:45:PACE fight over after 133 s: 1 left, 15 gone, most kills of those left 5
+2026-12-27T11:45:PACE middle life of those destroyed 64 s
+2026-12-27T11:45:PACE phase End
+2026-12-27T11:45:[FLog::CreatorWarning] Warning: [Roblox][sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Actions.ExecuteLuauActions] The execute_luau changed camera type. R
+2026-12-27T11:45:PACE phase Break
+2026-12-27T11:45:PACE phase Launch
+2026-12-27T11:45:PACE fight starts with 24 mechs in the folder
+2026-12-27T11:46:FRAMES Fight, in the match: 43 a second, slowest 1% 127 ms, longest 147 ms, 6 mechs here, 139041 things, 15546 MB, 28 MB of scripts
+2026-12-27T11:46:FRAMES Fight, in the match: 57 a second, slowest 1% 39 ms, longest 81 ms, 7 mechs here, 139623 things, 15517 MB, 36 MB of scripts
+2026-12-27T11:46:PACE gone Salty Otter 9 parts, Power 550, lived 19 s 0 kills, 149 dealt took 0.30 of its health
+2026-12-27T11:46:PACE now after 19 s: 15 left, 1 gone, most kills of those left 1
+2026-12-27T11:46:PACE gone Bent Walrus 13 parts, Power 780, lived 21 s 0 kills, 288 dealt took 0.51 of its health
+2026-12-27T11:46:PACE gone Sleepy Otter 11 parts, Power 710, lived 22 s 0 kills, 96 dealt took 0.18 of its health
+2026-12-27T11:46:FRAMES Fight, in the match: 60 a second, slowest 1% 33 ms, longest 37 ms, 6 mechs here, 139529 things, 15516 MB, 34 MB of scripts
+2026-12-27T11:46:PACE gone Dusty Goose 10 parts, Power 630, lived 28 s 0 kills, 756 dealt took 0.63 of its health
+2026-12-27T11:46:PACE gone Salty Piston 14 parts, Power 700, lived 34 s 0 kills, 695 dealt took 0.65 of its health
+2026-12-27T11:46:FRAMES Fight, in the match: 59 a second, slowest 1% 32 ms, longest 89 ms, 4 mechs here, 139638 things, 15515 MB, 46 MB of scripts
+2026-12-27T11:46:PACE gone Mad Wrench 8 parts, Power 640, lived 40 s 1 kills, 2717 dealt took 0.59 of its health
+2026-12-27T11:46:PACE gone Stubborn Magpie 12 parts, Power 730, lived 41 s 1 kills, 800 dealt took 0.27 of its health
+2026-12-27T11:46:FRAMES Fight, in the match: 60 a second, slowest 1% 31 ms, longest 55 ms, 4 mechs here, 139525 things, 15513 MB, 37 MB of scripts
+2026-12-27T11:46:PACE now after 49 s: 9 left, 7 gone, most kills of those left 2
+2026-12-27T11:46:PACE gone Scrappy Gasket 10 parts, Power 580, lived 51 s 0 kills, 2351 dealt took 0.32 of its health
+2026-12-27T11:46:FRAMES Fight, in the match: 56 a second, slowest 1% 53 ms, longest 61 ms, 3 mechs here, 139489 things, 15518 MB, 39 MB of scripts
+2026-12-27T11:46:PACE gone Wired Anvil 8 parts, Power 640, lived 62 s 1 kills, 2747 dealt took 0.61 of its health
+2026-12-27T11:47:FRAMES Fight, in the match: 58 a second, slowest 1% 45 ms, longest 51 ms, 3 mechs here, 139353 things, 15522 MB, 29 MB of scripts
+2026-12-27T11:47:PACE gone Grumpy Moose 12 parts, Power 730, lived 71 s 0 kills, 2331 dealt took 0.39 of its health
+2026-12-27T11:47:FRAMES Fight, in the match: 51 a second, slowest 1% 54 ms, longest 58 ms, 2 mechs here, 139130 things, 15522 MB, 44 MB of scripts
+2026-12-27T11:47:PACE now after 79 s: 6 left, 10 gone, most kills of those left 3
+2026-12-27T11:47:PACE gone Scrappy Anvil 12 parts, Power 730, lived 80 s 1 kills, 1530 dealt took 0.49 of its health
+2026-12-27T11:47:FRAMES Fight, in the match: 53 a second, slowest 1% 59 ms, longest 72 ms, 3 mechs here, 139168 things, 15531 MB, 39 MB of scripts
+2026-12-27T11:47:FRAMES Fight, in the match: 59 a second, slowest 1% 44 ms, longest 59 ms, 5 mechs here, 139493 things, 15535 MB, 36 MB of scripts
+2026-12-27T11:47:PACE gone Grumpy Wrench 12 parts, Power 730, lived 98 s 0 kills, 896 dealt took 0.59 of its health
+2026-12-27T11:47:FRAMES Fight, in the match: 55 a second, slowest 1% 43 ms, longest 59 ms, 4 mechs here, 139390 things, 15562 MB, 43 MB of scripts
+2026-12-27T11:47:PACE now after 110 s: 4 left, 12 gone, most kills of those left 3
+2026-12-27T11:47:FRAMES Fight, in the match: 56 a second, slowest 1% 42 ms, longest 48 ms, 4 mechs here, 139270 things, 15582 MB, 34 MB of scripts
+2026-12-27T11:47:PACE gone Crooked Walrus 9 parts, Power 550, lived 117 s 3 kills, 6798 dealt took 1.15 of its health
+2026-12-27T11:48:FRAMES Fight, in the match: 58 a second, slowest 1% 44 ms, longest 50 ms, 3 mechs here, 139239 things, 15596 MB, 39 MB of scripts
+2026-12-27T11:48:PACE gone Rusty Piston 13 parts, Power 780, lived 135 s 0 kills, 156 dealt took 0.06 of its health
+2026-12-27T11:48:FRAMES Fight, in the match: 59 a second, slowest 1% 38 ms, longest 46 ms, 2 mechs here, 139089 things, 15604 MB, 37 MB of scripts
+2026-12-27T11:48:PACE now after 140 s: 2 left, 14 gone, most kills of those left 2
+2026-12-27T11:48:FRAMES Fight, in the match: 60 a second, slowest 1% 32 ms, longest 35 ms, 2 mechs here, 138846 things, 15601 MB, 27 MB of scripts
+2026-12-27T11:48:ZEND done
+2026-12-27T11:48:PACE fight over after 150 s: 2 left, 14 gone, most kills of those left 2
+2026-12-27T11:48:PACE middle life of those destroyed 41 s
+2026-12-27T11:48:PACE phase End
+2026-12-27T11:48:[FLog::CreatorWarning] Warning: [Roblox][sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Actions.ExecuteLuauActions] The execute_luau changed camera type. R
+2026-12-27T11:48:PACE phase Break
+2026-12-27T11:49:PACE phase Launch
+2026-12-27T11:49:PACE fight starts with 24 mechs in the folder
+2026-12-27T11:49:FRAMES Fight, in the match: 54 a second, slowest 1% 36 ms, longest 47 ms, 6 mechs here, 137373 things, 15584 MB, 44 MB of scripts
+2026-12-27T11:49:FRAMES Fight, in the match: 59 a second, slowest 1% 32 ms, longest 64 ms, 6 mechs here, 138331 things, 15585 MB, 39 MB of scripts
+2026-12-27T11:49:FRAMES Fight, in the match: 60 a second, slowest 1% 30 ms, longest 35 ms, 7 mechs here, 138712 things, 15612 MB, 37 MB of scripts
+2026-12-27T11:49:PACE gone Hungry Wrench 10 parts, Power 630, lived 29 s 0 kills, 640 dealt took 0.25 of its health
+2026-12-27T11:49:PACE now after 30 s: 15 left, 1 gone, most kills of those left 1
+2026-12-27T11:49:FRAMES Fight, in the match: 60 a second, slowest 1% 32 ms, longest 74 ms, 7 mechs here, 139306 things, 15623 MB, 31 MB of scripts
+2026-12-27T11:50:PACE gone Salty Toaster 13 parts, Power 700, lived 45 s 0 kills, 867 dealt took 0.42 of its health
+2026-12-27T11:50:FRAMES Fight, in the match: 59 a second, slowest 1% 33 ms, longest 78 ms, 8 mechs here, 139437 things, 15635 MB, 30 MB of scripts
+2026-12-27T11:50:PACE gone Scrappy Sprocket 8 parts, Power 640, lived 46 s 0 kills, 945 dealt took 0.51 of its health
+2026-12-27T11:50:PACE gone own mech 13 parts, Power 840, lived 46 s 0 kills, 442 dealt took 0.70 of its health
+2026-12-27T11:50:PACE fight over after 46 s: 12 left, 4 gone, most kills of those left 2
+2026-12-27T11:50:PACE middle life of those destroyed 45 s
+2026-12-27T11:50:PACE phase End
+2026-12-27T11:50:ZEND done
+2026-12-27T11:50:PACE phase Break
+2026-12-27T11:52:ZOWN cut 207
+2026-12-27T11:54:ZOWN back
+2026-12-27T11:54:TESTLIFT 18300, 25.690000534057617, -3200 site is 0 studs from there
+2026-12-27T11:54:PACE phase Launch
+2026-12-27T11:54:PACE fight starts with 24 mechs in the folder
+2026-12-27T11:54:FRAMES Fight, in the match: 42 a second, slowest 1% 147 ms, longest 206 ms, 3 mechs here, 137861 things, 15793 MB, 37 MB of scripts
+2026-12-27T11:55:FRAMES Fight, in the match: 53 a second, slowest 1% 57 ms, longest 78 ms, 5 mechs here, 141606 things, 15824 MB, 39 MB of scripts
+2026-12-27T11:55:FRAMES Fight, in the match: 60 a second, slowest 1% 29 ms, longest 41 ms, 5 mechs here, 141891 things, 15819 MB, 37 MB of scripts
+2026-12-27T11:55:PACE now after 27 s: 16 left, 0 gone, most kills of those left 0
+2026-12-27T11:55:FRAMES Fight, in the match: 60 a second, slowest 1% 27 ms, longest 40 ms, 5 mechs here, 141751 things, 15813 MB, 43 MB of scripts
+2026-12-27T11:55:PACE gone Crooked Magpie 8 parts, Power 640, lived 35 s 0 kills, 934 dealt took 0.51 of its health
+2026-12-27T11:55:PACE gone Mad Otter 10 parts, Power 630, lived 40 s 0 kills, 544 dealt took 0.52 of its health
+2026-12-27T11:55:FRAMES Fight, in the match: 60 a second, slowest 1% 27 ms, longest 37 ms, 5 mechs here, 141665 things, 15808 MB, 44 MB of scripts
+2026-12-27T11:55:PACE gone Dusty Kettle 11 parts, Power 710, lived 47 s 0 kills, 1299 dealt took 0.20 of its health
+2026-12-27T11:55:PACE gone Crooked Goose 13 parts, Power 700, lived 52 s 0 kills, 969 dealt took 0.37 of its health
+2026-12-27T11:55:FRAMES Fight, in the match: 60 a second, slowest 1% 30 ms, longest 39 ms, 4 mechs here, 141674 things, 15764 MB, 32 MB of scripts
+2026-12-27T11:55:PACE now after 57 s: 12 left, 4 gone, most kills of those left 1
+2026-12-27T11:55:FRAMES Fight, in the match: 60 a second, slowest 1% 28 ms, longest 38 ms, 4 mechs here, 141501 things, 15752 MB, 30 MB of scripts
+2026-12-27T11:55:PACE gone Mad Moose 12 parts, Power 730, lived 71 s 0 kills, 1064 dealt took 0.75 of its health
+2026-12-27T11:56:FRAMES Fight, in the match: 60 a second, slowest 1% 27 ms, longest 35 ms, 4 mechs here, 141326 things, 15746 MB, 46 MB of scripts
+2026-12-27T11:56:PACE gone Hungry Gasket 10 parts, Power 630, lived 79 s 0 kills, 1256 dealt took 0.60 of its health
+2026-12-27T11:56:FRAMES Fight, in the match: 59 a second, slowest 1% 39 ms, longest 61 ms, 4 mechs here, 141612 things, 15726 MB, 40 MB of scripts
+2026-12-27T11:56:PACE now after 87 s: 10 left, 6 gone, most kills of those left 2
+2026-12-27T11:56:FRAMES Fight, in the match: 60 a second, slowest 1% 28 ms, longest 61 ms, 4 mechs here, 142171 things, 15714 MB, 33 MB of scripts
+2026-12-27T11:56:PACE gone Crooked Wrench 13 parts, Power 700, lived 98 s 2 kills, 3534 dealt took 0.69 of its health
+2026-12-27T11:56:FRAMES Fight, in the match: 60 a second, slowest 1% 27 ms, longest 31 ms, 4 mechs here, 141115 things, 15722 MB, 45 MB of scripts
+2026-12-27T11:56:PACE gone Bent Wrench 13 parts, Power 780, lived 113 s 0 kills, 1888 dealt took 0.57 of its health
+2026-12-27T11:56:FRAMES Fight, in the match: 60 a second, slowest 1% 29 ms, longest 34 ms, 5 mechs here, 141171 things, 15699 MB, 48 MB of scripts
+2026-12-27T11:56:PACE now after 117 s: 8 left, 8 gone, most kills of those left 3
+2026-12-27T11:56:FRAMES Fight, in the match: 58 a second, slowest 1% 38 ms, longest 142 ms, 5 mechs here, 139963 things, 15677 MB, 37 MB of scripts
+2026-12-27T11:57:FRAMES Fight, in the match: 48 a second, slowest 1% 244 ms, longest 657 ms, 7 mechs here, 140098 things, 15643 MB, 31 MB of scripts
+2026-12-27T11:57:PACE gone Dusty Wrench 12 parts, Power 730, lived 139 s 0 kills, 1509 dealt took 0.82 of its health
+2026-12-27T11:57:FRAMES Fight, in the match: 26 a second, slowest 1% 144 ms, longest 177 ms, 5 mechs here, 141009 things, 15627 MB, 33 MB of scripts
+2026-12-27T11:57:PACE now after 147 s: 7 left, 9 gone, most kills of those left 3
+2026-12-27T11:57:[FLog::CreatorWarning] Warning: [Roblox][sabuiltin_Assistant.rbxm.Assistant.Packages._Index.AssistantUI.AssistantUI.Actions.ExecuteLuauActions] The execute_luau changed camera type. R
+2026-12-27T11:57:FRAMES Fight, in the match: 14 a second, slowest 1% 185 ms, longest 241 ms, 4 mechs here, 142558 things, 15690 MB, 38 MB of scripts
+2026-12-27T11:57:PACE gone Dusty Otter 9 parts, Power 560, lived 163 s 0 kills, 1512 dealt took 0.65 of its health
+2026-12-27T11:57:FRAMES Fight, in the match: 23 a second, slowest 1% 148 ms, longest 183 ms, 4 mechs here, 143463 things, 15722 MB, 37 MB of scripts
+2026-12-27T11:57:FRAMES Fight, in the match: 40 a second, slowest 1% 77 ms, longest 104 ms, 4 mechs here, 142198 things, 15715 MB, 33 MB of scripts
+2026-12-27T11:57:PACE now after 177 s: 6 left, 10 gone, most kills of those left 3
+2026-12-27T11:57:FRAMES Fight, in the match: 47 a second, slowest 1% 56 ms, longest 70 ms, 3 mechs here, 139789 things, 15719 MB, 33 MB of scripts
+2026-12-27T11:57:PACE gone Hungry Goose 9 parts, Power 550, lived 187 s 1 kills, 4532 dealt took 0.97 of its health
+2026-12-27T11:57:PACE gone Grumpy Toaster 8 parts, Power 640, lived 190 s 3 kills, 5047 dealt took 1.10 of its health
+2026-12-27T11:58:FRAMES Fight, in the match: 59 a second, slowest 1% 39 ms, longest 49 ms, 1 mechs here, 137167 things, 15709 MB, 30 MB of scripts
+2026-12-27T11:58:PACE gone Lucky Walrus 10 parts, Power 580, lived 196 s 0 kills, 1408 dealt took 0.31 of its health
+2026-12-27T11:58:PACE gone Stubborn Gasket 10 parts, Power 580, lived 196 s 2 kills, 2130 dealt took 0.57 of its health
+2026-12-27T11:58:FRAMES Fight, in the match: 60 a second, slowest 1% 27 ms, longest 34 ms, 1 mechs here, 137173 things, 15695 MB, 30 MB of scripts
+2026-12-27T11:58:PACE now after 207 s: 2 left, 14 gone, most kills of those left 1
+2026-12-27T11:58:FRAMES Fight, in the match: 60 a second, slowest 1% 28 ms, longest 40 ms, 1 mechs here, 137129 things, 15698 MB, 37 MB of scripts
+2026-12-27T11:58:PACE gone Rusty Wrench 9 parts, Power 550, lived 217 s 1 kills, 3659 dealt took 0.80 of its health
+2026-12-27T11:58:PACE fight over after 219 s: 1 left, 15 gone, most kills of those left 0
+2026-12-27T11:58:PACE middle life of those destroyed 113 s
+2026-12-27T11:58:PACE phase End
+2026-12-27T11:58:PACE phase Break
+2026-12-27T11:59:PACE phase Launch
+2026-12-27T11:59:PACE fight starts with 24 mechs in the folder
+2026-12-27T11:59:FRAMES Fight, in the match: 45 a second, slowest 1% 97 ms, longest 172 ms, 5 mechs here, 140558 things, 15705 MB, 34 MB of scripts
+2026-12-27T11:59:FRAMES Fight, in the match: 43 a second, slowest 1% 91 ms, longest 120 ms, 5 mechs here, 141894 things, 15714 MB, 34 MB of scripts
+2026-12-27T11:59:PACE now after 16 s: 16 left, 0 gone, most kills of those left 0
+2026-12-27T11:59:FRAMES Fight, in the match: 60 a second, slowest 1% 42 ms, longest 50 ms, 5 mechs here, 141791 things, 15744 MB, 46 MB of scripts
+2026-12-27T12:00:PACE gone Rusty Toaster 13 parts, Power 780, lived 32 s 0 kills, 0 dealt took 0.00 of its health
+2026-12-27T12:00:FRAMES Fight, in the match: 60 a second, slowest 1% 28 ms, longest 34 ms, 5 mechs here, 141754 things, 15802 MB, 31 MB of scripts
+2026-12-27T12:00:PACE gone Greasy Toaster 8 parts, Power 640, lived 36 s 0 kills, 0 dealt took 0.00 of its health
+2026-12-27T12:00:PACE gone Stubborn Otter 8 parts, Power 640, lived 36 s 0 kills, 0 dealt took 0.00 of its health
+2026-12-27T12:00:PACE gone Rusty Badger 11 parts, Power 710, lived 38 s 0 kills, 0 dealt took 0.00 of its health
+2026-12-27T12:00:PACE gone Quiet Moose 11 parts, Power 710, lived 38 s 0 kills, 0 dealt took 0.00 of its health
+2026-12-27T12:00:PACE gone Rusty Walrus 14 parts, Power 700, lived 39 s 0 kills, 0 dealt took 0.00 of its health
+2026-12-27T12:00:PACE gone Wired Kettle 10 parts, Power 580, lived 39 s 0 kills, 0 dealt took 0.00 of its health
+2026-12-27T12:00:PACE gone Grumpy Pigeon 14 parts, Power 700, lived 39 s 0 kills, 0 dealt took 0.00 of its health
+2026-12-27T12:00:PACE gone Quiet Toaster 14 parts, Power 700, lived 39 s 0 kills, 0 dealt took 0.00 of its health
+2026-12-27T12:00:PACE fight over after 40 s: 7 left, 9 gone, most kills of those left 0
+2026-12-27T12:00:PACE middle life of those destroyed 38 s
+2026-12-27T12:00:PACE phase End
+2026-12-27T12:00:PACE phase Break
+2026-12-27T12:00:PACE phase Launch
+2026-12-27T12:00:PACE fight starts with 24 mechs in the folder
+2026-12-27T12:00:FRAMES Fight, in the match: 42 a second, slowest 1% 111 ms, longest 186 ms, 6 mechs here, 141569 things, 16011 MB, 45 MB of scripts
+2026-12-27T12:01:FRAMES Fight, in the match: 47 a second, slowest 1% 107 ms, longest 164 ms, 6 mechs here, 142205 things, 16085 MB, 43 MB of scripts
+2026-12-27T12:01:FRAMES Fight, in the match: 60 a second, slowest 1% 36 ms, longest 42 ms, 6 mechs here, 141217 things, 15860 MB, 43 MB of scripts
+2026-12-27T12:01:PACE gone own mech 13 parts, Power 840, lived 24 s 0 kills, 0 dealt took 0.00 of its health
