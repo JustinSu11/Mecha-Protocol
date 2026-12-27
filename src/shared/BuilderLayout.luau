@@ -135,7 +135,7 @@ local function computer(
 	end
 	local endsAt = width - math.max(edge, right) - endsWidth
 	local power, clock = middle(toolsAt + toolsWidth + GAP, endsAt - GAP, 9, 34)
-	local free = { x = edge + numbers + GAP, y = bar + GAP, w = 0, h = 0 }
+	local free = { x = edge + numbers + GAP, y = top, w = 0, h = 0 }
 	free.w = width - 2 * free.x
 	free.h = tag.y - 32 - free.y
 	tag.x, tag.w = free.x, free.w
