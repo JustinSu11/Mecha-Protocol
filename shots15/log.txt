@@ -1,0 +1,98 @@
+MAPLOOK dry_dock is there and waits
+MAPLOOK shared is there and waits
+NEWLOOK is there and waits
+MAPLOOK shared has 926 meshes of its own in memory, 3215280 triangles
+MAPLOOK OK shared build, 20 s 
+MAPLOOK dry_dock has 280 meshes of its own in memory, 1042689 triangles
+MAPLOOK dry_dock all meshes are there
+MAPLOOK dry_dock 32 lifts and 96 plates in all have their new picture
+MAPLOOK dry_dock ground written in 293 s
+MAPLOOK dry_dock 11 paints of cars have their new picture
+MAPLOOK dry_dock 12 kinds of wrecks, 99 small things, 9023 pieces
+MAPLOOK dry_dock 38 low ridges are gone, 24 mesas stand on talus
+MAPLOOK dry_dock 8 screens show the new pictures
+MAPLOOK OK dry_dock build, 357 s 
+NEWLOOK OK on: 2483 pieces of rock, 7038 parts in new colors, 21 s
+MAPLOOK dry_dock 1 lifts are up
+MAPLOOK dry_dock the mech is bot 2 with 5 different parts
+MAPLOOK dry_dock 0 mechs far away have a dark patch under them
+MAPLOOK dry_dock 6 signs have a copy in front of the camera
+MAPLOOK dry_dock shows lift24 with 1115 small things, 183 patches of grass and 1 mechs, 1636 x 1080
+MAPLOOK OK dry_dock view lift24, 7 s 
+NEWLOOK OK ground: 244126 squares in 634 sheets, 26 s
+MAPLOOK dry_dock 0 lifts are up
+MAPLOOK dry_dock 2 mechs far away have a dark patch under them
+MAPLOOK dry_dock 9 signs have a copy in front of the camera
+MAPLOOK dry_dock shows place with 788 small things, 143 patches of grass and 4 mechs, 1636 x 1080
+MAPLOOK OK dry_dock view place, 7 s 
+NEWLOOK OK ground: 209586 squares in 539 sheets, 20 s
+MAPLOOK dry_dock 1 lifts are up
+MAPLOOK dry_dock 5 mechs far away have a dark patch under them
+MAPLOOK dry_dock 10 signs have a copy in front of the camera
+MAPLOOK dry_dock shows air with 0 small things, 0 patches of grass and 5 mechs, 1636 x 1080
+MAPLOOK OK dry_dock view air, 7 s 
+NEWLOOK OK ground: 174952 squares in 1140 sheets, 40 s
+MAPLOOK dry_dock 1 lifts are up
+MAPLOOK dry_dock 0 mechs far away have a dark patch under them
+MAPLOOK dry_dock 9 signs have a copy in front of the camera
+MAPLOOK dry_dock shows lift8 with 163 small things, 178 patches of grass and 1 mechs, 1636 x 1080
+MAPLOOK OK dry_dock view lift8, 7 s 
+NEWLOOK OK ground: 243329 squares in 441 sheets, 20 s
+MAPLOOK dry_dock 1 lifts are up
+MAPLOOK dry_dock 0 mechs far away have a dark patch under them
+MAPLOOK dry_dock 9 signs have a copy in front of the camera
+MAPLOOK dry_dock shows lift4 with 344 small things, 208 patches of grass and 1 mechs, 1636 x 1080
+MAPLOOK OK dry_dock view lift4, 7 s 
+NEWLOOK OK ground: 247472 squares in 559 sheets, 20 s
+MAPLOOK dry_dock 0 lifts are up
+MAPLOOK dry_dock 1 mechs far away have a dark patch under them
+MAPLOOK dry_dock 8 signs have a copy in front of the camera
+MAPLOOK dry_dock shows hero with 1127 small things, 184 patches of grass and 1 mechs, 1636 x 1080
+MAPLOOK OK dry_dock view hero, 7 s 
+NEWLOOK OK ground: 181841 squares in 424 sheets, 17 s
+MAPLOOK dry_dock 1 lifts are up
+MAPLOOK dry_dock 0 mechs far away have a dark patch under them
+MAPLOOK dry_dock 9 signs have a copy in front of the camera
+MAPLOOK dry_dock shows lift16 with 641 small things, 130 patches of grass and 1 mechs, 1636 x 1080
+MAPLOOK OK dry_dock view lift16, 7 s 
+NEWLOOK OK ground: 232101 squares in 786 sheets, 27 s
+MAPLOOK dry_dock 1 lifts are up
+MAPLOOK dry_dock 0 mechs far away have a dark patch under them
+MAPLOOK dry_dock 9 signs have a copy in front of the camera
+MAPLOOK dry_dock shows lift20 with 1329 small things, 150 patches of grass and 1 mechs, 1636 x 1080
+MAPLOOK OK dry_dock view lift20, 7 s 
+NEWLOOK OK ground: 237464 squares in 576 sheets, 22 s
+MAPLOOK dry_dock 1 lifts are up
+MAPLOOK dry_dock 0 mechs far away have a dark patch under them
+MAPLOOK dry_dock 8 signs have a copy in front of the camera
+MAPLOOK dry_dock shows lift12 with 998 small things, 163 patches of grass and 1 mechs, 1636 x 1080
+MAPLOOK OK dry_dock view lift12, 7 s 
+NEWLOOK OK ground: 257370 squares in 502 sheets, 20 s
+MAPLOOK dry_dock 1 lifts are up
+MAPLOOK dry_dock 0 mechs far away have a dark patch under them
+MAPLOOK dry_dock 8 signs have a copy in front of the camera
+MAPLOOK dry_dock shows lift0 with 675 small things, 229 patches of grass and 1 mechs, 1636 x 1080
+MAPLOOK OK dry_dock view lift0, 7 s 
+NEWLOOK OK ground: 247881 squares in 607 sheets, 20 s
+MAPLOOK dry_dock 1 lifts are up
+MAPLOOK dry_dock 0 mechs far away have a dark patch under them
+MAPLOOK dry_dock 8 signs have a copy in front of the camera
+MAPLOOK dry_dock shows lift28 with 659 small things, 150 patches of grass and 1 mechs, 1636 x 1080
+MAPLOOK OK dry_dock view lift28, 7 s 
+NEWLOOK OK ground: 252478 squares in 384 sheets, 16 s
+
+SEEN, for each point of JOB15 (pixels of the 1600 x 900 pictures)
+1. Arch and boulders in lift24 matte, without white shine: YES. Thin pale edges remain on the arch's ribs. The boulder in hero is matte too, with flat facets.
+2. Large wreck in place red, with a drift of sand around it: YES. Red with white plates, on a pale pink drift.
+3. Roads carry tracks and footprints: YES near the camera (lift24, lift8, lift16, lift20, lift12, hero). Further away they stop at a straight line across the road, and the road is darker and plain behind it: lift8 (425, 395), lift12 (980, 400), lift20 (560, 385).
+4. No stone hangs in the sky in lift8: YES, they are gone.
+5. A road runs through the arch in air: YES, coming from the crossing in the middle.
+6. Places in air have different grounds, pale, brown, gray or stony: PARTLY. Power plant dark brown, containers and town pale, tank farm, build site and dead mech gray. The gray ones look like the roads. No ground reads as stony from there.
+7. Slope in lift4 without stripes: NO. Faint level stripes are still on the sand beside the hill road, and the road has steps along both edges (640-700, 250-380).
+ALSO SEEN
+- air: the slope below the power plant is covered with jagged dark triangles, like scales (250-400, 540-690).
+- place: a torn tank beside the white one looks like a crumpled white bowl with black shapes (880, 715). Bright white slivers on the dark rock at the right (1280-1500, 20-170).
+- lift4 and lift16: an orange patch with a hard edge on the new sand mounds in front of the wrecks (725, 380) and (830, 430).
+- lift24: the road still begins with a straight cut edge at the left (520, 520).
+- lift16: the yellow wreck at the right still lies on top of the sand (1480, 420).
+- lift28: the wreck top on the ridge is still there, now reddish instead of gray (945, 207).
