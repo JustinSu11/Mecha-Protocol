@@ -605,8 +605,7 @@ function Celebration.shine(grade: number, color: { number }): Vfx.Effect
 				ahead = -9,
 				light = true,
 			},
-			-- A wave toward the player, around the part: a thin white line, and a soft, torn one in the color of the grade that
-			-- follows it. A thick even one looked drawn, and the torn one alone looked like red fog.
+			-- A wave toward the player, around the part. A thick one looked drawn, and a soft, torn one looked like red fog.
 			{
 				layer = 5,
 				kind = "Ring",
@@ -616,17 +615,6 @@ function Celebration.shine(grade: number, color: { number }): Vfx.Effect
 				color = WHITE,
 				from = 8,
 				to = 28 + 9 * strength,
-				light = true,
-			},
-			{
-				layer = 5,
-				kind = "Ring",
-				soft = true,
-				at = 0,
-				lasts = 0.35,
-				color = color,
-				from = 8,
-				to = 26 + 9 * strength,
 				light = true,
 			},
 			-- Splinters that fly off it.
@@ -772,7 +760,7 @@ function Celebration.burst(grade: number, color: { number }, lightShare: number)
 			at = 0,
 			lasts = 0.9,
 			color = color,
-			from = (1.5 + look.light / 2) * lightShare,
+			from = (1.5 + look.light / 4) * lightShare,
 			to = 60,
 			light = true,
 		},
