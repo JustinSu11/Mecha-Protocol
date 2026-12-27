@@ -6,7 +6,7 @@
 --   ground.write(yard, 20) writes 20 squares of 128 studs and prints the seconds, to time it first
 --   ground.write(yard)     writes all 12,500 squares, with a pause every tenth of a second (about 15 minutes)
 --   ground.marks(yard)     puts the lift pads and the wreck sites on it, and moves today's lifts there
---   ground.pools(yard)     covers the pools of a map that has some with water or acid
+--   ground.pools(yard)     covers the pools of a map that has some with water, acid or lava
 --   ground.compare(yard, 5000) prints how far the ground is off the map, and returns each error, the smallest first
 --
 -- The arena stands around the attribute Middle of `yard.Arena`, or else around the middle of the yard. Everything within
@@ -24,7 +24,7 @@ local RADIUS = 8000
 -- Everything from FLOOR to SKY is cleared first. The ground itself is a crust, and solid down to FLOOR only around the
 -- lifts, or the map would hold over a billion filled cells.
 -- The deepest place of the new arena is 450 studs down, and a lift for the biggest mech needs a shaft of 352.
-local FLOOR, SKY = -824, 1608
+local FLOOR, SKY = -824, 1800
 -- Cells along one side of the squares that are written at once.
 local SQUARE = 32
 -- Cells along one side of the arena.
@@ -36,48 +36,74 @@ local SHELL = 32
 local POOL = 800
 
 -- What each part of the ground is made of, in the order of arena_export.py. The pictures are nearly gray, so the color decides.
--- Roblox's sun makes a picture about 2.8 times lighter than it is (measured on 2026-12-25), so these are darker than the ground
--- gets: sand 216, 176, 126, road 132, 118, 106, cliff 150, 86, 62 and the tops of the rocks 206, 164, 124.
+-- Roblox makes it about 1.3 times lighter (measured on 2026-12-25). From Sandstone over Sand, Ground and Salt to Mud each kind
+-- was driven on more, and is only a little darker than the one before: Roblox draws a hard border between two materials, and with
+-- colors that are further apart the ground looked like camouflage. All of it is 13% darker since 2026-12-26: open sand showed at 0.72
+-- to 0.75 of white, brighter than the ground of any game it was compared with, and nothing on it stood out.
 local KINDS = {
-	{ material = Enum.Material.Sand, color = Color3.fromRGB(174, 139, 93) },
-	{ material = Enum.Material.Ground, color = Color3.fromRGB(146, 117, 82) },
-	{ material = Enum.Material.Mud, color = Color3.fromRGB(112, 90, 70) },
-	{ material = Enum.Material.Salt, color = Color3.fromRGB(142, 117, 89) },
-	{ material = Enum.Material.Rock, color = Color3.fromRGB(138, 84, 60) },
-	{ material = Enum.Material.Slate, color = Color3.fromRGB(125, 75, 54) },
-	{ material = Enum.Material.Basalt, color = Color3.fromRGB(166, 129, 91) },
+	{ material = Enum.Material.Sand, color = Color3.fromRGB(134, 108, 75) },
+	{ material = Enum.Material.Ground, color = Color3.fromRGB(126, 100, 69) },
+	{ material = Enum.Material.Mud, color = Color3.fromRGB(106, 84, 59) },
+	{ material = Enum.Material.Salt, color = Color3.fromRGB(117, 92, 64) },
+	{ material = Enum.Material.Rock, color = Color3.fromRGB(131, 86, 66) },
+	{ material = Enum.Material.Slate, color = Color3.fromRGB(119, 77, 60) },
+	-- The pale layers of the rock. Lighter ones looked like spots of paint on the cliffs.
+	{ material = Enum.Material.Basalt, color = Color3.fromRGB(158, 110, 80) },
 	-- The place of a second ground, which this arena doesn't have.
-	{ material = Enum.Material.Sand, color = Color3.fromRGB(174, 139, 93) },
-	{ material = Enum.Material.Sandstone, color = Color3.fromRGB(166, 136, 99) },
-	{ material = Enum.Material.Cobblestone, color = Color3.fromRGB(133, 99, 70) },
+	{ material = Enum.Material.Sand, color = Color3.fromRGB(134, 108, 75) },
+	-- Cracked red earth, the second ground of this arena (second_ground in arena_export.py). Its hue tells it from the sand more than
+	-- its brightness does: it is 12% darker, and the gravel between the two 6%.
+	{ material = Enum.Material.Sandstone, color = Color3.fromRGB(130, 92, 61) },
+	{ material = Enum.Material.Cobblestone, color = Color3.fromRGB(134, 99, 68) },
 	{ material = Enum.Material.Limestone, color = Color3.fromRGB(171, 111, 74) },
 }
 if Map.kinds then
 	-- The other maps bring their own, with a second ground such as ice at the end.
 	KINDS = Map.kinds
 end
-local ROAD, RUT, ROCK, DARK, LIGHT, SECOND, CRUST, GRAVEL, PRINT = 3, 4, 5, 6, 7, 8, 9, 10, 12
+local ROAD, RUT, ROCK, DARK, LIGHT, SECOND, CRUST, GRAVEL = 3, 4, 5, 6, 7, 8, 9, 10
+local SHADE, DARKEST, PRINT = 12, 13, 14
+-- Rock among the pieces of cliff wall (`calm` in arena_export.py): all of it is the darker rock, so what one sees between two pieces
+-- is shade. With the layers of the other cliffs, orange clouds glowed there: far away Roblox blends one material into the next. The
+-- second one is pale where it's flat, because a mech can stand there.
+local CALM, CALM_TOP = 15, 16
+-- The shadows of large things: the loose sand 20% and 36% darker, and a little cooler, as shade under a blue sky is. From afar they are
+-- the only shadows, and Roblox's own are at a third of the sand's brightness. Snow and leafy grass only lend their smooth shape:
+-- Roblox draws brick, concrete, pavement and planks as cubes, which makes stairs of every slope. The other maps bring their own.
+local sand = KINDS[1].color
+KINDS[SHADE] = KINDS[SHADE]
+	or { material = Enum.Material.Snow, color = Color3.new(sand.R * 0.79, sand.G * 0.805, sand.B * 0.86) }
+KINDS[DARKEST] = KINDS[DARKEST]
+	or { material = Enum.Material.LeafyGrass, color = Color3.new(sand.R * 0.625, sand.G * 0.645, sand.B * 0.71) }
 -- What a foot pressed into a road is darker than the road, on every map.
-KINDS[PRINT] = { material = Enum.Material.Asphalt, color = KINDS[ROAD].color:Lerp(Color3.new(), 0.22) }
+KINDS[PRINT] = KINDS[PRINT] or { material = Enum.Material.Asphalt, color = KINDS[ROAD].color:Lerp(Color3.new(), 0.22) }
 -- The orange layers of the rock. A map without a color for them has its plain rock there.
 local WARM = if KINDS[11] then 11 else ROCK
--- Everything that isn't rock.
-local SOFT = { 1, 2, 3, 4, SECOND, CRUST, GRAVEL }
+-- Everything that doesn't break into blocks as rock does. The dark rock is a ledge that is too narrow for a mech.
+local SOFT = { 1, 2, 3, 4, DARK, SECOND, CRUST, GRAVEL, SHADE, DARKEST }
 local ROADS = { [ROAD] = true, [RUT] = true, [PRINT] = true }
+-- Roblox draws a hard line between two materials, and nine critics on 2026-12-26 saw patches of paint in it. So each cell of loose ground
+-- takes the kind of a place near it: single cells up to about MIX studs across the border, and the border itself winds by about WIND.
+-- Shadows, footprints and craters keep their shape.
+local LOOSE = { true, true, [DARK] = true, [SECOND] = true, [CRUST] = true, [GRAVEL] = true }
+local MIX, WIND = 84, 56
 -- How many studs one picture covers. The walls here are up to six mechs high, so the rock is drawn large, and each layer at
 -- another size, or it repeats.
 local STUDS = {
-	Rock = 160,
-	Slate = 136,
-	Basalt = 144,
-	Sand = 120,
+	Rock = 320,
+	Slate = 272,
+	Basalt = 288,
+	Sand = 80,
 	Ground = 100,
 	Mud = 110,
 	Asphalt = 110,
 	Salt = 90,
-	Sandstone = 130,
+	Sandstone = 96,
 	Cobblestone = 84,
-	Limestone = 150,
+	Snow = 80,
+	LeafyGrass = 84,
+	Limestone = 300,
+	Pavement = 180,
 }
 -- The pictures of the ground (ground_textures.py): the color and the normal map of each. All maps share them, and so do the
 -- stains around the wrecks (wrecks.py). They aren't uploaded yet, and a material takes no other pictures: until then, the ground
@@ -89,6 +115,8 @@ local PICTURES = {
 	Road = { 126495379845317, 72935363405873 },
 	Rock = { 82196257343046, 136230007269961 },
 	Stone = { 99120255563240, 119453606856521 },
+	-- The crust on acid and lava, white plates with gaps between them. Only a color, and not uploaded yet.
+	Pool = { 0 },
 }
 local SHOWS = {
 	Rock = "Rock",
@@ -101,8 +129,15 @@ local SHOWS = {
 	Salt = "Road",
 	Sandstone = "Crust",
 	Cobblestone = "Gravel",
-	-- In another map it's the salt of its flats.
-	Limestone = if WARM ~= ROCK then "Rock" else nil,
+	Limestone = "Rock",
+	-- The ground under a pool.
+	Pavement = "Crust",
+	-- Shade or the dried salt of a map. One whose open ground is real snow or grass keeps Roblox's own look for it.
+	Snow = if KINDS[1].material == Enum.Material.Snow
+		then nil
+		elseif KINDS[SECOND].material == Enum.Material.Snow then "Crust"
+		else "Sand",
+	LeafyGrass = if KINDS[1].material == Enum.Material.LeafyGrass then nil else "Gravel",
 }
 -- The yard's own dirt (models/map/arena_materials.luau): color, normal and roughness.
 local DIRT = { 138594951876413, 116356885889742, 77770858762318 }
@@ -122,6 +157,12 @@ local LAYERS = {
 	{ 34, LIGHT },
 	{ 30, ROCK },
 }
+if Map.caps then
+	-- What grows on the ledges of these maps doesn't lie in their walls.
+	for _, item in LAYERS do
+		item[2] = if item[2] == LIGHT then WARM else item[2]
+	end
+end
 -- The pale layers are at most this many studs thick.
 local PALE = 34
 -- Under this many cells of sand comes rock, or a cliff shows a stripe of sand all the way down. From far away Roblox draws the
@@ -136,6 +177,8 @@ local BLOCKS = { { 170, 48 }, { 68, 18 } }
 local LEDGE = 110
 -- Rock that is thinner than twice this many cells is taken off, or it stands up as a needle.
 local THIN = 5
+-- A hollow under an overhang of at most this many cells is filled: no mech fits into it, and it showed as a black hole.
+local HOLLOW = 12
 -- How far a block looks for the ground near it, and how far from its middle it looks for the way the cliff faces, in studs.
 local NEAR, SIDEWAYS = 36, 22
 
@@ -173,19 +216,40 @@ local CLIMB, STEPS, TREAD = 0.8, 1.1, 24
 -- How many cells a cliff needs around it: for its slope, for its foot and for what stands out the furthest.
 local REACH = 12
 
--- A footprint (outline in tracks.py): the front and the back of the foot, each with how far its middle is ahead, half its length and
--- half its width, in studs. It is this deep, and the earth around it was pushed up this high in places.
-local FOOT = { { 3.8, 11.5, 11 }, { -11.5, 4.5, 8.5 } }
-local DEEP, RIM, ROUND = 5, 1.8, 5
--- The ground in a footprint is what lies under the sand, always darker than what is around it, or it looks like paint.
-local PRESSED = { [1] = 2, [2] = ROAD, [ROAD] = PRINT, [RUT] = PRINT, [CRUST] = 2, [GRAVEL] = ROAD }
--- The dust in a rut is dry and pale. A rut is where a road lies this many studs deeper than what is so many studs around it. The
--- cells of the map are too large to hold it: from them, its edge would be a saw.
+-- A footprint (FOOT in rocks.py, here 1.55 times as large): a heel, a short sole and three toes, each a line with round ends from
+-- (ahead, aside) to (ahead, aside) and half its width, in studs. The side toe stands for both. It is this deep, and the earth around
+-- it was pushed up this high in places.
+local FOOT = {
+	{ -13.3, 0, -11.8, 0, 6 },
+	{ -4, 0, -4, 2.8, 4.2 },
+	{ -3.7, 0, 10.2, 0, 4 },
+	{ -3.7, 3.1, 5.6, 9.9, 3.6 },
+}
+local DEEP, RIM = 5, 1.8
+-- The ground in a footprint is what lies under the sand, always darker than what is around it, or it looks like paint. One step
+-- darker can't be seen from a lift: in the first pictures from Roblox nobody found a single footprint.
+local PRESSED = {
+	[1] = ROAD,
+	[2] = PRINT,
+	[ROAD] = PRINT,
+	[RUT] = PRINT,
+	[CRUST] = ROAD,
+	[GRAVEL] = PRINT,
+	[SHADE] = PRINT,
+	-- Nothing darker than this is left: the print shows by its shape.
+	[DARKEST] = DARKEST,
+}
+-- On a map with ground of its own, a road's color on loose ground is too close to it: players saw no footprint.
+if Map.kinds then
+	PRESSED[1] = PRINT
+end
+-- The earth in a rut is damp and dark, too. A rut is where a road lies this many studs deeper than what is so many studs around it.
+-- The cells of the map are too large to hold it: from them, its edge would be a saw.
 local SUNK, BESIDE = 1.7, 20
 -- The prints of Map are looked up in squares of this many studs, by the footprints that reach into them.
 local AREA = 128
 
-local heights, kinds, rocks, edges
+local heights, kinds, rocks, edges, calms
 local prints = {}
 -- The way to the eight cells of the map around one.
 local AROUND = { -Map.side - 1, -Map.side, -Map.side + 1, -1, 1, Map.side - 1, Map.side, Map.side + 1 }
@@ -211,6 +275,24 @@ local function readMap()
 		buffer.writef32(heights, i * 4, height / Map.unit)
 	end
 	buffer.copy(kinds, 0, raw, count * 2, count)
+	-- What is calm is rock like any other for its shape. A block may stand out over the cells beside it, so they are calm, too.
+	calms = buffer.create(count)
+	local own = {}
+	for i = 2 * Map.side + 2, count - 2 * Map.side - 3 do
+		local kind = buffer.readu8(kinds, i) + 1
+		if kind == CALM or kind == CALM_TOP then
+			buffer.writeu8(kinds, i, ROCK - 1)
+			for row = -2, 2 do
+				buffer.fill(calms, i + row * Map.side - 2, 2, 5)
+			end
+			if kind == CALM then
+				table.insert(own, i)
+			end
+		end
+	end
+	for _, i in own do
+		buffer.writeu8(calms, i, 1)
+	end
 	-- 0 is no rock, and rock is worth more the more rock lies around it: 0.5, 0.75 and 1 for the first, second and third cell.
 	rocks = buffer.create(count * 4)
 	for i = 0, count - 1 do
@@ -366,10 +448,11 @@ local function pressed(across, along)
 			local u, v = dx * ahead + dz * aside, math.abs(dz * ahead - dx * aside)
 			local out = math.huge
 			for _, part in FOOT do
-				-- A sole has round corners.
-				local past, over = math.abs(u - part[1]) - part[2] + ROUND, v - part[3] + ROUND
-				local corner = math.sqrt(math.max(past, 0) ^ 2 + math.max(over, 0) ^ 2)
-				out = math.min(out, corner + math.min(math.max(past, over), 0) - ROUND)
+				local long, side = part[3] - part[1], part[4] - part[2]
+				local share =
+					math.clamp(((u - part[1]) * long + (v - part[2]) * side) / (long * long + side * side), 0, 1)
+				local du, dv = u - part[1] - share * long, v - part[2] - share * side
+				out = math.min(out, math.sqrt(du * du + dv * dv) - part[5])
 			end
 			if out < 9 then
 				local rough = math.clamp(0.6 + math.noise(across / 9, along / 9, 80.3) * 1.6, 0, 1)
@@ -403,6 +486,24 @@ local function kindAt(at, r0, r1, r2, c0, c1, c2)
 		end
 	end
 	return best
+end
+
+-- The kind of loose ground near a cell of the terrain that it takes for its own, or `kind` if there is a road or rock.
+local function mixed(x, z, kind)
+	local across, along = (x + 0.5) * CELL, (z + 0.5) * CELL
+	local east = math.noise(x * 0.71, z * 0.71, 3.5) * MIX + math.noise(across / 60, along / 60, 1.5) * WIND
+	local south = math.noise(x * 0.71, z * 0.71, 7.5) * MIX + math.noise(across / 60, along / 60, 5.5) * WIND
+	local last = Map.side - 1
+	local column = math.clamp((across + east) // Map.step, 0, last)
+	local row = math.clamp((along + south) // Map.step, 0, last)
+	local near = buffer.readu8(kinds, (last - row) * Map.side + column) + 1
+	return if LOOSE[near] then near else kind
+end
+
+-- How far down the layers of the rock lie at a place. The large waves tilt them by up to 4 degrees or so, and the pieces of cliff wall
+-- follow those (`layer_wave` in arena_places.py). The small ones are at most 5 studs high, or the two wouldn't meet.
+local function waveAt(across, along)
+	return math.noise(across / 1000, along / 1000, 0.5) * 140 + math.noise(across / 210, along / 210, 7.5) * 8
 end
 
 -- The ground of the cells x0 to x1 and z0 to z1 of the terrain: calls take(x, z, height, kind) for each. South is where Z
@@ -457,8 +558,11 @@ local function survey(x0, x1, z0, z1, take)
 				kind = if buffer.readu8(edges, at) == 1
 					then kindAt(at, back, here, ahead, lefts[i], mids[i], rights[i])
 					else buffer.readu8(kinds, at) + 1
+				if LOOSE[kind] then
+					kind = mixed(x, z, kind)
+				end
 				if kind == ROAD and isRut(across, along) then
-					kind = RUT
+					kind = PRINT
 				end
 				local up, isIn = pressed(across, along)
 				height += up
@@ -569,6 +673,14 @@ local function isCliff(x, z)
 	return false
 end
 
+-- Whether the rock at a cell of the terrain has no layers, and whether it has no pale top either.
+local function isCalm(x, z)
+	local last = Map.side - 1
+	local column, row = math.clamp(weights(x), 0, last), math.clamp(weights(z), 0, last)
+	local calm = buffer.readu8(calms, (last - row) * Map.side + column)
+	return calm > 0, calm == 1
+end
+
 -- The kind of the rock at a height, for a column whose layers are lifted by `wave`.
 local TURN = 0
 for _, item in LAYERS do
@@ -587,8 +699,9 @@ end
 
 -- For one column of a cliff, a function that tells how full its cell at a height is and what it's made of, or nil where the
 -- ground isn't steep. `spot` is its place in `all`, the heights of the cells around it, and `foot` the lowest ground nearby. Unless the
--- map says that it's rock (`isRock`), a smooth slope up to CLIMB stays what it is, or red spots lie on the sand like paint.
-local function cliff(all, wide, spot, foot, isRock, across, along, wave)
+-- map says that it's rock (`isRock`), a smooth slope up to CLIMB stays what it is, or red spots lie on the sand like paint. One without
+-- layers is `calm`.
+local function cliff(all, wide, spot, foot, isRock, across, along, wave, calm)
 	local far = 6
 	local slopeX = (all[spot + far * wide] - all[spot - far * wide]) / (2 * far * CELL)
 	local slopeZ = (all[spot + far] - all[spot - far]) / (2 * far * CELL)
@@ -704,7 +817,10 @@ local function cliff(all, wide, spot, foot, isRock, across, along, wave)
 		end
 		local push = out(y)
 		local look = layer(y, wave)
-		if y - foot < dust then
+		if calm then
+			-- No dust on it either: its foot is often a ledge, and that would glow as well.
+			look = DARK
+		elseif y - foot < dust then
 			look = GRAVEL
 		elseif look == LIGHT and layer(y - bare, wave) ~= LIGHT then
 			look = ROCK
@@ -722,6 +838,46 @@ local function cliff(all, wide, spot, foot, isRock, across, along, wave)
 		end
 		return math.clamp(0.5 + over / soft, 0, 1), look
 	end
+end
+
+-- Fills the low hollows in one column of a square, then tells how high it is filled from the ground, in cells, and what is filled
+-- above that, as pairs of a first and a last cell. `fill` and `materials` are by height.
+local function settle(fill, materials, column, layers)
+	-- The lowest cells are always rock: where a cliff was cut back as deep as that, the whole column hung, was taken off, and left a
+	-- hole that a mech falls through (The Caldera, 2026-12-26).
+	for y = 1, 2 do
+		if fill[y][column] < 1 then
+			fill[y][column], materials[y][column] = 1, KINDS[DARK].material
+		end
+	end
+	local ground, runs = 0, {}
+	local last = 0
+	for y = 1, layers do
+		if fill[y][column] >= 0.4 then
+			local gap = y - last - 1
+			if last > 0 and gap > 0 and gap <= HOLLOW then
+				for under = last + 1, y - 1 do
+					fill[under][column], materials[under][column] = 1, materials[y][column]
+				end
+				gap = 0
+			end
+			if gap == 0 and #runs == 0 then
+				ground = y
+			elseif gap == 0 then
+				runs[#runs][2] = y
+			else
+				table.insert(runs, { y, y })
+			end
+			last = y
+		end
+	end
+	-- Only the ground itself ends softly. Higher up, a cell that is hardly filled shows as a crumb in the air.
+	for y = ground + 2, layers do
+		if fill[y][column] < 0.4 then
+			fill[y][column], materials[y][column] = 0, Enum.Material.Air
+		end
+	end
+	return ground, runs
 end
 
 -- Takes off what hangs in the air. `solid` holds for each column how high it is filled from below, in cells over FLOOR, and `hung`
@@ -822,7 +978,12 @@ local function textures()
 		stone.NormalMap = `rbxassetid://{PICTURES.Stone[2]}`
 		stone.Parent = MaterialService
 	end
-	-- What only another map has, such as snow, keeps Roblox's own look.
+	for _, material in { Enum.Material.Snow, Enum.Material.LeafyGrass } do
+		if not SHOWS[material.Name] then
+			MaterialService:SetBaseMaterialOverride(material, "")
+		end
+	end
+	-- What only another map has, such as ice, keeps Roblox's own look.
 	for name, shows in SHOWS do
 		local material = (Enum.Material :: any)[name]
 		local variant = MaterialService:FindFirstChild(`YardTerrain{name}`)
@@ -965,33 +1126,19 @@ function Ground.write(yard, most)
 			-- The sun bleached what lies flat on top of a cliff, but not the lowest steps at its foot, or they look patched.
 			local over = if foot then height - foot[here] else 0
 			local isStep = over > 20 and over < 80
-			local pale = if look == ROCK and steep < CELL * 0.35 and not isStep then full - 1 else math.huge
+			local calm, isBare = isCalm(x + a - 1, z + b - 1)
+			local isPale = look == ROCK and steep < CELL * 0.35 and not isStep and not isBare
+			local pale = if isPale then full - 1 else math.huge
 			local last = cells - full
 			local skin = if look == ROCK then math.huge else full + 1 - SKIN
 			local across, along = (x + a) * CELL, (z + b) * CELL
-			local wave = math.noise(across / 1000, along / 1000, 0.5) * 140
-			local cut = foot and cliff(all, wide, here, foot[here], look == ROCK, across, along, wave)
+			local wave = waveAt(across, along)
+			local cut = foot and cliff(all, wide, here, foot[here], look == ROCK, across, along, wave, calm)
 			local column, under = (x + a - 1) * SIDE + z + b - 1, (bottom - FLOOR) / CELL
 			if cut then
 				table.insert(cuts, { a, b })
-				-- The cells from the ground up are one piece. What comes over the first gap hangs.
-				local isSolid, run = true, nil
 				for y = 1, layers do
 					local share, kind = cut(bottom + (y - 0.5) * CELL)
-					if isSolid then
-						if share < 0.4 then
-							isSolid = false
-						else
-							buffer.writeu16(solid, column * 2, under + y)
-						end
-					elseif share < 0.4 then
-						share, run = 0, nil
-					elseif run then
-						run.last = under + y
-					else
-						run = { x = x + a - 1, z = z + b - 1, first = under + y, last = under + y, isHeld = false }
-						table.insert(hung, run)
-					end
 					fill[a][y][b] = share
 					materials[a][y][b] = if share == 0
 						then Enum.Material.Air
@@ -1007,10 +1154,23 @@ function Ground.write(yard, most)
 					then Enum.Material.Air
 					elseif y > pale then KINDS[LIGHT].material
 					elseif y > skin then KINDS[look].material
-					else KINDS[layer(bottom + y * CELL, wave)].material
+					else KINDS[if calm then DARK else layer(bottom + y * CELL, wave)].material
 			end
 		end
 		trim(fill, materials, cuts, layers)
+		-- What hangs is found in what is left after that: what was cut off a thread stayed in the air as a stone.
+		for _, cut in cuts do
+			local a, b = cut[1], cut[2]
+			local ground, runs = settle(fill[a], materials[a], b, layers)
+			local column, under = (x + a - 1) * SIDE + z + b - 1, (bottom - FLOOR) / CELL
+			buffer.writeu16(solid, column * 2, under + ground)
+			for _, run in runs do
+				table.insert(
+					hung,
+					{ x = x + a - 1, z = z + b - 1, first = under + run[1], last = under + run[2], isHeld = false }
+				)
+			end
+		end
 		terrain:WriteVoxels(place, CELL, materials, fill)
 		return true
 	end, most)
@@ -1034,9 +1194,16 @@ function Ground.compare(yard, count)
 				if look == ROCK then
 					return
 				end
-				local hit =
-					workspace:Raycast(from + Vector3.new(across, SKY, along), Vector3.yAxis * (FLOOR - SKY), rays)
+				local start, down = from + Vector3.new(across, SKY, along), Vector3.yAxis * (FLOOR - SKY)
+				local hit = workspace:Raycast(start, down, rays)
+				if not hit then -- the squares that were written last take a moment until a ray can hit them
+					task.wait(1)
+					hit = workspace:Raycast(start, down, rays)
+				end
 				local off = if hit then hit.Position.Y - from.Y - height else math.huge
+				if not hit then
+					print(`no ground at {across - RADIUS}, {along - RADIUS}, where the map is {height} high`)
+				end
 				table.insert(errors, math.abs(off))
 				sum += off
 			end)
@@ -1111,6 +1278,97 @@ function Ground.marks(yard)
 	yard.Arena:SetAttribute("Map", Map.id or "Mechyard")
 end
 
+-- Water is metal without any gloss, which keeps its color from all sides. Plain Metal turned pure white from the air, where it
+-- mirrored the sun. The picture for both maps is white all over (Glow in src/shared/FxImages.luau).
+local WHITE = "rbxassetid://79931591872664"
+local function dull(tile)
+	local variant = MaterialService:FindFirstChild("ArenaPool")
+	if not variant then
+		variant = Instance.new("MaterialVariant")
+		variant.Name, variant.BaseMaterial = "ArenaPool", Enum.Material.Metal
+		variant.RoughnessMap, variant.MetalnessMap = WHITE, WHITE
+		variant.Parent = MaterialService
+	end
+	tile.MaterialVariant = variant.Name
+end
+
+-- Acid and lava glow through the gaps between the plates of their crust (models/map/arenas/pool_crust.py). The picture goes on from
+-- one tile to the next, so on each it starts where the grid of the whole arena does.
+local function crust(tile, at, hot)
+	local look = Map.pool.crust
+	local plates = Instance.new("Texture")
+	plates.Name, plates.Face = "Crust", Enum.NormalId.Top
+	plates.Texture = `rbxassetid://{PICTURES.Pool[1]}`
+	plates.Color3 = look.color
+	-- Over the hotter lava it is thin.
+	plates.Transparency = if hot then look.clear + 0.35 else look.clear
+	plates.StudsPerTileU, plates.StudsPerTileV = look.wide, look.wide
+	plates.OffsetStudsU = (tile.Size.X / 2 - at.X) % look.wide
+	plates.OffsetStudsV = (tile.Size.Z / 2 - at.Z) % look.wide
+	plates.Parent = tile
+end
+
+-- A geyser of acid: a jet that falls back, darker toward its foot, drops that fly further out, and steam that the wind takes away. Seen
+-- from 3,500 studs away in a trial in Studio on 2026-12-26. With light of its own (LightEmission) it burned out to white. A narrow
+-- mouth throws lower than a wide one.
+local function geyser(at, wide, folder)
+	local force = math.clamp(wide / 110, 0.6, 1)
+	local jet = {
+		{
+			Color = ColorSequence.new(Color3.fromRGB(84, 136, 34), Color3.fromRGB(142, 170, 92)),
+			Size = { 0.35, 0.7, 1.3 },
+			Transparency = { 0.05, 0.35, 1 },
+			Speed = NumberRange.new(225 * force, 270 * force),
+			Acceleration = Vector3.new(0, -52, 0),
+			Lifetime = NumberRange.new(4.6, 6.4),
+			SpreadAngle = Vector2.new(4, 4),
+			Rate = 40,
+		},
+		{
+			Color = ColorSequence.new(Color3.fromRGB(104, 160, 40)),
+			Size = { 0.12, 0.1, 0.06 },
+			Transparency = { 0, 0, 0.4 },
+			Speed = NumberRange.new(170 * force, 260 * force),
+			Acceleration = Vector3.new(0, -85, 0),
+			Lifetime = NumberRange.new(4, 5.5),
+			SpreadAngle = Vector2.new(13, 13),
+			Rate = 40,
+		},
+		{
+			Color = ColorSequence.new(Color3.fromRGB(170, 182, 158)),
+			Size = { 0.6, 1.3, 2.2 },
+			Transparency = { 0.7, 0.82, 1 },
+			Speed = NumberRange.new(80, 110),
+			Acceleration = Vector3.new(9, 0, 3),
+			Lifetime = NumberRange.new(5, 7),
+			SpreadAngle = Vector2.new(8, 8),
+			Rate = 5,
+		},
+	}
+	local mouth = mark("Geyser", Vector3.new(wide * 0.4, 1, wide * 0.4), at, folder)
+	for _, look in jet do
+		local emitter = Instance.new("ParticleEmitter")
+		emitter.Texture = "rbxasset://textures/particles/smoke_main.dds"
+		emitter.EmissionDirection = Enum.NormalId.Top
+		emitter.LightEmission, emitter.LightInfluence = 0, 1
+		emitter.Rotation, emitter.RotSpeed = NumberRange.new(0, 360), NumberRange.new(-30, 30)
+		for name, value in look do
+			if type(value) == "table" then
+				-- From birth over the middle of its life to its end. Sizes are shares of the mouth's width.
+				local times = if name == "Size" then wide else 1
+				emitter[name] = NumberSequence.new({
+					NumberSequenceKeypoint.new(0, value[1] * times),
+					NumberSequenceKeypoint.new(0.5, value[2] * times),
+					NumberSequenceKeypoint.new(1, value[3] * times),
+				})
+			else
+				emitter[name] = value
+			end
+		end
+		emitter.Parent = mouth
+	end
+end
+
 -- The surface of the pools: flat tiles at one height, hidden by the ground wherever that is higher. Mechs wade through them and
 -- shots pass, so they change nothing in a fight.
 function Ground.pools(yard)
@@ -1122,10 +1380,32 @@ function Ground.pools(yard)
 	if not Map.pool then
 		return
 	end
-	readMap()
 	local folder = Instance.new("Folder")
 	folder.Name = "Pools"
-	local middle, last = middleOf(yard), Map.side - 1
+	local middle = middleOf(yard)
+	-- Lava and acid have tiles of their own, at the height of each pool: x, height, z, width, depth, 1 for the hotter color and how
+	-- far it is turned. The turned ones are the bright line along a shore, which has no crust.
+	if Map.pool.tiles then
+		for _, tileAt in Map.pool.tiles do
+			local at, hot = Vector3.new(tileAt[1], tileAt[2], tileAt[3]), tileAt[6] == 1
+			local tile = mark("Pool", Vector3.new(tileAt[4], 1, tileAt[5]), middle + at, folder)
+			tile.Material, tile.Transparency = Map.pool.material, 0
+			tile.Color = if hot then Map.pool.hot else Map.pool.color
+			if hot and tileAt[7] then
+				tile.CFrame *= CFrame.Angles(0, math.rad(tileAt[7]), 0)
+			else
+				crust(tile, at, hot)
+			end
+		end
+		for _, mouth in Map.pool.geysers or {} do
+			local x, y, z, wide = table.unpack(mouth)
+			geyser(middle + Vector3.new(x, y, z), wide, folder)
+		end
+		folder.Parent = arena
+		return
+	end
+	readMap()
+	local last = Map.side - 1
 	local across = math.floor(POOL / Map.step)
 	for row = 0, last, across do
 		for column = 0, last, across do
@@ -1143,7 +1423,17 @@ function Ground.pools(yard)
 					RADIUS - (row * Map.step + wide / 2)
 				)
 				local tile = mark("Pool", Vector3.new(wide, 1, wide), middle + at, folder)
-				tile.Material, tile.Color, tile.Transparency = Enum.Material.Glass, Map.pool.color, 0.25
+				-- Never Glass: up close it lets the ground through, and from the next tile on it's a mirror of the sky.
+				tile.Material, tile.Color, tile.Transparency = Map.pool.material, Map.pool.color, 0
+				dull(tile)
+				-- The ripples of the sand's picture are the waves.
+				local waves = Instance.new("Texture")
+				waves.Face = Enum.NormalId.Top
+				waves.Texture = `rbxassetid://{PICTURES.Sand[1]}`
+				waves.StudsPerTileU, waves.StudsPerTileV = POOL / 4, POOL / 4
+				waves.Color3 = Map.pool.color:Lerp(Color3.new(1, 1, 1), 0.12)
+				waves.Transparency = 0.45
+				waves.Parent = tile
 			end
 		end
 	end
