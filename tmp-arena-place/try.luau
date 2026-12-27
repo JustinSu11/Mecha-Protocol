@@ -571,6 +571,30 @@ do
 	print(`ok: {color} painted meshes, {cars} of cars, {crowd} with the crowd and {screen} with the screens`)
 	assert(color > 100 and cars > 0 and crowd > 0 and screen > 0, "pictures are missing")
 end
+-- In the joint test of 2026-12-27 the low side of the boulder at 4,382 / -2,686 hung up to 37 studs over the sand. A third of a
+-- boulder is under the lowest ground around it, and of such a one as many studs more as `sink` says.
+local reported, sunk = false, 0
+for index, place in serde.decode("json", fs.readFile("tmp-arena-place/list.json")).fixed do
+	if not place.sink then
+		continue
+	end
+	local model = root.SoloYard.Arena.Landmarks:GetChildren()[index]
+	local at = model:GetPivot()
+	local low, high = math.huge, -math.huge
+	for _, part in model:GetChildren() do
+		local spot = at:PointToObjectSpace(part.CFrame.Position).Y
+		low, high = math.min(low, spot - part.Size.Y / 2), math.max(high, spot + part.Size.Y / 2)
+	end
+	local isReported = math.abs(place.at[1] - 4382) < 1 and math.abs(place.at[3] + 2686) < 1
+	-- Next to a lift or a site the ground here has steps.
+	if height(at.Position) == 1 or isReported then
+		local gap = at.Position.Y - (1 + (high - low) / 6 - place.sink)
+		assert(math.abs(gap) < 0.1, `{model.Name} {index} stands {gap} studs too high`)
+		reported = reported or isReported
+		sunk += 1
+	end
+end
+assert(reported and sunk > 50, `only {sunk} boulders stand deeper`)
 expect("check", "ARENA OK")
 expect("build", "ARENA WRONG", "earlier build")
 yard:SetAttribute("GiantOutside", true)

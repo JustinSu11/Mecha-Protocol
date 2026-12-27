@@ -5,6 +5,11 @@ approved it on 2026-12-26 at 22:25 UTC ("yes its been approved"), as an answer t
 pictures and the save in the shared place after a backup, with nothing published. **Never publish, never restore a version, no uploads.**
 Only the thread that has the shared place runs this there, and only together with the code of `tmp/everything`.
 
+**Pack it again before you use it.** Since 2026-12-27 the lists here have two fixes from the joint test: 80 boulders stand deeper, and the
+fallen giant has a far copy of its own for the lowest graphics. They need five uploads first (`tmp/arena-upload-far`, its `JOB.md` says which).
+With their IDs in `models/assets.json`, run `lune run tmp-arena-place/make.luau tmp-arena-place/land tmp-arena-place/ArenaPlace.rbxmx`. Until
+then `ArenaPlace.rbxmx` is the arena without these two fixes. It still works as it is.
+
 **Order:** this comes before the new hangar (`tmp/hangar-place`), and has to be finished with `done` before that one builds. The
 code of `tmp/everything` has to be in the place before anyone plays, because the old code looks for the arena around the hangar. The build itself
 doesn't need the code.
@@ -35,7 +40,7 @@ The plugin compares them itself. The same scripts, run on a stand-in of the plac
 | What | Number |
 | --- | --- |
 | Kinds of wrecks, small things | 12, 89 |
-| Wrecks on their sites, landmarks, far backdrops | 10, 8,250, 3 |
+| Wrecks on their sites, landmarks, far backdrops | 10, 8,250, 5 (3 without the two fixes) |
 | Hidden blocks that close low gaps | 886 |
 | Ways from the lifts to the places | 120 |
 | Lifts, lift pads, dressed lift plates | 32, 32, 64 |

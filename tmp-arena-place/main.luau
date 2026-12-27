@@ -376,10 +376,11 @@ local function check()
 			whole(model, model.Name)
 		end
 	end
+	-- The ground, the landmarks, both halves of the giant and the wall around the arena.
 	need(
 		"backdrops",
 		if arena.Landmarks:FindFirstChild("Backdrop") then #arena.Landmarks.Backdrop:GetChildren() else 0,
-		3
+		5
 	)
 	local ways = 0
 	for _, spot in kit.Trails:GetChildren() do
