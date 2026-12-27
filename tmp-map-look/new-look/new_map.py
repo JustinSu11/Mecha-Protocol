@@ -18,9 +18,9 @@ import new_ground  # noqa: E402
 from round2 import look2  # noqa: E402
 
 # The number of each picture's kind in arena_ground.luau: Sand, Ground, Snow, Sandstone, Cobblestone.
-KIND = {new_ground.SAND: 0, new_ground.DRY: 1, new_ground.SALT: 7, new_ground.RIM: 8, new_ground.GRAVEL: 9}
+KIND = {new_ground.SAND: 0, new_ground.DRY: 1, new_ground.SALT: 7, new_ground.RIM: 8, new_ground.GRAVEL: 9, new_ground.ROAD: 2}
 LETTERS = 190_000
-MIX = ("local MIX, WIND = 84, 56", "local MIX, WIND = 24, 56")
+MIX = ("local MIX, WIND = 84, 56", "local MIX, WIND = 5, 36")
 
 
 def main(look, plugin, out):
@@ -32,10 +32,10 @@ def main(look, plugin, out):
     z = np.load(f"{new_ground.GG}/dry_dock-kinds.npz")
     same = ((old == 4) == (z["paint"] == 4)).mean()
     assert same > 0.99, f"the rock lies elsewhere: {same}"
-    look = {**new_ground.BASE, **look2(json.loads(pathlib.Path(look).read_text())), "reach": 1.0}
+    look = {**new_ground.BASE, **look2(json.loads(pathlib.Path(look).read_text())), "reach": 0.75}
     ground = new_ground.lay_out(old, z["high"], np.load(f"{new_ground.GG}/dry_dock-foot.npz")["far"], look)
     new = old.copy()
-    keep = np.isin(old, new_ground.OLD["road"] + new_ground.OLD["shade"] + new_ground.OLD["rock"])
+    keep = np.isin(old, new_ground.OLD["shade"] + new_ground.OLD["rock"])
     for picture, kind in KIND.items():
         new[(ground == picture) & ~keep] = kind
     packed = base64.b64encode(zstandard.ZstdCompressor(level=19).compress(raw[: 2 * side * side] + new.tobytes())).decode()

@@ -176,7 +176,8 @@ def derailed(wreck):
 # --- the stacks of cars ---------------------------------------------------------------------------------------------------------
 
 # One body color for each car, and what is dark between them.
-BODIES = dict(red="#c4483a", ochre="#e8a530", teal="#3a96a0", bone="#f0e4ca", blue="#4a70aa", sage="#76a878")
+# Sun-bleached and dusty: in full colors a stack looked like a toy shop.
+BODIES = dict(red="#a5473b", ochre="#c68d3a", teal="#3f7d84", bone="#cbbda0", blue="#4b6386", sage="#6d8c6e")
 DARK = "#2e2832"
 # A crushed car seen from its side: (along, up), both from -1 to 1 and 0 to 1.
 BODY = ((-1.0, 0.04), (-1.0, 0.56), (-0.66, 0.64), (-0.46, 1.0), (0.26, 0.98), (0.52, 0.66), (0.97, 0.52), (1.0, 0.04))
@@ -219,14 +220,16 @@ def stacks(index, size, sunk, depth, columns):
     """One pile of cars in the form of shared/scrap_cars.py: leaning stacks on the same columns, stretched to the same size."""
     heap, luck = Heap(), random.Random(61 + index)
     r = luck.uniform
-    colors, load = list(BODIES), None
+    colors = list(BODIES)
     for i, (cx, cy, width, tall, lean) in enumerate(columns):
         root = Matrix.Translation((cx, cy, -3)) @ Matrix.Rotation(math.radians(lean), 4, "Y")
         rows = max(2, round(tall / (TALL + GAP)))
         step = tall / rows
+        # Each stack is mostly one paint with a load of a second one in it, or far off it is confetti.
+        main, other = luck.sample(colors, 2)
+        change = luck.randrange(2, max(3, rows - 3))
         for j in range(rows):
-            if j % 4 == 0:  # a load of four layers is mostly one paint, or far off the stack is confetti
-                load = luck.choice([c for c in colors if c != load])
+            load = other if change <= j < change + 4 else main
             deep = depth * (1 - 0.3 * j / rows)
             layer = root @ Matrix.Translation((r(-1.6, 1.6), r(-1.6, 1.6), j * step)) @ Matrix.Rotation(math.radians(r(-4, 4)), 4, "Z")
             # The dark inside, set back from the cars, so the gaps between the layers read.
@@ -237,7 +240,7 @@ def stacks(index, size, sunk, depth, columns):
                 long = span / count
                 edge = layer @ Matrix.Rotation(math.radians(angle), 4, "Z")
                 for b in range(count):
-                    color = load if luck.random() < 0.78 else luck.choice(colors)
+                    color = load if luck.random() < 0.9 else luck.choice(colors)
                     car = edge @ Matrix.Translation(((b + 0.5) * long - span / 2 + r(-0.4, 0.4), -across / 2 + 3.2 + r(-0.7, 0.7), r(-0.2, 0.2)))
                     car = car @ Matrix.Rotation(math.radians(r(-3, 3)), 4, "Y")
                     heap.car(car, long - 1.7, step - GAP, 6.0, color, sides=(-1,))  # the inner side is never seen

@@ -490,8 +490,8 @@ def rubble(t, H):
         t.tube([foot, foot + way * long * 0.5, foot + way * long], [thick, thick * 0.95, thick * 0.7], 6, role=("leaf", "leaf2")[i % 2])
 
 
-# Where along a branch, from its foot to its tip, the color changes: only the last 15% are pale.
-BANDS = ((0.3, "leaf2"), (0.62, "leaf"), (0.85, "wood"), (2.0, "leaf3"))
+# Where along a branch, from its foot to its tip, the color changes: only the last 12% are pale.
+BANDS = ((0.3, "leaf2"), (0.64, "leaf"), (0.88, "wood"), (2.0, "leaf3"))
 
 
 def band(share):
@@ -970,7 +970,8 @@ _autumn = [("#b5592a", "#d08a3e"), ("#8f3530", "#b5523c"), ("#b8943a", "#d8b458"
 # A fifth duller than the landmark's, so the one in the middle stays special.
 _crystal = [("#c99be4", "#ae80d8"), ("#d8a2dc", "#bc86d4"), ("#b9a0e8", "#9e84da")]
 # Deep raspberry, orange or rose red at the foot to a warm pale peach at the tips, each as (body, foot, tips, upper).
-_coral = [("#b02a55", "#76163c", "#ffc9a2", "#dc5266"), ("#cc5520", "#8c2e12", "#ffd29c", "#ec8438"), ("#b83a70", "#7c1c50", "#ffc4a6", "#de6678")]
+# Soft steps between the four, or the tips look like caps.
+_coral = [("#a83050", "#741c3a", "#eba48c", "#cf6068"), ("#bd5a2c", "#843418", "#eeb27e", "#da8444"), ("#a83c66", "#74224c", "#e9a496", "#cc6a78")]
 _green = [("#3d6a28", "#54933a", "#81b650"), ("#346238", "#468543", "#6da44e")]
 COLORS = {
     "autumn": {"wood": "#6b4330", "leaf": _autumn[0][0], "leaf2": _autumn[0][1], "leaves": _autumn},

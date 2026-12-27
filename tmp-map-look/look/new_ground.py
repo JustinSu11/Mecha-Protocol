@@ -20,27 +20,73 @@ def spots(shape):
     return np.c_[x.ravel(), y.ravel(), np.zeros(x.size)].astype("f4")
 
 
+# The dried sea of specs/dry_dock.py: its middle line from west to east and half its width, in studs of the game.
+PAN = np.array([(-1900, 420), (-700, 480), (500, 60), (1700, -520)]) * 2.5, np.array([560, 900, 960, 560]) * 1.25
+
+
+def off_the_pan(x, y):
+    """How far each place lies outside the dried sea, in studs. Less than 0 is inside."""
+    t = np.linspace(0, 1, 400)
+    line = np.stack([np.interp(t * 3, range(4), PAN[0][:, i]) for i in (0, 1)], 1)
+    line = nd.gaussian_filter1d(line, 30, axis=0, mode="nearest")
+    half = np.interp(t * 3, range(4), PAN[1])
+    from scipy.spatial import cKDTree
+
+    far, at = cKDTree(line).query(np.stack([x, y], -1), workers=-1)
+    return far - half[at]
+
+
+def calm_edges(kinds, keep, size=5, times=2):
+    """Each cell takes the kind that most cells around it have. Single cells of another kind look like broken pixels from far away."""
+    for _ in range(times):
+        share = np.stack([nd.uniform_filter((kinds == k).astype("f4"), size) for k in range(5)])
+        kinds = np.where(keep, kinds, share.argmax(0).astype("u1"))
+    return kinds
+
+
+def worn(old, x, y, rock):
+    """The roads and the yards of the places, from the lines that the map was made with. The drawing also calls whole fields far from any road by
+    that name, and from the air those hid where the ways go."""
+    from scipy.spatial import cKDTree
+
+    land = np.load(os.environ.get("ARENAS_OUT", "/home/user/w/build") + "/dry_dock/land.npz")
+    one = lambda s, seed: vnoise(np.stack([x.ravel(), y.ravel(), 0 * x.ravel()], 1).astype("f4"), s, s, s, seed).reshape(old.shape)
+    at = np.stack([x + 14 * one(90, 401), y + 14 * one(90, 402)], -1)
+    roads, side = land["roads"][:, :2] * 2.5, land["roads"][:, 3] > 0
+    far, which = cKDTree(roads).query(at, workers=-1)
+    way = far < np.where(side[which], 45, 75) + 14 * one(60, 403)
+    yard = cKDTree(land["sites"][:, :2] * 2.5).query(at, workers=-1)[0] + 90 * one(260, 81) + 35 * one(80, 82) < 520
+    pad = cKDTree(land["pads"][:, :2] * 2.5).query(at, workers=-1)[0] < 330
+    drawn = np.isin(old, OLD["road"])
+    return (way | yard | (drawn & (pad | (far < 150)))) & ~rock
+
+
 def lay_out(old, height, foot, look):
-    """The new kinds of ground for each cell of the map (rows from the south): what lies where is what looks.py painted, so the salt pans
-    lie in the same places as in the quick pictures."""
+    """The new kinds of ground for each cell of the map (rows from the south). One large pan of salt lies in the bed of the dried sea around the
+    arch, as in the design doc, with a few small ones around it. Large shapes that a pilot can name, instead of patches everywhere."""
     p = spots(old.shape)
     one = lambda s, seed: vnoise(p, s, s, s, seed).reshape(old.shape)
     h = nd.zoom(height, old.shape[0] / height.shape[0], order=1)
     gy, gx = np.gradient(nd.gaussian_filter(h, 1), CELL)
     flat = 1 / np.sqrt(1 + gx * gx + gy * gy)
     near = nd.zoom(foot, old.shape[0] / foot.shape[0], order=1)
-    out = np.full(old.shape, SAND, "u1")
-    q = one(330, 14) * 0.7 + one(90, 15) * 0.45 + one(40, 16) * 0.25
-    out[q > 0.62] = DRY
-    s = one(420, 1) * 0.55 + one(230, 11) * 0.75 + one(60, 12) * 0.28
-    level = np.quantile(one_ref(11), 1 - look["salt_share"])
-    out[(s > level - 0.10) & (flat > 0.93)] = RIM
-    out[(s > level + 0.12) & (flat > 0.94)] = SALT
-    # Stones lie at the feet of rocks and cliffs, further out in tongues.
+    x, y = p[:, 0].reshape(old.shape), p[:, 1].reshape(old.shape)
     rock = np.isin(old, OLD["rock"])
+    road = worn(old, x, y, rock)
     near = np.minimum(near, nd.distance_transform_edt(~nd.binary_opening(rock, iterations=2)) * CELL)
-    out[near < (34 + 34 * one(120, 234) + 12 * one(40, 235)) * look.get("reach", 1)] = GRAVEL
-    out[np.isin(old, OLD["road"])] = ROAD
+    out = np.full(old.shape, SAND, "u1")
+    out[one(620, 14) * 0.8 + one(170, 15) * 0.4 > 0.58] = DRY
+    # Under 0 is salt. Bays and tongues at two sizes; the feet of rocks push the salt back, so they stand on islands of sand.
+    shore = off_the_pan(x, y) + 210 * one(620, 1) + 70 * one(190, 11) + np.clip(150 - near, 0, 150) * 1.6
+    ponds = 260 - 900 * (one(900, 3) * 0.75 + one(340, 12) * 0.35 - 0.12) + np.clip(170 - near, 0, 170) * 2
+    shore = np.minimum(shore, np.where(off_the_pan(x, y) > 700, ponds, 1e4))
+    shore += np.clip(0.985 - flat, 0, 1) * 9000
+    out[shore < 90 + 30 * one(120, 13)] = RIM
+    out[shore < 0] = SALT
+    # Stones lie at the feet of rocks and cliffs, further out in tongues.
+    out[near < (44 + 44 * one(120, 234) + 12 * one(40, 235)) * look.get("reach", 1)] = GRAVEL
+    out = calm_edges(out, rock)
+    out[road] = ROAD
     out[rock] = CLIFF
     return out
 
@@ -116,7 +162,7 @@ def kinds_at(ground, p, mix, wind):
     return out
 
 
-def tiled(v, look, sheet, ground, shade, wide=240, pattern="regular", mix=24, wind=56):
+def tiled(v, look, sheet, ground, shade, wide=240, pattern="regular", mix=5, wind=36):
     k = {**BASE, **look}
     D, h, use = paint(v, look)
     i = np.nonzero(v.mask("ground").ravel())[0]
@@ -170,7 +216,7 @@ def whole(look):
 if __name__ == "__main__":
     from round2 import look2
 
-    look = {**BASE, **look2(json.load(open("trial.json")))}
+    look = {**BASE, **look2(json.load(open(os.environ.get("LOOK", "trial.json"))))}
     ground, old = whole(look)
     print({n: round(float((ground == i).mean()), 3) for i, n in enumerate(NAMES)})
     sheet = Sheet(ground_tiles.make(look))

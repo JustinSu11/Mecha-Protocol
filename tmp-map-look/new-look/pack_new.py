@@ -3,6 +3,7 @@
 
 import base64
 import json
+import os
 import pathlib
 import sys
 from multiprocessing import Pool
@@ -28,9 +29,9 @@ GROUND = dict(
     Snow=("salt", 1),
     Sandstone=("rim", 1),
     Cobblestone=("gravel", 1),
-    Mud=("road", 1),
-    Salt=("road", 0.88),
-    Asphalt=("road", 0.6),
+    Mud=("road", 0.52),
+    Salt=("road", 0.46),
+    Asphalt=("road", 0.34),
     LeafyGrass=("sand", 0.6),
 )
 # The rocks of the ground, with the color of the look's rock that each has. The picture's own light is about 0.72.
@@ -40,8 +41,9 @@ GRADE = json.loads((HERE / "grade.json").read_text())
 # The terrain under the sheets keeps today's uploaded pictures. The color that the sand needs there comes from the bare terrain of the first try, and
 # the light of a color grows with its square (12-27).
 # Salt is nearly white: what makes the sand less red would make it green. So it only gets lighter.
-SALT = dict(salt=np.array([1.3, 1.3, 1.3]) / AFTER["ground"], rim=np.array([1.3, 1.5, 1.4]) / AFTER["ground"])
-MEANS = pathlib.Path("/home/user/b/pictures")
+BY = np.array(AFTER["ground"])
+SALT = dict(salt=np.array([1.3, 1.3, 1.3]) / BY, rim=np.array([1.3, 1.5, 1.4]) / BY)
+MEANS = pathlib.Path(os.environ.get("ARENAS_OUT", "/home/user/w/build") + "/pictures")
 UNDER = dict(Sand="Sand", Ground="Gravel", Mud="Road", Salt="Road", Snow="Crust", Sandstone="Crust")
 UNDER_SAND = np.array([0.21, 0.111, 0.12])
 # What today's sand would need as a picture for the look that it has on the terrain: its own material makes it darker.

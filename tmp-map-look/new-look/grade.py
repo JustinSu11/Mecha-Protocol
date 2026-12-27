@@ -22,7 +22,9 @@ MEASURED = [
 SHADE = 0.115
 # What eleven views with the first grade still missed against the quick pictures, as the middle of four of them: the ground was too dark and too
 # red, the rock twice as light.
-AFTER = dict(ground=(1.35, 1.8, 1.55), rock=(0.5, 0.55, 0.5))
+# Measured again in those pictures: rock in the sun was as light (165 to 177 of 255) as the sand (152 to 168), so cover melted into the floor. Now
+# it aims at about 138, redder, and at 70 in the shade. The sand gets a little more of its pink back.
+AFTER = dict(ground=(1.4, 1.6, 1.48), rock=(0.34, 0.275, 0.24))
 STEPS = np.linspace(0, 1, 129) ** 2
 
 

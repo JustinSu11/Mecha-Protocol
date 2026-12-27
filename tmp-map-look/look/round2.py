@@ -21,6 +21,8 @@ round1.F = F = dict(
     grain=(0.12, 0.26),
 )
 SAND = dict(rose=("#8c595f", "#7a4a53"), pink=("#a05c68", "#8c4a58"), mauve=("#7f5762", "#6b4654"), approved=("#c06a80", "#a95a72"))
+# The deep one for Roblox: its cream layers burnt out to white in the sun there.
+PAL["deep8"] = ("#a8503f", "#7f3a37", "#cf917a")
 PAL["salmon"] = ("#dd9480", "#c4705f", "#f2cdb4")
 
 
@@ -39,9 +41,9 @@ def look2(f):
         ripples=0.5,
         pebbles=1.0,
         cracks=0.8,
-        foot=0.2,
+        foot=f.get("foot", 0.2),
         skirt=0.8,
-        strata=1.1,
+        strata=f.get("strata", 1.1),
         rock=PAL[f["pal"]],
         rock_grain=f["grain"],
     )
