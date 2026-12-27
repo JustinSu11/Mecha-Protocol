@@ -35,3 +35,31 @@ MAPLOOK OK dry_dock view lift8, 7 s
 NEWLOOK OK ground: 243377 squares in 317 sheets, 15 s
 MAPLOOK OK dry_dock view lift4, 7 s
 NEWLOOK OK ground: 247526 squares in 455 sheets, 17 s
+
+Second round, with the new MapNew_dry_dock.rbxmx (075e5a2b4). The pictures are from this round.
+MAPLOOK OK shared build, 20 s
+MAPLOOK dry_dock ground written in 251 s
+MAPLOOK OK dry_dock build, 313 s
+NEWLOOK OK on: 1796 pieces of rock, 7531 parts in new colors, 6 s
+MAPLOOK OK dry_dock view lift16, 7 s
+NEWLOOK OK ground: 232183 squares in 685 sheets, 27 s
+MAPLOOK OK dry_dock view lift20, 7 s
+NEWLOOK OK ground: 237600 squares in 499 sheets, 21 s
+MAPLOOK OK dry_dock view air, 7 s
+NEWLOOK OK ground: 174934 squares in 1158 sheets, 35 s
+MAPLOOK OK dry_dock view lift12, 7 s
+NEWLOOK OK ground: 257460 squares in 420 sheets, 18 s
+MAPLOOK OK dry_dock view lift0, 7 s
+NEWLOOK OK ground: 247969 squares in 532 sheets, 19 s
+MAPLOOK OK dry_dock view place, 7 s
+NEWLOOK OK ground: 206210 squares in 221 sheets, 22 s
+MAPLOOK OK dry_dock view hero, 7 s
+NEWLOOK OK ground: 181851 squares in 361 sheets, 15 s
+MAPLOOK OK dry_dock view lift24, 7 s
+NEWLOOK OK ground: 244163 squares in 532 sheets, 19 s
+MAPLOOK OK dry_dock view lift28, 7 s
+NEWLOOK OK ground: 252613 squares in 330 sheets, 15 s
+MAPLOOK OK dry_dock view lift8, 7 s
+NEWLOOK OK ground: 243377 squares in 329 sheets, 16 s
+MAPLOOK OK dry_dock view lift4, 7 s
+NEWLOOK OK ground: 247526 squares in 476 sheets, 18 s
