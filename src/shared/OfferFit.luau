@@ -49,4 +49,12 @@ function OfferFit.cards(
 	return columns, math.min(width, height), height, gap
 end
 
+-- The green ribbon of a deal lies across a card's corner, beside the name. A card narrower than this many ribbons has no
+-- room for both, so the ribbon starts below the name: on a crate's three offers it covered "BETTER" and "3 CRATES".
+local RIBBONS = 3
+
+function OfferFit.isRibbonBelow(card: number, ribbon: number): boolean
+	return card < RIBBONS * ribbon
+end
+
 return OfferFit

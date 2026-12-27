@@ -44,7 +44,7 @@ import inside
 import rocks
 import stadium
 import wrecks
-from draw import LIGHTS, STONE
+from draw import LIGHTS, PRINT, STONE
 from wrecks import BORDER, GROW
 
 SIZE = 2048
@@ -80,18 +80,22 @@ NOTCH, CROWN = 7, 40
 # The ground has a pit under each lift, a little wider and deeper than its shaft. Otherwise the mech would come up through it.
 PIT, PIT_DEEP = 380, 480
 # How the kinds of ground look, in the order of KINDS in arena_ground.luau: its colors, a fifth darker, because its pictures
-# (ground_textures.py) are that much darker than white.
+# (ground_textures.py) are that much darker than white. Checked on 2026-12-26 against Roblox pictures of the arena in the sun, next
+# to the sand: dry grass, whose picture is Roblox's own, looks as bright as the sand there.
 COLORS = [
-    (137, 110, 73),  # sand
-    (115, 92, 65),  # the band along the roads
-    (88, 71, 55),  # road
-    (70, 58, 45),  # tracks
+    (106, 85, 58),  # sand
+    (85, 73, 58),  # dark gravel (WIDE_LOOKS in arena_export.py)
+    (77, 62, 48),  # road
+    (111, 98, 78),  # salt
     (109, 66, 47),  # rock
     (99, 59, 43),
-    (131, 102, 72),  # flat tops of rock
-    (137, 110, 73),
-    (131, 107, 78),  # crust
-    (105, 78, 55),  # gravel
+    (125, 86, 62),  # flat tops of rock
+    (106, 88, 60),  # dry grass
+    (102, 72, 47),  # crust
+    (106, 77, 52),  # gravel
+    (99, 74, 53),  # warm layers of rock, which only arena_ground.luau adds
+    (86, 67, 44),  # shade
+    (67, 50, 35),  # its darkest step
 ]
 # The layers of rock from the bottom up: how thick each is in studs, and how much brighter than the rock's color.
 LAYERS = ((140, 1), (34, 0.91), (230, 1), (22, 0.91), (200, 1), (34, 1.2), (24, 1))
@@ -171,6 +175,11 @@ class Far:
         self.uvs += uvs
         self.triangles.append([at, at + 1, at + 2])
 
+    def keep(self, count):
+        """Takes back all but the first `count` triangles."""
+        for listed, each in ((self.places, 3), (self.normals, 3), (self.uvs, 3), (self.triangles, 1)):
+            del listed[count * each :]
+
     def finish(self):
         """What wreck_upload.py packs: the name, the places and so on. The box around it gets its two specks here."""
         scale = math.ceil(2 * (self.reach + 4) / WIDEST)
@@ -191,7 +200,7 @@ def loaded(wreck):
     be seen from far away, and would take most of the triangles."""
     places, list_ = [], []
     for paint, things in wreck.objects().items():
-        for thing in things if paint not in ("stain", *BORDER, "print", "worn", "deep") else ():
+        for thing in things if paint not in ("stain", *BORDER, "print", "worn", "deep", "oil", "soak") else ():
             p, _, _, three = wrecks.triangles(thing)
             three = [t for t in three if max(p[i][1] for i in t) > LOWEST]
             list_ += [[len(places) + i for i in t] for t in three]
@@ -524,7 +533,9 @@ def ground_picture(source, colors):
     slope = land.middles(source["slope"])
     earth = source["earth"][:-1, :-1] if "earth" in source else None
     lifts = np.c_[source["pads"], source["faces"]] if "faces" in source else ()
-    kind = land.paint(middles, slope, source["roads"], second, earth=earth, lifts=lifts)
+    more = {name: source[name] for name in ("shore", "blown", "yards") if name in source}
+    more["meadow"] = "meadow" in source
+    kind = land.paint(middles, slope, source["roads"], second, earth=earth, lifts=lifts, **more)
     if len(colors) > 6:
         kind[(kind == 4) & (slope < 9)] = 6
     color = np.array(colors, np.float32)[kind]
@@ -557,6 +568,10 @@ def tint_of(code):
     return [linear(int(code[i : i + 2], 16) / 255) for i in (1, 3, 5)]
 
 
+# The spilled oil of wrecks.luau.
+OIL = (84, 44, 14)
+
+
 def plain_colors(wreck, cut):
     """The paints that have a material of Roblox's instead of the sheet. The ground's pictures make it a fifth darker."""
     darker = lambda code: "#" + "".join(f"{int(int(code[i : i + 2], 16) * 0.79):02x}" for i in (1, 3, 5))
@@ -574,6 +589,9 @@ def plain_colors(wreck, cut):
         # The bottom of a footprint, and the eye that still burns.
         "print": "#352c27",
         "worn": own,
+        "oil": own,
+        # As `ground` in wrecks.luau mixes it.
+        "soak": "#" + "".join(f"{int(int(own[i : i + 2], 16) * 0.6 + oil * 0.79 * 0.4):02x}" for i, oil in zip((1, 3, 5), OIL)),
         "deep": "#1e1916",
         "lamp": "#ffa03c",
         # The middle of the colors of the crowd's sections.
@@ -581,6 +599,8 @@ def plain_colors(wreck, cut):
         **LIGHTS,
         # One mesh stands on all sides of the arena, so it can't have the colors of the sectors.
         "tier": LIGHTS["light"],
+        "flag": "#a8703c",
+        "pale": darker(PRINT),
     }
 
 
@@ -600,7 +620,7 @@ def material(paint, sheets, plain):
         picture.image = bpy.data.images.load(os.path.join(sheets, "screen1.png"), check_existing=True)
         color = picture.outputs["Color"]
     else:
-        sheet = "crowd" if paint in CROWD else "wreck_color"
+        sheet = "crowd" if paint in CROWD else "cars_color" if paint.startswith("auto_") else "wreck_color"
         picture.image = bpy.data.images.load(os.path.join(sheets, f"{sheet}.png"), check_existing=True)
         # Its alpha says where there is paint.
         picture.image.alpha_mode = "CHANNEL_PACKED"
@@ -680,7 +700,12 @@ def build(source, fixed, sheets, out, colors=COLORS, landmark=None, trees=None, 
     always = [make for name, make in wrecks.FIXED.items() if name[:4] != "road" and not (landmark and name == "fallen_giant")]
     if landmark:
         always.append(landmark)
-    kinds = [("module", wrecks.MODULES), ("fixed", dict(enumerate(always))), ("tree", trees), ("edge", stadium.KINDS)]
+    kinds = [
+        ("module", wrecks.MODULES),
+        ("fixed", dict(enumerate(always))),
+        ("tree", trees),
+        ("edge", {**stadium.KINDS, "pylon": stadium.pylon}),
+    ]
     count = collections.Counter(place["piece"] for place in fixed)
     # All that stands still goes into one mesh. Where there is much of it, each piece gets less, in steps of a tenth, so that maps
     # can share what they have in common.
@@ -691,7 +716,7 @@ def build(source, fixed, sheets, out, colors=COLORS, landmark=None, trees=None, 
     for group, makes in kinds:
         for key, make in makes.items():
             bpy.ops.wm.read_factory_settings(use_empty=True)
-            wreck = make()
+            wreck = wrecks.whole(make())
             places, list_ = loaded(wreck)
             tree = BVHTree.FromPolygons(places, list_)
             box = np.min(places, 0), np.max(places, 0)
@@ -726,7 +751,7 @@ def build(source, fixed, sheets, out, colors=COLORS, landmark=None, trees=None, 
     print(f"photos with {sharp} pixels for each stud of the map")
     for name, (group, make, photos, _, _) in pieces.items():
         bpy.ops.wm.read_factory_settings(use_empty=True)
-        looks, wreck = {}, make()
+        looks, wreck = {}, wrecks.whole(make())
         plain = plain_colors(wreck, cut)
         for paint, things in wreck.objects().items():
             looks[paint] = material(paint, sheets, plain)
@@ -780,13 +805,14 @@ def build(source, fixed, sheets, out, colors=COLORS, landmark=None, trees=None, 
     # A map with many boulders has less for each.
     lying = sum(1 for place in fixed if place["piece"].startswith("Boulder") and place.get("scale", [1])[0] >= SEEN)
     most = min(BOULDER, (wrecks.MOST - len(earth.triangles)) // max(1, lying))
-    boulders = {}
+    boulders, left_out = {}, 0
     for thing in wrecks.boulders():
         places, list_ = joined(thing)
         # Each lies on the ground as Roblox has it, which is a few studs off here.
         few = hidden(places, list_, most, 7.5)
         boulders[thing.name] = [p * GROW for p in few[0]], few[1]
-    for place in fixed:
+    # The largest trees come first, and those that the mesh has no room for are left out.
+    for place in sorted(fixed, key=lambda place: -place.get("scale", [1])[0] if "tint" in place else -math.inf):
         x, y, z, *turn = place["at"]
         m = np.array(turn).reshape(3, 3)
         # From Roblox's axes back to those of the map.
@@ -818,7 +844,13 @@ def build(source, fixed, sheets, out, colors=COLORS, landmark=None, trees=None, 
         group, _, photos, few, tree = pieces[key]
         wide, high_, deep = place.get("scale", [1, 1, 1])
         frame = Matrix.Translation(frame.translation / GROW) @ frame.to_3x3().to_4x4() @ Matrix.Diagonal((wide, deep, high_, 1))
+        had = len(wood.triangles)
         shown(wood if group == "tree" else still, photos, *few, tree, frame)
+        # finish() adds two more.
+        if len(wood.triangles) > wrecks.MOST - 2:
+            wood.keep(had)
+            left_out += 1
+    print(f"{left_out} trees have no room")
     result += [far.finish() for far in (earth, still, wood) if far.triangles]
 
     edge = Far("FarEdge", "FarWrecks", STILL)
@@ -826,6 +858,9 @@ def build(source, fixed, sheets, out, colors=COLORS, landmark=None, trees=None, 
         for key in ("stand", kind) if kind in fronts else ("stand",):
             _, _, photos, few, tree = pieces[key]
             shown(edge, photos, *few, tree, frame)
+    for _, frame in stadium.pylons():
+        _, _, photos, few, tree = pieces["pylon"]
+        shown(edge, photos, *few, tree, frame)
     result.append(edge.finish())
     for about, mesh in result:
         print(f"{about['name']}: {len(mesh[5])} triangles, uploaded at 1 to {about['scale']}")

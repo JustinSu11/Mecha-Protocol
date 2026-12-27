@@ -1,13 +1,16 @@
 """Dresses and renders the seven arenas: python3 -W ignore scene.py <map> <view,view,...> [samples] [width]  -> <map>/<view>.jpg
-Views: air, hero, lifts, loading, play, scale. `find` lists camera candidates for hero and play without rendering."""
+The ground is the one that Roblox builds: its colors, its pictures in the folder `pictures` beside the maps, and its cliffs (cliffs.py).
+Views: air, hero, lifts (or lift3-17 for two of the 32), loading, play, scale. `find` lists camera candidates for hero and play without rendering."""
 
 import folders
-import sys, os, math, json, fcntl, time, importlib, importlib.util, warnings
+import sys, os, re, copy, math, json, fcntl, time, importlib, importlib.util, multiprocessing, warnings
 
 warnings.simplefilter("ignore")
 import numpy as np, bpy
+from PIL import Image
 from scipy import ndimage as nd
 from mathutils import Vector, Matrix
+from types import SimpleNamespace
 
 sys.dont_write_bytecode = True
 T0 = time.time()
@@ -18,16 +21,27 @@ OUT = folders.run(MAP)[:-1]
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 import wrecks as W, wreckmat, plants, tracks
+import cliffs
+import camps
+import footing
 import arena_export
+import arena_places
+import ground_textures
 from nature import earthen
-from looks import CRUST, LOOKS, LANDMARK, HERO, LOADING, PLANTS, mixed, shaded, shown, usual
+import looks
+from looks import LOOKS, LANDMARK, HERO, LOADING, PLANTS, mixed, shaded, shown, usual
 
 L = LOOKS[MAP]
 R = 3200
 HAZE = L["haze"]
-# fill height of the second ground: flat below it (liquids), or covers ground up to it (salt, ice)
-LEVEL = {"dry_dock": 15, "glacier": 9, "fairground": -8, "caldera": -70, "slag_works": -11}.get(MAP)
+LEVEL = looks.LEVEL.get(MAP)
 KIND = L["second"][0] if L["second"] else None
+
+
+# How many stops brighter than white the pictures are taken, the same on every map: a color of the ground then looks as light as in
+# Roblox (measured on the first arena's pictures of 2026-12-25). What shines by itself, such as the sky, gets that much less.
+BRIGHT = 0.6
+SHINE = 2**-BRIGHT
 
 
 def lin(code):
@@ -40,7 +54,6 @@ def shade(code, k):
 
 
 # ---------------------------------------------------------------- height map
-F = np.load(f"{OUT}/ground.npz")
 LAND = np.load(f"{OUT}/land.npz")
 H0 = LAND["h"].astype(np.float32)
 N = H0.shape[0]
@@ -48,25 +61,43 @@ CELL = 2 * R / (N - 1)
 AX = np.linspace(-R, R, N).astype(np.float32)
 X, Y = np.meshgrid(AX, AX)
 RAD = np.hypot(X, Y)
-LOOK = F["look"] > 0
-H = H0.copy()
-if KIND in ("water", "lava", "acid"):
-    pool = nd.binary_dilation(LOOK, iterations=6)
-    if KIND == "lava":
-        pool &= RAD < 700
-    H = np.where(pool & (H0 < LEVEL), LEVEL, H0).astype(np.float32)
+# Where the map's second ground lies, with a rim for the drawing of its water.
+LOOK = nd.binary_dilation(LAND["second"], iterations=3) if "second" in LAND else np.zeros_like(H0, bool)
 
 
 def painted():
-    """How much of each kind of ground from arena_export.py is around each point, with soft edges."""
+    """What each cell of the ground is made of, as arena_export.py has it."""
     middles = arena_export.middles
     second = middles(LAND["second"].astype(float)) >= 0.5 if "second" in LAND else None
     lifts = np.c_[LAND["pads"], LAND["faces"]]
-    kind = arena_export.paint(middles(LAND["h"]), middles(LAND["slope"]), LAND["roads"], second, lifts=lifts)
-    kind = np.pad(kind, ((0, 1), (0, 1)), mode="edge")
-    soft = lambda *of: nd.gaussian_filter(np.isin(kind, of).astype(np.float32), 0.8)
-    e = arena_export
-    return dict(band=soft(e.PATCH), way=soft(e.ROAD, e.RUT), worn=soft(e.RUT), dried=soft(e.CRUST), gravel=soft(e.GRAVEL))
+    return arena_export.paint(
+        middles(LAND["h"]),
+        middles(LAND["slope"]),
+        LAND["roads"],
+        second,
+        LAND["earth"][:-1, :-1],
+        lifts,
+        LAND["shore"] if "shore" in LAND else None,
+        LAND["blown"],
+        LAND["yards"],
+        stains=LAND["stains"] if "stains" in LAND else None,
+        meadow="meadow" in LAND,
+    )
+
+
+PAINT = painted()
+with open(f"{OUT}/prints.json") as file:
+    PRINTS = np.array(json.load(file)["prints"]).reshape(-1, 3)
+Image.fromarray(cliffs.marks(H0 * W.GROW, PRINTS)[::-1]).save(f"{OUT}/marks.png", compress_level=1)
+# The ground as Roblox builds it, in points of 2 studs, and every second one of them.
+FINE = cliffs.built(H0 * W.GROW, PAINT == arena_export.ROCK, PRINTS) / W.GROW
+if KIND == "water":  # acid is tiles of its own (lava_tiles)
+    pool = LOOK & (H0 < LEVEL)
+    H0 = np.where(pool, H0, FINE[::2, ::2]).astype(np.float32)
+    FINE = np.where(np.pad(np.repeat(np.repeat(pool[:-1, :-1], 2, 0), 2, 1), ((0, 1), (0, 1))), LEVEL, FINE)
+H = FINE[::2, ::2].astype(np.float32)
+# The same in studs of the game.
+HIGH = (FINE * W.GROW).astype(np.float32)
 
 
 def ground(x, y):
@@ -85,47 +116,27 @@ def smooth01(a):
 
 
 def attributes():
-    steep = slope_of(H, 1.4)
-    # contact shade: how far a point lies under the ground around it, at two sizes; lip: how far it stands over it
-    b1, b2 = nd.gaussian_filter(H, 7), nd.gaussian_filter(H, 26)
-    ao = 1 - np.clip(np.clip(b1 - H, 0, None) / 45 * 0.6 + np.clip(b2 - H, 0, None) / 170 * 0.5, 0, 0.65)
-    edge = smooth01((H - nd.gaussian_filter(H, 3.5) - 1.5) / 12)
-    out = dict(steep=steep, road=np.clip(F["road"], -150, 400), ao=ao, edge=edge, high=np.clip((H - 60) / 90, 0, 1))
-    soft = nd.gaussian_filter(LOOK.astype(np.float32), 9)
-    if KIND in ("salt", "ice"):
-        sec = smooth01(soft * 1.6 - 0.3) * smooth01((LEVEL + 7 - H) / 10) * smooth01((34 - steep) / 12)
-    elif KIND == "water":
-        sec = smooth01((LEVEL + 2 - H0) / 4) * (nd.binary_dilation(LOOK, iterations=8))
-    elif KIND == "acid":
-        sec = smooth01((LEVEL + 3.5 - H0) / 4) * (nd.binary_dilation(LOOK, iterations=5))
-    elif KIND == "lava":
-        flat = smooth01((30 - steep) / 10)
-        sec = np.maximum(
-            smooth01((LEVEL + 9 - H0) / 8) * (RAD < 700),
-            nd.gaussian_filter((LOOK & (RAD > 1000)).astype(np.float32), 4) * flat,
-        )
-    else:
-        sec = np.zeros_like(H)
+    out = {}
+    kind = np.pad(PAINT, ((0, 1), (0, 1)), mode="edge")
+    soft = lambda *of: nd.gaussian_filter(np.isin(kind, of).astype(np.float32), 0.8)
+    # Water and acid are flat tiles, hidden where the ground is higher.
+    sec = smooth01((LEVEL + 2 - H0) / 4) * LOOK if KIND in ("water", "acid") else soft(arena_export.SECOND)
     out["sec"] = sec.astype(np.float32)
-    out["depth"] = np.clip((LEVEL - H0) / 34, 0, 1) if KIND in ("water", "acid", "lava") else np.zeros_like(H)
+    out["depth"] = np.clip((LEVEL - H0) / 34, 0, 1) if KIND in ("water", "acid") else np.zeros_like(H)
     # how close a shore is: foam on water and acid
     if KIND in ("water", "acid"):
         d = nd.distance_transform_edt(sec > 0.5).astype(np.float32) * CELL
         out["shore"] = np.clip(1 - d / 40, 0, 1)
     else:
         out["shore"] = np.zeros_like(H)
-    glow = np.zeros_like(H)
-    if KIND == "lava":
-        glow = (
-            np.clip(nd.gaussian_filter((sec > 0.5).astype(np.float32), 30) * 2.2, 0, 1)
-            * (1 - sec)
-            * smooth01((140 - H) / 160)
-        )
-    out["glow"] = glow.astype(np.float32)
-    # ground that runs over a cliff's lip
-    near = nd.maximum_filter(H, 9)
-    out["lip"] = smooth01((H - near + 34) / 22).astype(np.float32)
-    return out | painted()
+    e = arena_export
+    out |= dict(
+        band=soft(e.PATCH), way=soft(e.ROAD, e.RUT), worn=soft(e.RUT), dried=soft(e.CRUST), gravel=soft(e.GRAVEL)
+    )
+    rock = np.maximum(soft(e.ROCK), cliffs.cut(HIGH, kind == e.ROCK)[::2, ::2])
+    if KIND not in ("water", "acid"):
+        out["sec"] *= 1 - rock
+    return out | dict(rock=rock)
 
 
 # ---------------------------------------------------------------- shader helper
@@ -230,11 +241,80 @@ def hazed(t, shader):
     t.links.new(lp.outputs["Is Camera Ray"], mul.inputs[1])
     e, mx = n("ShaderNodeEmission"), n("ShaderNodeMixShader")
     e.inputs[0].default_value = lin(HAZE)
-    e.inputs[1].default_value = 0.9
+    e.inputs[1].default_value = 0.9 * SHINE
     t.links.new(mul.outputs[0], mx.inputs[0])
     t.links.new(shader, mx.inputs[1])
     t.links.new(e.outputs[0], mx.inputs[2])
     return mx.outputs[0]
+
+
+# The picture of each kind of ground, and how many studs it covers in the game. Grass and snow are Roblox's own.
+GROUNDS = dict(
+    Sand=("Sand", 120),
+    Ground=("Gravel", 100),
+    Mud=("Road", 110),
+    Salt=("Road", 90),
+    Sandstone=("Crust", 130),
+    Pavement=("Crust", 180),
+)
+GROUNDS |= dict(Cobblestone=("Gravel", 84), Rock=("Rock", 160), Snow=("Sand", 120))
+
+
+def laid(k, material):
+    """The light and dark in a kind of ground, around 1."""
+    if GROUNDS.get(material):
+        share = 0.45 if material == "Snow" else 1.0
+        return k.mix(share, (1, 1, 1, 1), picture(k, *GROUNDS[material]))
+    # Roblox's own grass: leaves in clumps of 4 to 12 studs.
+    p = k.n("ShaderNodeNewGeometry").outputs["Position"]
+    clumps = k.val(0.6, k.noise(0.22, p, 4, 0.7), k.noise(0.7, p, 3, 0.7))
+    return k.mix(k.ramp(clumps, 0.32, 0.68), (0.62, 0.62, 0.62, 1), (1.42, 1.42, 1.42, 1))
+
+
+def marks(k, place):
+    """Where the ruts of the roads are and where feet stood. Both are smaller than the cells of the map."""
+    image = bpy.data.images.load(f"{OUT}/marks.png")
+    image.colorspace_settings.name = "Non-Color"
+    at = k.n("ShaderNodeVectorMath", {0: place, 1: (R, R, R)}, operation="ADD").outputs[0]
+    at = k.n("ShaderNodeVectorMath", {0: at, 3: 1 / (2 * R)}, operation="SCALE").outputs[0]
+    return k.n("ShaderNodeSeparateColor", {0: k.n("ShaderNodeTexImage", {0: at}, image=image).outputs[0]}).outputs
+
+
+def relief(k, material):
+    """How high each point of a kind of ground stands out."""
+    if material not in GROUNDS:
+        return k.mul(k.n("ShaderNodeRGBToBW", {0: laid(k, material)}).outputs[0], 1.4)
+    return raised(k, *GROUNDS[material])
+
+
+def picture(k, name, studs):
+    """A picture of the ground (ground_textures.py) as light and dark around 1."""
+    return k.n("ShaderNodeVectorMath", {0: tiled(k, name + "Color", studs), 3: 1 / 0.6}, operation="SCALE").outputs[0]
+
+
+def raised(k, name, studs):
+    """How high each point of that picture stands out."""
+    return k.mul(tiled(k, name + "Height", studs), studs / W.GROW / ground_textures.DEEP)
+
+
+def tiled(k, name, studs):
+    """One of its files, which repeats every so many studs of the game."""
+    image = bpy.data.images.load(f"{folders.OUT}/pictures/Ground{name}.png", check_existing=True)
+    if name.endswith("Height"):
+        image.colorspace_settings.name = "Non-Color"
+    return k.n(
+        "ShaderNodeTexImage",
+        {
+            0: k.n(
+                "ShaderNodeVectorMath",
+                {0: k.n("ShaderNodeNewGeometry").outputs["Position"], 3: W.GROW / studs},
+                operation="SCALE",
+            ).outputs[0]
+        },
+        image=image,
+        projection="BOX",
+        projection_blend=0.25,
+    ).outputs[0]
 
 
 def flat_mat(code, rough=0.7, metal=0.0, glow=0.0, name=None, grain=0.0):
@@ -247,118 +327,71 @@ def flat_mat(code, rough=0.7, metal=0.0, glow=0.0, name=None, grain=0.0):
 
 
 # ---------------------------------------------------------------- ground
+def ground_kinds():
+    """Material and color of each kind of ground, as pack.py gives them to the game."""
+    with open(f"{OUT}/looks.json") as file:
+        kinds = json.load(file)["kinds"]
+    return [(material, shown("#" + "".join(f"{v:02x}" for v in code), material)) for material, code in kinds]
+
+
 def ground_material():
     k = Nodes("ground")
     p = k.n("ShaderNodeNewGeometry").outputs["Position"]
     s = k.n("ShaderNodeSeparateXYZ", {0: p})
-    px, py, pz = s.outputs[0], s.outputs[1], s.outputs[2]
-    steep, ao, edge = k.attr("steep"), k.attr("ao"), k.attr("edge")
-    big, mid, small, grain = k.noise(0.0022, p, 4), k.noise(0.009, p, 5), k.noise(0.05, p, 5), k.noise(0.3, p, 3)
-    a, b = L["ground"]
-    col = k.mix(k.ramp(big, 0.44, 0.56), lin(a), lin(b))
-    col = k.mix(k.mul(k.ramp(mid, 0.55, 0.66), 0.25), col, lin(L["patch"]))
-    col = k.mix(k.mul(k.ramp(k.noise(0.028, p, 6), 0.6, 0.68), 0.35), col, lin(L["light"]))
-    col = k.mix(k.mul(k.ramp(small, 0.3, 0.75), 0.22), col, lin(L["light"]))
-    col = k.mix(k.mul(k.ramp(grain, 0.56, 0.72), 0.35), col, lin(L["patch"]))
-    # What Roblox paints on it: dried crusts, gravel under the cliffs, and a band of loose earth along the roads.
+    px, py = s.outputs[0], s.outputs[1]
+    mid, small, grain = k.noise(0.009, p, 5), k.noise(0.05, p, 5), k.noise(0.3, p, 3)
+    materials, codes = zip(*ground_kinds())
+    kinds = [lin(code) for code in codes]
+    e = arena_export
     jag = k.mul(k.math("SUBTRACT", small, 0.5), 0.5)
-    ragged = lambda name: k.ramp(k.add(k.attr(name), jag), 0.35, 0.65)
-    rubble = k.mix(k.ramp(grain, 0.4, 0.62), lin(shade(L["rock"][0], 1.0)), lin(L["rock"][1]))
-    col = k.mix(k.mul(ragged("dried"), 0.9), col, lin(mixed(L["ground"][0], *CRUST[MAP])))
-    col = k.mix(k.mul(ragged("gravel"), 0.55), col, rubble)
-    ra, rb, _ = L["road"]
-    grit = k.mix(k.ramp(grain, 0.35, 0.7), lin(ra), lin(rb))
-    col = k.mix(k.mul(ragged("band"), 0.45), col, grit)
-    onroad = ragged("way")
-    grit = k.mix(k.mul(ragged("worn"), 0.8), grit, lin(shaded(ra, 1.18)))
-    col = k.mix(k.mul(onroad, 0.94), col, grit)
-    ground_h = k.add(k.mul(small, 2.6), k.mul(grain, 0.6))
+    # Roblox draws a hard border between two kinds of ground.
+    ragged = lambda name: k.ramp(k.add(k.attr(name), jag), 0.46, 0.54)
+    onroad, (rut, foot, _) = ragged("way"), marks(k, p)
+    col = k.mix(ragged("band"), kinds[e.DUST], kinds[e.PATCH])
+    col = k.mix(ragged("dried"), col, kinds[e.CRUST])
+    col = k.mix(ragged("gravel"), col, kinds[e.GRAVEL])
+    col = k.mix(onroad, col, k.mix(k.math("MAXIMUM", ragged("worn"), rut), kinds[e.ROAD], kinds[e.RUT]))
+    # A foot presses each kind of ground to a darker one, as PRESSED in arena_ground.luau has it.
+    pressed = k.mix(ragged("band"), kinds[e.PATCH], kinds[e.ROAD])
+    pressed = k.mix(ragged("gravel"), pressed, kinds[e.ROAD])
+    dark = (*(v * 0.58 for v in kinds[e.ROAD][:3]), 1)  # 0.78 of the road's color
+    col = k.mix(foot, col, k.mix(onroad, pressed, dark))
+    ground_h = k.mul(small, 1.6)
     ground_r = 0.9
-    # rock: layers with darker seams, streaked from top to bottom, broken into tilted blocks
-    dark, pale, seam, high = L["rock"]
-    lay = k.noise(0.62, k.xyz(k.mul(px, 0.0022), k.mul(py, 0.0022), k.add(k.mul(pz, 0.05), k.mul(mid, 0.9))), 2, 0.4)
-    stk = k.noise(1.0, k.xyz(k.mul(px, 0.045), k.mul(py, 0.045), k.mul(pz, 0.005)), 4, 0.55)
-
-    def blocks(scale, tall):
-        v = k.xyz(k.add(px, k.mul(small, 14.0)), k.add(py, k.mul(small, 14.0)), k.mul(pz, tall))
-        o = k.n("ShaderNodeTexVoronoi", {"Vector": v, "Scale": scale})
-        d = k.n("ShaderNodeVectorMath", {0: v, 1: o.outputs["Position"]}, operation="SUBTRACT").outputs[0]
-        c0 = k.n("ShaderNodeVectorMath", {0: o.outputs["Color"], 1: (0.5, 0.5, 0.5)}, operation="SUBTRACT").outputs[0]
-        return k.n("ShaderNodeVectorMath", {0: d, 1: c0}, operation="DOT_PRODUCT").outputs["Value"], k.n(
-            "ShaderNodeSeparateColor", {0: o.outputs["Color"]}
-        ).outputs[0]
-
-    b1, t1 = blocks(0.016, 0.55)
-    b2, t2 = blocks(0.048, 0.6)
-    rock = k.mix(k.ramp(lay, 0.40, 0.60), lin(dark), lin(pale))
-    rock = k.mix(k.mul(k.ramp(stk, 0.52, 0.70), 0.6), rock, lin(seam))
-    rock = k.mix(
-        k.mul(k.ramp(k.noise(0.55, k.xyz(k.mul(px, 0.002), k.mul(py, 0.002), k.mul(pz, 0.11)), 1), 0.57, 0.64), 0.85),
-        rock,
-        lin(high),
-    )
-    rock = k.mix(k.mul(k.ramp(lay, 0.33, 0.37), k.inv(k.ramp(lay, 0.37, 0.41)), 0.8), rock, lin(seam))
-    rock = k.mix(k.mul(t1, 0.3), rock, lin(dark))
-    rock = k.mix(k.mul(t2, 0.25), rock, lin(high))
-    face = k.add(k.mul(b1, 1.1), k.mul(b2, 0.9), k.mul(lay, 4.0), k.mul(stk, 4.0))
-    rough_rock = 0.9
-    if MAP == "glacier":
-        rough_rock = 0.16
-        rock = k.mix(k.mul(k.ramp(stk, 0.62, 0.75), 0.5), rock, lin("#e8f7ff"))
-    f = k.ramp(k.add(steep, k.mul(k.math("SUBTRACT", small, 0.5), 20.0)), 30.0, 40.0)
-    if MAP in ("watch_hill", "fairground", "glacier", "crevasse"):
-        # grass, or snow, hangs over the lip of the cliffs
-        drip = k.noise(1.0, k.xyz(k.mul(px, 0.06), k.mul(py, 0.06), k.mul(pz, 0.008)), 3)
-        over = k.ramp(k.add(k.attr("lip"), k.mul(k.math("SUBTRACT", drip, 0.5), 3.2)), 0.55, 0.72)
-        f = k.mul(f, k.inv(k.mul(over, k.inv(k.ramp(steep, 74.0, 86.0)) if MAP != "watch_hill" else 1.0)))
+    # rock: its colors lie in layers, as pack.py gives them to the game
+    rock = k.n("ShaderNodeAttribute", attribute_name="layer").outputs["Color"]
+    face, rough_rock = k.mul(small, 0.4), 0.16 if MAP == "glacier" else 0.9
+    f = ragged("rock")
     col = k.mix(f, col, rock)
     height = k.val(f, ground_h, face)
     rough = k.val(f, ground_r, rough_rock)
-    # light rims on top of cliffs, shade at their feet
-    col = k.mix(
-        k.mul(edge, 0.45), col, lin(high if MAP in ("caldera", "crevasse", "dry_dock", "slag_works") else L["light"])
-    )
-    col = k.mix(k.mul(k.inv(ao), 0.9), col, lin(shade(seam, 0.55)))
+    # The pictures that the game lays over these colors.
+    lie = lambda index: laid(k, materials[index])
+    detail, deep = lie(e.DUST), relief(k, materials[e.DUST])
+    for name, index in (("band", e.PATCH), ("dried", e.CRUST), ("gravel", e.GRAVEL), ("way", e.ROAD), ("rock", e.ROCK)):
+        much = f if name == "rock" else ragged(name)
+        detail, deep = k.mix(much, detail, lie(index)), k.val(much, deep, relief(k, materials[index]))
+    col = k.mix(1.0, col, detail, "MULTIPLY")
+    height = k.add(height, deep)
     emit, ecol = None, None
-    cracks = None
-    if MAP == "caldera":  # old flows that still glow in their cracks, off the roads
-        cw = k.n(
-            "ShaderNodeVectorMath", {0: p, 1: k.xyz(k.mul(mid, 60.0), k.mul(small, 16.0), 0.0)}, operation="ADD"
-        ).outputs[0]
-        cracks = k.mul(
-            k.inv(k.ramp(k.cells(1 / 75.0, cw), 0.008, 0.05)),
-            k.ramp(k.noise(0.0028, p, 3), 0.50, 0.58),
-            k.inv(onroad),
-            k.inv(f),
-        )
-        col = k.mix(cracks, col, lin("#ff6a10"))
     sec = k.attr("sec")
+    if not KIND:  # a second tone of the loose ground, as the meadows of Watch Hill
+        col = k.mix(k.ramp(k.add(sec, k.mul(jag, 0.6)), 0.46, 0.54), col, kinds[e.SECOND])
     if KIND:
         kind, ca, cb, cg = L["second"]
         jag = k.mul(k.math("SUBTRACT", k.noise(0.02, p, 5, 0.65), 0.5), 1.1)
-        m = k.ramp(k.add(sec, jag if kind in ("salt", "ice") else k.mul(jag, 0.3)), 0.40, 0.60)
+        m = k.ramp(k.add(sec, jag if kind in ("salt", "ice") else k.mul(jag, 0.3)), 0.46, 0.54)
         m = k.mul(m, k.ramp(sec, 0.02, 0.15))
-        flat2 = k.add(p, (0, 0, 0)) if False else p
         warp = k.n(
             "ShaderNodeVectorMath", {0: p, 1: k.xyz(k.mul(mid, 46.0), k.mul(small, 14.0), 0.0)}, operation="ADD"
         ).outputs[0]
         if kind == "salt":
-            e1 = k.cells(1 / 58.0, warp)
-            e2 = k.cells(1 / 19.0, warp)
-            c1 = k.inv(k.ramp(e1, 0.015, 0.055))
-            c2 = k.mul(k.inv(k.ramp(e2, 0.02, 0.07)), k.ramp(mid, 0.48, 0.62))
-            sc = k.mix(k.ramp(big, 0.4, 0.62), lin(ca), lin(cb))
-            sc = k.mix(k.mul(k.ramp(mid, 0.55, 0.72), 0.55), sc, lin("#e9b9b0"))
-            sc = k.mix(k.mul(k.inv(k.ramp(e1, 0.05, 0.22)), 0.5), sc, lin("#f8f4ee"))
-            crack = k.math("MAXIMUM", c1, k.mul(c2, 0.7))
-            sc = k.mix(crack, sc, lin("#d78580"))
-            sh = k.add(k.mul(k.inv(k.ramp(e1, 0.0, 0.2)), 3.0), k.mul(crack, -1.2), k.mul(grain, 0.5))
-            sr = 0.75
+            sc = k.mix(1.0, kinds[e.SECOND], lie(e.SECOND), "MULTIPLY")
+            sh, sr = relief(k, materials[e.SECOND]), 0.9
         elif kind == "ice":
             e1 = k.cells(1 / 150.0, warp)
             e2 = k.cells(1 / 55.0, warp)
-            sc = k.mix(k.ramp(big, 0.4, 0.6), lin("#3fc3cf"), lin("#1e8fb5"))
-            sc = k.mix(k.mul(k.ramp(mid, 0.5, 0.7), 0.6), sc, lin("#7fdce0"))
+            sc = k.mix(1.0, kinds[e.SECOND], lie(e.SECOND), "MULTIPLY")
             crack = k.math(
                 "MAXIMUM",
                 k.inv(k.ramp(e1, 0.006, 0.02)),
@@ -379,44 +412,19 @@ def ground_material():
             sc = k.mix(foam, sc, lin("#f0faf8"))
             sh = k.noise(0.05, k.xyz(px, k.mul(py, 1.8), 0.0), 3)
             sr = 0.07
-        elif kind == "acid":
-            shore = k.attr("shore")
-            sc = k.mix(k.ramp(mid, 0.4, 0.62), lin("#bdf22a"), lin("#72b50c"))
-            sc = k.mix(k.mul(k.ramp(small, 0.58, 0.72), 0.7), sc, lin("#e4ff7a"))
-            bubble = k.inv(k.ramp(k.cells(1 / 24.0, warp), 0.0, 0.09))
-            sc = k.mix(k.mul(bubble, k.ramp(big, 0.45, 0.6), 0.7), sc, lin("#e6ff9a"))
-            foam = k.ramp(k.add(shore, k.mul(k.math("SUBTRACT", k.noise(0.06, p), 0.5), 1.8)), 0.62, 0.9)
-            sc = k.mix(foam, sc, lin("#ecffb8"))
-            sh = k.add(k.mul(k.noise(0.04, p, 3), 1.6), k.mul(foam, 1.0))
-            sr = 0.1
-            emit = k.mul(m, 0.28)
-            ecol = lin("#86d812")
-        elif kind == "lava":
-            e1 = k.cells(1 / 62.0, warp)
-            e2 = k.cells(1 / 23.0, warp)
-            crack = k.math(
-                "MAXIMUM", k.inv(k.ramp(e1, 0.02, 0.13)), k.mul(k.inv(k.ramp(e2, 0.02, 0.11)), k.ramp(mid, 0.42, 0.6))
-            )
-            openp = k.ramp(k.noise(0.0085, p, 4), 0.52, 0.60)
-            hot = k.math("MAXIMUM", crack, openp)
-            sc = k.mix(hot, lin("#241712"), lin("#ff5a0a"))
-            sh = k.add(k.mul(k.inv(hot), 3.0), k.mul(grain, 0.8))
-            sr = 0.75
-            flow = k.noise(0.03, warp, 4)
-            ecol = k.mix(k.ramp(flow, 0.4, 0.66), lin("#ff3c00"), lin("#ffb414"))
-            emit = k.mul(m, hot, 2.2)
-            sc = k.mix(hot, sc, lin("#7a1c02"))
+        elif kind == "acid":  # the dark floor under the tiles and the wet rim
+            sc = lin("#22330c")
+            sh, sr = k.noise(0.05, p, 3), 0.25
+        elif kind == "lava":  # its crust: the lava itself is tiles of its own (lava_tiles)
+            sc = k.mix(1.0, kinds[e.SECOND], lie(e.SECOND), "MULTIPLY")
+            sh, sr = relief(k, materials[e.SECOND]), 0.9
         col = k.mix(m, col, sc)
         height = k.val(m, height, sh)
         rough = k.val(m, rough, sr)
-    if KIND == "lava":
-        glow = k.mul(k.attr("glow"), k.inv(m), 0.35)
-        ecol = k.mix(k.ramp(m, 0.0, 0.5), lin("#d8420a"), ecol)
-        emit = k.add(emit, glow, k.mul(cracks, k.inv(m), 1.8))
     spec = 0.3
     if MAP == "glacier":
         spec = 0.5
-    return k.finish(col, rough, bump=height, strength=0.9, dist=1.0, glow=emit, glow_color=ecol, spec=spec)
+    return k.finish(col, rough, bump=height, strength=1, dist=1.0, glow=emit, glow_color=ecol, spec=spec)
 
 
 def add_mesh(name, verts, quads, mat, smooth=False):
@@ -430,42 +438,150 @@ def add_mesh(name, verts, quads, mat, smooth=False):
     me.polygons.add(len(q))
     me.polygons.foreach_set("loop_start", np.arange(0, q.size, q.shape[1], dtype=np.int32))
     me.update()
-    if smooth:
-        me.shade_smooth()
+    # Blender takes a mesh made like this for smooth until told otherwise.
+    me.shade_smooth() if smooth else me.shade_flat()
     me.materials.append(mat)
     o = bpy.data.objects.new(name, me)
     scene.collection.objects.link(o)
     return o
 
 
-def terrain():
+def crusted(name, color, crust, thin):
+    """What glows under the plates of its crust (pool_crust.py)."""
+    k = Nodes(name)
+    code = lambda rgb: lin("#" + "".join(f"{v:02x}" for v in rgb))
+    at = k.n("ShaderNodeVectorMath", {0: k.n("ShaderNodeNewGeometry").outputs["Position"]}, operation="SCALE")
+    at.inputs["Scale"].default_value = 1 / crust["wide"]
+    image = bpy.data.images.load(f"{folders.OUT}/pictures/PoolCrust.png", check_existing=True)
+    plates = k.n("ShaderNodeTexImage", {0: at.outputs[0]}, image=image)
+    over = k.mul(plates.outputs["Alpha"], 1 - crust["clear"] - thin)
+    shown_ = k.mix(1.0, plates.outputs["Color"], code(crust["color"]), "MULTIPLY")
+    return k.finish(k.mix(over, code(color), shown_), 0.8, 0.0, glow=k.inv(over), glow_color=code(color))
+
+
+def pool_tiles():
+    """Acid and lava as the game builds them: flat glowing tiles that the ground hides wherever it is higher."""
+    with open(f"{OUT}/looks.json") as file:
+        pool = json.load(file).get("pool") or {}
+    made = {}
+    for x, y, wide, deep, level, hot, *turned in pool.get("tiles", ()):
+        turned = math.radians(turned[0]) if turned else 0.0
+        outline = [(-wide / 2, -deep / 2), (wide / 2, -deep / 2), (wide / 2, deep / 2), (-wide / 2, deep / 2)]
+        c, s = math.cos(turned), math.sin(turned)
+        made.setdefault(hot, []).append([(x + u * c - v * s, y + u * s + v * c, level) for u, v in outline])
+    for hot, faces in made.items():
+        corners = [p for face in faces for p in face]
+        add_mesh(
+            f"pool{hot}",
+            corners,
+            np.arange(len(corners)).reshape(-1, len(faces[0])),
+            crusted(f"pool{hot}", pool["hot" if hot else "color"], pool["crust"], 0.35 * hot),
+        )
+
+
+def lift_plates():
+    """The plate that a mech stands on (lift_plate.py), level with the steel around it."""
+    k = Nodes("liftplate")
+    image = bpy.data.images.load(f"{folders.OUT}/pictures/LiftPlate.png")
+    shown_ = k.n(
+        "ShaderNodeTexImage", {0: k.n("ShaderNodeAttribute", attribute_name="uv").outputs["Vector"]}, image=image
+    )
+    material = k.finish(shown_.outputs[0], 0.6, 0.3)
+    half, corners, uvs = 180 / W.GROW, [], []
+    for (x, y), turned in zip(LAND["pads"], np.radians(LAND["faces"])):
+        for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+            u, v = a * half, b * half
+            corners.append(
+                (
+                    x + u * math.cos(turned) - v * math.sin(turned),
+                    y + u * math.sin(turned) + v * math.cos(turned),
+                    ground(x, y) + 0.6,
+                )
+            )
+            uvs.append((b / 2 + 0.5, 0.5 - a / 2, 0))
+    plate = add_mesh("plates", corners, np.arange(len(corners)).reshape(-1, 4), material)
+    plate.data.attributes.new("uv", "FLOAT_VECTOR", "POINT").data.foreach_set("vector", np.ravel(uvs))
+
+
+def layers(points):
+    """The color of the rock at these points of the map."""
+    kinds = [lin(code) for _, code in ground_kinds()]
+    # Rock, dark and pale rock, the orange layer that only the first map has, and gravel.
+    colors = np.array([kinds[number] for number in (4, 5, 6, 10 if len(kinds) > 10 else 4, arena_export.GRAVEL)])
+    x, z, y = ((points[:, 0] + R) * W.GROW, (points[:, 1] + R) * W.GROW, points[:, 2] * W.GROW)
+    foot = nd.map_coordinates(FOOT, (z / cliffs.CELL, x / cliffs.CELL), order=0, mode="nearest")
+    return colors[cliffs.color(x, z, y, foot)]
+
+
+FOOT = nd.minimum_filter(HIGH, 17)
+# How far from a camera the cliffs are drawn with their ledges, and how many degrees from its middle. The others are coarser.
+REACH, ASIDE = 1000, 53
+
+
+def cliff(corner):
+    return cliffs.piece(HIGH, *corner)
+
+
+def terrain(eyes):
+    """The ground, and the cliffs with their ledges that a camera at one of these places sees, turned this many degrees."""
+    wide = cliffs.PIECE
+    north, east = np.gradient(HIGH, cliffs.CELL)
+    steep = nd.maximum_filter(np.hypot(north, east) > 0.6, 17)
+    cut = np.add.reduceat(
+        np.add.reduceat(steep[:-1, :-1], np.arange(0, 3200, wide), 0, int), np.arange(0, 3200, wide), 1
+    )
+    middle = (np.arange(len(cut)) + 0.5) * wide * 2 - R
+    seen = np.zeros(cut.shape, bool)
+    for x, y, turned in eyes:
+        far, way = np.hypot(middle - x, middle[:, None] - y), np.degrees(np.arctan2(middle[:, None] - y, middle - x))
+        # A piece reaches 60 from its middle.
+        aside = np.abs((way - turned + 180) % 360 - 180) - np.degrees(np.arctan2(60, far))
+        seen |= (far < 240) | (far < REACH) & (aside < ASIDE)
+    cut = (cut > 40) & seen & (np.hypot(middle, middle[:, None]) < 3090)
+    print(f"{MAP}: {cut.sum()} pieces of cliff", flush=True)
+    first = 0
+    with multiprocessing.get_context("fork").Pool(3) as pool:
+        made = pool.map(cliff, [(r * wide, c * wide) for r, c in np.argwhere(cut)])
+    corners, triangles = [], []
+    for points, faces in made:
+        corners.append(points / W.GROW - (R, R, 0))
+        triangles.append(faces + first)
+        first += len(points)
+
     i = np.arange(N * N).reshape(N, N)
     q = np.c_[i[:-1, :-1].ravel(), i[:-1, 1:].ravel(), i[1:, 1:].ravel(), i[1:, :-1].ravel()]
-    rad = RAD.ravel()
-    q = q[rad[q[:, 0]] < 3125]
+    q = q[RAD.ravel()[q[:, 0]] < 3125]
+    # Behind the ledges the plain ground stays, a little deeper, so no gap shows between two pieces.
+    inside = np.pad(np.repeat(np.repeat(cut, wide // 2, 0), wide // 2, 1), 1)
+    inside = nd.minimum_filter(inside, 2)[1:, 1:]
+    plain = np.where(inside, nd.grey_erosion(FINE, size=(17, 17))[::2, ::2] - 2, H)
     used = np.zeros(N * N, bool)
     used[q.ravel()] = True
     new = np.cumsum(used) - 1
-    v = np.c_[X.ravel()[used], Y.ravel()[used], H.ravel()[used]]
-    o = add_mesh("ground", v, new[q], ground_material(), smooth=True)
-    for name, a in attributes().items():
-        at = o.data.attributes.new(name, "FLOAT", "POINT")
-        at.data.foreach_set("value", np.ascontiguousarray(a.ravel()[used], np.float32))
-
-
-def ring_band(r0, r1, z0, z1, mat, n=192):
-    a = np.linspace(0, 2 * math.pi, n, endpoint=False)
-    v = np.r_[
-        np.c_[r0 * np.cos(a), r0 * np.sin(a), np.full(n, z0)], np.c_[r1 * np.cos(a), r1 * np.sin(a), np.full(n, z1)]
-    ]
-    q = [(j, (j + 1) % n, n + (j + 1) % n, n + j) for j in range(n)]
-    return add_mesh("band", v, q, mat)
-
-
-def outside():
-    """Land beyond the wall, so no corner of a picture is empty."""
-    mat = flat_mat(shade(L["ground"][1], 0.62), 0.95, grain=0.12, name="outland")
-    ring_band(3100, 24000, -6, -6, mat)
+    material, given = ground_material(), attributes()
+    # From far away Roblox draws a cliff from large, rough facets, not as a curtain.
+    bent = [X.ravel()[used], Y.ravel()[used]]
+    rough = given["rock"].ravel()[used]
+    for axis, seed in ((0, 3.3), (1, 7.7)):
+        bent[axis] = bent[axis] + rough * 13 * cliffs.noise(
+            X.ravel()[used] / 19, Y.ravel()[used] / 19, plain.ravel()[used] / 26 + seed
+        )
+    grounds = [(np.c_[bent[0], bent[1], plain.ravel()[used]], new[q])]
+    if corners:
+        grounds.append((np.concatenate(corners), np.concatenate(triangles)))
+    for index, (points, faces) in enumerate(grounds):
+        o = add_mesh("ground", points, faces, material, smooth=index == 0)
+        at = (points[:, 1] + R) / CELL, (points[:, 0] + R) / CELL
+        for name, a in given.items():
+            values = nd.map_coordinates(np.asarray(a, np.float32), at, order=1, mode="nearest")
+            if name == "sec" and index and KIND in ("water", "acid"):
+                values *= points[:, 2] < LEVEL + 1  # no water runs up a cliff
+            o.data.attributes.new(name, "FLOAT", "POINT").data.foreach_set("value", values)
+            if name == "rock":  # Roblox draws only rock with flat faces
+                o.data.polygons.foreach_set("use_smooth", values[faces].mean(1) < 0.5)
+        o.data.attributes.new("layer", "FLOAT_COLOR", "POINT").data.foreach_set(
+            "color", layers(points).astype(np.float32).ravel()
+        )
 
 
 # ---------------------------------------------------------------- sky and light
@@ -514,7 +630,7 @@ def sky():
     lp, st = n("ShaderNodeLightPath"), n("ShaderNodeMapRange")
     t.links.new(lp.outputs["Is Camera Ray"], st.inputs[0])
     st.inputs[3].default_value = 0.95
-    st.inputs[4].default_value = 1.08
+    st.inputs[4].default_value = 1.08 * SHINE
     t.links.new(st.outputs[0], bg.inputs[1])
     d = bpy.data.lights.new("sun", "SUN")
     d.energy, d.angle, d.color = 4.4, 0.012, lin(col)[:3]
@@ -541,14 +657,33 @@ def module(name, path):
 
 
 # What else a landmark is made of, by its name, from KINDS in the landmark's file: the words of flat_mat, or None for the ground.
-# "stone" is what the quarries cut out of the map's rock.
-STONES = {"stone": dict(code=usual(MAP)["stone"], rough=0.95, grain=0.1)}
+STONES = {}
+
+
+def loose_rock(name="loose", code=None):
+    """What boulders and the rock of a landmark are made of. Their tops are lighter by what wrecks.luau has."""
+    if name not in bpy.data.materials:
+        k, code = Nodes(name), code or usual(MAP)[name]
+        up = k.n("ShaderNodeSeparateXYZ", {0: k.n("ShaderNodeNewGeometry").outputs["True Normal"]}).outputs[2]
+        col = k.mix(k.ramp(up, 0.62, 0.86), lin(code), lin(mixed(code, "#ffffff", 0.15)))
+        k.finish(
+            k.mix(1.0, col, picture(k, "Rock", 160), "MULTIPLY"),
+            0.2 if MAP == "glacier" else 0.9,
+            bump=raised(k, "Rock", 160),
+            strength=1,
+        )
+    return bpy.data.materials[name]
 
 
 def stone_material(kind):
     """What a landmark's own rock is made of: the same as the ground and the cliffs."""
-    if kind == "rock" or STONES.get(kind, 0) is None:
-        return bpy.data.materials.get("ground") or ground_material()
+    if kind == "rock":
+        return loose_rock("landmark", STONES["rock"]["code"]) if "rock" in STONES else loose_rock("rock")
+    if STONES.get(kind, 0) is None:  # lava or acid
+        code = ground_kinds()[arena_export.SECOND][1]
+        return bpy.data.materials.get("second") or flat_mat(
+            code, 0.2, glow=0.0 if MAP == "glacier" else 0.6, name="second"
+        )
     if kind in STONES:
         return bpy.data.materials.get(kind) or flat_mat(name=kind, **STONES[kind])
     return None
@@ -561,65 +696,113 @@ def grounded(paint, material, color):
     code = {
         "stain": own,
         **{paint: mixed(own, usual(MAP)["ground"], share) for paint, share in W.BORDER.items()},
-        "print": mixed(own, hole, 0.6),
-        "worn": mixed(own, hole, 0.25),
-        "deep": hole,
-        "clod": mixed(own, "#ffffff", 0.12),
+        "print": mixed(own, hole, 0.3),
+        "worn": mixed(own, hole, 0.15),
+        "deep": mixed(own, hole, 0.5),
+        "clod": mixed(own, "#ffffff", 0.04),
+        "oil": mixed(own, hole, 0.55),
+        "soak": mixed(own, hole, 0.7),
     }[paint]
     name = f"{paint}{code}"
-    return bpy.data.materials.get(name) or flat_mat(code, 0.95, name=name, grain=0.07)
+    if name not in bpy.data.materials:
+        k = Nodes(name)
+        k.finish(k.mix(1.0, lin(code), laid(k, material), "MULTIPLY"), 0.95, bump=relief(k, material), strength=1)
+    return bpy.data.materials[name]
 
 
 def own_material(wreck):
     """What some paints of a wreck are made of instead of the wrecks' sheet."""
 
     def own(paint):
-        if paint in ("stain", *W.BORDER, "print", "worn", "deep", "clod") and wreck.ground:
+        if paint in ("stain", *W.BORDER, "print", "worn", "deep", "clod", "oil", "soak") and wreck.ground:
             return grounded(paint, wreck.ground["material"], wreck.ground["color"])
         if paint in W.LIGHTS or paint == "lamp" or paint.startswith("#"):
             code = paint if paint.startswith("#") else W.LIGHTS.get(paint, "#ffa03c")
             return bpy.data.materials.get(paint) or flat_mat(code, glow=3.0, name=paint)
-        if paint in ("stone_top", "stone_low"):
-            code = shaded(usual(MAP)["stone"], 1.05 if paint == "stone_top" else 0.84)
-            return bpy.data.materials.get(paint) or flat_mat(code, 0.95, name=paint, grain=0.1)
+        if paint in ("stone", "stone_top", "stone_low"):
+            if paint not in bpy.data.materials:
+                k, bright = Nodes(paint), {"stone_top": 1.05, "stone_low": 0.84}.get(paint, 1)
+                code = shaded(usual(MAP)["stone"], bright)
+                k.finish(
+                    k.mix(1.0, lin(code), picture(k, "Stone", 60), "MULTIPLY"),
+                    0.95,
+                    bump=raised(k, "Stone", 60),
+                    strength=1,
+                )
+            return bpy.data.materials[paint]
         if paint == "sand":
-            return bpy.data.materials.get("sand") or flat_mat(usual(MAP)["ground"], 0.95, name="sand", grain=0.07)
+            if paint not in bpy.data.materials:
+                k = Nodes(paint)
+                k.finish(
+                    k.mix(1.0, lin(usual(MAP)["dust"]), picture(k, "Sand", 120), "MULTIPLY"),
+                    0.95,
+                    bump=raised(k, "Sand", 120),
+                    strength=1,
+                )
+            return bpy.data.materials[paint]
         return stone_material(paint)
 
     return own
 
 
-def beam(at, code):
-    """The light over a place, as beam() in wrecks.luau makes it: a pale one around a bright one, gone toward the sky."""
-    for wide, clear in ((40, 0.75), (16, 0.55)):
+def beam(at, look):
+    """The light over a place, as beam() in wrecks.luau makes it: a dark edge around a bright middle, gone toward the sky. Some have
+    gaps: 420 studs of light, and 260 without."""
+    code = look["color"]
+    for wide, dark, clear in ((96, 0.45, 0.6), (46, 0, 0.25)):
         name = f"beam{code}{wide}"
         material = bpy.data.materials.get(name)
         if not material:
             k = Nodes(name)
             high = k.n("ShaderNodeSeparateXYZ", {0: k.n("ShaderNodeTexCoord").outputs["Generated"]}).outputs[2]
             side = k.math("ABSOLUTE", k.n("ShaderNodeLayerWeight", {"Blend": 0.5}).outputs["Facing"])
-            seen = k.mul(1 - clear, k.inv(k.ramp(high, 0.4, 1.0)), k.inv(side))
-            light = k.n("ShaderNodeEmission", {0: lin(code), 1: 1.4}).outputs[0]
-            both = k.n("ShaderNodeMixShader", {0: seen, 1: k.n("ShaderNodeBsdfTransparent").outputs[0], 2: light}).outputs[0]
+            seen = k.mul(1 - clear, k.inv(k.ramp(high, 0.5, 1.0)), k.inv(side))
+            light = k.n(
+                "ShaderNodeEmission", {0: lin(mixed(code, "#000000", dark)), 1: (1.0 if dark else 1.4) * SHINE}
+            ).outputs[0]
+            both = k.n(
+                "ShaderNodeMixShader", {0: seen, 1: k.n("ShaderNodeBsdfTransparent").outputs[0], 2: light}
+            ).outputs[0]
             k.n("ShaderNodeOutputMaterial", {"Surface": both})
             material = k.m
-        turns, r, high = np.linspace(0, 2 * math.pi, 13)[:-1], wide / 2 / W.GROW, 1500 / W.GROW
-        ring = [(at[0] + r * math.cos(a), at[1] + r * math.sin(a), at[2] + up) for up in (0, high) for a in turns]
-        add_mesh("beam", ring, [(i, (i + 1) % 12, 12 + (i + 1) % 12, 12 + i) for i in range(12)], material, smooth=True)
+        turns, r = np.linspace(0, 2 * math.pi, 13)[:-1], wide / 2 / W.GROW
+        ring, sides = [], []
+        for low in range(0, 4000 - 420, 680) if look.get("dashed") else (0,):
+            first = len(ring)
+            for up in (low, low + 420 if look.get("dashed") else 4000):
+                ring += [(at[0] + r * math.cos(a), at[1] + r * math.sin(a), at[2] + up / W.GROW) for a in turns]
+            sides += [[first + n for n in (i, (i + 1) % 12, 12 + (i + 1) % 12, 12 + i)] for i in range(12)]
+        add_mesh("beam", ring, sides, material, smooth=True).visible_shadow = False
+
+
+def kept(name, make, source):
+    """The meshes that make() builds, by name. They take minutes, so they stay in a file until their script changes."""
+    file = folders.OUT / f"{name}.blend"
+    if not file.exists() or file.stat().st_mtime < os.path.getmtime(source):
+        things = make()
+        found = {thing.name: thing.data for thing in things}
+        for key, mesh in found.items():
+            mesh.name = f"{name}:{key}"
+        bpy.data.libraries.write(str(file), set(found.values()))
+        for thing in things:
+            bpy.data.objects.remove(thing)
+        return found
+    with bpy.data.libraries.load(str(file)) as (there, here):
+        names, here.meshes = list(there.meshes), list(there.meshes)
+    return {key.split(":")[1]: mesh for key, mesh in zip(names, here.meshes)}
 
 
 def rocks(wreck):
     """The rocks to hide behind and the footprints, which every map shares: made of the map's own rock and earth."""
-    if wreck.rocks and "Butte" not in PIECES:
-        for thing in W.rocks():
-            high = np.array([v.co.z for v in thing.data.vertices])
-            deep = 1 - 0.45 * smooth01(1 - high / 22) if thing.name != "Track" else np.where(high < 0.4, 0.55, 1)
-            earthen(thing.data, deep, smooth01((high / high.max() - 0.93) / 0.07) * 0.5 if thing.name != "Track" else 0)
-            thing.data.materials.append(stone_material("rock"))
-            PIECES[thing.name] = thing.data
-            bpy.data.objects.remove(thing)
+    if wreck.rocks and "rock:Butte" not in PIECES:
+        for name, mesh in kept("rocks", W.rocks, W.rocks.__code__.co_filename).items():
+            high = np.array([v.co.z for v in mesh.vertices])
+            deep = 1 - 0.45 * smooth01(1 - high / 22) if name != "Track" else np.where(high < 0.4, 0.55, 1)
+            earthen(mesh, deep, smooth01((high / high.max() - 0.93) / 0.07) * 0.5 if name != "Track" else 0)
+            mesh.materials.append(loose_rock("rock"))
+            PIECES["rock:" + name] = mesh  # apart from the map's own pieces: both have a Stack
     for name, at, size in wreck.rocks:
-        thing = bpy.data.objects.new(name, PIECES[name])
+        thing = bpy.data.objects.new(name, PIECES["rock:" + name])
         thing.matrix_world = at @ Matrix.Diagonal((*size, 1))
         scene.collection.objects.link(thing)
 
@@ -662,12 +845,16 @@ def landmark_frame():
 
 PIECES = {}
 INFO = {}
+# What plants.py makes.
+PLANTED = plants.PLANTS | plants.SCRUB
+# What tracks.py makes.
+MARKS = ("Bank1", "Bank2", "Spill", "Scorch")
 
 
 def things():
     flora = module("flora", folders.HERE / "flora.py")
-    lm = module("landmark_" + MAP, folders.HERE / f"landmarks/{MAP}.py")
-    listed = []
+    lm = importlib.import_module(MAP)  # in landmarks/
+    listed, waiting = [], []  # everything gets put down at the end: take() goes through all objects each time
     for path in (f"{OUT}/fixed.json", f"{OUT}/open.json"):
         if os.path.exists(path):
             listed += json.load(open(path))
@@ -675,60 +862,55 @@ def things():
         STONES.update(getattr(lm, "KINDS", {}))
         PIECES[MAP] = take(lm.landmark)
         if not any(it["piece"] == MAP for it in listed):
-            put(PIECES[MAP], landmark_frame())
+            waiting.append((PIECES[MAP], landmark_frame()))
             INFO["landmark"] = landmark_frame()
     boulder = None
 
     def make(name):
         nonlocal boulder
         if name in W.MODULES:
-            return take(W.MODULES[name])
+            return take(lambda: W.whole(W.MODULES[name]()))
         if name in W.FIXED:
             return take(W.FIXED[name])
-        if name.startswith(("Boulder", "Rubble")):
+        if name.startswith("LiftFrame"):
+            return take(lambda: W.lift_frame(int(name[-1])))
+        if name.startswith(("Boulder", "CliffBlock", "Rubble", "Face", "Stack", "Fin", "Arch")):
             if boulder is None:
-                k = Nodes("rockthing")
-                g = k.n("ShaderNodeNewGeometry")
-                p = g.outputs["Position"]
-                col = k.mix(
-                    k.ramp(k.noise(0.035, p, 6), 0.38, 0.62),
-                    lin(shade(L["boulder"], 0.72)),
-                    lin(shade(L["boulder"], 1.14)),
-                )
-                up = k.n("ShaderNodeSeparateXYZ", {0: g.outputs["True Normal"]}).outputs[2]
-                cap = {
-                    "glacier": "#eef6fc",
-                    "crevasse": "#a9dccb",
-                    "watch_hill": "#86bc4c",
-                    "fairground": "#a88cd8",
-                }.get(MAP)
-                if cap:
-                    col = k.mix(k.ramp(up, 0.62, 0.86), col, lin(cap))
-                boulder = k.finish(
-                    col, 0.2 if MAP == "glacier" else 0.9, bump=k.noise(0.09, p, 5), strength=0.9, dist=3.0
-                )
+                boulder = loose_rock()
                 before = set(bpy.data.objects)
-                for b in W.boulders() + W.scatter():
+                for b in W.rocks() + W.boulders() + W.cliff_blocks() + W.scatter():
                     PIECES[b.name] = [(b.data, b.matrix_world.copy())]
                     b.data.materials.clear()
                     b.data.materials.append(boulder)
                 for o in [o for o in bpy.data.objects if o not in before]:
                     bpy.data.objects.remove(o)
             return PIECES.get(name)
-        if name in plants.PLANTS or name in ("Footprints", "Treads", "TreadsEnd"):
-            colors = dict(zip((plants.STRAW, *plants.SAGE, plants.WOOD), (PLANTS[MAP][0], *[PLANTS[MAP][1]] * 2, PLANTS[MAP][2])))
-            for group, things in plants.plants() if name in plants.PLANTS else tracks.marks():
+        if name.startswith("Meadow"):  # the straw of a clump in the color of the map's bushes (pieces.py)
+            if name not in PIECES:
+                straw = make("Grass1")[0][0].copy()
+                straw.materials.clear()
+                straw.materials.append(flat_mat(PLANTS[MAP][1], 0.95, name=name, grain=0.12))
+                PIECES[name] = [(straw, Matrix())]
+            return PIECES[name]
+        if name in PLANTED or name in MARKS:
+            colors = dict(
+                zip((plants.STRAW, *plants.SAGE, plants.WOOD), (PLANTS[MAP][0], *[PLANTS[MAP][1]] * 2, PLANTS[MAP][2]))
+            )
+            for group, things in plants.plants() if name in PLANTED else tracks.marks():
                 PIECES[group] = []
                 for thing, kind in things:
-                    if name in plants.PLANTS:
+                    if name in PLANTED:
                         code = colors[kind]
                         thing.data.materials.clear()
-                        thing.data.materials.append(bpy.data.materials.get("grown" + code) or flat_mat(code, 0.95, name="grown" + code, grain=0.12))
+                        thing.data.materials.append(
+                            bpy.data.materials.get("grown" + code)
+                            or flat_mat(code, 0.95, name="grown" + code, grain=0.12)
+                        )
                     PIECES[group].append((thing.data, Matrix(), kind))
                     if thing.name in scene.collection.objects:
                         bpy.data.objects.remove(thing)
-            if name in plants.PLANTS:
-                for group in plants.PLANTS:
+            if name in PLANTED:
+                for group in PLANTED:
                     PIECES[group] = [part[:2] for part in PIECES[group]]
             return PIECES[name]
         if name.startswith("Tree:") and flora:
@@ -736,6 +918,8 @@ def things():
             variant = name.split(":")[3] if name.count(":") > 2 else 0
             tints = flora.tints(kind)
             colors = tints[int(variant) % len(tints)]
+            if MAP == "caldera" and kind == "burnt":
+                colors = dict(colors, wood="#6e6056", leaf2="#a08a7c")
             before = set(bpy.data.objects)
             parts = flora.KINDS[kind][int(index)]()
             out = []
@@ -751,21 +935,28 @@ def things():
             return out
         return None
 
-    missing = set()
+    stops = camps.stops(MAP)
     for it in listed:
         name = it["piece"]
         a = it["at"]
+        if name in stops:
+            M = Matrix((a[3:6], a[6:9], a[9:12])).to_4x4()
+            M.translation = Vector(a[:3])
+            here = copy.copy(stops[name])
+            # Each thing stands on the ground under it, as settle in wrecks.luau sees to.
+            under = [(M @ frame).translation for _, frame, _ in here.props]
+            here.props = [
+                (thing, Matrix.Translation((0, 0, ground(at.x, at.y) - at.z)) @ frame, paint)
+                for (thing, frame, paint), at in zip(here.props, under)
+            ]
+            here.meshes = {}
+            waiting.append((take(lambda: here), M))
+            continue
         if name.startswith("Tree:"):  # groves share their leaves' color
             name = f"{name}:{flora.grove(a[0], a[1])}"
         if name not in PIECES:
-            try:
-                PIECES[name] = make(name)
-            except Exception as e:
-                print("piece failed", name, repr(e))
-                PIECES[name] = None
-        if not PIECES.get(name):
-            missing.add(name)
-            continue
+            PIECES[name] = make(name)
+            assert PIECES[name], f"nothing to draw for {name}"
         M = Matrix((a[3:6], a[6:9], a[9:12])).to_4x4()
         M.translation = Vector(a[:3])
         if "scale" in it:
@@ -780,14 +971,14 @@ def things():
                     data.materials.append(grounded(paint, **it["ground"]))
                     PIECES[key].append((data, at))
             name = key
-        put(PIECES[name], M)
+        waiting.append((PIECES[name], M))
         if name == MAP:
             INFO["landmark"] = M
     if "landmark" not in INFO and lm:
-        put(PIECES[MAP], landmark_frame())
+        waiting.append((PIECES[MAP], landmark_frame()))
         INFO["landmark"] = landmark_frame()
-    if missing:
-        print("missing pieces", sorted(missing))
+    for piece, M in waiting:
+        put(piece, M)
     INFO["count"] = len(listed)
 
 
@@ -846,55 +1037,56 @@ def glass_material():
     tx.extension = "EXTEND"
     t.links.new(tc.outputs["UV"], tx.inputs[0])
     t.links.new(tx.outputs[0], e.inputs[0])
-    e.inputs[1].default_value = 1.05
+    e.inputs[1].default_value = 1.05 * SHINE
     t.links.new(hazed(t, e.outputs[0]), o.inputs[0])
     return m
 
 
+def in_sector(data, sector):
+    """A mesh of the stands in one of its sectors: the lights and the crowd there have a color of their own, as in wrecks.luau."""
+    paint = data.materials[0].name.removeprefix("paint_")
+    if paint == "tier":
+        code = W.SECTORS[sector]
+        material = bpy.data.materials.get("tier" + code) or flat_mat(code, glow=1.2, name="tier" + code)
+    elif paint in ("crowd", "fans"):  # the blocks of the guests wear the color of the sector across the arena
+        text = (folders.HERE.parent / "wrecks.luau").read_text()
+        worn = re.findall("#[0-9A-F]{6}", re.search("local SECTIONS = {(.*?)}", text, re.S)[1])
+        code = worn[(sector + (len(worn) // 2 if paint == "fans" else 0)) % len(worn)]
+        material = wreckmat.paint_material(paint, lambda t, sh: hazed(t, sh), code)
+    elif paint == "screen":
+        material = bpy.data.materials.get("glass_screen") or glass_material()
+    else:
+        return data
+    data = data.copy()
+    data.materials.clear()
+    data.materials.append(material)
+    return data
+
+
 def stadium():
     s = module("stadium", folders.HERE.parent / "stadium.py")
-    if s:
-        try:
-            kinds = {}
-            places = list(s.ring())
-            for kind, M in places:
-                if kind not in kinds:
-                    w = s.KINDS[kind]()
-                    before = set(bpy.data.objects)
-                    wreckmat.place(w, Matrix(), lambda t, sh: hazed(t, sh), own_material(w))
-                    bpy.context.view_layer.update()
-                    obs = [o for o in bpy.data.objects if o not in before]
-                    glass = None
-                    for o in obs:
-                        if kind == "screen" and any(m and m.name == "paint_screen" for m in o.data.materials):
-                            if glass is None:
-                                glass = bpy.data.materials.get("glass_screen") or glass_material()
-                            o.data.materials.clear()
-                            o.data.materials.append(glass)
-                    kinds[kind] = [(o.data, o.matrix_world.copy()) for o in obs]
-                    for o in obs:
-                        bpy.data.objects.remove(o)
-                put(kinds[kind], M)
-            INFO["stadium"] = len(places)
-            return
-        except Exception:
-            import traceback
+    plain, made = {}, {}
 
-            traceback.print_exc()
-    # until then: a plain ring wall in pale steel with posts, a rim in the map's color and screens
-    steel, dark = (
-        flat_mat("#b9c2cc", 0.55, 0.3, name="steel", grain=0.08),
-        flat_mat("#77828e", 0.6, 0.4, name="steeld", grain=0.08),
-    )
-    trim = flat_mat(shade(L["ground"][0], 0.95) if MAP != "caldera" else "#e8661c", 0.5, name="trim")
-    ring_band(3104, 3112, -20, 400, steel)
-    ring_band(3112, 3200, 400, 400, dark)
-    ring_band(3100, 3104, 330, 372, trim)
-    ring_band(3098, 3104, -20, 60, dark)
-    for j in range(48):
-        a = 2 * math.pi * j / 48
-        M = Matrix.Rotation(a, 4, "Z") @ Matrix.Translation((3100, 0, 215))
-        box(M, (34, 46, 440), dark)
+    def segment(wreck):
+        before = set(bpy.data.objects)
+        wreckmat.place(wreck, Matrix(), lambda t, sh: hazed(t, sh), own_material(wreck))
+        bpy.context.view_layer.update()
+        things = [o for o in bpy.data.objects if o not in before]
+        found = [(o.data, o.matrix_world.copy()) for o in things]
+        for o in things:
+            bpy.data.objects.remove(o)
+        return found
+
+    for index, (kind, M) in enumerate(s.ring()):  # each segment has the colors of its sector, and its number
+        sector = index // (s.SEGMENTS // s.SECTORS)
+        if kind not in plain:
+            plain[kind] = segment(s.KINDS[kind]())
+        for key in ((kind, sector), ("number", sector)):
+            if key not in made:
+                things = plain[kind] if key[0] == kind else segment(s.number(sector + 1))
+                made[key] = [(in_sector(data, sector), at) for data, at in things]
+            put(made[key], M)
+    INFO["stadium"] = s.SEGMENTS
 
 
 def box(M, size, mat, bevel=0.0):
@@ -960,9 +1152,8 @@ def stand_in(p1, p2):
 MECHS = {}
 
 
-def mech(x, y, heading, paint=None, scale=1.0):
-    """heading: where it faces, in degrees from +x."""
-    paint = paint or PAINTS[MAP]
+def mech_in(paint):
+    """The pieces of a mech in these two colors."""
     if paint not in MECHS:
         m = module("mech", folders.HERE / "mech.py")
 
@@ -981,9 +1172,14 @@ def mech(x, y, heading, paint=None, scale=1.0):
             stand_in(*paint)
 
         MECHS[paint] = take(build)
+    return MECHS[paint]
+
+
+def mech(x, y, heading, paint=None, scale=1.0):
+    """heading: where it faces, in degrees from +x."""
     z = min(ground(x + dx, y + dy) for dx in (-6, 0, 6) for dy in (-6, 0, 6))
     put(
-        MECHS[paint],
+        mech_in(paint or PAINTS[MAP]),
         Matrix.Translation((x, y, max(z, ground(x, y) - 2)))
         @ Matrix.Rotation(math.radians(heading - 90), 4, "Z")
         @ Matrix.Scale(scale, 4),
@@ -1098,8 +1294,9 @@ def place_scale(x, y, fwd):
 
 
 # ---------------------------------------------------------------- cameras
-def sight(a, b, deps, margin=30):
-    """Whether b can be seen from a: over the ground, and past the things (but not the last `margin` studs)."""
+def sight(a, b, deps, margin=30, own=None):
+    """Whether b can be seen from a: over the ground, and past the things (but not the last `margin` studs).
+    What stands inside the box `own` (its lowest and highest corner) belongs to b."""
     d = Vector(b) - Vector(a)
     n = int(d.length / 8) + 2
     for t in np.linspace(0.02, 0.93, n):
@@ -1107,6 +1304,8 @@ def sight(a, b, deps, margin=30):
         if ground(p.x, p.y) > p.z - 1:
             return False
     hit, loc = scene.ray_cast(deps, Vector(a), d.normalized(), distance=max(d.length - margin, 1))[:2]
+    if hit and own is not None and (own[0] <= np.array(loc)).all() and (np.array(loc) <= own[1]).all():
+        return True
     if hit and (loc - Vector(a)).length < d.length - 260:
         return False
     return True
@@ -1156,10 +1355,10 @@ SIDE = {"dry_dock": (90, 2.5), "fairground": (90, 3.0), "crevasse": (90, 1.5)}
 DISTS = {"dry_dock": (1200, 1350, 1500, 1650), "crevasse": (900, 1050, 1200, 1350)}
 
 
-def find_hero(deps, top=5):
+def find_hero(deps, search, top=5):
+    """Measures the landmark, and looks for spots to take its picture from if asked to."""
     M = INFO["landmark"]
     c = M.translation
-    zs = [(M2 @ Vector(v)) for o in [None] for v, M2 in []]
     pts = []
     for data, m in PIECES[MAP]:
         n = len(data.vertices)
@@ -1172,12 +1371,21 @@ def find_hero(deps, top=5):
     lo, hi = P.min(0), P.max(0)
     tall = hi[2] - c.z
     mid = (lo + hi) / 2
+    INFO["tall"] = float(tall)
+    INFO["top"] = float(hi[2])
+    INFO["mid"] = (float(mid[0]), float(mid[1]))
     targets = [(mid[0], mid[1], c.z + tall * f) for f in (0.55, 0.75)]
     for f in (-0.32, 0.32):
         targets += [
             (mid[0] + f * (hi[0] - lo[0]), mid[1], c.z + tall * 0.55),
             (mid[0], mid[1] + f * (hi[1] - lo[1]), c.z + tall * 0.55),
         ]
+    if not search:
+        x, y, up = HERO[MAP][:3]
+        shown = sum(sight((x, y, ground(x, y) + up), t, deps, own=(lo, hi)) for t in targets)
+        print("the picture's spot sees", shown, "of", len(targets), "points of the landmark")
+        assert shown >= 3, "something hides the landmark: choose another spot with the view `find`"
+        return []
     best = []
     for az in range(0, 360, 6):
         for dist in DISTS.get(MAP, (750, 900, 1050, 1200, 1350)):
@@ -1231,72 +1439,55 @@ def find_hero(deps, top=5):
             keep.append(b)
         if len(keep) >= top:
             break
-    INFO["tall"] = float(tall)
-    INFO["top"] = float(hi[2])
-    INFO["mid"] = (float(mid[0]), float(mid[1]))
     return keep
 
 
-# a typical fighting place of each map: where, and which way it is looked at (degrees from +x)
-PLAY = {
-    "dry_dock": (-1150, -150, 40),  # out on the salt, between the sand bars
-    "glacier": (1010, 1500, -95),  # down a meltwater canyon
-    "crevasse": (1470, 900, -100),  # a canyon that opens into a room
-    "fairground": (-1500, 800, -35),  # the river bend
-    "watch_hill": (-1400, 300, -40),  # the moat under the hill
-    "caldera": (None, None, None),  # a breach in the crater's rim
-    "slag_works": (-545, -1700, 90),  # a canal between two blocks
-}
+# How far from the middle of a place its picture is taken: the mech in it stands where a player gets the first shot at it.
+PLACE_FROM = 300
 
 
-def play_at():
-    if MAP == "caldera":
-        a = math.radians(214)
-        return (1650 * math.cos(a), 1650 * math.sin(a), 34)
-    if MAP == "slag_works":
-        t = math.radians(17)
-        u, v = -545, -1750
-        return (u * math.cos(t) - v * math.sin(t), u * math.sin(t) + v * math.cos(t), 107)
-    return PLAY[MAP]
-
-
-def find_play(deps, top=3):
-    x0, y0, f0 = play_at()
-    best = []
-    for dx in range(-240, 241, 60):
-        for dy in range(-240, 241, 60):
-            for da in (-24, -12, 0, 12, 24):
-                for up in (36, 52):
-                    x, y, fwd = x0 + dx, y0 + dy, f0 + da
-                    z = ground(x, y) + up
-                    ahead = all(
-                        sight(
-                            (x, y, z),
-                            (
-                                x + d * math.cos(math.radians(fwd)),
-                                y + d * math.sin(math.radians(fwd)),
-                                ground(x + d * math.cos(math.radians(fwd)), y + d * math.sin(math.radians(fwd))) + 30,
-                            ),
-                            deps,
-                            0,
-                        )
-                        for d in (200, 330, 480)
-                    )
-                    if not ahead:
-                        continue
-                    r = room(x, y, z, deps, fwd, 30)
-                    if not r:
-                        continue
-                    score = (
-                        r * 2
-                        + shapes(x, y, fwd, 70) * 1.3
-                        + sun_side(fwd) * 1.1
-                        - math.hypot(dx, dy) / 900
-                        - abs(da) / 80
-                    )
-                    best.append((score, round(x), round(y), up, round(fwd)))
-    best.sort(reverse=True)
-    return best[:top]
+def place_view():
+    """A camera spot like the game's own, behind a mech that comes to a wreck, with the landmark behind it and the sun from the side:
+    x, y, height and heading. Nothing on the way hides the wreck."""
+    land, solids = SimpleNamespace(at=ground), np.load(f"{OUT}/solids.npy")
+    height = footing.raised(H, solids)
+    at = lambda a, x, y: a[
+        ((np.asarray(y) + R) / CELL + 0.5).astype(int), ((np.asarray(x) + R) / CELL + 0.5).astype(int)
+    ]
+    rock = np.pad(PAINT == arena_export.ROCK, ((0, 1), (0, 1)), mode="edge")
+    second = np.pad(PAINT == arena_export.SECOND, ((0, 1), (0, 1)), mode="edge")
+    best = None
+    mx, my = (LANDMARK[MAP] or (0, 0))[:2]
+    for x, y, *_ in LAND["sites"]:
+        for turned in range(0, 360, 10):
+            east, north = math.cos(math.radians(turned)), math.sin(math.radians(turned))
+            ex, ey = x - PLACE_FROM * east, y - PLACE_FROM * north
+            if math.hypot(ex, ey) > 2850:
+                continue
+            eye = land.at(ex, ey) + arena_places.CAMERA_UP
+            share = np.linspace(0, 0.8, 60)
+            way = at(height, ex + PLACE_FROM * share * east, ey + PLACE_FROM * share * north)
+            if (way > eye - (eye - land.at(x, y) - 30) * share).any():
+                continue
+            back = np.linspace(0, 160, 20)  # where the mech stands and what it walks on
+            if at(rock | second, ex + back * east, ey + back * north).any():
+                continue
+            near = [
+                at(height, ex + r * math.cos(a), ey + r * math.sin(a)) for r in (25, 60) for a in np.arange(0, 6.2, 0.6)
+            ]
+            if max(near) > eye - 8:
+                continue
+            # Rocks right in front of the camera hide the place, also when it looks over them.
+            low = lambda a, r, w: at(a, ex + r * math.cos(w), ey + r * math.sin(w))
+            fan = [(r, math.radians(turned + w)) for r in range(30, 230, 20) for w in range(-36, 37, 12)]
+            if sum(low(height, *spot) - low(H, *spot) > 16 for spot in fan) > 5:
+                continue
+            aside = abs((math.degrees(math.atan2(my - ey, mx - ex)) - turned + 180) % 360 - 180)
+            far = math.hypot(mx - ex, my - ey)
+            score = max(0, 1 - aside / 45) * (far > 700) + sun_side(turned) * 0.8 + shapes(ex, ey, turned, 70) * 0.3
+            if best is None or score > best[0]:
+                best = score, ex, ey, arena_places.CAMERA_UP, turned
+    return best[1:]
 
 
 def camera(at, to, fov):
@@ -1313,27 +1504,10 @@ def camera(at, to, fov):
 
 
 def air_view():
-    eye = Vector((0, -4550, 2650))
-    a = np.linspace(0, 2 * math.pi, 181)
-    far = [(3104 * math.cos(t), 3104 * math.sin(t), 420 if math.sin(t) > 0.2 else 40) for t in a]
-    near = [(3104 * math.cos(t) * 0.96, max(3104 * math.sin(t), -2850), 0) for t in a]
-    pts = np.array(far + near)
-    best = None
-    for pitch in np.linspace(20, 45, 101):
-        t = math.radians(pitch)
-        fw = np.array((0, math.cos(t), -math.sin(t)))
-        up = np.array((0, math.sin(t), math.cos(t)))
-        d = pts - np.array(eye)
-        z = d @ fw
-        u = d[:, 0] / z
-        v = d @ up / z
-        half = max((v.max() - v.min()) / 2 * 16 / 9 * 1.03, np.abs(u[np.abs(pts[:, 1]) < 700]).max() * 1.01)
-        off = abs((v.max() + v.min()) / 2)
-        if best is None or off < best[0]:
-            best = (off, pitch, half)
-    _, pitch, half = best
-    t = math.radians(pitch)
-    camera(eye, eye + Vector((0, math.cos(t), -math.sin(t))) * 1000, 2 * math.degrees(math.atan(half)))
+    """From over the stands across the whole arena to the other side, 40 degrees down."""
+    down = math.radians(40)
+    eye = Vector((0, -2750, 2100))
+    camera(eye, eye + Vector((0, math.cos(down), -math.sin(down))) * 1000, 91.5)
 
 
 FOV = {"watch_hill": 76}
@@ -1347,7 +1521,6 @@ SCALE = {
     "caldera": (-190, -300, 62),
     "slag_works": (-87, -395, 69),
 }  # (x, y, heading)
-PLAYC = {"watch_hill": (-1340, 300, 52, -16)}  # (x, y, height over ground, heading)
 
 
 def place_mechs_hero(eye, fwd, fov):
@@ -1402,42 +1575,57 @@ def place_mechs_hero(eye, fwd, fov):
 
 
 def place_mechs_play(x, y, fwd):
+    """The player's mech in front of the camera, and others that fight at the place."""
     f = math.radians(fwd)
     fx, fy = math.cos(f), math.sin(f)
-    rx, ry = fy, -fx
-
-    def at(d, u):
-        return x + fx * d + rx * u, y + fy * d + ry * u
-
-    mech(*at(175, -62), fwd + 14)
-    for k, (d, u, h) in enumerate(((330, 55, 180), (520, -40, 190), (700, 90, 160), (290, -140, 40))):
-        px, py = at(d, u)
+    mech(x + fx * arena_places.CAMERA_BACK, y + fy * arena_places.CAMERA_BACK, fwd)
+    for k, (d, u, h) in enumerate(((210, -70, 30), (260, 90, 200), (400, -120, 170))):
+        px, py = x + fx * d + fy * u, y + fy * d - fx * u
         if abs(ground(px, py) - ground(x, y)) < 90:
             mech(px, py, fwd + h, OTHERS[(k + 1) % len(OTHERS)])
 
 
-def lift_views(count=8):
-    """What players see when they come up: one picture from each of some lifts, on one sheet."""
-    from PIL import Image
+def game_camera(x, y, z, turned):
+    """The camera that a match starts with, at this spot: it looks 12 degrees down and shows 70 degrees from top to bottom."""
+    fx, fy, down = math.cos(math.radians(turned)), math.sin(math.radians(turned)), math.tan(math.radians(12))
+    wide_open = 2 * math.degrees(math.atan(math.tan(math.radians(35)) * 16 / 9))
+    camera((x, y, z), (x + fx * 500, y + fy * 500, z - down * 500), wide_open)
 
+
+def lifts_in(views):
+    """The lifts that these views ask for: every fourth one for lifts, and two of them for lift3-17."""
+    asked = [view[4:] for view in views if view.startswith("lift")]
+    return [int(number) for some in asked for number in (range(0, 32, 4) if some == "s" else some.split("-"))]
+
+
+def lift_views(lifts):
+    """What players see when they come up: one picture from each of these lifts, on one sheet."""
     faces, wide, high = LAND["faces"], WIDE // 2, WIDE * 9 // 32
-    sheet = Image.new("RGB", (wide * 4, high * math.ceil(count / 4)))
+    sheet = Image.new("RGB", (wide * min(len(lifts), 4), high * math.ceil(len(lifts) / 4)))
     scene.render.resolution_x, scene.render.resolution_y = wide, high
-    for index, lift in enumerate(range(0, len(faces), len(faces) // count)):
-        (x, y), fwd = LAND["pads"][lift], float(faces[lift])
-        before = set(scene.collection.objects)
-        mech(x, y, fwd, OTHERS[index % len(OTHERS)])
-        fx, fy = math.cos(math.radians(fwd)), math.sin(math.radians(fwd))
-        z = ground(x, y) + 66
-        camera((x - fx * 92, y - fy * 92, z), (x + fx * 500, y + fy * 500, z - 25), 84)
-        scene.render.filepath = f"{OUT}/lift.jpg"
-        bpy.ops.render.render(write_still=True)
-        with Image.open(scene.render.filepath) as picture:
+    before = set(scene.collection.objects)
+    # One film with a picture for each lift: Blender takes in the scene only once for it, which takes it longer than a picture.
+    for index, lift in enumerate(lifts):
+        (x, y), turned = LAND["pads"][lift], float(faces[lift])
+        mech(x, y, turned, OTHERS[index % len(OTHERS)])
+        fx, fy = math.cos(math.radians(turned)), math.sin(math.radians(turned))
+        # The camera that a match starts with.
+        back = arena_places.CAMERA_BACK
+        game_camera(x - fx * back, y - fy * back, ground(x, y) + arena_places.CAMERA_UP, turned)
+        scene.camera.keyframe_insert("location", frame=index)
+        scene.camera.keyframe_insert("rotation_euler", frame=index)
+    scene.frame_start, scene.frame_end, scene.render.filepath = 0, len(lifts) - 1, f"{OUT}/lift"
+    bpy.ops.render.render(animation=True)
+    scene.camera.animation_data_clear()
+    for index in range(len(lifts)):
+        with Image.open(f"{OUT}/lift{index:04d}.jpg") as picture:
             sheet.paste(picture, (index % 4 * wide, index // 4 * high))
-        for o in set(scene.collection.objects) - before:
-            if o is not scene.camera:
-                bpy.data.objects.remove(o)
+        os.remove(f"{OUT}/lift{index:04d}.jpg")
+    for o in set(scene.collection.objects) - before:
+        if o is not scene.camera:
+            bpy.data.objects.remove(o)
     sheet.save(f"{OUT}/lifts.jpg", quality=90)
+    scene.render.resolution_x, scene.render.resolution_y = WIDE, WIDE * 9 // 16
 
 
 # ---------------------------------------------------------------- render
@@ -1445,6 +1633,8 @@ def set_haze(far):
     for m in bpy.data.materials:
         if not m.use_nodes:
             continue
+        # Dust glows in every material, and Blender would take each of the 15 million triangles for a lamp, with 7 GB of memory.
+        m.cycles.emission_sampling = "NONE"
         for nd_ in m.node_tree.nodes:
             if (
                 nd_.bl_idname == "ShaderNodeMath"
@@ -1455,17 +1645,26 @@ def set_haze(far):
                 nd_.inputs[1].default_value = -far
 
 
-# How much brighter or darker the pictures of a map are taken, and those of the others.
-EXPOSURE = {"caldera": 0.42, "crevasse": 0.1, "glacier": -0.48, "dry_dock": -0.1, "slag_works": -0.22}
-PLAIN = 0.02
-
-
 def main():
     lock = open(folders.OUT / f".lock{sum(map(ord, MAP)) % 2}", "w")
     fcntl.flock(lock, fcntl.LOCK_EX)
     t0 = time.time()
-    terrain()
-    outside()
+    # Blender updates the whole scene after each step of a mech, which takes minutes once the ground is there.
+    for paint in (PAINTS[MAP], *OTHERS):
+        mech_in(paint)
+    eyes, back, shots = [], arena_places.CAMERA_BACK, {}
+    for lift in lifts_in(VIEWS):
+        (x, y), turned = LAND["pads"][lift][:2], float(LAND["faces"][lift])
+        eyes.append((x - back * math.cos(math.radians(turned)), y - back * math.sin(math.radians(turned)), turned))
+    if {"hero", "loading"} & set(VIEWS):
+        for x, y, _, to_x, to_y, *_ in filter(None, (HERO.get(MAP), "loading" in VIEWS and LOADING.get(MAP))):
+            eyes.append((x, y, math.degrees(math.atan2(to_y - y, to_x - x))))
+    if "play" in VIEWS:
+        shots["play"] = x, y, _, turned = place_view()
+        eyes.append((x, y, turned))
+    terrain(eyes)
+    lift_plates()
+    pool_tiles()
     sky()
     things()
     stadium()
@@ -1478,10 +1677,10 @@ def main():
     c.adaptive_threshold = 0.05
     c.sample_clamp_indirect = 6.0
     scene.render.threads_mode = "FIXED"
-    scene.render.threads = 2
+    scene.render.threads = 4
     scene.render.use_persistent_data = True
     scene.view_settings.view_transform = "Standard"
-    scene.view_settings.exposure = EXPOSURE.get(MAP, PLAIN)
+    scene.view_settings.exposure = BRIGHT
     scene.render.resolution_x = WIDE
     scene.render.resolution_y = int(WIDE * 9 / 16)
     scene.render.image_settings.file_format = "JPEG"
@@ -1491,11 +1690,10 @@ def main():
     print(
         f"{MAP}: built in {time.time() - t0:.0f} s, {INFO.get('count', 0)} things, stadium {INFO.get('stadium', 'stand-in')}"
     )
-    shots = {}
     # choose all cameras before any mech stands in the way
     for v in VIEWS:
         if v in ("hero", "loading", "find"):
-            found = find_hero(deps)
+            found = find_hero(deps, v == "find" or not HERO.get(MAP))
             if v == "find":
                 print("hero", found)
             if HERO.get(MAP):
@@ -1505,17 +1703,6 @@ def main():
             else:
                 x, y, up, (tx, ty), tz = 0, -1100, 120, INFO["mid"], 150
             shots["hero"] = shots["loading"] = (x, y, up, tx, ty, tz)
-        if v in ("play", "find"):
-            found = find_play(deps)
-            if v == "find":
-                print("play", found)
-            if PLAYC.get(MAP):
-                shots["play"] = PLAYC[MAP]
-            elif found:
-                shots["play"] = found[0][1:]
-            else:
-                px, py, pf = play_at()
-                shots["play"] = (px, py, 120, pf)
         if v in ("scale", "find"):
             found = find_scale(deps)
             if v == "find":
@@ -1524,17 +1711,16 @@ def main():
     for v in VIEWS:
         if v == "find" or (v == "scale" and not shots["scale"]):
             continue
-        if v == "lifts":
+        if v.startswith("lift"):  # lifts: every fourth one, lift3-17: these two
             set_haze(46000.0)
-            lift_views()
+            lift_views(lifts_in([v]))
             continue
         mechs_before = set(scene.collection.objects)
         set_haze(110000.0 if v == "air" else 46000.0)
         if v == "air":
             air_view()
-            scene.view_settings.exposure += 0.1
             for k, (x, y) in enumerate(((-1400, -900), (900, -1500), (1500, 500), (-700, 900), (300, -600))):
-                mech(x, y, 60 * k, OTHERS[k], 1.6)
+                mech(x, y, 60 * k, OTHERS[k])
         elif v in ("hero", "loading"):
             x, y, up, tx, ty, tz, *tuned = LOADING.get(MAP, shots[v]) if v == "loading" else shots[v]
             z = ground(x, y) + up
@@ -1561,7 +1747,7 @@ def main():
         elif v == "play":
             x, y, up, fwd = shots["play"]
             z = ground(x, y) + up
-            camera((x, y, z), (x + math.cos(math.radians(fwd)) * 500, y + math.sin(math.radians(fwd)) * 500, z - 6), 68)
+            game_camera(x, y, z, fwd)
             place_mechs_play(x, y, fwd)
             print("play camera", shots["play"])
         elif v == "scale":
@@ -1574,12 +1760,8 @@ def main():
             scene.camera.data.clip_start = 0.5
             print("scale camera", shots["scale"])
         t = time.time()
-        if v != "air":
-            scene.view_settings.exposure = EXPOSURE.get(MAP, PLAIN)
         scene.render.filepath = f"{OUT}/{v}.jpg"
         bpy.ops.render.render(write_still=True)
-        from PIL import Image
-
         mean = np.asarray(Image.open(scene.render.filepath).convert("RGB"), float).mean()
         print(f"{MAP} {v}: {time.time() - t:.0f} s, brightness {mean:.0f}")
         for o in set(scene.collection.objects) - mechs_before:

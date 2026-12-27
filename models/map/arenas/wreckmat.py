@@ -15,10 +15,12 @@ def lin(code):
 _made = {}
 
 
-def paint_material(name, finish=None):
-    """finish(nodes, links, color, rough, normal) may add haze. Without it: a plain Principled."""
-    if name in _made:
-        return _made[name]
+def paint_material(name, finish=None, sector=None):
+    """finish(nodes, links, color, rough, normal) may add haze. Without it: a plain Principled. The crowd wears the color of its
+    `sector`."""
+    key = name + (sector or "")
+    if key in _made:
+        return _made[key]
     m = bpy.data.materials.new("paint_" + name)
     m.use_nodes = True
     t = m.node_tree
@@ -33,10 +35,10 @@ def paint_material(name, finish=None):
             x.image = bpy.data.images.load(str(folders.OUT / "tex/crowd.png"), check_existing=True)
             x.image.alpha_mode = "CHANNEL_PACKED"
             x.extension = "REPEAT"
-            # Most people wear the color of their section, and its alpha says who.
+            # Most people wear the color of their sector, and its alpha says who.
             tint = n.new("ShaderNodeMix")
             tint.data_type, tint.blend_type = "RGBA", "MULTIPLY"
-            tint.inputs[7].default_value = lin("#5D80B8" if name == "crowd" else "#C47D46")
+            tint.inputs[7].default_value = lin(sector or "#5D80B8")
             l.new(x.outputs[1], tint.inputs[0])
             l.new(x.outputs[0], tint.inputs[6])
             l.new(tint.outputs[2], b.inputs["Base Color"])
@@ -56,7 +58,7 @@ def paint_material(name, finish=None):
             l.new(r.outputs[0], b.inputs["Emission Color"])
         o = n.new("ShaderNodeOutputMaterial")
         l.new(finish(t, b.outputs[0]) if finish else b.outputs[0], o.inputs[0])
-        _made[name] = m
+        _made[key] = m
         return m
 
     def tex(f, data=False):
@@ -67,6 +69,8 @@ def paint_material(name, finish=None):
             x.image.colorspace_settings.name = "Non-Color"
         return x
 
+    if name.startswith("auto_"):  # the crushed cars have a sheet of their own, without pictures for rough and metal
+        return cars_material(name, m, finish)
     c = tex("color")
     mix = n.new("ShaderNodeMix")
     mix.data_type = "RGBA"
@@ -89,6 +93,28 @@ def paint_material(name, finish=None):
     l.new(s.outputs[0], b.inputs["Metallic"])
     o = n.new("ShaderNodeOutputMaterial")
     l.new(finish(t, b.outputs[0]) if finish else b.outputs[0], o.inputs[0])
+    _made[key] = m
+    return m
+
+
+def cars_material(name, m, finish):
+    """The same for a crushed car, which shows cars_color.png and cars_normal.png."""
+    n, l = m.node_tree.nodes, m.node_tree.links
+    color, normal, mix = n.new("ShaderNodeTexImage"), n.new("ShaderNodeTexImage"), n.new("ShaderNodeMix")
+    for node, file in ((color, "color"), (normal, "normal")):
+        node.image = bpy.data.images.load(str(folders.OUT / f"tex/cars_{file}.png"), check_existing=True)
+    color.image.alpha_mode = "CHANNEL_PACKED"
+    normal.image.colorspace_settings.name = "Non-Color"
+    mix.data_type, mix.blend_type = "RGBA", "MULTIPLY"
+    mix.inputs[7].default_value = lin(W.PAINT[name])
+    l.new(color.outputs[1], mix.inputs[0])
+    l.new(color.outputs[0], mix.inputs[6])
+    bumps, b, o = n.new("ShaderNodeNormalMap"), n.new("ShaderNodeBsdfPrincipled"), n.new("ShaderNodeOutputMaterial")
+    l.new(normal.outputs[0], bumps.inputs["Color"])
+    l.new(mix.outputs[2], b.inputs["Base Color"])
+    l.new(bumps.outputs[0], b.inputs["Normal"])
+    b.inputs["Roughness"].default_value = 0.8
+    l.new(finish(m.node_tree, b.outputs[0]) if finish else b.outputs[0], o.inputs[0])
     _made[name] = m
     return m
 

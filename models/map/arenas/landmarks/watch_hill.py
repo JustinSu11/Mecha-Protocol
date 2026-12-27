@@ -5,6 +5,7 @@ hall: https://en.wikipedia.org/wiki/K%C5%8Dtoku-in. That it rests under growing 
 tends the gardens in Castle in the Sky: https://en.wikipedia.org/wiki/Castle_in_the_Sky"""
 
 import math
+from random import Random
 
 import bmesh
 import numpy as np
@@ -15,20 +16,25 @@ from draw import METER, along, round_rail
 from wrecks import hand
 
 KINDS = {
-    "granite": dict(code="#b0a58a", rough=0.9, grain=0.24),
-    "worn": dict(code="#8e8771", rough=0.92, grain=0.3),
-    "pale": dict(code="#c7bea2", rough=0.88, grain=0.18),
-    "lichen": dict(code="#8d9a5c", rough=0.95, grain=0.35),
-    "seam": dict(code="#575348", rough=0.95, grain=0.15),
-    "moss": dict(code="#5a9a2c", rough=0.95, grain=0.35),
-    "grass": dict(code="#a4cf3f", rough=0.9, grain=0.2),
-    "shade": dict(code="#2f7a2e", rough=0.9, grain=0.25),
+    "granite": dict(code="#868070", rough=0.9, grain=0.24),
+    "worn": dict(code="#a4572b", rough=0.92, grain=0.3),
+    "pale": dict(code="#8e8773", rough=0.88, grain=0.18),
+    "lichen": dict(code="#858a58", rough=0.95, grain=0.35),
+    "seam": dict(code="#514b3b", rough=0.95, grain=0.15),
+    "moss": dict(code="#567a2c", rough=0.95, grain=0.35),
+    "grass": dict(code="#8ea044", rough=0.9, grain=0.2),
+    "shade": dict(code="#365c2a", rough=0.9, grain=0.25),
+    "earth": dict(code="#7c6645", rough=0.97, grain=0.3),
     "wood": dict(code="#7a5236", rough=0.9, grain=0.2),
     "eye": dict(code="#10161f", rough=0.08),
-    "glint": dict(code="#eef6ff", rough=0.3, glow=0.5),
+    "glint": dict(code="#ffc53d", rough=0.3, glow=2.0),
+    # The crag behind it is chalk like the hills, a shade darker. The weathered giant stands out dark against it.
+    "rock": dict(code="#b7a482"),
+    "bed": dict(code="#77744a", rough=0.95, grain=0.3),
 }
-# What gets into the same mesh in Roblox, where a model has at most 12.
-SAME = {"shade": "moss"}
+# What gets into the same mesh in Roblox, where a model has at most 12. Its old bronze has weathered to the same stone as the
+# rest, as on the stone guardians of Easter Island (https://en.wikipedia.org/wiki/Moai): only the eye has a color of its own.
+SAME = {"shade": "moss", "pale": "granite", "old_ochre": "granite", "old_bone": "granite", "old_sage": "worn", "rusted": "seam", "lichen": "worn"}
 
 # The giant counts in its own frame: x is the way it looks, to the south-west, and z is 0 on the top of the hill.
 SEAT = move(34, 30, -9) @ turn(222)
@@ -197,7 +203,7 @@ def birds(w, middle, far, count):
             m = len(verts)
             verts.extend((p + u * 1.6, p - u * 1.2, p + v * side * 4.6 - u * 1.4 + Z * lift))
             faces.extend(((m, m + 1, m + 2), (m + 2, m + 1, m)))
-    raw(w, "glint", verts, faces)
+    raw(w, "pale", verts, faces)
 
 
 # --- its weathered stone ------------------------------------------------------------------------------------------------------
@@ -266,7 +272,7 @@ def dome(w, paint, frame, radius, high, steps=5):
         masonry(w, frame, rings)
     else:
         w.tube(paint, "shell", rings, frame, 8, 3, caps="shell")
-    w.tube("ochre", "steel", [(radius * 0.2, high * 0.98), (radius * 0.14, high * 1.08), (radius * 0.03, high * 1.11)], frame, 3, 4, caps="steel")
+    w.tube("old_ochre", "steel", [(radius * 0.2, high * 0.98), (radius * 0.14, high * 1.08), (radius * 0.03, high * 1.11)], frame, 3, 4, caps="steel")
 
 
 def band(w, paint, frame, radius, z, wide=7.0, rivets=16):
@@ -290,7 +296,7 @@ def cables(w, p, way, count, long):
         a = p + Vector((r.uniform(-14, 14), r.uniform(-14, 14), r.uniform(-16, 14)))
         b = a + way * r.uniform(0.3, 0.6) * long + Vector((r.uniform(-6, 6), r.uniform(-6, 6), r.uniform(-12, 2)))
         c = b + way * r.uniform(0, 0.2) * long - Z * r.uniform(0.3, 0.7) * long
-        paint = ("slate", "red", "ochre")[i % 3]
+        paint = ("slate", "seam", "old_ochre")[i % 3]
         w.bar(paint, "steel", a, b, 2.6)
         w.bar(paint, "rust", b, c, 1.7)
 
@@ -299,11 +305,11 @@ def body(w):
     # Hips, and the skirt of bronze plates in front of them.
     hips = SEAT @ move(-8, 0, 8)
     masonry(w, hips, [(46, -6), (62, 10), (62, 40), (50, 56)])
-    band(w, "ochre", hips, 62, 38, 9)
+    band(w, "rusted", hips, 62, 38, 9)
     w.block((100, 112, 62), hips @ move(0, 0, 28))
     for k, a in enumerate((-66, -33, 0, 33, 66)):
         here = hips @ turn(a) @ move(66, 0, 18) @ turn(-24, "Y")
-        w.box(("ochre", "sage")[k % 2], "armor", (6, 30, 40), here, (1, 0.62), cut=1.6, sides="plain")
+        w.box(("old_ochre", "old_sage")[k % 2], "armor", (6, 30, 40), here, (1, 0.62), cut=1.6, sides="plain")
         w.tube("slate", "steel", [(3, 0), (2, 1.8), (0.4, 2.4)], here @ move(3, 0, 10) @ turn(90, "Y"), 1, 6)
 
 
@@ -312,22 +318,22 @@ def torso(w):
     w.tube("slate", "machine", [(46, -8), (46, 10)], frame, 8, 4)
     rings = [(48, 6), (62, 24), (70, 52), (70, 80), (60, 102), (42, 116), (22, 124)]
     masonry(w, frame, rings, 24)
-    band(w, "ochre", frame, 62, 24, 9)
-    band(w, "sage", frame, 70, 58, 6, 24)
-    band(w, "ochre", frame, 59, 103, 10)
+    band(w, "rusted", frame, 62, 24, 9)
+    band(w, "old_sage", frame, 70, 58, 6, 24)
+    band(w, "old_ochre", frame, 59, 103, 10)
     w.block((108, 122, 70), frame @ move(0, 0, 42))
     w.block((92, 100, 46), frame @ move(0, 0, 98))
     # Its breastplate of bronze, with slits that once let out its heat.
     chest = frame @ move(68, 0, 68) @ turn(-4, "Y")
-    w.box("ochre", "shell", (10, 54, 54), chest, (0.9, 1.25), cut=3.0)
-    w.box("sage", "calm", (6, 36, 38), chest @ move(4.5, 0, -1), (0.9, 1.2), cut=2.0)
+    w.box("old_ochre", "shell", (10, 54, 54), chest, (0.9, 1.25), cut=3.0)
+    w.box("old_sage", "calm", (6, 36, 38), chest @ move(4.5, 0, -1), (0.9, 1.2), cut=2.0)
     for k in range(4):
         w.box("slate", "steel", (4, 14 + k * 4, 3.6), chest @ move(7, 0, -13 + k * 8), cut=0.8)
     for y, z in ((-28, 22), (28, 22), (-23, -21), (23, -21), (0, 22)):
         disc(w, "slate", chest @ move(5.5, y, z) @ turn(90, "Y"), [(3.0, 0), (2.2, 1.8), (0.4, 2.2)], "steel", 2)
     # Its back is one broad plate with vents.
     for y in (-24, 24):
-        w.box("sage", "armor", (10, 36, 62), frame @ move(-70, y, 62), (0.9, 0.8), cut=2.0, sides="plain")
+        w.box("old_sage", "armor", (10, 36, 62), frame @ move(-70, y, 62), (0.9, 0.8), cut=2.0, sides="plain")
     return frame
 
 
@@ -350,33 +356,36 @@ def head(w, torso_):
     neck = torso_ @ move(2, 0, 120)
     w.tube("slate", "machine", [(27, -8), (23, 4), (23, 16), (28, 22)], neck, 6, 4)
     # Bowed a little: from the torso's lean back it nods forward, and tilts its eye down to the valley.
-    h = neck @ move(8, 0, 56) @ turn(24, "Y") @ turn(-7, "X")
+    # The head is large for the body, so the eye is seen from the lifts.
+    h = neck @ move(8, 0, 68) @ turn(24, "Y") @ turn(-7, "X") @ Matrix.Scale(1.3, 4)
     masonry(w, h, [(30, -44), (44, -36), (49, -20), (49, 8)], 20, ends=False)
     dome(w, "granite", h @ move(0, 0, 8), 49, 42)
-    band(w, "ochre", h, 49, 9, 9, 20)
-    band(w, "sage", h, 43, -37, 6, 12)
+    band(w, "rusted", h, 49, 9, 9, 20)
+    band(w, "old_sage", h, 43, -37, 6, 12)
     w.block((86, 92, 90), h)
     # The round face, calm: a pale plate in a bronze ring, and the one dark eye under a heavy lid.
     face = h @ move(42, 0, -8) @ turn(90, "Y")
     disc(w, "slate", face, [(37, -4), (37, 8), (34, 10)], "machine")
-    disc(w, "ochre", face, [(37, 8), (36, 15), (31, 16), (30, 12)], "plain", 4)
-    disc(w, "bone", face, [(30, 12), (22, 15), (16.5, 15.5)], faces=4)
+    disc(w, "old_ochre", face, [(37, 8), (36, 15), (31, 16), (30, 12)], "plain", 4)
+    disc(w, "old_bone", face, [(30, 12), (27, 13.6)], faces=4)
+    disc(w, "glint", face, [(27, 13.6), (22, 15.4), (16.5, 15.7)], faces=4)
     disc(w, "slate", face, [(17, 15), (16, 19), (13.5, 19.5), (13, 16)], "machine", 3)
+    cap(w, "glint", face @ move(0, 0, 14.5), 24.0, 2.6)  # the ring of light around its eye
     cap(w, "eye", face @ move(0, 0, 16), 13.2, 7.0)
     cap(w, "glint", face @ move(-4.5, -4.5, 21.6), 2.4, 1.2)
     # The lid lies over the upper part of the eye. In the face's frame -x is up.
     for k, a in enumerate((-62, -31, 0, 31, 62)):
         at = face @ turn(180 + a) @ move(17.5, 0, 20)
-        w.box("ochre", "plain", (7 - abs(k - 2) * 0.6, 11.5, 5), at, (0.85, 0.85), cut=1.0)
-    w.box("ochre", "plain", (5, 20, 6), face @ move(-10.5, 0, 22), (0.8, 0.9), cut=1.2)
+        w.box("old_ochre", "plain", (7 - abs(k - 2) * 0.6, 11.5, 5), at, (0.85, 0.85), cut=1.0)
+    w.box("old_ochre", "plain", (5, 20, 6), face @ move(-10.5, 0, 22), (0.8, 0.9), cut=1.2)
     for a in (-24, 24):  # tear lines run down the face plate
         w.box("slate", "steel", (13, 2.2, 1.6), face @ turn(a) @ move(23.5, 0, 14.8), cut=0.4)
     for side in (-1, 1):  # ears: round drums with a long lobe, as old statues have
         ear = h @ move(-2, side * 48, -6) @ turn(-90 * side, "X")
-        disc(w, "ochre", ear, [(18, -2), (18, 7), (13, 10), (6, 10)], "plain")
-        disc(w, "sage", ear, [(6, 10), (5, 15), (1, 16)], faces=2)
-        w.box("ochre", "armor", (11, 7, 28), h @ move(-2, side * 51, -30), (1.35, 1), cut=1.4, sides="plain")
-    w.box("ochre", "plain", (58, 9, 7), h @ move(-4, 0, 49.5), (0.7, 0.8), cut=1.6)
+        disc(w, "old_ochre", ear, [(18, -2), (18, 7), (13, 10), (6, 10)], "plain")
+        cap(w, "worn", ear @ move(0, 0, 10.5), 8.0, 3.5)
+        w.box("old_ochre", "armor", (11, 7, 28), h @ move(-2, side * 51, -30), (1.35, 1), cut=1.4, sides="plain")
+    w.box("old_ochre", "plain", (58, 9, 7), h @ move(-4, 0, 49.5), (0.7, 0.8), cut=1.6)
     halo(w, h)
     return h
 
@@ -391,18 +400,22 @@ def halo(w, h):
         if i in gone or i in (19, 20, 21, 22, 23, 24):  # the neck and the crag take the lower part
             continue
         p, q = at(i), at(i + 1)
-        w.bar("ochre", "plain", p, q.lerp(p, -0.04), 13, 10, cut=1.6)
-        w.bar("sage", "steel", ring @ Vector((0, math.cos(2 * math.pi * (i + 0.5) / n) * 66, math.sin(2 * math.pi * (i + 0.5) / n) * 68)), ring @ Vector((0, math.cos(2 * math.pi * (i + 1.5) / n) * 66, math.sin(2 * math.pi * (i + 1.5) / n) * 68)), 3)
-        w.box("bone", "calm", (15, 8, 8), Matrix.Translation(p) @ h.to_quaternion().to_matrix().to_4x4() @ turn(math.degrees(2 * math.pi * i / n), "X"), cut=1.0)
+        w.bar("rusted", "plain", p, q.lerp(p, -0.04), 18, 14, cut=2.2)
+        w.bar("old_sage", "steel", ring @ Vector((0, math.cos(2 * math.pi * (i + 0.5) / n) * 66, math.sin(2 * math.pi * (i + 0.5) / n) * 68)), ring @ Vector((0, math.cos(2 * math.pi * (i + 1.5) / n) * 66, math.sin(2 * math.pi * (i + 1.5) / n) * 68)), 3)
+        w.box("old_bone", "calm", (15, 8, 8), Matrix.Translation(p) @ h.to_quaternion().to_matrix().to_4x4() @ turn(math.degrees(2 * math.pi * i / n), "X"), cut=1.0)
     for i in (0, 5, 10, 13, 17, 26):
-        w.bar("slate", "steel", ring @ Vector((0, 0, 0)), at(i), 4.5)
+        w.bar("slate", "steel", ring @ Vector((0, 0, 0)), at(i), 6.5)
         a = 2 * math.pi * i / n
         here = Matrix.Translation(at(i)) @ h.to_quaternion().to_matrix().to_4x4() @ turn(math.degrees(a) - 90, "X")
-        w.box("ochre", "armor", (7, 10, 15), here @ move(0, 0, 8), (0.6, 0.3), cut=1.0)
+        w.box("old_ochre", "armor", (7, 10, 15), here @ move(0, 0, 8), (0.6, 0.3), cut=1.0)
+    # One lamp still burns on the back of its head, so the giant is found from behind, where nobody sees its eye.
+    lamp = h @ move(-49, 0, -4) @ turn(-90, "Y")
+    disc(w, "old_ochre", lamp, [(27, -4), (26, 4), (21, 6), (19, 2)], "plain", 4)
+    cap(w, "glint", lamp @ move(0, 0, 3), 14.0, 4.0)
     for i in (gone[0], gone[-1] + 1):  # its torn ends
         p = at(i)
         for _ in range(3):
-            w.bar("red", "rust", p, p + Vector((w.random.uniform(-9, 9), w.random.uniform(-9, 9), w.random.uniform(-11, 7))), 2.4)
+            w.bar("slate", "rust", p, p + Vector((w.random.uniform(-9, 9), w.random.uniform(-9, 9), w.random.uniform(-11, 7))), 2.4)
 
 
 def shoulder(w, frame, side):
@@ -410,8 +423,8 @@ def shoulder(w, frame, side):
     s = frame @ move(2, side * 76, 88) @ turn(-side * 16, "X")
     w.tube("slate", "machine", [(26, -20), (30, 0)], s, 6, 4)
     dome(w, "granite", s, 40, 32)
-    band(w, "ochre", s, 39, 1, 8, 14)
-    w.tube("sage", "armor", [(34, -20), (39, -5)], s, 8, 3)
+    band(w, "rusted", s, 39, 1, 8, 14)
+    w.tube("old_sage", "armor", [(34, -20), (39, -5)], s, 8, 3)
     return s
 
 
@@ -426,11 +439,11 @@ def long_limb(w, p, q, wide, narrow=1.0):
     long = (q - p).length
     frame = along(p, q)
     ball(w, frame, wide * 0.42)
-    w.tube("ochre", "steel", [(wide * 0.16, -wide * 0.52), (wide * 0.16, wide * 0.52)], frame @ turn(90, "X"), 4, 4, caps="steel")
+    w.tube("old_ochre", "steel", [(wide * 0.16, -wide * 0.52), (wide * 0.16, wide * 0.52)], frame @ turn(90, "X"), 4, 4, caps="steel")
     rings = [(0.34, 0.05), (0.5, 0.16), (0.55, 0.4), (0.46 * narrow, 0.68), (0.46 * narrow, 0.86), (0.34 * narrow, 0.95)]
     masonry(w, frame, [(wide * r, long * z) for r, z in rings], 20, 1.8)
-    band(w, "ochre", frame, wide * 0.52, long * 0.2, long * 0.09, 10)
-    band(w, "sage", frame, wide * 0.47 * narrow, long * 0.82, long * 0.11, 8)
+    band(w, "rusted", frame, wide * 0.52, long * 0.2, long * 0.09, 10)
+    band(w, "old_sage", frame, wide * 0.47 * narrow, long * 0.82, long * 0.11, 8)
     w.block((wide, wide, long * 0.92), frame @ move(0, 0, long / 2))
 
 
@@ -439,7 +452,7 @@ def palm(w, wrist, way, curl, size):
     z = way.normalized()
     y = (z * curl.dot(z) - curl).normalized()
     turned = Matrix((y.cross(z), y, z)).transposed().to_4x4()
-    hand(w, "bone", Matrix.Translation(wrist) @ turned, size)
+    hand(w, "old_bone", Matrix.Translation(wrist) @ turned, size)
 
 
 def arms(w, chest):
@@ -455,7 +468,7 @@ def arms(w, chest):
     right = chest @ Vector((2, -86, 82))
     out = (chest.to_3x3() @ Vector((0.15, -1, -0.5))).normalized()
     stump = along(right, right + out)
-    w.tube("ochre", "plain", [(20, 2), (23, 8), (18, 14)], stump, 7, 3)
+    w.tube("old_ochre", "plain", [(20, 2), (23, 8), (18, 14)], stump, 7, 3)
     w.tube("slate", "machine", [(17, 0), (16, 11), (2, 9)], stump, 5, 4)
     cables(w, right + out * 14, out, 10, 40)
     # It lies beside the giant, its hand open.
@@ -473,11 +486,11 @@ def foot(w, frame):
     frame = frame @ Matrix.Diagonal((1, 1.12, 0.74, 1))
     last = frame @ turn(90, "Y")
     masonry(w, last, [(12, -20), (21, -9), (23, 8), (21, 26), (17, 36)], 17, 1.8)
-    band(w, "ochre", last, 22.5, 6, 8, 12)
+    band(w, "old_ochre", last, 22.5, 6, 8, 12)
     for k in (-1, 0, 1):  # three flat toes with a claw plate each
         toe = frame @ move(40 - abs(k) * 3, k * 14.5, -9)
-        w.box("bone", "calm", (18, 12, 14), toe, (0.8, 0.75), shift=(-2, 0), cut=3.0)
-        w.box("ochre", "plain", (12, 9, 7), toe @ move(6, 0, 4) @ turn(34, "Y"), (0.55, 0.6), cut=1.6)
+        w.box("old_bone", "calm", (18, 12, 14), toe, (0.8, 0.75), shift=(-2, 0), cut=3.0)
+        w.box("old_ochre", "plain", (12, 9, 7), toe @ move(6, 0, 4) @ turn(34, "Y"), (0.55, 0.6), cut=1.6)
     ball(w, frame @ move(-6, 0, 6), 17)
     w.block((62, 40, 36), frame @ move(14, 0, 0))
 
@@ -495,7 +508,7 @@ def legs(w):
     # Its heel rests on the ground with the toes up.
     foot(w, SEAT @ move(188, -76, low(w, 188, -76) + 19) @ turn(-12) @ turn(-20, "Y"))
     s = move(*knee2) @ turn(222) @ turn(4, "Y") @ move(0, 0, 16)
-    dome(w, "ochre", s, 28, 17, 4)
+    dome(w, "old_ochre", s, 28, 17, 4)
     return s
 
 
@@ -512,6 +525,68 @@ def crag(w):
     r.layers((8, 22), 4.6, (0.08, 0.04))
     r.wear(((60, 7.0), (22, 3.0), (9, 1.2)))
     w.stone(r, "rock", 26000, 16.0, frame=SEAT)
+    # Darker, mossy beds run through it and lie around its foot, as in the cliffs of the Burren
+    # (https://en.wikipedia.org/wiki/Burren). The same mesh, parted by height.
+    points, faces, *shades = w.stones["rock"].pop()
+    x, y, z = points[faces].mean(1).T
+    high = z + 5 * np.sin(x / 43) + 4 * np.sin(y / 29)
+    bed = (high < -2) | ((high > 52) & (high < 68)) | ((high > 122) & (high < 132))
+    for kind, some in (("rock", ~bed), ("bed", bed)):
+        used, index = np.unique(faces[some], return_inverse=True)
+        w.stones.setdefault(kind, []).append((points[used], index.reshape(-1, 3), *(v[used] for v in shades)))
+
+
+def lump(w, kind, at, size):
+    """A broken stone or a clod: a ball with its corners knocked off, squashed and turned."""
+    r = w.random
+    bm = bmesh.new()
+    bmesh.ops.create_icosphere(bm, subdivisions=1, radius=1.0)
+    bm.verts.ensure_lookup_table()
+    spin = Matrix.Rotation(r.uniform(0, 6.28), 3, "Z") @ Matrix.Rotation(r.uniform(-0.5, 0.5), 3, "X")
+    verts = [
+        Vector(at) + spin @ Vector((v.co.x * 1.3, v.co.y, v.co.z * 0.7)) * size * r.uniform(0.6, 1.15) for v in bm.verts
+    ]
+    raw(w, kind, verts, [[v.index for v in f.verts] for f in bm.faces])
+    bm.free()
+
+
+def torn_ground(w):
+    """The bank of earth that the giant pushed up when it came down, broken in places, with clods and its fallen stones."""
+    r = w.random
+    middle = SEAT @ Vector((42, -8, 0))
+    around = 90
+
+    def at(k, far, up):
+        a = 2 * math.pi * k / around
+        x, y = middle.x + math.cos(a) * far, middle.y + math.sin(a) * far
+        return Vector((x, y, w.ground_at(x, y) + up))
+
+    rows = []
+    for k in range(around):
+        far = 182 + 14 * math.sin(k * 0.55) + r.uniform(-9, 9)
+        high = max(0.0, 8 + 6 * math.sin(k * 0.31 + 1) + r.uniform(-4, 4))
+        rows.append((at(k, far - 18, -2), at(k, far - 4, high), at(k, far + 5, high * 0.6), at(k, far + 22, -2), far, high))
+    for k in range(around):
+        p, q = rows[k], rows[(k + 1) % around]
+        if k % 17 in (0, 1, 2):  # where it is broken
+            continue
+        verts = [*p[:4], *q[:4]]
+        faces = [f for i in range(3) for f in ((i, i + 1, i + 5), (i, i + 5, i + 4))]
+        a = verts[faces[0][0]], verts[faces[0][1]], verts[faces[0][2]]
+        if (a[1] - a[0]).cross(a[2] - a[0]).z < 0:
+            faces = [f[::-1] for f in faces]
+        raw(w, "earth", verts, faces)
+        if k % 2 == 0:
+            lump(w, "earth", at(k, p[4] + r.uniform(-12, 26), 1), r.uniform(3, 7))
+    for i in range(46):  # stones that broke off it
+        k, far = r.uniform(0, around), r.uniform(125, 225)
+        big = r.uniform(3, 6) if i > 8 else r.uniform(9, 15)
+        lump(w, ("granite", "worn", "granite", "lichen")[i % 4], at(k, far, big * 0.25), big)
+    for k in (8, 31, 58, 77):  # and pieces of its wheel
+        p = at(k, 160 + r.uniform(-20, 40), 3)
+        frame = Matrix.Translation(p) @ turn(r.uniform(0, 180)) @ turn(r.uniform(-14, 14), "X") @ turn(r.uniform(-12, 12), "Y")
+        w.box("old_ochre", "plain", (44, 13, 9), frame, cut=1.6)
+        w.box("old_bone", "calm", (9, 17, 12), frame @ move(14, 0, 1), cut=1.0)
 
 
 def giant(w):
@@ -540,6 +615,16 @@ def giant(w):
     tree(w, SEAT @ Vector((34, -36, 60)), 24, (0.12, -0.2))
     for x, y, z, wide in ((40, 20, 68, 10), (54, -8, 66, 8), (26, 44, 62, 9)):
         bush(w, SEAT @ Vector((x, y, z)), wide)
+    # Long years: more moss on its chest, thighs and arms.
+    moss(w, chest @ move(40, 30, 96), (30, 30, 18), 1.2, 3, 7.0)
+    moss(w, chest @ move(-20, -30, 112), (46, 40, 18), 1.1, 3, 8.0)
+    moss(w, SEAT @ move(66, 54, 74), (30, 16, 14), 1.2, 2, 9.0)
+    moss(w, SEAT @ move(52, -56, 58), (34, 17, 14), 1.2, 0, 10.0)
+    # Moss at the foot of the crag, where its water runs down.
+    for k, (x, y) in enumerate(((-196, -96), (-206, 4), (-188, 108), (-128, 168), (-120, -170), (-66, 140))):
+        p = SEAT @ Vector((x, y, low(w, x, y)))
+        moss(w, move(*p), (26 + k % 3 * 8, 22 + k % 2 * 6, 11), 1.35, 0, k * 2.3)
+    torn_ground(w)
     nest(w, h @ Vector((8, -12, 53)), 12)
     nest(w, right @ Vector((12, 10, 31)), 9)
     birds(w, h @ Vector((20, 0, 60)), 80, 16)
@@ -552,8 +637,10 @@ def giant(w):
 def cottage(w, x, y, turned, long=9, flat=False):
     """A shepherd's house of rough stone with a slate or tiled roof."""
     f = w.at(x, y, turned, long)
-    roof = w.random.choice(("red", "red", "slate", "teal"))
-    if flat:
+    roof = w.random.choice(("red", "slate", "slate", "sage"))
+    if flat and w.random.random() < 0.6:
+        w.put("ruin", f, "bone")
+    elif flat:
         w.put("cottage", f @ FLAT, roof)
     else:
         w.put(w.random.choice(("cottage", "cottage", "house")), f, roof)
@@ -650,8 +737,23 @@ def tractor(w):
         for x, r, wide in ((-0.85, 0.85, 0.42), (1.3, 0.48, 0.28)):
             wheel_ = move(x, y, r) @ turn(90, "X")
             w.tube("slate", "machine", [(r * 0.7, -wide / 2), (r, -wide / 3), (r, wide / 3), (r * 0.7, wide / 2)], wheel_, 3, 4)
-            w.tube("ochre", "calm", [(r * 0.62, -wide * 0.55), (r * 0.3, -wide * 0.62)], wheel_, 1, 8, caps="steel")
-            w.tube("ochre", "calm", [(r * 0.3, wide * 0.62), (r * 0.62, wide * 0.55)], wheel_, 1, 8, caps="steel")
+            w.tube("ochre", "calm", [(r * 0.3, -wide * 0.62), (r * 0.62, -wide * 0.55)], wheel_, 1, 8, caps="steel")
+            w.tube("ochre", "calm", [(r * 0.62, wide * 0.55), (r * 0.3, wide * 0.62)], wheel_, 1, 8, caps="steel")
+
+
+def drystone(w):
+    """Six meters of dry stone wall, a man's chest high: two courses of rough stones and a row of caps on edge."""
+    r = Random(5)
+    for z, high, deep in ((0.3, 0.62, 0.9), (0.84, 0.5, 0.72)):
+        x = -3.0
+        while x < 2.6:
+            long = min(r.uniform(0.9, 1.6), 3.0 - x)
+            frame = move(x + long / 2, r.uniform(-0.06, 0.06), z) @ turn(r.uniform(-5, 5))
+            w.box("any", "calm", (long * 0.96, deep, high), frame, (0.84, 0.82), cut=0.14)
+            x += long
+    for k in range(9):
+        frame = move(-2.7 + k * 0.675, 0, 1.25) @ turn(r.uniform(-12, 12), "Y")
+        w.box("any", "calm", (0.42, 0.6, r.uniform(0.34, 0.54)), frame, (0.66, 0.72), cut=0.1)
 
 
 def bale(w):
@@ -661,7 +763,7 @@ def bale(w):
     w.tube("red", "steel", [(0.77, -0.2), (0.77, -0.12)], lie, 3, 3)
 
 
-own(windmill, observatory, tractor, bale, falls=(chapel_tower,))
+own(windmill, observatory, tractor, bale, drystone, falls=(chapel_tower,))
 
 
 def bales(w, x, y, count):
