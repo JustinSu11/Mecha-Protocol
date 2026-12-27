@@ -1543,7 +1543,7 @@ Justin heard two versions of four sounds on 2026-12-22 and picked: "I like roblo
 - **Shaped like Armored Core 6.** Eight of its weapons were measured in [this recording](https://www.youtube.com/watch?v=VqdD0zY-KL0): every shot is loudest below 80 Hz, and how bright it is tells the weapons apart. None of its audio is used.
 - **Where they come from:** Danny's agent makes all of them, since 2026-12-25 with Codex's sound generator.
 - **A sound without an uploaded file is silent.** The IDs are in `src/shared/SoundFiles.luau`. A new one starts with 0 as its ID.
-- **Matches have music.** Justin asked for it "However robocraft does it", whose matches had music, and on 2026-12-27 picked the version with music over one with only wind. It plays from the launch to the end of the fight, and win and loss have a few notes. The hangar has none.
+- **Matches have music.** Justin asked for it "However robocraft does it", whose matches had music, and on 2026-12-27 picked the version with music over one with only wind. It plays from the launch to the end of the fight, except for about 3 seconds in the lift shaft, where only the lift is heard (Claude's choice). Win and loss have a few notes. The hangar has none.
 
 ### Health and Scrap in a match
 

@@ -550,7 +550,8 @@ function CrateScreen.start()
 			stand.paint(Ui.gradeColor(Crates.usualGrade(crate)))
 			local mayOpen = not (isChecking and crate.paid)
 			openButton.Visible = mayOpen and have > 0
-			openButton.Text = string.upper(`Open 1 for a {choice} part`)
+			-- Short enough for one line beside a crate on a phone.
+			openButton.Text = string.upper(`Open 1: {choice} part`)
 			openManyButton.Visible = mayOpen and have > 1
 			openManyButton.Text = `OPEN {math.min(have, Crates.MOST_AT_ONCE)} AT ONCE`
 			buyButton.Visible = canBuy and crate.price ~= nil
