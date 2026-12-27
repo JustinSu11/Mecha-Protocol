@@ -1,0 +1,34 @@
+MAPLOOK fairground has 115 meshes of its own in memory, 177870 triangles
+MAPLOOK fairground all meshes are there
+12505 squares in 255.0120070000412 seconds
+1035 of 47776 hanging columns taken off
+MAPLOOK fairground 32 lifts and 96 plates in all have their new picture
+MAPLOOK fairground ground written in 256 s
+ground against the map at 3000 places: 2.10 on average, half within 0.02, 95 of 100 within 0.46, worst 581.89
+MAPLOOK fairground 11 paints of cars have their new picture
+MAPLOOK fairground 12 kinds of wrecks, 106 small things, 10642 pieces
+MAPLOOK fairground 8 screens show the new pictures
+MAPLOOK OK fairground build, 319 s
+
+SHEET fairground: lift20: SHEET OK all, 39166 squares in 145 sheets, 6 s
+MAPLOOK fairground 1 lifts are up
+MAPLOOK fairground 0 mechs far away have a dark patch under them
+MAPLOOK fairground 7 signs have a copy in front of the camera
+MAPLOOK fairground shows lift20 with 570 small things, 353 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK fairground view lift20, 7 s
+
+SHEET fairground: lift28: SHEET OK all, 54291 squares in 71 sheets, 3 s
+MAPLOOK fairground 1 lifts are up
+MAPLOOK fairground 0 mechs far away have a dark patch under them
+MAPLOOK fairground 6 signs have a copy in front of the camera
+MAPLOOK fairground shows lift28 with 370 small things, 160 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK fairground view lift28, 7 s
+
+SHEET fairground: hero: SHEET OK all, 44692 squares in 96 sheets, 3 s
+MAPLOOK fairground 0 lifts are up
+MAPLOOK fairground 1 mechs far away have a dark patch under them
+MAPLOOK fairground 8 signs have a copy in front of the camera
+MAPLOOK fairground shows hero with 551 small things, 241 patches of grass and 1 mechs, 1920 x 1080
+MAPLOOK OK fairground view hero, 7 s
+
+Memory after the build: Studio 12.7 GB, 13.7 GB of RAM free
