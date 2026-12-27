@@ -72,7 +72,11 @@ return {
 	Place = { { 126872138199206, 0.18 }, { 130449919984329, 0.17 }, { 96250842712605, 0.17 } },
 	Remove = { { 80645703995647, 0.18 } },
 	Turn = { { 128074254360905, 0.14 } },
-	CrateRattle = { { 96648407342993, 0.20 } },
+	-- The four rattles are picked and wait for their upload.
+	CrateRattle1 = { { 0, 0.44 } },
+	CrateRattle2 = { { 0, 0.42 } },
+	CrateRattle3 = { { 0, 0.49 } },
+	CrateRattle4 = { { 0, 0.63 } },
 	CrateOpen1 = { { 128328652351159, 0.28 } },
 	CrateOpen2 = { { 108405140638536, 0.20 } },
 	CrateOpen3 = { { 87697142181252, 0.21 } },

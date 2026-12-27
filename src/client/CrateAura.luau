@@ -56,7 +56,8 @@ function Aura.build(parent: Instance, id: string, world: boolean): Update?
 		end
 	end
 	local ribbons: { Part } = {}
-	if n >= 3 then
+	-- In the opening the Kingpin has the lightning of the show. Its own thin arcs looked like loose wires next to that.
+	if n >= 3 and not (world and n == 4) then
 		for _ = 1, (if n == 4 then 12 else 4) do
 			table.insert(ribbons, make("Outline", hue:Lerp(Color3.new(0, 0, 0), 0.83)))
 			table.insert(ribbons, make("Current", hue))
@@ -101,6 +102,9 @@ function Aura.build(parent: Instance, id: string, world: boolean): Update?
 			end
 		end
 		-- Mint chevrons climb from the seal. Two jagged arcs run from the Kingpin's gold corners to its knuckles.
+		if #ribbons == 0 then
+			return
+		end
 		local anchor = if n == 4 and lid then lid else root
 		local k = 0
 		for _, side in { -1, 1 } do

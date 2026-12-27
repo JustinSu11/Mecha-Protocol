@@ -111,7 +111,10 @@ local REACH: { [string]: Reach } = {
 	Turn = { most = 2, gap = 0.03 },
 	-- Crates and rewards
 	CrateLand = { most = 1 },
-	CrateRattle = { most = 1 },
+	CrateRattle1 = { most = 1 },
+	CrateRattle2 = { most = 1 },
+	CrateRattle3 = { most = 1 },
+	CrateRattle4 = { most = 1 },
 	CrateOpen1 = { most = 1, tuned = true },
 	CrateOpen2 = { most = 1, tuned = true },
 	CrateOpen3 = { most = 1, tuned = true },
@@ -255,6 +258,15 @@ function GameSound.crate(grade: number): string
 		elseif grade >= 7 then "CrateOpen3"
 		elseif grade >= 4 then "CrateOpen2"
 		else "CrateOpen1"
+end
+
+-- The knocks before that: one for a common part, and up to four, harder and sooner each time, for a rare one.
+function GameSound.rattle(grade: number): string
+	return if grade >= 10
+		then "CrateRattle4"
+		elseif grade >= 7 then "CrateRattle3"
+		elseif grade >= 4 then "CrateRattle2"
+		else "CrateRattle1"
 end
 
 -- How loud something that rolls or skates is at `speed`, in studs per second. Below 0.05 it is silent.

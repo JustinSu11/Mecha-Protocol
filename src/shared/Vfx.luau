@@ -87,8 +87,9 @@ export type Layer = {
 	sticks: boolean?,
 	-- Shows on the ground below the effect, and only if the ground is within its blast.
 	ground: boolean?,
-	-- For rings: a wave of dust instead of a clear line.
+	-- For rings: a wave of dust instead of a clear line, or how thick that line is, in 400ths of the plane it is on.
 	soft: boolean?,
+	line: number?,
 }
 -- `skipped` says why a layer is left out, by its number. An effect that plays `often`, many times a second, is the first
 -- to go when too much shows at once. The emitters of a `kept` one are used again and again, so there may only be a few of
