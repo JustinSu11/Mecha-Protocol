@@ -1,0 +1,47 @@
+MAPLOOK OK shared build, 20 s
+MAPLOOK OK dry_dock build, 353 s
+NEWLOOK OK on: 2483 pieces of rock, 7208 parts in new colors, 21 s
+MAPLOOK OK dry_dock view lift20, 7 s
+NEWLOOK OK ground: 237605 squares in 589 sheets, 30 s
+MAPLOOK OK dry_dock view place, 7 s
+NEWLOOK OK ground: 209597 squares in 560 sheets, 22 s
+MAPLOOK OK dry_dock view air, 7 s
+NEWLOOK OK ground: 174934 squares in 1158 sheets, 40 s
+MAPLOOK OK dry_dock view lift20, 7 s
+NEWLOOK OK ground: 237605 squares in 589 sheets, 30 s
+MAPLOOK OK dry_dock view place, 7 s
+NEWLOOK OK ground: 209597 squares in 560 sheets, 22 s
+MAPLOOK OK dry_dock view air, 7 s
+NEWLOOK OK ground: 174934 squares in 1158 sheets, 40 s
+MAPLOOK OK dry_dock view lift8, 7 s
+NEWLOOK OK ground: 243378 squares in 435 sheets, 19 s
+MAPLOOK OK dry_dock view lift28, 7 s
+NEWLOOK OK ground: 252603 squares in 390 sheets, 17 s
+MAPLOOK OK dry_dock view lift16, 7 s
+NEWLOOK OK ground: 232195 squares in 801 sheets, 25 s
+MAPLOOK OK dry_dock view lift8, 7 s
+NEWLOOK OK ground: 243378 squares in 435 sheets, 19 s
+MAPLOOK OK dry_dock view lift28, 7 s
+NEWLOOK OK ground: 252603 squares in 390 sheets, 17 s
+MAPLOOK OK dry_dock view lift16, 7 s
+NEWLOOK OK ground: 232195 squares in 801 sheets, 25 s
+MAPLOOK OK dry_dock view lift12, 7 s
+NEWLOOK OK ground: 257464 squares in 510 sheets, 20 s
+MAPLOOK OK dry_dock view lift0, 7 s
+NEWLOOK OK ground: 247959 squares in 630 sheets, 21 s
+MAPLOOK OK dry_dock view hero, 7 s
+NEWLOOK OK ground: 181851 squares in 437 sheets, 17 s
+MAPLOOK OK dry_dock view lift24, 7 s
+NEWLOOK OK ground: 244163 squares in 644 sheets, 21 s
+MAPLOOK OK dry_dock view lift4, 9 s
+NEWLOOK OK ground: 247532 squares in 553 sheets, 20 s
+MAPLOOK OK dry_dock view lift8, 7 s
+NEWLOOK OK ground: 243378 squares in 435 sheets, 18 s
+MAPLOOK OK dry_dock view lift28, 7 s
+NEWLOOK OK ground: 252603 squares in 390 sheets, 16 s
+MAPLOOK OK dry_dock view lift8, 7 s
+NEWLOOK OK ground: 243378 squares in 435 sheets, 18 s hidden 1
+
+RESULT lift8: the hanging stones are Workspace.SoloYard.Arena.Landmarks.Rubble2.Rubble2, a rubble field in one mesh, position 14977.5, 444.8, 5460.0, size 387.1 x 47.1 x 291.3. CanQuery is false, so rays pass through it. Checked by hiding only this mesh and looking again: the stones were gone.
+RESULT lift28: the thing on the ridge is part of Workspace.SoloYard.Arena.Layout.Slot06.PowerPlant_old_slate, position 10866.6, 662.2, 1708.1, size 338.2 x 176.7 x 410.9. CanQuery is false. PowerPlant_old_slate, _old_bone and _old_ochre were hidden together: the thing was gone. Only the box of _old_slate covers that pixel among the three.
+NOTE the views of lift28 and lift8 ran again after all eleven pictures, for the COVER search and the hiding. The pictures in this folder were taken before anything was hidden.
