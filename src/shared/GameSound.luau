@@ -62,11 +62,12 @@ local REACH: { [string]: Reach } = {
 	RailgunHit = { farthest = 2000, most = 4 },
 	Blade = { farthest = 600, most = 3, gap = 0.1 },
 	Ram = { farthest = 1000, most = 3, gap = 0.2 },
-	Burst = { farthest = 1500, most = 8, gap = 0.05 },
+	-- Their rumble rolls on for more than 2 seconds, so there are enough for a new one not to cut it off.
+	Burst = { farthest = 1500, most = 12, gap = 0.05 },
 	-- Only for whoever stands close to where it lands.
 	MortarFall = { farthest = 450, most = 2, gap = 0.3 },
 	MortarBurst = { farthest = 2850, most = 4, gap = 0.05 },
-	FlakBurst = { farthest = 3000, most = 8, gap = 0.05 },
+	FlakBurst = { farthest = 3000, most = 12, gap = 0.05 },
 	ShieldHit = { farthest = 800, most = 4, gap = 0.08 },
 	ShieldBreak = { farthest = 1500, most = 3 },
 	ShieldUp = { farthest = 500, most = 2 },
@@ -111,7 +112,10 @@ local REACH: { [string]: Reach } = {
 	Turn = { most = 2, gap = 0.03 },
 	-- Crates and rewards
 	CrateLand = { most = 1 },
-	CrateRattle = { most = 1 },
+	CrateRattle1 = { most = 1 },
+	CrateRattle2 = { most = 1 },
+	CrateRattle3 = { most = 1 },
+	CrateRattle4 = { most = 1 },
 	CrateOpen1 = { most = 1, tuned = true },
 	CrateOpen2 = { most = 1, tuned = true },
 	CrateOpen3 = { most = 1, tuned = true },
@@ -255,6 +259,15 @@ function GameSound.crate(grade: number): string
 		elseif grade >= 7 then "CrateOpen3"
 		elseif grade >= 4 then "CrateOpen2"
 		else "CrateOpen1"
+end
+
+-- The knocks before that: one for a common part, and up to four, harder and sooner each time, for a rare one.
+function GameSound.rattle(grade: number): string
+	return if grade >= 10
+		then "CrateRattle4"
+		elseif grade >= 7 then "CrateRattle3"
+		elseif grade >= 4 then "CrateRattle2"
+		else "CrateRattle1"
 end
 
 -- How loud something that rolls or skates is at `speed`, in studs per second. Below 0.05 it is silent.
