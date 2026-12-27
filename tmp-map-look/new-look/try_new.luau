@@ -186,10 +186,10 @@ workspace.CurrentCamera = {
 	end,
 }
 workspace.Raycast = function(_, from, way, params)
-	assert(#params.FilterDescendantsInstances == 1)
 	if params.FilterType == Enum.RaycastFilterType.Exclude then
 		return nil
 	end
+	assert(#params.FilterDescendantsInstances == 1)
 	if way.Y >= -1 then
 		return nil
 	end

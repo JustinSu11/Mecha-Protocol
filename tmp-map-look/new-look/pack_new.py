@@ -13,7 +13,7 @@ from PIL import Image
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "look"))
-from grade import grade  # noqa: E402
+from grade import AFTER, grade  # noqa: E402
 from looks import BASE, enc, hx, lin  # noqa: E402
 from round2 import look2  # noqa: E402
 
@@ -39,6 +39,8 @@ CLIFFS = dict(Rock=0, Slate=1, Basalt=2, Limestone=2)
 GRADE = json.loads((HERE / "grade.json").read_text())
 # The terrain under the sheets keeps today's uploaded pictures. The color that the sand needs there comes from the bare terrain of the first try, and
 # the light of a color grows with its square (12-27).
+# Salt is nearly white: what makes the sand less red would make it green. So it only gets lighter.
+SALT = dict(salt=np.array([1.3, 1.3, 1.3]) / AFTER["ground"], rim=np.array([1.3, 1.5, 1.4]) / AFTER["ground"])
 MEANS = pathlib.Path("/home/user/b/pictures")
 UNDER = dict(Sand="Sand", Ground="Gravel", Mud="Road", Salt="Road", Snow="Crust", Sandstone="Crust")
 UNDER_SAND = np.array([0.21, 0.111, 0.12])
@@ -47,7 +49,7 @@ TODAY_SAND = np.array([0.127, 0.036, 0.043])
 # The color of today's rock, which the stones that keep their mesh have.
 TODAY = dict(rock="#d2827c")
 # How much light the uploaded picture of rock leaves of a color.
-ROCK_TEXTURE = 0.58
+ROCK_TEXTURE = 0.7
 
 
 def packed(raw):
@@ -74,10 +76,10 @@ def shape(p, n, uv):
     return packed(np.array([len(known), len(faces)], "<u4").tobytes() + known.tobytes() + faces.astype("<u2").tobytes())
 
 
-def graded(picture, which):
+def graded(picture, which, more=1):
     """In steps of 256 for each channel, because a table is quick."""
     levels = lin(np.arange(256)[:, None].repeat(3, 1) / 255)
-    table = np.uint8(enc(np.clip(grade(GRADE[which], levels), 0, 1)) * 255 + 0.5)
+    table = np.uint8(enc(np.clip(grade(GRADE[which], levels) * more, 0, 1)) * 255 + 0.5)
     a = np.asarray(picture)
     return Image.fromarray(np.stack([table[a[..., c], c] for c in range(3)], -1))
 
@@ -160,7 +162,7 @@ def tile(job):
     """The cliffs' picture is gray and gets its color from the layers, so it stays as it is."""
     name, folder = job
     color, bumps = (Image.open(f"{folder}/{name}{end}.png").convert("RGB") for end in ("", "-normal"))
-    color = np.asarray(color if name == "cliff" else graded(color, "ground"))
+    color = np.asarray(color if name == "cliff" else graded(color, "ground", SALT.get(name, 1)))
     return name, *pair(color, np.asarray(bumps)), lin(color / 255).reshape(-1, 3).mean(0)
 
 
@@ -215,7 +217,7 @@ def main(look, rocks, tiles, lists, out):
         under = np.minimum(UNDER_SAND * under**0.5, 1)
         lines += f'\t\t{m} = {{ tile = "{t}", color = {three(c)}, mean = {three(own)}, under = {three(under)} }},\n'
     stone = grade(GRADE["rock"], np.mean(pal, 0) * 0.85) / (hx(TODAY["rock"]) * ROCK_TEXTURE)
-    sand = means["sand"] / TODAY_SAND
+    sand = means["sand"] / AFTER["ground"] / TODAY_SAND
     plan = "return {\n"
     plan += f"\tstuds = {STUDS},\n"
     plan += f"\tstone = {three(stone)},\n"

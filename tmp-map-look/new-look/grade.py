@@ -20,6 +20,9 @@ MEASURED = [
     (0.4100, 0.965), (1.0, 0.999),
 ]
 SHADE = 0.115
+# What eleven views with the first grade still missed against the quick pictures, as the middle of four of them: the ground was too dark and too
+# red, the rock twice as light.
+AFTER = dict(ground=(1.35, 1.8, 1.55), rock=(0.5, 0.55, 0.5))
 STEPS = np.linspace(0, 1, 129) ** 2
 
 
@@ -51,7 +54,7 @@ if __name__ == "__main__":
         far = min(far, 500)
         print(name, int(m.sum()), S.round(2), A.round(2), round(float(far)))
         shown = curve(q, np.repeat(STEPS[:, None], 3, 1).clip(1e-4), np.tile(S, (len(STEPS), 1)), np.tile(A, (len(STEPS), 1)), np.full(len(STEPS), far))
-        out[name] = np.clip(needed(shown) / light, 0, 1).round(5).tolist()
+        out[name] = np.clip(needed(shown) / light * AFTER[name], 0, 1).round(5).tolist()
     (HERE / "grade.json").write_text(json.dumps(out))
     for name, colors in (
         ("ground", dict(sand=(0.41, 0.111, 0.168), salt=(0.569, 0.425, 0.398), gravel=(0.225, 0.068, 0.085))),

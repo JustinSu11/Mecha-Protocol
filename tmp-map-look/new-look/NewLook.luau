@@ -184,7 +184,8 @@ local function points(): { { any } }
 	params.FilterDescendantsInstances = { workspace.Terrain }
 	local others = RaycastParams.new()
 	others.FilterType, others.IgnoreWater = Enum.RaycastFilterType.Exclude, true
-	others.FilterDescendantsInstances = { workspace.Terrain }
+	-- The mechs stand on what counts here, and a ray through their legs would miss it.
+	others.FilterDescendantsInstances = { workspace.Terrain, workspace:FindFirstChild("LookCast") or workspace.Terrain }
 	local view, grid = camera.ViewportSize, table.create(DOWN + 1)
 	for y = 0, DOWN do
 		local row = table.create(ACROSS + 1)
@@ -195,17 +196,13 @@ local function points(): { { any } }
 				row[x] = false
 				continue
 			end
-			-- The sheet lies about half a stud over the ground, more far away. A look along the ground needs a longer step to the camera for that.
-			local along = math.max(-ray.Direction.Unit:Dot(hit.Normal), 0.04)
-			local lift = math.min((0.4 + hit.Distance * 0.0005) / along, 0.5 + hit.Distance * 0.012)
 			-- What lies on the ground, such as a platform, stays in front of the sheet.
 			local on = workspace:Raycast(ray.Origin, ray.Direction.Unit * hit.Distance, others)
-			if on and hit.Distance - on.Distance < lift * 2 then
-				lift = math.min(lift, math.max((hit.Distance - on.Distance) / 2, 0.02))
-			end
 			row[x] = {
 				at = hit.Position,
-				up = hit.Position - ray.Direction.Unit * lift,
+				up = hit.Position,
+				way = ray.Direction.Unit,
+				room = if on then math.max((hit.Distance - on.Distance) / 2, 0.02) else math.huge,
 				far = hit.Distance,
 				normal = hit.Normal,
 				smooth = hit.Normal,
@@ -220,6 +217,33 @@ local function points(): { { any } }
 		end
 	end
 	return grid
+end
+
+-- The sheet lies about half a stud over the ground, more far away. A look along the ground needs a longer step to the camera for that. A point
+-- beside a platform has no more room than its neighbor under it, or the square between them comes up through the edge.
+local function raise(grid)
+	for y = 0, DOWN do
+		for x = 0, ACROSS do
+			local here = grid[y][x]
+			if here then
+				local along = math.max(-here.way:Dot(here.normal), 0.04)
+				local lift = math.min((0.6 + here.far * 0.0007) / along, 0.8 + here.far * 0.013)
+				for b = math.max(y - 2, 0), math.min(y + 2, DOWN) do
+					for a = math.max(x - 2, 0), math.min(x + 2, ACROSS) do
+						local other = grid[b][a]
+						-- Something far in front of the ground, such as a wall, doesn't lie on it.
+						if other and other.room < 40 then
+							lift = math.min(lift, other.room)
+						end
+					end
+				end
+				here.up = here.at - here.way * lift
+			end
+		end
+		if y % 10 == 0 then
+			task.wait()
+		end
+	end
 end
 
 -- How many points further `studs` are, to the side and down.
@@ -373,6 +397,7 @@ end
 local function cover(plan, light: Vector3): (number, number)
 	bare()
 	local grid = points()
+	raise(grid)
 	soften(grid, 4)
 	soften(grid, 2.5)
 	local groups, list, squares = {}, {}, 0
