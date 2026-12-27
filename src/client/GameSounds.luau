@@ -1,7 +1,7 @@
 --!strict
 -- Plays the sounds of the game: once at a place in the world, once in the player's ears, or as a loop for as long as
 -- something goes on. What each one is, is in `Shared.GameSound`. A sound without an uploaded file stays silent. This
--- also plays every gun's shot. The buttons and windows have `UiSounds`.
+-- also plays every gun's shot.
 local ContentProvider = game:GetService("ContentProvider")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -25,10 +25,6 @@ local CUT = 0.1
 -- One sound only counts as farther than another by steps of this many studs, so that a mech that slowly walks away
 -- doesn't lose its shots.
 local STEP = 100
--- While a warning plays, everything else drops by 6 dB. Seconds it takes to drop and to come back.
-local QUIET, DOWN, UP = 10 ^ (-6 / 20), 0.05, 0.4
--- A warning that repeats only quiets the rest the first time: again once it wasn't heard for this many seconds.
-local ROW = 5
 
 -- What plays one take, at a place in the world if it has one.
 type Voice = { spot: Attachment?, sound: Sound, volume: number, far: number, fading: Tween? }
@@ -37,7 +33,6 @@ type Loop = { at: Vector3?, share: number, askedAt: number, now: number, voice: 
 local voices: { [string]: { Voice } } = {}
 local lastVoice: { [string]: number } = {}
 local playedAt: { [string]: number } = {}
-local quietUntil = 0
 local loops: { [string]: { [any]: Loop } } = {}
 -- Voices of loops that ended, for the next one.
 local idle: { [string]: { Voice } } = {}
@@ -47,31 +42,22 @@ local lastHits = setmetatable({} :: { [Instance]: { at: number, damage: number }
 local rattles = setmetatable({} :: { [Instance]: { at: number, missed: number } }, { __mode = "k" })
 local random = Random.new()
 
-local function group(name: string, parent: Instance): SoundGroup
-	local found = parent:FindFirstChild(name)
+-- What the sliders in the settings turn down: "Game" and "Music". The player's volume in Roblox's own menu covers both.
+local function group(name: string): SoundGroup
+	local found = SoundService:FindFirstChild(name)
 	if found and found:IsA("SoundGroup") then
 		return found
 	end
 	local new = Instance.new("SoundGroup")
 	new.Name = name
 	new.Volume = 1
-	new.Parent = parent
+	new.Parent = SoundService
 	return new
-end
-
--- The player's volume in Roblox's own menu covers these. The group "Game" is for a slider of our own.
-local function allGroup(): SoundGroup
-	return group("Game", SoundService)
 end
 
 -- Silences every sound of the game, or brings them back. For a film that has its own.
 function GameSounds.hush(isOn: boolean)
-	allGroup().Volume = if isOn then 0 else 1
-end
-
--- Everything but the warnings is in here, so that it can be quieter under one.
-local function restGroup(): SoundGroup
-	return group("Rest", allGroup())
+	group("Game").Volume = if isOn then 0 else 1
 end
 
 local function newVoice(name: string, take: GameSound.Take): Voice
@@ -80,7 +66,7 @@ local function newVoice(name: string, take: GameSound.Take): Voice
 	sound.Name = name
 	sound.SoundId = `rbxassetid://{take.asset}`
 	sound.Looped = entry.loops == true
-	sound.SoundGroup = if entry.warns then allGroup() else restGroup()
+	sound.SoundGroup = group(if entry.music then "Music" else "Game")
 	local spot: Attachment? = nil
 	if entry.farthest then
 		local made = Instance.new("Attachment")
@@ -190,7 +176,6 @@ function GameSounds.play(name: string, at: Vector3?, share: number?, steps: numb
 	if not index then
 		return true
 	end
-	local since = now - (playedAt[name] or -math.huge)
 	playedAt[name], lastVoice[name] = now, index
 	local voice = voiceAt(name, index)
 	voice.far = far
@@ -206,9 +191,6 @@ function GameSounds.play(name: string, at: Vector3?, share: number?, steps: numb
 	sound.Volume = voice.volume * (share or 1)
 	sound.PlaybackSpeed = GameSound.pitch(steps or 0) * (if entry.tuned then 1 else 1 + random:NextNumber(-VARY, VARY))
 	sound:Play()
-	if entry.warns and since >= ROW then
-		quietUntil = math.max(quietUntil, now + sound.TimeLength)
-	end
 	return true
 end
 
@@ -322,14 +304,6 @@ local function rattle(gun: BasePart)
 	GameSounds.play("MachineGun", gun.Position, GameSound.together(missed))
 end
 
--- Makes the rest quieter while a warning plays, and brings it back after.
-local function duck(seconds: number)
-	local rest, down = restGroup(), os.clock() < quietUntil
-	local goal = if down then QUIET else 1
-	local change = (1 - QUIET) * seconds / (if down then DOWN else UP)
-	rest.Volume += math.clamp(goal - rest.Volume, -change, change)
-end
-
 local function preload()
 	local sounds: { Instance } = {}
 	for name, entry in GameSound.list do
@@ -354,10 +328,7 @@ end
 function GameSounds.start()
 	-- Loads the files before the first shot.
 	task.spawn(preload)
-	RunService.Heartbeat:Connect(function(seconds: number)
-		runLoops(seconds)
-		duck(seconds)
-	end)
+	RunService.Heartbeat:Connect(runLoops)
 	local shown = assert(ReplicatedStorage:WaitForChild("Shots", math.huge))
 	if shown:IsA("UnreliableRemoteEvent") then
 		shown.OnClientEvent:Connect(function(shots: { Barrel.Shot })

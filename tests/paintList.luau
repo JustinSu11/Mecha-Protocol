@@ -106,7 +106,7 @@ local modules: { [string]: any } = {
 		stroke = function() end,
 		fitText = function() end,
 	},
-	UiSounds = {},
+	HoverFlip = {},
 	TvScale = {
 		now = function()
 			return scale

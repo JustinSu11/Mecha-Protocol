@@ -12,7 +12,7 @@ local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local Pad = require(script.Parent:WaitForChild("Pad"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local Wheel = require(script.Parent:WaitForChild("Wheel"))
-local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
+local HoverFlip = require(script.Parent:WaitForChild("HoverFlip"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local EmoteScreen = {}
@@ -193,7 +193,7 @@ function EmoteScreen.start()
 		local button = Instance.new("TextButton")
 		button.Text = ""
 		button.AutoButtonColor = false
-		button:AddTag(UiSounds.PRESSABLE)
+		button:AddTag(HoverFlip.PRESSABLE)
 		button.BorderSizePixel = 0
 		button.BackgroundColor3 = Ui.colors.steel
 		button.BackgroundTransparency = Ui.PANEL_FADE

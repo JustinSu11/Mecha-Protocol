@@ -107,9 +107,6 @@ function MatchSounds.start()
 			end
 		elseif lift ~= "Launching" and ridesFrom then
 			ridesFrom = nil
-			if lift == "Raised" then
-				GameSounds.play("FightStart")
-			end
 		end
 	end
 	yard:GetAttributeChangedSignal("LiftState"):Connect(onLift)

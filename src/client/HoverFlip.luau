@@ -8,7 +8,6 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local ScreenColors = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("ScreenColors"))
-local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
 
 local HoverFlip = {}
 
@@ -20,6 +19,9 @@ local LEAN, REACH = 12, 0.75
 local NAME = "Flip"
 -- The attribute of a button that says it is flipped.
 HoverFlip.FLIPPED = "Flipped"
+-- The tag of a button that can be pressed although it doesn't light up by itself. The others without AutoButtonColor
+-- are plain rows or cover the screen, and never flip.
+HoverFlip.PRESSABLE = "Pressable"
 
 local ON, DOWN = Color3.fromHex(ScreenColors.list.on), Color3.fromHex(ScreenColors.list.dim)
 local BONE, SHORT = Color3.fromHex(ScreenColors.list.bone), Color3.fromHex(ScreenColors.list.short)
@@ -50,6 +52,11 @@ function HoverFlip.wipe(edge: UIGradient, isOn: boolean)
 	TweenService:Create(edge, TweenInfo.new(time, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), {
 		Offset = Vector2.new(if isOn then REACH else -REACH, 0),
 	}):Play()
+end
+
+-- Whether pressing it does something.
+local function isPressable(button: GuiButton): boolean
+	return button.Active and (button.AutoButtonColor or button:HasTag(HoverFlip.PRESSABLE))
 end
 
 -- Calls back when the player gets on or off a button: with the pointer, with a controller or with a finger.
@@ -332,7 +339,7 @@ function HoverFlip.add(button: TextButton, tall: number?)
 
 	local function refresh()
 		local look = button:GetAttribute("Look")
-		show(isOn and look ~= "Off" and look ~= "Hot" and UiSounds.isPressable(button))
+		show(isOn and look ~= "Off" and look ~= "Hot" and isPressable(button))
 	end
 	HoverFlip.watch(button, function(now)
 		isOn = now

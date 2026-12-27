@@ -143,7 +143,6 @@ function FightFeedback.start()
 
 	local watched: Instance? = nil
 	local dealt, power, taken, kills = 0, 1, 0, 0
-	local beat: number? = nil
 	local counted, markUntil, countUntil = 0, 0, 0
 	local flash, hitAt = 0, 0
 	RunService.PreRender:Connect(function(step)
@@ -191,11 +190,6 @@ function FightFeedback.start()
 			end
 		end
 		gunsOf, guns = armed, nowGuns
-		local nowBeat = if mech then FightFeel.beat(nowPower, now) else nil
-		if nowBeat and nowBeat ~= beat then
-			GameSounds.play("LowPower")
-		end
-		beat = nowBeat
 
 		flash = FightFeel.fade(flash, step, now - hitAt)
 		local strength = math.max(flash, if mech then FightFeel.pulse(nowPower, now) else 0)

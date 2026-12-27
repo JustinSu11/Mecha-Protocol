@@ -24,11 +24,11 @@ local function percent(id: string, name: string, least: number, most: number): S
 	return { id = id, name = name, kind = "Percent", default = 100, least = least, most = most, step = 10 }
 end
 
--- In the order a screen lists them. There is no music yet, so it has no volume.
+-- In the order a screen lists them.
 Settings.list = {
-	-- Guns, hits, steps and everything else that happens in the game, as against the sounds of the screens.
+	-- Guns, hits, steps and everything else that happens in the game.
 	percent("GameVolume", "Game sounds", 0, 100),
-	percent("MenuVolume", "Menu sounds", 0, 100),
+	percent("MusicVolume", "Music", 0, 100),
 	percent("LookSpeed", "Look speed", 20, 200),
 	{ id = "FewerFlashes", name = "Fewer flashes", kind = "Toggle", default = 0, least = 0, most = 1, step = 1 },
 } :: { Setting }

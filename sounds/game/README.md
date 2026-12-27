@@ -9,7 +9,7 @@ Danny's agent makes them all, since 2026-12-24. The request is in [docs/HANDOFF.
 ## The files
 
 - **Name:** the name below, then the version, then the take if there are several: `Railgun-a.ogg`, `Hit-b-3.ogg`. They go into this folder.
-- **Format:** `.ogg` with 48 kHz. Mono for everything with a place in the world: weapons, hits and blasts, movement, `Creak`, `PlugIn` and `Unplug`. The rest may be stereo.
+- **Format:** `.ogg` with 48 kHz. Mono for everything with a place in the world: weapons, hits and blasts, movement and `Creak`. The rest may be stereo.
 - **It starts at once.** No silence before the sound, because it has to land on the picture.
 - **Length:** at most what the table says, and it dies away before the end. A loop is about that long, and nobody can hear where it starts again.
 - **Loudness:** the highest peak is at -3 dBFS, and nothing on the way there squashes the wave: no limiter, no clipper, no saturation. The code sets how loud the files are next to each other. Justin on 2026-12-25: "sounds should not sound distorted".
@@ -67,7 +67,6 @@ Justin on 2026-12-24: "Some of our weapons are actual bullets, where some of our
 | `Blink` | A mech jumps 150 studs in an instant | 1 s | 1 |
 | `Emp` | An EMP goes off and switches the weapons around it off | 2 s | 1 |
 | `CloakOn` | A mech turns invisible. Heard only close to it | 0.6 s | 1 |
-| `CloakOff` | It can be seen again. Heard only close to it | 0.6 s | 1 |
 | `Jammed` | An electric arc on a mech with jammed weapons, every 0.4 seconds | 0.35 s | 2 |
 | `Repair` | A kill repairs the player's mech at once, and lost parts snap back on. Rises to the end, together with `Explode` and `Kill` | 1.2 s | 1 |
 
@@ -79,7 +78,6 @@ Each one tells the player something they have to react to, so it has to stand ou
 | --- | --- | --- | --- |
 | `HitMark` | Their shot landed, however far away. Up to 12 a second | 0.12 s | 1 |
 | `Kill` | They destroyed a mech | 1.2 s | 1 |
-| `LowPower` | Their mech is close to exploding, about once a second | 0.6 s | 1 |
 | `Spotted` | Someone in their squad spotted an enemy, which gets a red tag. New: silent until it exists | 0.5 s | 1 |
 | `Wrecked` | Their own mech is gone | 2.2 s | 1 |
 
@@ -105,7 +103,6 @@ Each one tells the player something they have to react to, so it has to stand ou
 | `Countdown` | Each of the last ten seconds before the launch | 0.3 s | 1 |
 | `DoorShut` | The hangar door shuts, and there is no way back | 2.2 s | 1 |
 | `Lift` | The lift carries the mech to the arena | 4 s, loop | 1 |
-| `FightStart` | The lift locks into place and the weapons go live | 2.6 s | 1 |
 | `Win` | Victory | 4 s | 1 |
 | `Lose` | Defeat | 3.2 s | 1 |
 | `LevelUp` | The player's level goes up | 2 s | 1 |
@@ -117,8 +114,6 @@ Each one tells the player something they have to react to, so it has to stand ou
 | Name | When it plays | Length | Takes |
 | --- | --- | --- | --- |
 | `Hangar` | The background of the hangar. Very quiet | 20 s, loop | 1 |
-| `PlugIn` | A pilot plugs into their mech | 1.6 s | 1 |
-| `Unplug` | A pilot leaves it | 1.1 s | 1 |
 | `Travel` | Quick travel to another place in the hangar | 0.9 s | 1 |
 | `Place` | A part goes onto the mech. Heard hundreds of times | 0.35 s | 3 |
 | `Remove` | A part comes off | 0.4 s | 1 |
@@ -137,13 +132,10 @@ Each one tells the player something they have to react to, so it has to stand ou
 | `Reveal` | Each part from the crate shows up | 0.6 s | 1 |
 | `Fuse` | Ten spare parts become a better one | 2.2 s | 1 |
 | `Reward` | A match reward, a contract or an achievement | 1.2 s | 1 |
-| `Alert` | News for the whole server slides in, with a whoosh | 0.6 s | 1 |
 
 ## Screens
 
 | Name | When it plays | Length | Takes |
 | --- | --- | --- | --- |
-| `UiHover` | The pointer reaches a button. By far the quietest in the game | 0.05 s | 1 |
-| `UiPress` | Any button or tab | 0.22 s | 1 |
 
 Menus make no other sound. Justin chose this on 2026-12-25, because a sound for a window or an answer would play at the same time as the press.

@@ -141,7 +141,9 @@ function AlertBanner.create(parent: Instance): (boolean, boolean, Vector2, numbe
 		panel.Position = UDim2.fromOffset(layout.width + layout.right, 0)
 		TweenService:Create(panel, TweenInfo.new(SLIDE_TIME, Enum.EasingStyle.Quad), { Position = UDim2.new() }):Play()
 		table.insert(shown, { frame = slot, hideAt = now + alert.lasts })
-		GameSounds.play(alert.sound or "Alert")
+		if alert.sound then
+			GameSounds.play(alert.sound)
+		end
 	end
 
 	local function listen(name: string, heard: (...any) -> ())

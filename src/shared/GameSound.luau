@@ -1,7 +1,7 @@
 --!strict
 -- What the game sounds like, without any Roblox objects: how far each sound is heard, how many of it play at once, and
--- which one a gun, a hit or a crate makes. `SoundFiles` has our own recordings. The sounds of buttons and windows are
--- in `UiSound`. `src/client/GameSounds.luau` plays all of this.
+-- which one a gun, a hit or a crate makes. `SoundFiles` has our own recordings. `src/client/GameSounds.luau` plays all
+-- of this. Menus are silent: Justin on 2026-12-27, about buttons: "Lets not use a sound for this".
 -- Justin picks the sounds by ear. Every number is Claude's choice.
 local Pace = require("./Pace")
 local Parts = require("./Parts")
@@ -26,8 +26,8 @@ type Reach = {
 	loops: boolean?,
 	-- For a loop: how many seconds it takes to come and go. Without it, a moment.
 	fade: number?,
-	-- A warning to this player. Everything else is quieter while it plays.
-	warns: boolean?,
+	-- Music, which has a volume of its own in the settings.
+	music: boolean?,
 	-- It has notes that ring together with those of other sounds, all in one key. So its pitch never varies by chance.
 	tuned: boolean?,
 }
@@ -76,10 +76,8 @@ local REACH: { [string]: Reach } = {
 	Emp = { farthest = 1500, most = 3 },
 	-- Heard from closer than a blink, or the sound would give the mech away from as far.
 	CloakOn = { farthest = 500, near = 150, most = 3 },
-	CloakOff = { farthest = 500, near = 150, most = 3 },
 	Jammed = { farthest = 500, most = 4 },
-	Repair = { farthest = 400, most = 2, loops = true },
-	LowPower = { most = 1, warns = true },
+	Repair = { farthest = 400, most = 2 },
 	HitMark = { most = 2, gap = 0.08 },
 	Spotted = { most = 1 },
 	-- Movement. A step is loud next to the mech and not across the arena.
@@ -99,17 +97,14 @@ local REACH: { [string]: Reach } = {
 	Countdown = { most = 1 },
 	DoorShut = { most = 1 },
 	Lift = { most = 1, loops = true },
-	FightStart = { most = 1 },
 	Kill = { most = 1 },
 	Wrecked = { most = 1 },
 	Win = { most = 1, tuned = true },
 	Lose = { most = 1, tuned = true },
-	Arena = { most = 1, loops = true, fade = 1.5 },
+	Arena = { most = 1, loops = true, fade = 1.5, music = true },
 	Creak = { farthest = 1500, most = 1 },
 	-- The hangar and the builder
 	Hangar = { most = 1, loops = true, fade = 1.5 },
-	PlugIn = { farthest = 300, near = 120, most = 3 },
-	Unplug = { farthest = 300, near = 120, most = 3 },
 	Travel = { most = 1 },
 	Place = { most = 3, gap = 0.03 },
 	Remove = { most = 2, gap = 0.03 },
@@ -125,8 +120,6 @@ local REACH: { [string]: Reach } = {
 	Fuse = { most = 1, tuned = true },
 	Reward = { most = 1, gap = 0.5, tuned = true },
 	LevelUp = { most = 1, tuned = true },
-	-- News for the whole server
-	Alert = { most = 1, gap = 0.5 },
 }
 
 local FIRES: { [string]: string } = {
@@ -174,7 +167,7 @@ for name, reach in REACH do
 		gap = reach.gap,
 		loops = reach.loops,
 		fade = reach.fade,
-		warns = reach.warns,
+		music = reach.music,
 		tuned = reach.tuned,
 	}
 end
