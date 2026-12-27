@@ -2220,7 +2220,7 @@ Players can buy a permanent account upgrade for Robux that lets them reroll up t
 **Opening a crate**
 
 - Crates slam into the player's dock at mech scale, knock from inside on a lit pad and burst open, and the real 3D part shoots up out of them. Each grade has its own color and sound.
-- **Openings are quick and full of effects.** Justin asked for "quick opening animations" on 2026-12-26 instead of more long films, and for "more effects" in them. How is Claude's choice, after the loot boxes of Overwatch 2, the drops of Rocket League and the chests of Clash Royale:
+- **Openings are quick and full of effects.** Justin asked for "quick opening animations" on 2026-12-26 instead of more long films, and for "more effects" in them. He approved the Kingpin opening on 2026-12-27, and all six crates open that way. How is Claude's choice, after the loot boxes of Overwatch 2, the drops of Rocket League and the chests of Clash Royale:
   - Drop: streaks of light behind the crate, a flash, two waves, dust and sparks that skid away. The crate hops once. The camera never shakes.
   - Knocks: something inside hits the crate, one to four times by rarity, each time harder and sooner. The crate jumps and tips, the lid pops up a little, light shoots out of the seam, a wave runs over the deck and the camera moves a step closer. Ribbons of light circle the crate and it draws in motes. The light turns to the color of the grade once, with the last knock, and never shows another grade's color.
   - Breath: then the crate sinks into the pad and stands still, all light goes out and the view gets darker, for up to 0.2 seconds.
@@ -2230,7 +2230,7 @@ Players can buy a permanent account upgrade for Robux that lets them reroll up t
   - The light of the hangar goes down meanwhile, by a fifth for common parts and by 70% for the best, a little more during the breath and right after the burst, and comes back at the end. In the first recording, white light could hardly be seen in front of the bright walls.
 - **The show matches the rarity, and the hangar stays visible behind it.** Justin decided both on 2026-12-21, wants no confetti because it looks childish, and approved [the design](screens/README.md#a-crate-opening). It is a real scene in the hangar that lights it up, never a picture over the screen. The grade of the best part sets the strength. The four groups are Claude's choice:
   - Junk to Street, 1.4 seconds: dust, a few sparks and four shafts of light.
-  - Riot to Siege, 2.6 seconds: a short beam, more sparks, flying scrap, one ribbon and rays behind the part.
+  - Riot to Siege, 2.6 seconds: a short beam, more sparks, flying scrap, one ribbon and a glow behind the part.
   - Warlord to Meltdown, 3.8 seconds: a tall beam, two shockwaves, embers, fire, two ribbons and scrap that floats up.
   - Extinction to Calamity, 5 seconds: a beam to the roof, lightning, three shockwaves and three ribbons.
 - With Reduced Motion the camera cuts to the part instead of moving, the lid is simply gone, and nothing knocks, spins, circles or floats. With "Fewer flashes" there is no lightning, no flicker, no white flash and less light, and the light in the seam grows evenly. Phones get about half of the pieces.
