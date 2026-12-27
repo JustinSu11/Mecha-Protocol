@@ -15,6 +15,7 @@ local problems: { string } = {}
 -- The scripts. Everything of an earlier test beside them goes.
 for _, path in
 	{
+		{ "ReplicatedFirst", "Join" },
 		{ "ReplicatedStorage", "Shared" },
 		{ "ServerScriptService", "Server" },
 		{ "StarterPlayer", "StarterPlayerScripts", "Client" },
