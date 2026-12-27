@@ -181,6 +181,11 @@ function ArenaClose.room(screen: number, height: number, top: number, boxes: { B
 	return to - from
 end
 
+-- What the warning keeps clear of for a plate in the middle, KNOCKED OVER: the room at its left stays the warning's.
+function ArenaClose.leftOf(plate: Box, screen: number): Box
+	return { left = plate.left, right = math.max(plate.right, screen), top = plate.top, bottom = plate.bottom }
+end
+
 -- Where the warning's plate goes: its left and top edge. It stands in the middle, `top` down the screen, unless
 -- something of the fight's own screen is there. Then it moves aside to the free room between, or else down to
 -- the first line with enough room.

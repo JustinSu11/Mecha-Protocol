@@ -1297,6 +1297,8 @@ function AdminScreen.start()
 		end
 		local warning = playerGui:FindFirstChild("CloseWarning")
 		avoid(warning and warning:FindFirstChild("Banner"))
+		local tip = playerGui:FindFirstChild("TipPrompt")
+		avoid(tip and tip:FindFirstChild("KnockedOver"))
 		for _, control in CollectionService:GetTagged(Ui.CONTROL) do
 			avoid(control)
 		end

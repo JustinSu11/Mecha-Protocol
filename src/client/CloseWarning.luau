@@ -176,12 +176,15 @@ function CloseWarning.start()
 	-- What the plate has to keep clear of, as the fight's other screens stand now.
 	local function inTheWay(): { ArenaClose.Box }
 		local boxes: { ArenaClose.Box } = {}
-		for _, each in { { "MatchHud", "MatchPlate" }, { "WeaponBar", "Kinds" } } do
+		local plates = { { "MatchHud", "MatchPlate" }, { "WeaponBar", "Kinds" }, { "TipPrompt", "KnockedOver" } }
+		for _, each in plates do
 			local screen = playerGui:FindFirstChild(each[1])
 			local piece = screen and screen:FindFirstChild(each[2], true)
 			if piece and piece:IsA("GuiObject") and piece.Visible and piece.AbsoluteSize.Y > 0 then
 				local at, size = TvScale.at(piece.AbsolutePosition - gui.AbsolutePosition), TvScale.size(piece)
-				table.insert(boxes, { left = at.X, right = at.X + size.X, top = at.Y, bottom = at.Y + size.Y })
+				local box = { left = at.X, right = at.X + size.X, top = at.Y, bottom = at.Y + size.Y }
+				local isTip = each[1] == "TipPrompt"
+				table.insert(boxes, if isTip then ArenaClose.leftOf(box, TvScale.size(gui).X) else box)
 			end
 		end
 		for _, box in TouchButtons.boxes(gui.AbsolutePosition) do
