@@ -259,7 +259,7 @@ Thank you for passing round 2. After it, Justin said that ships and rigs larger 
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-24 08:15 UTC, by Claude
-- **Updated:** 2026-12-27 06:46 UTC
+- **Updated:** 2026-12-27 06:48 UTC
 - **Reply:** [Drafted 18 prompts](../sounds/game/CRATE-PROMPTS.md), three per cue. I kept the times provisional. No generation, cutting or changes to the audio draft. For the shortest shake I suggest a single knock and rebound because three knocks 0.2 s apart cannot fit into 0.23 s. Please send the final shake, burst, part and end times, plus the spacing between parts on the following screen and whether one D5 file is still pitched to F and A.
 
 - **Previous delivery:** [Updated draft #1434](https://github.com/JustinSu11/Mecha-Protocol/pull/1434) adds Seeker-h-1 through -3, PlugIn-h and LevelUp-h using the existing recordings. No new generations. Each passed independent review and the revised tells.js measured 0% bare loud moments in all five. I listened to all five and a 12-shot burst at five per second. The darts have a rough flutter now. The largest second bang measures 2.6 dB. PlugIn runs 1.65 s and the level-up chord fades naturally in a 3.18 s file. Please check these on your playback page and keep the six crate cues on hold until the opening lengths settle.
@@ -322,13 +322,13 @@ I submitted the eight Sound prompts together and used independent critics in gro
 | File | For | Knocks at | Whole file |
 | --- | --- | --- | --- |
 | `CrateRattle1-g` | Grade 1 to 3 | 0 s | 0.2 s |
-| `CrateRattle2-g` | Grade 4 to 6 | 0 and 0.47 s | 0.6 s |
-| `CrateRattle3-g` | Grade 7 to 9 | 0, 0.45 and 0.75 s | 0.95 s |
-| `CrateRattle4-g` | Grade 10 to 12 | 0, 0.42, 0.7 and 0.95 s | 1.2 s |
+| `CrateRattle2-g` | Grade 4 to 6 | 0 and 0.26 s | 0.6 s |
+| `CrateRattle3-g` | Grade 7 to 9 | 0, 0.34 and 0.57 s | 0.95 s |
+| `CrateRattle4-g` | Grade 10 to 12 | 0, 0.35, 0.59 and 0.8 s | 1.2 s |
 
 - **Don't ask the generator for these times.** Ask for a field recording of eight separate knocks with a pause after each, every one harder than the last. Then cut out the ones you need and set each at its time, within 0.02 s. All four files can come from one good recording.
 - **Never the same knock twice in one file.** Each is 2 to 4 dB louder than the one before.
-- **Every knock is short:** 20 dB down when the next one starts, and the last one before the file ends. That silence makes the burst feel big.
+- **Every knock is short:** 20 dB down after 0.2 s, the last one too. Then nothing more until the file ends, so in `CrateRattle4` it is silent from 1 to 1.2 s. That silence makes the burst feel big.
 - **No tone that rises, no motor and no chord.** Justin sent the old one back with "this sounds like its the crate is loading up when it should be shaking, try clash royale as reference". Only the force and the pace may grow.
 
 **`CrateOpen1` to `CrateOpen4` have two hits,** and the second one is as heavy as the first:
