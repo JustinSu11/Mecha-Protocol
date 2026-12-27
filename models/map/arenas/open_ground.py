@@ -2194,6 +2194,12 @@ def fill(name, land, kinds):
         fixed = [t for t in fixed if min(math.dist(t["at"][:2], spot) for spot in NARROW) > 3]
         with open(run + "fixed.json", "w") as file:
             json.dump(fixed, file, separators=(",", ":"))
+    if name == "crevasse":
+        # Quarry at site 0, third quarter turn, squeezes the route from lift 5 to 8.
+        # Leave room south of the quarry after dressing so the other groups stay put.
+        fixed = [t for t in fixed if not (t["piece"] == "Boulder4" and math.dist(t["at"][:2], (-452, 988)) < 1)]
+        with open(run + "fixed.json", "w") as file:
+            json.dump(fixed, file, separators=(",", ":"))
     # Past the rim there is no ground in Roblox, and wrecks.luau stops at a stone with none under it.
     places.fixed = [thing for thing in places.fixed if math.hypot(thing["at"][0], thing["at"][2]) < RADIUS - 60]
     stands = [place for place in robots.fixed + places.fixed if place["piece"] != "Footprints"]
