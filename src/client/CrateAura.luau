@@ -108,20 +108,30 @@ function Aura.build(parent: Instance, id: string, world: boolean): Update?
 			for j = 1, (if n == 4 then 6 elseif n == 3 then 2 else 0) do
 				local point
 				if n == 4 then
-					local jitter = math.sin(j * 13 + side * 4 + math.floor(t * 9) * 1.77)
+					-- No two corners alike: with even teeth and one thickness it looked like a drawn line.
+					local step = math.floor(t * 9)
+					local jitter, sway =
+						math.sin(j * 13 + side * 4 + step * 1.77), math.sin(j * 7.3 + side + step * 2.9)
 					point = if j == 6
 						then V(0, 10.1, 4.5)
-						else V(side * (5.3 - j * 0.88), 7.45 + j * 0.4 + 0.5 * (j % 2) + 0.36 * jitter, 4.5)
+						else V(side * (5.3 - j * 0.88 + 0.25 * sway), 7.7 + j * 0.4 + 0.6 * jitter, 4.5)
 				else
 					point = center + V(side * (1.7 + j * 1.66), (j % 2) * (0.55 + pulse * 0.35), 0.06)
 				end
 				local line = anchor * CFrame.lookAt((last + point) * 0.5, point)
-				for layer, width in { 0.38, 0.24, 0.085 } do
+				for layer, full in { 0.38, 0.24, 0.085 } do
 					k += 1
+					-- The Kingpin's arcs get thinner toward the middle.
+					local width = full * (if n == 4 then 1.15 - j * 0.14 else 1)
 					local p = ribbons[k]
 					p.Size = V(0.055, width, (last - point).Magnitude + width * 0.35)
 					p.CFrame = line + anchor.ZVector * (layer * 0.065)
-					p.Transparency = 1 - power * (if layer == 1 then 0.68 else 1)
+					p.Transparency = 1
+						- power
+							* (if layer == 1
+								then (if n == 4 then 0.3 else 0.68)
+								elseif layer == 2 and n == 4 then 0.6
+								else 1)
 				end
 				last = point
 			end

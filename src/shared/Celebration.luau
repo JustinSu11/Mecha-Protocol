@@ -336,9 +336,11 @@ function Celebration.shape(times: Times, now: number): (number, number)
 	return 1 - smooth(times.show, times.show + 0.05, now), 1 - smooth(times.show, times.show + 0.25, now)
 end
 
--- How bright the beam still is, as a share. It steps back when the part slams into place in front of it.
+-- How bright the beam still is, as a share. It steps back when the part slams into place in front of it, and then fades.
 function Celebration.column(times: Times, now: number): number
-	return if times.show > times.burst then 1 - 0.65 * smooth(times.show - 0.06, times.show, now) else 1
+	return if times.show > times.burst
+		then 1 - 0.65 * smooth(times.show - 0.06, times.show, now) - 0.2 * smooth(times.show, times.show + 0.6, now)
+		else 1
 end
 
 -- How far the view has moved on from the crate to the part, from 0 to 1. It keeps up with the part, which would leave the
@@ -604,7 +606,7 @@ function Celebration.shine(grade: number, color: { number }): Vfx.Effect
 				ahead = -16,
 				light = true,
 			},
-			-- A wave toward the player, around the part.
+			-- A wave toward the player, around the part. The first ring is a torn one, because a plain white line looked flat.
 			{
 				layer = 5,
 				kind = "Ring",
@@ -614,6 +616,7 @@ function Celebration.shine(grade: number, color: { number }): Vfx.Effect
 				from = 8,
 				to = 30 + 10 * strength,
 				light = true,
+				soft = true,
 			},
 			{
 				layer = 5,
