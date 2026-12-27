@@ -301,10 +301,14 @@ def groove(r, vent, steps, total, wide, phase):
 def stream(w, r, vent, steps, total, wide, phase, aside=lambda run: 0.0, thin=1.0):
     """Acid in its bed: a yellow-lime middle between two darker edges, in one piece from the lip to where it ends."""
     vx, vy = vent[:2]
-    shares = (-1.2, -0.6, -0.25, 0.25, 0.6, 1.2)
     rows = []
     for run, a, s, z, level in steps:
         hw = half_width(run, total, wide, phase) * thin
+        # The bright water pinches between mineral lips, then fans out on each shelf.
+        # Keep both wet edges on the same vertices as the flow, with no extra faces.
+        span = (0.54 if level else 0.39) + 0.12 * math.sin(run / 13 + phase)
+        drift = 0.16 * math.sin(run / 23 + phase * 2)
+        shares = (-1.2, drift - span, drift - span / 3, drift + span / 3, drift + span, 1.2)
         a = a + aside(run) / max(s, 20.0)
         row = []
         for share in shares:

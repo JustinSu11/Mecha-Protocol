@@ -983,7 +983,11 @@ def spill(land, wet, yards, taken):
             way = math.atan2(-down[0][i, j], -down[1][i, j]) + 0.3 * math.sin(step / 4 + x)
             a, b = a + 10 * math.cos(way), b + 10 * math.sin(way)
             window, east, north = cells_near(a, b, 40)
-            stains[window] = np.where(np.hypot(east, north) < 17, arena_export.GRAVEL, stains[window])
+            # Worn center between two gravel shoulders, continuous with the main haul road.
+            distance = np.hypot(east, north)
+            lane = stains[window]
+            lane[(distance < 17) & (lane != arena_export.ROAD)] = arena_export.GRAVEL
+            lane[distance < 11] = arena_export.ROAD
     # Heaps stand on open ground, away from each other, and far from any edge, or their stones hang in the air.
     level = ndimage.maximum_filter(land["slope"], 27) < 20
     free = ~(taken | ndimage.binary_dilation(wet, iterations=12)) & (land["road"] > 130) & level
@@ -1011,10 +1015,10 @@ def spill(land, wet, yards, taken):
                 found += 1
                 window, east, north = cells_near(a, b, 80)
                 floor(window, np.hypot(east, north) - 26)
-    # The shore is one ordered band from the acid outward, about 60 studs of the game: the crust of sulfur salt that the acid
-    # dried to, then the ground. No island of anything darker lies near it, or the bank looks like camouflage.
+    # Wet mud against the pool, then dry sulfur. Keep the wet margin narrow and off the cliffs.
     stains[away < 70] = 0
     stains[away < 23 + noise(70, 90) * 5] = arena_export.CRUST
+    stains[(away <= 6 + 2 * np.tanh(noise(34, 91))) & (slope < 24)] = arena_export.ROAD
     return stains, heaps
 
 
