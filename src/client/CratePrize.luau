@@ -21,7 +21,7 @@ CratePrize.WIDE, CratePrize.HIGH = 16, 9
 -- It comes out this small, and is whole after this many seconds.
 local STARTS, GROWS = 0.35, 0.3
 -- How far it draws back and slams forward, in studs, and how much longer and brighter the rays are at that moment.
-local PUNCH, FLARE = 3.4, 0.6
+local PUNCH, FLARE = 3.4, 0.9
 -- How clear the shape is before that.
 local SHAPE_CLEAR = 0.4
 -- How many more glows light up behind it then.
@@ -33,7 +33,7 @@ local LEANS, BEFORE, BEHIND = 0.16, 0.25, 5
 local LIGHT_SHARE = 0.5
 -- The rays: how long, how wide at their end, how bright, and how fast they turn, in radians a second. Each one is three
 -- plain strips over each other, this wide, so it gets brighter toward its middle and has no hard edge.
-local RAY_LONG, RAY_WIDE, RAY_BRIGHT, RAY_TURNS = 24, 5, 0.3, 0.35
+local RAY_LONG, RAY_WIDE, RAY_BRIGHT, RAY_TURNS = 24, 5, 0.22, 0.35
 local STRIPS = { 1, 0.62, 0.28 }
 local SPARKLE = "rbxasset://textures/particles/sparkles_main.dds"
 local WHITE = Color3.new(1, 1, 1)

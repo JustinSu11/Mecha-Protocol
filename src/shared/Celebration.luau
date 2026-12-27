@@ -51,7 +51,7 @@ local HOPS, HOP = 0.16, 0.8
 -- How long the light of the hangar takes to go down after the landing, and to come back at the end.
 local DOWN, BACK = 0.3, 0.35
 -- How much more of it goes while the crate holds its breath, and for the first moment after the burst.
-local DARKER = 0.17
+local DARKER = 0.15
 -- From this strength on, the view goes darker while the crate holds its breath, flashes once at the burst, and has richer
 -- colors for a moment.
 Celebration.LOUD = 3
@@ -146,7 +146,7 @@ Celebration.looks = {
 		curtain = 18,
 		rays = 10,
 		glints = 9,
-		dim = 0.55,
+		dim = 0.6,
 	},
 	{
 		beam = 60,
@@ -167,7 +167,7 @@ Celebration.looks = {
 		curtain = 26,
 		rays = 12,
 		glints = 14,
-		dim = 0.65,
+		dim = 0.7,
 	},
 } :: { Look }
 
@@ -282,7 +282,8 @@ function Celebration.dip(times: Times, count: number, now: number): number
 	dip += CROUCH * Celebration.breath(times, now)
 	-- The burst kicks it down once more.
 	dip += 2 * GIVES * gives(now - times.burst)
-	return math.clamp(dip, -0.2, 0.9)
+	-- The pad is 1 stud high. Deeper, it goes under the white circle that is painted on the deck.
+	return math.clamp(dip, -0.2, 0.45)
 end
 
 -- What time it is in the show, when it has run for `real` seconds: it stands still for a moment right after the burst, and
@@ -336,7 +337,7 @@ end
 -- How far the view has moved on from the crate to the part, from 0 to 1. It keeps up with the part, which would leave the
 -- top of the screen otherwise.
 function Celebration.follow(times: Times, now: number): number
-	return smooth(times.burst - 0.05, times.burst + 0.4, now)
+	return smooth(times.burst - 0.05, times.burst + 0.33, now)
 end
 
 -- How far the light of the hangar is down, from 0 to 1.

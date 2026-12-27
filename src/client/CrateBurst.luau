@@ -31,7 +31,8 @@ local BOLT_PIECES, BOLT_EVERY = 9, 0.1
 local LIGHT_SHARE = 0.4
 local SMOKE_PICTURE = "rbxasset://textures/particles/smoke_main.dds"
 local SPARK_PICTURE = "rbxasset://textures/particles/sparkles_main.dds"
-local SCRAP = { Color3.fromHex("59616c"), Color3.fromHex("2d333b"), Color3.fromHex("8a6a34") }
+-- Clean shards of steel and brass, like the crates. Rust with its spots looked like rocks next to them.
+local SCRAP = { Color3.fromHex("59616c"), Color3.fromHex("2d333b"), Color3.fromHex("c9962e") }
 -- A moment of the show that is this many seconds over makes no sound any more.
 local LATE = 0.2
 -- Roblox's own landing sound plays until our own sounds are uploaded. Slower is deeper.
@@ -191,11 +192,11 @@ function CrateBurst.build(
 		throw(spark, random:NextNumber(4, 24) * force, up, random:NextNumber(0.9, 1.9), born)
 	end
 	for at = 1, count(look.chunks) do
-		local chunk = make(Enum.Material.CorrodedMetal, SCRAP[at % #SCRAP + 1])
+		local chunk = make(Enum.Material.SmoothPlastic, SCRAP[at % #SCRAP + 1])
 		if at % 2 == 0 then
 			chunk.Shape = Enum.PartType.Wedge
 		end
-		chunk.Size = Vector3.new(random:NextNumber(0.4, 1.5), random:NextNumber(0.2, 0.7), random:NextNumber(0.4, 1.1))
+		chunk.Size = Vector3.new(random:NextNumber(0.4, 1.2), random:NextNumber(0.1, 0.25), random:NextNumber(0.4, 1.1))
 		throw(chunk, random:NextNumber(5, 13) * force, random:NextNumber(12, 22), math.huge, times.burst)
 	end
 

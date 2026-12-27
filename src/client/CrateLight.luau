@@ -35,7 +35,8 @@ local CURTAIN_OUT, CURTAIN_WIDE, CURTAIN_SINKS = 10.2, 1.7, 1
 local KEY_AT, KEY_LIGHT = Vector3.new(7, 17, 19), 3
 -- How wide the white heat over the open crate is, as a share of the crate.
 local HEAT_WIDE = 0.95
-local SCRAP = { Color3.fromHex("59616c"), Color3.fromHex("2d333b"), Color3.fromHex("8a6a34") }
+-- Clean shards of steel and brass, like the crates. Rust with its spots looked like rocks next to them.
+local SCRAP = { Color3.fromHex("59616c"), Color3.fromHex("2d333b"), Color3.fromHex("c9962e") }
 local WHITE = Color3.new(1, 1, 1)
 
 export type Light = { update: (now: number, high: number) -> (), destroy: () -> () }
@@ -194,10 +195,10 @@ function CrateLight.build(
 		part.CanQuery = false
 		part.CanTouch = false
 		part.CastShadow = false
-		part.Material = Enum.Material.CorrodedMetal
+		part.Material = Enum.Material.SmoothPlastic
 		part.Color = SCRAP[at % #SCRAP + 1]
 		part.Shape = if at % 2 == 0 then Enum.PartType.Wedge else Enum.PartType.Block
-		part.Size = Vector3.new(random:NextNumber(0.5, 1.4), random:NextNumber(0.2, 0.6), random:NextNumber(0.5, 1.2))
+		part.Size = Vector3.new(random:NextNumber(0.3, 0.9), random:NextNumber(0.1, 0.2), random:NextNumber(0.4, 1))
 		part.Transparency = 1
 		part.Parent = folder
 		table.insert(floats, {
