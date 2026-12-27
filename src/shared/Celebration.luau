@@ -29,7 +29,7 @@ local FADES, DARK = 0.7, 0.1
 local HUSH = 0.07
 -- The knocks: how much faster they get, how weak the first one of several is next to the last, how long the crate is in the
 -- air, how high it jumps, how far the lid pops up, as a share of its way, and how fast the light fades that gets out.
-local FASTER, WEAKEST = 0.75, 0.45
+local FASTER, WEAKEST = 0.75, 0.25
 local JUMPS, JUMP, POPS, FLASHES = 0.17, 1.5, 0.15, 0.11
 -- How far it tips over at a knock, in radians, how fast it rocks and how fast that ends.
 local TIPS, ROCKS, STEADIES = 0.13, 26, 8
@@ -52,8 +52,10 @@ local HOPS, HOP = 0.16, 0.8
 local DOWN, BACK = 0.3, 0.35
 -- How much more of it goes while the crate holds its breath, and for the first moment after the burst.
 local DARKER = 0.17
--- From this strength on, the view flashes once at the burst, and has richer colors for a moment.
+-- From this strength on, the view goes darker while the crate holds its breath, flashes once at the burst, and has richer
+-- colors for a moment.
 Celebration.LOUD = 3
+local HUSHED = 0.25
 local FLASH, FLASH_LASTS, RICH, RICH_LASTS = 0.18, 0.1, 0.35, 1.1
 
 -- `beam` is how high the light reaches and `beamWidth` how wide it is. `sparks` and `chunks` are thrown out and bounce.
@@ -326,9 +328,9 @@ function Celebration.punch(times: Times, now: number): number
 	return if since < SLAMS then 2 * since / SLAMS - 1 else math.exp(-7 * settles) * math.cos(13 * settles)
 end
 
--- How bright the part still is, from 1, only a shape of light, to 0, the part itself.
+-- How much the part still glows, from 1, a shape in the color of the grade, to 0, the part itself.
 function Celebration.shape(times: Times, now: number): number
-	return 1 - smooth(times.show, times.show + 0.16, now)
+	return 1 - smooth(times.show, times.show + 0.12, now)
 end
 
 -- How far the view has moved on from the crate to the part, from 0 to 1. It keeps up with the part, which would leave the
@@ -344,11 +346,11 @@ function Celebration.dim(grade: number, times: Times, now: number): number
 	return down * (Celebration.look(grade).dim + DARKER * math.max(Celebration.breath(times, now), after))
 end
 
--- How much brighter the whole view is, and how much richer its colors are. Both are over in a moment.
+-- How much brighter or darker the whole view is, and how much richer its colors are. Both are over in a moment.
 function Celebration.tone(times: Times, now: number): (number, number)
 	local since = now - times.burst
 	if since < 0 then
-		return 0, 0
+		return -HUSHED * Celebration.breath(times, now), 0
 	end
 	return FLASH * math.max(0, 1 - since / FLASH_LASTS), RICH * (1 - smooth(0, RICH_LASTS, since))
 end
@@ -521,8 +523,9 @@ function Celebration.knock(color: { number }, force: number): Vfx.Effect
 				layer = 7,
 				kind = "Puffs",
 				puff = "Haze",
-				at = 0.1,
-				lasts = 0.6,
+				at = 0,
+				-- Gone before the crate holds its breath.
+				lasts = 0.3,
 				color = DUST,
 				from = 2,
 				to = 6 * force,
@@ -582,10 +585,11 @@ function Celebration.shine(grade: number, color: { number }): Vfx.Effect
 				kind = "Puffs",
 				puff = "Flare",
 				at = 0,
-				lasts = 0.3,
-				color = WHITE,
-				from = 30 + 10 * strength,
-				to = 50 + 15 * strength,
+				lasts = 0.24,
+				-- In the color of the grade, with a white heart, and small. A white one that filled the view hid the part.
+				color = color,
+				from = 16 + 6 * strength,
+				to = 26 + 9 * strength,
 				count = 1,
 				speed = 0,
 				ahead = -16,
