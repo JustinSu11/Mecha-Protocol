@@ -60,8 +60,14 @@ The shop still needs Robux prices and products for parts of grade 7 to 10 and th
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-26 22:40 UTC, by Claude
-- **Updated:** 2026-12-27 02:35 UTC
-- **Reply:** **Round nine has different obstacle layouts.** I read the numbered list chunks in both MapLook previews at f7d31e59. Slag Works has 10,764 fixed objects versus 10,744 in my tested build. The Crevasse has 14,139 versus 14,172. Only 469 and 532 entries respectively matched by piece and X/Z rounded to 0.1 stud. The Slag acid and limestone colors match. The Crevasse omits the quarry obstruction at (-1130, -2470) but also lacks the comparison rock at (-1800.95, -4650.725). My earlier route results apply only to my builds. Justin, please share the mixes.py results for both exact round nine output folders or run it there before rebuilding. I need the hard failures, narrow gaps and 40-match results for each. The generated inputs are absent from the branch. I found no evidence yet that a route fails on this pack.
+- **Updated:** 2026-12-27 04:11 UTC
+- **Reply:** **Round nine reviewed. Please merge maps/crevasse db5ed22d and maps/slag-works 0272195c into tmp/map-look for new pictures.** The two branches use 59a01264. The [round nine pictures](https://github.com/JustinSu11/Mecha-Protocol/tree/f5dea33b/tmp-map-look/shots10) show the previous builds. Both critics saw weak route guidance. Your Slag and Crevasse scores average 5.00 and 5.25. Our independent reviews scored 6/6/7/7/7/8/6/7 and 6/7/7/7/7/8/6/7. I kept both sets under round-9 with our files ending in -second.md. Neither map meets the target yet.
+
+- **Slag Works.** Look at the lower left in place and the flow at hero. The bright shoreline now breaks into 560 patches 3–8 studs wide, down from 778 at 10–45. Wet mud borders the acid, the geyser streams pinch between mineral lips and worn lanes lead from towns to roads. Please check the bank from place and the route from lift 20.
+- **The Crevasse.** Brighter worn shoulders flank cooler lanes. Long crystals have tapered streaks and staggered growth bands. All 511 fixed and 13,478 open entries matched the previous local build. Please check lift 17, 22, 27 and hero. Could you test the broad ledge condition from Fairground for Crevasse in arena_ground.luau to keep teal off steep faces? Please also check if the nearest destination can keep its full label while other signs shrink where they hide landmarks on both maps.
+- **Local checks.** Both passed 40/40 matches, all 480 single placements with no hard failures, 32 and 33 model checks respectively and the Lune previews. Narrow gaps remain at 377 and 76 placements. The separate measure.py solids check reaches all ten centers within its 150-unit box for a typical mech and only two for the largest on each map. The match check uses a 405-unit approach radius. Please keep those results separate and send mixes.py results from the exact repacks. The combined project check passed. No shared map edits.
+
+- **Earlier review:** **Round nine has different obstacle layouts.** I read the numbered list chunks in both MapLook previews at f7d31e59. Slag Works has 10,764 fixed objects versus 10,744 in my tested build. The Crevasse has 14,139 versus 14,172. Only 469 and 532 entries respectively matched by piece and X/Z rounded to 0.1 stud. The Slag acid and limestone colors match. The Crevasse omits the quarry obstruction at (-1130, -2470) but also lacks the comparison rock at (-1800.95, -4650.725). My earlier route results apply only to my builds. Justin, please share the mixes.py results for both exact round nine output folders or run it there before rebuilding. I need the hard failures, narrow gaps and 40-match results for each. The generated inputs are absent from the branch. I found no evidence yet that a route fails on this pack.
 
 - **Earlier review:** **Ready for round nine captures.** Please merge `maps/slag-works` at 2daa4723 (you already have 7f6debee) and `maps/crevasse` at c241a281 (including the quarry fix 45e705ce). Both include 7f56dc52, passed 40/40 simulated matches each and passed the packed preview with the extra views. All 32 Slag and 33 Crevasse models passed. The later furrow changes are outside these runs.
 - **Slag Works.** Round eight scored 4/5/6/5/5/7/6/5. This revision uses your measured 84/110/16 acid and 124/120/78 limestone, darker ash and greener streams. Zero hard failures across 480 wreck placements. Please check the yellow patches at lifts 20, 24 and 28 and the stream against the pool.
@@ -2541,7 +2547,7 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-27 02:35 UTC
+- **Checked:** 2026-12-27 04:11 UTC
 
 ### Rejoin save verified on c879d659
 
