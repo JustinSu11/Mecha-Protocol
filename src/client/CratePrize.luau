@@ -31,9 +31,10 @@ local SURGE = 3
 local LEANS, BEFORE, BEHIND = 0.16, 0.25, 5
 -- Phones and players who want less motion get this share of the rays.
 local LIGHT_SHARE = 0.5
--- The rays: how long, how wide at their end, how bright, and how fast they turn, in radians a second.
--- Only about the inner half of each can be seen, and the part covers the start of it.
-local RAY_LONG, RAY_WIDE, RAY_BRIGHT, RAY_TURNS = 34, 7, 0.8, 0.35
+-- The rays: how long, how wide at their end, how bright, and how fast they turn, in radians a second. Each one is three
+-- plain strips over each other, this wide, so it gets brighter toward its middle and has no hard edge.
+local RAY_LONG, RAY_WIDE, RAY_BRIGHT, RAY_TURNS = 24, 5, 0.3, 0.35
+local STRIPS = { 1, 0.62, 0.28 }
 local SPARKLE = "rbxasset://textures/particles/sparkles_main.dds"
 local WHITE = Color3.new(1, 1, 1)
 
@@ -89,30 +90,28 @@ function CratePrize.build(
 		return made
 	end
 	local middle = spot()
-	local rays: { { beam: Beam, tip: Attachment, angle: number, long: number } } = {}
+	local rays: { { beams: { Beam }, tip: Attachment, angle: number, long: number } } = {}
 	local count = if isLight then math.ceil(look.rays * LIGHT_SHARE) else look.rays
 	for at = 1, count do
 		local tip = spot()
-		local beam = Instance.new("Beam")
-		-- Half of a soft round glow: its edge at the tip and its middle behind the part.
-		beam.Attachment0, beam.Attachment1 = tip, middle
-		beam.Texture = FxImages.Glow
-		beam.TextureMode = Enum.TextureMode.Stretch
-		beam.TextureLength = 0.5
-		beam.TextureSpeed = 0
-		beam.FaceCamera = true
-		beam.Segments = 1
-		beam.Width0, beam.Width1 = RAY_WIDE, 0.8
-		beam.Color = ColorSequence.new(color, pale)
-		-- Light that only adds up can't be seen in front of the hangar's white walls. With a ZOffset below 0 none of the rays
-		-- showed up in two recordings, so they really are behind the part instead.
-		beam.LightEmission = 0.6
-		beam.LightInfluence = 0
-		beam.Brightness = PlayerSettings.flash(4)
-		beam.Enabled = false
-		beam.Parent = tip
-		local long = RAY_LONG * (if at % 2 == 0 then 1 else 0.65)
-		table.insert(rays, { beam = beam, tip = tip, angle = at / count * 2 * math.pi, long = long })
+		local beams: { Beam } = {}
+		for _, share in STRIPS do
+			-- A round glow as its picture, as the light around the crate has, faded before it came out from behind the part.
+			local beam = Instance.new("Beam")
+			beam.Attachment0, beam.Attachment1 = tip, middle
+			beam.FaceCamera = true
+			beam.Width0, beam.Width1 = RAY_WIDE * share, 0.6 * share
+			beam.Color = ColorSequence.new(color, pale)
+			-- Light that only adds up can't be seen in front of the hangar's white walls.
+			beam.LightEmission = 0.6
+			beam.LightInfluence = 0
+			beam.Brightness = PlayerSettings.flash(2)
+			beam.Enabled = false
+			beam.Parent = tip
+			table.insert(beams, beam)
+		end
+		local long = RAY_LONG * (if at % 2 == 0 then 1 else 0.7)
+		table.insert(rays, { beams = beams, tip = tip, angle = at / count * 2 * math.pi, long = long })
 	end
 
 	local halo = Instance.new("ParticleEmitter")
@@ -191,14 +190,23 @@ function CratePrize.build(
 		local glow = Celebration.glow(times, now)
 		local shown = glow * math.clamp(since / 0.25, 0, 1)
 		local flare = if now >= times.show then FLARE * math.exp(-4 * (now - times.show)) else 0
+		-- From nothing at the tip to its full light halfway to the part.
+		local bright = math.min(1, RAY_BRIGHT * (1 + flare)) * shown * lightShare
+		local fades = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 1),
+			NumberSequenceKeypoint.new(0.55, 1 - bright),
+			NumberSequenceKeypoint.new(1, 1 - bright),
+		})
 		for _, it in rays do
 			local angle = it.angle + (if isStill then 0 else now * RAY_TURNS)
 			it.tip.Position = middle.Position
 				+ facing:VectorToWorldSpace(Vector3.new(math.cos(angle), math.sin(angle), 0))
 					* it.long
 					* (1 + flare)
-			it.beam.Enabled = shown > 0.01
-			it.beam.Transparency = NumberSequence.new(1 - math.min(1, RAY_BRIGHT * (1 + flare)) * shown * lightShare)
+			for _, beam in it.beams do
+				beam.Enabled = shown > 0.01
+				beam.Transparency = fades
+			end
 		end
 		halo.Enabled = glow > 0.4
 		if glints then
