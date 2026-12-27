@@ -1,12 +1,14 @@
 --!strict
 -- Whether matches get servers of their own, and whether this is one of them. See "Matches on their own servers" in
--- docs/DESIGN.md. The attribute MatchServers on Workspace switches them on. The place of an arena map is only for them.
+-- docs/DESIGN.md. They are on once another map than the one beside the hangar has its place. The attribute MatchServers
+-- on Workspace says otherwise: false keeps them off, and true has them with one map too. The place of an arena map is only
+-- for them.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
-local Maps = require(ReplicatedStorage.Shared.Maps)
 local LevelMap = require(script.Parent.LevelMap)
+local MapPlaces = require(script.Parent.MapPlaces)
 local TicketStore = require(script.Parent.TicketStore)
 
 local MatchServers = {}
@@ -28,6 +30,16 @@ local function mark(player: Player)
 	end
 end
 
+-- Whether this place has a hangar. Every other place of the game is the one of an arena map.
+local function isHangarPlace(): boolean
+	for _, level in GameConfig.Levels do
+		if level.placeId == game.PlaceId then
+			return true
+		end
+	end
+	return false
+end
+
 local function read(id: string)
 	for try = 1, READ_TRIES do
 		local found, couldRead = TicketStore.plan(id)
@@ -37,10 +49,11 @@ local function read(id: string)
 				-- The match runs by the rules of the hangar it was filled from, whatever its own place says.
 				workspace:SetAttribute("Level", found.level)
 				workspace:SetAttribute("Bracket", if found.bracket ~= TicketStore.EVERYONE then found.bracket else nil)
-			elseif not Maps.at(game.PlaceId) then
-				-- A reserved server without a match, such as the one of the admins' move test, is a hangar like any other. In
-				-- the place of a map it isn't: whoever comes there after the match was over still gets a match.
-				match = nil
+			elseif isHangarPlace() then
+				-- A reserved server without a match, such as the one of the admins' move test, is a hangar like any other, and
+				-- runs its matches itself. If the way to match servers is broken, nobody goes in circles that way. In the place
+				-- of a map it isn't one: whoever comes there after the match was over still gets a match.
+				match, isOn = nil, false
 				for _, player in Players:GetPlayers() do
 					player:SetAttribute("Arriving", nil)
 				end
@@ -53,17 +66,27 @@ local function read(id: string)
 	isKnown = true
 end
 
--- Call before anything loads a save: a player whose save is there without `Arriving` stays in the hangar.
+-- Call before anything loads a save: a player whose save is there without `Arriving` stays in the hangar. It doesn't wait.
 function MatchServers.start()
+	local asked: unknown = workspace:GetAttribute("MatchServers")
 	-- Studio has no other servers, and a private server is only for those its owner lets in.
-	isOn = (workspace:GetAttribute("MatchServers") == true or Maps.at(game.PlaceId) ~= nil)
-		and not RunService:IsStudio()
-		and game.PrivateServerOwnerId == 0
-	local id = game.PrivateServerId
-	if not isOn or id == "" then
+	if RunService:IsStudio() or game.PrivateServerOwnerId ~= 0 or asked == false then
 		return
 	end
-	match, isKnown = id, false
+	local id = game.PrivateServerId
+	isKnown = false
+	if id == "" then
+		-- Main goes on meanwhile, because purchases have to be answered from the start.
+		task.spawn(function()
+			local hasOtherMap = MapPlaces.find()
+			isOn = hasOtherMap or asked == true
+			isKnown = true
+		end)
+		return
+	end
+	isOn, match = true, id
+	-- Only for FIGHT AGAIN, which can lead to another map.
+	task.spawn(MapPlaces.find)
 	Players.PlayerAdded:Connect(mark)
 	for _, player in Players:GetPlayers() do
 		mark(player)
@@ -79,6 +102,7 @@ function MatchServers.stop()
 	end
 end
 
+-- Only right once `match` has answered.
 function MatchServers.isOn(): boolean
 	return isOn
 end
@@ -93,7 +117,7 @@ end
 
 -- The Roblox place with the hangar of this level, where everyone goes after a match.
 function MatchServers.home(): number
-	if not Maps.at(game.PlaceId) then
+	if isHangarPlace() then
 		return game.PlaceId
 	end
 	return GameConfig.Levels[LevelMap.level()].placeId or game.PlaceId

@@ -7,7 +7,8 @@ local Maps = {}
 -- The map that stands beside the hangar. Its matches run in the hangar's place, so it is always there.
 Maps.HOME = "Mechyard"
 
--- `place` is the id of the map's place. It is 0 while there is none, and for the map beside the hangar.
+-- `place` is the id of the map's place. MapPlaces finds it on a server, by `name`. It is 0 while there is none, for the map beside
+-- the hangar, and on a player's device.
 export type Map = { id: string, name: string, season: number, place: number }
 
 -- To add a map for a new season, add one line at the end with that season's number. Never change an id.

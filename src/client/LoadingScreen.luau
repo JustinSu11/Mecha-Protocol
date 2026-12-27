@@ -345,12 +345,12 @@ function LoadingScreen.start()
 		if way ~= "Match" then
 			return nil
 		elseif isMoving then
-			local place = player:GetAttribute("MovingTo")
-			return if type(place) == "number" then Maps.on(place) else nil
+			local id = player:GetAttribute("MovingTo")
+			return if type(id) == "string" then Maps.get(id) else nil
 		end
 		local arena = yard:FindFirstChild("Arena")
 		local id = arena and arena:GetAttribute("Map")
-		return if type(id) == "string" then Maps.get(id) else Maps.on(game.PlaceId)
+		return Maps.get(if type(id) == "string" then id else Maps.HOME)
 	end
 
 	-- Whether the line fits any arena, because it wasn't known yet which one it is.

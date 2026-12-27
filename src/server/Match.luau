@@ -689,8 +689,9 @@ function Match.run(yard: Model, needed: number, squadSize: number)
 	end)
 
 	guard("The first break", startBreak)
+	-- Only once it is known what this server is for, it is known whether it runs its own matches.
+	match = MatchServers.match()
 	if MatchServers.isOn() then
-		match = MatchServers.match()
 		published:SetAttribute("MatchServer", if match then true else nil)
 		MatchFinder.start(squadSize)
 		if match then
