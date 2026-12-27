@@ -7,7 +7,7 @@ Justin approved it on 2026-12-27 at 18:59 UTC: they tapped "Upload all of it" on
 - **Part 2**, the far view: `MechaDryDockFar.rbxmx` (16 models, `names-far.txt`) and `pictures-far/` (2). It gets pushed to this branch while part 1 runs. When
   part 1 is done, `git fetch` and look for it. If it isn't there yet, push the IDs of part 1, report, and end: part 2 then gets its own turn.
 
-**Only with Justin's own typed or tapped yes for these uploads. Without it, upload nothing and say so.** It changes nothing in any place: no edit, no save, no
+It changes nothing in any place: no edit, no save, no
 publish. This branch is never merged.
 
 1. `git fetch origin tmp/dry-dock-upload`, then unpack only that branch's `tmp-dry-dock-upload` into a fresh folder with `git archive`.
