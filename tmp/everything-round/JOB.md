@@ -485,6 +485,18 @@ Everything of section P stays as it is, with three differences:
 104. **Far mechs with the uploaded box:** level 1, Play, a bot at 600, 1,000 and 2,000 studs is there as boxes in its colors, and your own giant (`yardgiant`) shows its body to its pilot. The box
      loads (`ContentProvider`, no line in Output that names 113408896643110). At level 10 no box is seen.
 
+**Looks 105 to 107 came later** (2026-12-27, 19:35 UTC): the code needs f2e145eb in it (quick crate openings and the 54 new sounds). If `everything-q.rbxl` is built already, only step 3
+of section P comes again, without Studio.
+
+105. **Quick crate openings,** no Robux, test crates only: each of the six crates once on the PC, the Kingpin once skipped in the middle, ten Rustboxes at once. iPhone 14 upright and on its side,
+     one Kingpin each: the crate stays inside the picture (it stands farther away on an upright phone now, which nobody has seen), the grade's name and the part don't lie over each other. After
+     each: the hangar is as bright as before, no blur, the camera follows the pilot again, CLIMB IN is back, `Workspace.Terrain` has no attachment named Bolt or CratePrize left. Once with Reduced
+     Motion on (`GuiService` in the emulator, or skip it and say so).
+106. **Every sound loads:** for each file in `Shared.SoundFiles` a Sound with that ID gets `IsLoaded` = true within 20 seconds, no red line in Output. Six were still in Roblox's review at 19:03 UTC:
+     93166709075315, 115098849409008, 126015389525445, 94990065009712, 83964251010048, 97536399429892. List what doesn't load. One match with bots: music plays from the launch to the end
+     (`Arena` is playing in the SoundGroup Music, silent in the hangar), and the slider Music in the settings turns it down.
+107. **Silent menus:** hover and press ten buttons, open and close shop, settings and awards: no Sound starts (`Sound.Played` under SoundService and the screens).
+
 ## Report
 
 After A, after B and after C: what matched, what didn't, each red error with its script and line, what you skipped, and free memory before and in Play. For each thing
