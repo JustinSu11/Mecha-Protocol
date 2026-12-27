@@ -88,7 +88,7 @@ def ground(tiles, folder, look):
         paint = np.clip(pack_new.UNDER_SAND * np.sqrt(by * old / means["sand"]), 0, 1)
         colors[material] = np.round(enc(paint) * 255).astype(int).tolist()
         seen[material] = means[tile] * by
-        pictures[material] = dict(tile=f"{MAP}.Ground{tile.title()}", studs=pack_new.STUDS, level=tile == "cliff")
+        pictures[material] = dict(tile=f"{MAP}.Ground{tile.title()}", studs=pack_new.STUDS)
     stone = grade(pack_new.GRADE["rock"], np.mean(rock, 0) * 0.85) / (hx(pack_new.TODAY["rock"]) * pack_new.ROCK_TEXTURE)
     sand = means["sand"] / AFTER["ground"] / pack_new.TODAY_SAND
     return pictures, colors, seen, stone.tolist(), sand.tolist()
@@ -167,7 +167,7 @@ def main(look, plugin, baked, tiles, out):
 
     text = re.sub(r"material = Enum\.Material\.(\w+), color = Color3\.fromRGB\([^)]*\)", painted, text)
     shown = "".join(
-        f'\t\t{m} = {{ tile = "{p["tile"]}", studs = {p["studs"]}, level = {str(bool(p["level"])).lower()} }},\n' for m, p in sorted(pictures.items())
+        f'\t\t{m} = {{ tile = "{p["tile"]}", studs = {p["studs"]} }},\n' for m, p in sorted(pictures.items())
     )
     assert text.rstrip().endswith("}")
     text = text.rstrip()[:-1] + f"\tsmooth = true,\n\t-- make.luau puts the IDs in.\n\tpictures = {{\n{shown}\t}},\n}}\n"

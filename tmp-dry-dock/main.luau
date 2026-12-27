@@ -67,6 +67,8 @@ local function load()
 	for name, rock in read("rocks").models do
 		local look = Instance.new("SurfaceAppearance")
 		look.ColorMap, look.NormalMap = picture(`{MAP}.{name}Color`), picture(`{MAP}.{name}Normal`)
+		-- White is fully rough (Glow in src/shared/FxImages.luau). Without it, rocks close by shone like wet clay.
+		look.RoughnessMap = "rbxassetid://79931591872664"
 		rocks[name] = {}
 		for index, piece in rock.pieces do
 			local works, part = pcall(function()
@@ -205,6 +207,27 @@ local function recolor(folder): number
 			)
 			count += 1
 		end
+	end
+	return count
+end
+
+-- The ground's new pictures are redder than the old ones, so floors, drifts and the rims of the lifts, which show them in a color of
+-- their own, came out dark red. Measured in Studio on 12-27 next to the ground.
+local function lighter(folder): number
+	local count = 0
+	for _, part in folder:GetDescendants() do
+		if not part:IsA("MeshPart") or part.Transparency == 1 or not LOOSE[part.Material.Name] then
+			continue
+		end
+		local c = part.Color
+		if string.match(part.Name, "^LiftBank%d_earth$") then
+			part.Color = if c.R > 0.41 then Color3.fromRGB(154, 154, 152) else Color3.fromRGB(146, 146, 144)
+		elseif part.MaterialVariant ~= "ArenaStone" and not part:FindFirstChildOfClass("SurfaceAppearance") and c.R > c.G * 1.05 then
+			part.Color = Color3.new(coded(linear(c.R) * 1.35), coded(linear(c.G) * 1.5), coded(linear(c.B) * 1.5))
+		else
+			continue
+		end
+		count += 1
 	end
 	return count
 end
@@ -365,6 +388,7 @@ local function build()
 	local modules = ServerStorage.ScrapyardKit.Modules
 	-- The places come up anew in each break, so their templates get the new look, too.
 	say(`{recolor(arena.Landmarks) + recolor(modules)} parts in the new colors`)
+	say(`{lighter(arena) + lighter(modules)} floors, drifts and rims are lighter`)
 	say(`{newRocks(arena.Landmarks) + newRocks(modules)} new rocks`)
 	local layout = Instance.new("Model")
 	layout.Name = "Layout"

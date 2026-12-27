@@ -1080,8 +1080,8 @@ local function own()
 			variant.Name, variant.BaseMaterial = `YardTerrain{name}`, material
 			variant.Parent = MaterialService
 		end
-		-- Layers stay level only if the picture isn't turned from tile to tile.
-		variant.MaterialPattern = if look.level then Enum.MaterialPattern.Regular else Enum.MaterialPattern.Organic
+		-- "Organic" turns and mixes the picture, which took the cracks out of the salt and the tracks off the roads.
+		variant.MaterialPattern = Enum.MaterialPattern.Regular
 		variant.AlphaMode = Enum.AlphaMode.Opaque
 		variant.ColorMap, variant.NormalMap = `rbxassetid://{look.color}`, `rbxassetid://{look.normal}`
 		variant.RoughnessMap = `rbxassetid://{DIRT[3]}`
