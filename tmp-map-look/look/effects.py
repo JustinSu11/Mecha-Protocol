@@ -22,7 +22,7 @@ G = np.array(G)
 Z = G - np.nanmean(G, 1, keepdims=True)
 m = Z.mean(0)
 print("critics agree (correlation)", np.corrcoef(G)[0, 1].round(2) if len(G) > 1 else "-", "means", np.nanmean(G, 1).round(2))
-names = [f"look{i}" for i in range(n)] + ["TODAY", "PAINTED"][: len(m) - n]
+names = [f"look{i}" for i in range(n)] + (["TODAY", "PAINTED"] if len(m) - n < 3 else ["TRIAL without tiles", "WINNER 2 without tiles", "TODAY"])[: len(m) - n]
 for i in np.argsort(-m):
     print(names[i], G[:, i], [x[i] for x in L], {k: v for k, v in D[i].items()} if i < n and (np.argsort(-m).tolist().index(i) < 5) else "")
 X = []

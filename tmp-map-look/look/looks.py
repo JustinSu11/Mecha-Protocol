@@ -47,6 +47,71 @@ def aa(foot, size):
     return np.clip(1.6 - foot * 3.2 / size, 0, 1)  # a pattern smaller than a few pixels fades out, as mip maps do
 
 
+def rock_paint(k, p, f, n, c, over, H, r):
+    """The own color and the bumps of rock at the places p, which look along n and are f studs wide. `c` is the color of the ground
+    that lies on it, `over` how high it is over that ground, and `r` where it's rock at all."""
+    vn = lambda sx, sz, s: vnoise(p, sx, sx, sz, s)
+    one = lambda s, seed, z=None: vn(s, z or s, seed)
+    # ---------- rock
+    z = p[:, 2] + 10 * one(260, 61) + 3.2 * one(48, 62) + 0.9 * one(12, 63) * aa(f, 12)
+    rng = np.random.default_rng(k.get("seed", 4))
+    th = rng.choice([9, 13, 18, 26, 38, 52], 400, p=[0.16, 0.2, 0.22, 0.2, 0.14, 0.08])
+    ed = np.cumsum(th) - 900.0
+    j = np.searchsorted(ed, z)
+    tone = rng.integers(0, 3, 401)
+    shade = rng.normal(0, 0.10, 401).clip(-0.2, 0.2)
+    pal = np.array([hx(h) for h in k["rock"]])
+    mean = pal.mean(0)
+    pc = pal[tone]
+    pc = mean + (pc - mean) * k["strata"]
+    a = pc[j] * (1 + shade[j] * k["strata"])[:, None]
+    b = pc[j - 1] * (1 + shade[j - 1] * k["strata"])[:, None]
+    dz = z - ed[j - 1]
+    w = ease(dz / np.maximum(1.6, f * 1.5) + 0.0)[:, None]
+    rc = b * (1 - w) + a * w
+    fd_ = ease(0.5 + 0.8 * one(150, 65) + 0.5 * one(60, 66))
+    rc = rc + (mean * (1 + 0.10 * one(90, 67))[:, None] - rc) * (k["fade"] * fd_)[:, None]
+    under = np.clip(1 - dz / 2.6, 0, 1) * ease(1.8 - f / 2.0)
+    edge_near = np.clip(1 - np.abs(dz - 0.6) / 1.3, 0, 1) * aa(f, 3)
+    brk = ease(0.5 + 0.9 * one(44, 64))
+    rc = rc * (1 - k["seam"] * (edge_near * brk))[:, None]
+    H = np.where(r > 0.5, -edge_near * brk * 1.6, H)
+    bk = np.zeros(len(p), "f4")
+    jn = np.zeros(len(p), "f4")
+    pw = np.c_[p[:, 0] + 9 * one(34, 71) + 2.6 * one(9, 74), p[:, 1] + 9 * one(34, 72) + 2.6 * one(9, 75), z + 5 * one(24, 73)].astype("f4")
+    for sx, sz, wide, m in ((58, 95, 3.4, 1.0), (24, 20, 1.5, 0.75), (8.5, 6.5, 0.7, 0.5)):
+        q = cells(pw, sx, sx, sz, int(sx), 0.85)
+        e = q[:, 0] * min(sx, sz)
+        vis = aa(f, wide * 3.2)
+        wd = wide * np.clip(0.55 + 0.9 * vn(sx * 0.8, sz * 0.8, int(sx) + 5), 0.12, 1.6)
+        line = np.clip(1.25 - e / wd, 0, 1) * vis * ease(0.12 + 1.25 * vn(sx * 1.7, sz * 1.7, int(sx) + 1))
+        jn = np.maximum(jn, line * m)
+        bk += (q[:, 1] - 0.5) * 2 * m * aa(f, sx * 0.6)
+    rc = rc * (1 + k["blocks"] * bk)[:, None] * (1 - k["cracks"] * jn)[:, None]
+    gr = one(26, 81) * 0.5 * aa(f, 26) + one(7, 82) * 0.55 * aa(f, 7) + one(2.4, 83) * 0.5 * aa(f, 2.4)
+    rc = rc * (1 + k["rock_grain"] * gr)[:, None]
+    H = np.where(r > 0.5, H - jn * 2.2 + bk * 0.9 + gr * 0.55 * k["bump"], H)
+    if k["ledge"]:
+        prof = rng.normal(0, 1.0, 401).clip(-1.6, 1.6)
+        th_ = np.maximum(ed[np.minimum(j, 399)] - ed[j - 1], 1)
+        fr = dz / th_
+        step = prof[j - 1] * (1 - w[:, 0]) + prof[j] * w[:, 0]
+        H = np.where(r > 0.5, H + k["ledge"] * (step * 1.7 * aa(f, 5) - 3.2 * (fr - 0.45) ** 2 * np.minimum(th_ / 14, 1.6) * aa(f, 9)), H)
+        rc = rc * (1 - 0.22 * k["ledge"] * np.clip(1 - (1 - fr) * th_ / 3.5, 0, 1) * aa(f, 4) * brk)[:, None]
+    if k["varnish"]:
+        s = vn(13, 150, 91) * 0.6 + vn(34, 260, 92) * 0.7 + vn(5, 60, 93) * 0.3 * aa(f, 5)
+        m = ease(s * 0.9 + 0.05) * k["varnish"] * ease((0.7 - n[:, 2]) / 0.3)
+        rc = rc + (hx(k["varnish_color"]) * (1 + 0.1 * gr)[:, None] - rc) * m[:, None]
+    if over is not None and k["foot"]:
+        rc = rc * (1 - k["foot"] * np.exp(-over / 24))[:, None]
+    if over is not None and k["skirt"]:
+        sk = ease((9 + 9 * one(38, 96) + 4 * one(12, 97) - over) / 7) * k["skirt"]
+        rc = rc + (c - rc) * (sk * 0.75)[:, None]
+    up = ease((n[:, 2] + 0.12 * one(20, 95) - 0.72) / 0.16) * k["dust"]
+    rc = rc + (c * 1.12 - rc) * up[:, None]
+    return rc, H
+
+
 def paint(v, look, kinds=None):
     k = {**BASE, **look}
     g = v.mask("ground")
@@ -165,65 +230,8 @@ def paint(v, look, kinds=None):
         st = np.clip((0.42 - d) * 5, 0, 1) * keep * np.maximum(aa(f, 7), 0.35)
         c = c + (hx(k["tuft"]) * (0.7 + 0.9 * q[:, 1] * 4)[:, None].clip(0.6, 1.3) - c) * st[:, None]
         H += st * 1.5
-    # ---------- rock
-    z = p[:, 2] + 10 * one(260, 61) + 3.2 * one(48, 62) + 0.9 * one(12, 63) * aa(f, 12)
-    rng = np.random.default_rng(k.get("seed", 4))
-    th = rng.choice([9, 13, 18, 26, 38, 52], 400, p=[0.16, 0.2, 0.22, 0.2, 0.14, 0.08])
-    ed = np.cumsum(th) - 900.0
-    j = np.searchsorted(ed, z)
-    tone = rng.integers(0, 3, 401)
-    shade = rng.normal(0, 0.10, 401).clip(-0.2, 0.2)
-    pal = np.array([hx(h) for h in k["rock"]])
-    mean = pal.mean(0)
-    pc = pal[tone]
-    pc = mean + (pc - mean) * k["strata"]
-    a = pc[j] * (1 + shade[j] * k["strata"])[:, None]
-    b = pc[j - 1] * (1 + shade[j - 1] * k["strata"])[:, None]
-    dz = z - ed[j - 1]
-    w = ease(dz / np.maximum(1.6, f * 1.5) + 0.0)[:, None]
-    rc = b * (1 - w) + a * w
-    fd_ = ease(0.5 + 0.8 * one(150, 65) + 0.5 * one(60, 66))
-    rc = rc + (mean * (1 + 0.10 * one(90, 67))[:, None] - rc) * (k["fade"] * fd_)[:, None]
-    under = np.clip(1 - dz / 2.6, 0, 1) * ease(1.8 - f / 2.0)
-    edge_near = np.clip(1 - np.abs(dz - 0.6) / 1.3, 0, 1) * aa(f, 3)
-    brk = ease(0.5 + 0.9 * one(44, 64))
-    rc = rc * (1 - k["seam"] * (edge_near * brk))[:, None]
-    H = np.where(r > 0.5, -edge_near * brk * 1.6, H)
-    bk = np.zeros(len(i), "f4")
-    jn = np.zeros(len(i), "f4")
-    pw = np.c_[p[:, 0] + 9 * one(34, 71) + 2.6 * one(9, 74), p[:, 1] + 9 * one(34, 72) + 2.6 * one(9, 75), z + 5 * one(24, 73)].astype("f4")
-    for sx, sz, wide, m in ((58, 95, 3.4, 1.0), (24, 20, 1.5, 0.75), (8.5, 6.5, 0.7, 0.5)):
-        q = cells(pw, sx, sx, sz, int(sx), 0.85)
-        e = q[:, 0] * min(sx, sz)
-        vis = aa(f, wide * 3.2)
-        wd = wide * np.clip(0.55 + 0.9 * vn(sx * 0.8, sz * 0.8, int(sx) + 5), 0.12, 1.6)
-        line = np.clip(1.25 - e / wd, 0, 1) * vis * ease(0.12 + 1.25 * vn(sx * 1.7, sz * 1.7, int(sx) + 1))
-        jn = np.maximum(jn, line * m)
-        bk += (q[:, 1] - 0.5) * 2 * m * aa(f, sx * 0.6)
-    rc = rc * (1 + k["blocks"] * bk)[:, None] * (1 - k["cracks"] * jn)[:, None]
-    gr = one(26, 81) * 0.5 * aa(f, 26) + one(7, 82) * 0.55 * aa(f, 7) + one(2.4, 83) * 0.5 * aa(f, 2.4)
-    rc = rc * (1 + k["rock_grain"] * gr)[:, None]
-    H = np.where(r > 0.5, H - jn * 2.2 + bk * 0.9 + gr * 0.55 * k["bump"], H)
-    if k["ledge"]:
-        prof = rng.normal(0, 1.0, 401).clip(-1.6, 1.6)
-        th_ = np.maximum(ed[np.minimum(j, 399)] - ed[j - 1], 1)
-        fr = dz / th_
-        step = prof[j - 1] * (1 - w[:, 0]) + prof[j] * w[:, 0]
-        H = np.where(r > 0.5, H + k["ledge"] * (step * 1.7 * aa(f, 5) - 3.2 * (fr - 0.45) ** 2 * np.minimum(th_ / 14, 1.6) * aa(f, 9)), H)
-        rc = rc * (1 - 0.22 * k["ledge"] * np.clip(1 - (1 - fr) * th_ / 3.5, 0, 1) * aa(f, 4) * brk)[:, None]
-    if k["varnish"]:
-        s = vn(13, 150, 91) * 0.6 + vn(34, 260, 92) * 0.7 + vn(5, 60, 93) * 0.3 * aa(f, 5)
-        m = ease(s * 0.9 + 0.05) * k["varnish"] * ease((0.7 - n[:, 2]) / 0.3)
-        rc = rc + (hx(k["varnish_color"]) * (1 + 0.1 * gr)[:, None] - rc) * m[:, None]
-    if v.low is not None and k["foot"]:
-        o = np.maximum(p[:, 2] - v.low.ravel()[i], 0)
-        rc = rc * (1 - k["foot"] * np.exp(-o / 24))[:, None]
-    if k["skirt"]:
-        o = np.maximum(p[:, 2] - v.low.ravel()[i], 0)
-        sk = ease((9 + 9 * one(38, 96) + 4 * one(12, 97) - o) / 7) * k["skirt"]
-        rc = rc + (c - rc) * (sk * 0.75)[:, None]
-    up = ease((n[:, 2] + 0.12 * one(20, 95) - 0.72) / 0.16) * k["dust"]
-    rc = rc + (c * 1.12 - rc) * up[:, None]
+    over = None if v.low is None else np.maximum(p[:, 2] - v.low.ravel()[i], 0)
+    rc, H = rock_paint(k, p, f, n, c, over, H, r)
     m = r[:, None]
     out = c * (1 - m) + rc * m
     D = v.D.copy().reshape(-1, 3)

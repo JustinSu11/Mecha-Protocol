@@ -6,7 +6,7 @@ Tries dozens of looks for sand and rock on the real Roblox pictures of a map, wi
 apart. `looks.py` then paints sand, salt, stones and rock from numbers, `stage.py` lights them the way Roblox does (fitted to today's Roblox pictures, off by
 about 18 of 255) and puts them into the Roblox picture. Buildings, wrecks, signs and mechs stay as Roblox shows them.
 
-**What it can't show:** new shapes, and how a picture repeats when Roblox lays it as tiles. So the winner still has to win in Roblox.
+**What it can't show:** new shapes. The winner still has to win in Roblox.
 
 ## Run it
 
@@ -24,6 +24,7 @@ about 18 of 255) and puts them into the Roblox picture. Buildings, wrecks, signs
 |---|---|---|---|
 | round 1, two critics | 5.8 | 3.5 | 2.0 |
 | round 2, two critics | 5.8 | 3.0 | not shown |
+| round 3, two critics, as tiles | 5.3 (5.0 without tiles) | 3.0 | not shown |
 
 These grades are for small pictures, and only the order counts. They aren't the grades of the full critic.
 
@@ -35,6 +36,19 @@ These grades are for small pictures, and only the order counts. They aren't the 
 - **For Roblox take `trial.json`:** the winner with pink sand. The winner's mauve sand is less pink than the picture that Justin approved
   ([dry_dock.jpg](../../docs/maps/approved/dry_dock.jpg)), and the critics graded pink and mauve the same (5.5 and 5.5, 4.9 and 4.9). This exact pink hasn't been
   graded yet.
+
+- **Repeating doesn't hurt** (round 3): 240-stud tiles got 5.3, the same look without tiles 5.0. Borders that mix over 84 studs hurt (-0.4), more salt (34%) and
+  deeper cracks help (+0.3, +0.2). `roblox.json` has these choices.
+
+## From the look to Roblox
+
+Roblox's ground materials only take uploaded pictures. A picture from memory or a file of the PC shows nothing there, which also made the painted ground of round 10
+flat. Meshes do take pictures from memory, so the test lays thin meshes over the ground that the camera sees.
+
+1. `ground_tiles.py roblox.json <folder>` makes the seven repeating pictures with their bumps.
+2. `bake_rocks.py trial.json <atlases of paint.py> <rocks.npz,own.npz> <folder>` paints all rocks, with bumps (5 minutes).
+3. `../new-look/new_map.py` changes where salt, gravel and sand lie, `../new-look/pack_new.py` packs the rest, and `lune run ../new-look/try_new.luau <file>` tries it.
+4. `NewLook.luau` lists its commands at the top. The steps on the PC: `JOB11.md` on the branch `tmp/new-look-pack`.
 
 References: Crossout's canyon (cx-09, cx-05), World of Tanks (wot-07, wot-02), Wreckfest 2 (wf-04), Mecha BREAK (mb-00). Their pages are in
 [SOURCES.txt](../../models/map/arenas/critic/SOURCES.txt).
