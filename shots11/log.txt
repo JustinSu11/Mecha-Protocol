@@ -10,3 +10,6 @@ MAPLOOK OK dry_dock view lift16, 7 s
 NEWLOOK OK ground: 148250 squares in 650 sheets, 19 s
 MAPLOOK OK dry_dock view hero, 7 s
 NEWLOOK OK ground: 116030 squares in 357 sheets, 10 s
+(no WRONG line, but the ground sheets were drawn beside their place: 357 sheets in hero, 220.3 studs off on average, 681.0 at most)
+hero-TEST-moved: each sheet moved by minus the middle of its own corners, in memory, plugin unchanged
+hero-TEST-moved-lift1pct: the same, and the sheets scaled by 0.99 around the camera
