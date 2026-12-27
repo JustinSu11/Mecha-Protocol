@@ -16,10 +16,12 @@ from draw import METER, Y, along
 # moss on its flat tops.
 KINDS = {
     # Four tints and no more: each is a mesh or two of the landmark, and a model has at most 12.
-    "foot": dict(code="#65449a", rough=0.3),
-    "violet": dict(code="#a87cd8", rough=0.3),
-    "pink": dict(code="#d09ee4", rough=0.3),
-    "pale": dict(code="#e2c0ec", rough=0.3),
+    # Upper lilac tones (85th percentile) in docs/maps/approved/crevasse.jpg were
+    # 224/174/255 against 199/173/226 in the eighth hero view. Keep the tips pink.
+    "foot": dict(code="#8055ad", rough=0.3),
+    "violet": dict(code="#bb87ec", rough=0.3),
+    "pink": dict(code="#e5a6f5", rough=0.3),
+    "pale": dict(code="#f1cbff", rough=0.3),
     # "bed" is rock of its own color in Roblox too, so it shows no shine.
     "bed": dict(code="#597d72", rough=0.95),
 }
@@ -96,15 +98,21 @@ def crystal(w, base, way, long, thick, kinds=LIGHT, cap="chisel", solid=True, sn
             else:  # the bright edge, which fades into the dark foot
                 kind = "pale" if tone >= 2 else kinds[tone + 2]
             mesh(w, kind, [a, b, c, d], triangles)
-    if long > 110:  # growth lines: thin steps that stand out of its faces
-        for t in (r.uniform(0.18, 0.24), r.uniform(0.34, 0.4), r.uniform(0.5, 0.56)):
-            out = (0.92 + (wide - 0.92) * t / step) * 1.035
+    if long > 110:
+        # Broken growth seams on single facets. Sample all three levels as before
+        # so the following shards and their solid shapes keep the same random sequence.
+        for t in (r.uniform(0.15, 0.25), r.uniform(0.29, 0.41), r.uniform(0.46, 0.55)):
+            scale = lambda h: at_(h)[1] * 1.003
             for i in range(1, 12, 2):
                 if r.random() < 0.7:
-                    p, q = ring[i] * out, ring[(i + 1) % 12] * out
-                    rise = r.uniform(-0.012, 0.012)
-                    quad = [place(p, t), place(q, t + rise), place(q * 0.975, t + rise + 0.012), place(p * 0.975, t + 0.012)]
-                    mesh(w, kinds[3 if t < 0.3 else 4], quad, [(0, 1, 2), (0, 2, 3)])
+                    rise = r.uniform(-0.034, 0.034)
+                    if abs(rise) < 0.018:
+                        continue
+                    p, q = ring[i], ring[(i + 1) % 12]
+                    end = t + rise
+                    seam = [place(p * scale(t), t), place(q * scale(end), end),
+                            place(p * scale(t + 0.009), t + 0.009)]
+                    mesh(w, kinds[3 if t < 0.3 else 4], seam, [(0, 1, 2)])
     if cap == "chisel" and long > 110:  # a second, lower point beside the tip
         side = u * r.choice((-1, 1))
         splinter(w, base + way * (long * 0.74) + side * thick * 0.55, way + side * 0.12, long * 0.2, thick * 0.34, high)
