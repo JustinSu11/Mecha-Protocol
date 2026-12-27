@@ -617,8 +617,10 @@ return function(
 		for _, thing in things do
 			local over = model:GetPivot() * Vector3.new(thing.at[1], 500, thing.at[3])
 			local hit = workspace:Raycast(over, Vector3.yAxis * -1000, ground)
+				-- The Caldera's needle stands in a crater, and some of its steam vents lie on hills more than 500 studs above it.
+				or workspace:Raycast(over + Vector3.yAxis * 2500, Vector3.yAxis * -4000, ground)
 			assert(hit, `There is no ground under a {thing.piece} of the {model.Name}`)
-			thing.at[2] += 500 - hit.Distance
+			thing.at[2] += hit.Position.Y - model:GetPivot().Position.Y
 		end
 		small.Value = HttpService:JSONEncode(things)
 	end

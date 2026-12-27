@@ -11,6 +11,8 @@ place, only our own temporary files deleted. **Start only when `tmp-map-look/REA
   `lift0`. Slag Works also `lift5`, `lift21`, `lift23`, and The Crevasse `lift17`, `lift22`, `lift27`.
 - **One more picture of each map from outside of the stands:** after `air`, move the camera 3,000 studs further back and 1,500 studs lower, look at the same
   point, picture `shots10/<map>-behind.jpg`. It shows the rocks behind the stadium. They must stand on the plain and not float.
+- **The Caldera comes last, with a repaired pack** (02:55 UTC, a steam vent on a hill found no ground). Close our window after The Crevasse, put the new
+  `MapLook_caldera.rbxmx` in, open our window again and build it.
 - Check every name against its picture before you push. Push after each map, while the next one builds.
 - Look for: anything white, black or floating, a checkerboard, a missing mesh, a mech in the ground, dark spots in rows. Report it with the picture and the spot.
 - At the end the file `tmp-map-look/CLOSED10`, one line as in step 9.

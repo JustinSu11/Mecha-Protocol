@@ -135,7 +135,8 @@ local Workspace = service(root, {
 	end,
 	Raycast = function(_, from)
 		local tall = height(from)
-		return if tall then { Position = V(from.X, tall, from.Z), Distance = from.Y - tall, Normal = V(0, 1, 0), Material = roblox.Enum.Material.Sand } else nil
+		-- A ray that starts in the ground doesn't hit it.
+		return if tall and from.Y >= tall then { Position = V(from.X, tall, from.Z), Distance = from.Y - tall, Normal = V(0, 1, 0), Material = roblox.Enum.Material.Sand } else nil
 	end,
 	GetPartBoundsInRadius = function() return {} end,
 	GetPartBoundsInBox = function(_, frame, size, params)
