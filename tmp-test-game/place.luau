@@ -85,9 +85,11 @@ do
 		table.insert(problems, name .. " is missing")
 	end
 end
--- The first arena stands in for Dry Dock, so it must not say that it is The Mechyard.
-if kind == "map" and yard and yard:FindFirstChild("Arena") then
-	yard.Arena:SetAttribute("Map", nil)
+-- Players have to end up on the map that the loading screen names.
+local arena = yard and yard:FindFirstChild("Arena")
+local own = if arena then arena:GetAttribute("Map") or "Mechyard" else "no arena"
+if own ~= (if kind == "map" then "DryDock" else "Mechyard") then
+	table.insert(problems, `this file's arena is {own}, which is wrong for a {kind}`)
 end
 fs.writeFile(outPath, roblox.serializePlace(map))
 print("wrote", outPath, kind)

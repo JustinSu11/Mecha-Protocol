@@ -13,8 +13,9 @@ for a way around it: report it.
 
 1. `rojo build default.project.json -o ../code-test.rbxl` on this branch.
 2. The map file is `everything-p-map.rbxl` of the dress rehearsal (section P), with the new arena and the new hangar in it.
-   `lune run tmp-test-game/place.luau ../everything-p-map.rbxl ../code-test.rbxl ../test-hangar.rbxl hangar`, then the same
-   with `../test-drydock.rbxl map`. Both hold the same arena: Dry Dock isn't finished, so the first arena stands in for it.
+   `lune run tmp-test-game/place.luau ../everything-p-map.rbxl ../code-test.rbxl ../test-hangar.rbxl hangar`, then
+   `lune run tmp-test-game/place.luau ../dry-dock.rbxl ../code-test.rbxl ../test-drydock.rbxl map`. `dry-dock.rbxl` is Dry Dock's own place, from the
+   thread that made the map. The step stops if a file has the wrong arena.
    Nothing about its look gets judged here.
 3. **Write down the size of both files in MB.** Roblox takes places up to
    [100 MB](https://create.roblox.com/docs/projects/place-files). If one is larger, stop and report what makes it large.
