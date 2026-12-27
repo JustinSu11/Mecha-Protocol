@@ -45,10 +45,11 @@ local PUSH_IN, PUSH_ALONE, DRIFT, DRIFTS = 4.5, 1.6, 2.2, 1.1
 -- The grade's name comes down from this size and hits when the part does. How long that takes, and how it settles.
 local STAMP, STAMP_FALLS, STAMP_DEEP, STAMP_SETTLES = 2.1, 0.1, 0.9, 0.16
 -- When the crate bursts, the camera looks this far above the middle of the crate, in studs. So the part has the upper half of
--- the screen and the crate its lower edge, with room for the name between them.
-local LOOK_UP = 16
+-- the screen, with room for its name below, and the open crate is out of the picture. Half a crate behind the plate at the lower
+-- edge looked cut off.
+local LOOK_UP = 19
 -- How far above the pad the middle of the part ends up over a crate's edge, and how far in front of it, toward the player.
-local PRIZE_UP, PRIZE_FRONT = 17, 5
+local PRIZE_UP, PRIZE_FRONT = 20, 5
 -- The part fills at most this share of the width of an upright phone.
 local PRIZE_FILLS = 0.86
 -- After this many seconds a lid that flew off is out of sight.
