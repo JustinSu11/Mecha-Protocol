@@ -4,7 +4,7 @@ How they are built follows the usual stylized low-poly game tree: a tapered trun
 limbs, and the crown as several noisy clumps of different size with leaf tufts that break the outline, never balls.
 Searched 2026-12-24: https://blenderartists.org/t/improving-the-structure-of-my-low-poly-trees/1653723.md (thread on
 trunk and crown structure), https://devforum.roblox.com/t/feedback-for-stylised-trees-2/2781952 (Roblox feedback).
-The coral on the dried-out sea follows staghorn coral, whose branches fork again and again and have pale tips
+The coral on the dried-out sea follows staghorn coral, whose thick branches fork and end in pale tips
 (https://www.nationalgeographic.com/animals/invertebrates/facts/staghorn-coral), and the tables of its relatives.
 
 KINDS[kind] = [fn, ...]; fn() -> [(role, bpy mesh)], one mesh per role ("wood", "leaf", "leaf2", "snow"), base at z = 0,
@@ -481,121 +481,127 @@ def crystals(seed, height, count, spread=1.0, lean_by=1.0, arc=TAU):
 def rubble(t, H):
     """Broken pieces of coral at the foot of a living one: a few short lengths of branch that lie in the sand."""
     r = t.r
-    t.clump("leaf2", (0, 0, -H * 0.08), (H * 0.15, H * 0.13, H * 0.09), tufts=0)
-    for i in range(6):
-        a = TAU * i / 6 + r.uniform(-0.5, 0.5)
-        foot = Vector((math.cos(a), math.sin(a), 0)) * H * r.uniform(0.2, 0.46) + Vector((0, 0, H * 0.012))
+    for i in range(4):
+        a = TAU * i / 4 + r.uniform(-0.5, 0.5)
+        foot = Vector((math.cos(a), math.sin(a), 0)) * H * r.uniform(0.34, 0.52) + Vector((0, 0, H * 0.015))
         turned = r.uniform(0, TAU)
-        way = Vector((math.cos(turned), math.sin(turned), r.uniform(-0.05, 0.25))).normalized()
-        long, thick = H * r.uniform(0.09, 0.2), H * r.uniform(0.025, 0.042)
-        role = ("leaf", "leaf2", "leaf3")[i % 3]
-        t.tube([foot, foot + way * long * 0.5, foot + way * long], [thick, thick * 0.9, thick * 0.65], 5, role=role)
+        way = Vector((math.cos(turned), math.sin(turned), r.uniform(-0.05, 0.2))).normalized()
+        long, thick = H * r.uniform(0.12, 0.2), H * r.uniform(0.04, 0.055)
+        t.tube([foot, foot + way * long * 0.5, foot + way * long], [thick, thick * 0.95, thick * 0.7], 6, role=("leaf", "leaf2")[i % 2])
 
 
-def coral_limb(t, H, path, thick, thin):
-    """One smooth, tapering branch of coral with a rounded end. Its color changes softly from the foot over the middle to
-    the tip. `path` is its bends, `thick` and `thin` its radius at both ends."""
-    r = t.r
-    points = []
-    for a, b in zip(path, path[1:]):
-        for k in range(2):
-            points.append(a.lerp(b, k / 2))
-    points.append(path[-1])
-    radii = [(thick + (thin - thick) * i / (len(points) - 1)) * r.uniform(0.95, 1.07) for i in range(len(points))]
-    role = lambda p: "leaf2" if p.z < H * 0.3 else "leaf" if p.z < H * 0.7 else "leaf3"
+# Where along a branch, from its foot to its tip, the color changes: only the last 15% are pale.
+BANDS = ((0.3, "leaf2"), (0.62, "leaf"), (0.85, "wood"), (2.0, "leaf3"))
+
+
+def band(share):
+    return next(role for upto, role in BANDS if share < upto)
+
+
+def coral_limb(t, path, radii, shares, sides=7, end=True):
+    """One thick branch of coral. `shares` says for each of its points how far it is from the foot to the tip, which gives its
+    color. With `end` it closes in a round, knobbly tip."""
+    points, wide, along = [path[0]], [radii[0]], [shares[0]]
+    for k in range(len(path) - 1):
+        cuts = {0.5, 1.0}
+        for edge, _ in BANDS[:-1]:  # the color changes at the same share on every branch
+            if shares[k] < edge < shares[k + 1]:
+                cuts.add((edge - shares[k]) / (shares[k + 1] - shares[k]))
+        for c in sorted(cuts):
+            points.append(path[k].lerp(path[k + 1], c))
+            wide.append(radii[k] + (radii[k + 1] - radii[k]) * c)
+            along.append(shares[k] + (shares[k + 1] - shares[k]) * c)
     start = 0
     for i in range(1, len(points)):
         last = i == len(points) - 1
-        if last or role(points[i]) != role(points[start]):
-            run, wide = points[start : i + 1], radii[start : i + 1]
-            if last:  # a round end: two more rings that close in
+        role = band((along[i - 1] + along[i]) / 2)
+        if last or band((along[i] + along[i + 1]) / 2) != role:
+            run, rad = points[start : i + 1], wide[start : i + 1]
+            if last and end:  # a round end, a little swollen
                 way = (points[-1] - points[-2]).normalized()
-                run = [*run, run[-1] + way * wide[-1] * 0.7, run[-1] + way * wide[-1] * 1.1]
-                wide = [*wide, wide[-1] * 0.78, wide[-1] * 0.36]
-            t.tube(run, wide, 7, role=role(points[start]), tip=last)
+                run = [*run, run[-1] + way * rad[-1] * 0.55, run[-1] + way * rad[-1] * 0.92]
+                rad = [*rad[:-1], rad[-1] * 1.04, rad[-1] * 0.84, rad[-1] * 0.45]
+            t.tube(run, rad, sides, role=role, tip=False)
             start = i
 
 
-def coral_branches(t, H, start, way, long, thick, left, flat=None):
-    """A branch that forks `left` more times and keeps turning upward."""
+def antler(t, H, start, way, long, thick, share, left):
+    """A branch of staghorn coral: thick, bent upward, with stubby knobs, and forked `left` more times."""
     r = t.r
-    bend = Vector((r.uniform(-0.3, 0.3), r.uniform(-0.3, 0.3), 0.35))
+    bend = Vector((r.uniform(-0.25, 0.25), r.uniform(-0.25, 0.25), 0.55))
     elbow = start + way * long * 0.5
-    end = elbow + (way + bend).normalized() * long * 0.5
-    coral_limb(t, H, [start, elbow, end], thick, thick * 0.74)
+    up = (way + bend).normalized()
+    end = elbow + up * long * 0.55
+    step = (1.0 - share) / (left + 1)
+    thin = thick * (0.78 if left else 0.8)
+    coral_limb(t, [start, elbow, end], [thick, thick * 0.88, thin], [share, share + step / 2, share + step], end=not left)
+    side = Matrix.Rotation(r.uniform(0, TAU), 3, up) @ up.orthogonal().normalized()
+    for k, at in enumerate((elbow, elbow.lerp(end, 0.55))):  # knobs
+        out = (side * (1 if k else -1) + Vector((0, 0, 0.7))).normalized()
+        size = thick * r.uniform(0.36, 0.48)
+        here = share + step * (0.5 + 0.28 * k)
+        coral_limb(t, [at + out * thick * 0.4, at + out * (thick + size * 1.1)], [size, size * 0.85], [here, here + 0.06], sides=5)
     if not left:
         return
-    side = Matrix.Rotation(r.uniform(0, TAU), 3, way) @ way.orthogonal().normalized()
     for s in (-1, 1):
-        next_way = (way + bend * 0.5 + side * s * r.uniform(0.5, 0.8)).normalized()
-        coral_branches(t, H, end, next_way, long * r.uniform(0.64, 0.8), thick * 0.72, left - 1)
+        next_way = (up * 0.75 + side * s * r.uniform(0.6, 0.85)).normalized()
+        antler(t, H, end, next_way, long * r.uniform(0.66, 0.82), thin, share + step, left - 1)
 
 
 def staghorn(seed, height, stems, lean=0.0):
-    """Coral that forks again and again, sunk a tenth into the sand."""
+    """A thicket of staghorn coral: thick branches from one broad foot that fork and end in round tips."""
 
     def make():
         t = Tree(seed)
         r, H = t.r, height
         rubble(t, H)
-        foot = Vector((0, 0, -H * 0.1))
-        coral_limb(t, H, [foot, Vector((0, 0, H * 0.1))], H * 0.15, H * 0.12)
+        coral_limb(t, [Vector((0, 0, -H * 0.1)), Vector((0, 0, H * 0.09))], [H * 0.2, H * 0.14], [0.0, 0.1], sides=9, end=False)
         for i in range(stems):
             around = TAU * i / stems + r.uniform(-0.3, 0.3)
-            out = r.uniform(0.45, 0.85)
-            way = Vector((math.cos(around) * out + lean, math.sin(around) * out, r.uniform(0.8, 1.2))).normalized()
-            coral_branches(t, H, Vector((0, 0, H * 0.03)), way, H * r.uniform(0.42, 0.56), H * 0.092, 2)
-        return t.meshes()
-
-    return make
-
-
-def fingers(seed, height, stems):
-    """Coral of thick fingers that rise from one foot, each forked once."""
-
-    def make():
-        t = Tree(seed)
-        r, H = t.r, height
-        rubble(t, H)
-        for i in range(stems):
-            around, far = i * 2.4 + r.uniform(-0.3, 0.3), math.sqrt((i + 0.4) / stems)
-            out = Vector((math.cos(around), math.sin(around), 0))
-            long = H * (0.9 - 0.45 * far) * r.uniform(0.85, 1.1)
-            foot = out * H * 0.22 * far - Vector((0, 0, H * 0.1))
-            way = (out * far * 0.5 + Vector((0, 0, 1))).normalized()
-            coral_branches(t, H, foot, way, long * 0.7, H * 0.095, 1)
+            out = r.uniform(0.55, 1.0)
+            way = Vector((math.cos(around) * out + lean, math.sin(around) * out, r.uniform(0.65, 1.15))).normalized()
+            foot = Vector((math.cos(around) * H * 0.07, math.sin(around) * H * 0.07, H * 0.03))
+            antler(t, H, foot, way, H * r.uniform(0.44, 0.56), H * 0.09, 0.08, 1)
         return t.meshes()
 
     return make
 
 
 def fan(seed, height, stems):
-    """A sea fan: a net of thin branches in one plane, with holes between them, on a short thick foot."""
+    """A sea fan: one thick wavy sheet with a scalloped rim on a short foot, and ribs that stand out of both its sides."""
 
     def make():
         t = Tree(seed)
         r, H = t.r, height
         rubble(t, H)
-        neck = Vector((0, 0, H * 0.14))
-        coral_limb(t, H, [Vector((0, 0, -H * 0.1)), neck], H * 0.1, H * 0.07)
-        ribs, rings = 2 * stems + 3, 4
-        net = []
-        for i in range(ribs):
-            a = -1.15 + 2.3 * i / (ribs - 1)
-            reach = H * (0.9 - 0.13 * abs(a)) * r.uniform(0.85, 1.08)
-            rib = [neck]
-            for k in range(1, rings + 1):
-                far = reach * k / rings
-                x = math.sin(a) * far * 1.08 + r.uniform(-0.03, 0.03) * H
-                z = neck.z + math.cos(a) * far + r.uniform(-0.03, 0.03) * H
-                rib.append(Vector((x, H * 0.16 * (x / H) ** 2 - H * 0.06 * (z / H) ** 2, z)))
-            net.append(rib)
-            for k in range(rings):
-                coral_limb(t, H, [rib[k], rib[k + 1]], H * (0.047 - 0.007 * k), H * (0.041 - 0.007 * k))
-        for i in range(ribs - 1):
-            for k in range(1, rings + 1):
-                a, b = net[i][k], net[i + 1][k - (i + k) % 2]
-                coral_limb(t, H, [a, a.lerp(b, 0.5) + Vector((0, 0, H * 0.025)), b], H * 0.02, H * 0.018)
+        neck = Vector((0, 0, H * 0.12))
+        coral_limb(t, [Vector((0, 0, -H * 0.1)), neck], [H * 0.16, H * 0.11], [0.0, 0.2], sides=9, end=False)
+        across, up = 6 * stems + 1, 8
+        reach = [H * 0.86 * (1 - 0.12 * abs(2 * i / (across - 1) - 1) ** 2) * (1.0 if i % 3 else 0.9) * r.uniform(0.9, 1.08) for i in range(across)]
+
+        def at(i, k, out):
+            a = -1.25 + 2.5 * i / (across - 1)
+            far = reach[i] * k / up
+            x, z = math.sin(a) * far, neck.z + math.cos(a) * far
+            wave = H * 0.07 * math.sin(x / H * 6.0) * k / up
+            thick = H * 0.04 * (1 - 0.45 * k / up)
+            return Vector((x, wave + out * thick, z))
+
+        for k in range(up):
+            role = band((k + 0.5) / up)
+            verts = [at(i, j, side) for side in (-1, 1) for j in (k, k + 1) for i in range(across)]
+            n, faces = across, []
+            for i in range(across - 1):
+                faces.append([i, i + 1, n + i + 1, n + i])
+                faces.append([2 * n + i + 1, 2 * n + i, 3 * n + i, 3 * n + i + 1])
+                if k == up - 1:
+                    faces.append([n + i, n + i + 1, 3 * n + i + 1, 3 * n + i])
+            faces += [[0, n, 3 * n, 2 * n], [n - 1, 3 * n - 1, 4 * n - 1, 2 * n - 1]]
+            t.add(role, verts, faces)
+        for i in range(2, across - 1, 4):
+            for side in (-1, 1):
+                path = [at(i, k, side * 1.0) for k in (0, 2, 4, 6, 8)]
+                coral_limb(t, path, [H * (0.05 - 0.005 * k) for k in range(5)], [0.1, 0.33, 0.55, 0.77, 0.98], sides=5)
         return t.meshes()
 
     return make
@@ -767,7 +773,7 @@ def brain(seed, radius):
         faces = [[v.index for v in f.verts] for f in bm.faces]
         bm.free()
         t.add("leaf2", points, faces)
-        for i in range(24):
+        for i in range(20):
             # start points spread evenly, then each ridge meanders on its way
             high = 1 - 1.05 * (i + 0.5) / 24
             a = i * 2.4
@@ -783,8 +789,9 @@ def brain(seed, radius):
                 if u.z < -0.1:
                     break
             if len(path) > 2:
-                wide = [R * 0.095 * (0.45 if k in (0, len(path) - 1) else 1) for k in range(len(path))]
-                t.tube(path, wide, 6, role="leaf" if i % 3 else "leaf3")
+                wide = [R * 0.12 * (0.45 if k in (0, len(path) - 1) else 1) for k in range(len(path))]
+                top = sum(p.z for p in path) / len(path) / (R * 0.82)
+                t.tube(path, wide, 6, role="leaf3" if top > 0.9 else "wood" if top > 0.52 else "leaf")
         return t.meshes(round_leaves=True)
 
     return make
@@ -951,9 +958,9 @@ KINDS = {
     ],
     # The first three are coral, that groves take. The others lie out on the open floor (wreckage() in open_ground.py).
     "coral": [
-        together(staghorn(5, 70, 4), brain(2, 19), (34, -20)),
-        together(brain(8, 27), fingers(23, 44, 6), (-38, 18)),
-        together(fan(14, 56, 3), brain(6, 17), (28, 24)),
+        together(staghorn(5, 66, 6), brain(2, 17), (38, -24)),
+        together(brain(8, 27), staghorn(23, 44, 5), (-42, 20)),
+        together(fan(14, 58, 3), brain(6, 19), (30, 26)),
         ribs(31, 17),
         plates(47, 16),
     ],
@@ -962,9 +969,8 @@ KINDS = {
 _autumn = [("#b5592a", "#d08a3e"), ("#8f3530", "#b5523c"), ("#b8943a", "#d8b458")]
 # A fifth duller than the landmark's, so the one in the middle stays special.
 _crystal = [("#c99be4", "#ae80d8"), ("#d8a2dc", "#bc86d4"), ("#b9a0e8", "#9e84da")]
-# Bone, dusty rose and faded orange, each as (middle, foot, tip) of one soft gradient.
-# (middle, foot, tips): a dark foot and light tips, or a colony is one flat shape.
-_coral = [("#b0806a", "#684640", "#e8c8b4"), ("#ac6264", "#663840", "#e4a8a0"), ("#bc7450", "#6e4034", "#eab894")]
+# Deep raspberry, orange or rose red at the foot to a warm pale peach at the tips, each as (body, foot, tips, upper).
+_coral = [("#b02a55", "#76163c", "#ffc9a2", "#dc5266"), ("#cc5520", "#8c2e12", "#ffd29c", "#ec8438"), ("#b83a70", "#7c1c50", "#ffc4a6", "#de6678")]
 _green = [("#3d6a28", "#54933a", "#81b650"), ("#346238", "#468543", "#6da44e")]
 COLORS = {
     "autumn": {"wood": "#6b4330", "leaf": _autumn[0][0], "leaf2": _autumn[0][1], "leaves": _autumn},
@@ -987,7 +993,7 @@ def tints(kind):
     """The colors that a tree of this kind can have: for each choice, a color for every role."""
     colors = {role: color for role, color in COLORS[kind].items() if role != "leaves"}
     leaves = COLORS[kind].get("leaves", [])
-    return [dict(colors, **dict(zip(("leaf", "leaf2", "leaf3"), greens))) for greens in leaves] or [colors]
+    return [dict(colors, **dict(zip(("leaf", "leaf2", "leaf3", "wood"), greens))) for greens in leaves] or [colors]
 
 
 def grove(x, y):

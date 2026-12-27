@@ -355,6 +355,9 @@ local function build()
 	cars(looks)
 	say(`{wrecks.kit()} kinds of wrecks, {wrecks.small()} small things, {wrecks.landmarks(yard)} pieces`)
 	wrecks.trails(yard) -- takes those of the first arena away: these maps have stops of their own on the ways
+	if HERE:FindFirstChild("dry_dock_horizon") then
+		say(require(HERE.dry_dock_horizon)(arena, meshes.HorizonTalus))
+	end
 	local layout = Instance.new("Model")
 	layout.Name = "Layout"
 	layout:SetAttribute("Sky", "Clear")
