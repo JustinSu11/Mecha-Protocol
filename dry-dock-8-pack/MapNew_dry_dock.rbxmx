@@ -287,16 +287,29 @@ local function soften(grid, studs)
 	end
 end
 
--- Cells of the terrain are 4 studs wide. Roblox blends them into each other, a sheet can't, so their border wanders a little instead.
+-- Cells of the terrain are 4 studs wide. Roblox blends them into each other, a sheet can't. So the border bends softly, and each square takes
+-- the material that most points around it have, which rounds off the steps and leaves no single squares.
 local function wander(grid, x, y): string
 	local here = grid[y][x]
 	local across, down = steps(grid, x, y, 1)
 	local p = here.at
-	local a = math.noise(p.X / 2.3, p.Z / 2.3, 0.5) * 7 + math.noise(p.X / 0.7, p.Z / 0.7, 3.5) * 3
-	local b = math.noise(p.X / 2.3, p.Z / 2.3, 9.5) * 7 + math.noise(p.X / 0.7, p.Z / 0.7, 6.5) * 3
-	local row = grid[y + math.round(b * down)]
-	local other = row and row[x + math.round(a * across)]
-	return if other and (other.at - p).Magnitude < 20 then other.name else here.name
+	local a = x + math.noise(p.X / 17, p.Z / 17, 0.5) * 8 * across
+	local b = y + math.noise(p.X / 17, p.Z / 17, 9.5) * 8 * down
+	local wide, high = steps(grid, x, y, 4.5)
+	local votes, best = { [here.name] = 0.5 }, here.name
+	for _, reach in { 0, 0.5, 1 } do
+		for _, way in RING do
+			local row = grid[math.round(b + way[2] * high * reach)]
+			local other = row and row[math.round(a + way[1] * wide * reach)]
+			if other and (other.at - p).Magnitude < 20 + here.far * 0.02 then
+				votes[other.name] = (votes[other.name] or 0) + 1
+				if votes[other.name] > votes[best] then
+					best = other.name
+				end
+			end
+		end
+	end
+	return best
 end
 
 -- How dark the picture gets at this corner, so that a light material fades into the dark one beside it instead of ending in a line.
