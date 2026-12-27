@@ -35,7 +35,10 @@ low hills behind the stadium, other sand on each lift, no straight rows of stone
      wait 5 seconds, `play13/dark-2.jpg` (is the patch still there without the far ground?). Then the same line with `+=`, wait 5 seconds, `play13/dark-3.jpg`. Then the same
      lowest graphics from `crit:pad3`, `crit:pad12` and `crit:pad27`, 15 seconds each: `play13/dark-pad3.jpg`, `dark-pad12.jpg`, `dark-pad27.jpg`. Highest graphics again.
    - Stop Play. In Edit, run `tmp-arena-play/foot.luau` in the command bar. It has to print `ARENAFOOT 30 of 30`. It gives the far hills a foot, because one hung in the air.
-     **Save the file.** Then Play, highest graphics, stop the drives (`ArenaStop`), and take `crit:air2`, `crit:town_in` and `crit:antennas_up` as `play13/foot-<name>.jpg`.
+     Then run `tmp-arena-play/cars.luau` there too (the stacks of cars came out far darker than in the picture that was approved: 84 on average, it was 121). It prints
+     `ARENACARS`. **Save the file.** Then Play, highest graphics, stop the drives (`ArenaStop`), and take `crit:air2`, `crit:town_in` and `crit:antennas_up` as `play13/foot-<name>.jpg`,
+     and `crit:crushed_cars_in` and `crit:heap` as `play13/cars-<name>.jpg`. Then once more with the old color: on the server, the same script with
+     `HOLLOW = Color3.fromRGB(42, 34, 27)`, `play13/cars-old-color.jpg` from `crit:crushed_cars_in`. The file keeps the new color, the frame rate is measured with it.
    - In step 8, in the first match, once with the lowest graphics: your own mech from behind and one enemy about 200 studs away, `play13/level1-own-mech.jpg`. Does your own
      mech show?
 7. **The frame rate, only once I have told you that this session has the PC alone.** The window in 1920 x 1080 and in front, highest graphics, the bots fight
