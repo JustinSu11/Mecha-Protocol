@@ -72,7 +72,28 @@ local function isFighting(): boolean
 	return mech ~= nil and mech:GetAttribute("InMatch") == true
 end
 
+-- The player's own pilot stands in the middle of the view, right behind the parts, and a dark part was hard to see in front
+-- of it. So it's out of sight meanwhile, only for this player. What each piece of it was before:
+local pilot: { [BasePart | Decal]: number } = {}
+local function showPilot()
+	for piece, was in pilot do
+		piece.LocalTransparencyModifier = was
+	end
+	table.clear(pilot)
+end
+local function hidePilot()
+	showPilot()
+	local character = Players.LocalPlayer.Character
+	for _, piece in if character then character:GetDescendants() else {} do
+		if piece:IsA("BasePart") or piece:IsA("Decal") then
+			pilot[piece] = piece.LocalTransparencyModifier
+			piece.LocalTransparencyModifier = 1
+		end
+	end
+end
+
 local function close()
+	showPilot()
 	if screen then
 		screen.gui.Enabled = false
 		if hasTurnedOff then
@@ -272,6 +293,7 @@ function RevealScreen.show(ids: { string }, from: string?, openAnother: (() -> (
 		-- The thumb stick and the jump button would show through the buttons.
 		GuiService.TouchControlsEnabled = false
 	end
+	hidePilot()
 	-- Its size is only known while it shows.
 	shown.gui.Enabled = true
 	local layout = shown.place(if from then #kinds else 0)
