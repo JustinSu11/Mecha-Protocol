@@ -1,6 +1,6 @@
 -- Edit, command bar, only in the test copy, after cars.luau: the sheet metal behind the crushed cars shows its own color instead of the dark
 -- picture, in the arena and in the pieces that each match puts there.
-local COLOR = Color3.fromRGB(80, 66, 53)
+local COLOR = Color3.fromRGB(45, 37, 30)
 local count = 0
 for _, folder in { workspace.SoloYard.Arena, game:GetService("ServerStorage").ScrapyardKit } do
 	for _, part in folder:GetDescendants() do
