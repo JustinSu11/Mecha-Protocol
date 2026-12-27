@@ -5,3 +5,21 @@ MAPLOOK OK dry_dock view hero, 7 s
 NEWLOOK OK ground: 181852 squares in 388 sheets, 16 s
 MAPLOOK OK dry_dock view lift24, 7 s
 NEWLOOK OK ground: 244155 squares in 606 sheets, 20 s
+MAPLOOK OK dry_dock view lift16, 7 s
+NEWLOOK OK ground: 232303 squares in 703 sheets, 25 s
+MAPLOOK OK dry_dock view lift28, 7 s
+NEWLOOK OK ground: 252619 squares in 340 sheets, 13 s
+MAPLOOK OK dry_dock view lift20, 7 s
+NEWLOOK OK ground: 237679 squares in 531 sheets, 19 s
+MAPLOOK OK dry_dock view lift12, 14 s
+NEWLOOK OK ground: 257477 squares in 437 sheets, 16 s
+MAPLOOK OK dry_dock view lift8, 7 s
+NEWLOOK OK ground: 243439 squares in 357 sheets, 15 s
+MAPLOOK OK dry_dock view lift4, 7 s
+NEWLOOK OK ground: 247723 squares in 515 sheets, 17 s
+MAPLOOK OK dry_dock view lift0, 7 s
+NEWLOOK OK ground: 248041 squares in 551 sheets, 17 s
+MAPLOOK OK dry_dock view place, 7 s
+NEWLOOK OK ground: 206210 squares in 234 sheets, 12 s
+MAPLOOK OK dry_dock view air, 7 s
+NEWLOOK OK ground: 174918 squares in 1177 sheets, 30 s
