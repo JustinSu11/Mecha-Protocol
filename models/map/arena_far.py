@@ -7,11 +7,12 @@ wrecks, and the arena is 16,000 wide. It measures to the box around a mesh. So e
 box holds the whole arena wherever the piece stands, the camera is always inside of it, and it is always drawn. wrecks.luau shows
 them with a SpecialMesh, the only thing that gets this large.
 
-There is one mesh for the ground, one for everything that always stands on it, one for the wall around the arena and one for each
-wreck, so it moves with the wreck. They are the real things with few triangles, a little below or inside of them, so nobody sees
-them where the real ones are drawn. The small things are missing here: a house that a mech crushed would still stand in the
-backdrop. Their two pictures have no light in them: FarGroundColor is the ground from above in the colors of arena_ground.luau, and
-FarWrecks holds photos of every piece from four sides and from above, and the color of the rocks.
+There is one mesh for the ground, one for everything that always stands on it, two for the fallen giant (far_giant.py), one for the
+wall around the arena and one for each wreck, so it moves with the wreck. They are the real things with few triangles, a little
+below or inside of them, so nobody sees them where the real ones are drawn. The small things are missing here: a house that a mech
+crushed would still stand in the backdrop. Their two pictures have no light in them: FarGroundColor is the ground from above in the
+colors of arena_ground.luau, and FarWrecks holds photos of every piece from four sides and from above, and the color of the rocks.
+The giant has a picture of its own.
 
 land.npz is what arena_export.py takes, and wrecks.json has the arena's `fixed` pieces, as arena_places.py writes them. The list of
 the meshes goes into it as `far`, and the meshes into far.npz in the out folder, where wreck_upload.py takes them from. The map is
@@ -40,6 +41,7 @@ from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 
 import arena_export as land
+import far_giant
 import inside
 import rocks
 import stadium
@@ -195,12 +197,16 @@ class Far:
 # ---- the pieces with few triangles
 
 
+# What lies flat on the ground.
+LEFT_OUT = ("stain", *BORDER, "print", "worn", "deep", "oil", "soak")
+
+
 def loaded(wreck):
     """All triangles of a piece as one: the places of its corners and the three corners of each. Pavement and rails are too low to
     be seen from far away, and would take most of the triangles."""
     places, list_ = [], []
     for paint, things in wreck.objects().items():
-        for thing in things if paint not in ("stain", *BORDER, "print", "worn", "deep", "oil", "soak") else ():
+        for thing in things if paint not in LEFT_OUT else ():
             p, _, _, three = wrecks.triangles(thing)
             three = [t for t in three if max(p[i][1] for i in t) > LOWEST]
             list_ += [[len(places) + i for i in t] for t in three]
@@ -229,21 +235,30 @@ def upright(corners):
     return (corners[1] - corners[0]).cross(corners[2] - corners[0]).normalized()
 
 
-def hidden(places, list_, most, deep=INSIDE, notch=NOTCH):
-    """A mesh of up to `most` triangles that the real piece hides from every side, `deep` studs of the game inside. The
-    backdrops of all arenas share the wrecks and rocks, and this takes up to two minutes for each, so the results are kept."""
+def kept(places, list_, how, make):
+    """The mesh that `make` makes of a piece in the way of `how`. The backdrops of all arenas share the wrecks and rocks, and this
+    takes minutes for each, so the results are kept."""
     places, list_ = np.array([tuple(p) for p in places]), np.array(list_)
-    key = hashlib.sha1(places.round(3).tobytes() + list_.tobytes() + repr((most, deep, notch)).encode()).hexdigest()
+    key = hashlib.sha1(places.round(3).tobytes() + list_.tobytes() + repr(how).encode()).hexdigest()
     path = os.path.join(tempfile.gettempdir(), "arena-far", key + ".npz")
     if not os.path.exists(path):
-        room = inside.Room(places, list_, notch / GROW)
-        deep = deep / GROW + room.fine * 0.3
-        skin, faces = room.skin(deep * 1.3, 3)
-        few = inside.pressed(room, *fewer(skin, faces, most * 0.75), deep, most)
+        few = make(places, list_)
         os.makedirs(os.path.dirname(path), exist_ok=True)
         np.savez(path, places=few[0], faces=few[1])
-    kept = np.load(path)
-    return [Vector(p) for p in kept["places"].tolist()], [tuple(t) for t in kept["faces"].tolist()]
+    done = np.load(path)
+    return [Vector(p) for p in done["places"].tolist()], [tuple(t) for t in done["faces"].tolist()]
+
+
+def hidden(places, list_, most, deep=INSIDE, notch=NOTCH):
+    """A mesh of up to `most` triangles that the real piece hides from every side, `deep` studs of the game inside."""
+
+    def make(places, list_):
+        room = inside.Room(places, list_, notch / GROW)
+        under = deep / GROW + room.fine * 0.3
+        skin, faces = room.skin(under * 1.3, 3)
+        return inside.pressed(room, *fewer(skin, faces, most * 0.75), under, most)
+
+    return kept(places, list_, (most, deep, notch), make)
 
 
 def fewer(places, list_, most):
@@ -685,6 +700,13 @@ def spread(picture):
 # ---- all of it
 
 
+def hides(wreck, places, list_, few):
+    """Whether the real piece hides `few`."""
+    over = inside.shows(*(np.array([tuple(p) for p in m[0]])[np.array(m[1])] for m in ((places, list_), few)))
+    print(f"{wreck.name}: the backdrop shows on {over:.1%} of the real one", flush=True)
+    return over <= SHOWS
+
+
 def build(source, fixed, sheets, out, colors=COLORS, landmark=None, trees=None, cut=STONE):
     """Every mesh of the backdrop as (what wrecks.luau has to know, the mesh), and its two pictures into the folder `out`.
 
@@ -709,8 +731,11 @@ def build(source, fixed, sheets, out, colors=COLORS, landmark=None, trees=None, 
     count = collections.Counter(place["piece"] for place in fixed)
     # All that stands still goes into one mesh. Where there is much of it, each piece gets less, in steps of a tenth, so that maps
     # can share what they have in common.
-    wanted = sum(WRECK.get(name, 0) * number for name, number in count.items()) + (WRECK["FallenGiant"] if landmark else 0)
-    share = min(10, 10 * wrecks.MOST // wanted) / 10
+    wanted = sum(WRECK.get(name, 0) * number for name, number in count.items() if name != "FallenGiant")
+    wanted += WRECK["FallenGiant"] if landmark else 0
+    share = 10 * wrecks.MOST // wanted / 10
+    if landmark:
+        share = min(share, 1)
     groves = sum("tint" in place and not place["piece"].startswith("Stadium") for place in fixed)
     pieces = {}
     for group, makes in kinds:
@@ -723,6 +748,15 @@ def build(source, fixed, sheets, out, colors=COLORS, landmark=None, trees=None, 
             if group == "edge":
                 few = crates(fronts[key]) if key in fronts else relief(tree, 4, 13)
                 photos = [Photo("south", np.min(few[0], 0), np.max(few[0], 0))]
+            elif wreck.name == "FallenGiant":
+                # Its photos are only in the album so that every other piece keeps its place there: those meshes are uploaded.
+                box[0][2] = max(box[0][2], 0)
+                photos = [Photo(view, *box) for view in VIEWS]
+                most = far_giant.MESHES * (wrecks.MOST - 2)
+                with open(far_giant.__file__) as file:
+                    few = kept(places, list_, (most, file.read()), lambda *all_: far_giant.shape(*all_, most))
+                if not hides(wreck, places, list_, few):
+                    raise ValueError("The giant doesn't hide its backdrop")
             else:
                 box[0][2] = max(box[0][2], 0)
                 photos = [Photo(view, *box) for view in VIEWS]
@@ -735,12 +769,12 @@ def build(source, fixed, sheets, out, colors=COLORS, landmark=None, trees=None, 
                     few = hidden(places, list_, most, deep, CROWN if group == "tree" else NOTCH)
                     # Nobody sees what is under the ground.
                     few = few[0], [three for three in few[1] if max(few[0][i].z for i in three) > 0]
-                    over = inside.shows(*(np.array([tuple(p) for p in m[0]])[np.array(m[1])] for m in ((places, list_), few)))
-                    print(f"{wreck.name}: the backdrop shows on {over:.1%} of the real one", flush=True)
-                    if over <= SHOWS:
+                    if hides(wreck, places, list_, few):
                         break
-                if over > SHOWS and group != "tree":
-                    raise ValueError(f"{wreck.name} doesn't hide its backdrop")
+                else:
+                    # A tree shows a little between its leaves.
+                    if group != "tree":
+                        raise ValueError(f"{wreck.name} doesn't hide its backdrop")
             few = with_stain(wreck, *few)
             pieces[wreck.name if group in ("module", "fixed") else key] = (group, make, photos, few, tree)
             print(f"{wreck.name}: {len(list_)} triangles, {len(few[1])} in the backdrop", flush=True)
@@ -749,17 +783,21 @@ def build(source, fixed, sheets, out, colors=COLORS, landmark=None, trees=None, 
     strip = Photo("south", (0, 0, 0), (layers * 8, 0, 8))
     sharp = arrange([strip, *(photo for piece in pieces.values() for photo in piece[2])])
     print(f"photos with {sharp} pixels for each stud of the map")
-    for name, (group, make, photos, _, _) in pieces.items():
+    for name, (group, make, photos, few, _) in pieces.items():
         bpy.ops.wm.read_factory_settings(use_empty=True)
         looks, wreck = {}, wrecks.whole(make())
-        plain = plain_colors(wreck, cut)
-        for paint, things in wreck.objects().items():
+        plain, objects = plain_colors(wreck, cut), wreck.objects()
+        for paint, things in objects.items():
             looks[paint] = material(paint, sheets, plain)
             for thing in things:
                 thing.data.materials.clear()
                 thing.data.materials.append(looks[paint])
         for photo, picture in zip(photos, take(name, photos, sheets, out)):
             album.paste(Image.fromarray(picture), (photo.at[0] - 2, photo.at[1] - 2))
+        if name == "FallenGiant":
+            giant = np.array([tuple(p) for p in few[0]]), np.array(few[1])
+            real_one = [thing for paint, things in objects.items() if paint not in LEFT_OUT for thing in things]
+            spots = far_giant.painted(*giant, real_one, os.path.join(out, "far_giant.png"))
     (x, y), (wide, tall) = strip.at, strip.pixels
     for k, color in enumerate(shades(colors)):
         left, right = (x + wide * i // layers for i in (k, k + 1))
@@ -830,7 +868,7 @@ def build(source, fixed, sheets, out, colors=COLORS, landmark=None, trees=None, 
             sides = [(0, 0), *((math.sin(k * math.pi / 4), math.cos(k * math.pi / 4)) for k in range(8))]
             around = [height_at(high, x + a * wide[0] * 0.35, -z + b * wide[1] * 0.35) for a, b in sides]
             # A little lower, like the ground of the backdrop.
-            frame.translation = Vector((x, -z, min(around) + wide[2] / 6 - UNDER))
+            frame.translation = Vector((x, -z, min(around) + wide[2] / 6 - place.get("sink", 0) - UNDER))
             for three in list_:
                 corners = [frame @ places[i] for i in three]
                 layer = shade_at(sum(p.z for p in corners) / 3, upright(corners))
@@ -844,6 +882,14 @@ def build(source, fixed, sheets, out, colors=COLORS, landmark=None, trees=None, 
         group, _, photos, few, tree = pieces[key]
         wide, high_, deep = place.get("scale", [1, 1, 1])
         frame = Matrix.Translation(frame.translation / GROW) @ frame.to_3x3().to_4x4() @ Matrix.Diagonal((wide, deep, high_, 1))
+        if key == "FallenGiant":
+            for part, mine in enumerate(far_giant.halves(*giant), 1):
+                half = Far(f"FarGiant{part}", "FarGiantColor", STILL)
+                for i in mine:
+                    corners = [frame @ Vector(p) * GROW for p in giant[0][giant[1][i]].tolist()]
+                    half.add(corners, [upright(corners)] * 3, spots[i].tolist())
+                result.append(half.finish())
+            continue
         had = len(wood.triangles)
         shown(wood if group == "tree" else still, photos, *few, tree, frame)
         # finish() adds two more.
