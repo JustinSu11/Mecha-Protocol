@@ -56,7 +56,8 @@ function Aura.build(parent: Instance, id: string, world: boolean): Update?
 		end
 	end
 	local ribbons: { Part } = {}
-	if n >= 3 then
+	-- In the opening the Kingpin has the lightning of the show. Its own thin arcs looked like loose wires next to that.
+	if n >= 3 and not (world and n == 4) then
 		for _ = 1, (if n == 4 then 12 else 4) do
 			table.insert(ribbons, make("Outline", hue:Lerp(Color3.new(0, 0, 0), 0.83)))
 			table.insert(ribbons, make("Current", hue))
@@ -101,6 +102,9 @@ function Aura.build(parent: Instance, id: string, world: boolean): Update?
 			end
 		end
 		-- Mint chevrons climb from the seal. Two jagged arcs run from the Kingpin's gold corners to its knuckles.
+		if #ribbons == 0 then
+			return
+		end
 		local anchor = if n == 4 and lid then lid else root
 		local k = 0
 		for _, side in { -1, 1 } do
@@ -108,30 +112,20 @@ function Aura.build(parent: Instance, id: string, world: boolean): Update?
 			for j = 1, (if n == 4 then 6 elseif n == 3 then 2 else 0) do
 				local point
 				if n == 4 then
-					-- No two corners alike: with even teeth and one thickness it looked like a drawn line.
-					local step = math.floor(t * 9)
-					local jitter, sway =
-						math.sin(j * 13 + side * 4 + step * 1.77), math.sin(j * 7.3 + side + step * 2.9)
+					local jitter = math.sin(j * 13 + side * 4 + math.floor(t * 9) * 1.77)
 					point = if j == 6
 						then V(0, 10.1, 4.5)
-						else V(side * (5.3 - j * 0.88 + 0.25 * sway), 7.7 + j * 0.4 + 0.6 * jitter, 4.5)
+						else V(side * (5.3 - j * 0.88), 7.45 + j * 0.4 + 0.5 * (j % 2) + 0.36 * jitter, 4.5)
 				else
 					point = center + V(side * (1.7 + j * 1.66), (j % 2) * (0.55 + pulse * 0.35), 0.06)
 				end
 				local line = anchor * CFrame.lookAt((last + point) * 0.5, point)
-				for layer, full in { 0.38, 0.24, 0.085 } do
+				for layer, width in { 0.38, 0.24, 0.085 } do
 					k += 1
-					-- The Kingpin's arcs get thinner toward the middle.
-					local width = full * (if n == 4 then 1.15 - j * 0.14 else 1)
 					local p = ribbons[k]
 					p.Size = V(0.055, width, (last - point).Magnitude + width * 0.35)
 					p.CFrame = line + anchor.ZVector * (layer * 0.065)
-					p.Transparency = 1
-						- power
-							* (if layer == 1
-								then (if n == 4 then 0.3 else 0.68)
-								elseif layer == 2 and n == 4 then 0.6
-								else 1)
+					p.Transparency = 1 - power * (if layer == 1 then 0.68 else 1)
 				end
 				last = point
 			end
