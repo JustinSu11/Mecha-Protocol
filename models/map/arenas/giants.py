@@ -71,6 +71,9 @@ EMPTY = 1.3
 # How many cells of ground, times how far they are from the old mech's in studs of the plan, a new one may take that another kind wouldn't.
 # Cells where a mech has little room beside it count five times.
 OTHER, LITTLE = 8000, 90
+# A dead mech of The Caldera stood where the new and wider one made two ways half as long again, in 36 of 40 matches. A hundred studs
+# further on nothing gets longer: the place it had, and the one it has now with its height.
+MOVED = {(-1514, -663): (-1415, -762, 3.6)}
 # Two stacks of cars stand where the old heap was: which, how far from its middle, and how far they are turned.
 HEAP = (("CarHillHigh", -66, 12, 8), ("CarHillLow", 96, -34, -24))
 
@@ -268,6 +271,7 @@ def settled(run, things):
             done.append(thing)
             continue
         at, kind = thing["at"], int(thing["piece"][-1])
+        at = [*MOVED.get((round(at[0]), round(at[1])), at[:3]), *at[3:]]
         frame = Matrix((at[3:6], at[6:9], at[9:12]))
         place = lambda spots, turn, frame=frame, at=at: spots @ np.array(frame @ turn.to_3x3())[:2, :2].T + at[:2]
         old = np.zeros_like(shut)

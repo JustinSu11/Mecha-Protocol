@@ -441,7 +441,9 @@ def views(pieces, models, shared):
     wide_open = 2 * math.degrees(math.atan(math.tan(math.radians(35)) * 16 / 9))
     way = lambda turned: (math.cos(math.radians(turned)), math.sin(math.radians(turned)))
     text = ""
-    for lift in range(0, 32, 4):
+    # Danny's agent asked for these on its two maps, because a pilot there may not see where to go.
+    more = {"slag_works": (5, 21, 23), "crevasse": (17, 22, 27)}.get(scene.MAP, ())
+    for lift in (*range(0, 32, 4), *more):
         (x, y), turned = scene.LAND["pads"][lift][:2], float(scene.LAND["faces"][lift])
         east, north = way(turned)
         text += shown(f"lift{lift}", x - back * east, y - back * north, turned, up, -12, wide_open, [(x, y, turned)])

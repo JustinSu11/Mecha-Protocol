@@ -109,6 +109,8 @@ local MESA_LOW, PLAIN, PLAIN_LOW = 225, 60000, 700
 -- Between the mesas and in front of them lie low ridges: how many, how near and far, and how high at most next to the mesas. With 30
 -- towers alone on a pale plate that ended in a knife edge, seven critics on 2026-12-26 called it unfinished.
 local RIDGES, RIDGE_NEAR, RIDGE_FAR, RIDGE_HIGH = 46, 11000, 16500, 0.34
+-- How high the earth lies around the foot of a mesa on maps 2 to 8, and how far to both sides of it.
+local SLOPE_HIGH, SLOPE_ASIDE = 260, 700
 -- How deep the foot of a tree is in the ground.
 local FOOT = 5
 -- Boulders below this scale end at half the height of a normal mech. They load and leave with the player, like fallen blocks.
@@ -636,28 +638,54 @@ return function(
 			if not kind or hangar.Magnitude > 1 and hangar:Angle(turned.LookVector) < math.rad(FREE) then
 				continue
 			end
-			local mesa = Instance.new("Model")
-			local tall, wide = 0, 0
-			for _, mesh in kind.meshes do
-				local part = shown(kind, mesh)
-				part.MaterialVariant = "" -- so far away, the fine picture only flickers
-				part.CanCollide, part.CanQuery, part.CastShadow = false, false, false
-				part.Color = part.Color:Lerp(HAZE_COLOR, HAZE)
-				tall = math.max(tall, part.Position.Y + part.Size.Y / 2)
-				wide = math.max(wide, part.Size.X, part.Size.Y, part.Size.Z)
-				part.Parent = mesa
-			end
+			local turnedTo = CFrame.new(middle) * turned
 			-- A low rock is stretched, or the stadium hides it.
-			local grow = Vector3.new(1, math.min(wide / tall, 2.2) * (if isRidge then RIDGE_HIGH else 1), 1)
-				* (LARGEST / wide * share)
-			for _, part in mesa:GetChildren() :: { any } do
-				part.Size = (part.Size * grow):Min(Vector3.one * LARGEST)
-				part.Position *= grow
+			local function rock(
+				from: Item,
+				low: number,
+				width: number,
+				high: (number) -> number,
+				own: Color3?,
+				side: number?
+			)
+				local mesa = Instance.new("Model")
+				local tall, wide = 0, 0
+				for _, mesh in from.meshes do
+					local part = shown(from, mesh)
+					part.MaterialVariant = "" -- so far away, the fine picture only flickers
+					part.CanCollide, part.CanQuery, part.CastShadow = false, false, false
+					part.Color = (own or part.Color):Lerp(HAZE_COLOR, HAZE)
+					tall = math.max(tall, part.Position.Y + part.Size.Y / 2)
+					wide = math.max(wide, part.Size.X, part.Size.Y, part.Size.Z)
+					part.Parent = mesa
+				end
+				local grow = Vector3.new(1, high(wide / tall), 1) * (width / wide)
+				for _, part in mesa:GetChildren() :: { any } do
+					part.Size = (part.Size * grow):Min(Vector3.one * LARGEST)
+					part.Position *= grow
+				end
+				mesa.WorldPivot = CFrame.identity
+				mesa:PivotTo(turnedTo * CFrame.new(side or 0, -low, -far) * CFrame.Angles(0, spin, 0))
+				mesa.Parent = ring
 			end
-			mesa.WorldPivot = CFrame.identity
-			local low = if isRidge then PLAIN_LOW else MESA_LOW
-			mesa:PivotTo(CFrame.new(middle) * turned * CFrame.new(0, -low, -far) * CFrame.Angles(0, spin, 0))
-			mesa.Parent = ring
+			rock(kind, if isRidge then PLAIN_LOW else MESA_LOW, LARGEST * share, function(slim)
+				return math.min(slim, 2.2) * (if isRidge then RIDGE_HIGH else 1)
+			end)
+			-- The mesas start high over the plain. From the air it showed, and all seven critics of 2026-12-27 saw rocks that float.
+			-- So on maps 2 to 8 each stands on a broad foot of its own rock, and that in a slope of the plain's earth.
+			local foot, earth = items.Butte, list.colors and list.colors.ground
+			if not isRidge and foot and earth then
+				spin += 2
+				rock(foot, PLAIN_LOW, LARGEST, function(slim)
+					return slim * (PLAIN_LOW - MESA_LOW + 90) / LARGEST
+				end)
+				for _, side in { -SLOPE_ASIDE, SLOPE_ASIDE } do
+					spin += 2
+					rock(foot, PLAIN_LOW, LARGEST, function(slim)
+						return slim * SLOPE_HIGH / LARGEST
+					end, Color3.fromHex(earth):Lerp(Color3.new(), 0.3), side)
+				end
+			end
 		end
 		-- A part can't be that wide, but its mesh can. A cylinder lies along X.
 		local plain = Instance.new("Part")
