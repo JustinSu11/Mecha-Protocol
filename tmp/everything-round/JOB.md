@@ -463,6 +463,12 @@ Studio window. If the maps' window is open and memory is short, do step 1 and wa
 100. **KNOCKED OVER outside the arena**, Galaxy A06 with six kinds of weapons and iPhone 14 with four, `TipWait` held at 0 as in look 99: the red warning stands left of KNOCKED OVER and
     covers neither it nor the weapons, the crosshair or the Power, and ADMIN covers no part of GET UP.
 
+101. **A flyer under a sloped roof** (code with "A flying mech doesn't stick to a sloped roof"), thrusters that push up, jump held the whole time, script input only. Write down the speed every
+    half second. (a) Fly forward under the arena's dome where it slopes, then under any flat piece, such as a part of 600 x 20 x 600 studs that you put 300 studs over the ground in Play: the mech keeps
+    at least 80% of its full speed and doesn't shake (the height changes by less than 2 studs from one half second to the next). (b) Past the edge of that piece, jump still held: it rises again within half a
+    second. (c) In the open: take off, rise, let go and hold the height, land. Once each with thrusters, rotors and wings. Compare the rise speed and the held height with the code before (7d7de3fe): the same
+    within 5%. If anything fails, say which part and how.
+
 ## Report
 
 After A, after B and after C: what matched, what didn't, each red error with its script and line, what you skipped, and free memory before and in Play. For each thing
