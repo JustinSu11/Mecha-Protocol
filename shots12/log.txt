@@ -1,0 +1,21 @@
+MAPLOOK dry_dock is there and waits
+MAPLOOK shared is there and waits
+NEWLOOK is there and waits
+MAPLOOK shared has 926 meshes of its own in memory, 3215280 triangles
+MAPLOOK OK shared build, 20 s
+MAPLOOK dry_dock has 189 meshes of its own in memory, 551329 triangles
+MAPLOOK dry_dock all meshes are there
+MAPLOOK dry_dock 32 lifts and 96 plates in all have their new picture
+MAPLOOK dry_dock ground written in 252 s
+MAPLOOK dry_dock 11 paints of cars have their new picture
+MAPLOOK dry_dock 13 kinds of wrecks, 99 small things, 9525 pieces
+MAPLOOK dry_dock 38 low ridges are gone, 24 mesas stand on talus
+MAPLOOK dry_dock 8 screens show the new pictures
+MAPLOOK OK dry_dock build, 313 s
+NEWLOOK OK on: 1796 pieces of rock, 7531 parts in new colors, 5 s
+MAPLOOK OK dry_dock view lift16, 7 s
+NEWLOOK OK ground: 232183 squares in 639 sheets, 25 s
+MAPLOOK OK dry_dock view lift20, 7 s
+NEWLOOK OK ground: 237600 squares in 466 sheets, 19 s
+MAPLOOK OK dry_dock view air, 7 s
+NEWLOOK OK ground: 174934 squares in 1023 sheets, 33 s
