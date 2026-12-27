@@ -1313,11 +1313,21 @@ do
 	-- Flies `it` toward negative Z for `seconds` with jump held, under a roof that rubs with `rub`, is ROOF studs up over
 	-- 0 and rises `slope` studs for each stud toward negative Z, until `edge` studs that way. Returns the furthest that the
 	-- body got from the roof in that time.
+	-- A mech that is pressed onto a real roof shakes: in Studio on 2026-12-27 its speed up jumped by about 7 studs a second
+	-- from frame to frame, and it got no higher. MechDrive sees that shaking here too.
 	local ROOF = 1000
 	local function glide(it, itsRoot, itsMove, seconds: number, frame: number, rub: number, slope: number, edge: number)
 		local steep, furthest = math.sqrt(1 + slope ^ 2), 0
-		for _ = 1, math.round(seconds / frame) do
+		local isPressed = false
+		for tick = 1, math.round(seconds / frame) do
+			local speed, spot = itsRoot.AssemblyLinearVelocity, itsRoot.Position
+			if isPressed then
+				local shake = if tick % 2 == 0 then 1 else -1
+				itsRoot.AssemblyLinearVelocity += Vector3.yAxis * shake * 3.5
+				itsRoot.Position += Vector3.yAxis * shake * 0.05
+			end
 			MechDrive.step(it, Vector3.new(0, 0, -1), frame, nil, true)
+			itsRoot.AssemblyLinearVelocity, itsRoot.Position = speed, spot
 			for _ = 1, math.round(frame / TICK) do
 				local now, at = itsRoot.AssemblyLinearVelocity, itsRoot.Position
 				local most = itsMove.MaxAxesForce / itsRoot.AssemblyMass * TICK
@@ -1330,7 +1340,8 @@ do
 				local isUnder = far - 10 < edge
 				local top = ROOF + slope * far - 10 * math.abs(slope) - 25
 				local into = (up - slope * along) / steep
-				if isUnder and at.Y >= top - 1e-3 and into > 0 then
+				isPressed = isUnder and at.Y >= top - 1e-3 and into > 0
+				if isPressed then
 					-- The roof takes the speed into it, and rubs as hard as the mech is pressed onto it.
 					local slide = (along + slope * up) / steep
 					slide -= math.clamp(slide, -into * rub, into * rub)
@@ -1359,6 +1370,8 @@ do
 					local it, itsRoot, itsMove = flyer(lift)
 					put(itsRoot, ROOF - 25 - 10 * math.abs(slope) - HEIGHT - 1, 0)
 					glide(it, itsRoot, itsMove, 2, frame, rub, slope, math.huge)
+					local early = -itsRoot.AssemblyLinearVelocity.Z
+					assert(early > 75, `{name} it flies at {early} 2 seconds after a standstill`)
 					local from = itsRoot.Position.Z
 					local gap = glide(it, itsRoot, itsMove, 10, frame, rub, slope, math.huge)
 					local flown = from - itsRoot.Position.Z
@@ -1367,7 +1380,7 @@ do
 					assert(MechDrive.isFlying(it), `{name} it should still fly`)
 					-- The roof ends right behind it now, so it soon rises at its lift again.
 					local edge = -itsRoot.Position.Z - 10
-					glide(it, itsRoot, itsMove, 0.6, frame, rub, slope, edge)
+					glide(it, itsRoot, itsMove, 0.8, frame, rub, slope, edge)
 					assert(math.abs(speedOf(itsRoot) - lift) < 1, `{name} it rises at {speedOf(itsRoot)} past the edge`)
 				end
 			end

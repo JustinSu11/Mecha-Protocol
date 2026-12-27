@@ -27,7 +27,7 @@ local LEAST_DROP, MOST_DROP = 10 * Pace, 150
 local CATCH = 160 * Pace
 -- How hard they press a mech against a roof that stops it, on top of carrying its weight. The roof rubs as hard as the
 -- mech is pressed onto it, so this stays well below what a mech steers with in the air, or it would stick there.
-Flight.PRESS = 30
+Flight.PRESS = 30 * Pace
 
 -- Whether this much lift takes a mech off the ground and holds it there.
 function Flight.canFly(lift: number): boolean
