@@ -287,4 +287,12 @@ assert(x == 150 and y == -20, "the plate leaves the room at the top")
 x, y = ArenaClose.place(715, 237, 84, -20, small, 4)
 assert(x + 237 <= 317 and y + 84 < 190, `a wide plate covers the crosshair or the Power: {x}, {y}`)
 
+-- Knocked over outside the arena with six kinds of weapons on the same phone, the plate lay on KNOCKED OVER and GET UP (Studio,
+-- 2026-12-27). It stands left of them now, still above the Power.
+local fallen = { left = 270, right = 434, top = 76, bottom = 164 }
+small[2] = { left = 146, right = 589, top = 4, bottom = 67 }
+table.insert(small, ArenaClose.leftOf(fallen, 715))
+x, y = ArenaClose.place(715, 237, 84, -20, small, 4)
+assert(x >= 0 and x + 237 <= fallen.left and y >= 67 and y + 84 < 190, `the plate covers KNOCKED OVER: {x}, {y}`)
+
 print("ok: the circle starts around everyone, never outruns them, stays in the arena and drains whoever is outside")

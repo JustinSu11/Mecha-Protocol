@@ -340,17 +340,17 @@ function LoadingScreen.start()
 		tipText, tipAt = LoadingWords.pick(tips, seen, math.random(), tipText), now
 	end
 
-	-- The arena map of the match it leads to, if that one has a place of its own or the arena here says which it is.
+	-- The arena map of the match it leads to, once that is known. A test copy of another map says itself which it is.
 	local function mapAhead(): Maps.Map?
 		if way ~= "Match" then
 			return nil
 		elseif isMoving then
 			local place = player:GetAttribute("MovingTo")
-			return if type(place) == "number" then Maps.at(place) else nil
+			return if type(place) == "number" then Maps.on(place) else nil
 		end
 		local arena = yard:FindFirstChild("Arena")
 		local id = arena and arena:GetAttribute("Map")
-		return if type(id) == "string" then Maps.get(id) else Maps.at(game.PlaceId)
+		return if type(id) == "string" then Maps.get(id) else Maps.on(game.PlaceId)
 	end
 
 	-- Whether the line fits any arena, because it wasn't known yet which one it is.

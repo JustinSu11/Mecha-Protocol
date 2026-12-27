@@ -85,4 +85,8 @@ for _, screen in { { 668, 280 }, { 668, 308 }, { 684, 280 }, { 750, 323 }, { 844
 		)
 	end
 end
+-- It lay on part of the warning that the arena closes in, on two phones in Studio (2026-12-27).
+local source = require("@lune/fs").readFile("src/client/AdminScreen.luau")
+assert(string.find(source, 'FindFirstChild("CloseWarning")', 1, true), "ADMIN covers the warning of the closing arena")
+assert(string.find(source, 'FindFirstChild("TipPrompt")', 1, true), "ADMIN covers GET UP")
 print("ok: ADMIN covers nothing")

@@ -11,6 +11,7 @@ local AfterDeath = require(script.Parent:WaitForChild("AfterDeath"))
 local Builder = require(script.Parent:WaitForChild("Builder"))
 local FightButton = require(script.Parent:WaitForChild("FightButton"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local MatchRewardPopup = require(script.Parent:WaitForChild("MatchRewardPopup"))
 local PromptPanel = require(script.Parent:WaitForChild("PromptPanel"))
 local ShopUi = require(script.Parent:WaitForChild("ShopUi"))
 local Tablet = require(script.Parent:WaitForChild("Tablet"))
@@ -58,7 +59,7 @@ function HangarPrompts.start()
 		local hasWindow = HangarMenu.isOpen() or HangarMenu.showsResults() or Tablet.isOpen() or Wheel.isOpen()
 		-- On a small phone held sideways the open menu reaches down to the row.
 		local top = TvScale.size(gui).Y + row.Position.Y.Offset - PromptPanel.HEIGHT
-		return isWatching or hasWindow or HangarMenu.foldEnds() > top
+		return isWatching or hasWindow or MatchRewardPopup.isOpen() or HangarMenu.foldEnds() > top
 	end
 	local function hide(prompt: ProximityPrompt)
 		if not hidden[prompt] then

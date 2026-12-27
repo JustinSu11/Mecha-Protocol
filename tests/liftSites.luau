@@ -60,12 +60,18 @@ for column = math.floor((MIDDLE.X - 6560) / 1100), math.floor((MIDDLE.X + 6560) 
 		end
 	end
 end
+-- A fallen giant lies across the middle of the arena, with a back as flat as a table, 700 studs up. It is part of the arena
+-- and not of its ground.
+local GIANT, hasGiant = 700, false
+local function isOnGiant(at: any): boolean
+	return hasGiant and math.abs(at.X - MIDDLE.X) < 1500 and math.abs(at.Z - MIDDLE.Z) < 1500
+end
 local yard = {
 	GetAttribute = function()
 		return APOTHEM
 	end,
-	FindFirstChild = function()
-		return arena
+	FindFirstChild = function(_, name: string): any
+		return if name == "Arena" then arena else {}
 	end,
 	GetPivot = function()
 		return CFrame.new()
@@ -128,13 +134,18 @@ local environment = {
 	},
 	workspace = {
 		Terrain = {},
-		Raycast = function(_, from: any)
+		Raycast = function(_, from: any, _, params: any)
 			now += RAY
 			rays += 1
-			return { Position = Vector3.new(from.X, heightAt(from.X, from.Z), from.Z) }
+			local height = heightAt(from.X, from.Z)
+			if isOnGiant(from) and table.find(params.FilterDescendantsInstances, arena) then
+				height = GIANT
+			end
+			return { Position = Vector3.new(from.X, height, from.Z) }
 		end,
-		GetPartBoundsInBox = function()
-			return {}
+		GetPartBoundsInBox = function(_, box: any, size: any)
+			local isBlocked = isOnGiant(box.Position) and box.Position.Y - size.Y / 2 < GIANT
+			return if isBlocked then { arena } else {}
 		end,
 	},
 }
@@ -174,8 +185,8 @@ assert(longest < FRAME, string.format("The search holds up a frame for %.1f ms",
 
 -- An arena that says which way every lift faces has a view, a road and a frame for each. No lift comes up beside them.
 allFace = true
-local prepared = LiftSites.find(yard, HALF, SQUADS)
-assert(#prepared == SQUADS, `{#prepared} places on an arena that prepared {SQUADS}`)
+local prepared, marked = LiftSites.find(yard, HALF, SQUADS)
+assert(#prepared == SQUADS and marked == SQUADS, `{#prepared} places on an arena that prepared {SQUADS}`)
 for _, site in prepared do
 	local isMarked = false
 	for _, pad in pads do
@@ -183,6 +194,27 @@ for _, site in prepared do
 	end
 	assert(isMarked, "A lift comes up beside the places that the arena prepared")
 end
+
+-- With something on one of them, the others come first and random places only follow. Those are on the ground, never on the
+-- back of the giant (seen in Studio on 2026-12-27).
+hasGiant = true
+local blocked = table.remove(pads) :: any
+local rest, stillMarked = LiftSites.find(yard, HALF, SQUADS)
+local kept = 0
+for _, pad in pads do
+	kept += if isOnGiant(pad.CFrame.Position) then 0 else 1
+end
+assert(stillMarked >= kept and stillMarked < SQUADS, `{stillMarked} of {SQUADS - 1} free places count as prepared`)
+for index, site in rest do
+	local isMarked = false
+	for _, pad in pads do
+		isMarked = isMarked or (site.Position - pad.CFrame.Position) * Vector3.new(1, 0, 1) == Vector3.zero
+	end
+	assert(isMarked == (index <= stillMarked), "The places that the arena prepared don't come first")
+	assert(isMarked or not isOnGiant(site.Position), `A lift comes up on the giant, {site.Position.Y} studs high`)
+end
+assert(#rest > stillMarked, "Nothing fills the place that is missing")
+table.insert(pads, blocked)
 print(
 	"ok: places for the lifts are found within the shortest break, and only on the prepared ones where there are enough"
 )

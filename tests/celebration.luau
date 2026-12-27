@@ -393,7 +393,8 @@ for _, device in { "PC", "Phone", "Still" } do
 		assert(shown == 4 + knocks, `landing, {knocks} knocks, breath, burst and part each show once, not {shown}`)
 		local opens = { [1] = 1, [4] = 2, [7] = 3, [12] = 4 }
 		assert(
-			table.concat(heard, " ") == `CrateLand CrateRattle no CrateRattle CrateOpen{opens[grade]}`,
+			table.concat(heard, " ")
+				== `CrateLand CrateRattle{opens[grade]} no CrateRattle{opens[grade]} CrateOpen{opens[grade]}`,
 			table.concat(heard, " ")
 		)
 		burst.destroy()
@@ -420,7 +421,7 @@ do
 	light.destroy()
 	prize.destroy()
 	assert(#world:GetChildren() == 2 and #terrain:GetChildren() == 0, "a skipped crate left something behind")
-	assert(table.concat(heard, " ") == "CrateLand CrateRattle no CrateRattle", table.concat(heard, " "))
+	assert(table.concat(heard, " ") == "CrateLand CrateRattle4 no CrateRattle4", table.concat(heard, " "))
 end
 -- In a recording a spark flew right past the view and covered a third of the screen as a flat red shape.
 do
@@ -476,6 +477,6 @@ for frame = 0, 50 do
 	thanks.update(frame / 60)
 end
 thanks.destroy()
-assert(table.concat(heard, " ") == "no CrateRattle", table.concat(heard, " "))
+assert(table.concat(heard, " ") == "no CrateRattle1", table.concat(heard, " "))
 assert(most.Phone < most.PC and most.Still < most.PC, "a phone and less motion get fewer pieces")
 print("ok: four strengths by rarity, shut until the burst, 1.4 to 5 seconds, and nothing left behind")
