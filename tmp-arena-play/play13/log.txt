@@ -255,3 +255,98 @@
 01:25:53 ERROR ARENATEST fight 150 s: 16 bots, nearest rival 456 studs off on average, 27 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
 01:25:53 ERROR ARENATEST the fight ran 152 s, 27 wrecked, the worst bot stood still 1 of 15 times
 01:25:53 ERROR ARENATEST RESULT done, the bots fight on
+01:26:30 ERROR ARENATEST scene pad20: the mech is 92 studs tall
+01:26:30 ERROR ARENATEST scene pad20: the pilot is 5.2 studs tall
+01:27:33 ERROR ARENATEST scene pad3: the mech is 92 studs tall
+01:27:33 ERROR ARENATEST scene pad3: the pilot is 5.2 studs tall
+01:27:49 ERROR ARENATEST scene pad12: the mech is 92 studs tall
+01:27:49 ERROR ARENATEST scene pad12: the pilot is 5.2 studs tall
+01:28:05 ERROR ARENATEST scene pad27: the mech is 92 studs tall
+01:28:05 ERROR ARENATEST scene pad27: the pilot is 5.2 studs tall
+01:28:45 ERROR ARENAFOOT 24 of 30 mesas have a foot now
+01:28:45 ERROR ARENACARS 206 meshes of cars without a shadow, 16 of sheet metal in 0.243137, 0.2, 0.160784
+01:29:28 ERROR ARENATEST the ground stands under 32 of 32 lift places 0.1 s after the server started
+01:29:33 ERROR ARENATEST starts
+01:29:34 ERROR ARENATEST change 1: 10 wrecks, 0 off their site, sky Cloudy, 1.2 s, the slowest step 152 ms, 13 MB of scripts
+01:29:35 ERROR ARENATEST change 2: 10 wrecks, 0 off their site, sky GoldenMorning, 1.1 s, the slowest step 37 ms, 17 MB of scripts
+01:29:37 ERROR ARENATEST change 3: 10 wrecks, 0 off their site, sky Cloudy, 1.5 s, the slowest step 46 ms, 22 MB of scripts
+01:29:39 ERROR ARENATEST change 4: 10 wrecks, 0 off their site, sky GoldenMorning, 1.8 s, the slowest step 56 ms, 20 MB of scripts
+01:29:41 ERROR ARENATEST change 5: 10 wrecks, 0 off their site, sky Clear, 2.3 s, the slowest step 68 ms, 17 MB of scripts
+01:29:44 ERROR ARENATEST scene air2: the mech is 92 studs tall
+01:29:44 ERROR ARENATEST scene air2: the pilot is 5.2 studs tall
+01:29:56 ERROR ARENATEST far out: small mech at x = 0: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 558 studs, height jumps 0.000 in one step at most, ends 51 over the plate
+01:29:56 ERROR ARENATEST far out: giant mech at x = 0: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 94 studs, height jumps 0.000 in one step at most, ends 51 over the plate
+01:29:56 ERROR ARENATEST far out: small mech at x = 24200: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 558 studs, height jumps 0.000 in one step at most, ends 51 over the plate
+01:29:56 ERROR ARENATEST far out: giant mech at x = 24200: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 94 studs, height jumps 0.000 in one step at most, ends 51 over the plate
+01:29:57 ERROR ARENATEST 15 small mechs start, speed 139, size 80 x 110 x 58
+01:29:58 ERROR ARENATEST small: 15 of 15 still drive after 1 s
+01:30:03 ERROR ARENATEST STUCK small tour 3 at 4015, 823, 2573, step 3 of 7, leans 0, touches: Harbor
+01:30:09 ERROR ARENATEST STUCK small tour 4 at 2491, 425, -222, step 3 of 33, leans 0, touches: Antennas
+01:30:15 ERROR ARENATEST STUCK small tour 6 at 1960, -400, -4520, step 15 of 19, leans 0, touches: TrainWreck
+01:30:18 ERROR ARENATEST small: 12 of 15 still drive after 21 s
+01:30:21 ERROR ARENATEST STUCK small tour 1 at 1339, 550, 4977, step 20 of 24, leans 0, touches: ContainerYard
+01:30:28 ERROR ARENATEST scene town_in: the mech is 92 studs tall
+01:30:28 ERROR ARENATEST scene town_in: the pilot is 5.2 studs tall
+01:30:38 ERROR ARENATEST small: 11 of 15 still drive after 41 s
+01:30:53 ERROR ARENATEST STUCK small tour 2 at -3438, 425, 290, step 46 of 51, leans 0, touches: BuildingSite
+01:30:54 ERROR ARENATEST scene antennas_up: the mech is 92 studs tall
+01:30:54 ERROR ARENATEST scene antennas_up: the pilot is 5.2 studs tall
+01:30:58 ERROR ARENATEST small: 9 of 15 still drive after 61 s
+01:31:19 ERROR ARENATEST small: 9 of 15 still drive after 82 s
+01:31:21 ERROR ARENATEST STUCK small tour 1 at -2120, 125, 4200, step 82 of 95, leans 0, touches: PowerPlant
+01:31:24 ERROR ARENATEST STUCK small tour 7 at -1630, 800, -4782, step 88 of 89, leans 0, touches: CrushedCars
+01:31:32 ERROR ARENATEST STUCK small tour 4 at 2494, 425, -250, step 92 of 92, leans 0, touches: Antennas
+01:31:33 ERROR ARENATEST scene crushed_cars_in: the mech is 92 studs tall
+01:31:33 ERROR ARENATEST scene crushed_cars_in: the pilot is 5.2 studs tall
+01:31:38 ERROR ARENATEST STUCK small tour 1 at -1542, 124, 5001, step 91 of 95, leans 0, touches: Harbor
+01:31:39 ERROR ARENATEST small: 1 of 15 still drive after 102 s
+01:31:40 ERROR ARENATEST FAIL small tour 1: 12619 studs in 100 s, stuck 2, fell 0, leans 21 at most, middle at least 50 over the ground
+01:31:40 ERROR ARENATEST FAIL small tour 1: 2767 studs in 24 s, stuck 1, fell 0, leans 4 at most, middle at least 50 over the ground
+01:31:40 ERROR ARENATEST PASS small tour 2: 12559 studs in 88 s, stuck 0, fell 0, leans 3 at most, middle at least 50 over the ground
+01:31:40 ERROR ARENATEST FAIL small tour 2: 7387 studs in 56 s, stuck 1, fell 0, leans 7 at most, middle at least 49 over the ground
+01:31:40 ERROR ARENATEST PASS small tour 3: 12511 studs in 90 s, stuck 0, fell 0, leans 7 at most, middle at least 50 over the ground
+01:31:40 ERROR ARENATEST FAIL small tour 3: 791 studs in 7 s, stuck 1, fell 0, leans 2 at most, middle at least 50 over the ground
+01:31:40 ERROR ARENATEST FAIL small tour 4: 12537 studs in 94 s, stuck 1, fell 1, leans 112 at most, middle at least 6 over the ground
+01:31:40 ERROR ARENATEST FAIL small tour 4: 3889 studs in 50 s, stuck 1, fell 0, leans 7 at most, middle at least 14 over the ground
+01:31:40 ERROR ARENATEST PASS small tour 5: 12576 studs in 87 s, stuck 0, fell 0, leans 0 at most, middle at least 50 over the ground
+01:31:40 ERROR ARENATEST PASS small tour 5: 10922 studs in 80 s, stuck 0, fell 0, leans 17 at most, middle at least 49 over the ground
+01:31:40 ERROR ARENATEST PASS small tour 6: 12548 studs in 86 s, stuck 0, fell 0, leans 1 at most, middle at least 50 over the ground
+01:31:40 ERROR ARENATEST FAIL small tour 6: 2356 studs in 17 s, stuck 1, fell 0, leans 5 at most, middle at least 50 over the ground
+01:31:40 ERROR ARENATEST FAIL small tour 7: 11353 studs in 84 s, stuck 1, fell 0, leans 10 at most, middle at least 50 over the ground
+01:31:40 ERROR ARENATEST PASS small tour 8: 12529 studs in 88 s, stuck 0, fell 0, leans 0 at most, middle at least 50 over the ground
+01:31:40 ERROR ARENATEST PASS small tour 8: 1745 studs in 13 s, stuck 0, fell 0, leans 6 at most, middle at least 49 over the ground
+01:31:42 ERROR ARENATEST 16 giant mechs start, speed 22, size 304 x 330 x 80
+01:31:42 ERROR ARENATEST giant: 16 of 16 still drive after 1 s
+01:32:03 ERROR ARENATEST giant: 16 of 16 still drive after 21 s
+01:32:12 ERROR ARENATEST scene heap: the mech is 92 studs tall
+01:32:12 ERROR ARENATEST scene heap: the pilot is 5.2 studs tall
+01:32:23 ERROR ARENATEST giant: 16 of 16 still drive after 41 s
+01:32:43 ERROR ARENATEST giant: 16 of 16 still drive after 62 s
+01:33:04 ERROR ARENATEST giant: 15 of 16 still drive after 82 s
+01:33:05 ERROR ARENATEST scene crushed_cars_in: the mech is 92 studs tall
+01:33:05 ERROR ARENATEST scene crushed_cars_in: the pilot is 5.2 studs tall
+01:33:24 ERROR ARENATEST giant: 15 of 16 still drive after 102 s
+01:33:44 ERROR ARENATEST giant: 15 of 16 still drive after 123 s
+01:34:01 ERROR ARENACARS template 162 meshes of cars without a shadow, 12 of sheet metal in 0.243137, 0.2, 0.160784
+01:34:18 ERROR ARENATEST the ground stands under 32 of 32 lift places 0.1 s after the server started
+01:34:23 ERROR ARENATEST starts
+01:34:25 ERROR ARENATEST change 1: 10 wrecks, 0 off their site, sky Cloudy, 1.1 s, the slowest step 67 ms, 13 MB of scripts
+01:34:26 ERROR ARENATEST change 2: 10 wrecks, 0 off their site, sky Clear, 1.1 s, the slowest step 33 ms, 18 MB of scripts
+01:34:34 ERROR ARENATEST scene crushed_cars_in: the mech is 92 studs tall
+01:34:34 ERROR ARENATEST scene crushed_cars_in: the pilot is 5.2 studs tall
+01:34:41 ERROR ARENATEST far out: small mech at x = 0: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 718 studs, height jumps 0.000 in one step at most, ends 51 over the plate
+01:34:41 ERROR ARENATEST far out: giant mech at x = 0: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 119 studs, height jumps 0.000 in one step at most, ends 51 over the plate
+01:34:41 ERROR ARENATEST far out: small mech at x = 24200: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 718 studs, height jumps 0.000 in one step at most, ends 51 over the plate
+01:34:41 ERROR ARENATEST far out: giant mech at x = 24200: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 119 studs, height jumps 0.000 in one step at most, ends 51 over the plate
+01:34:42 ERROR ARENATEST 15 small mechs start, speed 139, size 80 x 110 x 58
+01:34:42 ERROR ARENATEST small: 15 of 15 still drive after 1 s
+01:34:52 ERROR ARENATEST STUCK small tour 4 at 2960, 425, -220, step 10 of 33, leans 1, touches: TrainWreck
+01:34:58 ERROR ARENATEST STUCK small tour 8 at -4821, 800, -1793, step 10 of 14, leans 0, touches: PowerPlant
+01:35:02 ERROR ARENATEST STUCK small tour 5 at 4758, 548, -2880, step 16 of 78, leans 0, touches: CrushedCars
+01:35:02 ERROR ARENATEST small: 12 of 15 still drive after 21 s
+01:35:08 ERROR ARENATEST STUCK small tour 5 at 5147, 550, -2504, step 20 of 78, leans 0, touches: CrushedCars
+01:35:13 ERROR ARENATEST STUCK small tour 2 at -5059, 550, 2584, step 25 of 51, leans 0, touches: ContainerYard
+01:35:14 ERROR ARENATEST STUCK small tour 5 at 5128, 550, -2341, step 24 of 78, leans 0, touches: CrushedCars
+01:35:19 ERROR ARENATEST LOST small tour 5 at step 28 of 78
+01:35:23 ERROR ARENATEST small: 9 of 15 still drive after 41 s
+01:35:43 ERROR ARENATEST small: 8 of 15 still drive after 61 s
