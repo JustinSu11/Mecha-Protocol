@@ -258,16 +258,17 @@ MEASURED = {
     # Old Fairground: lavender earth on the whole map, deeper and bluer where the flowers stand, and dusty where people walk.
     "fairground": {
         # The meadow is clearly darker and more purple than the ways, or a pilot sees one pink fog (measured on 2026-12-26).
-        "LeafyGrass": [53, 37, 86],
-        "Grass": [45, 32, 79],
+        # Heather and field soil stay close to the value of the mauve earth: much darker, they were holes of violet paint.
+        "LeafyGrass": [102, 76, 112],
+        "Grass": [98, 74, 104],
         "Ground": [107, 83, 92],
         "Salt": [123, 99, 91],
         "Mud": [118, 94, 88],
-        "Cobblestone": [59, 43, 82],
+        "Cobblestone": [110, 89, 93],
         "Rock": [166, 137, 105],
         "Slate": [150, 124, 95],
         "Limestone": [177, 150, 116],
-        "Basalt": [112, 84, 142],
+        "Basalt": [115, 88, 122],  # the heather on hilltops and mesa tops (arena_ground.luau)
     },
     # Watch Hill: Roblox's grass shows much lighter and more lime than leafy grass of the same color. [61, 80, 33] still came
     # out as (115, 158, 51) beside (108, 142, 84) on 2026-12-26. [55, 68, 40] was (100, 135, 61)

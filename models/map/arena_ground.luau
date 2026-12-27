@@ -1128,6 +1128,12 @@ function Ground.write(yard, most)
 			local isStep = over > 20 and over < 80
 			local calm, isBare = isCalm(x + a - 1, z + b - 1)
 			local isPale = look == ROCK and steep < CELL * 0.35 and not isStep and not isBare
+			-- The heather of Old Fairground lies as one cloak on wide tops, never as spots on ledges and in cracks.
+			if isPale and Map.id == "Fairground" then
+				for _, step in { 6, -6, 6 * wide, -6 * wide, 3, -3, 3 * wide, -3 * wide } do
+					isPale = isPale and math.abs(all[here + step] - height) < CELL * 1.5
+				end
+			end
 			local pale = if isPale then full - 1 else math.huge
 			local last = cells - full
 			local skin = if look == ROCK then math.huge else full + 1 - SKIN

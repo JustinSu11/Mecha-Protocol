@@ -244,66 +244,39 @@ def bush(ball, pick, x, y, wide, long, high):
         ball.faces.new((rings[-1][i], rings[-1][(i + 1) % 7], top))
 
 
-def spike(ball, pick, foot, top):
-    """A slim spike of flowers, five times as long as it is wide: from a point inside the leaves over a thin neck to a
-    full head and its tip."""
-    foot, top = Vector(foot), Vector(top)
-    long = top - foot
-    side = long.orthogonal().normalized()
-    other = long.normalized().cross(side)
-    turned = pick.uniform(0, 2)
-    low, mid, tip = ball.verts.new(foot), [], ball.verts.new(top)
-    rings = []
-    for at, wide in ((0.5, 0.1), (0.85, 0.085)):
-        c, r = foot + long * at, long.length * wide
-        rings.append(
-            [
-                ball.verts.new(c + (side * math.cos(turned + a) + other * math.sin(turned + a)) * r)
-                for a in (0, 2.09, 4.19)
-            ]
-        )
-    for i in range(3):
-        j = (i + 1) % 3
-        ball.faces.new((rings[0][j], rings[0][i], low))
-        ball.faces.new((rings[0][i], rings[0][j], rings[1][j], rings[1][i]))
-        ball.faces.new((rings[1][i], rings[1][j], tip))
-
-
 def lavender():
-    """Three patches of lavender in flower, about 40 studs of the plan wide (100 in the game): clumps with a low dome of
-    gray-green leaves and many slim spikes that start inside it, in three shapes: round, a long cushion and a taller
-    tuft. pieces.py gives a name that starts with Meadow to the meadows around the camera too (GroundCover.luau)."""
+    """Three patches of lavender in flower, about 40 studs of the plan long (100 in the game), as in the fields of Valensole:
+    three planted rows of low gray-green cushions with many thin stems, 6 to 10 studs high in the game. Laid end to end
+    (lavender.py) they make long rows. pieces.py gives a name that starts with Meadow to the meadows around the camera too
+    (GroundCover.luau)."""
     made = []
     for k in range(3):
         pick = random.Random(940 + k)
         small = 1 / MEADOW_GROWN
         leaves, dark, pale = bmesh.new(), bmesh.new(), bmesh.new()
-        spots = []
-        while len(spots) < 16:
-            far, way = 21 * pick.random() ** 0.7, pick.uniform(0, math.tau)
-            x, y = far * math.cos(way), far * math.sin(way) * 0.8
-            if all((x - a) ** 2 + (y - b) ** 2 > 20 for a, b in spots):
-                spots.append((x, y))
-        for number, (x, y) in enumerate(spots):
-            edge = math.hypot(x, y) / 21
-            size = pick.uniform(0.75, 1.3) * (1.1 - 0.3 * edge)
-            flower = dark if number % 3 else pale
-            wide, long, high = ((2.2, 2.2, 3.2), (3.0, 1.9, 2.7), (1.7, 1.7, 4.0))[number % 3]
-            wide, long, high = wide * size, long * size, high * size
-            bush(leaves, pick, x, y, wide, long, high)
-            for i in range(13):
-                way, out = i * 2.4 + pick.uniform(-0.3, 0.3), math.sqrt((i + 0.5) / 13)
-                ox, oy = math.cos(way) * out, math.sin(way) * out
-                foot = (x + ox * wide * 0.45, y + oy * long * 0.45, high * 0.35)
-                up = (high * 0.65 + size * pick.uniform(2.6, 3.8)) * (1.05 - 0.25 * out**2)
-                spike(flower, pick, foot, (foot[0] + ox * 2.0 * size, foot[1] + oy * 2.0 * size, foot[2] + up))
-            for i in range(11):  # leaf tips that stick out of the dome, so its outline is ragged
-                way = i * math.tau / 11 + pick.uniform(-0.3, 0.3)
-                up = high * pick.uniform(0.25, 1.1)
-                out = 1.45 - 0.55 * up / high
-                tip = (x + math.cos(way) * wide * out, y + math.sin(way) * long * out, up)
-                foot = (x + math.cos(way) * wide * 0.6, y + math.sin(way) * long * 0.6, up * 0.3 - 0.5)
-                needle(leaves, foot, tip, 0.45)
+        number = 0
+        for row in (-11.0, 0.0, 11.0):
+            for step in range(8):
+                x = -18.4 + step * 5.25 + pick.uniform(-0.8, 0.8)
+                y = row + pick.uniform(-0.6, 0.6)
+                size = pick.uniform(0.8, 1.15)
+                number += 1
+                flower = dark if number % 3 else pale
+                bush(leaves, pick, x, y, 2.6 * size, 2.0 * size, 0.9 * size)
+                for i in range(20):
+                    way, out = i * 2.4 + pick.uniform(-0.3, 0.3), math.sqrt((i + 0.5) / 20)
+                    ox, oy = math.cos(way) * out, math.sin(way) * out
+                    foot = (x + ox * 1.7 * size, y + oy * 1.4 * size, 0.5 * size)
+                    up = size * pick.uniform(2.8, 3.5) * (1.05 - 0.3 * out**2)
+                    needle(flower, foot, (foot[0] + ox * 1.5 * size, foot[1] + oy * 1.2 * size, up), 0.45 * size)
+                for i in range(7):  # leaf tips that stick out of the cushion, so its outline is soft
+                    way = i * math.tau / 7 + pick.uniform(-0.3, 0.3)
+                    tip = (
+                        x + math.cos(way) * 3.6 * size,
+                        y + math.sin(way) * 2.9 * size,
+                        size * pick.uniform(0.4, 1.3),
+                    )
+                    needle(leaves, (x + math.cos(way) * 1.8, y + math.sin(way) * 1.4, -0.4), tip, 0.4)
         for ball in (leaves, dark, pale):
             bmesh.ops.scale(ball, verts=ball.verts, vec=(small, small, small))
         title = f"Meadow{4 + k}"
@@ -314,8 +287,8 @@ def lavender():
                 title,
                 [
                     (dome, "Fabric", "#8b9478"),
-                    (rocks.finished(f"{title}_violet", dark), "Fabric", "#806ab4"),
-                    (rocks.finished(f"{title}_lilac", pale), "Fabric", "#a795d2"),
+                    (rocks.finished(f"{title}_violet", dark), "Fabric", "#83709c"),
+                    (rocks.finished(f"{title}_lilac", pale), "Fabric", "#a08eae"),
                 ],
             )
         )
