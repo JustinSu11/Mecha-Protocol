@@ -1,13 +1,9 @@
-# Second try with a repaired plugin (12-27)
+# Third try (12-27, 08:15 UTC)
 
-New `MapNew_dry_dock.rbxmx`: the sheets stand in their place, the lift follows the slope and stays under platforms, borders between materials fade, the colors are
-graded with your four tint pictures, and the rock layers are thinner. The sheets need no move of yours any more.
+New `MapNew_dry_dock.rbxmx`: mechs no longer hide the platform from the ray (LookCast), sheets stay under the edge of platforms, a little more lift over the old
+ground, the rock half as light, the sand lighter and less red.
 
-1. The same conditions as in JOB11.md: 3 quiet minutes, memory, at most one other Studio window, nobody recording (the crate thread records about 6 minutes, it goes first if it
-   is waiting).
-2. Steps 2 to 5 of JOB11.md with your copy `new-look-11.rbxl` and the new plugin (the two `MapLook_*` files are the same).
-3. Step 6 for `hero`, then `lift24`, into `shots12/`. Look at both yourself. If the ground sits in its place and no large streaks of old ground show, go on with
-   `lift16`, `lift28`, `lift20`, `lift12`, `lift8`, `lift4`, `lift0`, `place`, `air`. If not, push the two and report. Push `hero` and `lift24` at once in any case, without waiting for
-   the others.
-4. Report, and keep the window open for up to 20 minutes for an answer that reaches you as a message. Then steps 9 and 10 of JOB11.md, and delete the copy only when I say
-   that we are done.
+1. Close our window without saving, put the new `MapNew_dry_dock.rbxmx` in the place of the old one, open `new-look-11.rbxl` again and do steps 3 to 5 of JOB11.md. The conditions
+   are the same (quiet mouse and keys, memory, at most one other Studio window, nobody recording).
+2. Step 6 for all eleven views into `shots13/`: `hero`, `lift20`, `lift24` first, push them at once, then the other eight.
+3. Report what you see. Then close the window without saving, take the three plugins out and put the settings back. Keep the copy `new-look-11.rbxl` until I say that we're done.
