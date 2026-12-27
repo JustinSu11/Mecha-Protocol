@@ -52,8 +52,6 @@ local function picture(name): string
 	return `rbxassetid://{assert(read("ids")[name], `there is no ID for {name}`)}`
 end
 
-local PILLAR = "dry_dock.BakedNeedlesEye5"
-
 local loaded
 -- Everything uploaded, once. Returns the meshes and looks, or what doesn't load or has another size than it should.
 local function load()
@@ -76,10 +74,7 @@ local function load()
 			local works, part = pcall(function()
 				return AssetService:CreateMeshPartAsync(Content.fromAssetId(ids[piece.name]), {
 					CollisionFidelity = Enum.CollisionFidelity.Box,
-					-- Roblox's simpler version of the pillar beside the arch has a gap below its head.
-					RenderFidelity = if piece.name == PILLAR
-						then Enum.RenderFidelity.Precise
-						else Enum.RenderFidelity.Automatic,
+					RenderFidelity = Enum.RenderFidelity.Automatic,
 				})
 			end)
 			if not works then
