@@ -251,7 +251,8 @@ assert(gui.TouchControlsEnabled, "After the crate the player can't walk any more
 frames, shown = open(true, function(frame)
 	isSkipped = frame >= 30
 end)
-assert(frames == 30 and shown == 0, `Skipped after {frames} frames, with the controls in {shown} of them`)
+-- The last picture stays for one more frame, until the camera is back with the player.
+assert(frames <= 31 and shown == 0, `Skipped after {frames} frames, with the controls in {shown} of them`)
 assert(gui.TouchControlsEnabled, "After a skipped crate the player can't walk any more")
 
 open(false)

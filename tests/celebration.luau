@@ -408,6 +408,25 @@ do
 	assert(#world:GetChildren() == 2 and #terrain:GetChildren() == 0, "a skipped crate left something behind")
 	assert(table.concat(heard, " ") == "CrateLand CrateRattle no CrateRattle", table.concat(heard, " "))
 end
+-- In a recording a spark flew right past the view and covered a third of the screen as a flat red shape.
+do
+	local burst = CrateBurst.build(PAD, 8, 12, RED, 1, Celebration.time(12))
+	local before = world.CurrentCamera.CFrame
+	for frame = 100, 200 do
+		burst.update(frame / 60)
+		for _, spark in world.CrateBurst:GetChildren() do
+			if spark.Name == "Spark" and spark.Transparency < 1 then
+				-- The view goes to where a spark is.
+				world.CurrentCamera.CFrame = spark.CFrame
+				burst.update(frame / 60)
+				assert(spark.Transparency == 1, "a spark covers the view")
+				world.CurrentCamera.CFrame = before
+				break
+			end
+		end
+	end
+	burst.destroy()
+end
 -- Fewer flashes: the best crate opens without its lightning and with less light, and still opens.
 do
 	local function opened(asked: boolean): (number, number)

@@ -18,6 +18,8 @@ CrateBurst.PAD_HIGH = 1
 local PAD_WIDE, RIM = 21, 0.3
 -- Sparks and scrap: what pulls them down, and how much speed each bounce leaves them, up and along.
 local PULL, SPARK_KEEPS, SCRAP_KEEPS, SLIDES = 36, 0.42, 0.35, 0.58
+-- A spark closer to the view than this doesn't show, in studs.
+local CLOSEST = 8
 -- The beam's layers, from the inside out: how wide each is, as a share of the whole, and how bright. The first four are
 -- its core.
 local BEAM_WIDTHS = { 0.08, 0.16, 0.24, 0.32, 1, 2.1 }
@@ -278,8 +280,8 @@ function CrateBurst.build(
 		-- Whoever asked for less gets one light that grows instead of a flash with each knock.
 		local leaks = if isSteady then Celebration.charge(times, now) * (1 - breath) else knocked.light
 		-- It goes down once the part is there, so that the part stands out and the white floor doesn't stay pink.
-		local settled = 0.7 - 0.4 * math.clamp((now - times.show) / 0.6, 0, 1)
-		local shine = look.light * lightShare * (if since < 0 then leaks * 0.5 else glow * settled) * flicker
+		local settled = 0.5 - 0.2 * math.clamp((now - times.show) / 0.6, 0, 1)
+		local shine = look.light * lightShare * (if since < 0 then leaks * 0.25 else glow * settled) * flicker
 		lamp.Brightness = PlayerSettings.flash(shine)
 		lamp.Color = tint
 		-- Each knock lights up a few more strips. They go out while the crate holds its breath.
@@ -303,6 +305,7 @@ function CrateBurst.build(
 			embers.Enabled = since >= 0 and now < times.ends - 1.2
 		end
 
+		local camera = workspace.CurrentCamera
 		local moved: { BasePart }, poses: { CFrame } = {}, {}
 		if not isStill then
 			local dip = Celebration.dip(times, look.knocks, now)
@@ -327,7 +330,9 @@ function CrateBurst.build(
 				local flight = piece.along + Vector3.yAxis * up
 				piece.part.Size = Vector3.new(0.14 * left + 0.03, 0.14 * left + 0.03, 0.3 + flight.Magnitude * 0.045)
 				table.insert(poses, CFrame.lookAlong(place, flight))
-				piece.part.Transparency = 1 - math.min(1, left * 2)
+				-- One that flew right past the view covered a third of the screen as a flat red shape.
+				local isNear = camera ~= nil and (place - camera.CFrame.Position).Magnitude < CLOSEST
+				piece.part.Transparency = if isNear then 1 else 1 - math.min(1, left * 2)
 			else
 				-- It stops turning once it lies still.
 				local turned = math.min(age, 1.6)

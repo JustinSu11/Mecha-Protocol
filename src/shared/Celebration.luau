@@ -56,7 +56,7 @@ local DARKER = 0.17
 -- colors for a moment.
 Celebration.LOUD = 3
 local HUSHED = 0.25
-local FLASH, FLASH_LASTS, RICH, RICH_LASTS = 0.18, 0.1, 0.35, 1.1
+local FLASH, FLASH_LASTS, RICH, RICH_LASTS = 0.12, 0.1, 0.35, 1.1
 
 -- `beam` is how high the light reaches and `beamWidth` how wide it is. `sparks` and `chunks` are thrown out and bounce.
 -- `embers` drift up after the burst. While the crate falls, `streaks` of light follow it. Then it `knocks`: `shafts` of light
@@ -486,11 +486,11 @@ function Celebration.knock(color: { number }, force: number): Vfx.Effect
 				at = 0,
 				lasts = 0.14,
 				color = color,
-				from = 12 * force,
-				to = 26 * force,
+				from = 10 * force,
+				to = 20 * force,
 				count = 1,
 				speed = 0,
-				clear = 0.25,
+				clear = 0.45,
 				light = true,
 			},
 			{
@@ -542,7 +542,8 @@ function Celebration.knock(color: { number }, force: number): Vfx.Effect
 				at = 0,
 				lasts = 0.2,
 				color = color,
-				from = 5 * force,
+				-- The floor of the hangar is white. More than this turns it and the crate into one white patch.
+				from = 2 * force,
 				to = 44,
 				light = true,
 			},
@@ -739,7 +740,7 @@ function Celebration.burst(grade: number, color: { number }, lightShare: number)
 			at = 0,
 			lasts = 0.9,
 			color = color,
-			from = (3 + look.light) * lightShare,
+			from = (1.5 + look.light / 2) * lightShare,
 			to = 60,
 			light = true,
 		},
