@@ -1504,7 +1504,7 @@ Justin asked on 2026-12-20 to start making the effects: "lets start making vfx".
 
 ### What the game sounds like
 
-**All sounds are made again.** On 2026-12-24 Justin found them too weak ("Sounds need to be better") and gave all of them to Danny's agent, which starts from zero: no sound we have now is a base or a reference, because "its like training on bad data". [The list of sounds](../sounds/game/README.md) says when each one plays. What this section says about how a sound sounds describes the old ones, until the new ones are in. When, how far and how many at once stays.
+**All sounds are made again.** On 2026-12-24 Justin found them too weak ("Sounds need to be better") and gave all of them to Danny's agent, which started from zero: no sound we had was a base or a reference, because "its like training on bad data". On 2026-12-27 he had picked all but the countdown, and [his picks](../sounds/game/AGAIN.md) are in the game. [The list of sounds](../sounds/game/README.md) says when each one plays.
 
 Justin heard two new versions of all 107 sounds on 2026-12-25. He picked 25, sent 51 back and took 31 out of the game. What he said about all of them: "explosions should carry the sound / linger longer, sounds should not sound distorted".
 
@@ -1541,8 +1541,8 @@ Justin heard two versions of four sounds on 2026-12-22 and picked: "I like roblo
 - **A finished contract or achievement rings the reward sound,** once for several at the same time. While a crate opens it waits (Claude's choice).
 - **Every grade and set sounds like its type.** Justin on 2026-12-25, on the sounds of the 15 sets, the Dragonstorm EMP, the ice wolf's blink and the breaking mirror shield: "Should just use the same sounds as the part it belongs to, i.e., if it is a cannon it makes cannon sounds". So no grade and no set has a voice of its own.
 - **Shaped like Armored Core 6.** Eight of its weapons were measured in [this recording](https://www.youtube.com/watch?v=VqdD0zY-KL0): every shot is loudest below 80 Hz, and how bright it is tells the weapons apart. None of its audio is used.
-- **Where they come from:** Danny's agent made the cannon and its two hits. All others are mixed from the free Sonniss bundles. Their license covers games but forbids passing the sounds on, so the files aren't in this public repo. [sounds/fight](../sounds/fight/make.py) mixes the first three again.
-- **A sound without an uploaded file is silent.** The IDs are in `src/shared/SoundFiles.luau`. The railgun's hit waits for its new file and sounds like a bullet's until then. A new one starts with 0 as its ID, and the steps and the crates would play their old sound until it has one. A reward window would stay silent.
+- **Where they come from:** Danny's agent makes all of them, since 2026-12-25 with Codex's sound generator. The countdown is the last one mixed from the free Sonniss bundles. Their license covers games but forbids passing the sounds on, so that file isn't in this public repo.
+- **A sound without an uploaded file is silent.** The IDs are in `src/shared/SoundFiles.luau`. A new one starts with 0 as its ID.
 - **Matches have music.** Justin asked for it "However robocraft does it", whose matches had music, and on 2026-12-27 picked the version with music over one with only wind. It plays from the launch to the end of the fight, and win and loss have a few notes. The hangar has none.
 
 ### Health and Scrap in a match
@@ -2219,13 +2219,21 @@ Players can buy a permanent account upgrade for Robux that lets them reroll up t
 
 **Opening a crate**
 
-- Crates drop into the player's dock at mech scale, rattle on a lit pad and burst open. Light leaking through the cracks hints at the grade, and each grade has its own color and sound.
+- Crates slam into the player's dock at mech scale, knock from inside on a lit pad and burst open, and the real 3D part shoots up out of them. Each grade has its own color and sound.
+- **Openings are quick and full of effects.** Justin asked for "quick opening animations" on 2026-12-26 instead of more long films, and for "more effects" in them. He approved the Kingpin opening on 2026-12-27, and all six crates open that way. How is Claude's choice, after the loot boxes of Overwatch 2, the drops of Rocket League and the chests of Clash Royale:
+  - Drop: streaks of light behind the crate, a flash, two waves, dust and sparks that skid away. The crate hops once. The camera never shakes.
+  - Knocks: something inside hits the crate, one to four times by rarity, each time harder and sooner. The crate jumps and tips, the lid pops up a little, light shoots out of the seam, a wave runs over the deck and the camera moves a step closer. Ribbons of light circle the crate and it draws in motes. The light turns to the color of the grade once, with the last knock, and never shows another grade's color.
+  - Breath: then the crate sinks into the pad and stands still, all light goes out and the view gets darker, for up to 0.2 seconds.
+  - Burst: the light turns on at once with the bolts, and the scene stands still for up to 0.09 seconds. Then one white flash and the sparks go off, the lid flies off to the side, rays shoot up around the pad, and the part comes out as a shape in the color of its grade, with a white edge, that spins. The camera stays on the explosion until the white flash is over, follows the part up and looks straight at it, so nothing of the open crate is in the picture any more.
+  - Reveal: the part draws back, slams into place with its broad side to the player and turns into itself, with a small white flash behind it whose spikes reach past it, a thin white ring, golden splinters and its own effects. Behind it stands a soft pillar of light in the color of its grade, as in Overwatch 2, with a round glow in it, as in Clash Royale. The hangar behind it is blurry, so nothing there competes with it. The beam gets weaker at that moment for the same reason. The name of its grade is stamped onto the screen at the same moment, below the part.
+  - Justin asked on 2026-12-26 to "make the animation more satisfying". Claude's reading: it needed hits with a silence before them, and not more light. The knocks, the breath, the stop and the slam come from that. The squeeze before the pop is from Clash Royale, the silence from the makers of Overwatch, who took light out of their box [because it hurt the suspense](https://gamedeveloper.com/business/what-makes-a-great-in-game-loot-box-devs-weigh-in), and the stop from fighting games.
+  - The light of the hangar goes down meanwhile, by a fifth for common parts and by 70% for the best, a little more during the breath and right after the burst, and comes back at the end. In the first recording, white light could hardly be seen in front of the bright walls.
 - **The show matches the rarity, and the hangar stays visible behind it.** Justin decided both on 2026-12-21, wants no confetti because it looks childish, and approved [the design](screens/README.md#a-crate-opening). It is a real scene in the hangar that lights it up, never a picture over the screen. The grade of the best part sets the strength. The four groups are Claude's choice:
-  - Junk to Street: dust and a few sparks.
-  - Riot to Siege: a short beam, more sparks and flying scrap.
-  - Warlord to Meltdown: a tall beam, two shockwaves and embers.
-  - Extinction to Calamity: a beam to the roof, lightning and three shockwaves.
-- The short opening takes 5 seconds, and the crate bursts after 2.
+  - Junk to Street, 1.4 seconds: dust, a few sparks and four shafts of light.
+  - Riot to Siege, 2.6 seconds: a short beam, more sparks, flying scrap, one ribbon and a glow behind the part.
+  - Warlord to Meltdown, 3.8 seconds: a tall beam, two shockwaves, embers, fire, two ribbons and scrap that floats up.
+  - Extinction to Calamity, 5 seconds: a beam to the roof, lightning, three shockwaves and three ribbons.
+- With Reduced Motion the camera cuts to the part instead of moving, the lid is simply gone, and nothing knocks, spins, circles or floats. With "Fewer flashes" there is no lightning, no flicker, no white flash and less light, and the light in the seam grows evenly. Phones get about half of the pieces.
 - **A top part from a Kingpin Crate gets a film of its own.** Justin asked for crate cutscenes like the ones of Genshin Impact, Wuthering Waves, Zenless Zone Zero and Where Winds Meet on 2026-12-23, and approved the first one, for the railgun, on 2026-12-25. It fills the screen, so for these openings it replaces "the hangar stays visible".
   - It starts on a bright day in our yard that turns smoothly into a dark sky while the crate falls, and the crate falls in a straight line. Justin decided this on 2026-12-24 and 2026-12-25.
   - Sky and yard look the same whatever is inside. Only what comes out of the crate shows the weapon: for the railgun, a black hole. A dark outline of a part only comes before the part itself is seen.
@@ -2237,7 +2245,7 @@ Players can buy a permanent account upgrade for Robux that lets them reroll up t
   - Claude's choices: it can be skipped like every opening, whoever turned on Reduced Motion on their device gets the short one, and so does anyone for whom it hasn't loaded after 4 seconds. The screen is black while it loads, and it only starts once every picture that is still on its way comes before its turn. Phones and tablets get its large pictures at half the size, and each picture is only in memory shortly before it shows, because all of them together would fill 1.7 GB. In the yard, only every second gate has a floodlight mast where the film has it, so the other players see it at the gate beside their own. The number over the gate is always that gate's own, also where the black hole bends it. Practice targets and mechs that stand in its way can't be seen until it is over.
 - The server rolls the result before the animation starts. The animation never fakes a near miss.
 - Players can skip it, and can open several crates at once.
-- When the crate bursts, the grade of the best part shows in big letters with its name below. Until then, only the light in the cracks gives the grade away.
+- When the bright shape turns into the part, 0.1 to 0.75 seconds after the burst, its grade shows in big letters with its name below. Until then, only the color of the light gives the grade away.
 
 **Server alerts**
 

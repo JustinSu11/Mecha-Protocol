@@ -186,7 +186,7 @@ local function ring(layer: Vfx.Layer, at: CFrame, effectScale: number)
 		corner.Parent = circle
 		local line = Instance.new("UIStroke")
 		line.Color = colorOf(layer)
-		line.Thickness = RING_LINE
+		line.Thickness = layer.line or RING_LINE
 		line.Parent = circle
 		local late = TweenInfo.new(layer.lasts, LATE, Enum.EasingDirection.In)
 		TweenService:Create(line, late, { Transparency = 1 }):Play()

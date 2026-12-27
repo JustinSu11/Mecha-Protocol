@@ -28,7 +28,8 @@ end
 assert(PurchaseText.grade({ kind = "Part", id = "ExtinctionCannon", count = 1 }) == 10)
 assert(PurchaseText.grade({ kind = "Crate", id = "Kingpin", count = 1 }) == nil)
 assert(PurchaseText.grade({ kind = "ServerBoost", id = "XP", count = 1 }) == nil)
--- It starts after the landing, still builds up before the burst, and is shorter than a crate.
-assert(Celebration.THANKS_FROM > Celebration.LAND and Celebration.THANKS_FROM < Celebration.BURST)
-assert(Celebration.THANKS_END > Celebration.BURST and Celebration.THANKS_END < Celebration.ENDS)
+-- There is no crate that lands or knocks, it still builds up before the burst, and it is over sooner than the longest crate.
+local thanks = Celebration.thanks
+assert(thanks.land < 0 and thanks.rattle < 0 and thanks.burst > 0)
+assert(thanks.ends > thanks.burst and thanks.ends < Celebration.time(12).ends)
 print("purchaseText: ok")

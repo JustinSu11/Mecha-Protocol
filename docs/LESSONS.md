@@ -754,3 +754,12 @@ A lesson has a heading with the next free number and these lines:
 - **From:** Justin, 2026-12-26
 - **Check:** by eye: whoever starts a job of more than a day names in the handoff which parts Danny's agent has and where the workflow is.
 - **Repeats:** 0
+
+### L86. A reward moment needs hits and silence, not more light
+
+- **Meant:** Justin asked for more effects in the crate openings, saw the first clip with rays, ribbons and sparks everywhere, and asked for a more satisfying animation. It was full of light and had no beat: the crate buzzed evenly, nothing stopped before the burst, and the part drifted to a halt under its name.
+- **Sure:** my reading
+- **Do:** Plan the beats first: something hits, harder each time, then everything goes still, then one burst, and the reward lands with a hit of its own. Each effect belongs to one of these beats. The sound hits on the same ones, and a clip gets shown with sound.
+- **From:** Justin, 2026-12-26
+- **Check:** `tests/celebration.luau`
+- **Repeats:** 0
