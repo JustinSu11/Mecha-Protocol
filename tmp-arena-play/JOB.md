@@ -45,6 +45,10 @@ low hills behind the stadium, other sand on each lift, no straight rows of stone
    again (stop and start Play). On the server: `workspace:SetAttribute("ArenaSpeed", "Bot1 look:near look:pad20 look:heap look:crushed_cars_in look:air2")`. Wait for
    `SPEED done`. Write down the FPS and the slowest 1% of every view, the triangles, the memory of Studio and what is free in Windows.
    **The limit: 55 FPS or more, slowest 1% under 30 ms.**
+7b. **The biggest mechs once more, about 12 minutes, after the frame rate, same window:** stop Play. In Edit, run `tmp-arena-play/boulders.luau` in the command bar. It makes the
+   66 loose boulders half as large, because two of the biggest mechs got stuck on one of them. It has to print `66 of 66` and `only four tours: true`. **Save the file.** Press Play:
+   the change of wrecks, then only the giants' tours 9, 10, 11 and 13, then the fight. Keep the `STUCK`, `MET`, `PASS` and `FAIL` lines. A picture of the boulder at
+   -783, 3569 from the middle, beside lift 20: `play13/boulder-small.jpg`. Step 8 uses this file.
 8. **The game itself, two matches in a row.** Close the window. `lune run clean.luau <new-arena-test-13.rbxl> <everything-arena-2.rbxl>` makes a copy without this test, in which
    the game starts by itself. Open it, highest graphics, set `workspace:SetAttribute("Bracket", "Rookie")` in Edit so that bots join, and press Play.
    - `play13/yard-first-minute.jpg`: the yard by the hangar in the first minute. The skies are darker in the shade now and the sun stands elsewhere: is everything well lit?
