@@ -162,6 +162,8 @@ type Light = {
 	-- Whether its name had room on the fight screen the last time, and whether the sign stood on its light.
 	isNameClear: boolean,
 	isHome: boolean,
+	-- When it last had no free spot for its sign.
+	lost: number?,
 }
 
 -- A plate in the color of the place with its icon and its name.
@@ -361,6 +363,8 @@ local function readScreen(playerGui: Instance, camera: Camera): { Rules.Box }
 	for _, control in CollectionService:GetTagged(Ui.CONTROL) do
 		add(control)
 	end
+	local free = GuiService.TopbarInset
+	table.insert(boxes, Rules.buttons({ left = free.Min.X, right = free.Max.X, top = free.Min.Y, bottom = free.Max.Y }))
 	return boxes
 end
 
@@ -408,10 +412,12 @@ local function arrange(lights: { [Instance]: Light }, camera: Camera, pieces: { 
 		spots[index], wasHome[index] = if isNamed then whole else spot(SIGN), light.isHome
 	end
 	local rows = Rules.rows(spots, screen.Y, pieces, wasHome)
+	local now = os.clock()
 	for index, shown in signs do
 		local spot, y = spots[index], rows[index]
 		local plate = shown.board:FindFirstChild("Plate") :: Frame
-		plate.Visible = y ~= nil
+		shown.light.lost = if y then shown.light.lost else now
+		plate.Visible = y ~= nil and Rules.isRested(shown.light.lost, now)
 		shown.light.isHome = y == shown.y
 		if y then
 			shown.board.Size = UDim2.fromOffset(spot.wide, spot.high)
