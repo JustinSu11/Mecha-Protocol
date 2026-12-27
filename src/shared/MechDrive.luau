@@ -73,10 +73,11 @@ local HANG_STILL = 1
 -- up on it at HELD_BOB studs a second. One that rises faster just came over the top of a hill or got rammed.
 local HELD_SHARE, HELD_BOB = 0.25, 5
 
--- A mech that should rise faster is stopped by a roof when its speed up or down changes by less than this share of what the
--- light press against a roof gives it in the open. It is compared every ROOF_TIME seconds, because a single frame can have
--- no physics step in it. Within ROOF_NEAR studs a second it rises as fast as it should.
-local ROOF_SHARE, ROOF_TIME, ROOF_NEAR = 0.75, 0.05, 0.5
+-- A mech that should rise faster is stopped by a roof when it gains less than this share of the speed that the light press
+-- against a roof gives it in the open. How fast it rises comes from the height it won in the last ROOF_TIME seconds, because
+-- a mech that is pressed onto a roof shakes: its speed jumps by about 7 studs a second from frame to frame, and it gets no
+-- higher. Within ROOF_NEAR studs a second it rises as fast as it should.
+local ROOF_SHARE, ROOF_TIME, ROOF_NEAR = 0.75, 0.1, 0.5
 
 -- How far each mech's body has dropped from crouching, in studs.
 local crouches: { [Model]: number } = {}
@@ -93,9 +94,10 @@ local rising: { [Model]: boolean } = {}
 -- Mechs that their thrusters carry, until they land, and for how many seconds each pilot has held the jump key.
 local flying: { [Model]: boolean } = {}
 local jumpHeld: { [Model]: number } = {}
--- How fast each mech that should rise faster went up when it was last compared, how many seconds ago that was, and
--- whether a roof stops it.
-local climbs: { [Model]: { speed: number, seconds: number, isStopped: boolean } } = {}
+-- For each mech that should rise faster: how high it was when it was last compared, how many seconds ago that was, how fast
+-- it had risen up to then, and whether a roof stops it.
+type Climb = { height: number, seconds: number, rise: number?, isStopped: boolean }
+local climbs: { [Model]: Climb } = {}
 -- For how many seconds each mech has hovered on its legs since it last stood on the ground.
 local floated: { [Model]: number } = {}
 
@@ -467,11 +469,15 @@ local function roofStep(mech: Model, root: BasePart, aim: number, seconds: numbe
 		climbs[mech] = nil
 		return false
 	end
-	local climb = climbs[mech] or { speed = speed, seconds = 0, isStopped = false }
+	local height = root.Position.Y
+	local climb: Climb = climbs[mech] or { height = height, seconds = 0, isStopped = false }
 	climbs[mech] = climb
 	if climb.seconds >= ROOF_TIME then
-		climb.isStopped = math.abs(speed - climb.speed) < Flight.PRESS * ROOF_SHARE * climb.seconds
-		climb.speed, climb.seconds = speed, 0
+		local rise = (height - climb.height) / climb.seconds
+		if climb.rise then
+			climb.isStopped = rise - climb.rise < Flight.PRESS * ROOF_SHARE * climb.seconds
+		end
+		climb.height, climb.seconds, climb.rise = height, 0, rise
 	end
 	climb.seconds += seconds
 	return climb.isStopped
