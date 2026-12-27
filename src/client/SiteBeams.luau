@@ -24,6 +24,17 @@ local PIECES: { [string]: { string } } = {
 	WeaponBar = { "Kinds" },
 	AbilityDials = { "Dials" },
 }
+-- Screens that hold only small plates: no sign may lie behind any of them, such as a line of the kill list or a warning.
+local PLATES = {
+	"KillFeed",
+	"CloseWarning",
+	"TipPrompt",
+	"Spectator",
+	"WreckPlate",
+	"ClanAlert",
+	"SquadAlert",
+	"AdminAnnouncement",
+}
 -- What the signs say, by the module of the place.
 local NAMES: { [string]: string? } = {
 	ContainerYard = "CONTAINERS",
@@ -356,9 +367,17 @@ local function readScreen(playerGui: Instance, camera: Camera): { Rules.Box }
 			add(gui and gui:FindFirstChild(name, true))
 		end
 	end
-	local feed = playerGui:FindFirstChild("KillFeed")
-	for _, line in if feed then feed:GetChildren() else {} do
-		add(line)
+	for _, name in PLATES do
+		local gui = playerGui:FindFirstChild(name)
+		for _, plate in if gui then gui:GetChildren() else {} do
+			add(plate)
+		end
+	end
+	-- The alerts stack up below their corner, which has no height of its own.
+	local alerts = playerGui:FindFirstChild("Alerts")
+	local stack = alerts and alerts:FindFirstChild("Alerts")
+	for _, alert in if stack then stack:GetChildren() else {} do
+		add(alert)
 	end
 	for _, control in CollectionService:GetTagged(Ui.CONTROL) do
 		add(control)
