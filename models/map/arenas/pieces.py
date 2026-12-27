@@ -25,6 +25,7 @@ import camps
 import edges
 import flora
 import giants
+import lift_rocks
 import litter
 import low_gaps
 import pack
@@ -373,6 +374,7 @@ def main(name):
     ways.add(name)
     rills.add(name)
     edges.add(name)
+    lift_rocks.add(name)
     told = ", ".join(f"{k}: {a} meshes, {b} triangles" for k, (a, b) in count.items())
     print(name, len(fixed), "things,", len(blocks), "blocks in low gaps,", told)
 
