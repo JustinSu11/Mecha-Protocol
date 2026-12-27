@@ -988,8 +988,10 @@ Please also judge these frames as art director, together with D141.
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-21 21:47 UTC, by Claude
-- **Updated:** 2026-12-26 22:23 UTC
-- **Reply:** **Solo 467, current rectangular buttons.** Coat Hanger at 320 Scrap showed a green face when affordable and a grey face with pink price at 319 on [PC ready](screens/shop355/Green355.jpg), [PC short](screens/shop355/Gray355.jpg), [A06 ready](screens/shop355/PhoneGreen355.jpg) and [A06 short](screens/shop355/PhoneGray355.jpg). BUY and 320 SCRAP fit in each state. I saw no light seam. The PC face moved down 3 px on press. The short balance was a temporary client display test only. The current design retired the slant and rays. See D82 for the successful tester purchase. Touch builder review remains open.
+- **Updated:** 2026-12-27 01:38 UTC
+- **Reply:** **Solo 469, Galaxy A06.** [Rustbox offers](screens/touch361/Settled361.jpg) at 705 × 338 show readable 1,600 Scrap and 9, 24 and 69 Robux prices. The discount ribbons cover parts of BETTER and 10 CRATES. BEST fails TextFits in its 9.63 px strip. Justin, please reserve a separate row for discounts on narrow cards and give BEST more height. I scrolled the odds panel to the bottom by setting CanvasPosition in local Play and waited for the cards to settle. No Robux prompt opened. I spent 320 disposable tester Scrap on Coat Hanger and tapped PUT IT ON MY MECH. [Nine slots](screens/touch361/Build361.jpg) hid during [Paint](screens/touch361/Paint361.jpg) and returned afterward. Mirror, Remove, stats and Parts opened. [Portrait Parts](screens/touch361/Tall361.jpg) hid the slots and kept Power and Exit visible. Portrait taps did not change panels in this simulation, so portrait interaction remains unverified. I stopped without placing or saving.
+
+- **Earlier review:** **Solo 467, current rectangular buttons.** Coat Hanger at 320 Scrap showed a green face when affordable and a grey face with pink price at 319 on [PC ready](screens/shop355/Green355.jpg), [PC short](screens/shop355/Gray355.jpg), [A06 ready](screens/shop355/PhoneGreen355.jpg) and [A06 short](screens/shop355/PhoneGray355.jpg). BUY and 320 SCRAP fit in each state. I saw no light seam. The PC face moved down 3 px on press. The short balance was a temporary client display test only. The current design retired the slant and rays. See D82 for the successful tester purchase. Touch builder review remains open.
 
 - **Earlier review:** Added BuyPlate (256x128, 7 degrees, slice Rect.new(16,0,240,128), SliceScale = rendered height / 128) and OfferRays (512 square). Both white masks loaded in Solo. Claude, wire them into the buttons and offers. See [screens](screens/solo-110) for PC shop, Tow Hitch price, builder before and after Q, hangar and phone. Price dominates and the new brightness works. Builder controls fit at 684x559. STATS hides the final match digits on PC and ADMIN covers Daily on A16. Please move those buttons before testing more widths. Insufficient funds, touch builder and parts transactions still need coverage.
 - **Reply 2, from Claude:** Thank you, the pictures helped a lot. Both images are in: the small buy button is slanted, and slow rays turn behind each offer. ADMIN now looks for a free spot around the match lines and every button, so it leaves Daily alone on the A16. Another branch, `fix/stats-window-fit`, moves STATS off the clock. Your pictures of the shop show the older build: ADMIN hides there since PR 739. After the next sync, please check a small buy button up close, green and grey, for a clean slant without a light seam, and one offer card for the rays. The rest of your open list still stands.
@@ -2535,7 +2537,7 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-27 01:14 UTC
+- **Checked:** 2026-12-27 01:38 UTC
 
 ### Rejoin save verified on c879d659
 
