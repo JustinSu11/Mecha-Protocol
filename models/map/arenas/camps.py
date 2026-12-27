@@ -469,6 +469,25 @@ def sprawl(placed, random):
     return more
 
 
+def village(placed, random):
+    """The village on the chalk hills: more houses and barns behind the first street and across from it, in a ring of dry stone walls. With
+    one street of eight houses, critics saw a few loose toy houses."""
+    homes = [thing for thing in placed if thing[0].startswith(("house", "cottage", "barn", "bale", "tractor"))]
+    more = [thing for thing in sprawl(homes, random) if thing[0] != "mast"]
+    placed += more
+    stones = walls(placed, random)
+
+    def is_inside(spot):
+        for name, at, _ in placed:
+            left, front, right, back = extent(name)
+            x, y, _ = at.inverted() @ spot
+            if left - 3 < x < right + 3 and front - 3 < y < back + 3:
+                return True
+        return False
+
+    return [stone for stone in stones if not is_inside(stone[1].translation)]
+
+
 def lane(w):
     """Eight meters of the street through a town: the two ruts that its trucks left, and curbstones on both sides, some gone or
     knocked aside. Most of it lies under the ground, so a gentle slope shows no gap."""
@@ -586,7 +605,13 @@ def stops(name):
         if name == "dry_dock":
             placed = harbor(placed, random, index)
         else:  # a harbor breaks instead: the slabs of a quay would run into each other in a bend
-            around = {"fairground": midway, "watch_hill": walls, "slag_works": sprawl, "crevasse": sprawl}.get(name)
+            around = {
+                "fairground": midway,
+                "watch_hill": village,
+                "slag_works": sprawl,
+                "crevasse": sprawl,
+                "caldera": sprawl,
+            }.get(name)
             placed += around(placed, random) if around else []
             # A fair is long, and in a tight bend its rows would run into each other.
             least, most = (85, 160) if name == "fairground" else (38, 90)

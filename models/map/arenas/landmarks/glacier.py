@@ -356,7 +356,8 @@ def block(w, at, size, kind, luck):
     points *= np.array((1.0, luck.uniform(0.6, 0.9), luck.uniform(0.5, 0.8))) * size * luck.uniform(0.75, 1.1, (13, 1))
     turned = luck.uniform(0, 6.3)
     points = points @ np.array(((math.cos(turned), math.sin(turned), 0), (-math.sin(turned), math.cos(turned), 0), (0, 0, 1)))
-    points += (at[0], at[1], size * 0.22)
+    low, high = points[:, 2].min(), points[:, 2].max()
+    points += (at[0], at[1], seated(w, *at, size) - low - (high - low) * 0.3)
     hull = ConvexHull(points)
     v, f = [], []
     for corners, plane in zip(hull.simplices, hull.equations):
@@ -366,6 +367,33 @@ def block(w, at, size, kind, luck):
         f.append((len(v), len(v) + 1, len(v) + 2))
         v += [a, b, c]
     painted(w, np.array(v, np.float32), np.array(f), np.full(len(f), kind))
+
+
+def seated(w, x, y, size):
+    """The height of the ground under something `size` studs wide: its lowest place."""
+    return min(w.ground_at(x + a * size * 0.7, y + b * size * 0.7) for a, b in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)))
+
+
+def drift(w, x, y, wide, deep, high, luck):
+    """Snow that the wind heaped up: a low back that follows the ground under it, steeper on one side, with a rim that goes into
+    the ground."""
+    ways, rings = 28, (0, 0.2, 0.42, 0.64, 0.84, 1.0, 1.12)
+    phase, crest = luck.uniform(0, 6.3, 3), luck.uniform(0.15, 0.3)
+    v = []
+    for r in rings:
+        for k in range(ways if r else 1):
+            a = 2 * math.pi * k / ways
+            far = r * (1 + 0.14 * math.sin(2 * a + phase[0]) + 0.09 * math.sin(3 * a + phase[1]) + 0.05 * math.sin(7 * a + phase[2]))
+            px, py = x + (math.cos(a) * far + crest * (1 - r) ** 2) * wide, y + math.sin(a) * far * deep
+            up = high * (1 - r * r) ** 1.3 if r < 1 else -14 * (r - 1) / 0.12
+            v.append((px, py, w.ground_at(px, py) + up - 0.6 * r))
+    f = [(0, 1 + k, 1 + (k + 1) % ways) for k in range(ways)]
+    for ring in range(len(rings) - 2):
+        a, b = 1 + ring * ways, 1 + (ring + 1) * ways
+        for k in range(ways):
+            n = (k + 1) % ways
+            f += [(a + k, b + k, b + n), (a + k, b + n, a + n)]
+    painted(w, np.array(v, np.float32), np.array(f), np.full(len(f), "snow"))
 
 
 def fallen(w):
@@ -380,8 +408,8 @@ def fallen(w):
             way, away = luck.uniform(0, 6.3), size * luck.uniform(1.0, 2.0)
             small = size * luck.uniform(0.18, 0.45)
             block(w, (x + away * math.cos(way), y + away * math.sin(way)), small, ("lip", "layer", "snow")[int(luck.integers(3))], luck)
-    for x, y, wide, deep, high in ((312, -120, 34, 60, 20), (316, 110, 30, 70, 24), (240, 255, 66, 26, 26), (10, 262, 80, 24, 18)):
-        mound(w, "chalk", x, y, 0, wide, deep, high)
+    for x, y, wide, deep, high in ((312, -120, 24, 42, 14), (316, 110, 22, 50, 17), (240, 255, 46, 19, 18), (10, 262, 56, 17, 13)):
+        drift(w, x, y, wide, deep, high, luck)
 
 
 def wave(w):

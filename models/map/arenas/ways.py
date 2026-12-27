@@ -10,6 +10,7 @@ References: the haul roads of an open-cast mine and desire paths in the snow, an
 import base64
 import json
 import math
+import re
 import sys
 from pathlib import Path
 
@@ -46,10 +47,16 @@ BASINS = 5
 MIDDLE = 330
 
 
+def parts_of(run):
+    """How many files the ground is packed in. An older and longer ground can have left more of them in the folder."""
+    return int(re.search(r"\tparts = (\d+),", Path(run, "studio/Map.luau").read_text())[1])
+
+
 def opened(run):
     """The heights and the kinds of ground, as arena_export.py packed them."""
-    parts = sorted(Path(run, "studio").glob("Data*.luau"), key=lambda path: int(path.stem[4:]))
-    text = "".join(path.read_text().split('"')[1] for path in parts)
+    text = "".join(
+        Path(run, "studio", f"Data{part}.luau").read_text().split('"')[1] for part in range(1, parts_of(run) + 1)
+    )
     raw = np.frombuffer(zstandard.ZstdDecompressor().decompress(base64.b64decode(text)), np.uint8)
     side = math.isqrt(len(raw) // 3)
     count = side * side
@@ -62,11 +69,12 @@ def saved(run, height, kind):
     folder = Path(run, "studio")
     text = arena_export.packed(height, kind)
     parts = [text[i : i + arena_export.CHUNK] for i in range(0, len(text), arena_export.CHUNK)]
-    was = len(list(folder.glob("Data*.luau")))
+    was = parts_of(run)
     for number, part in enumerate(parts, 1):
         (folder / f"Data{number}.luau").write_text(f'return "{part}"\n')
-    for number in range(len(parts) + 1, was + 1):
-        (folder / f"Data{number}.luau").unlink()
+    for old in folder.glob("Data*.luau"):
+        if int(old.stem[4:]) > len(parts):
+            old.unlink()
     listed = (folder / "Map.luau").read_text()
     assert f"\tparts = {was}," in listed
     (folder / "Map.luau").write_text(listed.replace(f"\tparts = {was},", f"\tparts = {len(parts)},", 1))

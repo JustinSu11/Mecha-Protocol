@@ -75,7 +75,8 @@ def stones(name):
         elif words.get("glow", 0) > 1:  # what shines on its own is made of Neon, which shows its color as it is
             made[kind] = ("Neon", words["code"])
         else:
-            made[kind] = ("Snow" if kind == "snow" else "Plastic", hexed(words["code"], kind.title()))
+            stuff = "Snow" if kind == "snow" else "Glass" if name == "glacier" else "Plastic"
+            made[kind] = (stuff, hexed(words["code"], kind.title()))
     return made
 
 
@@ -142,7 +143,12 @@ def main(name):
     def painted(meshes):
         unknown = {m[1] for m in meshes} - {*wrecks.PAINT, "stone", "any"}
         assert not unknown, f"no paint is called {unknown}"
-        return [{"name": m[0], "paint": m[1], "middle": wrecks.middle(m[2])} for m in meshes]
+        listed = [{"name": m[0], "paint": m[1], "middle": wrecks.middle(m[2])} for m in meshes]
+        if name == "glacier":  # what lies on roofs and trucks here is snow, which in the paint of old plaster looked like sand
+            for mesh in listed:
+                if mesh["paint"] == "chalk":
+                    mesh |= {"paint": None, "material": "Snow", "color": hexed("#eef3f7", "Snow")}
+        return listed
 
     def add(about, meshes, size):
         listed.append(about)
