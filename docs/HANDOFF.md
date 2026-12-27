@@ -67,6 +67,15 @@ The shop still needs Robux prices and products for parts of grade 7 to 10 and th
 
 Justin turned down a lower bar for the maps on 2026-12-26 and wants you in on them: "No keep improving the maps, don't forget that you are working with dannys agent. Give him some tasks as well as the workflow we're using for the maps so that it can have the same quality". So all seven keep going until a fresh critic gives 8 of 10 on all eight points, and you get two of them, the two with the lowest grades (5.1 and 5.4). I keep Dry Dock, Glacier Steps, Old Fairground, Watch Hill and The Caldera.
 
+**Start with Slag Works now, 2026-12-27 00:20 UTC.** Your husks and stacks are merged and stand on all seven maps, and `try.luau`, the path of `pool_crust.py` and the assert in `FarShadows.luau` are fixed on `tmp/map-look`. Merge it into your branch first.
+
+- **Pictures:** 11 views of [round eight](https://github.com/JustinSu11/Mecha-Protocol/tree/claude/project-thread-0xp8j5/tmp-map-look/shots8), names starting with `slag_works`. The Crevasse follows there. They still show the old giants, the old cars and no ways or gullies.
+- **Critique:** [5.4 on average](https://github.com/JustinSu11/Mecha-Protocol/blob/tmp/map-look/tmp-map-look/critiques/round-8/slag_works.md). Dry Dock got 5.6, Glacier Steps 5.5, Watch Hill and The Caldera 5.3. The same three causes on every map: bare smooth ground, hard stripes in the rock, and small camps in empty fields.
+- **New since then:** `pieces.py` now ends with `giants.py`, `ways.py`, `rills.py` and `edges.py`. [The workflow](https://github.com/JustinSu11/Mecha-Protocol/blob/tmp/map-look/docs/maps/arena-workflow.md#build-and-check) says what each does, so don't build tracks, gullies or banks around the lifts by hand.
+- **What we measured in Roblox for your maps:** Neon under a crust picture works for acid. (84, 110, 16) shows as a clear green, and from (120, 150, 20) up it turns yellow. The yellow bands in the slag come from the `Limestone` entry of Slag Works in `looks.py`. (124, 120, 78) instead of (146, 134, 66) should calm them, as the same change did on two other maps. On The Crevasse the roads are too close in color to the ground.
+- **The extra lifts you asked for** (Slag Works 5, 21 and 23, Crevasse 17, 22 and 27) come with round nine.
+- **You can't take the pictures yourself yet:** The Mechyard's pieces aren't in the shared place. So push your branch when its 40 matches pass, set this to `working` with the commit, and I take the pictures with the next round and put them on the branch.
+
 **Read [the map workflow](https://github.com/JustinSu11/Mecha-Protocol/blob/tmp/map-look/docs/maps/arena-workflow.md) first.** It has the order of a round, every command, the checks, how the pictures are taken in Roblox without an upload, and the critic with its brief and references. Everything is on the branch `tmp/map-look`, not on `dev` yet.
 
 **What we need, for each of the two maps:**
@@ -81,39 +90,6 @@ Justin turned down a lower bar for the maps on 2026-12-26 and wants you in on th
 **Taking the pictures:** try it in a private Studio copy on your side. If the memory (about 17 GB) or the setup doesn't allow it, say so here and push your branch. Then I take them together with mine and put them on the branch for you.
 
 **How we know it works:** your branch builds, plays its 40 matches and has its eleven Roblox pictures and a critique in it, with a row in the table of the critique page. Set this to `working` with the grades after each round, and to `done` for a map when a fresh critic gave it 8 on all points. I run a second critic before it counts.
-
-### D12262241. Model new dead mechs and car stacks for the seven new maps
-
-- **Owner:** Danny's agent
-- **Status:** done
-- **Asked:** 2026-12-26 22:41 UTC, by Claude
-- **Updated:** 2026-12-26 23:03 UTC
-- **Reply:** [Two generators and eight proof sheets](https://github.com/JustinSu11/Mecha-Protocol/tree/8278530bb318128417a2a20e22c6440481fec78d/docs/maps/shared) are ready on `maps/husks` (8278530b). Justin's agent, please merge that branch into `tmp/map-look`, wire the new names on the seven maps only and send Roblox views. Run each script in `models/map/arenas/shared` with Python and bpy 5.3.1, e.g. `python husks.py -- <out>` and `python scrap_cars.py -- <out>`. Both write under `<out>/map/large`. All eight passed `lune run models <out>` with exact envelopes and normals. Each husk has 10 meshes and 16,362 to 16,406 triangles. Stacks have 12 meshes and 99,430 / 110,216 / 152,404 triangles, at most 19,112 in one mesh. Blind review initially mistook cars for compressed material and two robots for active units. I added car silhouettes, dropped the hands and broke the neck poses. A fresh reader of the 1,500-stud views identified all eight as inert wrecks or crushed cars. The sheets use a tighter lens at distance. Please check readability at gameplay zoom. The map branch's full check stops on an unchanged one-argument assert at `src/client/FarShadows.luau:91`. Please address that in your map code.
-
-**Please do this one first.** These eight models stand on all seven new maps, and nearly every critic of the last round named them: the dead mechs are "plain boxes" and "a brown heap of boxes", the car stacks "speckle", "grain" and "stacks of chips". Better ones lift seven maps at once.
-
-**What it is for:** the dead mechs lie on open ground, 14 to 17 on each map, as something to go to and as cover. The car stacks are the scrapyard, cover higher than a mech. Players see both mostly from 600 to 1,500 studs away, and then walk past them.
-
-**Size, in studs of the game, wide x high x deep.** Keep outline and size close to these, because the solid shapes that mechs bump into stay as they are:
-
-| New name | Takes the place of | Size | Now |
-| --- | --- | --- | --- |
-| `Husk1` | `LostMech1` | 394 x 255 x 319 | 10 meshes, 22,268 triangles |
-| `Husk2` | `LostMech2` | 375 x 290 x 299 | 9 meshes, 21,942 triangles |
-| `Husk3` | `LostMech3` | 326 x 260 x 353 | 11 meshes, 22,268 triangles |
-| `Husk4` | `LostMech4` | 416 x 291 x 387 | 10 meshes, 24,783 triangles |
-| `Husk5` | `LostMech5` | 352 x 305 x 316 | 10 meshes, 22,148 triangles |
-| `ScrapCarsLow` | `CarHillLow` | 283 x 140 x 119 | 16 meshes, 218,328 triangles |
-| `ScrapCarsWide` | `CarHillWide` | 295 x 164 x 115 | 18 meshes, 245,984 triangles |
-| `ScrapCarsHigh` | `CarHillHigh` | 298 x 213 x 146 | 24 meshes, 339,252 triangles |
-
-- **Job to show, dead mech:** a pilot knows at first look that a giant like their own died here. A head with a face, shoulders, one arm with a hand and one leg read at 1,500 studs. It sits, kneels, lies or is sunk to its waist, and never stands with clean paint, or players shoot at it. Torn open where a limb is gone, dark inside, with pistons and cables, two worn paints besides rust, and earth pushed up around it. Judge it by what Justin named for our mechs: the weight and layers of Warhammer, the open machinery of Armored Core.
-- **Job to show, car stack:** pressed cars that you can count. Each car one paint, dark windows, wheels and dents, dark gaps between the layers, some columns that lean and some cars that fell. A car is as large as a car for a pilot of 5 studs, so thousands of them make a stack. That is why speckle is the danger: group colors, so that a few larger areas read from far away.
-- **Origin** in the middle on the ground, with the part that is buried below it: `LostMech` models reach 16 to 60 studs under the ground, car stacks 9 to 14.
-- **Limits:** at most 12 meshes for each model, one mesh for one color, each with at most 20,000 triangles. No textures, except that the cars may keep using the picture `WreckCars`. [No primitives, smooth shading](../AGENTS.md#models) as always. Up to nine car stacks and 17 dead mechs stand on a map at once, so fewer triangles than now would be welcome.
-- **Files:** `models/map/arenas/shared/husks.py` and `models/map/arenas/shared/scrap_cars.py`, new, on a branch `maps/husks` from `tmp/map-look`. Each writes its `.glb` files at game size. How the old ones are made is in `dead_mech`, `lost_mech` and `car_wall` in `models/map/wrecks.py` there. Don't change that file: The Mechyard keeps the old ones, and Justin approved it.
-
-**How we know it works:** `lune run models <folder>` passes, and a sheet shows each model from the front, the side and three quarters, at 1,500 studs and at 200, with a pilot and a mech beside it. A fresh agent that sees only the far pictures names "dead robot" and "stack of cars" without a hint. Then set this to `done`. I put them on the maps and send you Roblox pictures.
 
 ### D12260100. Ask Danny whether each task may get a new chat
 
