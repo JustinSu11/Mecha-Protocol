@@ -58,7 +58,7 @@ local services: { [string]: any } = {
 		},
 	},
 }
-local results, menu = false, 0
+local results, reward, menu = false, false, 0
 local modules: { [string]: any } = {
 	HangarMenu = {
 		isOpen = function()
@@ -69,6 +69,11 @@ local modules: { [string]: any } = {
 		end,
 		foldEnds = function()
 			return menu
+		end,
+	},
+	MatchRewardPopup = {
+		isOpen = function()
+			return reward
 		end,
 	},
 	AfterDeath = {
@@ -216,6 +221,16 @@ assert(not plates[prompt], "CLIMB IN lies over the match results")
 results = false
 look()
 assert(prompt.MaxActivationDistance == 10, "After the results, the player can't get into their mech")
+-- The reward of a match opens right after them, and CLIMB IN lay under its button on an iPhone 14 (2026-12-27).
+shown(prompt, nil)
+reward = true
+look()
+assert(prompt.MaxActivationDistance == 0, "E gets a player into their mech behind their reward")
+left(prompt)
+assert(not plates[prompt], "CLIMB IN lies under the match's reward")
+reward = false
+look()
+assert(prompt.MaxActivationDistance == 10, "After the reward, the player can't get into their mech")
 
 -- On a small phone held sideways the open menu lay over half of CLIMB IN. The row is 96 up and a prompt 44 high, so on a
 -- screen 720 high it starts at 580.
