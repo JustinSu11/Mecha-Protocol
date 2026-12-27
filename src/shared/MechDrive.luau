@@ -78,10 +78,8 @@ local HELD_SHARE, HELD_BOB, HELD_SINK = 0.25, 5, 3
 -- it is free. That is three times its weight, so it still climbs along a wall.
 local PRESS_TIME, PRESS_FORCE, PRESS_RISE, PRESS_EASE = 0.1, 600, 12 * Pace, 0.3
 
--- A mech that should rise faster is stopped by a roof when its speed up or down changes by less than this share of what the
--- light press against a roof gives it in the open. It is compared every ROOF_TIME seconds, because a single frame can have
--- no physics step in it. Within ROOF_NEAR studs a second it rises as fast as it should.
-local ROOF_SHARE, ROOF_TIME, ROOF_NEAR = 0.75, 0.05, 0.5
+-- A flyer that aims up for this many seconds without getting any higher is under a roof.
+local ROOF_TIME = 0.25
 
 -- Thrusters fire once this share of the way the mech is steered goes the way they push, so ones on its side stay out while
 -- it only turns a little. Claude's choice.
@@ -100,9 +98,6 @@ local rising: { [Model]: boolean } = {}
 -- Mechs that their thrusters carry, until they land, and for how many seconds each pilot has held the jump key.
 local flying: { [Model]: boolean } = {}
 local jumpHeld: { [Model]: number } = {}
--- How fast each mech that should rise faster went up when it was last compared, how many seconds ago that was, and
--- whether a roof stops it.
-local climbs: { [Model]: { speed: number, seconds: number, isStopped: boolean } } = {}
 -- For how many seconds each mech has hovered on its legs since it last stood on the ground.
 local floated: { [Model]: number } = {}
 
@@ -112,6 +107,8 @@ local hangs: { [Model]: number } = {}
 local presses: { [Model]: number } = {}
 -- How fast each mech may rise when its legs lose the ground.
 local hops: { [Model]: number } = {}
+-- For how many seconds each flyer has aimed up without rising.
+local stops: { [Model]: number } = {}
 
 -- Where each mech last stood, how high the ground was there, and how steep the way up has been.
 type Trail = { position: Vector3, ground: number, slope: number }
@@ -541,24 +538,6 @@ local function wingVelocity(direction: Vector3, look: Vector3, speed: number, le
 	return side + forward * math.min(most / math.max(math.abs(forward.Y), 1e-6), 1)
 end
 
--- Whether a roof stops a mech that should rise at `aim`. It goes by how the mech really moves, so it works for any shape of
--- mech and roof, also a sloped one.
-local function roofStep(mech: Model, root: BasePart, aim: number, seconds: number): boolean
-	local speed = root.AssemblyLinearVelocity.Y
-	if aim <= 0 or speed > aim - ROOF_NEAR then
-		climbs[mech] = nil
-		return false
-	end
-	local climb = climbs[mech] or { speed = speed, seconds = 0, isStopped = false }
-	climbs[mech] = climb
-	if climb.seconds >= ROOF_TIME then
-		climb.isStopped = math.abs(speed - climb.speed) < Flight.PRESS * ROOF_SHARE * climb.seconds
-		climb.speed, climb.seconds = speed, 0
-	end
-	climb.seconds += seconds
-	return climb.isStopped
-end
-
 -- Whether the mech's legs keep it in the air now. It gets its time back by landing.
 local function floatStep(mech: Model, isOnGround: boolean, seconds: number, pressed: boolean): boolean
 	if isOnGround then
@@ -645,7 +624,7 @@ function MechDrive.forget(mech: Model)
 	hangs[mech] = nil
 	presses[mech] = nil
 	hops[mech] = nil
-	climbs[mech] = nil
+	stops[mech] = nil
 	trails[mech] = nil
 	crouches[mech] = nil
 	tips[mech] = nil
@@ -706,7 +685,6 @@ function MechDrive.step(
 		-- The server is moving it, such as on a lift. Come off facing the way it was put, whatever keys are held.
 		face.CFrame = root.CFrame.Rotation
 		flying[mech] = nil
-		climbs[mech] = nil
 		hangs[mech] = nil
 		trails[mech] = nil
 		tips[mech] = nil
@@ -799,7 +777,6 @@ function MechDrive.step(
 	if not isLifted and not goingUp and floatStep(mech, ground ~= nil, seconds, up) then
 		aim = FLOAT_RISE
 	end
-	local isStopped = roofStep(mech, root, aim or 0, seconds)
 	local hop = hops[mech]
 	hops[mech] = nil
 	if hop and (not ground or isOnMech) and not goingUp and not aim then
@@ -836,8 +813,10 @@ function MechDrive.step(
 		presses[mech] = nil
 		-- In the air there is no grip. Thrusters that push up carry the mech and let it steer. Without them, it falls.
 		local upward = aim or -Flight.MAX_FALL
-		local speed = root.AssemblyLinearVelocity.Y
-		local pull = Flight.pull(speed, upward, workspace.Gravity, seconds, isLifted, isStopped)
+		local rise = root.AssemblyLinearVelocity.Y
+		local stopped = if upward > HANG_STILL and math.abs(rise) < HANG_STILL then (stops[mech] or 0) + seconds else 0
+		stops[mech] = if stopped > 0 then stopped else nil
+		local pull = Flight.pull(rise, upward, workspace.Gravity, seconds, isLifted, stopped > ROOF_TIME)
 		local steer = if aim then root.AssemblyMass * ACCELERATION * AIR_HOLD else 0
 		move.VectorVelocity = Vector3.new(velocity.X, upward, velocity.Z)
 		move.MaxAxesForce = Vector3.new(steer, root.AssemblyMass * pull, steer)
