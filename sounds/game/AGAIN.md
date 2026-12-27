@@ -4,9 +4,22 @@ Justin heard both versions of all 107 sounds on 2026-12-25. He picked 25, sent 5
 
 **He said about all of them:** "explosions should carry the sound / linger longer, sounds should not sound distorted".
 
+## What he picked on 2026-12-27
+
+**This comes before everything below.** Justin heard all 47 at 18:28 UTC. **Only `Countdown` is left to make,** and [the request](../../docs/HANDOFF.md) says how. The rest of this page is the history, and the reason why a sound is the way it is.
+
+| What | Sounds |
+| --- | --- |
+| Picked now | `Hit-g-3`, `HeavyHit-i`, `HitMark-g`, `Scattergun-g`, `Flak-i`, `Drone-g-1` to `-3`, `Seeker-h-1` to `-3`, `MissileLock-g`, `MortarBurst-h`, `Blade-h`, `RepairBeam-g`, `Jammed-g-1` and `Jammed-h-2`, `Emp-i`, `Spotted-h`, `CloakOn-g`, `Wheels-h`, `Skate-h`, `DoorShut-g`, `Arena-g`, `Win-g`, `Lose-g`, `Place-g-1` to `-3`, `Remove-g`, `Turn-g`, `CrateRattle1-g` to `CrateRattle4-g`, `CrateOpen1-h`, `CrateOpen2-j`, `CrateOpen3-i`, `CrateOpen4-h`, `Reveal-g`, `Fuse-g`, `Reward-g`, `LevelUp-h` |
+| Picked before, and it stays | `Hit-g-1`, `Hit-g-2`, `PartBreak-h`, `Kill-g`, `ShieldHit-g`, `Blink-g`, `Ram-g`, `Burst-c`, `FlakBurst-c`, `Repair-d`, `MortarFall-d` |
+| No sound for that moment | `LowPower` and `CloakOff`: "No sound for this one". `PlugIn`, `Unplug`, `FightStart`, `UiHover`, `UiPress` and `Alert`: "Lets not use a sound for this" |
+| Again | `Countdown-j`: "Are you using codex's sound generator?". It was two of the generator's recordings, cut together and equalized. The next one is a single recording without either |
+
+So matches have music, and menus are silent.
+
 ## Round 4: one reference, the sound generator and a critic
 
-**This part comes first, and it counts for every sound without a pick: 47 of them.** Justin on 2026-12-25 at 22:12 UTC: "Tell dannys agent to pick one reference and have it critiqued by a subagent and reiterate on the sound until it passes. Tell it to use the new sound generator, tell the critique to not accept sounds built from code".
+**It counted for the 47 sounds without a pick, and still does for `Countdown`.** Justin on 2026-12-25 at 22:12 UTC: "Tell dannys agent to pick one reference and have it critiqued by a subagent and reiterate on the sound until it passes. Tell it to use the new sound generator, tell the critique to not accept sounds built from code".
 
 - **One reference for each sound,** the closest one, and measured. [REFERENCES.md](REFERENCES.md) says how to pick it, and [MEASURED.md](MEASURED.md) has the numbers of a clip for each of the 47.
 - **Made with Codex's own sound generator,** from a text prompt. Not computed in code.
@@ -182,7 +195,7 @@ Justin turned down your crates, and then both sounds of the crate film: "I dont 
 - **A chord, not a song.** "No music" in the list doesn't count for this chord.
 - **`Win`, `Lose` and `LevelUp` too:** rewards come right after them. If yours have notes, take the same ones: D minor, or F major for a brighter win.
 
-**`CrateRattle` and `CrateOpen1` to `CrateOpen4` have a beat since 2026-12-27.** Crates open quicker, in about 1 to 5 seconds by rarity, and Justin wants the opening "more satisfying". The times of every hit are in [D12240815](../../docs/HANDOFF.md). In all four openings the burst trails off into the slam and is never cut to silence.
+**`CrateRattle` and `CrateOpen1` to `CrateOpen4` have a beat since 2026-12-27.** Crates open quicker, in about 1 to 5 seconds by rarity, and Justin wants the opening "more satisfying". The picked files have the times of every hit. In all four openings the burst trails off into the slam and is never cut to silence.
 
 | Sound | Justin | We suggest |
 | --- | --- | --- |
