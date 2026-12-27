@@ -1,0 +1,29 @@
+Built from 808bc5e07, with BEAM_LIGHTS unchanged. Local file quick-crates-15.rbxl, one player, 3D view 1920x1080, graphics
+level 21 for all runs.
+
+First run, filmed only to look at the beam, not kept:
+QUICK Kingpin ForbiddenRailgun: ok true , 5.02 s, 302 frames, 78 over 20 ms, slowest 35 ms
+
+kingpin15.mp4 (the opening starts at 3.50 s in the video):
+QUICK Kingpin ForbiddenRailgun: ok true , 5.02 s, 302 frames, 82 over 20 ms, slowest 26 ms
+
+all15.mp4:
+QUICK Rustbox JunkCannon: ok true , 1.4 s, 85 frames, 22 over 20 ms, slowest 24 ms
+QUICK Lockbox MilitaryCannon: ok true , 2.61 s, 158 frames, 37 over 20 ms, slowest 24 ms
+QUICK Doomsday ColossusBlade: ok true , 3.82 s, 230 frames, 54 over 20 ms, slowest 27 ms
+QUICK Kingpin ForbiddenRailgun: ok true , 5.03 s, 302 frames, 76 over 20 ms, slowest 24 ms
+
+After every opening: "QUICK left behind: 0 , camera Custom". Every run ended with "QUICK done".
+Red lines: none, on the server and on the client.
+
+Brightness (0 to 255) in the middle of the beam, below the name, every 0.05 s from 2.7 s after the start of the Kingpin opening:
+kingpin14: 208 216 191 168 145 140 116 108 106 101  99  99 100  99 105 110 131 146 177 189 215 202 183 163
+kingpin15: 205 218 207 211 203 208 210 212 217 214 217 207 211 200 209 199 212 205 216 206 213 201 210 202
+
+Color (red green blue, 0 to 255) of the floor left of the crate, in the box x 430 to 530, y 740 to 800 of the picture. The
+view moves from about 1.9 s on, so the box doesn't stay on the same piece of floor:
+           1.80 s       1.85 s       1.90 s       1.95 s       2.00 s       2.05 s
+kingpin14: 255 255 255  255 255 255  255 253 254  248 157 181  248 120 154  210 90 124
+kingpin15: 255 254 255  254 254 255  255 252 253  239 156 181  240 127 164  181 90 125
+
+Sound: multiplied by 100, because Studio was at 1% in the Windows mixer. The landing sound comes when the crate lands.
