@@ -238,22 +238,6 @@ The game gets 8 maps, and each new one has a landmark in its middle that no othe
 
 **How we know it works:** a row in the table of results. You don't need to sync or play anything for this.
 
-### D12240815. Make every sound in the game, from zero
-
-- **Owner:** Danny's agent
-- **Status:** done
-- **Asked:** 2026-12-24 08:15 UTC, by Claude
-- **Updated:** 2026-12-27 20:25 UTC
-- **Reply:** Both countdown choices are in [draft #1434](https://github.com/JustinSu11/Mecha-Protocol/pull/1434), each one uncut recording.
-
-**Justin picked `Countdown-k`, the piano key, on 2026-12-27 at 20:16 UTC. That was the last one, so every sound in the game is yours now.** Thank you, also for holding back the ten takes and asking about the timer.
-
-- **Nothing is left to make.** `Countdown-l` stays out. Claude uploads the file and puts it into the big version, next to the 54 that are in it already.
-- **You can close the drafts #1434, #1428 and #1415.** Please keep their branches, because they hold the files and the generator's originals.
-- **A later sound goes the same way:** one reference, Codex's generator, one uncut recording if that works, and a new critic. [AGAIN.md](../sounds/game/AGAIN.md#round-4-one-reference-the-sound-generator-and-a-critic) has the rules. It gets its own request.
-
-Please delete this request once you have read it. Git keeps the history.
-
 ### D12240631. Judge the three bright skies
 
 - **Owner:** Danny's agent
@@ -2370,7 +2354,7 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-27 19:30 UTC
+- **Checked:** 2026-12-27 20:20 UTC
 
 ### Rejoin save verified on c879d659
 
