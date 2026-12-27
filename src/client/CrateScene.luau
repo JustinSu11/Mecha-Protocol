@@ -44,12 +44,12 @@ local EDGE = Ui.pick(4, 2.5)
 local PUSH_IN, PUSH_ALONE, DRIFT, DRIFTS = 4.5, 1.6, 2.2, 1.1
 -- The grade's name comes down from this size and hits when the part does. How long that takes, and how it settles.
 local STAMP, STAMP_FALLS, STAMP_DEEP, STAMP_SETTLES = 2.1, 0.1, 0.9, 0.16
--- When the crate bursts, the camera looks this far above the middle of the crate, in studs. So the part has the upper half of
--- the screen, with room for its name below, and the open crate is out of the picture. Half a crate behind the plate at the lower
--- edge looked cut off.
-local LOOK_UP = 19
--- How far above the pad the middle of the part ends up over a crate's edge, and how far in front of it, toward the player.
-local PRIZE_UP, PRIZE_FRONT = 20, 5
+-- How far the middle of the part ends up above the crate's edge, and how far in front of it, toward the player.
+local PRIZE_UP, PRIZE_FRONT = 25, 5
+-- The camera follows the part up, to this far below it, in studs, and then looks down by only this angle, in radians. So the
+-- part has the upper half of the screen, with room for its name below, and the open crate is out of the picture. In the
+-- recordings the crate still showed behind the plate at the lower edge, cut in half.
+local EYE_UNDER, EYE_UNDER_SHORT, EYE_DOWN = 1.2, 1.9, 0.1
 -- The part fills at most this share of the width of an upright phone.
 local PRIZE_FILLS = 0.86
 -- After this many seconds a lid that flew off is out of sight.
@@ -211,7 +211,7 @@ local function run(show: Show): boolean
 	SkipCover.plate(cover.button, Vector2.new(0.5, 0), string.upper(show.heading), 24, TOP_PLATE)
 	-- On a short screen the words move up, clear of the plate below them.
 	local isShort = TvScale.at(camera.ViewportSize).Y < AlertLayout.SMALL
-	local wordsAt = if show.prize then (if isShort then 0.54 else 0.65) elseif isShort then 0.66 else 0.76
+	local wordsAt = if show.prize then (if isShort then 0.57 else 0.65) elseif isShort then 0.66 else 0.76
 	-- The grade is the big news, and the part's own name stands below it.
 	local gradeName = addWords(cover.button, wordsAt, 52, Color3.new(1, 1, 1))
 	-- White with an edge in a dark shade of the grade's color, as in the approved picture. So it can be read over the light,
@@ -236,7 +236,8 @@ local function run(show: Show): boolean
 	-- This also closes the hangar windows, and keeps the builder and the rig from taking the camera.
 	ProximityPromptService.Enabled = false
 	camera.CameraType = Enum.CameraType.Scriptable
-	local away = front * (crateSize.Magnitude * 1.12) + Vector3.yAxis * crateSize.Y * 0.72 + landed.RightVector * 3.5
+	local far = front * (crateSize.Magnitude * 1.12) + landed.RightVector * 3.5
+	local away = far + Vector3.yAxis * crateSize.Y * 0.72
 	if isShort then
 		away *= SHORT_BACK
 	end
@@ -244,13 +245,15 @@ local function run(show: Show): boolean
 	if isShort then
 		view *= CFrame.Angles(-SHORT_DOWN, 0, 0)
 	end
-	local after = CFrame.lookAt(middle + away + Vector3.yAxis * LOOK_UP, middle + Vector3.yAxis * LOOK_UP)
-	if isShort then
-		after *= CFrame.Angles(-SHORT_DOWN, 0, 0)
-	end
 	local prize = show.prize
-	if not prize then
-		after = view
+	local mouth = Burst.PAD_HIGH + if crate then crateSize.Y * 0.8 else 0
+	local above = mouth + PRIZE_UP
+	local after = view
+	if prize then
+		local eye = middle
+			+ far
+			+ Vector3.yAxis * (floor.Y + above - (if isShort then EYE_UNDER_SHORT else EYE_UNDER) - middle.Y)
+		after = CFrame.lookAt(eye, Vector3.new(middle.X, eye.Y, middle.Z)) * CFrame.Angles(-EYE_DOWN, 0, 0)
 	end
 	camera.CFrame = view
 	hide(mech, true)
@@ -266,11 +269,9 @@ local function run(show: Show): boolean
 		crate.Parent = workspace
 		aura = Aura.build(crate, id, true)
 	end
-	local mouth = Burst.PAD_HIGH + if crate then crateSize.Y * 0.8 else 0
 	local lightShare = Celebration.lightShare(id)
 	local burst = Burst.build(deckFrame, mouth, grade, color, lightShare, times)
 	local seam = Burst.PAD_HIGH + if id then Cases.seam(id) else 0
-	local above = mouth + PRIZE_UP
 	local light = Light.build(deckFrame, crateSize, seam, above, crate ~= nil, grade, color, times)
 	local shownAt = deckFrame * CFrame.new(0, above, PRIZE_FRONT)
 	local screen = camera.ViewportSize

@@ -31,12 +31,13 @@ local isSkipped = false
 -- What plays instead of the crate, and whether it loaded.
 local film: any, hasLoaded = nil, false
 
+local crateSize = Vector3.new(16, 11, 12)
 local crate: any = thing({
 	GetDescendants = function()
 		return {}
 	end,
 	GetExtentsSize = function()
-		return Vector3.new(16, 11, 12)
+		return crateSize
 	end,
 	GetPivot = function()
 		return CFrame.new()
@@ -63,6 +64,9 @@ local pilot: any = thing({
 		return CFrame.new(0, 3, 80)
 	end,
 })
+local screen = roblox.Vector2.new(375, 667)
+local camera: any = { ViewportSize = screen, FieldOfView = 70 }
+local prizeFrom, prizeTo = CFrame.new(), CFrame.new()
 local modules: { [string]: any } = {
 	AlertLayout = { SMALL = 500 },
 	Celebration = Celebration,
@@ -105,7 +109,8 @@ local modules: { [string]: any } = {
 		end,
 	},
 	CratePrize = {
-		build = function()
+		build = function(_, from: CFrame, to: CFrame)
+			prizeFrom, prizeTo = from, to
 			return thing()
 		end,
 	},
@@ -147,7 +152,7 @@ local modules: { [string]: any } = {
 	TvScale = {
 		fit = function() end,
 		at = function()
-			return { X = 375, Y = 667 }
+			return screen
 		end,
 	},
 }
@@ -186,7 +191,7 @@ local CrateScene = luau.load(luau.compile(fs.readFile("src/client/CrateScene.lua
 			end,
 		},
 		workspace = {
-			CurrentCamera = { ViewportSize = roblox.Vector2.new(375, 667), FieldOfView = 70 },
+			CurrentCamera = camera,
 			FindFirstChild = function()
 				return {
 					FindFirstChild = function()
@@ -257,6 +262,53 @@ assert(gui.TouchControlsEnabled, "After a skipped crate the player can't walk an
 
 open(false)
 assert(not gui.TouchControlsEnabled, "The crate brought back controls that something else had turned off")
+
+-- What the player sees, on a tall and on a short screen, for the smallest and the biggest crate: the part stays in the
+-- picture from the moment it comes out, and once the camera is there, nothing of the open crate is left at the lower edge.
+-- In a recording half of it showed there, behind the plate.
+for _, high in { 667, 375 } do
+	screen = roblox.Vector2.new(667, high)
+	camera.ViewportSize = screen
+	for id, size in { Contraband = Vector3.new(14.9, 8.7, 9.4), Kingpin = Vector3.new(12, 11.3, 10.6) } do
+		crateSize = size
+		-- The highest thing left of an open crate is its hinge, at the back: on the pad, 5.3 and 6.3 studs up in the scripts of
+		-- the models, and up to 0.7 thick.
+		local top = 1.7 + if id == "Contraband" then 5.3 else 6.3
+		for best, grade in
+			{ JunkCannon = Parts.list.JunkCannon.grade, ForbiddenRailgun = Parts.list.ForbiddenRailgun.grade }
+		do
+			local times = Celebration.time(grade)
+			local from
+			-- How far down the screen a place is, from 0 at the top to 1 at the bottom.
+			local function down(place: Vector3): number
+				local seen = camera.CFrame:PointToObjectSpace(place)
+				assert(seen.Z < 0, "it is behind the player")
+				return 0.5 + seen.Y / seen.Z / math.tan(math.rad(35)) / 2
+			end
+			during = function()
+				from = from or clock
+				local now = Celebration.clock(times, Celebration.strength(grade), clock - from)
+				if now >= times.ends - 0.1 or now < times.burst + 0.05 then
+					return
+				end
+				local part = down(prizeFrom.Position:Lerp(prizeTo.Position, Celebration.rise(now - times.burst)))
+				assert(part > 0.12 and part < 0.75, `{id}, {best}: the part is at {part} of the screen after {now} s`)
+				-- The camera follows the part for 0.33 seconds.
+				if now >= times.show and now >= times.burst + 0.35 then
+					assert(part > 0.22 and part < 0.45, `{id}, {best}: the part is at {part} and its name below it`)
+					-- The deck is at 0 here.
+					local hinge = down(
+						(prizeTo * CFrame.new(0, 0, -5 - size.Z / 2)).Position * Vector3.new(1, 0, 1)
+							+ Vector3.yAxis * top
+					)
+					assert(hinge > 1, `{id}, {best}, {high} high: the open crate still shows at {hinge} of the screen`)
+				end
+			end
+			isSkipped = false
+			CrateScene.play(id, best)
+		end
+	end
+end
 
 film = {}
 for _, loaded in { true, false } do
