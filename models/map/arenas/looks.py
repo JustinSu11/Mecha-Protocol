@@ -107,7 +107,7 @@ GROUND = {
     # Snow that mechs packed hard is blue-gray, one hue with the snow beside it. A warm gray road looked cut out of paper.
     "glacier": dict(ground="#cbdae5", road="#869ab4", rock="#8ca7bb"),
     # Calm blue-green moss, dusty olive ways, violet rock.
-    "crevasse": dict(ground="#597d72", road="#65745f", rock="#8473a4"),
+    "crevasse": dict(ground="#59837b", road="#626f62", rock="#77678e"),
     # Lavender earth between cliffs of cream limestone.
     "fairground": dict(ground="#937ba8", road="#a78f8c", rock="#d3bd9a"),
     # Chalk hills: where people walk, the grass is gone and the pale rock shows, as on the South Downs Way.
@@ -221,9 +221,12 @@ MEASURED = {
         "Snow": [160, 124, 123],
     },
     "crevasse": {
-        "Rock": [94, 80, 110],
-        "Slate": [70, 58, 86],
-        "Limestone": [122, 106, 134],
+        # Keep the rock cooler and less pink than the crystal. Compare critic/SOURCES.txt
+        # cx-09.jpg and wot-07.jpg (luma interquartile ranges 106 and 58 at 60-75% height).
+        # At lift 12 the range was 57. Preserve separation without making the ledges white.
+        "Rock": [86, 76, 104],
+        "Slate": [68, 59, 84],
+        "Limestone": [107, 96, 123],
         "Basalt": [62, 112, 98],
     },
     "caldera": {
