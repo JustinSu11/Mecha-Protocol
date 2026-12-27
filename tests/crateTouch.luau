@@ -65,7 +65,7 @@ local pilot: any = thing({
 	end,
 })
 local screen = roblox.Vector2.new(375, 667)
-local camera: any = { ViewportSize = screen, FieldOfView = 70 }
+local camera: any = { ViewportSize = screen, FieldOfView = 70, CFrame = CFrame.new() }
 local prizeFrom, prizeTo = CFrame.new(), CFrame.new()
 local modules: { [string]: any } = {
 	AlertLayout = { SMALL = 500 },
@@ -256,9 +256,14 @@ assert(gui.TouchControlsEnabled, "After the crate the player can't walk any more
 frames, shown = open(true, function(frame)
 	isSkipped = frame >= 30
 end)
--- The last picture stays for one more frame, until the camera is back with the player.
-assert(frames <= 31 and shown == 0, `Skipped after {frames} frames, with the controls in {shown} of them`)
+assert(frames <= 30 and shown == 0, `Skipped after {frames} frames, with the controls in {shown} of them`)
 assert(gui.TouchControlsEnabled, "After a skipped crate the player can't walk any more")
+
+-- Roblox's camera goes on from the angle that it finds, so each crate left the player looking another way.
+local looked = CFrame.lookAt(Vector3.new(3, 9, 100), Vector3.new(20, 0, 40))
+camera.CFrame = looked
+open(true)
+assert(camera.CFrame == looked, "After a crate the player looks another way than before")
 
 open(false)
 assert(not gui.TouchControlsEnabled, "The crate brought back controls that something else had turned off")

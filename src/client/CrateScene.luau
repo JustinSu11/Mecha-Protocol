@@ -50,6 +50,9 @@ local PRIZE_UP, PRIZE_FRONT = 25, 5
 -- part has the upper half of the screen, with room for its name below, and the open crate is out of the picture. In the
 -- recordings the crate still showed behind the plate at the lower edge, cut in half.
 local EYE_UNDER, EYE_UNDER_SHORT, EYE_DOWN = 1.2, 1.9, 0.1
+-- The hangar behind the part gets blurry, as in a photo: how much, from 0 to 1, and how many studs around the part stay sharp.
+-- In a recording a sign, a lamp and a crane stood right behind the gun.
+local BLURS, SHARP = 0.6, 10
 -- The part fills at most this share of the width of an upright phone.
 local PRIZE_FILLS = 0.86
 -- After this many seconds a lid that flew off is out of sight.
@@ -235,6 +238,7 @@ local function run(show: Show): boolean
 
 	-- This also closes the hangar windows, and keeps the builder and the rig from taking the camera.
 	ProximityPromptService.Enabled = false
+	local before, stoodAt = camera.CFrame, character:GetPivot().Position
 	camera.CameraType = Enum.CameraType.Scriptable
 	local far = front * (crateSize.Magnitude * 1.12) + landed.RightVector * 3.5
 	local away = far + Vector3.yAxis * crateSize.Y * 0.72
@@ -299,6 +303,16 @@ local function run(show: Show): boolean
 		made.Parent = camera
 		tone = made
 	end
+	local blur: DepthOfFieldEffect? = nil
+	if prize then
+		local made = Instance.new("DepthOfFieldEffect")
+		made.Name = "CrateBlur"
+		made.NearIntensity, made.FarIntensity = 0, 0
+		made.FocusDistance = (after.Position - shownAt.Position).Magnitude
+		made.InFocusRadius = SHARP
+		made.Parent = camera
+		blur = made
+	end
 	gui.Parent = player:WaitForChild("PlayerGui")
 	cover.listen()
 
@@ -355,6 +369,9 @@ local function run(show: Show): boolean
 		if part then
 			part.update(now)
 		end
+		if blur then
+			blur.FarIntensity = BLURS * Celebration.follow(times, now)
+		end
 		if tone then
 			local flash, rich = Celebration.tone(times, now)
 			tone.Brightness, tone.Saturation, tone.Contrast = flash, rich, rich * 0.3
@@ -379,10 +396,10 @@ local function run(show: Show): boolean
 		RunService.PreRender:Wait()
 	end
 
-	-- The camera only follows the player again from the next picture on. Until then everything stays, or that one picture
-	-- would show the empty dock.
+	-- The camera only follows the player again from the next picture on, and goes on from the angle that it finds. So it goes
+	-- back to where it was first, or the player would look another way after each crate. They may have walked meanwhile.
+	camera.CFrame = before + character:GetPivot().Position - stoodAt
 	camera.CameraType = Enum.CameraType.Custom
-	RunService.PreRender:Wait()
 	playing = false
 	burst.destroy()
 	light.destroy()
@@ -392,6 +409,9 @@ local function run(show: Show): boolean
 	end
 	if tone then
 		tone:Destroy()
+	end
+	if blur then
+		blur:Destroy()
 	end
 	if crate then
 		crate:Destroy()
