@@ -2450,7 +2450,8 @@ def fix(land, path):
     for index, (x, y, z, turned, size, kind) in enumerate(put_stones(land, seen)):
         places.add(f"Rubble{kind}", Matrix.Translation((x, y, z)) @ turned, scale=[round(size, 3)] * 3)
         if index % 4 == 0:
-            way, radius = index * 2.4, 8 + index % 7
+            # Small enough to walk over: the biggest mechs got stuck on one twice as large (Studio, 2026-12-26).
+            way, radius = index * 2.4, 4 + index % 7 / 2
             px, py = x + 26 * math.cos(way), y + 26 * math.sin(way)
             frame = Matrix.Translation((px, py, land.at(px, py) + radius * 0.3)) @ Matrix.Rotation(way, 4, "Z")
             places.add(
