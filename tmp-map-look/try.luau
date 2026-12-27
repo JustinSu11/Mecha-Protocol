@@ -1,6 +1,6 @@
 -- Runs the packed plugin on a stand-in of the place, outside of Studio: build, check, undo, build again and done, and the cases in
 -- which it must not touch anything. Only writing and measuring the ground are left out, Studio does that.
--- lune run tmp-map-look/try.luau <plugin.rbxmx>
+-- From the top folder of the repo: lune run tmp-map-look/try.luau <plugin.rbxmx>
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local process = require("@lune/process")
@@ -329,11 +329,13 @@ environment.Random = { new = function(seed)
 end }
 roblox.implementMethod("Folder", "WaitForChild", function(at, n) return assert(at:FindFirstChild(n), n) end)
 local gone = {}
-for name in string.gmatch(fs.readFile("/tmp/lab/look9/shapes.luau"), 'name = "([^"]+)"') do gone[name] = true end
+-- what the plugin with the shared pieces brings, as kit.py packs it
+local shapes = serde.decode("json", serde.decompress("zstd" :: any, fs.readFile("tmp-map-look/first.json.zst"))).shapes
+for name in string.gmatch(shapes, 'name = "([^"]+)"') do gone[name] = true end
 if map ~= "shared" then
 	-- the shelf as the shared plugin leaves it
 	local shelf = make("Folder", "MapLookShared", storage)
-	for name, x, y, z in string.gmatch(fs.readFile("/tmp/lab/look9/shapes.luau"), 'name = "([^"]+)".-size = Vector3.new%(([%d%.]+), ([%d%.]+), ([%d%.]+)%)') do
+	for name, x, y, z in string.gmatch(shapes, 'name = "([^"]+)".-size = Vector3.new%(([%d%.]+), ([%d%.]+), ([%d%.]+)%)') do
 		make("MeshPart", name, shelf).Size = V(tonumber(x), tonumber(y), tonumber(z))
 	end
 	assert(#shelf:GetChildren() > 500)
@@ -384,7 +386,7 @@ end
 local shared = make("Folder", "Shared", replicated)
 local rules = make("ModuleScript", "RulesOfSmallThings", shared)
 rules.Name = "SmallThings"
-rules.Source = fs.readFile("/tmp/wt14/src/shared/SmallThings.luau")
+rules.Source = fs.readFile("src/shared/SmallThings.luau")
 local camera = { ViewportSize = roblox.Vector2.new(1600, 900) }
 root:SetAttribute("ArenaTrial", true)
 getmetatable(Workspace).__index = (function(old) return function(t, name) if name == "CurrentCamera" then return camera end return old(t, name) end end)(getmetatable(Workspace).__index)
