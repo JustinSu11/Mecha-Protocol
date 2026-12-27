@@ -38,16 +38,24 @@ local mech = {
 }
 local prompts = { Enabled = true }
 local guiService = { TouchControlsEnabled = true }
--- One piece of the pilot, who may be half see-through already because the camera is close.
-local body: any = { LocalTransparencyModifier = 0.5 }
-function body.IsA(_, class: string)
-	return class == "BasePart"
+-- The player's own pilot: one piece of the body, and the name over the head.
+local function newPilot(): (any, any)
+	local body, tag = { LocalTransparencyModifier = 0 }, { Name = "PilotTag", Enabled = true }
+	function body.IsA(_, class: string)
+		return class == "BasePart"
+	end
+	function tag.IsA(_, class: string)
+		return class == "BillboardGui"
+	end
+	return body, tag
 end
+local body, tag = newPilot()
+local afterCamera: () -> () = nil :: any
 local player = {
 	UserId = 7,
 	Character = {
 		GetDescendants = function()
-			return { body }
+			return { body, tag }
 		end,
 	},
 	GetAttribute = function() end,
@@ -126,9 +134,16 @@ local services: { [string]: any } = {
 	ProximityPromptService = prompts,
 	ReplicatedStorage = { WaitForChild = named },
 	RunService = {
+		BindToRenderStep = function(_, _, priority: number, run)
+			assert(priority > 200, "The camera shows the pilot again after it was hidden")
+			afterCamera = run
+		end,
 		PreRender = {
 			Connect = function(_, run)
 				frame = function()
+					-- The camera decides each frame how see-through the pilot is.
+					body.LocalTransparencyModifier = 0
+					afterCamera()
 					run(1 / 60)
 				end
 			end,
@@ -140,6 +155,17 @@ local services: { [string]: any } = {
 		end,
 	},
 }
+local enum: any = anything()
+rawset(enum, "RenderPriority", { Camera = { Value = 200 } })
+stubs.OwnPilot = luau.load(fs.readFile("src/client/OwnPilot.luau"), {
+	environment = {
+		game = {
+			GetService = function(_, name: string)
+				return services[name]
+			end,
+		},
+	},
+})()
 local Reveal = luau.load(fs.readFile("src/client/RevealScreen.luau"), {
 	environment = {
 		game = {
@@ -178,7 +204,7 @@ local Reveal = luau.load(fs.readFile("src/client/RevealScreen.luau"), {
 		UDim = { new = thing },
 		Vector2 = { new = thing },
 		TweenInfo = { new = thing },
-		Enum = anything(),
+		Enum = enum,
 	},
 })()
 
@@ -202,17 +228,17 @@ end
 assert(names == 2, "The names of the parts aren't on the screen")
 assert(Reveal.isOpen(), "The reveal doesn't show in the hangar")
 assert(not prompts.Enabled, "The hangar's buttons show through the reveal")
-assert(body.LocalTransparencyModifier == 1, "The pilot stands behind the parts")
+assert(body.LocalTransparencyModifier == 1 and not tag.Enabled, "The pilot stands behind the parts")
 
 -- The fight begins: it goes by itself, gives the screen and the controls back, and leaves no window behind.
 inMatch = true
 frame()
 assert(not Reveal.isOpen(), "The reveal stays over the match")
-assert(body.LocalTransparencyModifier == 0.5, "The pilot stays out of sight")
 assert(prompts.Enabled and guiService.TouchControlsEnabled, "The controls stay off in the match")
 assert(restored == 1 and windowsClosed == 1, "The shop window behind it comes back in the match")
 frame()
 assert(windowsClosed == 1, "It closed again while it was already gone")
+assert(body.LocalTransparencyModifier == 0 and tag.Enabled, "The pilot stays out of sight")
 
 -- Something that arrives during a match doesn't cover it either.
 Reveal.show({ "JunkCannon" })
@@ -224,17 +250,12 @@ Reveal.show({ "JunkCannon" })
 frame()
 assert(Reveal.isOpen(), "No reveal after the match")
 
--- The pilot comes back as it was after a second reveal on top of the first, and a pilot who respawned in the middle isn't
--- left out of sight.
-Reveal.show({ "JunkCannon" })
-local first = body
-body = {
-	LocalTransparencyModifier = 0,
-	IsA = first.IsA,
-}
-Reveal.show({ "JunkCannon" })
-assert(first.LocalTransparencyModifier == 0.5 and body.LocalTransparencyModifier == 1, "The new pilot is in the way")
+-- A pilot who respawns meanwhile is out of the way too, and comes back at the end.
+body, tag = newPilot()
+frame()
+assert(body.LocalTransparencyModifier == 1 and not tag.Enabled, "The new pilot is in the way")
 inMatch = true
 frame()
-assert(first.LocalTransparencyModifier == 0.5 and body.LocalTransparencyModifier == 0, "A pilot stays out of sight")
+frame()
+assert(body.LocalTransparencyModifier == 0 and tag.Enabled, "The new pilot stays out of sight")
 print("ok: the reveal closes when a match starts")
