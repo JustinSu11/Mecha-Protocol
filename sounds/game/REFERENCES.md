@@ -410,6 +410,14 @@ Previous G version, returned by Justin.
 - **Made with:** Codex's sound generator. Original [WAV](raw/Countdown-i.wav). Folded to mono, trimmed at 0.0280 s, adjusted 0 to 800 Hz by -6 dB, 800 to 3000 Hz by +6 dB, faded the edges and set linear gain for a 0.3 s Vorbis export.
 - **Ours:** `Countdown-j.ogg` Same 150 ms wooden strike and 235 ms ring from raw/Countdown-g.wav at 0.021 s as Countdown-i, blended over 85 ms with the ring reduced 12 dB. Whole 0/23/74/3, treble -21 dB, peaks 2461, 375 and 1055 Hz, decay 0.27 s.
 - **Critic:** passed the D12240815 correction with six tones in the loudest 90 ms.
+- **Prompt k:** [Original](raw/Countdown-k.wav) Intimate field recording of a slightly out-of-tune antique upright piano. One single short A5 key struck once, warmly and playfully, then damped. Three unison strings slightly out of tune resonate with a rich sparkling woody attack, lots of audible rapid flutter and metallic string buzz. Soft mechanical clunk of the felt-covered hammer, faint rattle of the action in the resonant soundboard. A third of a second. No other notes or voices.
+- **Made with:** Codex Sound, one continuous recording. Mono, trim 275–575 ms, 60 ms linear end fade and gain. No EQ or joins.
+- **Ours:** `Countdown-k.ogg` 96.03% in range, five tones at peak, 29% bare line, decay 0.25 s, peak -3.06 dB. Play once a second for ten seconds.
+- **Critic:** passed the five checks in D12240815 at 19:20 UTC on December 27. No whine. The timer sets the rhythm only. The new test requires a majority between 400 and 1500 Hz.
+- **Prompt l:** [Original](raw/Countdown-l.wav) A field recording of one resonant plunk from the loose spring of a clockwork toy clock. Its small winding key is released once against soft felt, and the steel spring makes a warm hollow musical twang, like a rubber band stretched over a small wooden box. Several warbling metallic resonances and tiny moving gears audible together, playful, gentle rounded attack with a strong lingering midrange sound for half a second. No other events, speech or background.
+- **Made with:** Codex Sound, one continuous recording. Mono, trim 380–680 ms, 60 ms linear end fade and gain. No EQ or joins.
+- **Ours:** `Countdown-l.ogg` 82.52% in range, three tones at peak, 0% bare line, decay 0.11 s, peak -3.09 dB. Play once a second for ten seconds.
+- **Critic:** passed the five checks in D12240815 at 19:20 UTC on December 27. No whine. The timer sets the rhythm only. The new test requires a majority between 400 and 1500 Hz.
 
 ### Blade
 
