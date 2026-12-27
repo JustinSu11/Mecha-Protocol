@@ -164,6 +164,11 @@ local services: { [string]: any } = {
 			}
 		end,
 	},
+	TweenService = {
+		Create = function()
+			return thing()
+		end,
+	},
 	RunService = {
 		PreRender = {
 			Wait = function()
@@ -213,6 +218,7 @@ local CrateScene = luau.load(luau.compile(fs.readFile("src/client/CrateScene.lua
 		Enum = thing(),
 		Instance = { new = thing },
 		RaycastParams = { new = thing },
+		TweenInfo = { new = thing },
 		CFrame = CFrame,
 		Vector3 = Vector3,
 		Color3 = roblox.Color3,

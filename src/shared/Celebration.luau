@@ -2,43 +2,60 @@
 -- How a crate opens, without any Roblox objects: it slams down, strains, bursts and shows the real part. The grade of the
 -- best part decides which of four strengths it gets, and how long it takes. `src/client/CrateBurst.luau`, `CrateLight.luau`
 -- and `CratePrize.luau` play it. Justin approved the design on 2026-12-21, and asked for quick openings with more effects
--- on 2026-12-26. Sizes are in studs and times in seconds.
+-- on 2026-12-26. "Make the animation more satisfying", also from Justin that day: so it has a beat now. The crate knocks from
+-- inside, harder and faster, holds its breath, and bursts, and the part slams into place. Sizes are in studs and times in
+-- seconds.
 local Vfx = require("./Vfx")
 
 local Celebration = {}
 
--- When it lands, starts to rattle and bursts, when the part turns from a bright shape into itself and its name shows, and
--- when the show ends.
-export type Times = { land: number, rattle: number, burst: number, show: number, ends: number }
+-- When it lands, when the first and the last knock come from inside, when it bursts, when the part slams into place, turns from a
+-- bright shape into itself and gets its name, and when the show ends.
+export type Times = { land: number, rattle: number, last: number, burst: number, show: number, ends: number }
 -- By strength. Claude's choices, after measured openings: Overwatch 2 takes 2.5 seconds from the landing to the flash, and
--- Clash Royale 0.7 to 3.4 for a chest. The last one waits a second from the burst to the name, as its sound does.
+-- Clash Royale 0.7 to 3.4 for a chest.
 Celebration.times = {
-	{ land = 0.22, rattle = 0.27, burst = 0.5, show = 0.6, ends = 1.4 },
-	{ land = 0.28, rattle = 0.4, burst = 1, show = 1.25, ends = 2.6 },
-	{ land = 0.3, rattle = 0.45, burst = 1.4, show = 1.9, ends = 3.8 },
-	{ land = 0.32, rattle = 0.5, burst = 1.75, show = 2.75, ends = 5 },
+	{ land = 0.22, rattle = 0.3, last = 0.3, burst = 0.5, show = 0.6, ends = 1.4 },
+	{ land = 0.28, rattle = 0.4, last = 0.66, burst = 1, show = 1.25, ends = 2.6 },
+	{ land = 0.3, rattle = 0.45, last = 1.02, burst = 1.4, show = 1.9, ends = 3.8 },
+	{ land = 0.32, rattle = 0.55, last = 1.35, burst = 1.75, show = 2.5, ends = 5 },
 } :: { Times }
 -- Thanking for a purchase has no crate, so nothing lands or rattles, and it takes the same time for everything.
-Celebration.thanks = { land = -0.6, rattle = -0.25, burst = 1, show = 1, ends = 3.2 } :: Times
+Celebration.thanks = { land = -0.6, rattle = -0.25, last = 0.7, burst = 1, show = 1, ends = 3.2 } :: Times
 -- How long the light takes to fade, and how long before the end it is gone.
 local FADES, DARK = 0.7, 0.1
--- How far a loose lid lifts while the crate rattles, as a share of its way.
-local LOOSE = 0.045
--- The light stays white for this share of the straining and has the color of the grade after that share. It changes only
--- once and goes straight to the true grade, so it never looks like a better part than it is.
-local WHITE_UNTIL, COLORED_FROM = 0.4, 0.85
+-- Once the crate stands again after the last knock, it holds its breath: everything stands still and goes dark. That takes
+-- this long to begin.
+local HUSH = 0.07
+-- The knocks: how much faster they get, how weak the first one of several is next to the last, how long the crate is in the
+-- air, how high it jumps, how far the lid pops up, as a share of its way, and how fast the light fades that gets out.
+local FASTER, WEAKEST = 0.75, 0.45
+local JUMPS, JUMP, POPS, FLASHES = 0.17, 1.5, 0.15, 0.11
+-- How far it tips over at a knock, in radians, how fast it rocks and how fast that ends.
+local TIPS, ROCKS, STEADIES = 0.13, 26, 8
+-- How far the pad gives way under the crate when it lands, at a knock and while it holds its breath.
+local GIVES, GIVES_KNOCK, CROUCH = 0.55, 0.3, 0.4
+-- At the burst the scene stands still for this long, by strength, and catches up until the part shows. Fighting games do that
+-- at each hard hit, and it is what makes a hit feel heavy.
+local STOPS, STOP_AFTER = { 0.03, 0.05, 0.07, 0.09 }, 0.02
+-- The part turns this many times a second before it slams into place, and draws back for this long first.
+local TURNS, DRAWS = 2.6, 0.13
+-- The light stays white until the last knock and takes this long to turn into the color of the grade. It changes only once
+-- and goes straight to the true grade, so it never looks like a better part than it is.
+local COLORS = 0.07
 -- How long and how high the crate hops after it lands.
 local HOPS, HOP = 0.16, 0.8
 -- How long the light of the hangar takes to go down after the landing, and to come back at the end.
 local DOWN, BACK = 0.3, 0.35
--- From this strength on, the view gets a little darker right before the burst, and the color of the grade washes over it.
+-- How much more of it goes while the crate holds its breath, and for the first moment after the burst.
+local DARKER = 0.17
+-- From this strength on, the view flashes once at the burst, and has richer colors for a moment.
 Celebration.LOUD = 3
-local DIMS, DIM, WASHES, WASH = 0.28, 0.09, 0.7, 0.3
+local FLASH, FLASH_LASTS, RICH, RICH_LASTS = 0.3, 0.1, 0.35, 1.1
 
 -- `beam` is how high the light reaches and `beamWidth` how wide it is. `sparks` and `chunks` are thrown out and bounce.
--- `embers` drift up after the burst. While the crate falls, `streaks` of light follow it. While it strains, `shafts` of light
--- leak out of its seam, `ribbons` circle it, it draws in `motes` of light, `pulses` run over the deck, and `floats` of scrap
--- lift off. Then a `curtain` of rays shoots up around the pad, and `rays` turn behind the part, which `glints`. The hangar is
+-- `embers` drift up after the burst. While the crate falls, `streaks` of light follow it. Then it `knocks`: `shafts` of light
+-- shoot out of its seam, `ribbons` circle it, it draws in `motes` of light, and `floats` of scrap lift off. Then a `curtain` of rays shoots up around the pad, and `rays` turn behind the part, which `glints`. The hangar is
 -- bright, so its light goes down by the share `dim` meanwhile, or nobody could see all this.
 export type Look = {
 	beam: number,
@@ -54,7 +71,7 @@ export type Look = {
 	shafts: number,
 	ribbons: number,
 	motes: number,
-	pulses: number,
+	knocks: number,
 	floats: number,
 	curtain: number,
 	rays: number,
@@ -77,7 +94,7 @@ Celebration.looks = {
 		shafts = 4,
 		ribbons = 0,
 		motes = 16,
-		pulses = 1,
+		knocks = 1,
 		floats = 0,
 		curtain = 0,
 		rays = 0,
@@ -98,7 +115,7 @@ Celebration.looks = {
 		shafts = 6,
 		ribbons = 1,
 		motes = 40,
-		pulses = 2,
+		knocks = 2,
 		floats = 0,
 		curtain = 10,
 		rays = 8,
@@ -119,7 +136,7 @@ Celebration.looks = {
 		shafts = 9,
 		ribbons = 2,
 		motes = 70,
-		pulses = 3,
+		knocks = 3,
 		floats = 7,
 		curtain = 18,
 		rays = 12,
@@ -140,7 +157,7 @@ Celebration.looks = {
 		shafts = 12,
 		ribbons = 3,
 		motes = 110,
-		pulses = 4,
+		knocks = 4,
 		floats = 11,
 		curtain = 26,
 		rays = 16,
@@ -191,29 +208,92 @@ function Celebration.charge(times: Times, now: number): number
 	return if now < times.burst then smooth(times.rattle, times.burst, now) else 0
 end
 
--- How much of the grade's color the light has, from 0 to 1. Until then it is white.
+-- How much of the grade's color the light has, from 0 to 1. Until the last knock it is white.
 function Celebration.tint(times: Times, now: number): number
-	local lasts = times.burst - times.rattle
-	return smooth(times.rattle + lasts * WHITE_UNTIL, times.rattle + lasts * COLORED_FROM, now)
+	return smooth(times.last, times.last + COLORS, now)
 end
 
--- When the pulses run over the deck. They come faster and faster.
+-- When it knocks from inside. The knocks come faster and faster, and then it holds its breath.
 function Celebration.beats(times: Times, count: number): { number }
 	local beats = {}
 	for at = 1, count do
-		table.insert(beats, times.rattle + (times.burst - times.rattle) * (at / (count + 1)) ^ 0.6)
+		local share = if count == 1 then 0 else ((at - 1) / (count - 1)) ^ FASTER
+		table.insert(beats, times.rattle + (times.last - times.rattle) * share)
 	end
 	return beats
 end
 
--- How far the loose lid lifts while the crate strains, as a share of its way.
-function Celebration.lid(times: Times, now: number): number
-	return Celebration.charge(times, now) * LOOSE * (0.5 + 0.5 * math.sin(now * 44))
+-- How hard each knock is, up to 1 for the last one.
+function Celebration.force(at: number, count: number): number
+	return if count == 1 then 1 else WEAKEST + (1 - WEAKEST) * (at - 1) / (count - 1)
 end
 
--- Where the lid that flies off is `since` seconds after the burst: how high, how far back, and how far it turned, in radians.
-function Celebration.blown(since: number): (number, number, number)
-	return 75 * since, 12 * since, 7 * since
+-- What the last knock does to the crate right now. How high it jumps, in studs, how far it tips over, in radians, how far the
+-- lid pops up, as a share of its way, how bright the light is that gets out, from 0 to 1, and how far the view has moved in.
+export type Knocked = { up: number, tips: number, lid: number, light: number, near: number }
+function Celebration.knocked(times: Times, count: number, now: number): Knocked
+	local result: Knocked = { up = 0, tips = 0, lid = 0, light = 0, near = 0 }
+	if now >= times.burst then
+		result.near = 1
+		return result
+	end
+	for at, beat in Celebration.beats(times, count) do
+		local since = now - beat
+		if since < 0 then
+			break
+		end
+		local force = Celebration.force(at, count)
+		local share = math.min(since / JUMPS, 1)
+		result.up = JUMP * force * 4 * share * (1 - share)
+		result.lid = POPS * force * math.sin(math.pi * share ^ 0.6)
+		-- Over the other edge each time.
+		local side = if at % 2 == 0 then -1 else 1
+		result.tips = side * TIPS * force * math.sin(ROCKS * since) * math.exp(-STEADIES * since)
+		result.light = force * math.exp(-since / FLASHES)
+		result.near += smooth(0, 0.18, since) / count
+	end
+	-- Nothing moves any more while it holds its breath.
+	local still = 1 - Celebration.breath(times, now)
+	result.tips *= still
+	result.light *= still
+	return result
+end
+
+-- How far everything holds its breath before the burst, from 0 to 1.
+function Celebration.breath(times: Times, now: number): number
+	local from = math.min(times.last + JUMPS, times.burst - 0.02 - HUSH / 2)
+	return if now < times.burst then smooth(from, math.min(from + HUSH, times.burst - 0.02), now) else 0
+end
+
+-- How far the pad is pressed down, in studs.
+function Celebration.dip(times: Times, count: number, now: number): number
+	local function gives(since: number): number
+		return if since < 0 then 0 else math.exp(-9 * since) * math.cos(16 * since) * math.min(since / 0.02, 1)
+	end
+	local dip = GIVES * gives(now - times.land)
+	for at, beat in Celebration.beats(times, count) do
+		dip += GIVES_KNOCK * Celebration.force(at, count) * gives(now - beat - JUMPS)
+	end
+	dip += CROUCH * Celebration.breath(times, now)
+	-- The burst kicks it down once more.
+	dip += 2 * GIVES * gives(now - times.burst)
+	return math.clamp(dip, -0.2, 0.9)
+end
+
+-- What time it is in the show, when it has run for `real` seconds: it stands still for a moment right after the burst, and
+-- has caught up when the part shows.
+function Celebration.clock(times: Times, strength: number, real: number): number
+	local from, stop = times.burst + STOP_AFTER, STOPS[strength]
+	if real <= from or real >= times.show then
+		return real
+	end
+	return math.max(from, times.show - (times.show - real) * (times.show - from) / (times.show - from - stop))
+end
+
+-- Where the lid that flies off is `since` seconds after the burst: how high, how far to the left, so it never hides the
+-- part, how far back, and how far it turned, in radians.
+function Celebration.blown(since: number): (number, number, number, number)
+	return 48 * since - 12 * since * since, 62 * since, 6 * since, 11 * since
 end
 
 -- How much of the light is left after the burst.
@@ -226,14 +306,26 @@ function Celebration.rise(since: number): number
 	return if since <= 0 then 0 else 1 - math.exp(-5 * since) * math.cos(5 * since)
 end
 
--- How far the part has turned, in radians: fast at first, then slowly on.
-function Celebration.spin(since: number): number
-	return 7 * (1 - math.exp(-2.6 * math.max(since, 0))) + 0.5 * math.max(since, 0)
+-- How far the part has turned, in radians. It spins fast, stops at 0 when it slams into place, and then turns slowly on.
+function Celebration.spin(times: Times, now: number): number
+	local flies = times.show - times.burst
+	local left = math.clamp((times.show - now) / flies, 0, 1)
+	return -2 * math.pi * TURNS * flies * left ^ 1.6 + 0.5 * math.max(now - times.show, 0)
+end
+
+-- How far the part is toward the player: it draws back to -1, slams forward past its place and settles at 0.
+function Celebration.punch(times: Times, now: number): number
+	local since = now - times.show
+	if since < 0 then
+		return -smooth(-math.min(DRAWS, (times.show - times.burst) / 2), 0, since)
+	end
+	local settles = math.exp(-7 * since) * math.cos(13 * since)
+	return -1 + (1 + settles) * math.min(since / 0.05, 1)
 end
 
 -- How bright the part still is, from 1, only a shape of light, to 0, the part itself.
 function Celebration.shape(times: Times, now: number): number
-	return 1 - smooth(times.show, times.show + 0.35, now)
+	return 1 - smooth(times.show, times.show + 0.16, now)
 end
 
 -- How far the view has moved on from the crate to the part, from 0 to 1. It keeps up with the part, which would leave the
@@ -245,15 +337,17 @@ end
 -- How far the light of the hangar is down, from 0 to 1.
 function Celebration.dim(grade: number, times: Times, now: number): number
 	local down = smooth(times.land, times.land + DOWN, now) * (1 - smooth(times.ends - BACK, times.ends, now))
-	return Celebration.look(grade).dim * down
+	local after = if now >= times.burst then 1 - smooth(times.burst, times.show, now) else 0
+	return down * (Celebration.look(grade).dim + DARKER * math.max(Celebration.breath(times, now), after))
 end
 
--- How much darker the whole view is, and how much of the grade's color lies over it. Both are over in a moment.
+-- How much brighter the whole view is, and how much richer its colors are. Both are over in a moment.
 function Celebration.tone(times: Times, now: number): (number, number)
-	if now < times.burst then
-		return DIM * smooth(times.burst - DIMS, times.burst - DIMS / 3, now), 0
+	local since = now - times.burst
+	if since < 0 then
+		return 0, 0
 	end
-	return 0, WASH * (1 - smooth(times.burst, times.burst + WASHES, now))
+	return FLASH * math.max(0, 1 - since / FLASH_LASTS), RICH * (1 - smooth(0, RICH_LASTS, since))
 end
 
 -- Where something thrown is after `age` seconds. It starts `height` above the floor, flies `up` studs a second, falls
@@ -376,11 +470,90 @@ function Celebration.landing(grade: number): Vfx.Effect
 	}
 end
 
--- The crate pulls light in over the deck.
+-- One knock from inside: a flash around the crate, a wave over the deck, sparks and a little dust. `force` goes up to 1.
+function Celebration.knock(color: { number }, force: number): Vfx.Effect
+	return {
+		layers = {
+			{
+				layer = 1,
+				kind = "Puffs",
+				puff = "Flare",
+				at = 0,
+				lasts = 0.14,
+				color = color,
+				from = 12 * force,
+				to = 26 * force,
+				count = 1,
+				speed = 0,
+				clear = 0.25,
+				light = true,
+			},
+			{
+				layer = 4,
+				kind = "Puffs",
+				puff = "Needle",
+				at = 0,
+				lasts = 0.4,
+				color = HOT,
+				cools = COOL,
+				from = 3 * force,
+				to = 0.5,
+				count = math.round(16 * force),
+				speed = 52 * force,
+				spread = 88,
+				drag = 3,
+				fall = 40,
+			},
+			{
+				layer = 5,
+				kind = "Ring",
+				at = 0,
+				lasts = 0.35,
+				color = color,
+				from = 12,
+				to = 20 + 26 * force,
+				light = true,
+			},
+			{
+				layer = 7,
+				kind = "Puffs",
+				puff = "Haze",
+				at = 0.1,
+				lasts = 0.6,
+				color = DUST,
+				from = 2,
+				to = 6 * force,
+				count = math.round(7 * force),
+				speed = 28 * force,
+				spread = 88,
+				drag = 4,
+				fall = 20,
+				clear = 0.6,
+			},
+			{
+				layer = 8,
+				kind = "Light",
+				at = 0,
+				lasts = 0.2,
+				color = color,
+				from = 5 * force,
+				to = 44,
+				light = true,
+			},
+		},
+		skipped = {
+			[2] = "The shafts of light are the body, in CrateLight.",
+			[3] = "It is over in a moment.",
+			[6] = "The scrap floats up in CrateLight.",
+		},
+	}
+end
+
+-- The crate pulls all light in over the deck and holds its breath.
 function Celebration.pulse(color: { number }): Vfx.Effect
 	return {
 		layers = {
-			{ layer = 5, kind = "Ring", at = 0, lasts = 0.3, color = color, from = 40, to = 15, light = true },
+			{ layer = 5, kind = "Ring", at = 0, lasts = 0.22, color = color, from = 44, to = 12, light = true },
 		},
 		skipped = {
 			[1] = "The seam of the crate is the core, in CrateLight.",
@@ -404,14 +577,34 @@ function Celebration.shine(grade: number, color: { number }): Vfx.Effect
 				kind = "Puffs",
 				puff = "Flare",
 				at = 0,
-				lasts = 0.3,
+				lasts = 0.24,
 				color = WHITE,
-				from = 14 + 6 * strength,
-				to = 20 + 9 * strength,
+				from = 20 + 8 * strength,
+				to = 26 + 11 * strength,
 				count = 1,
 				speed = 0,
-				clear = 0.2,
+				clear = 0.1,
 				light = true,
+			},
+			-- A wave toward the player, around the part.
+			{
+				layer = 5,
+				kind = "Ring",
+				at = 0,
+				lasts = 0.32,
+				color = WHITE,
+				from = 8,
+				to = 30 + 10 * strength,
+				light = true,
+			},
+			{
+				layer = 5,
+				kind = "Ring",
+				at = 0.06,
+				lasts = 0.5,
+				color = color,
+				from = 8,
+				to = 22 + 8 * strength,
 			},
 			{
 				layer = 2,
@@ -437,8 +630,8 @@ function Celebration.shine(grade: number, color: { number }): Vfx.Effect
 				cools = color,
 				from = 3.6,
 				to = 0.6,
-				count = 8 * strength,
-				speed = 46 + 8 * strength,
+				count = 10 * strength,
+				speed = 60 + 12 * strength,
 				spread = 180,
 				drag = 2.5,
 			},
@@ -470,7 +663,6 @@ function Celebration.shine(grade: number, color: { number }): Vfx.Effect
 		},
 		skipped = {
 			[3] = "A dark copy would hide the part.",
-			[5] = "It hangs in the air. The curtain of rays on the pad goes up again with it.",
 			[6] = "The scrap flew at the burst.",
 		},
 	}

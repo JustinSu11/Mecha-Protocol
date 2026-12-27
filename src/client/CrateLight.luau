@@ -26,7 +26,7 @@ local SHAFTS_GO = 0.12
 local RIBBON_FAR, RIBBON_NEAR, RIBBON_AFTER = 13, 1.5, 7.5
 local RIBBON_WIDE, RIBBON_LASTS = 2.4, 0.38
 -- The motes come from this far away and stop a moment before the burst, so that everything holds its breath.
-local MOTES_FROM, MOTE_LASTS, BREATH = 15, 0.6, 0.16
+local MOTES_FROM, MOTE_LASTS = 15, 0.6
 -- Where the scrap floats, and what pulls it down once it is thrown.
 local FLOATS_FROM, FLOATS_TO, PULL = 8.5, 12.5, 36
 -- How far from the middle of the pad the curtain stands, how wide a ray is, and how long the curtain takes to sink.
@@ -252,12 +252,14 @@ function CrateLight.build(
 	mouth.Position = root * Vector3.new(0, seam, 0)
 	heat.Parent = mouth
 
-	local beats = Celebration.beats(times, look.pulses)
+	local beats = Celebration.beats(times, look.knocks)
 	local floor = CFrame.lookAlong(root.Position + Vector3.yAxis * 1.15, Vector3.yAxis, Vector3.zAxis)
-	local beaten = 0
+	local chest = CFrame.lookAlong(root.Position + Vector3.yAxis * seam, Vector3.yAxis, Vector3.zAxis)
+	local beaten, isHeld = 0, false
 	-- `high` is how far above the pad the crate still is.
 	local function update(now: number, high: number)
 		local since = now - times.burst
+		local knocked, breath = Celebration.knocked(times, look.knocks, now), Celebration.breath(times, now)
 		local charge, glow = Celebration.charge(times, now), Celebration.glow(times, now)
 		local tint = WHITE:Lerp(color, Celebration.tint(times, now))
 		local pale = tint:Lerp(WHITE, 0.6)
@@ -271,12 +273,20 @@ function CrateLight.build(
 
 		while beats[beaten + 1] and now >= beats[beaten + 1] do
 			beaten += 1
-			if since < 0 then
-				Bursts.show(Celebration.pulse({ pale.R * 255, pale.G * 255, pale.B * 255 }), floor, 1, nil)
+			if since < 0 and hasCrate then
+				local rgb = { tint.R * 255, tint.G * 255, tint.B * 255 }
+				Bursts.show(Celebration.knock(rgb, Celebration.force(beaten, #beats)), chest, 1, { floor = floor })
 			end
 		end
+		if breath > 0 and not isHeld then
+			isHeld = true
+			Bursts.show(Celebration.pulse({ pale.R * 255, pale.G * 255, pale.B * 255 }), floor, 1, nil)
+		end
 
-		local leak = if since < 0 then charge else math.max(0, 1 - since / SHAFTS_GO)
+		local steady = charge * (1 - breath)
+		local leak = if since < 0
+			then (if isSteady then 0.6 * steady else math.max(knocked.light, 0.15 * steady))
+			else math.max(0, 1 - since / SHAFTS_GO)
 		for _, it in shafts do
 			local angle = it.angle + (if isStill then 0 else 0.1 * math.sin(now * 2.2 + it.phase))
 			local way = Vector3.new(math.sin(angle), 0, math.cos(angle))
@@ -308,21 +318,21 @@ function CrateLight.build(
 			local place = root * Vector3.new(math.sin(angle) * out, height, math.cos(angle) * out)
 			it.low.Position = place - Vector3.yAxis * RIBBON_WIDE / 2
 			it.high.Position = place + Vector3.yAxis * RIBBON_WIDE / 2
-			it.trail.Enabled = now >= times.rattle and (since < 0 or glow > 0.35)
+			it.trail.Enabled = now >= times.rattle and breath < 0.5 and (since < 0 or glow > 0.35)
 			it.trail.Color = ColorSequence.new(pale, tint)
 		end
 
 		heat.Enabled = hasCrate and since >= 0 and glow > 0.35
 		heat.Color = ColorSequence.new(tint:Lerp(WHITE, 0.8))
 		if motes then
-			motes.Enabled = now >= times.rattle and since < -BREATH
+			motes.Enabled = now >= times.rattle and since < 0 and breath == 0
 			motes.Rate = count(look.motes) * (0.35 + 0.65 * charge)
 			motes.Color = ColorSequence.new(pale)
 		end
 
 		local moved: { BasePart }, poses: { CFrame } = {}, {}
 		for _, it in floats do
-			local out, height = it.out, 0.3 + it.high * charge
+			local out, height = it.out, 0.3 + it.high * knocked.near
 			if since >= 0 then
 				local flown
 				height, _, flown = Celebration.thrown(0.3 + it.high, it.up, PULL, 0.35, 0.58, since)
@@ -338,13 +348,13 @@ function CrateLight.build(
 		workspace:BulkMoveTo(moved, poses, Enum.BulkMoveMode.FireCFrameChanged)
 
 		for _, it in curtain do
-			local share = 0.16 * charge
+			local share = 0.3 * (if isSteady then steady else knocked.light)
 			if since >= 0 then
 				-- It goes up with the burst, and once more when the part shows.
 				local first = math.clamp((since - it.late) / 0.1, 0, 1) * math.max(0, 1 - since / CURTAIN_SINKS) ^ 1.5
 				local again = now - times.show - it.late
 				local second = math.clamp(again / 0.1, 0, 1) * math.max(0, 1 - again / CURTAIN_SINKS) ^ 1.5
-				share = math.max(first, second * 0.75, 0.12 * glow)
+				share = math.max(first, second, 0.12 * glow)
 			end
 			lay(it.ray, it.at, it.at + Vector3.yAxis * it.high * share, math.min(0.85, share * 1.6), tint)
 		end

@@ -1,13 +1,15 @@
 --!strict
 -- Opens a crate. A few parts have a film: see CrateFilms. For all others a crate slams onto a lit pad in the player's
--- dock, where it strains and bursts open, and the real part shoots up out of it. That takes 1.4 to 5 seconds, by grade.
--- Justin asked for quick openings with more effects on 2026-12-26. The server has already decided what is inside, and the
+-- dock, knocks from inside and bursts open, and the real part shoots up out of it and slams into place with its name. That
+-- takes 1.4 to 5 seconds, by grade. Justin asked for quick openings with more effects on 2026-12-26, and then for a more
+-- satisfying one. The server has already decided what is inside, and the
 -- light only ever turns to the true grade. The hangar stays visible the whole time then, as Justin asked on 2026-12-21.
 local Players = game:GetService("Players")
 local GuiService = game:GetService("GuiService")
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local AlertLayout = require(Shared:WaitForChild("AlertLayout"))
 local Celebration = require(Shared:WaitForChild("Celebration"))
@@ -38,8 +40,10 @@ local DECK_BELOW = 20
 local TOP_PLATE = Ui.pick(44, 32)
 -- How thick the edge of the grade's name is, in pixels.
 local EDGE = Ui.pick(4, 2.5)
--- How far the camera moves in while the crate rattles, in studs.
-local PUSH_IN = 1.6
+-- How far the camera moves in, a step with each knock, less without a crate, and how far and how fast it drifts closer to the part, in studs.
+local PUSH_IN, PUSH_ALONE, DRIFT, DRIFTS = 4.5, 1.6, 2.2, 1.1
+-- The grade's name comes down from this size and hits when the part does. How long that takes, and how it settles.
+local STAMP, STAMP_FALLS, STAMP_DEEP, STAMP_SETTLES = 2.1, 0.1, 0.9, 0.16
 -- When the crate bursts, the camera looks this far above the middle of the crate, in studs. So the part has the upper half of
 -- the screen and the crate its lower edge, with room for the name between them.
 local LOOK_UP = 16
@@ -54,6 +58,9 @@ local NO_CRATE = Vector3.new(16, 11, 12)
 -- On a short screen the camera stands this much farther back and looks down by this angle, in radians. That keeps the
 -- crate above the name of the part.
 local SHORT_BACK, SHORT_DOWN = 1.2, 0.16
+
+-- How far the crate trembles between two knocks, in studs.
+local TREMBLES = 0.05
 
 local playing = false
 
@@ -70,6 +77,26 @@ local function addWords(parent: Instance, height: number, size: number, color: C
 	label.TextTruncate = Enum.TextTruncate.AtEnd
 	label.Visible = false
 	return label
+end
+
+-- Stamps the name of the grade onto the screen. It hits after `STAMP_FALLS` seconds.
+local function stamp(label: TextLabel)
+	local scale = Instance.new("UIScale")
+	scale.Name = "Stamp"
+	scale.Scale = STAMP
+	scale.Parent = label
+	label.Visible = true
+	local falls = TweenService:Create(
+		scale,
+		TweenInfo.new(STAMP_FALLS, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
+		{ Scale = STAMP_DEEP }
+	)
+	falls.Completed:Once(function()
+		TweenService
+			:Create(scale, TweenInfo.new(STAMP_SETTLES, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 })
+			:Play()
+	end)
+	falls:Play()
 end
 
 local function hide(mech: Model, hidden: boolean)
@@ -200,7 +227,7 @@ local function run(show: Show): boolean
 	local partName = addWords(cover.button, wordsAt, 24, Ui.colors.bone)
 	partName.Position = UDim2.new(0.5, 0, wordsAt, (Ui.text(52) + Ui.text(24)) / 2)
 	partName.Text = show.small
-	local revealed = false
+	local stamped, revealed = false, false
 
 	-- This also closes the hangar windows, and keeps the builder and the rig from taking the camera.
 	ProximityPromptService.Enabled = false
@@ -257,7 +284,8 @@ local function run(show: Show): boolean
 			times
 		)
 		else nil
-	local isLoud = Celebration.strength(grade) >= Celebration.LOUD
+	local strength, knocks = Celebration.strength(grade), Celebration.look(grade).knocks
+	local isLoud = strength >= Celebration.LOUD
 	-- On the camera, so only this player's view changes. The hangar has its own lighting.
 	local tone: ColorCorrectionEffect? = nil
 	if isLoud and not GuiService.ReducedMotionEnabled and not PlayerSettings.hasFewerFlashes() then
@@ -272,31 +300,33 @@ local function run(show: Show): boolean
 	playing = true
 	local started = os.clock()
 	while not cover.isSkipped() and not isAway() do
-		local now = os.clock() - started
-		if now >= times.ends then
+		local real = os.clock() - started
+		if real >= times.ends then
 			break
 		end
 		local isStill = GuiService.ReducedMotionEnabled
+		local now = if isStill then real else Celebration.clock(times, strength, real)
 		local charge = Celebration.charge(times, now)
 		local since = now - times.burst
-		-- The crate strains against its lid. The view itself never shakes.
-		local rattle = if isStill then 0 else charge * charge
+		-- It trembles a little between the knocks. The view itself never shakes.
+		local knocked = Celebration.knocked(times, knocks, now)
+		local trembles = if isStill then 0 else TREMBLES * charge * (1 - Celebration.breath(times, now))
+		local dip = if isStill then 0 else Celebration.dip(times, knocks, now)
 		local fallen = FALL_FROM * Celebration.height(times, now)
 		local hop = if isStill then 0 else Celebration.hop(times, now)
 		if crate and lid and id then
+			local up, tips = if isStill then 0 else knocked.up, if isStill then 0 else knocked.tips
+			-- It tips over the edge it stands on, and never into the pad.
+			up += math.abs(math.sin(tips)) * crateSize.X / 2
 			crate:PivotTo(
 				landed
-					* CFrame.new(
-						math.sin(now * 71) * 0.13 * rattle,
-						fallen + hop + math.abs(math.sin(now * 39)) * 0.18 * rattle,
-						0
-					)
-					* CFrame.Angles(math.cos(now * 49) * 0.018 * rattle, 0, math.sin(now * 57) * 0.028 * rattle)
+					* CFrame.new(math.sin(now * 71) * trembles, fallen + hop + up - dip, 0)
+					* CFrame.Angles(tips * 0.4, 0, tips)
 			)
 			-- The lid flies off, up out of sight. With less motion it is just gone.
 			local flown = if isStill then GONE else since
 			local pose = if since < 0
-				then Cases.motion(id, Celebration.lid(times, now))
+				then Cases.motion(id, if isStill then 0 else knocked.lid)
 				else Cases.blown(id, Celebration.blown(flown))
 			lid:PivotTo(crate:GetPivot() * pose)
 		end
@@ -305,9 +335,12 @@ local function run(show: Show): boolean
 			piece.Color = tint
 		end
 		if not isStill then
-			-- It pushes in while the crate strains, and moves on to the part from there.
-			local pushed = PUSH_IN * if since < 0 then charge else 1
-			camera.CFrame = (view * CFrame.new(0, 0, -pushed)):Lerp(after, Celebration.follow(times, now))
+			-- It moves in with each knock, on to the part with the burst, and slowly closer to it in the end.
+			local drifted = if now > times.show then DRIFT * (1 - math.exp(-DRIFTS * (now - times.show))) else 0
+			camera.CFrame = (view * CFrame.new(0, 0, -(if crate then PUSH_IN else PUSH_ALONE) * knocked.near)):Lerp(
+				after * CFrame.new(0, 0, -drifted),
+				Celebration.follow(times, now)
+			)
 		else
 			camera.CFrame = if since < 0 then view else after
 		end
@@ -318,9 +351,8 @@ local function run(show: Show): boolean
 			part.update(now)
 		end
 		if tone then
-			local dim, wash = Celebration.tone(times, now)
-			tone.Brightness = -dim
-			tone.TintColor = Color3.new(1, 1, 1):Lerp(color, wash)
+			local flash, rich = Celebration.tone(times, now)
+			tone.Brightness, tone.Saturation, tone.Contrast = flash, rich, rich * 0.3
 		end
 		if aura and crate and lid then
 			local stood = now - times.land
@@ -328,10 +360,14 @@ local function run(show: Show): boolean
 			local open = math.clamp(since * 2, 0, 1)
 			aura(crate:GetPivot(), if isStill then 0 else now, contact, open, lid:GetPivot())
 		end
+		if not stamped and not isStill and now >= times.show - STAMP_FALLS then
+			stamped = true
+			stamp(gradeName)
+		end
 		if now >= times.show and not revealed then
 			revealed = true
 			partName.Visible, gradeName.Visible = true, true
-			Ui.pop(gradeName)
+			Ui.pop(partName)
 		end
 		RunService.PreRender:Wait()
 	end
