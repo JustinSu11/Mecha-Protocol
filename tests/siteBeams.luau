@@ -180,6 +180,26 @@ assert(
 	Beams.isClear(edge, { weapons }, true) and not Beams.isClear(edge, { weapons }, false),
 	"It comes back with a gap"
 )
+-- Nor one whose spot is taken twice a second for a tenth of a second, while a mech turns for ten seconds.
+local changes, isShown, lost = 0, true, nil :: number?
+for frame = 1, 600 do
+	local isFree, now = frame % 30 >= 6, frame / 60
+	lost = if isFree then lost else now
+	local isNow = isFree and Beams.isRested(lost, now)
+	changes += if isNow ~= isShown then 1 else 0
+	isShown = isNow
+end
+assert(changes <= 2, `It went on and off {changes} times`)
+assert(Beams.isRested(nil, 0) and Beams.isRested(0, 2), "With room it shows at once, or again after a moment")
+-- On a small phone (705 by 338) Roblox's own buttons take the top left corner up to here, and signs lay behind them for 45% of a turn
+-- (Studio, 2026-12-26).
+local buttons = Beams.buttons({ left = 164, right = 705, top = 0, bottom = 58 })
+for x = 0, 705, 5 do
+	local column = Beams.column(x, 90, 705)
+	local row = Beams.rows({ small(column, 20, 90) }, 338, { buttons }, { true })[1]
+	assert(row and row <= 169, `The sign at {x} has a spot in the upper half`)
+	assert(column - 45 >= 164 or row - 14 >= 58, `The sign at {x} lies behind Roblox's buttons at {row}`)
+end
 -- Signs show in front of mechs, so none is where the pilot aims. A mech 100 studs high is 64 pixels high from 1,000 studs away.
 local mark = { left = 781, right = 819, top = 431, bottom = 469 }
 assert(not Beams.isClear(small(800, 400, 90), { Beams.aim(mark, 900) }, true), "Not on a mech at the crosshair")
