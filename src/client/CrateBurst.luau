@@ -20,14 +20,20 @@ local PAD_WIDE, RIM = 21, 0.3
 -- Sparks and scrap: what pulls them down, and how much speed each bounce leaves them, up and along.
 local PULL, SPARK_KEEPS, SCRAP_KEEPS, SLIDES = 36, 0.42, 0.35, 0.58
 -- A spark closer to the view than this doesn't show, in studs.
-local CLOSEST = 8
--- The beam's layers, from the inside out: how wide each is, as a share of the whole, and how bright. The first four are
+local CLOSEST = 13
+-- The beam's layers, from the inside out: how wide each is, as a share of the whole, and how bright. The first six are
 -- its core.
-local BEAM_WIDTHS = { 0.08, 0.16, 0.24, 0.32, 1, 2.1 }
-local BEAM_LIGHTS = { 0.4, 0.35, 0.25, 0.15, 0.75, 0.4 }
-local CORES = 4
--- A bolt has this many pieces and jumps to a new path this often, in seconds.
-local BOLT_PIECES, BOLT_EVERY = 9, 0.1
+local BEAM_WIDTHS = { 0.05, 0.1, 0.16, 0.23, 0.31, 0.4, 1, 2.1 }
+local BEAM_LIGHTS = { 0.35, 0.3, 0.25, 0.18, 0.1, 0.05, 0.75, 0.4 }
+local CORES = 6
+-- A bolt is a trunk of this many pieces, with branches that start at these places of it and have this many pieces each. It
+-- jumps to a new path this often, in seconds. It gets thinner from the crate to its end, and so do its branches.
+local TRUNK, BRANCHES, TWIGS, BOLT_EVERY = 10, { 4, 7 }, 3, 0.1
+-- How far a bolt leaves the straight line in wide bends, and how far each of its corners jumps, in studs.
+local BENDS, CORNERS = 3, 0.8
+-- A bolt's layers: how wide each is at the crate, in studs, and how clear. The first is its white core. Neon parts that were
+-- as thick from one end to the other looked like a bent wire to two blind critics.
+local BOLT_WIDTHS, BOLT_CLEAR = { 0.26, 0.8, 2.1 }, { 0, 0.55, 0.86 }
 -- Phones and players who want less motion get this share of the sparks, scrap and lightning.
 local LIGHT_SHARE = 0.4
 local SMOKE_PICTURE = "rbxasset://textures/particles/smoke_main.dds"
@@ -40,7 +46,8 @@ local LATE = 0.2
 local STAND_IN = "rbxasset://sounds/action_jump_land.mp3"
 
 type Thrown = { part: Part, born: number, lasts: number, height: number, up: number, along: Vector3, spin: Vector3 }
-type Bolt = { pieces: { Part }, at: number }
+-- `spots` are the corners of the trunk and then those of each branch.
+type Bolt = { spots: { Attachment }, beams: { Beam }, at: number }
 export type Burst = { update: (now: number) -> (), destroy: () -> () }
 
 -- `root` is the deck under the crate, with +Z toward the player. `mouth` is how high above it the crate opens.
@@ -121,7 +128,7 @@ function CrateBurst.build(
 	lamp.Parent = top
 
 	-- A bright core inside two wider layers of moving light. The core has no picture, so one alone would end in a hard
-	-- edge. Four thin ones over each other get brighter toward the middle instead.
+	-- edge. Six thin ones over each other get brighter toward the middle instead.
 	local beams: { Beam } = {}
 	if look.beam > 0 then
 		for layer, share in BEAM_WIDTHS do
@@ -216,13 +223,44 @@ function CrateBurst.build(
 
 	local bolts: { Bolt } = {}
 	for _ = 1, if isSteady then 0 else count(look.bolts) do
-		local bolt: Bolt = { pieces = {}, at = -1 }
-		for at = 1, BOLT_PIECES * 2 do
-			-- A white core and a wider glow around it.
-			local isCore = at <= BOLT_PIECES
-			local piece = make(Enum.Material.Neon, if isCore then Color3.new(1, 1, 1) else color)
-			piece.Transparency = 1
-			table.insert(bolt.pieces, piece)
+		local bolt: Bolt = { spots = {}, beams = {}, at = -1 }
+		for _ = 1, TRUNK + 1 + #BRANCHES * TWIGS do
+			local corner = spotAt(mouth)
+			corner.Name = "Bolt"
+			table.insert(bolt.spots, corner)
+		end
+		-- One piece between two corners. The thickness is a share of the whole.
+		local function link(from: Attachment, to: Attachment, thick: number, thin: number)
+			for layer, wide in BOLT_WIDTHS do
+				local beam = Instance.new("Beam")
+				beam.Attachment0, beam.Attachment1 = from, to
+				beam.FaceCamera = true
+				beam.Segments = 1
+				beam.Width0, beam.Width1 = wide * thick, wide * thin
+				beam.Color = ColorSequence.new(if layer == 1 then Color3.new(1, 1, 1) else color)
+				beam.Transparency = NumberSequence.new(BOLT_CLEAR[layer])
+				beam.LightEmission = 0.6
+				beam.LightInfluence = 0
+				beam.Brightness = PlayerSettings.flash(2)
+				beam.ZOffset = if layer == 1 then 0.2 else 0
+				beam.Enabled = false
+				beam.Parent = from
+				table.insert(bolt.beams, beam)
+			end
+		end
+		local function thick(at: number): number
+			return 1 - 0.75 * at / TRUNK
+		end
+		for at = 1, TRUNK do
+			link(bolt.spots[at], bolt.spots[at + 1], thick(at - 1), thick(at))
+		end
+		for number, start in BRANCHES do
+			local last, full = bolt.spots[start + 1], 0.6 * thick(start)
+			for at = 1, TWIGS do
+				local corner = bolt.spots[TRUNK + 1 + (number - 1) * TWIGS + at]
+				link(last, corner, full * (1 - 0.8 * (at - 1) / TWIGS), full * (1 - 0.8 * at / TWIGS))
+				last = corner
+			end
 		end
 		table.insert(bolts, bolt)
 	end
@@ -232,18 +270,28 @@ function CrateBurst.build(
 		local height = if random:NextNumber() < 0.55 then 0.2 else random:NextNumber(8, 22)
 		local from = root * Vector3.new(0, mouth, 0)
 		local to = root * Vector3.new(math.cos(angle) * reach, height, math.sin(angle) * reach * 0.7)
-		local last = from
-		for at = 1, BOLT_PIECES do
-			local share = at / BOLT_PIECES
-			local point = from:Lerp(to, share) + random:NextUnitVector() * 2.4 * math.sin(math.pi * share)
-			local long = (point - last).Magnitude
-			local pose = CFrame.lookAt((last + point) / 2, point)
-			for layer, width in { 0.14, 0.5 } do
-				local piece = bolt.pieces[at + (layer - 1) * BOLT_PIECES]
-				piece.Size = Vector3.new(width, width, long + width / 2)
-				piece.CFrame = pose
+		-- Never into the deck.
+		local lowest = root.Position.Y + 0.2
+		local function put(corner: Attachment, place: Vector3)
+			corner.Position = Vector3.new(place.X, math.max(place.Y, lowest), place.Z)
+		end
+		local first, second = random:NextUnitVector() * BENDS, random:NextUnitVector() * BENDS
+		for at = 0, TRUNK do
+			local share = at / TRUNK
+			local bend = if share < 1 / 3
+				then first * share * 3
+				elseif share < 2 / 3 then first:Lerp(second, share * 3 - 1)
+				else second * (3 - share * 3)
+			local jump = if at == 0 or at == TRUNK then 0 else CORNERS
+			put(bolt.spots[at + 1], from:Lerp(to, share) + bend + random:NextUnitVector() * jump)
+		end
+		for number, start in BRANCHES do
+			local place = bolt.spots[start + 1].Position
+			local way = ((to - from).Unit + random:NextUnitVector() * 0.9) * (to - from).Magnitude * 0.1
+			for at = 1, TWIGS do
+				place += way + random:NextUnitVector() * CORNERS * 0.7
+				put(bolt.spots[TRUNK + 1 + (number - 1) * TWIGS + at], place)
 			end
-			last = point
 		end
 	end
 
@@ -369,8 +417,8 @@ function CrateBurst.build(
 				bolt.at = now
 				strike(bolt, if since > 0 then random:NextNumber(12, 21) else random:NextNumber(7, 10))
 			end
-			for number, piece in bolt.pieces do
-				piece.Transparency = if not isOn then 1 elseif number <= BOLT_PIECES then 0 else 0.6
+			for _, beam in bolt.beams do
+				beam.Enabled = isOn
 			end
 		end
 	end
@@ -380,6 +428,11 @@ function CrateBurst.build(
 		folder:Destroy()
 		top:Destroy()
 		beamTop:Destroy()
+		for _, bolt in bolts do
+			for _, corner in bolt.spots do
+				corner:Destroy()
+			end
+		end
 	end
 	return { update = update, destroy = destroy }
 end
