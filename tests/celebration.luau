@@ -310,6 +310,7 @@ for _, name in
 		"CFrame",
 		"Enum",
 		"ColorSequence",
+		"UDim2",
 		"NumberSequence",
 		"NumberSequenceKeypoint",
 		"NumberRange",
@@ -367,6 +368,15 @@ for _, device in { "PC", "Phone", "Still" } do
 				-- The Null Lance once slammed into place with its end toward the player, so nobody saw what it was.
 				local side = math.abs(part.PrimaryPart.CFrame.LookVector:Dot(rb.Vector3.xAxis))
 				assert(side > 0.75 or now > times.ends, `a long part shows {side} of its length`)
+				-- Its light is behind it for the player, never in front, and it is gone at the end.
+				local eye = world.CurrentCamera.CFrame.Position
+				for _, gui in terrain:GetDescendants() do
+					if gui:IsA("BillboardGui") and gui.Enabled then
+						local far = (gui.Parent.Position - eye).Magnitude
+						assert(far > (part.PrimaryPart.CFrame.Position - eye).Magnitude + 2, "light covers the part")
+						assert(now < times.ends, "the light behind the part stays on")
+					end
+				end
 				-- And with the plain mount of a gun, which is on its left. The pad looks away from the player.
 				assert(part.PrimaryPart.CFrame.RightVector.Z > 0, "a gun shows its mount")
 			end

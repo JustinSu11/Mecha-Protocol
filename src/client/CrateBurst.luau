@@ -308,6 +308,8 @@ function CrateBurst.build(
 	end
 
 	local floor = CFrame.lookAlong(root.Position + Vector3.yAxis * 0.2, Vector3.yAxis, Vector3.zAxis)
+	-- No more lightning once the part is there. The crate is below the picture then, so only loose ends of it would show.
+	local quiet = if times.show > times.burst then times.show else times.burst + 1.6
 	local hasLanded, hasRattled, hasBurst = false, false, false
 	local function update(now: number)
 		if now >= times.land and not hasLanded then
@@ -391,7 +393,7 @@ function CrateBurst.build(
 				-- Stretched along its flight, and thinner as it cools.
 				local left = 1 - age / piece.lasts
 				local flight = piece.along + Vector3.yAxis * up
-				piece.part.Size = Vector3.new(0.14 * left + 0.03, 0.14 * left + 0.03, 0.3 + flight.Magnitude * 0.045)
+				piece.part.Size = Vector3.new(0.1 * left + 0.02, 0.1 * left + 0.02, 0.3 + flight.Magnitude * 0.045)
 				table.insert(poses, CFrame.lookAlong(place, flight))
 				-- One that flew right past the view covered a third of the screen as a flat red shape.
 				local isNear = camera ~= nil and (place - camera.CFrame.Position).Magnitude < CLOSEST
@@ -412,7 +414,7 @@ function CrateBurst.build(
 		for at, bolt in bolts do
 			local beat = now + at * 0.17
 			local isOn = (since < 0 and knocked.light > 0.35 and at <= 2)
-				or (since > 0 and since < 1.6 and beat % 0.43 < 0.2)
+				or (since > 0 and now < quiet and beat % 0.43 < 0.2)
 			if isOn and now - bolt.at >= BOLT_EVERY then
 				bolt.at = now
 				strike(bolt, if since > 0 then random:NextNumber(12, 21) else random:NextNumber(7, 10))
