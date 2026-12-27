@@ -209,14 +209,18 @@ local function pilot(mech: Model)
 		return Enum.ContextActionResult.Sink
 	end, false, Enum.KeyCode.Space, Enum.KeyCode.ButtonA)
 	-- A mech on legs without skates or in the air gets a Sink button on a touch screen, in the Skate button's place. One
-	-- that floats on rotors or wings can't sink until it flies.
-	local function arrangeSink()
+	-- that floats on rotors or wings can't sink until it flies. The server turns down shots, abilities and spotting of a mech
+	-- that may not fight, such as one in the hangar, so their buttons show only while it may.
+	local function arrangeButtons()
 		local skate = mech:GetAttribute("SkateSpeed")
 		local canSkate = typeof(skate) == "number" and skate > 0
 		local kneels = mech:GetAttribute("CanCrouch") == true and not canSkate
 		local flies = MechDrive.isFlying(mech)
 		TouchButtons.show("Skate", not flies)
 		TouchButtons.show("Sink", flies or kneels)
+		for _, name in { "Fire", "Ability", "Spot" } do
+			TouchButtons.show(name, mech:GetAttribute("Armed") == true)
+		end
 	end
 	-- Legs crouch with the same key. Every player sees it.
 	local crouching = false
@@ -238,7 +242,7 @@ local function pilot(mech: Model)
 		end
 		return Enum.ContextActionResult.Sink
 	end, Enum.KeyCode.LeftShift, Enum.KeyCode.ButtonL3)
-	arrangeSink()
+	arrangeButtons()
 	-- While it crouches its legs reach below the ground, so they stop colliding until it stands up again.
 	local legsCollide = true
 	local function setLegsCollide(on: boolean)
@@ -346,7 +350,7 @@ local function pilot(mech: Model)
 		MechDrive.step(mech, direction, seconds, aimed, jumping, sinking, looking)
 		-- It can take off, land or lose its thrusters without a key.
 		tellThrust()
-		arrangeSink()
+		arrangeButtons()
 		-- Only this device reads it, for the prompt to get up.
 		mech:SetAttribute("TipWait", MechDrive.tipWait(mech))
 		local standing = MechDrive.crouchDepth(mech) < 1

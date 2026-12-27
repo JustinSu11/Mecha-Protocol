@@ -60,9 +60,10 @@ end
 function input:GetFocusedTextBox()
 	return if typing then {} else nil
 end
+local chat = { IsFocused = false }
 local gui, prompts, camera = { MenuIsOpen = false }, { Enabled = true }, { CameraType = "Custom" }
 local modules: { [string]: any } = { MouseAim = MouseAim }
-for _, name in { "AdminScreen", "HangarMenu", "RevealScreen", "Tablet", "Wheel" } do
+for _, name in { "AdminScreen", "HangarMenu", "InviteButton", "RevealScreen", "Tablet", "Wheel" } do
 	modules[name] = window(name)
 end
 local folder: any = {}
@@ -77,6 +78,11 @@ local services: { [string]: any } = {
 	RunService = {
 		BindToRenderStep = function(_, _, _, run)
 			step = run
+		end,
+	},
+	TextChatService = {
+		FindFirstChildOfClass = function(_, class)
+			return if class == "ChatInputBarConfiguration" then chat else nil
 		end,
 	},
 	UserInputService = input,
@@ -123,7 +129,7 @@ local function frees(what: string, set: (on: boolean) -> ())
 	set(false)
 	assert(isHeld(), `the mouse doesn't steer again after {what}`)
 end
-for _, name in { "AdminScreen", "HangarMenu", "RevealScreen", "Tablet", "Wheel" } do
+for _, name in { "AdminScreen", "HangarMenu", "InviteButton", "RevealScreen", "Tablet", "Wheel" } do
 	frees(name, function(on)
 		open[name] = on
 	end)
@@ -139,8 +145,12 @@ end)
 frees("Roblox's menu", function(on)
 	gui.MenuIsOpen = on
 end)
-frees("the chat", function(on)
+frees("a text box of the game", function(on)
 	typing = on
+end)
+-- Roblox's own chat isn't one of the game's text boxes (Studio, 2026-12-26: the cursor stayed locked while typing in it).
+frees("the chat", function(on)
+	chat.IsFocused = on
 end)
 frees("the cursor key", function(on)
 	alt = on
@@ -167,4 +177,82 @@ step()
 input.MouseBehavior = "LockCenter"
 step()
 assert(input.MouseBehavior == "LockCenter", "it lets go of a mouse that something else holds")
+
+-- The real INVITE button knows whether Roblox's window is open, also when Roblox never says that it closed.
+local runs: { [string]: (...any) -> () } = {}
+local function event(name: string): any
+	return {
+		Connect = function(_, run)
+			runs[name] = run
+		end,
+	}
+end
+local canPrompt = true
+local around: { [string]: any } = {
+	FriendBonus = { PER_FRIEND = 10, MOST = 50, ATTRIBUTE = "Friends", percent = tostring },
+	HangarMenu = {
+		create = function()
+			return { toggle = { Activated = event("press") }, update = function() end }
+		end,
+		note = function() end,
+	},
+	ShopUi = { colors = {} },
+	Track = { screen = function() end },
+}
+local place: any = {}
+function place:WaitForChild(name)
+	return around[name] or self
+end
+local InviteButton = luau.load(luau.compile(fs.readFile("src/client/InviteButton.luau")), {
+	debugName = "InviteButton",
+	environment = {
+		Enum = { UserInputType = { MouseButton1 = "Left" } },
+		Instance = {
+			new = function()
+				return {}
+			end,
+		},
+		game = {
+			GetService = function(_, name)
+				local known: { [string]: any } = {
+					Players = { LocalPlayer = { UserId = 7, GetAttribute = function() end } },
+					ReplicatedStorage = place,
+					SocialService = {
+						CanSendGameInviteAsync = function()
+							return true
+						end,
+						PromptGameInvite = function()
+							assert(canPrompt, "Roblox can't open the window")
+						end,
+						GameInvitePromptClosed = event("closed"),
+					},
+					UserInputService = { InputBegan = event("click") },
+				}
+				return assert(known[name], name)
+			end,
+		},
+		math = math,
+		pcall = pcall,
+		require = function(module)
+			return module
+		end,
+		script = { Parent = place },
+		task = { wait = coroutine.yield },
+		tostring = tostring,
+		type = type,
+	} :: any,
+})()
+assert(coroutine.resume(coroutine.create(InviteButton.start)))
+assert(not InviteButton.isOpen(), "the window to invite friends counts as open before anyone opened it")
+runs.press()
+runs.click({ UserInputType = "Left" }, true)
+assert(InviteButton.isOpen(), "a click into the window to invite friends locks the mouse")
+runs.closed()
+assert(not InviteButton.isOpen(), "the mouse stays free after the window to invite friends closed")
+runs.press()
+runs.click({ UserInputType = "Left" }, false)
+assert(not InviteButton.isOpen(), "the mouse stays free forever if Roblox never says that the window closed")
+canPrompt = false
+runs.press()
+assert(not InviteButton.isOpen(), "the mouse is free for a window that never opened")
 print("ok: the mouse steers the view of a driven mech, and is free for everything that needs a cursor")
