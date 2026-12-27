@@ -21,15 +21,18 @@ FLOOR = [(170, -70, 80), (70, -62, 66), (-30, -66, 56)]
 HIGH = 1.38  # how much higher than the lines above it stands, on the same ground
 
 
-# Clear ice in soft steps of blue: pale at the rim, darker the deeper one looks into the curl, with a rim of snow on its back.
-# Long grooves run up its back, over the crest and into the hollow, and the palest lines lie in them, as frozen melt water does
-# in the striped icebergs off Antarctica. Icicles hang from its lip, as at the frozen waves of Lake Michigan.
+# Ice as in the caves of Vatnajokull and Skaftafell and the blue towers of Lake Baikal: where it is thin, at the rim and the two
+# broken ends, light comes through it pale turquoise, and it gets a clear blue the deeper one looks into the curl. Its hollow is
+# scooped into glassy dishes of unlike sizes with sharp ridges between them, its beds swell and pinch, and white lines of
+# trapped air run along them. Snow lies on its back, icicles hang from its broken lip.
 KINDS = {
     "snow": dict(code="#f2f8fc", rough=0.8, grain=0.1),
-    "ice": dict(code="#96b4ce", rough=0.2, grain=0.1),
-    "lip": dict(code="#b7d3e6", rough=0.25, grain=0.1),
-    "layer": dict(code="#d6eaf4", rough=0.3, grain=0.1),
-    "deep": dict(code="#5c84a8", rough=0.1, grain=0.1),
+    "thin": dict(code="#d2f4f2", rough=0.2, grain=0.1),
+    "lip": dict(code="#b2e6ee", rough=0.2, grain=0.1),
+    "ice": dict(code="#94d4e8", rough=0.15, grain=0.1),
+    "deep": dict(code="#7cc2e4", rough=0.1, grain=0.1),
+    "core": dict(code="#6ab0dc", rough=0.1, grain=0.1),
+    "layer": dict(code="#e6f6f9", rough=0.3, grain=0.1),
 }
 def tall_at(x):
     """How high the wave stands at `x`: it grows toward one end, where it broke off."""
@@ -108,36 +111,20 @@ def painted(w, v, f, paint, normals=None):
             )
 
 
-def streaks(columns, rows):
-    """Where the columns of the skin run and which of them are a streak of other ice: streaks in three widths that wander, each
-    over its own stretch of the curve, where it thins to nothing. Evenly spaced stripes over the whole curve looked like a
-    plastic shell."""
-    luck = np.random.default_rng(12)
-    along = np.arange(rows) / rows
-    widths, which, envelopes = [], [], []
-    at = 0
-    while at < columns - 1:
-        for count, wide, line in ((int(luck.integers(4, 9)), luck.uniform(14, 44), 0), (0, 0.0, int(luck.integers(1, 4)))):
-            if line:
-                count, wide = line, (4.0, 9.0, 19.0)[line - 1] * luck.uniform(0.8, 1.2)
-            count = min(count, columns - 1 - at)
-            if not count:
-                continue
-            if line:
-                begin, end = luck.uniform(-0.3, 0.45), luck.uniform(0.6, 1.3)
-                env = smoothstep(begin, begin + 0.22, along) * (1 - smoothstep(end - 0.22, end, along))
-                width = 0.15 + wide * env * (0.8 + 0.2 * np.sin(along * luck.uniform(20, 45) + luck.uniform(0, 6)))
-            else:
-                env = np.zeros(rows)
-                width = wide * (1 + 0.45 * np.sin(along * luck.uniform(7, 22) + luck.uniform(0, 6)))
-            for _ in range(count):
-                widths.append(width / count)
-                which.append(line)
-                envelopes.append(env)
-            at += count
-    widths = np.array(widths)
-    share = np.vstack([np.zeros(rows), np.cumsum(widths, axis=0)])
-    return share / share[-1], np.array(which), np.array(envelopes)
+def scallops(across, along, spacing, seed):
+    """Dishes that melting wind scoops into ice: 0 on the sharp ridge between two of them, 1 at the bottom of one, and how wide
+    that one is. They lie at random and differ in size by three times."""
+    luck = np.random.default_rng(seed)
+    low, high = np.array((across.min(), along.min())) - spacing, np.array((across.max(), along.max())) + spacing
+    centres = np.array([(a, b) for a in np.arange(low[0], high[0], spacing) for b in np.arange(low[1], high[1], spacing)])
+    centres += luck.uniform(-0.45, 0.45, centres.shape) * spacing
+    size = spacing * luck.uniform(0.45, 1.35, len(centres))
+    far, near = cKDTree(centres).query(np.c_[across.ravel(), along.ravel()], k=6)
+    share = far / size[near]
+    best = share.argmin(1)
+    at = np.arange(len(best))
+    depth = np.clip(1 - share[at, best] ** 2, 0, 1)
+    return depth.reshape(across.shape), size[near[at, best]].reshape(across.shape)
 
 
 def skin(w):
@@ -156,25 +143,25 @@ def skin(w):
     s_at = lambda p: run[nearest(p)]
     # Where the colors change along the way, how many strips each part takes, its color and how deep its border swings in tongues.
     marks = [
-        (0.0, 20, "ice", 0),
-        (s_at((150, 165)), 34, "snow", 26),
-        (s_at((-188, 300)), 14, "lip", 30),
-        (s_at((-192, 222)) + 8, 14, "ice", 14),
-        (s_at((-30, 250)), 34, "deep", 24),
-        (s_at((-40, 70)), 14, "ice", 22),
-        (s_at((-90, 20)), 24, "lip", 14),
+        (0.0, 18, "ice", 0),
+        (s_at((150, 165)), 28, "snow", 26),
+        (s_at((-188, 300)), 22, "lip", 30),
+        (s_at((-192, 222)) + 8, 20, "ice", 14),
+        (s_at((-30, 250)), 58, "ice", 24),
+        (s_at((-40, 70)), 26, "ice", 22),
+        (s_at((-90, 20)), 20, "ice", 14),
     ]
-    columns = 192
-    spread, which, envelopes = streaks(columns, sum(m[1] for m in marks))
-    share = spread.mean(1)
+    columns = 180
     rows = sum(m[1] for m in marks)
+    share = np.linspace(0, 1, columns)
+    spread = np.repeat(share[:, None], rows, 1)
     paint_row, v = [], np.zeros((columns, rows, 3))
     for _, count, kind, _ in marks:
         paint_row += [kind] * count
     paint_row = np.array(paint_row, dtype="<U5")
     noise = Noise(5)
     y_z = np.zeros((columns, rows, 2))
-    end_loop = []
+    arc = np.zeros((columns, rows))
     for i, t in enumerate(share):
         x0 = -324 + t * 616
         cuts = []
@@ -185,6 +172,16 @@ def skin(w):
         cuts.append(total)
         s = np.concatenate([np.linspace(cuts[k], cuts[k + 1], marks[k][1], endpoint=False) for k in range(len(marks))])
         y_z[i] = np.c_[np.interp(s, run, closed[:, 0]), np.interp(s, run, closed[:, 1])]
+        arc[i] = s
+    across = np.repeat((-324 + share * 616)[:, None], rows, 1)
+    n1, n2, n3 = (noise.rough(across * 0 + k * 9.7, across / wide, arc / high, 3) for k, wide, high in ((1, 120, 70), (2, 60, 45), (3, 90, 30)))
+    # Beds that swell and pinch, and dishes in two sizes.
+    beds = arc / 15 + 9 * (n1 - 0.5) + across / 130
+    big, big_size = scallops(across + 26 * (n2 - 0.5), arc, 46.0, 21)
+    small, small_size = scallops(across, arc + 14 * (n1 - 0.5), 21.0, 22)
+    lip_at = s_at((-206, 218))
+    inside = smoothstep(lip_at - 6, lip_at + 30, arc)
+    scooped = (0.3 * big_size * big + 0.2 * small_size * small) * (0.3 + 0.7 * inside)
     for i, t in enumerate(share):
         line = y_z[i]
         way = np.roll(line, -1, axis=0) - np.roll(line, 1, axis=0)
@@ -202,11 +199,12 @@ def skin(w):
             tall = tall_at(x)
         flow = -324 + t * 616
         lies = smoothstep(5, 70, line[:, 1])
-        # Broad swells of unlike width, shallow grooves where the streaks lie, and the small unevenness of old ice.
-        ridge = 6.5 * np.sin(flow / 41 + 1.4 * np.sin(flow / 97)) + 3.5 * np.sin(flow / 17 + np.arange(rows) / 19)
-        groove = envelopes[max(i - 1, 0)] * (0 < i < columns - 1 and which[i - 1] > 0 and which[i] > 0)
-        broken = 2.6 * np.sin(flow / 8.3 + np.arange(rows) / 3.1) * np.sin(flow / 13 - np.arange(rows) / 5.3)
-        off = (ridge + broken - 6 * groove) * lies
+        # Broad swells of unlike width, the beds that stand out a little, and the scooped dishes.
+        ridge = 5.0 * np.sin(flow / 41 + 1.4 * np.sin(flow / 97)) + 2.6 * np.sin(beds[i]) * (0.4 + n2[i])
+        off = (ridge - scooped[i] + 4) * lies
+        # The lip broke: bites and teeth of unlike width along its edge.
+        tooth = 13 * np.sin(flow / 23 + 2 * np.sin(flow / 61)) + 7 * np.sin(flow / 9.5)
+        off += tooth * np.clip(1 - np.abs(arc[i] - lip_at) / 34, 0, 1)
         # Snow lies on the ice as a rounded layer, thick and knobby at the crest.
         mine = np.flatnonzero(paint_row == "snow")
         along = np.linspace(0, 1, len(mine))
@@ -226,20 +224,60 @@ def skin(w):
     index = np.arange(columns * rows).reshape(columns, rows)
     a, b = index[:-1], index[1:]
     f = np.stack([np.stack([a, b, np.roll(b, -1, 1)], -1), np.stack([a, np.roll(b, -1, 1), np.roll(a, -1, 1)], -1)], 2).reshape(-1, 3)
-    # A streak is one tone paler than the ice around it, and a thin one two tones.
-    paint = np.broadcast_to(paint_row, (columns - 1, rows)).copy()
-    steps = ("deep", "ice", "lip", "layer")
-    for i in np.flatnonzero(which):
-        for k, kind in enumerate(steps[:3]):
-            paint[i, paint_row == kind] = steps[min(k + (2 if which[i] == 1 else 1), 3)]
-    paint = np.repeat(paint.reshape(-1), 2)
+    # How deep one looks into the ice, from 0 at what is thin to 1 far inside the curl.
+    q = smoothstep(0, 190, np.abs(arc - lip_at))
+    q = np.where(arc < lip_at, np.minimum(q, 0.5), q)
+    q *= 1 - 0.45 * smoothstep(s_at((-40, 70)), total, arc)
+    q *= 0.45 + 0.55 * np.clip(np.minimum(across + 324, 292 - across) / 120, 0, 1)
+    q = q * 0.74 + 0.2 * np.sin(beds) * (0.35 + n3) + 0.3 * (n2 - 0.5) + 0.34 * (big - 0.55) * inside + 0.16 * (small - 0.55)
+    q -= 0.24 * smoothstep(0.32, 0.0, big) * inside  # the thin ridge between two dishes lets light through
+    air = np.minimum(0.17 - np.abs(np.sin(beds * 0.47 + 4 * n2)), n3 - 0.43)
     v = v.reshape(-1, 3).astype(np.float32)
     flip = (np.einsum("ij,ij->i", v[f[:, 0]], np.cross(v[f[:, 1]], v[f[:, 2]]))).sum() < 0
     if flip:
         f = f[:, ::-1]
-    painted(w, v, f, paint)
-    cap(w, v.reshape(columns, rows, 3)[-1], y_z[-1], d, 1)
-    cap(w, v.reshape(columns, rows, 3)[0], y_z[0], d, -1)
+    # Where one color ends and the next begins, the triangles are cut along that line, or every border is a row of little steps.
+    snowy = np.broadcast_to(paint_row == "snow", (columns, rows)).ravel()
+    grid = v.reshape(columns, rows, 3)
+    normals = normals_of(v, f)
+    fields = np.c_[q.ravel(), air.ravel(), snowy - 0.5]
+    for field, level in ((0, 0.12), (0, 0.3), (0, 0.55), (0, 0.82), (1, 0.0), (2, 0.0)):
+        v, normals, fields, f = cut(v, normals, fields, f, fields[:, field] - level)
+    mid = fields[f].mean(1)
+    paint = np.array(("thin", "lip", "ice", "deep", "core"), dtype="<U5")[np.digitize(mid[:, 0], (0.12, 0.3, 0.55, 0.82))]
+    paint[mid[:, 1] > 0] = "layer"
+    paint[mid[:, 2] > 0] = "snow"
+    painted(w, v, f, paint, normals / np.linalg.norm(normals, axis=1, keepdims=True))
+    cap(w, grid[-1], y_z[-1], d, 1)
+    cap(w, grid[0], y_z[0], d, -1)
+
+
+def cut(v, normals, fields, f, value):
+    """Splits every triangle that `value` crosses 0 in, along that line. New points lie on the old edges, one for both sides."""
+    above = value > 0
+    crossing = above[f].any(1) & ~above[f].all(1)
+    if not crossing.any():
+        return v, normals, fields, f
+    hit = f[crossing]
+    # Turn each so that its first corner is the one alone on its side.
+    side = above[hit]
+    alone = np.where(side.sum(1) == 1, side.argmax(1), (~side).argmax(1))
+    hit = hit[np.arange(len(hit))[:, None], (alone[:, None] + np.arange(3)) % 3]
+    edges = np.sort(np.stack([hit[:, [0, 1]], hit[:, [0, 2]]], 1).reshape(-1, 2), axis=1)
+    edges, which = np.unique(edges, axis=0, return_inverse=True)
+    i, j = edges.T
+    share = np.clip(value[i] / (value[i] - value[j]), 0.02, 0.98)[:, None]
+    mix = lambda a: a[i] + (a[j] - a[i]) * share
+    new = len(v) + which.reshape(-1, 2)
+    a, b, c = hit.T
+    d, e = new.T
+    made = np.concatenate([np.c_[a, d, e], np.c_[d, b, c], np.c_[d, c, e]])
+    return (
+        np.concatenate([v, mix(v).astype(v.dtype)]),
+        np.concatenate([normals, mix(normals)]),
+        np.concatenate([fields, mix(fields)]),
+        np.concatenate([f[~crossing], made]),
+    )
 
 
 def cap(w, rim, rim2, d, side):
@@ -342,7 +380,7 @@ def icicles(w):
         tall = float(tall_at(x))
         long = high * (22, 52, 108)[int(luck.choice(3, p=(0.45, 0.37, 0.18)))] * luck.uniform(0.75, 1.3)
         long = min(long * HIGH, 232 * high * HIGH - 20 - 125)  # a mech walks under them
-        wide = 6 + max(long, 0) / 10
+        wide = 4 + max(long, 0) / 13
         if long > 12:
             top = (x, -201 * tall + float(back_at(x)) + luck.uniform(-5, 5), 214 * tall * HIGH)
             icicle(w, top, long, wide, ("lip", "layer", "lip")[int(luck.integers(3))], luck.uniform(-1, 1))
@@ -402,6 +440,8 @@ def fallen(w):
     luck = np.random.default_rng(44)
     heaps = [(318, -175, 30), (342, -70, 21), (336, 55, 34), (330, 170, 24), (308, 232, 27), (200, 262, 20), (70, 268, 24),
              (-60, 258, 17), (-200, -214, 19), (90, -222, 16), (215, -208, 25), (268, -228, 15)]
+    # The lip that broke off lies in front of the wave: big slabs, tipped, with rubble around them.
+    heaps += [(-236, -236, 24), (-150, -250, 15), (-38, -232, 30), (22, -252, 14), (148, -246, 36), (184, -228, 17), (262, -232, 22)]
     for x, y, size in heaps:
         block(w, (x, y), size, "ice" if size > 22 else "lip", luck)
         for _ in range(int(luck.integers(3, 6))):

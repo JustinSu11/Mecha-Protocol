@@ -251,18 +251,18 @@ MEASURED = {
     "glacier": {
         "Snow": [155, 162, 176],
         # Patches stay near the snow, or the map looks like camouflage. The ways are what stands out.
-        "Ground": [153, 163, 181],
+        "Ground": [137, 151, 174],  # wind crust on what faces the wind
         "Salt": [108, 120, 144],
         "Mud": [98, 110, 134],
-        "Rock": [120, 142, 164],
+        "Rock": [130, 154, 178],
         # The layers and ledges of the cliffs stay near the rock: much darker and paler ones broke the walls into zigzag stripes.
-        "Slate": [104, 126, 152],
-        "Limestone": [136, 158, 178],  # a paler bed of ice: a gray one showed as brown blotches on the blue walls
-        "Basalt": [160, 170, 184],
-        "Cobblestone": [86, 102, 132],
+        "Slate": [122, 145, 171],
+        "Limestone": [137, 162, 183],
+        "Basalt": [149, 166, 186],
+        "Cobblestone": [134, 142, 156],
         "Glacier": [20, 62, 82],  # the frozen lakes: darker and greener than any shade on snow
         # Rime around the lake and in its cracks, between the snow and the ice.
-        "Sandstone": [138, 156, 180],
+        "Sandstone": [141, 160, 183],
     },
     # Old Fairground: lavender earth on the whole map, deeper and bluer where the flowers stand, and dusty where people walk.
     "fairground": {
