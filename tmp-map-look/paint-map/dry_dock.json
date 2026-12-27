@@ -24,32 +24,32 @@
    "studs": 200
   },
   "Mud": {
-   "color": "#76484a",
+   "color": "#855255",
    "tile": "rough",
    "studs": 160
   },
   "Salt": {
-   "color": "#a8706e",
+   "color": "#a56d6c",
    "tile": "worn",
    "studs": 160
   },
   "Snow": {
-   "color": "#c4a098",
+   "color": "#b58985",
    "tile": "worn",
    "studs": 200
   },
   "Sandstone": {
-   "color": "#8c5454",
+   "color": "#905758",
    "tile": "rough",
    "studs": 160
   },
   "Cobblestone": {
-   "color": "#824c4b",
+   "color": "#8c5555",
    "tile": "rough",
    "studs": 150
   },
   "LeafyGrass": {
-   "color": "#885050",
+   "color": "#8e5657",
    "tile": "rough",
    "studs": 170
   },

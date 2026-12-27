@@ -23,7 +23,7 @@ local function picture(name, size): any
 end
 
 -- A mesh part with its middle at the middle of its corners.
-local function shaped(name, size): (MeshPart, Vector3)
+local function shaped(name, size, share): (MeshPart, Vector3)
 	local from = data(`mesh_{name}`)
 	local corners, faces = buffer.readu32(from, 0), buffer.readu32(from, 4)
 	local mesh = AssetService:CreateEditableMesh()
@@ -59,7 +59,8 @@ local function shaped(name, size): (MeshPart, Vector3)
 	part.Anchored, part.CanCollide, part.CanQuery, part.CanTouch = true, false, false, false
 	part.Material, part.Color = Enum.Material.Plastic, Color3.new(1, 1, 1)
 	local skin = Instance.new("SurfaceAppearance")
-	skin.ColorMapContent = picture(name, size)
+	tiles[share or name] = tiles[share or name] or picture(share or name, size)
+	skin.ColorMapContent = tiles[share or name]
 	skin.RoughnessMap = WHITE
 	skin.Parent = part
 	return part, (low + high) / 2
@@ -79,29 +80,33 @@ local function set(thing, values)
 end
 
 local function rocks(plan, folder): number
-	local count, waited = 0, os.clock()
-	for _, model in folder:GetDescendants() do
-		local look = if model:IsA("Model") then plan.models[model.Name] else nil
-		local like = look and model:FindFirstChild(look.mesh)
-		if not like then
+	local count, waited, kinds = 0, os.clock(), {}
+	for name, look in plan.models do
+		kinds[look.mesh] = name
+	end
+	-- By the name of the mesh, because a rock or a stack of cars can also be a piece of something larger.
+	for _, like in folder:GetDescendants() do
+		local name = if like:IsA("MeshPart") then kinds[like.Name] else nil
+		if not name then
 			continue
 		end
-		if not made[model.Name] then
-			made[model.Name] = {}
+		local model, look = like.Parent, plan.models[name]
+		if not made[name] then
+			made[name] = {}
 			for _, page in look.pages do
-				local part, middle = shaped(page[1], page[2])
-				table.insert(made[model.Name], { part = part, middle = middle })
+				local part, middle = shaped(page[1], page[2], page[3])
+				table.insert(made[name], { part = part, middle = middle })
 			end
 		end
 		-- How large this one stands there, from the mesh that it had before.
 		local scale = like.Size / look.size
 		local home = like.CFrame * CFrame.new(look.middle * -scale)
 		for _, part in model:GetChildren() do
-			if part:IsA("MeshPart") and look.names[part.Name] then
+			if part:IsA("MeshPart") and look.names[part.Name] and part.Transparency < 1 then
 				set(part, { Transparency = 1, CastShadow = false })
 			end
 		end
-		for _, piece in made[model.Name] do
+		for _, piece in made[name] do
 			local part = piece.part:Clone()
 			part.Size *= scale
 			part.CFrame = home * CFrame.new(piece.middle * scale)

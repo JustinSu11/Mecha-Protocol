@@ -13,8 +13,8 @@ nothing there. All rules of JOB9.md stay: nothing saved, nothing published, neve
 6. `workspace:SetAttribute("PaintFit", "off")` takes it away again. Push the four pictures.
 7. **Then the same paint on a whole map, Dry Dock.** Before you open that window, put `MapLook_dry_dock.rbxmx` and `MapPaint_dry_dock.rbxmx` in as well.
    `workspace:SetAttribute("MapLook", "dry_dock build")`, wait for its `OK`. Then `workspace:SetAttribute("MapPaint", "on")` and wait for `PAINT OK on: ...` (up to
-   3 minutes). It gives every rock its own painted picture and the ground painted tiles, from memory.
-8. Take `hero`, `lift12`, `lift20`, `lift24`, `place` and `air` with `MapLook` as always and save them as `shots10/dry_dock-paint-<name>.jpg`. Push them. If a view brings
+   3 minutes). It gives every rock, dead mech and stack of cars its own painted picture and the ground painted tiles, from memory.
+8. Take `hero`, `lift12`, `lift16`, `lift20`, `lift24`, `place`, `landmark` and `air` with `MapLook` as always and save them as `shots10/dry_dock-paint-<name>.jpg`. Push them. If a view brings
    unpainted rocks back, say so.
 9. Close the window as always, take our plugins out and write `CLOSED10`.
 

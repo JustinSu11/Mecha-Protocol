@@ -1,0 +1,21 @@
+{
+ "props": {
+  "orange": "#b9634a",
+  "ochre": "#c9964e",
+  "red": "#a8473a",
+  "teal": "#4f8a8c",
+  "sage": "#8fa58f",
+  "blue": "#46709e",
+  "bone": "#d9cbb0",
+  "slate": "#76848f",
+  "titan": "#7d8a80",
+  "titan_pale": "#a09a8c",
+  "joint": "#565a62",
+  "rusted": "#8a4e32",
+  "dark": "#2c2e36",
+  "sand": "#a08a78",
+  "stone": "#978a80",
+  "faded": "#7fa3a6"
+ },
+ "dust": "#a89684"
+}
