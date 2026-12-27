@@ -438,14 +438,17 @@ do
 				end
 			end
 		end
-		local parts = #world.CrateBurst:GetChildren()
+		local bolts = 0
+		for _, item in terrain:GetDescendants() do
+			bolts += if item.Name == "Bolt" then 1 else 0
+		end
 		burst.destroy()
 		fewer = false
-		return parts, brightest
+		return bolts, brightest
 	end
-	local parts, bright = opened(false)
-	local softParts, soft = opened(true)
-	assert(softParts < parts, "The lightning still flashes")
+	local bolts, bright = opened(false)
+	local softBolts, soft = opened(true)
+	assert(bolts > 0 and softBolts == 0, "The lightning still flashes")
 	assert(soft > 0 and soft < bright, `The light went from {bright} to {soft}`)
 end
 
