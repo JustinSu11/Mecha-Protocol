@@ -11,8 +11,8 @@ local Parts = require(Shared:WaitForChild("Parts"))
 
 local FarMechs = {}
 
--- The uploaded mesh of models/fx/far_box.py. Without one, nothing happens.
-local MESH = ""
+-- The uploaded mesh of models/fx/far_box.py.
+local MESH = "rbxassetid://113408896643110"
 -- Boxes in guns and legs are dark. Many legs are open frames that you can look into. A box in
 -- the color of the leg stood out there (Studio, 2026-12-26), and a dark one passes for the machinery inside.
 local GEAR = Color3.fromRGB(38, 40, 44)
@@ -140,9 +140,6 @@ local function build(mech: Instance, body: BasePart, far: Far)
 end
 
 function FarMechs.start()
-	if MESH == "" then
-		return
-	end
 	local mechs = assert(workspace:WaitForChild("Mechs", math.huge))
 	EachChild.watch(mechs, function(mech)
 		local far: Far = { gear = {}, folder = nil, isOld = false, builtAt = 0 }

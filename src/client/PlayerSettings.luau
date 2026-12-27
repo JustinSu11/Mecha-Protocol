@@ -10,8 +10,8 @@ local PlayerSettings = {}
 
 -- Longer than the server's shortest gap, so a change never gets lost by coming too soon after another.
 local SEND_AFTER = 1
--- The SoundGroups that GameSounds and UiSounds make, and the setting for each.
-local VOLUMES: { [string]: string } = { Game = "GameVolume", Screens = "MenuVolume" }
+-- The SoundGroups that GameSounds makes, and the setting for each.
+local VOLUMES: { [string]: string } = { Game = "GameVolume", Music = "MusicVolume" }
 
 local values: Settings.Values = {}
 -- The volume the game gave each group. The player's share multiplies it and never replaces it.

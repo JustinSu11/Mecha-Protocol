@@ -7,7 +7,6 @@ local roblox = require("@lune/roblox")
 local GameSound = require("../src/shared/GameSound")
 local Parts = require("../src/shared/Parts")
 local SoundFiles = require("../src/shared/SoundFiles")
-local UiSound = require("../src/shared/UiSound")
 local Vector3 = roblox.Vector3
 
 local list = GameSound.list
@@ -157,9 +156,6 @@ local wanted = fs.readFile("sounds/game/README.md")
 for name in list do
 	assert(string.find(wanted, `\`{name}\``, 1, true), `sounds/game/README.md doesn't ask for {name}`)
 end
-for name in UiSound.list do
-	assert(string.find(wanted, `\`Ui{name}\``, 1, true), `sounds/game/README.md doesn't ask for Ui{name}`)
-end
 
 -- Play the client's part without Studio.
 type Heard = { name: string, id: string, volume: number, at: any, sound: any }
@@ -173,7 +169,6 @@ local function make(class: string)
 	local new: { [string]: any } = { ClassName = class, Playing = false }
 	table.insert(instances, new)
 	if class == "Sound" then
-		-- As long as the low Power beat.
 		new.TimeLength = 0.6
 	elseif class == "SoundGroup" then
 		new.Volume = 0.5
@@ -607,44 +602,17 @@ sounds.play("Cannon", Vector3.new(0, 0, -880 - (reach - 320) - 1))
 assert(#heard == 2, "A gun carries farther for the pilot of a giant mech than for others")
 looking.CameraSubject = nil
 
--- The player's own warning is heard over the fight: the rest drops by 6 dB under it.
-assert(list.LowPower.warns and not list.MissileLock.warns)
+-- What Justin wants no sound for: "No sound for this one" and "Lets not use a sound for this", 2026-12-27.
+for _, name in { "LowPower", "CloakOff", "PlugIn", "Unplug", "FightStart", "Alert" } do
+	assert(not list[name] and not (SoundFiles :: any)[name], `{name} is back`)
+end
+
+-- The settings turn the music and everything else down on their own.
 sounds = client(full)
-local all: any = nil
-for _, each in instances do
-	if each.ClassName == "SoundGroup" and each.Name == "Game" then
-		all = each
-	end
-end
-assert(all, "There is no group for the game's sounds")
-local rest = assert(all.FindFirstChild(nil, "Rest"), "There is no group for the rest")
-local function isAt(volume: number): boolean
-	return math.abs(rest.Volume - volume) < 0.02
-end
-frames(0.1)
-assert(isAt(1), "The fight is quieter without a warning")
 table.clear(heard)
-sounds.play("LowPower")
 sounds.play("Kill")
-assert(heard[1].sound.SoundGroup == all and heard[2].sound.SoundGroup == rest, "The warning drops with the rest")
+sounds.keep("Arena", "arena")
 frames(0.1)
-assert(isAt(0.5), `The rest is at {rest.Volume} under a warning`)
-frames(0.4)
-assert(isAt(0.5), "The rest comes back before the warning ends")
-frames(0.3)
-assert(rest.Volume > 0.55 and rest.Volume < 0.95, "The rest jumps back")
-frames(0.45)
-assert(isAt(1), "The rest stays quiet after the warning")
--- The beats that follow don't quiet it again, also when they go on for longer than 5 seconds.
-for _ = 1, 6 do
-	sounds.play("LowPower")
-	frames(0.2)
-	assert(isAt(1), "Every beat quiets the fight")
-	frames(1.05)
-end
-frames(4)
-sounds.play("LowPower")
-frames(0.1)
-assert(isAt(0.5), "A new warning after a pause isn't heard over the fight")
+assert(#heard == 2 and heard[1].sound.SoundGroup.Name == "Game" and heard[2].sound.SoundGroup.Name == "Music")
 
 print("ok: every sound has a file, a place and a use, and loops end by themselves")

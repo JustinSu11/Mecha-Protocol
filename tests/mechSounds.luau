@@ -302,11 +302,9 @@ walker.children.JunkMissile.set("Charging", nil)
 look(walker)
 -- A kill that repairs a mech is heard for a moment.
 walker.set("KillHealedAt", serverNow)
+assert(said() == "Repair")
 look(walker)
-assert(said() == "" and kept.Repair == 1)
-walker.set("KillHealedAt", serverNow - 5)
-look(walker)
-assert(said() == "" and kept.Repair == nil, "The repair is heard long after the kill")
+assert(said() == "", "One kill repairs a mech twice")
 
 -- Wheels and tracks are heard while they roll, and legs only when they skate.
 local car, chassis = mech("8", { id("Wheel"), id("Track") }, { Shield = 0 })
@@ -363,11 +361,9 @@ car.set("Shield", 50)
 look(car)
 assert(said() == "" and next(kept) == nil)
 
--- The pilot plugs in, and unplugs when the server takes the mech away. Coming home from a match is silent.
+-- Pilots plug in and leave without a sound.
 walker.set("Piloted", true)
-assert(said() == "PlugIn")
 leave(walker)
-assert(said() == "Unplug")
 local fighter = mech("7", { id("Cannon") }, { Piloted = true, InMatch = true })
 look(fighter)
 leave(fighter)
@@ -428,17 +424,14 @@ assert(said() == "DoorShut" and not kept.Lift)
 pass(1)
 assert(kept.Lift and not kept.Hangar and not kept.Arena, "The lift is all there is to hear")
 yard.set("LiftState", "Raised")
-assert(said() == "FightStart")
 pass(0.1)
 assert(not kept.Lift)
--- Someone who joins a running match late has a lift of their own, and hears it and the start of the fight like
--- everyone else. The yard's lifts stay up all along.
+-- Someone who joins a running match late has a lift of their own, and hears it like everyone else. The yard's lifts stay up all along.
 player.set("Lift", "Loading")
 player.set("Lift", "Launching")
 pass(2.8)
 assert(kept.Lift and said() == "DoorShut", "A late player doesn't hear their lift")
 player.set("Lift", nil)
-assert(said() == "FightStart", "A late player doesn't hear the fight start")
 pass(0.1)
 assert(not kept.Lift)
 -- The ride is longer than the wait for a creak, which only starts in the arena.
@@ -491,9 +484,8 @@ yard.set("LiftState", "Launching")
 pass(0.2)
 assert(said() == "" and kept.Lift, "The ride up is silent")
 yard.set("LiftState", "Raised")
-assert(said() == "FightStart")
 pass(0.1)
-assert(not kept.Lift)
+assert(said() == "" and not kept.Lift, "The start of the fight has a sound")
 pilot.set("InMatch", nil)
 state.set("HasYard", nil)
 -- The first XP is what was saved.

@@ -457,17 +457,7 @@ Justin approved the filled offer and the filter row on 2026-12-21, and asked for
 
 #### The sounds of the screens
 
-**Menus make only two sounds, hover and press.** Justin chose this on 2026-12-25: a sound for a window that opens or closes would play at the same time as the button press, and so would one for what worked or didn't. So there is none for any of those. The words and animations still show it. Before that, Justin sent a [video](https://www.tiktok.com/@oddblockstudios) on 2026-12-21 and asked to use it for this game. It asks for a sound on everything you can press, one palette that fits the theme, no overlapping sounds, respect for the volume setting, and a reward sound only after the result is confirmed. Its reward sound for a confirmed result is left out of the menus for the reason above. The sounds themselves and the numbers are Claude's choices. They are [made again](#what-the-game-sounds-like) too.
-
-| Sound | When | What it is |
-| --- | --- | --- |
-| Hover | A pointer or a gamepad reaches a button. Never on touch | The dry tick of a small switch, by far the quietest |
-| Press | Any button, and changing a tab | A big metal button: a click, then it bottoms out |
-
-- **They are recordings of real metal, locks and switches.** Justin rejected the first set, which was made from pure tones, on 2026-12-22 and asked for references. `sounds/make.py` mixes free (CC0) recordings, listed in [sounds/recordings](../sounds/recordings/README.md). Their shape follows shipped games: a deep thump with a sharp click and two hits about 30 ms apart, as in [Helldivers 2](https://github.com/aido727/HD2-buttons-soundboard-app), a dry 20 ms tick for pointing, as in [Beyond All Reason](https://github.com/beyond-all-reason/Beyond-All-Reason), and doors and locks that sound like objects, as in [Space Station 14](https://github.com/space-wizards/space-station-14). None of their audio is used.
-- **One at a time.** Everything that asks in the same frame becomes one sound, and a press wins over a hover: `src/shared/UiSound.luau`. A hover never cuts another sound off.
-- **Buttons get their sounds by themselves,** new ones too, through `src/client/UiSounds.luau`. No screen asks for one.
-- They follow the volume in Roblox's own menu. The alerts for the whole server stay silent.
+**Menus are silent.** Justin on 2026-12-27 about a pointer on a button and about a press: "Lets not use a sound for this". Since 2026-12-25 there is no sound for windows that open or close either, or for what worked and what didn't. The words and animations show all of it. Crates, rewards and parts in the builder [have sounds](#what-the-game-sounds-like).
 
 ### The arena
 
@@ -536,7 +526,7 @@ Code only picks, places and turns the wrecks, so adding one should need no code 
 
 **A closed lift has a lid** with the picture of a lift on it, level with its frame, and the lid goes away when a lift comes up there. Before that, a lift that nobody used was a hole or a blank square.
 
-**Weak phones see a simple copy of what is far away.** At its lowest graphics levels Roblox draws no ground and no model whose nearest point is more than 500 to 1,600 studs away, so a player would stand on a small island under an empty sky. `models/map/arena_far.py` makes a backdrop of the whole arena with about 56,000 triangles: the ground, the landmarks, the stadium, and one piece for each wreck, which moves with it. It leaves the small things out, or a crushed house would still stand in it. Each piece is a mesh that is as large as the arena, because Roblox always draws a mesh that the camera is inside of. The copy lies at least 7 studs below the real ground and inside of the real wrecks, so nobody sees it where those are drawn. In a playtest on 2026-12-25 it stuck out of the cliffs, because the real ones have ledges and gaps that the height map doesn't have, so `arena_far.py` now measures the ground that `arena_ground.luau` really builds (`real_ground.luau`). Mechs still vanish at that distance on such a phone.
+**Weak phones see a simple copy of what is far away.** At its lowest graphics levels Roblox draws no ground and no model whose nearest point is more than 500 to 1,600 studs away, so a player would stand on a small island under an empty sky. `models/map/arena_far.py` makes a backdrop of the whole arena: the ground, the landmarks and the stadium with about 73,000 triangles, and one piece with 4,000 to 14,000 for each wreck, which moves with it. It leaves the small things out, or a crushed house would still stand in it. The fallen giant fills half the view from the lifts beside it, so it has two meshes and a picture of its own (`far_giant.py`), with every plate and cable thinned out by itself: as one skin it looked like crumpled foil from there (joint test, 2026-12-27). Each piece is a mesh that is as large as the arena, because Roblox always draws a mesh that the camera is inside of. The copy lies at least 7 studs below the real ground and inside of the real wrecks, so nobody sees it where those are drawn. In a playtest on 2026-12-25 it stuck out of the cliffs, because the real ones have ledges and gaps that the height map doesn't have, so `arena_far.py` now measures the ground that `arena_ground.luau` really builds (`real_ground.luau`). Mechs still vanish at that distance on such a phone.
 
 **Large things cast painted shadows.** Far away Roblox casts no shadows, so things as high as several mechs looked like cut-outs on bright sand. The ground is painted where the sun doesn't reach, behind cliffs, walls, heaps, rocks and the giant, away from the sun and as long as the sun makes them, up to 1,610 studs. The core is about 36% darker than the loose sand and the soft edge about 20%, both a little cooler. Near the camera Roblox lays its own shadow on top, which alone leaves a quarter to a third of the sand's brightness, so darker paint would make the two together black. Within 490 studs of the camera at the start of a match the core is only as dark as the edge. A line about 10 studs wide runs along the foot of large things on all sides, and the giant's chest casts its shadow with the gap below it (`shade` in `models/map/arena_export.py`). Only loose ground gets this, never rock. All of this is Claude's choice, after two critics looked at pictures from Roblox on 2026-12-26.
 
@@ -546,7 +536,7 @@ Code only picks, places and turns the wrecks, so adding one should need no code 
 
 **Weak phones see far mechs as a few boxes.** The same limit hid every rival more than about 520 studs away, who could still shoot, and hid a giant from its own pilot, because the camera hangs 760 studs behind it (seen in Studio on 2026-12-26). So from 450 studs on, boxes stand inside of a mech, about 15 in a usual one and at most 100 (`src/shared/FarShape.luau`): neighboring body blocks share big ones in the mech's own colors, so the outline stays whole, and each gun gets a dark one. In a leg one runs from the hip to the knee, one to the ankle and one through the foot, so the mech stands on its legs. They use the trick of the backdrop above. Where Roblox draws the real pieces, they hide the boxes. A cloak hides them too. This is Claude's choice.
 
-**How to rebuild it.** `models/map/wrecks.py` makes all wrecks, landmarks and boulders in Blender with one shared sheet of textures (`wreck_textures.py`) and a second one with views of six cars for the crushed cars, because a car is known by its windows, wheels and lamps, from the small things of `props.py`, the rocks of `rocks.py`, the plants of `plants.py` and the footprints of `tracks.py`, and `models/map/wrecks.luau` puts them together in Studio. `models/map/arena_land.py` shapes the land, `arena_places.py` puts everything onto it that always stands, turns the lifts to their goals, and checks that the biggest mech still gets everywhere, `arena_export.py` packs the land, and `arena_ground.luau` writes it into Studio's terrain. `stadium.py` makes the wall around it, and `arena_far.py` the backdrop. `wreck_upload.py` packs the meshes for their upload, and `wreck_assets.luau` takes them from their asset IDs.
+**How to rebuild it.** `models/map/wrecks.py` makes all wrecks, landmarks and boulders in Blender with one shared sheet of textures (`wreck_textures.py`) and a second one with views of six cars for the crushed cars, because a car is known by its windows, wheels and lamps, from the small things of `props.py`, the rocks of `rocks.py`, the plants of `plants.py` and the footprints of `tracks.py`, and `models/map/wrecks.luau` puts them together in Studio. `models/map/arena_land.py` shapes the land, `arena_places.py` puts everything onto it that always stands, turns the lifts to their goals, and checks that the biggest mech still gets everywhere, `boulder_sinks.py` lowers each boulder whose edge would hang in the air, `arena_export.py` packs the land, and `arena_ground.luau` writes it into Studio's terrain. `stadium.py` makes the wall around it, and `arena_far.py` the backdrop. `wreck_upload.py` packs the meshes for their upload, and `wreck_assets.luau` takes them from their asset IDs.
 
 **Map pieces come from Blender too**
 
@@ -1518,7 +1508,7 @@ Justin asked on 2026-12-20 to start making the effects: "lets start making vfx".
 
 Justin heard two new versions of all 107 sounds on 2026-12-25. He picked 25, sent 51 back and took 31 out of the game. What he said about all of them: "explosions should carry the sound / linger longer, sounds should not sound distorted".
 
-Justin heard two versions of four sounds on 2026-12-22 and picked: "I like roblox for cannon and sonniss for everything else." He had asked for free recordings, with Armored Core as the reference. On 2026-12-23 he asked for the rest: "Not just fight sounds, ui sounds too. Anything in the game that needs sound". Everything below that isn't in quotes is Claude's choice, to tune in playtests. The buttons are under [The sounds of the screens](#the-sounds-of-the-screens).
+Justin heard two versions of four sounds on 2026-12-22 and picked: "I like roblox for cannon and sonniss for everything else." He had asked for free recordings, with Armored Core as the reference. On 2026-12-23 he asked for the rest: "Not just fight sounds, ui sounds too. Anything in the game that needs sound". Everything below that isn't in quotes is Claude's choice, to tune in playtests. The menus [are silent](#the-sounds-of-the-screens).
 
 | Group | What is heard |
 | --- | --- |
@@ -1527,13 +1517,13 @@ Justin heard two versions of four sounds on 2026-12-22 and picked: "I like roblo
 | Cannon | A deep boom that stays loud. The first new sound, picked by Justin on 2026-12-24 |
 | Other weapons | Every other gun when it fires, a missile that locks on, an arm that swings, a repair beam while it is on, a mortar shell that whistles down on whoever stands close |
 | Hits | A bullet on plate, a deep blow for cannons, missiles and fists, bursts on the ground and in the air, a shield, the dome, a blade, two mechs that crash into each other |
-| Big moments | A shield that breaks or comes back, a part that breaks off, a mech that explodes, a blink, an EMP and the arcs of jammed weapons, a cloak going on and off |
+| Big moments | A shield that breaks or comes back, a part that breaks off, a mech that explodes, a blink, an EMP and the arcs of jammed weapons, a cloak going on |
 | Movement | Steps, jumps, hard landings, thrusters, rotors and wings, wheels, tracks and skating legs |
-| Only the player | A hit that counts, a kill, a heartbeat at low Power, their own mech that explodes |
-| The match | The last ten seconds before the launch for whoever is ready, the hangar door, the lift, the start, a win, a loss, a new level |
-| The hangar | The hum of the hall, plugging in and out, travel, and placing, removing and turning parts. Paint is silent |
-| Rewards | A crate that lands, rattles and opens in four strengths, each part that shows up, fusing, rewards, the small alerts |
-| The arena | Wind, and metal that groans somewhere far away |
+| Only the player | A hit that counts, a kill, their own mech that explodes |
+| The match | The last ten seconds before the launch for whoever is ready, the hangar door, the lift, a win, a loss, a new level |
+| The hangar | The hum of the hall, travel, and placing, removing and turning parts. Paint is silent |
+| Rewards | A crate that lands, rattles and opens in four strengths, each part that shows up, fusing, rewards |
+| The arena | Music, and metal that groans somewhere far away |
 
 - **A weapon sounds like what it shoots.** Justin on 2026-12-24: "Some of our weapons are actual bullets, where some of our weapons are energy and plasma. Their names should be pretty obvious as to which is which and their weapon sounds should sound like that too." By names he meant "the part name like cannon vs railgun", so the kind of weapon decides and not the name of a single gun. Railguns and repair beams are energy, and their shots and hits sound electric. Every other gun shoots bullets, shells, darts or rockets. That sorting is Claude's reading. Armored Core 6 sorts its guns into [kinetic, energy and explosive](https://www.gamerevolution.com/guides/944868-armored-core-6-damage-types-kinetic-energy-explosive) the same way. Of the new sounds, only the cannon and its two hits are in the game.
 - **You hear any gun that could hit you.** A gun's sound carries a quarter farther than the longest shot of its kind, counted from a camera 320 studs behind the mech it hits. The camera is only farther away behind a mech bigger than 12 cubes, and its pilot hears everything as if it hung at 320 studs, so your own guns are always at full volume. A bullet's hit is heard up to 1,000 studs away.
@@ -1546,15 +1536,14 @@ Justin heard two versions of four sounds on 2026-12-22 and picked: "I like roblo
 - **What you hear is what you see.** A hit that shows on the shield sounds like the shield, and a cloaked mech gives away neither its engine nor its landing.
 - **The thrusters light and burn as one sound.** Justin on 2026-12-25: "make sure the transition between the burn and light is smooth". The burn rises over 0.6 seconds while the lighting dies away.
 - **Rotors and wings have two sounds.** Justin on 2026-12-25 on the two versions: "A sounds like in-place hovering whereas B sounds like accelerating". A plays on the spot, B at full speed, and in between one rises as the other falls.
-- **Some moments are silent.** Justin on 2026-12-25: a shot into the force field around the arena, empty weapon energy, an ability that is ready again, paint, windows that open and close, what worked and what didn't, invites, emotes, dances and the arm that looks for a squad. A [rare part](#crates) and an announcement show without a sound.
+- **Some moments are silent.** Justin on 2026-12-25: a shot into the force field around the arena, empty weapon energy, an ability that is ready again, paint, windows that open and close, what worked and what didn't, invites, emotes, dances and the arm that looks for a squad. A [rare part](#crates) and an announcement show without a sound. Justin on 2026-12-27, with "No sound for this one" or "Lets not use a sound for this": low Power, a cloak that goes off, a pilot who plugs in or leaves, the start of the fight, buttons, and the small alerts in the corner for squads and boosts.
 - **Few at once.** Each sound has its own limit, and of thrusters, wheels and beams only the closest few play. A far sound never cuts off a near one, and a near one takes the place of a far one.
 - **A finished contract or achievement rings the reward sound,** once for several at the same time. While a crate opens it waits (Claude's choice).
-- **Your warnings come through.** When the heartbeat of low Power starts, all other sounds of the fight drop by 6 dB for its first beat. The next beats don't do that, or the fight would stay quiet. That is Claude's choice.
 - **Every grade and set sounds like its type.** Justin on 2026-12-25, on the sounds of the 15 sets, the Dragonstorm EMP, the ice wolf's blink and the breaking mirror shield: "Should just use the same sounds as the part it belongs to, i.e., if it is a cannon it makes cannon sounds". So no grade and no set has a voice of its own.
 - **Shaped like Armored Core 6.** Eight of its weapons were measured in [this recording](https://www.youtube.com/watch?v=VqdD0zY-KL0): every shot is loudest below 80 Hz, and how bright it is tells the weapons apart. None of its audio is used.
 - **Where they come from:** Danny's agent made the cannon and its two hits. All others are mixed from the free Sonniss bundles. Their license covers games but forbids passing the sounds on, so the files aren't in this public repo. [sounds/fight](../sounds/fight/make.py) mixes the first three again.
 - **A sound without an uploaded file is silent.** The IDs are in `src/shared/SoundFiles.luau`. The railgun's hit waits for its new file and sounds like a bullet's until then. A new one starts with 0 as its ID, and the steps and the crates would play their old sound until it has one. A reward window would stay silent.
-- **There is no music.** Nobody has decided on any.
+- **Matches have music.** Justin asked for it "However robocraft does it", whose matches had music, and on 2026-12-27 picked the version with music over one with only wind. It plays from the launch to the end of the fight, and win and loss have a few notes. The hangar has none.
 
 ### Health and Scrap in a match
 
@@ -2273,7 +2262,7 @@ When a player gets something good, a card slides in at the top in the middle for
 - **The border is in the grade's color,** thicker than any other panel's, with a light that runs slowly around it. It grows in three steps: up to grade 9, grades 10 and 11 with a thicker border and a brighter light, and Calamity with the thickest, a soft glow and a band of light across the card. Nothing flashes, and the light stands still with Reduced Motion on. The steps are Claude's choice.
 - Calamity stays 10 seconds and the others 6. One card shows at a time, and the rest wait. It takes no clicks.
 - **Alerts stay out of the way.** Justin found the first ones too obstructing on 2026-12-21. They never reach the middle of the screen, and wait while a window, the builder or the match results are open. The card stands below the match text, the FIGHT button and the cards at the top, and waits where there is no room above the middle. On a phone there is no room for all of it, so the tip, the goal and the match text hide while a card or an announcement is up, and a small alert waits while a thumb button is where it would be. The sizes and times are Claude's choices.
-- The card for a part has no sound. The small alerts in the corner, for squads, boosts and rewards, keep theirs.
+- The card for a part has no sound. Of the small alerts in the corner, only rewards have one.
 - It appears after the crate's opening animation ends, so it doesn't spoil the result.
 - **Players in a match never see alerts,** from the moment the hangar door shuts until they are back in the hangar. Alerts they missed are not shown later.
 - Boosts for the whole server show above the small alerts with the time left, and buying one shows an alert too. See [Server boosts](#server-boosts).
@@ -2782,13 +2771,12 @@ Players can turn these down or up. The server keeps them in the save, so they fo
 | Setting | Values | Default | What it changes |
 | --- | --- | --- | --- |
 | Game sounds | 0% to 100% in steps of 10 | 100% | Guns, hits, steps and everything else that happens in the game |
-| Menu sounds | 0% to 100% in steps of 10 | 100% | The sounds of the screens |
+| Music | 0% to 100% in steps of 10 | 100% | The music in a match |
 | Look speed | 20% to 200% in steps of 10 | 100% | How fast mouse, stick and touch turn the view of a mech |
 | Fewer flashes | Off or on | Off | The red edge on a hit, the glow and light of bursts and of an opening crate, and no lightning there |
 
 - **Fewer flashes makes flashes softer and never removes them,** so nobody misses that they were hit.
-- **A player's volume multiplies the game's own,** so what the game turns down under a warning still works.
-- There is no music yet, so it has no volume. When music comes, it gets one.
+- **A player's volume multiplies the game's own,** so what the game turns down itself stays quieter.
 
 ## Clans
 

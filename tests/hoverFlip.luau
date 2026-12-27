@@ -116,13 +116,7 @@ local environment: { [string]: any } = {
 	script = { Parent = shared },
 	Instance = { new = make },
 	require = function(name: string)
-		return if name == "ScreenColors"
-			then ScreenColors
-			else {
-				isPressable = function()
-					return true
-				end,
-			}
+		return if name == "ScreenColors" then ScreenColors else nil
 	end,
 	TweenInfo = { new = nothing },
 	task = {
@@ -147,7 +141,7 @@ local function plated(name: string): any
 		TextColor3 = dark,
 	})
 end
-local button = make("TextButton", { Name = "Watch" })
+local button = make("TextButton", { Name = "Watch", Active = true, AutoButtonColor = true })
 local words = make("TextLabel", { Name = "Words", TextColor3 = white })
 local key, tag = plated("Key"), plated("Tag")
 for _, item in { words, key, tag } do
@@ -172,6 +166,18 @@ button.SelectionGained:Fire()
 check(true)
 button.SelectionLost:Fire()
 check(false)
+-- A plain row doesn't flip. One with the tag does, although it doesn't light up by itself.
+for _, isTagged in { false, true } do
+	button.AutoButtonColor = false
+	button.HasTag = function(_, name: string)
+		return isTagged and name == HoverFlip.PRESSABLE
+	end
+	button.SelectionGained:Fire()
+	check(isTagged)
+	button.SelectionLost:Fire()
+	check(false)
+end
+button.AutoButtonColor = true
 
 -- A price that changes while the player is on the card is the one that shows afterwards, with or without a crossed-out
 -- old price in it.

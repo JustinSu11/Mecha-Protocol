@@ -33,8 +33,8 @@ local ACTION = "SettingsSteps"
 -- What a row is called here, the line below, and what stands behind its number.
 type Words = { name: string, line: string, unit: string }
 local ROWS: { [string]: Words } = {
-	GameVolume = { name = "Game sounds", line = "Guns, hits, mechs and the arena", unit = "" },
-	MenuVolume = { name = "Menus", line = "Buttons, crates and rewards", unit = "" },
+	GameVolume = { name = "Game sounds", line = "Guns, hits, mechs and rewards", unit = "" },
+	MusicVolume = { name = "Music", line = "The music in a match", unit = "" },
 	LookSpeed = { name = "Look speed", line = "How fast the view turns", unit = "%" },
 	FewerFlashes = { name = "Fewer flashes", line = "Calmer explosions and hits", unit = "" },
 }

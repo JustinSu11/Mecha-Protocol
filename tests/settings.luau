@@ -6,11 +6,11 @@ local luau = require("@lune/luau")
 local MouseAim = require("../src/shared/MouseAim")
 local Settings = require("../src/shared/Settings")
 
--- What each one is, and where it starts. Guns, menus and look speed start as the game is, fewer flashes off.
+-- What each one is, and where it starts. Guns, music and look speed start as the game is, fewer flashes off.
 for id, want in
 	{
 		GameVolume = { least = 0, most = 100, default = 100 },
-		MenuVolume = { least = 0, most = 100, default = 100 },
+		MusicVolume = { least = 0, most = 100, default = 100 },
 		LookSpeed = { least = 20, most = 200, default = 100 },
 		FewerFlashes = { least = 0, most = 1, default = 0 },
 	}
@@ -24,7 +24,7 @@ do
 	end
 end
 assert(Settings.read({ LookSpeed = 55 }).LookSpeed == nil, "Steps are of 10")
-assert(next(Settings.read({ MusicVolume = 50, LookSpeed = "fast" })) == nil, "Took an unknown or a wrong one")
+assert(next(Settings.read({ VoiceVolume = 50, LookSpeed = "fast" })) == nil, "Took an unknown or a wrong one")
 assert(next(Settings.read("loud")) == nil and next(Settings.read(nil)) == nil)
 assert(Settings.text("GameVolume", 80) == "80%" and Settings.text("FewerFlashes", 1) == "On")
 
@@ -50,7 +50,7 @@ local function group(name: string, volume: number): any
 		end,
 	}
 end
-local game_, screens = group("Game", 0.8), group("Screens", 0.5)
+local game_, music = group("Game", 0.8), group("Music", 0.5)
 local rest = group("Rest", 1)
 local groups = { game_, rest }
 local added: (any) -> () = function() end
@@ -132,18 +132,18 @@ assert(near(game_.Volume, 0.4) and near(rest.Volume, 1), `Half of 0.8 is {game_.
 PlayerSettings.set("GameVolume", 100)
 PlayerSettings.set("GameVolume", 50)
 assert(near(game_.Volume, 0.4), "Changing it twice multiplied twice")
-PlayerSettings.set("MenuVolume", 0)
-table.insert(groups, screens)
-added(screens)
-assert(screens.Volume == 0, "A group made later ignores the setting")
-PlayerSettings.set("MenuVolume", 100)
-assert(near(screens.Volume, 0.5), "The menus don't come back to what they were")
+PlayerSettings.set("MusicVolume", 0)
+table.insert(groups, music)
+added(music)
+assert(music.Volume == 0, "A group made later ignores the setting")
+PlayerSettings.set("MusicVolume", 100)
+assert(near(music.Volume, 0.5), "The music doesn't come back to what they were")
 PlayerSettings.set("LookSpeed", 1000)
 assert(PlayerSettings.lookSpeed() == 1, "Took a look speed out of range")
 -- Many changes in a row go to the server once, with the last values.
 assert(#timers == 1, `{#timers} sends waiting`)
 timers[1]()
-assert(#sent == 1 and sent[1].GameVolume == 50 and sent[1].MenuVolume == 100)
+assert(#sent == 1 and sent[1].GameVolume == 50 and sent[1].MusicVolume == 100)
 
 -- The save arrives later: it fills in what wasn't changed here, and leaves the rest.
 for name, value in { SettingGameVolume = 90, SettingLookSpeed = 140, SettingFewerFlashes = 1 } do
@@ -157,7 +157,7 @@ assert(near(PlayerSettings.lookSpeed(), 1.4) and PlayerSettings.hasFewerFlashes(
 
 -- The window's − and +, and left and right on a controller: one step, and they stop at both ends.
 assert(Settings.step("GameVolume", 100, -1) == 90 and Settings.step("GameVolume", 100, 1) == 100)
-assert(Settings.step("MenuVolume", 0, -1) == 0 and Settings.step("MenuVolume", 0, 1) == 10)
+assert(Settings.step("MusicVolume", 0, -1) == 0 and Settings.step("MusicVolume", 0, 1) == 10)
 assert(Settings.step("LookSpeed", 20, -1) == 20 and Settings.step("LookSpeed", 120, 1) == 130)
 assert(Settings.step("LookSpeed", 200, 1) == 200)
 

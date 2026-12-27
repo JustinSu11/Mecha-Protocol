@@ -152,6 +152,8 @@ export type Place = {
 	tint: number?,
 	-- True for a rock that is set into a cliff: it stands exactly there.
 	set: boolean?,
+	-- How many studs lower than usual a boulder stands, or it hangs on one side (boulder_sinks.py).
+	sink: number?,
 	-- True where the cliff goes on over such a rock: a pale top in the middle of a wall looks like a shelf.
 	bald: boolean?,
 	-- True where the cliff stands between such a rock and the sun (arenas/pieces.py).
@@ -558,8 +560,8 @@ return function(
 	ground.FilterDescendantsInstances = { workspace.Terrain }
 
 	-- Where a rock or a tree stands on the ground. The lowest third of a rock is in it, also where the ground is lowest under
-	-- it. Of a tree only the foot counts.
-	local function seated(at: CFrame, model: Model, isTree: boolean): CFrame
+	-- it, and `sink` studs more where that isn't enough (boulder_sinks.py). Of a tree only the foot counts.
+	local function seated(at: CFrame, model: Model, isTree: boolean, sink: number): CFrame
 		local size = if isTree then Vector3.zero else model:GetExtentsSize()
 		local lowest = math.huge
 		for step = 0, 8 do
@@ -577,7 +579,7 @@ return function(
 			then -FOOT
 			elseif list.colors and string.match(model.Name, "^Boulder") then size.Y * -0.03
 			else size.Y / 6
-		return at.Rotation + Vector3.new(at.X, lowest + over, at.Z)
+		return at.Rotation + Vector3.new(at.X, lowest + over - sink, at.Z)
 	end
 
 	-- Loose stones lie on the slope as it is, or those on its lower side hang in the air. Next to a step they stay level, on the
@@ -872,7 +874,7 @@ return function(
 			end
 			-- A rock that is set into a cliff already stands where it belongs.
 			if not place.set and (group == "rock" or group == "tree") then
-				at = seated(at, model, group ~= "rock")
+				at = seated(at, model, group ~= "rock", place.sink or 0)
 			elseif group == "rubble" or group == "plant" then
 				-- Grass is only 3 to 7 studs high: on a slope, a level group would sink on one side and hang on the other.
 				at = laid(at, model)
@@ -898,7 +900,7 @@ return function(
 		local always = Instance.new("Model")
 		always.Name = "Backdrop"
 		always.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
-		for _, name in { "Ground", "Landmarks", "Trees", "Edge" } do
+		for _, name in { "Ground", "Landmarks", "Giant1", "Giant2", "Trees", "Edge" } do
 			local simple = backdrop(name, CFrame.new(middle))
 			if simple then
 				simple.Parent = always

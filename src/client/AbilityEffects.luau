@@ -87,13 +87,14 @@ local function used(mech: Model)
 	end
 end
 
--- A cloaking part going on or off.
+-- A cloaking part going on or off. Only going on is heard.
 local function cloaked(mech: Model, isOn: boolean)
 	local place = measure(mech)
 	local middle = middleOf(place)
-	local name = if isOn then "CloakOn" else "CloakOff"
-	Bursts.play(name, UP + middle, place.height / HEIGHT)
-	GameSounds.play(name, middle)
+	Bursts.play(if isOn then "CloakOn" else "CloakOff", UP + middle, place.height / HEIGHT)
+	if isOn then
+		GameSounds.play("CloakOn", middle)
+	end
 end
 
 -- Watches a mech's cloaking part. `CloakSeen` is only set by that part, which tells it from the passive. It can arrive

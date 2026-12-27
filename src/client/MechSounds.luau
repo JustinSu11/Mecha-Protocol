@@ -17,8 +17,6 @@ local MechSounds = {}
 
 -- A mech that leaves the ground faster than this, in studs per second, jumped. A slower one walked off an edge.
 local JUMPS = 12
--- For how many seconds a mech is heard being repaired after a kill.
-local HEALS_FOR = 1.2
 
 -- What a mech has, counted again when it gains or loses a part.
 type Has = {
@@ -30,7 +28,7 @@ type Has = {
 	launchers: { BasePart },
 }
 -- What it did one picture ago. `fall` is the fastest it fell since it left the ground, in studs per second.
-type Before = { has: Has, at: Vector3, thrusts: boolean, stands: boolean, fall: number, charges: { [BasePart]: true } }
+type Before = { has: Has, thrusts: boolean, stands: boolean, fall: number, charges: { [BasePart]: true } }
 local befores: { [Model]: Before } = {}
 local watched: { [Model]: { RBXScriptConnection } } = {}
 
@@ -129,12 +127,11 @@ end
 local function hear(mech: Model, root: BasePart)
 	local blocks, before = WorkingParts.of(mech), befores[mech]
 	if not before then
-		before = { has = count(blocks), at = root.Position, thrusts = false, stands = true, fall = 0, charges = {} }
+		before = { has = count(blocks), thrusts = false, stands = true, fall = 0, charges = {} }
 		befores[mech] = before
 	elseif before.has.blocks ~= blocks then
 		before.has = count(blocks)
 	end
-	before.at = root.Position
 	if isHidden(mech) then
 		-- It isn't heard landing or lighting its thrusters at the moment its cloak ends.
 		before.thrusts, before.stands, before.fall = fires(mech), true, 0
@@ -142,10 +139,6 @@ local function hear(mech: Model, root: BasePart)
 	end
 	move(mech, root, before)
 	lock(before)
-	local healedAt = number(mech, "KillHealedAt")
-	if healedAt and workspace:GetServerTimeNow() - healedAt < HEALS_FOR then
-		GameSounds.keep("Repair", mech, root.Position)
-	end
 end
 
 local function watch(mech: Instance)
@@ -179,10 +172,11 @@ local function watch(mech: Instance)
 	)
 	table.insert(
 		connections,
-		mech:GetAttributeChangedSignal("Piloted"):Connect(function()
+		-- A kill that repairs the mech.
+		mech:GetAttributeChangedSignal("KillHealedAt"):Connect(function()
 			local root = mech.PrimaryPart
-			if root and mech:GetAttribute("Piloted") == true then
-				GameSounds.play("PlugIn", root.Position)
+			if root and number(mech, "KillHealedAt") and not isHidden(mech) then
+				GameSounds.play("Repair", root.Position)
 			end
 		end)
 	)
@@ -191,12 +185,6 @@ end
 local function forget(mech: Model)
 	for _, connection in watched[mech] or {} do
 		connection:Disconnect()
-	end
-	-- The server swaps a mech for a new one when its pilot unplugs. One that comes home from a match or exploded is silent.
-	local before = befores[mech]
-	local fought = mech:GetAttribute("InMatch") == true or mech:GetAttribute("Armed") == true
-	if before and mech:GetAttribute("Piloted") == true and not fought then
-		GameSounds.play("Unplug", before.at)
 	end
 	watched[mech], befores[mech] = nil, nil
 end
