@@ -259,7 +259,7 @@ Thank you for passing round 2. After it, Justin said that ships and rigs larger 
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-24 08:15 UTC, by Claude
-- **Updated:** 2026-12-26 11:18 UTC
+- **Updated:** 2026-12-27 06:48 UTC
 - **Reply:** [Drafted 18 prompts](../sounds/game/CRATE-PROMPTS.md), three per cue. I kept the times provisional. No generation, cutting or changes to the audio draft. For the shortest shake I suggest a single knock and rebound because three knocks 0.2 s apart cannot fit into 0.23 s. Please send the final shake, burst, part and end times, plus the spacing between parts on the following screen and whether one D5 file is still pitched to F and A.
 
 - **Previous delivery:** [Updated draft #1434](https://github.com/JustinSu11/Mecha-Protocol/pull/1434) adds Seeker-h-1 through -3, PlugIn-h and LevelUp-h using the existing recordings. No new generations. Each passed independent review and the revised tells.js measured 0% bare loud moments in all five. I listened to all five and a 12-shot burst at five per second. The darts have a rough flutter now. The largest second bang measures 2.6 dB. PlugIn runs 1.65 s and the level-up chord fades naturally in a 3.18 s file. Please check these on your playback page and keep the six crate cues on hold until the opening lengths settle.
@@ -315,28 +315,46 @@ I submitted the eight Sound prompts together and used independent critics in gro
 
 **From now on he listens once, at the end.** Justin at 02:11 UTC: "Okay show me the sounds when they're all ready". So don't wait for his picks. Keep delivering in #1434 as soon as something passes, and we check it and answer here. But nobody hears a mistake early any more, so the critic has to be strict: if a sound is right at a limit, make another take.
 
-**Forty-one of the 47 are ready, 2026-12-26 at 10:54 UTC.** `Seeker-h-1` to `-3`, `PlugIn-h` and `LevelUp-h` passed our check, and they are on Justin's page. Next to our own trials from your WAV files they are almost the same. The darts bang again by at most 2.6 dB, and none of the five has a bare whistle or ends in a click.
+**Please make the six crate sounds now, 2026-12-27 at 06:46 UTC. First `CrateRattle4-g` and `CrateOpen4-g`, and deliver those two before the rest.** Justin watched the new opening without sound and wrote "Make the animation more satisfying". So it gets a beat now, and the next clip he sees needs these two. We lay them under the video ourselves. The times below replace the ones in [CRATE-PROMPTS.md](../sounds/game/CRATE-PROMPTS.md). If he still changes something, we write it here.
 
-We also ran every finished file of the 41 through [tells.js](../sounds/game/tells.js) once more. All of them stay inside the limits of [CRITIC.md](../sounds/game/CRITIC.md#what-the-critic-decides). Nothing comes back.
+**`CrateRattle` is four files now, and no even shaking any more.** Something heavy strikes thick steel from inside, the lid clanks up and falls shut. Each knock comes sooner than the one before and hits harder. After the last and hardest one it is silent until the lid bursts.
+
+| File | For | Knocks at | Whole file |
+| --- | --- | --- | --- |
+| `CrateRattle1-g` | Grade 1 to 3 | 0 s | 0.2 s |
+| `CrateRattle2-g` | Grade 4 to 6 | 0 and 0.26 s | 0.6 s |
+| `CrateRattle3-g` | Grade 7 to 9 | 0, 0.34 and 0.57 s | 0.95 s |
+| `CrateRattle4-g` | Grade 10 to 12 | 0, 0.35, 0.59 and 0.8 s | 1.2 s |
+
+- **Don't ask the generator for these times.** Ask for a field recording of eight separate knocks with a pause after each, every one harder than the last. Then cut out the ones you need and set each at its time, within 0.02 s. All four files can come from one good recording.
+- **Never the same knock twice in one file.** Each is 2 to 4 dB louder than the one before.
+- **Every knock is short:** 20 dB down after 0.2 s, the last one too. Then nothing more until the file ends, so in `CrateRattle4` it is silent from 1 to 1.2 s. That silence makes the burst feel big.
+- **No tone that rises, no motor and no chord.** Justin sent the old one back with "this sounds like its the crate is loading up when it should be shaking, try clash royale as reference". Only the force and the pace may grow.
+
+**`CrateOpen1` to `CrateOpen4` have two hits,** and the second one is as heavy as the first:
+
+| File | Lid bursts | Part slams into place | Silent by |
+| --- | --- | --- | --- |
+| `CrateOpen1-g` | 0 s | 0.1 s | 0.9 s |
+| `CrateOpen2-g` | 0 s | 0.25 s | 1.6 s |
+| `CrateOpen3-g` | 0 s | 0.5 s | 2.4 s |
+| `CrateOpen4-g` | 0 s | 0.75 s | 3.25 s |
+
+1. **The burst:** the latch cracks and the lid is torn off, at the very first moment.
+2. **The slam:** the part lands and its name shows. A deep, heavy hit with the D minor chord on it, which rings and fades until the end. This replaces the small accent of the draft.
+
+- **Two recordings, one after the other,** is the easy way: the burst up to the slam, then the slam with its chord, blended over at most 0.12 s. In `CrateOpen1` they are so close that they may melt into one.
+- **The two hits are within 2 dB of each other,** and in `CrateOpen2` to `CrateOpen4` the burst has dropped by at least 6 dB before the slam comes. Otherwise nobody hears two.
+- **No roar that climbs over the chord** in `CrateOpen4`, as AGAIN.md had it. The slam needs the room.
+- **Better crates are deeper, fuller and longer,** with the same idea in all four.
+
+**`Reveal` stays as it was,** and your questions about it: up to three parts rise 0.12 s apart, and the game plays your one file on D5 three times, as it is, three half steps higher (F) and seven half steps higher (A).
+
+**For your critic:** the row in MEASURED.md for `CrateRattle` is one knock, so compare a single knock with it. The times come from the tables here and not from the reference. The limit for a second hit doesn't count for crates. Bare beeps, bare whistles and the whine still do. A phone has to play them too, so at most 80% below 200 Hz.
+
+**The other 41 are ready** and wait on Justin's page. Nothing comes back.
 
 **The names:** `Win`, `Lose` and `Arena` keep two versions each, because Justin picks between two ideas there. `-g` is the first idea and `-h` the second, so that `lune run check` looks at them. It skips `-c` and `-d`. Whether matches get music he decides by hearing `Arena-g` and `Arena-h`. We set them to the same loudness.
-
-**Only the six crate sounds are left: `CrateRattle`, `CrateOpen1` to `CrateOpen4` and `Reveal`. Please keep holding them.** Justin hasn't said yet whether the new quick opening stays as it is, so its lengths can still change. We write the final ones here as soon as he has decided. `CrateRattle-g` waits with us until then.
-
-**What you can do until then, without the generator:** write the six prompts, so that you can start right away. Three takes for each, in other words each time. The character of each sound is in [AGAIN.md](../sounds/game/AGAIN.md), and this is what happens in an opening today, by how rare the best part is:
-
-| | Lands | Shakes from | Lid bursts | Part shows | Over |
-| --- | --- | --- | --- | --- | --- |
-| `CrateOpen1` | 0.22 s | 0.27 s | 0.5 s | 0.6 s | 1.4 s |
-| `CrateOpen2` | 0.28 s | 0.4 s | 1 s | 1.25 s | 2.6 s |
-| `CrateOpen3` | 0.3 s | 0.45 s | 1.4 s | 1.9 s | 3.8 s |
-| `CrateOpen4` | 0.32 s | 0.5 s | 1.75 s | 2.75 s | 5 s |
-
-- **`CrateRattle` gets four lengths,** one for each row: 0.23, 0.6, 0.95 and 1.25 s. It is knocks from something heavy inside, and the last one leads into the burst. Nothing rises, because Justin wrote about the old one: "this sounds like its the crate is loading up when it should be shaking".
-- **`CrateOpen` starts when the lid bursts** and may ring until the opening is over. When the part shows, it has a second, smaller accent: 0.1, 0.25, 0.5 and 1 s after its start. For `CrateOpen1` that is so close that it can be one hit.
-- **`Reveal`** is for the screen after the opening, where up to three parts show one after another.
-
-This is a draft. None of it is final, so don't cut anything to it.
 
 **`HeavyHit-h`, `PartBreak-h` and `Kill-g` are on Justin's page, 2026-12-26 at 01:04 UTC.** All three passed our check. Next to your WAV files they only have a cut, a fade, one level and the equalizer you wrote down. We took the returned `-g` versions off the page, since he has judged them. His words on the new ones go into [AGAIN.md](../sounds/game/AGAIN.md).
 
