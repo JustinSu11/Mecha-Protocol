@@ -100,7 +100,9 @@ for grade = 1, 12 do
 	assert(Celebration.glow(times, times.burst - 0.1) == 0 and Celebration.glow(times, times.show) == 1)
 	assert(Celebration.glow(times, times.ends) == 0, "the light fades out")
 	-- The name stands next to a bright shape first, and next to the part itself soon after.
-	assert(Celebration.shape(times, times.show) == 1 and Celebration.shape(times, times.show + 0.4) == 0)
+	assert((Celebration.shape(times, times.show)) == 1 and (Celebration.shape(times, times.show + 0.06)) == 0)
+	-- From then on the beam behind it is weaker than before, so the part stands out.
+	assert(Celebration.column(times, times.burst) == 1 and Celebration.column(times, times.show) < 0.5)
 	assert(math.abs(Celebration.rise(times.ends - times.burst) - 1) < 0.02, "the part came to rest")
 	assert(Celebration.dim(grade, times, times.land) == 0, "the hangar is as bright as ever until the crate has landed")
 	assert(Celebration.dim(grade, times, times.ends) == 0, "the hangar gets all of its light back")

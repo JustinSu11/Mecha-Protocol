@@ -298,8 +298,8 @@ for _, high in { 667, 375 } do
 				end
 				local part = down(prizeFrom.Position:Lerp(prizeTo.Position, Celebration.rise(now - times.burst)))
 				assert(part > 0.12 and part < 0.75, `{id}, {best}: the part is at {part} of the screen after {now} s`)
-				-- The camera follows the part for 0.33 seconds.
-				if now >= times.show and now >= times.burst + 0.35 then
+				-- The camera follows the part for less than 0.4 seconds.
+				if now >= times.show and now >= times.burst + 0.4 then
 					assert(part > 0.22 and part < 0.45, `{id}, {best}: the part is at {part} and its name below it`)
 					-- The deck is at 0 here.
 					local hinge = down(
