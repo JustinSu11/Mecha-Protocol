@@ -1,8 +1,10 @@
 """The sheets for the lean critic, which steers the rounds: python3 lean.py <new folder> <pictures> [<other pictures>]
 
-With one folder of pictures (named <map>-<view>.jpg) it makes the sheets for grades. With two it puts both states of the same views side by
-side as A and B, by chance on either side, and writes which is which into which.txt, next to the folder, where the critic doesn't look. The
-brief is LEAN.md. What it can and can't show is in docs/maps/arena-workflow.md."""
+With one folder of pictures (named <map>-<view>.jpg) it makes the sheets for grades, with the brief LEAN.md. With two it puts both states of
+the same views side by side, with the brief PAIR.md. Critics favor one side: with one state always on the left they chose the right one in 4
+of 4 tries, in both orders. So the new state stands on the left in half of the rows, by chance, and the critic answers L, R or = for each
+row. `python3 lean.py picks <new folder> <LRR=...>` turns that into new or old. What it can and can't show is in
+docs/maps/arena-workflow.md."""
 
 import pathlib
 import random
@@ -63,14 +65,16 @@ def main(out, now, other=None):
     out.mkdir(parents=True)
     references = HERE.parents[3] / "build/critic/refs"
     sheet([references / f"{name}.jpg" for name in REFERENCES], 3, 640, out / "refs.jpg")
-    shutil.copy(HERE / "LEAN.md", out / "TASK.md")
-    sets = [views(now)] + ([views(other)] if other else [])
+    shutil.copy(HERE / ("PAIR.md" if other else "LEAN.md"), out / "TASK.md")
+    new, old = views(now), views(other) if other else {}
+    shown = [view for view in new if not other or view in old][:8]
+    left = [row % 2 == 0 for row in range(len(shown))]
+    random.shuffle(left)
     if other:
-        random.shuffle(sets)
-        first = "A = the first folder" if sets[0] == views(now) else "A = the second folder"
-        out.with_name(out.name + "-which.txt").write_text(first + "\n")
-    shown = [view for view in sets[0] if all(view in each for each in sets)][:8]
-    pictures = [each[view] for view in shown for each in sets]
+        pictures = [each[view] for view, first in zip(shown, left) for each in ((new, old) if first else (old, new))]
+        out.with_name(out.name + "-key.txt").write_text("".join("RL"[first] for first in left) + " " + " ".join(shown))
+    else:
+        pictures = [new[view] for view in shown]
     step, wide = (8, 800) if other else (4, 960)
     for start in range(0, len(pictures), step):
         sheet(pictures[start : start + step], 2, wide, out / f"map-{start // step + 1}.jpg")
@@ -79,5 +83,14 @@ def main(out, now, other=None):
         print(folder, glare([path for view, path in views(folder).items() if view != "air"]))
 
 
+def picks(out, sides):
+    """Which state the critic preferred in each view, from its answer of one letter for each row."""
+    out = pathlib.Path(out)
+    new, *shown = out.with_name(out.name + "-key.txt").read_text().split()
+    assert len(sides) == len(new), f"{len(new)} rows, {len(sides)} letters"
+    better = ["same" if side == "=" else "new" if side == own else "old" for side, own in zip(sides, new)]
+    print({name: better.count(name) for name in ("new", "old", "same")}, *(f"{v}:{b}" for v, b in zip(shown, better)))
+
+
 if __name__ == "__main__":
-    main(*sys.argv[1:])
+    picks(*sys.argv[2:]) if sys.argv[1] == "picks" else main(*sys.argv[1:])

@@ -128,11 +128,17 @@ Justin found on 2026-12-27 that a round costs a lot and changes little, so the f
 python3 models/map/arenas/critic/lean.py <new folder> <folder with the new pictures> <folder with the old ones>
 ```
 
-That puts the same views of both states side by side, by chance on either side. Then start a fresh agent that reads TASK.md, refs.jpg and the map's sheets
+That puts the same views of both states side by side. **Each row has the new state on the left or the right by chance,** because a critic who sees one state on
+the same side in every row picks the right side whatever it shows (4 of 4 runs on 2026-12-27). The critic answers L, R or = for each row, and
+`lean.py picks <folder> <answers, such as LRR=L>` counts them. Then start a fresh agent that reads TASK.md, refs.jpg and the map's sheets
 in **one** step and answers. Its own part costs about 17,000 tokens, and the full critic's 104,000, measured on Sonnet 5.6.
 
 **Its grades can't show a small gain.** On five sets with known grades it was up to 1.1 away from the full critic, though it named the same main causes. So
 judge a round by whether the causes are gone, not by the number.
+
+**Many looks at once:** a critic can rank 24 small pictures of one view on four sheets of six, 1998 pixels wide. In a test with planted damage it ranked all but
+one right. One sheet with all 24 was less reliable. Shuffle the places, and ask two critics on two views: they agreed at 0.71 and 0.76. The
+[quick picture tool](../../tmp-map-look/look/README.md) draws such looks on the real Roblox pictures without Studio, so 45 looks took four critic calls.
 
 ## How two agents work on it at the same time
 
