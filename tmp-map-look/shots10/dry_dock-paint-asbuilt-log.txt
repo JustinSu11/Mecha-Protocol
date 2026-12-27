@@ -1,0 +1,1 @@
+PAINT OK on: 4085 painted pieces, 16 materials, 6599 parts in new colors, 3 s. As built: every painted piece is drawn shifted by the middle of its mesh once more.

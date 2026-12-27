@@ -1,0 +1,2 @@
+PAINT OK on: 4085 painted pieces, 16 materials, 6599 parts in new colors, 3 s. All 4085 painted pieces moved back by the middle of their mesh, at most 973 studs, in the test window only. Memory after the build: Studio 14.8 GB, 14.2 GB of RAM free
+MAPLOOK WRONG dry_dock view landmark: there is no view landmark. No picture; the arch is in hero and lift24.
