@@ -173,6 +173,8 @@ function OfferCard.create(parent: Instance, order: number): Offer
 	local best = BuyButton.letters(ribbon, 14)
 	best.Size = UDim2.fromScale(1, 1)
 	best.Text = "BEST"
+	-- The shop's window draws by ZIndex alone, so the strip would cover its own word.
+	best.ZIndex = ribbon.ZIndex
 
 	-- Every text grows with the card.
 	local cost, currency: BuyText.Currency = "", "Robux"
