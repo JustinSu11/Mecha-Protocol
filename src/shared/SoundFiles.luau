@@ -83,6 +83,5 @@ return {
 	CrateRattle3 = { { 126015389525445, 0.49 } },
 	CrateRattle4 = { { 94990065009712, 0.63 } },
 	Reveal = { { 97536399429892, 0.36 } },
-	-- The first countdown, until Justin has picked a new one.
-	Countdown = { { 115719323924070, 0.12 } },
+	Countdown = { { 86296477342410, 0.14 } },
 } :: { [string]: { { number } } }
