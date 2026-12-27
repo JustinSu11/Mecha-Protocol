@@ -736,6 +736,9 @@ Previous G version, returned by Justin.
 - **Made with:** Codex's sound generator. Both recordings averaged to mono. Latch burst from take 1 at 0.395–0.640 s, 2 ms fade in and 75 ms out, EQ below 200 Hz -2 dB, 230–780 Hz +4.8 dB, 6600–16500 Hz +4.4 dB. Silence to 0.750. Slam and chord from take 3 at 0.063–2.563 s, 2 ms fade in and 420 ms out, EQ below 195 Hz -5.9 dB, 270–820 Hz +1.5 dB, 4200–17000 Hz +5.8 dB. Third order Butterworth zero phase bands. Relative normalized peak levels 1.018:1 before common gain. No overlap, no added sound. 48 kHz mono Ogg Vorbis.
 - **Ours:** `CrateOpen4-g.ogg` 3.25 s. Whole 27/67/5/1, treble -25 dB, peaks 352, 141 and 70 Hz. Decay 2.74 s.
 - **Critic:** passed on the second slam take with the first burst. The 50 ms levels differ by 1.68 dB. No whine or clipping.
+- **Revision h:** Same original Sound recordings and prompts. Linear interpolation in dB. Same EQ, slam cut and peak ratio as g. Crossfade the last 100 ms of burst 395–685 ms into 800–1360 ms of the same recording. Fade in 2 ms and out 110 ms. Hold slam gain through 120 ms, then -3 dB at 450 ms and -8 dB from 1600 ms onward.
+- **Ours:** `CrateOpen4-h.ogg` 3.25 s. Whole 39/54/5/1, treble -22 dB, peaks 141/352/70 Hz. Decay 2.61 s. First 50 ms of each hit within 1.68 dB.
+- **Critic:** passed the revised timing and decay. The burst trails into the slam. The chord stays below the slam by 7.23 dB after 450 ms and 10.79 dB after 1600 ms comparing 50 ms windows.
 
 ### CrateRattle1
 
@@ -776,6 +779,9 @@ Previous G version, returned by Justin.
 - **Made with:** Codex's sound generator. Both Sound recordings averaged to mono. Latch from take 3 at 0.043-0.143 s, fade 2 ms in, 20 ms out, below 175 Hz -5 dB, 850-3000 Hz +4 dB, 6100-16500 Hz +5 dB. Chord and slam from take 9 at 0.045-0.845 s with 2 ms fade in and 155 ms out. Below 190 Hz -6 dB, 275-460 Hz -3 dB, 810-3000 Hz +6 dB, 3250-14000 Hz +1 dB. Third order Butterworth zero phase bands. Peak ratio 1.05 to 1 before common gain. Straight splice at 100 ms, no overlap or extra layers. Pitch components near 149/292, 347/350 and 220/441 Hz. 48 kHz mono Ogg Vorbis.
 - **Ours:** `CrateOpen1-g.ogg` 0.90 s, 26/34/32/9, treble -13 dB, 94/211/281 Hz.
 - **Critic:** passed with the landing at 100 ms, 0.50 dB apart over 50 ms, ring 17%.
+- **Revision h:** Same original Sound recordings and prompts. Linear interpolation in dB. Same two cuts and EQ as g. The 100 ms burst runs to the join. Relative to the slam, gain in dB stays at 0 through 65 ms, then reaches -4.3 at 108 ms, -3.8 at 270 ms and -1.65 at 500 ms through the remaining fade.
+- **Ours:** `CrateOpen1-h.ogg` 0.90 s. Whole 28/35/31/6, treble -15 dB, peaks 94/211/281 Hz. Decay 0.77 s. Hits 0.50 dB apart.
+- **Critic:** passed the revised timing and decay. The burst trails into the slam. The chord stays below the slam by 7.46 dB after 100 ms comparing 50 ms windows.
 
 ### CrateOpen2
 
@@ -786,6 +792,9 @@ Previous G version, returned by Justin.
 - **Made with:** Codex's sound generator. Both sources averaged to mono. Take 1 at 0.256 to 0.477 s, 2 ms fade in and 67 ms out, 810–2800 Hz +3 dB, 3500–6300 Hz -4 dB, 9000–16000 Hz -3 dB. 29 ms silence. Take 6 at 0.039 to 1.389 s, 2 ms fade in and 285 ms out, below 175 Hz -4 dB, 190–750 Hz -6 dB, 810–3100 Hz +6 dB, 5100–8700 Hz +5 dB. Third order zero phase Butterworth bands, peak levels 0.94 to 1 before common gain. No overlap or added sound. 48 kHz mono Ogg Vorbis.
 - **Ours:** `CrateOpen2-g.ogg` 1.60 s, 19/41/38/2, treble -18 dB, 1172/352/141 Hz.
 - **Critic:** passed with the landing at 250 ms, 0.03 dB apart over 50 ms. Sustained chord accounts for 96% ring. Cannot isolate the voice count.
+- **Revision h:** Same original Sound recordings and prompts. Linear interpolation in dB. Same EQ and slam as g. The burst now runs from 256 to 506 ms with a 2 ms fade in and 39 ms fade out, joining the slam at 250 ms without silence. Hold the slam through 55 ms, then drop to -8 dB by 120 ms and keep that gain through the fade.
+- **Ours:** `CrateOpen2-h.ogg` 1.60 s. Whole 28/33/32/6, treble -14 dB, peaks 141/211/352 Hz. Decay 1.43 s. Hits 0.03 dB apart.
+- **Critic:** passed the revised timing and decay. The burst trails into the slam. The chord stays below the slam by 7.51 dB after 120 ms comparing 50 ms windows.
 
 ### CrateOpen3
 
@@ -796,6 +805,9 @@ Previous G version, returned by Justin.
 - **Made with:** Codex's sound generator. Average stereo to mono. Take 2 burst and hiss 0.241–0.732 s, 2 ms fade in and 112 ms fade out. EQ below 170 Hz −5.4 dB, 200–850 Hz +4 dB, 990–2800 Hz +4.5 dB. Take 4 slam and chord 0.108–2.017 s inserted at 0.491 s (within 9 ms of 0.5), 2 ms fade in and 325 ms out. EQ below 150 Hz −4.2 dB, 185–575 Hz −5.9 dB, 856–2800 Hz −1.9 dB, 3400–15500 Hz −3 dB. Increase tail level linearly in dB by 5.5 dB from 0.55 to 1.11 s into the slam. Third order Butterworth zero phase bands. Relative peak levels 1.018:1 before common gain. No overlap, no added sound. 48 kHz mono Ogg Vorbis.
 - **Ours:** `CrateOpen3-g.ogg` 2.40 s, 55/21/17/7, treble -15 dB, 94/211/703 Hz.
 - **Critic:** passed with the landing at 500 ms, 1.22 dB apart over 50 ms. Air rush audible between hits.
+- **Revision h:** Same original Sound recordings and prompts. Linear interpolation in dB. Same cuts and peak ratio as g. Burst EQ below 170 Hz -5.4 dB, 200–850 +4, 990–2500 +4.5, 3400–14600 -2.7. Slam EQ below 150 Hz -4.2, 185–575 -5.9, 856–2800 -1.9, 3400–15500 -4.6. Replace the old gain curve. Hold through 78 ms, then -7.5 dB at 120 and 500 ms, -5.5 at 700 ms, +3.5 at 1180 ms, +3 at 1350 ms and 0 at 1640 ms.
+- **Ours:** `CrateOpen3-h.ogg` 2.40 s. Whole 46/24/23/8, treble -14 dB, peaks 94/211/703 Hz. Decay 1.79 s. Hits 0.72 dB apart at 500 ms.
+- **Critic:** passed the revised timing and decay. The burst trails into the slam. The chord stays below the slam by 8.55 dB after 120 ms comparing 50 ms windows.
 
 ### Reveal
 
