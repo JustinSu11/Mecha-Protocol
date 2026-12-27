@@ -21,7 +21,7 @@ CratePrize.WIDE, CratePrize.HIGH = 16, 9
 -- It comes out this small, and is whole after this many seconds.
 local STARTS, GROWS = 0.35, 0.3
 -- How far it draws back and slams forward, in studs, and how much bigger and brighter the light behind it is at that moment.
-local PUNCH, FLARE = 3.4, 0.5
+local PUNCH, FLARE = 3.4, 0.2
 -- How clear the shape is before that.
 local SHAPE_CLEAR = 0.4
 -- It leans toward the player, who looks up at it a little, in radians. So its top still shows. It slams into place this far
