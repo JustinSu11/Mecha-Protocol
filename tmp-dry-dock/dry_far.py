@@ -1,8 +1,10 @@
 """Dry Dock's far view with its new ground, painted mechs and rocks: python3 -W ignore dry_far.py <look.json> <packed map> <ground tiles>
+With one more word at the end it only measures the ground, which takes as long as the rest and can run at the same time.
 As models/map/arenas/far.py, which runs here with the new kinds and colors of the ground."""
 
 import json
 import pathlib
+import shutil
 import sys
 import tempfile
 
@@ -19,7 +21,8 @@ import giants
 import dry_wrecks
 
 
-def main(look, plugin, tiles):
+def main(look, plugin, tiles, ground_only=False):
+    assert shutil.which("lune"), "lune isn't on the path"
     run = pathlib.Path(folders.run(make.MAP))
     look = {**make.BASE, **make.look2(json.loads(pathlib.Path(look).read_text()))}
     _, _, seen, *_ = make.ground(tiles, pathlib.Path(tempfile.mkdtemp()), look)
@@ -32,6 +35,10 @@ def main(look, plugin, tiles):
         return kinds[np.ix_(at, at)].copy()
 
     arena_far.land.paint = paint
+    if ground_only:
+        source = np.load(run / "land.npz")
+        arena_far.real(source, arena_far.heights(source))
+        return
     giants.WORN.update(dry_wrecks.WORN)
     built = arena_far.build
     # The wrecks under the names that arena_far.py knows.
