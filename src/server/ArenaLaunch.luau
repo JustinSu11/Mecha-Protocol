@@ -52,6 +52,8 @@ type Trip = {
 local lifts: { Lifts.Lift } = {}
 -- Where a lift can come up in the arena as it is now, or nothing while the search still runs.
 local sites: { CFrame }? = nil
+-- How many of those the arena prepared. They come first.
+local marked = 0
 local surveys = 0
 -- Seconds until the lifts are up, once a loading screen has gone away. Otherwise nothing.
 local ride: number? = nil
@@ -192,13 +194,13 @@ function Launch.survey(yard: Model)
 	local mine = surveys
 	sites = nil
 	task.spawn(function()
-		local ok, found = pcall(LiftSites.find, yard, lifts[1].half, #lifts)
+		local ok, found, prepared = pcall(LiftSites.find, yard, lifts[1].half, #lifts)
 		if not ok then
 			warn(`The search for lift places failed: {found}`)
 		end
 		if mine == surveys then
 			-- Without places the launch fails and a new break builds another arena, so nobody waits forever.
-			sites = if ok then found else {}
+			sites, marked = if ok then found else {}, if ok then prepared else 0
 		end
 	end)
 end
@@ -208,15 +210,16 @@ function Launch.isSearching(): boolean
 	return sites == nil
 end
 
--- A place for each squad, all over the arena and about equally far apart.
+-- A place for each squad, all over the arena and about equally far apart. Random places only join in when the arena didn't
+-- prepare enough, so one blocked place doesn't bring lifts up beside all the others.
 local function choosePlaces(yard: Model, count: number): { CFrame }
 	local found = sites
 	assert(found, "Still looking for places for the lifts")
 	assert(#found >= count, `Found only {#found} places for {count} lifts`)
 	local middle = Arenas.frame(yard)
 	local spots: { SpawnPlan.Spot } = {}
-	for index, site in found do
-		local offset = middle:PointToObjectSpace(site.Position)
+	for index = 1, if marked >= count then marked else #found do
+		local offset = middle:PointToObjectSpace(found[index].Position)
 		spots[index] = { x = offset.X, z = offset.Z }
 	end
 	local places: { CFrame } = {}
