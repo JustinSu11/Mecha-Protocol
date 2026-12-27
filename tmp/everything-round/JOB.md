@@ -494,7 +494,7 @@ of section P comes again, without Studio.
      each: the hangar is as bright as before, no blur, the camera follows the pilot again, CLIMB IN is back, `Workspace.Terrain` has no attachment named Bolt or CratePrize left. Once with Reduced
      Motion on (`GuiService` in the emulator, or skip it and say so).
 106. **Every sound loads:** for each file in `Shared.SoundFiles` a Sound with that ID gets `IsLoaded` = true within 20 seconds, no red line in Output. Six were still in Roblox's review at 19:03 UTC:
-     93166709075315, 115098849409008, 126015389525445, 94990065009712, 83964251010048, 97536399429892. List what doesn't load. One match with bots: music plays from the launch to the end
+     93166709075315, 115098849409008, 126015389525445, 94990065009712, 83964251010048, 97536399429892. The new countdown 86296477342410 was still in review at 20:26 UTC. List what doesn't load. One match with bots: music plays from the launch to the end
      (`Arena` is playing in the SoundGroup Music, silent in the hangar), and the slider Music in the settings turns it down.
 107. **Silent menus:** hover and press ten buttons, open and close shop, settings and awards: no Sound starts (`Sound.Played` under SoundService and the screens).
 
