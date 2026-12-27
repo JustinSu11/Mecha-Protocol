@@ -1,0 +1,27 @@
+Built from 9d35368a9, with ahead = -9 (Heart) and line = 3 (thin ring) unchanged. Local file quick-crates-14.rbxl, one player,
+3D view 1920x1080, graphics level 21 for all runs.
+
+First run, filmed only to look at the flash and the ring, not kept:
+QUICK Kingpin ForbiddenRailgun: ok true , 5.02 s, 302 frames, 73 over 20 ms, slowest 26 ms
+
+kingpin14.mp4 (the opening starts at 3.48 s in the video):
+QUICK Kingpin ForbiddenRailgun: ok true , 5.02 s, 302 frames, 75 over 20 ms, slowest 27 ms
+
+all14.mp4:
+QUICK Rustbox JunkCannon: ok true , 1.42 s, 86 frames, 24 over 20 ms, slowest 23 ms
+QUICK Lockbox MilitaryCannon: ok true , 2.61 s, 157 frames, 43 over 20 ms, slowest 25 ms
+QUICK Doomsday ColossusBlade: ok true , 3.82 s, 230 frames, 63 over 20 ms, slowest 26 ms
+QUICK Kingpin ForbiddenRailgun: ok true , 5.03 s, 302 frames, 77 over 20 ms, slowest 25 ms
+
+After every opening in these runs: "QUICK left behind: 0 , camera Custom". Every run ended with "QUICK done".
+Red lines: none, on the server and on the client, up to the end of all14.mp4.
+
+Brightness (0 to 255) in the middle of the beam, below the name, every 0.05 s from 2.7 s after the start of the Kingpin opening:
+take 13:       151 203 213 189 172 148 138 120 113 104 102 118 124  99  99  98 106 115 134 155 175 194 199 176
+kingpin14:     208 216 191 168 145 140 116 108 106 101  99  99 100  99 105 110 131 146 177 189 215 202 183 163
+without smoke: 214 211 172 158 129 121 105  97  97 103  90  84  86  94 101 114 134 153 177 189 212 189 177 149
+"Without smoke" is one extra test run after the recordings, filmed and not kept. A script in the running test set the width of
+every beam with TextureMode Wrap to 0, which includes the beam's two smoke layers. Nothing of it was saved.
+In the running game the three glow beams had TextureMode Stretch, TextureLength 1 and TextureSpeed 1.
+
+Sound: multiplied by 100, because Studio was at 1% in the Windows mixer. The landing sound comes when the crate lands.
