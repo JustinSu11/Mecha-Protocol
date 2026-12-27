@@ -1,0 +1,155 @@
+== step 2, the build in Edit
+08:57:36 HANGAR plugin is there and waits
+08:57:37 ARENA plugin is there and waits
+08:58:48 ARENA loading every mesh and picture
+09:04:13 ARENA 1120 meshes loaded
+09:04:18 ARENA all pictures loaded
+09:04:22 ARENA the old one is kept
+09:04:22 ARENA writing the ground, about 15 minutes
+09:10:25 ARENA building the wrecks
+09:10:33 ARENA apothem: 8002
+09:10:33 ARENA map: Mechyard
+09:10:33 ARENA groups: Dressing Landmarks Layout LiftPads ModuleSlots Shafts
+09:10:33 ARENA modules: 12
+09:10:33 ARENA start wall: true
+09:10:33 ARENA small things: 89
+09:10:33 ARENA ground cover: true
+09:10:33 ARENA lids on the lifts: 32
+09:10:33 ARENA landmarks: 8250
+09:10:33 ARENA blocks in low gaps: 886
+09:10:33 ARENA backdrops: 3
+09:10:33 ARENA ways to the places: 120
+09:10:33 ARENA sky: Clear
+09:10:33 ARENA wrecks on their sites: 10
+09:10:33 ARENA sites: 10
+09:10:38 ARENA holes in the ground at 4765 spots: 0
+09:10:42 ARENA lift pads: 32
+09:10:42 ARENA dressed lift plates: 64
+09:10:42 ARENA lifts: 32
+09:10:42 ARENA lift: floor 304 wide, with its shaft 350.own mech wide and 456 deep
+09:10:42 ARENA spots with old ground: 0
+09:10:42 ARENA OK, build, 715 s
+09:11:13 ARENA OK, done, 1 s
+09:11:19 HANGAR loading every mesh once
+09:11:59 HANGAR copy of the old one: 22133 descendants
+09:12:00 HANGAR Looks: 32
+09:12:00 HANGAR OuterGround: 40
+09:12:00 HANGAR Shells: 32
+09:12:00 HANGAR Yard: 543
+09:12:00 HANGAR YardLook: 847
+09:12:00 HANGAR YardTargets: 8
+09:12:00 HANGAR meshes of the docks: 3200
+09:12:00 HANGAR parts of the Looks: 1632
+09:12:00 HANGAR parts of the Shells: 1344
+09:12:00 HANGAR tag BehindMech: 288
+09:12:00 HANGAR tag Overhead: 1136
+09:12:00 HANGAR tag ServiceArm: 64
+09:12:00 HANGAR tag StageScreen: 4
+09:12:00 HANGAR tag StageStrip: 4
+09:12:00 HANGAR OK, build, 41 s
+09:12:09 HANGAR OK, done, 0 s
+09:14:16 Built 54, failed 0:
+09:14:39 CLOAK before: 873 models, 6420 meshes, 19578 descendants
+09:15:11 Built 18, failed 0:
+09:15:11 CLOAK after: 891 models, 6522 meshes, 19906 descendants
+09:15:11 CLOAK ok: 18 of 18 models
+09:15:18 WEAK before: 891 models, 6522 meshes, 19906 descendants
+09:15:18 WEAK moved 234 old models away, now the plugins build the new ones
+09:15:28 WEAK all plugins are building
+09:19:11 Built 92, failed 0:
+09:19:15 Built 93, failed 0:
+09:19:16 WEAK after: 1026 models, 8111 meshes, 24118 descendants
+09:19:16 WEAK ok: 369 of 369 models
+09:19:24 WEAK done: 1026 models, 8111 meshes, 24118 descendants
+09:19:39 PILOT done: 8 of 8 looks, 1936 descendants
+09:19:39 Warning: STRAY ModuleScript ServerStorage.MapBuild.Terrain 9834 letters
+09:19:39 Warning: STRAY ModuleScript ServerStorage.ModulePieces.Pieces 14116 letters
+09:19:39 Warning: STRAY ModuleScript ServerStorage.ModulePieces.Swap 3981 letters
+09:19:39 Warning: STRAY ModuleScript ServerStorage.ModulePieces.Dressing 12801 letters
+09:19:39 Warning: STRAY ModuleScript ServerStorage.ModulePieces.Landmarks 7740 letters
+09:19:39 Warning: STRAY ModuleScript ServerStorage.DockTest.meshes 4864 letters
+09:19:39 Warning: STRAY ModuleScript ServerStorage.DockTest.materials 4839 letters
+09:19:39 Warning: STRAY ModuleScript ServerStorage.DockTest.dock 17115 letters
+09:19:39 Warning: STRAY ModuleScript ServerStorage.DockTest.ids 2472 letters
+09:19:39 STRAY done: 498 scripts from the repo, 9 others, 3 of 4 folders found
+09:19:40 LOADS 157 of 157 load in everything-p-map.rbxl
+== first PC round
+09:27:32 PACE ready
+09:27:43 PACE phase Break
+09:48:43 ZSAVE scrap own mech wheels 40 selected 1
+09:48:47 ZSAVE scrap 400 wheels 2 selected 1
+09:50:00 ZSAVE scrap 700 wheels 2 selected 1
+09:50:05 ZSAVE scrap 60 wheels 4 selected 1
+09:50:06 ZSAVE scrap own mech wheels 40 selected 1
+09:50:23 PACE phase Launch
+09:50:24 PAUSED starts Launch, in the match, awake
+09:50:24 PAUSED ends after 490 ms Launch, in the match, awake
+09:50:30 FRAMES Launch, in the match: 35 a second, slowest 1% 141 ms, longest 246 ms, 2 mechs here, 133571 things, 13824 MB, 33 MB of scripts
+09:50:32 PACE fight starts with 24 mechs in the folder
+09:50:33 PACE now after 1 s: 16 left, 0 gone, most kills of those left 0
+09:50:40 FRAMES Fight, in the match: 53 a second, slowest 1% 54 ms, longest 91 ms, 5 mechs here, 134479 things, 13863 MB, 34 MB of scripts
+09:50:50 PACE gone Dusty Magpie 14 parts, Power 700, lived 18 s 0 kills, 256 dealt took 0.54 of its health
+09:50:50 FRAMES Fight, in the match: 60 a second, slowest 1% 29 ms, longest 87 ms, 7 mechs here, 135023 things, 13894 MB, 33 MB of scripts
+09:50:53 PACE gone Quiet Goose 12 parts, Power 730, lived 21 s 0 kills, 1302 dealt took 0.76 of its health
+09:51:00 FRAMES Fight, in the match: 60 a second, slowest 1% 25 ms, longest 34 ms, 7 mechs here, 134913 things, 13903 MB, 33 MB of scripts
+09:51:03 PACE now after 31 s: 14 left, 2 gone, most kills of those left 1
+09:51:09 PACE gone Loud Ferret 11 parts, Power 710, lived 37 s 0 kills, 1702 dealt took 0.60 of its health
+09:51:10 FRAMES Fight, in the match: 60 a second, slowest 1% 25 ms, longest 31 ms, 7 mechs here, 134920 things, 13875 MB, 33 MB of scripts
+09:51:17 PAUSED starts Fight, in the match, awake
+09:51:19 PAUSED ends after 2197 ms Fight, in the match, awake
+09:51:19 PACE gone Sleepy Toaster 10 parts, Power 630, lived 47 s 1 kills, 2307 dealt took 0.70 of its health
+09:51:19 PACE gone Crooked Kettle 11 parts, Power 710, lived 47 s 1 kills, 1401 dealt took 0.69 of its health
+09:51:20 FRAMES Fight, in the match: 46 a second, slowest 1% 139 ms, longest 175 ms, 7 mechs here, 139367 things, 13967 MB, 41 MB of scripts
+09:51:30 FRAMES Fight, in the match: 43 a second, slowest 1% 74 ms, longest 89 ms, 9 mechs here, 141946 things, 14030 MB, 38 MB of scripts
+09:51:33 PACE gone Grumpy Walrus 10 parts, Power 630, lived 60 s 1 kills, 3775 dealt took 1.10 of its health
+09:51:33 PACE now after 61 s: 10 left, 6 gone, most kills of those left 2
+09:51:35 PACE gone Crooked Magpie 10 parts, Power 580, lived 62 s 0 kills, 2500 dealt took 0.69 of its health
+09:51:36 PAUSED ends after 1521 ms Fight, in the match, awake
+09:51:40 PACE gone Scrappy Otter 12 parts, Power 730, lived 67 s 0 kills, 1526 dealt took 0.70 of its health
+09:51:40 FRAMES Fight, in the match: 57 a second, slowest 1% 39 ms, longest 73 ms, 11 mechs here, 146069 things, 14095 MB, 31 MB of scripts
+09:51:42 PACE gone Sleepy Badger 20 parts, Power 1500, lived 70 s 1 kills, 2069 dealt took 0.91 of its health
+09:51:50 PACE gone Sleepy Pigeon 10 parts, Power 580, lived 78 s 0 kills, 1714 dealt took 0.54 of its health
+09:51:50 FRAMES Fight, in the match: 31 a second, slowest 1% 130 ms, longest 154 ms, 9 mechs here, 149206 things, 14171 MB, 40 MB of scripts
+09:52:00 FRAMES Fight, in the match: 55 a second, slowest 1% 48 ms, longest 75 ms, 6 mechs here, 139449 things, 14166 MB, 40 MB of scripts
+09:52:03 PACE now after 91 s: 6 left, 10 gone, most kills of those left 3
+09:52:08 PACE gone Rusty Bucket 9 parts, Power 560, lived 96 s 0 kills, 3035 dealt took 0.66 of its health
+09:52:09 ZLEGS ready
+09:52:10 FRAMES Fight, in the match: 57 a second, slowest 1% 45 ms, longest 67 ms, 5 mechs here, 140228 things, 14164 MB, 32 MB of scripts
+09:52:12 PACE gone Grumpy Badger 10 parts, Power 630, lived 100 s 1 kills, 7567 dealt took 0.48 of its health
+09:52:13 PAUSED ends after 1394 ms Fight, in the match, awake
+09:52:18 ZLEGS Stubborn Magpie 6 true
+09:52:18 ZLEGS Stubborn Magpie 7 true
+09:52:19 ZLEGS Stubborn Magpie after 1 s: lowest corner JunkLeg3 2.2 over the ground, root 65.8
+09:52:20 ZLEGS Stubborn Magpie after 2 s: lowest corner JunkLeg3 1.7 over the ground, root 70.4
+09:52:20 FRAMES Fight, in the match: 43 a second, slowest 1% 123 ms, longest 134 ms, 7 mechs here, 150339 things, 14202 MB, 49 MB of scripts
+09:52:21 ZLEGS Stubborn Magpie after 3 s: lowest corner JunkLeg3 -37.4 over the ground, root -25.3
+09:52:22 ZLEGS Stubborn Magpie after 4 s: lowest corner JunkFist 1.8 over the ground, root 72.9
+09:52:23 ZLEGS Stubborn Magpie after 5 s: lowest corner JunkLeg3 5.1 over the ground, root 95.0
+09:52:24 ZLEGS Stubborn Magpie after 6 s: lowest corner JunkFist 4.4 over the ground, root 86.5
+09:52:25 PACE gone Stubborn Magpie 11 parts, Power 710, lived 112 s 3 kills, 4744 dealt took 1.65 of its health
+09:52:25 PAUSED ends after 715 ms Fight, in the match, awake
+09:52:30 FRAMES Fight, in the match: 54 a second, slowest 1% 45 ms, longest 61 ms, 6 mechs here, 144363 things, 14229 MB, 50 MB of scripts
+09:52:33 PACE gone Loud Bucket 13 parts, Power 780, lived 120 s 0 kills, 2889 dealt took 0.54 of its health
+09:52:33 PACE now after 121 s: 2 left, 14 gone, most kills of those left 6
+09:52:40 FRAMES Fight, in the match: 59 a second, slowest 1% 30 ms, longest 72 ms, 5 mechs here, 140039 things, 14182 MB, 38 MB of scripts
+09:52:50 FRAMES Fight, in the match: 47 a second, slowest 1% 114 ms, longest 137 ms, 5 mechs here, 139091 things, 14164 MB, 38 MB of scripts
+09:53:00 FRAMES Fight, in the match: 54 a second, slowest 1% 44 ms, longest 64 ms, 2 mechs here, 134139 things, 14145 MB, 34 MB of scripts
+09:53:03 PACE now after 151 s: 2 left, 14 gone, most kills of those left 6
+09:53:10 FRAMES Fight, in the match: 50 a second, slowest 1% 120 ms, longest 149 ms, 2 mechs here, 135889 things, 14156 MB, 41 MB of scripts
+09:53:20 FRAMES Fight, in the match: 40 a second, slowest 1% 75 ms, longest 89 ms, 2 mechs here, 134923 things, 14216 MB, 44 MB of scripts
+09:53:30 FRAMES Fight, in the match: 54 a second, slowest 1% 30 ms, longest 48 ms, 1 mechs here, 132366 things, 14211 MB, 33 MB of scripts
+09:53:33 PACE now after 181 s: 2 left, 14 gone, most kills of those left 6
+09:53:36 PAUSED ends after 1736 ms Fight, in the match, awake
+09:53:41 FRAMES Fight, in the match: 43 a second, slowest 1% 80 ms, longest 105 ms, 2 mechs here, 137927 things, 14212 MB, 40 MB of scripts
+09:53:51 FRAMES Fight, in the match: 48 a second, slowest 1% 73 ms, longest 131 ms, 2 mechs here, 138309 things, 14235 MB, 44 MB of scripts
+09:54:01 FRAMES Fight, in the match: 59 a second, slowest 1% 28 ms, longest 127 ms, 2 mechs here, 137555 things, 14216 MB, 29 MB of scripts
+09:54:03 PACE now after 211 s: 2 left, 14 gone, most kills of those left 6
+09:54:11 FRAMES Fight, in the match: 56 a second, slowest 1% 68 ms, longest 110 ms, 2 mechs here, 138471 things, 14222 MB, 45 MB of scripts
+09:54:11 PAUSED ends after 1464 ms Fight, in the match, awake
+09:54:21 FRAMES Fight, in the match: 44 a second, slowest 1% 67 ms, longest 121 ms, 2 mechs here, 140319 things, 14282 MB, 38 MB of scripts
+09:54:32 FRAMES Fight, in the match: 58 a second, slowest 1% 36 ms, longest 57 ms, 2 mechs here, 139869 things, 14503 MB, 50 MB of scripts
+09:54:33 PACE gone own mech 13 parts, Power 700, lived 241 s 0 kills, 143 dealt took 4.40 of its health
+09:54:33 PACE now after 241 s: 1 left, 15 gone, most kills of those left 6
+09:54:33 PACE fight over after 241 s: 1 left, 15 gone, most kills of those left 6
+09:54:33 PACE middle life of those destroyed 67 s
+09:54:33 PACE phase End
