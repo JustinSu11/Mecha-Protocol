@@ -17,13 +17,13 @@ from small import *
 
 # The needle has the warm dark gray-brown of the cliffs around it, with darker beds in fine layers. Its feet are scorched by the lake. What glows is Neon, which Roblox draws much lighter, so it's kept deep.
 KINDS = {
-    "rock": dict(code="#ad9282"),
-    "bed": dict(code="#927c72"),
-    "scorched": dict(code="#855848"),
+    "rock": dict(code="#a28777"),
+    "bed": dict(code="#927a6e"),
+    "scorched": dict(code="#b0673e"),
     "crust": dict(code="#5e4e4c"),
     "lava": dict(code="#d8480a", glow=1.2),
     "ember": dict(code="#8e2a08", glow=1.2),
-    "melt": dict(code="#f06a10", glow=1.2),
+    "melt": dict(code="#f08c16", glow=1.2),
 }
 # The wounds with lava: degrees around the needle, how high it starts and ends, how wide it is where it starts and how far
 # aside of the middle. They are cracks that are widest and hottest where they leave the lake, and close as they climb. A few
@@ -202,12 +202,14 @@ def wounds(w, v, f, paths):
             x, y = middle(z)
             aside = float(run(z) + y * math.cos(a) - x * math.sin(a))
             swell = 1.0 if start < 0 else 0.3 + 0.7 * math.sin(math.pi * share)
-            line.append((aside, float(z), float((foot * (1 - share) ** 1.5 * much + 3.5) * swell)))
+            # Toward its foot the lava spreads out, as it does where it leaves a crack on Kilauea.
+            flare = 1.0 + 1.3 * max(0.0, 1 - (z + 60) / 210) if start < 0 else 1.0
+            line.append((aside, float(z), float((foot * (1 - share) ** 1.5 * much * flare + 3.5) * swell)))
         low = len(line) if start > 0 else len(line) * 2 // 3
         crack(w, rock, a, line, (("ember", (0.8, 0.8)),))
-        crack(w, rock, a, line[:low], (("lava", (1.6, 1.6)),), 0.0, 0.55)
+        crack(w, rock, a, line[:low], (("lava", (1.6, 1.6)),), 0.0, 0.68)
         if start < 0:
-            crack(w, rock, a, line[: len(line) // 3], (("melt", (2.4, 2.4)),), 0.06, 0.3)
+            crack(w, rock, a, line[: len(line) // 2], (("melt", (2.4, 2.4)),), 0.06, 0.36)
         # Fine cracks leave it to the sides.
         for index in range(6, len(line) * 3 // 4, 11):
             aside, z, wide = line[index]
@@ -332,8 +334,33 @@ def spine(w):
         w.solid.append({"shape": "Block", "size": [round(float(s), 2) for s in size], "frame": Matrix.Translation(centre.tolist())})
 
 
+def steam_vent(w):
+    """A steam vent, in meters: a low torn cone of rusty cinder with a crust of pale sulfur around its dark mouth, and smaller
+    ones beside it, as at Sulphur Banks on Kilauea."""
+    r = w.random
+    count = 11
+    for x, y, size in ((0, 0, 2.0), (7.4, 3.6, 1.1), (-4.6, 6.4, 0.8), (-6.8, -4.0, 0.6)):
+        torn = [r.uniform(0.7, 1.3) for _ in range(count)]
+        lifted = [r.uniform(0.85, 1.15) for _ in range(count)]
+        rings = []
+        for wide, high in ((4.2, -0.3), (2.9, 0.5), (1.8, 1.5), (1.2, 2.0), (0.7, 1.2), (0.15, 0.8)):
+            rings.append([
+                (x + math.cos(k / count * math.tau) * wide * torn[k] * size, y + math.sin(k / count * math.tau) * wide * torn[k] * size,
+                 high * size * (lifted[k] if high > 0 else 1))
+                for k in range(count)
+            ])
+        for paint, low, top in zip(("rusted", "sand", "bone", "bone", "dark"), rings, rings[1:]):
+            faces = [(k, (k + 1) % count, count + (k + 1) % count, count + k) for k in range(count)]
+            w.flat(paint, [Vector(p) for p in low + top], faces)
+
+
+own(steam_vent)
+
+
 def camp(w):
     pick = w.random
+    for x, y in lava.VENTS:
+        w.put("steam_vent", w.at(x, y, pick.uniform(0, 360), 8), "rusted")
     # The lake reaches to 370 studs and the road runs around it at 440. The crews stand outside the road.
     around = lambda a, far: (math.cos(math.radians(a)) * (far + 240), math.sin(math.radians(a)) * (far + 240))
     for k, a in enumerate(range(-140, 220, 60)):

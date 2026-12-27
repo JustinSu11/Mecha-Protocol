@@ -493,6 +493,8 @@ def in_shade(out):
     steps = [(free[0], shade[0]), (free[1], shade[1])] if len(free) == 2 else [(free[0], shade[0])] * 2
     # Beside acid a cool shade looked violet.
     cools = (1.02, 1.06, 1) if out["id"] == "SlagWorks" else (1.1, 1.14, 1)
+    if out["id"] == "Caldera":  # the blue in its shade showed as jagged violet blots on the ash
+        cools = (0.95, 0.96, 1)
     for (material, color), (dark, much), cool in zip((ground, ground, road), (*steps, ("Asphalt", pressed)), cools):
         # The first arena's pictures lie on it.
         red, green, blue = shown_as(material, "Sand", color)
@@ -691,6 +693,7 @@ def main(name):
         look["pool"]["tiles"] = lava.tiles(land)
         land["stains"] = lava.ash(land)
         np.savez(run + "land.npz", **land)
+        lava.groves(land, run + "open.json")
         lava.rooted(land, run + "open.json")
         with open(run + "looks.json", "w") as file:
             json.dump(look, file, indent=1)

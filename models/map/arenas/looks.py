@@ -77,7 +77,7 @@ LOOKS = {
         light="#656066",
         rock=("#4a403f", "#816b63", "#372f2f", "#a58477"),
         road=("#86584a", "#99695a", "#66423a"),
-        second=("lava", "#51464a", "#ff7a1c", "#ff6a14"),
+        second=("lava", "#4a3b38", "#ff7a1c", "#ff6a14"),
         haze="#b9d2e2",
         sun=("#fff0dc", 230, 46),
         trees="burnt",
@@ -115,7 +115,7 @@ GROUND = {
     # The black is a step lighter than fresh lava, and the rock is a warm brown-gray: darker, its walls in the shade were black in
     # Studio, and pale cold rock looked like concrete. The ways are a little darker than the ash, as on the approved picture, and
     # loose rock and boulders are dark too: pale, they looked like loaves of bread.
-    "caldera": dict(ground="#565054", road="#48434a", rock="#a08f88", loose="#7d6e69"),
+    "caldera": dict(ground="#514640", road="#514440", rock="#a89084", loose="#8a7469"),
     "slag_works": dict(ground="#7d7d79", road="#494a48", rock="#676748"),  # gray slag, and rock with sulfur in it
 }
 # How high the second ground of a map reaches, on the map of 6,400 studs: water, acid and lava stand level at this height, and salt
@@ -227,10 +227,12 @@ MEASURED = {
         "Basalt": [62, 112, 98],
     },
     "caldera": {
-        "Rock": [114, 96, 92],
-        "Slate": [99, 84, 81],
-        "Limestone": [124, 102, 92],
-        "Basalt": [112, 98, 94],
+        # Warm gray-brown as on the approved picture, and near each other: with a wider spread every cliff had a tan stripe,
+        # and the darkest was a black slab in the shade.
+        "Rock": [143, 119, 105],
+        "Slate": [136, 113, 101],
+        "Limestone": [148, 123, 108],
+        "Basalt": [141, 119, 107],
     },
     "slag_works": {
         # Round 8, lifts 0/4/12: median luma at 60-75% of frame height was 150-159.
@@ -352,7 +354,7 @@ BANDS = {
     "crevasse": "#857788",
     "fairground": "#d8b083",
     "watch_hill": "#ae945f",
-    "caldera": "#857470",
+    "caldera": "#a48c80",
     "slag_works": "#867f56",
 }
 
@@ -422,13 +424,13 @@ def own_kinds(name):
             9: ("Cobblestone", mixed(ground, oily, 0.06)),
         }
     if name == "caldera":
-        # One dark gray in three small steps (ash() in lava.py). A burnt red one looked like camouflage.
-        # Only the ways are paler, trodden to dust, or a pilot sees one gray field without a lane in it.
+        # Ash is the ground (kind 0). Black ropy lava, brown ways and rusty red cinder, all close in value (ash() in lava.py).
         return {
-            1: ("Ground", "#5b5456"),
-            2: ("Mud", "#8f8078"),
-            3: ("Salt", "#776b68"),
-            8: ("Ground", "#605658"),
+            1: ("Ground", "#433b3c"),
+            2: ("Mud", "#75635a"),
+            3: ("Salt", "#64544d"),
+            8: ("Sandstone", "#60392b"),
+            9: ("Cobblestone", "#55423a"),
         }
     if name == "dry_dock":
         found = usual(name)
