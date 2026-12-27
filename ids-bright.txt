@@ -1,0 +1,5 @@
+PICTURE dry_dock.GroundDryColor 101606781442938
+PICTURE dry_dock.GroundGravelColor 97517179293747
+PICTURE dry_dock.GroundRimColor 94780560550319
+PICTURE dry_dock.GroundSaltColor 100039571942737
+PICTURE dry_dock.GroundSandColor 111807034924548
