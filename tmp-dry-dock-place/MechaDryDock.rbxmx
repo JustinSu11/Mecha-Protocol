@@ -75,6 +75,8 @@ local function load()
 	for name, rock in read("rocks").models do
 		local look = Instance.new("SurfaceAppearance")
 		look.ColorMap, look.NormalMap = picture(`{MAP}.{name}Color`), picture(`{MAP}.{name}Normal`)
+		-- White is fully rough (Glow in src/shared/FxImages.luau). Without it, rocks close by shone like wet clay.
+		look.RoughnessMap = "rbxassetid://79931591872664"
 		rocks[name] = {}
 		for index, piece in rock.pieces do
 			local works, part = pcall(function()
@@ -213,6 +215,27 @@ local function recolor(folder): number
 			)
 			count += 1
 		end
+	end
+	return count
+end
+
+-- The ground's new pictures are redder than the old ones, so floors, drifts and the rims of the lifts, which show them in a color of
+-- their own, came out dark red. Measured in Studio on 12-27 next to the ground.
+local function lighter(folder): number
+	local count = 0
+	for _, part in folder:GetDescendants() do
+		if not part:IsA("MeshPart") or part.Transparency == 1 or not LOOSE[part.Material.Name] then
+			continue
+		end
+		local c = part.Color
+		if string.match(part.Name, "^LiftBank%d_earth$") then
+			part.Color = if c.R > 0.41 then Color3.fromRGB(154, 154, 152) else Color3.fromRGB(146, 146, 144)
+		elseif part.MaterialVariant ~= "ArenaStone" and not part:FindFirstChildOfClass("SurfaceAppearance") and c.R > c.G * 1.05 then
+			part.Color = Color3.new(coded(linear(c.R) * 1.35), coded(linear(c.G) * 1.5), coded(linear(c.B) * 1.5))
+		else
+			continue
+		end
+		count += 1
 	end
 	return count
 end
@@ -373,6 +396,7 @@ local function build()
 	local modules = ServerStorage.ScrapyardKit.Modules
 	-- The places come up anew in each break, so their templates get the new look, too.
 	say(`{recolor(arena.Landmarks) + recolor(modules)} parts in the new colors`)
+	say(`{lighter(arena) + lighter(modules)} floors, drifts and rims are lighter`)
 	say(`{newRocks(arena.Landmarks) + newRocks(modules)} new rocks`)
 	local layout = Instance.new("Model")
 	layout.Name = "Layout"
@@ -1568,8 +1592,8 @@ local function own()
 			variant.Name, variant.BaseMaterial = `YardTerrain{name}`, material
 			variant.Parent = MaterialService
 		end
-		-- Layers stay level only if the picture isn't turned from tile to tile.
-		variant.MaterialPattern = if look.level then Enum.MaterialPattern.Regular else Enum.MaterialPattern.Organic
+		-- "Organic" turns and mixes the picture, which took the cracks out of the salt and the tracks off the roads.
+		variant.MaterialPattern = Enum.MaterialPattern.Regular
 		variant.AlphaMode = Enum.AlphaMode.Opaque
 		variant.ColorMap, variant.NormalMap = `rbxassetid://{look.color}`, `rbxassetid://{look.normal}`
 		variant.RoughnessMap = `rbxassetid://{DIRT[3]}`
@@ -3490,13 +3514,13 @@ end
 		{ material = Enum.Material.Ground, color = Color3.fromRGB(180, 180, 173) },
 		{ material = Enum.Material.Mud, color = Color3.fromRGB(173, 224, 213) },
 		{ material = Enum.Material.Salt, color = Color3.fromRGB(168, 220, 209) },
-		{ material = Enum.Material.Rock, color = Color3.fromRGB(120, 82, 72) },
-		{ material = Enum.Material.Slate, color = Color3.fromRGB(115, 81, 71) },
-		{ material = Enum.Material.Basalt, color = Color3.fromRGB(125, 91, 76) },
-		{ material = Enum.Material.Snow, color = Color3.fromRGB(230, 227, 233) },
+		{ material = Enum.Material.Rock, color = Color3.fromRGB(124, 81, 67) },
+		{ material = Enum.Material.Slate, color = Color3.fromRGB(119, 80, 66) },
+		{ material = Enum.Material.Basalt, color = Color3.fromRGB(129, 90, 70) },
+		{ material = Enum.Material.Snow, color = Color3.fromRGB(217, 214, 220) },
 		{ material = Enum.Material.Sandstone, color = Color3.fromRGB(200, 205, 202) },
 		{ material = Enum.Material.Cobblestone, color = Color3.fromRGB(189, 193, 191) },
-		{ material = Enum.Material.Limestone, color = Color3.fromRGB(125, 91, 76) },
+		{ material = Enum.Material.Limestone, color = Color3.fromRGB(129, 90, 70) },
 		{ material = Enum.Material.LeafyGrass, color = Color3.fromRGB(163, 166, 164) },
 		{ material = Enum.Material.LeafyGrass, color = Color3.fromRGB(163, 166, 164) },
 		{ material = Enum.Material.Asphalt, color = Color3.fromRGB(173, 201, 181) },
@@ -3504,19 +3528,19 @@ end
 	smooth = true,
 	-- make.luau puts the IDs in.
 	pictures = {
-		Asphalt = { tile = "dry_dock.GroundRoad", studs = 240, level = false },
-		Basalt = { tile = "dry_dock.GroundCliff", studs = 240, level = true },
-		Cobblestone = { tile = "dry_dock.GroundGravel", studs = 240, level = false },
-		Ground = { tile = "dry_dock.GroundDry", studs = 240, level = false },
-		LeafyGrass = { tile = "dry_dock.GroundSand", studs = 240, level = false },
-		Limestone = { tile = "dry_dock.GroundCliff", studs = 240, level = true },
-		Mud = { tile = "dry_dock.GroundRoad", studs = 240, level = false },
-		Rock = { tile = "dry_dock.GroundCliff", studs = 240, level = true },
-		Salt = { tile = "dry_dock.GroundRoad", studs = 240, level = false },
-		Sand = { tile = "dry_dock.GroundSand", studs = 240, level = false },
-		Sandstone = { tile = "dry_dock.GroundRim", studs = 240, level = false },
-		Slate = { tile = "dry_dock.GroundCliff", studs = 240, level = true },
-		Snow = { tile = "dry_dock.GroundSalt", studs = 240, level = false },
+		Asphalt = { tile = "dry_dock.GroundRoad", studs = 240 },
+		Basalt = { tile = "dry_dock.GroundCliff", studs = 240 },
+		Cobblestone = { tile = "dry_dock.GroundGravel", studs = 240 },
+		Ground = { tile = "dry_dock.GroundDry", studs = 240 },
+		LeafyGrass = { tile = "dry_dock.GroundSand", studs = 240 },
+		Limestone = { tile = "dry_dock.GroundCliff", studs = 240 },
+		Mud = { tile = "dry_dock.GroundRoad", studs = 240 },
+		Rock = { tile = "dry_dock.GroundCliff", studs = 240 },
+		Salt = { tile = "dry_dock.GroundRoad", studs = 240 },
+		Sand = { tile = "dry_dock.GroundSand", studs = 240 },
+		Sandstone = { tile = "dry_dock.GroundRim", studs = 240 },
+		Slate = { tile = "dry_dock.GroundCliff", studs = 240 },
+		Snow = { tile = "dry_dock.GroundSalt", studs = 240 },
 	},
 }
 ]]></string>
