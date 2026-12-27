@@ -182,7 +182,7 @@ Justin turned down your crates, and then both sounds of the crate film: "I dont 
 - **A chord, not a song.** "No music" in the list doesn't count for this chord.
 - **`Win`, `Lose` and `LevelUp` too:** rewards come right after them. If yours have notes, take the same ones: D minor, or F major for a brighter win.
 
-**`CrateRattle` and `CrateOpen1` to `CrateOpen4` have a beat since 2026-12-27.** Crates open quicker, in about 1 to 5 seconds by rarity, and Justin wants the opening "more satisfying". The times of every hit are in [D12240815](../../docs/HANDOFF.md).
+**`CrateRattle` and `CrateOpen1` to `CrateOpen4` have a beat since 2026-12-27.** Crates open quicker, in about 1 to 5 seconds by rarity, and Justin wants the opening "more satisfying". The times of every hit are in [D12240815](../../docs/HANDOFF.md). In all four openings the burst trails off into the slam and is never cut to silence.
 
 | Sound | Justin | We suggest |
 | --- | --- | --- |
@@ -190,7 +190,7 @@ Justin turned down your crates, and then both sounds of the crate film: "I dont 
 | `CrateOpen1`, 0.9 s | "Neither, find references for gatcha openings" | The lid is torn off at the very first moment of the file, in all four: latch, steel, a deep hit. Then the part slams into place, as heavy as the burst, with a low chord of three notes on it |
 | `CrateOpen2`, 1.6 s | The same | The same two hits. The chord gets a fourth note and a soft shimmer |
 | `CrateOpen3`, 2.4 s | The same | The same two hits, deeper, with a rush of air after the burst and a bass note under the chord |
-| `CrateOpen4`, 3.25 s | The same | The same two hits, the deepest of all. The huge chord on the second one stands alone and rings |
+| `CrateOpen4`, 3.25 s | The same | The same two hits, the deepest of all. The huge chord on the second one stands alone and rings, but at least 6 dB below its hit |
 | `Reveal`, 0.6 s | "Neither, find references from other gatcha games" | A soft, deep tap and one short, clean note on exactly D5 (587 Hz). One file: up to three parts rise 0.12 s apart, and the game plays them as D, F and A, which makes the chord |
 | `Fuse`, 2.5 s | "Neither, find references from other games with this trade up system" | Ten parts are pulled together for 0.8 s, one deep stamp, then a clean chord: they became one better part |
 | `Reward`, 1.2 s | "Neither, find references from games with reward screens that shows rewards one after the other" | Three things land one after the other, 0.15 s apart, each with a soft tap and a note a step higher. The last one is a chord that rings. The game shows one card at a time, so the row is inside the sound |
