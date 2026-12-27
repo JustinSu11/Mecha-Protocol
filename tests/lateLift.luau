@@ -139,7 +139,7 @@ local function open(): any
 
 	modules.LiftSites = {
 		find = function()
-			return { CFrame.new(0, 0, 3000), CFrame.new(3000, 0, 3000), CFrame.new(-3000, 0, -3000) }
+			return { CFrame.new(0, 0, 3000), CFrame.new(3000, 0, 3000), CFrame.new(-3000, 0, -3000) }, 0
 		end,
 	}
 	local lifts = {}

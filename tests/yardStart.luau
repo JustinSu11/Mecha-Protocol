@@ -236,15 +236,18 @@ local function world(count: number, needed: number?)
 		return luau.load(fs.readFile(`src/server/{name}.luau`), { environment = environment })()
 	end
 
+	-- The arena prepared 32 places in a ring, but something lies on one of them, unless all of them are needed. The random
+	-- places are nearer to the middle.
+	local PREPARED, ringMiddle, ring = math.max(31, count), CFrame.new(-8100, 20, -4000), 5000
 	modules.LiftSites = {
 		find = function()
 			local sites = {}
-			for index = 1, 32 do
-				sites[index] = CFrame.new(-8100, 20, -4000)
+			for index = 1, PREPARED + 80 do
+				sites[index] = ringMiddle
 					* CFrame.Angles(0, index * math.pi / 16, 0)
-					* CFrame.new(0, 0, 5000)
+					* CFrame.new(0, 0, if index <= PREPARED then ring else 1000 + index * 20)
 			end
-			return sites
+			return sites, PREPARED
 		end,
 	}
 	modules.Lifts = {
@@ -267,6 +270,10 @@ local function world(count: number, needed: number?)
 		place = function(_, lift, site)
 			made.placed += 1
 			lift.hole = {}
+			assert(
+				math.abs((site.Position - ringMiddle.Position).Magnitude - ring) < 1,
+				"One blocked place brings lifts up beside those that the arena prepared"
+			)
 			if made.breaks and made.placed == 2 then
 				error("The second lift broke")
 			end
