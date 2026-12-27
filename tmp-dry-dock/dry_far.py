@@ -40,6 +40,10 @@ def main(look, plugin, tiles, ground_only=False):
         arena_far.real(source, arena_far.heights(source))
         return
     giants.WORN.update(dry_wrecks.WORN)
+    # The landmark's own stone looks like the other rocks now, with the same difference between its layers as before.
+    old = {kind: make.lin(np.array(far.seen(material, [int(code[i : i + 2], 16) for i in (1, 3, 5)])) / 255) for kind, (material, code) in far.stones(make.MAP).items()}
+    stone = {kind: make.enc(np.clip(seen["Rock"] * color / old["rock"], 0, 1)) * 255 for kind, color in old.items()}
+    far.stones = lambda _: {kind: ("Plastic", "#" + "".join(f"{round(v):02x}" for v in color)) for kind, color in stone.items()}
     built = arena_far.build
     # The wrecks under the names that arena_far.py knows.
     with open(run / "before-dry.json") as file:
