@@ -377,6 +377,10 @@ local function run(show: Show): boolean
 		RunService.PreRender:Wait()
 	end
 
+	-- The camera only follows the player again from the next picture on. Until then everything stays, or that one picture
+	-- would show the empty dock.
+	camera.CameraType = Enum.CameraType.Custom
+	RunService.PreRender:Wait()
 	playing = false
 	burst.destroy()
 	light.destroy()
@@ -393,7 +397,6 @@ local function run(show: Show): boolean
 	cover.close()
 	gui:Destroy()
 	hide(mech, false)
-	camera.CameraType = Enum.CameraType.Custom
 	ProximityPromptService.Enabled = true
 	bringControls()
 	return true

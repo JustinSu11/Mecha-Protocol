@@ -131,7 +131,8 @@ function HangarLight.start()
 		end
 		Lighting.Ambient = ambient:Lerp(Color3.new(), dimmed)
 		Lighting.OutdoorAmbient = sides:Lerp(Color3.new(), dimmed)
-		Lighting.Brightness = sun * (1 - dimmed)
+		-- The sun is so strong that a third of it still makes the floor white, so it goes down faster than the rest.
+		Lighting.Brightness = sun * (1 - dimmed) ^ 2
 		Lighting.ExposureCompensation = Skies.EXPOSURE + stops
 		Lighting.ClockTime = clock
 		Lighting.GeographicLatitude = latitude

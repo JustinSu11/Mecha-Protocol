@@ -32,7 +32,7 @@ local FLOATS_FROM, FLOATS_TO, PULL = 8.5, 12.5, 36
 -- How far from the middle of the pad the curtain stands, how wide a ray is, and how long the curtain takes to sink.
 local CURTAIN_OUT, CURTAIN_WIDE, CURTAIN_SINKS = 10.2, 1.7, 1
 -- Where the lamp stands that lights the crate and the part from the front.
-local KEY_AT, KEY_LIGHT = Vector3.new(7, 17, 19), 4
+local KEY_AT, KEY_LIGHT = Vector3.new(7, 17, 19), 3
 -- How wide the white heat over the open crate is, as a share of the crate.
 local HEAT_WIDE = 0.95
 local SCRAP = { Color3.fromHex("59616c"), Color3.fromHex("2d333b"), Color3.fromHex("8a6a34") }
@@ -263,7 +263,7 @@ function CrateLight.build(
 		local charge, glow = Celebration.charge(times, now), Celebration.glow(times, now)
 		local tint = WHITE:Lerp(color, Celebration.tint(times, now))
 		local pale = tint:Lerp(WHITE, 0.6)
-		lamp.Brightness = KEY_LIGHT * Celebration.dim(grade, times, now)
+		lamp.Brightness = KEY_LIGHT * Celebration.dim(grade, times, now) * (1 - 0.7 * breath)
 
 		local streak = math.clamp(1 - (now - times.land) / STREAK_FADES, 0, 1) * 0.7
 		for _, it in streaks do
