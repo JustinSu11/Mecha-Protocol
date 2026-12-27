@@ -349,7 +349,7 @@ def steam_vent(w):
                  high * size * (lifted[k] if high > 0 else 1))
                 for k in range(count)
             ])
-        for paint, low, top in zip(("rusted", "sand", "bone", "bone", "dark"), rings, rings[1:]):
+        for paint, low, top in zip(("rusted", "old_ochre", "bone", "bone", "dark"), rings, rings[1:]):
             faces = [(k, (k + 1) % count, count + (k + 1) % count, count + k) for k in range(count)]
             w.flat(paint, [Vector(p) for p in low + top], faces)
 
