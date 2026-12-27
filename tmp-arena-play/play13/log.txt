@@ -478,3 +478,98 @@
 01:51:58 ERROR ARENATEST giant: 8 of 9 still drive after 102 s
 01:52:18 ERROR ARENATEST giant: 8 of 9 still drive after 123 s
 01:52:39 ERROR ARENATEST giant: 8 of 9 still drive after 143 s
+01:52:59 ERROR ARENATEST giant: 8 of 9 still drive after 163 s
+01:53:19 ERROR ARENATEST giant: 8 of 9 still drive after 184 s
+01:53:40 ERROR ARENATEST giant: 8 of 9 still drive after 204 s
+01:54:00 ERROR ARENATEST giant: 7 of 9 still drive after 224 s
+01:54:20 ERROR ARENATEST giant: 7 of 9 still drive after 245 s
+01:54:41 ERROR ARENATEST giant: 7 of 9 still drive after 265 s
+01:55:01 ERROR ARENATEST giant: 6 of 9 still drive after 286 s
+01:55:22 ERROR ARENATEST giant: 6 of 9 still drive after 306 s
+01:55:42 ERROR ARENATEST giant: 6 of 9 still drive after 326 s
+01:56:02 ERROR ARENATEST giant: 6 of 9 still drive after 347 s
+01:56:23 ERROR ARENATEST giant: 6 of 9 still drive after 367 s
+01:56:43 ERROR ARENATEST giant: 6 of 9 still drive after 388 s
+01:57:04 ERROR ARENATEST giant: 6 of 9 still drive after 408 s
+01:57:24 ERROR ARENATEST giant: 6 of 9 still drive after 428 s
+01:57:44 ERROR ARENATEST giant: 6 of 9 still drive after 449 s
+01:58:05 ERROR ARENATEST giant: 6 of 9 still drive after 469 s
+01:58:25 ERROR ARENATEST giant: 6 of 9 still drive after 489 s
+01:58:45 ERROR ARENATEST giant: 6 of 9 still drive after 510 s
+01:59:06 ERROR ARENATEST giant: 6 of 9 still drive after 530 s
+01:59:26 ERROR ARENATEST giant: 5 of 9 still drive after 551 s
+01:59:27 ERROR ARENATEST STUCK giant tour 9 at -2036, 125, 4478, step 93 of 96, leans 0, touches: PowerPlant
+01:59:46 ERROR ARENATEST giant: 0 of 9 still drive after 571 s
+01:59:46 ERROR ARENATEST FAIL giant tour 9: 12640 studs in 553 s, stuck 1, fell 0, leans 12 at most, middle at least 50 over the ground
+01:59:46 ERROR ARENATEST PASS giant tour 9: 5843 studs in 266 s, stuck 0, fell 0, leans 0 at most, middle at least 50 over the ground
+01:59:46 ERROR ARENATEST PASS giant tour 10: 12540 studs in 555 s, stuck 0, fell 0, leans 1 at most, middle at least 50 over the ground
+01:59:46 ERROR ARENATEST PASS giant tour 10: 12536 studs in 566 s, stuck 0, fell 0, leans 2 at most, middle at least 50 over the ground
+01:59:46 ERROR ARENATEST PASS giant tour 10: 1420 studs in 67 s, stuck 0, fell 0, leans 5 at most, middle at least 51 over the ground
+01:59:46 ERROR ARENATEST PASS giant tour 11: 12504 studs in 558 s, stuck 0, fell 0, leans 1 at most, middle at least 50 over the ground
+01:59:46 ERROR ARENATEST PASS giant tour 11: 4632 studs in 208 s, stuck 0, fell 0, leans 0 at most, middle at least 50 over the ground
+01:59:46 ERROR ARENATEST PASS giant tour 13: 12577 studs in 557 s, stuck 0, fell 0, leans 0 at most, middle at least 50 over the ground
+01:59:46 ERROR ARENATEST PASS giant tour 13: 11761 studs in 532 s, stuck 0, fell 0, leans 1 at most, middle at least 50 over the ground
+01:59:57 ERROR ARENATEST fight 10 s: 17 bots, nearest rival 1229 studs off on average, 0 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+02:00:07 ERROR ARENATEST fight 20 s: 15 bots, nearest rival 1291 studs off on average, 2 wrecked, 2 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+02:00:07 ERROR ARENATEST   still: SceneMech1 at 2665, 1394, nearest rival 464, touches only ground, speed 205, 0% whole
+02:00:07 ERROR ARENATEST   still: Bot15 at 2119, -2495, nearest rival 1641, touches Boulder3, StackFlat, speed 220, 100% whole
+02:00:17 ERROR ARENATEST fight 30 s: 17 bots, nearest rival 1051 studs off on average, 2 wrecked, 1 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+02:00:17 ERROR ARENATEST   still: SceneMech1 at 2665, 1394, nearest rival 527, touches only ground, speed 205, 0% whole
+02:00:28 ERROR ARENATEST fight 40 s: 17 bots, nearest rival 1102 studs off on average, 3 wrecked, 1 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+02:00:28 ERROR ARENATEST   still: SceneMech1 at 2665, 1394, nearest rival 527, touches only ground, speed 205, 0% whole
+02:00:38 ERROR ARENATEST fight 50 s: 17 bots, nearest rival 1018 studs off on average, 3 wrecked, 1 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+02:00:38 ERROR ARENATEST   still: SceneMech1 at 2665, 1394, nearest rival 532, touches only ground, speed 205, 0% whole
+02:00:48 ERROR ARENATEST fight 60 s: 15 bots, nearest rival 1157 studs off on average, 7 wrecked, 1 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+02:00:48 ERROR ARENATEST   still: SceneMech1 at 2665, 1394, nearest rival 40, touches Bot13, speed 205, 0% whole
+02:00:58 ERROR ARENATEST fight 70 s: 17 bots, nearest rival 1050 studs off on average, 9 wrecked, 1 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+02:00:58 ERROR ARENATEST   still: SceneMech1 at 2665, 1394, nearest rival 491, touches only ground, speed 205, 0% whole
+02:01:08 ERROR ARENATEST fight 80 s: 17 bots, nearest rival 1000 studs off on average, 10 wrecked, 1 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+02:01:08 ERROR ARENATEST   still: SceneMech1 at 2665, 1394, nearest rival 407, touches only ground, speed 205, 0% whole
+02:01:18 ERROR ARENATEST fight 90 s: 16 bots, nearest rival 793 studs off on average, 11 wrecked, 1 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+02:01:18 ERROR ARENATEST   still: SceneMech1 at 2665, 1394, nearest rival 614, touches only ground, speed 205, 0% whole
+02:01:28 ERROR ARENATEST fight 100 s: 17 bots, nearest rival 900 studs off on average, 14 wrecked, 1 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+02:01:28 ERROR ARENATEST   still: SceneMech1 at 2665, 1394, nearest rival 502, touches only ground, speed 205, 0% whole
+02:01:38 ERROR ARENATEST fight 110 s: 17 bots, nearest rival 746 studs off on average, 15 wrecked, 2 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+02:01:38 ERROR ARENATEST   still: SceneMech1 at 2665, 1394, nearest rival 1000, touches only ground, speed 205, 0% whole
+02:01:38 ERROR ARENATEST   still: Bot6 at -82, 6043, nearest rival 422, touches StackFlat, speed 0, 21% whole
+02:01:48 ERROR ARENATEST fight 120 s: 17 bots, nearest rival 979 studs off on average, 17 wrecked, 1 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+02:01:48 ERROR ARENATEST   still: SceneMech1 at 2665, 1394, nearest rival 317, touches only ground, speed 205, 0% whole
+02:01:58 ERROR ARENATEST fight 130 s: 17 bots, nearest rival 627 studs off on average, 19 wrecked, 1 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+02:01:58 ERROR ARENATEST   still: SceneMech1 at 2665, 1394, nearest rival 39, touches Bot13, speed 205, 0% whole
+02:02:09 ERROR ARENATEST fight 140 s: 16 bots, nearest rival 724 studs off on average, 21 wrecked, 1 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+02:02:09 ERROR ARENATEST   still: SceneMech1 at 2665, 1394, nearest rival 69, touches only ground, speed 205, 0% whole
+02:02:19 ERROR ARENATEST fight 150 s: 16 bots, nearest rival 493 studs off on average, 23 wrecked, 2 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+02:02:19 ERROR ARENATEST   still: SceneMech1 at 2665, 1394, nearest rival 90, touches only ground, speed 205, 0% whole
+02:02:19 ERROR ARENATEST   still: Bot15 at 1941, -2917, nearest rival 401, touches only ground, speed 220, 95% whole
+02:02:19 ERROR ARENATEST the fight ran 152 s, 23 wrecked, the worst bot stood still 14 of 15 times
+02:02:19 ERROR ARENATEST RESULT done, the bots fight on
+02:02:41 ERROR ARENACORES 28 pieces of sheet metal in 45, 37, 30
+02:02:59 ERROR ARENATEST the ground stands under 32 of 32 lift places 0.1 s after the server started
+02:03:04 ERROR ARENATEST starts
+02:03:05 ERROR ARENATEST change 1: 10 wrecks, 0 off their site, sky Cloudy, 1.0 s, the slowest step 64 ms, 13 MB of scripts
+02:03:06 ERROR ARENATEST change 2: 10 wrecks, 0 off their site, sky Clear, 1.1 s, the slowest step 37 ms, 17 MB of scripts
+02:03:14 ERROR ARENATEST scene crushed_cars_in: the mech is 92 studs tall
+02:03:14 ERROR ARENATEST scene crushed_cars_in: the pilot is 5.2 studs tall
+02:03:21 ERROR ARENATEST far out: small mech at x = 0: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 636 studs, height jumps 0.000 in one step at most, ends 51 over the plate
+02:03:21 ERROR ARENATEST far out: giant mech at x = 0: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 106 studs, height jumps 0.000 in one step at most, ends 51 over the plate
+02:03:21 ERROR ARENATEST far out: small mech at x = 24200: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 636 studs, height jumps 0.000 in one step at most, ends 51 over the plate
+02:03:21 ERROR ARENATEST far out: giant mech at x = 24200: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 106 studs, height jumps 0.000 in one step at most, ends 51 over the plate
+02:03:22 ERROR ARENATEST 9 giant mechs start, speed 22, size 304 x 330 x 80
+02:03:23 ERROR ARENATEST giant: 9 of 9 still drive after 1 s
+02:03:43 ERROR ARENATEST giant: 9 of 9 still drive after 21 s
+02:04:27 ERROR ARENATEST the ground stands under 32 of 32 lift places 0.2 s after the server started
+02:04:32 ERROR ARENATEST starts
+02:04:33 ERROR ARENATEST change 1: 10 wrecks, 0 off their site, sky Cloudy, 1.2 s, the slowest step 101 ms, 13 MB of scripts
+02:04:34 ERROR ARENATEST change 2: 10 wrecks, 0 off their site, sky Clear, 1.1 s, the slowest step 41 ms, 18 MB of scripts
+02:04:42 ERROR ARENATEST scene crushed_cars_in: the mech is 92 studs tall
+02:04:42 ERROR ARENATEST scene crushed_cars_in: the pilot is 5.2 studs tall
+02:04:49 ERROR ARENATEST far out: small mech at x = 0: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 630 studs, height jumps 0.000 in one step at most, ends 51 over the plate
+02:04:49 ERROR ARENATEST far out: giant mech at x = 0: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 105 studs, height jumps 0.000 in one step at most, ends 51 over the plate
+02:04:49 ERROR ARENATEST far out: small mech at x = 24200: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 630 studs, height jumps 0.000 in one step at most, ends 51 over the plate
+02:04:49 ERROR ARENATEST far out: giant mech at x = 24200: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 105 studs, height jumps 0.000 in one step at most, ends 51 over the plate
+02:04:51 ERROR ARENATEST 9 giant mechs start, speed 22, size 304 x 330 x 80
+02:04:51 ERROR ARENATEST giant: 9 of 9 still drive after 1 s
+02:05:12 ERROR ARENATEST giant: 9 of 9 still drive after 21 s
+02:05:32 ERROR ARENATEST giant: 9 of 9 still drive after 42 s
+02:05:52 ERROR ARENATEST giant: 9 of 9 still drive after 62 s
+02:06:08 ERROR ARENACORES 28 pieces of sheet metal in Metal 62, 51, 41
