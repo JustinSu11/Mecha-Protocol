@@ -476,7 +476,8 @@ Everything of section P stays as it is, with three differences:
 1. Arena package 126b6386 on `tmp/arena-place`: the first arena's new far view, and 80 boulders that stand 1 to 52 studs lower. Start from the same `base.rbxl` as in section P and do the
    steps 1 to 3 again, into new files: `everything-q-map.rbxl`, `everything-q.rbxl`. Hangar and weak swap as before. Each step's seconds, all of its lines, the size in MB.
 2. The code is `tmp/everything-round` with d66008ad in it. The far mech box has its ID now, so no local `.mesh` file and no attribute stands in for it.
-3. Once Q passed, delete `everything-p-map.rbxl`, `everything-p.rbxl` and `everything-p-test.rbxl`. You made them, and Q replaces them. Keep `base.rbxl`.
+3. Once Q passed, delete `everything-p-map.rbxl`, `everything-p.rbxl` and `everything-p-test.rbxl`. You made them, and Q replaces them. Keep `everything-p\map-before.rbxl`: that is the file
+   to start from. `mp-weak-swap-2\base.rbxl` has a test arena in it, and the plugin refuses it.
 
 102. **The fallen giant from far away**, graphics level 1, from the lifts about 1,300 and 1,500 studs away and from the air: it reads as a lying mech with a clean outline, not as crumpled foil, and it
      doesn't jump in size or place where the near model takes over. Its picture came back as 1024 x 1024 when it was checked, so say whether it looks blurred at 1,300 studs. Compare with
