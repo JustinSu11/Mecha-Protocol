@@ -16,7 +16,7 @@ test it: `lune run tmp-dry-dock/try.luau <MechaDryDock.rbxmx>`.
 4. `DRYDOCK OK, build`: take the attribute `MechaArenaCopy` away and save to the same local file. Write down its size: Roblox takes places up to 100 MB, and the code still has to fit in.
    **Nothing after this step may be saved into that file.**
 5. **Look at the ground.** Its real pictures were never seen in Roblox before: in the trial, thin sheets stood in for them. Quality level 21, no panels, no grid. For each of
-   `lift24`, `place`, `hero`, `air`, `lift0`, `lift4`, `lift8`, `lift12`, `lift16`, `lift20`, `lift28`: `workspace:SetAttribute("MechaDryDock", "view <name>")`, wait for
+   first set `MechaArenaCopy` to true again, then `lift24`, `place`, `hero`, `air`, `lift0`, `lift4`, `lift8`, `lift12`, `lift16`, `lift20`, `lift28`: `workspace:SetAttribute("MechaDryDock", "view <name>")`, wait for
    `DRYDOCK OK`, then a picture of the view alone, 1600 x 900, as `dry_dock-<name>.jpg`. There are no mechs in them, and the lids of the lifts lie on their places. Then
    `hero` again at 1920 x 1080 as PNG, without signs, for the loading picture. Push all of them to `tmp/dry-dock-place-look`, and don't judge the colors.
    Studio may have to stay open for a second round: the colors of the ground can be tried with `workspace.Terrain:SetMaterialColor`.
