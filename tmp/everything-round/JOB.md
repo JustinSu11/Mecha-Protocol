@@ -456,6 +456,10 @@ Studio window. If the maps' window is open and memory is short, do step 1 and wa
 98. **Lifts on their places** (code with "One blocked place no longer brings lifts up"): two matches with 16 squads. Every lift stands on one of the 32 marked places, inside its steel frame, none on the fallen
     giant or a wreck. Print each lift's height and the distance to the closest `LiftPad`.
 
+99. **The five phone fixes**, on the iPhone 14 on its side and one on the Galaxy A06: BEST stands on the best crate offer; no place's sign lies behind the red
+    or yellow closing warning, KNOCKED OVER or the alerts, none closer than 48 pixels to the crosshair's middle or on the energy number; after a match with a reward CLIMB IN
+    comes only once the reward is closed; ADMIN doesn't cover the closing warning.
+
 ## Report
 
 After A, after B and after C: what matched, what didn't, each red error with its script and line, what you skipped, and free memory before and in Play. For each thing
