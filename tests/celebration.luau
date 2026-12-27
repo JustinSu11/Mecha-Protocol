@@ -382,6 +382,13 @@ for _, device in { "PC", "Phone", "Still" } do
 			end
 		end
 		most[device] = #world.CrateBurst:GetChildren() + #terrain:GetChildren()
+		-- Roblox moves the picture of a beam by its whole length every second unless told not to. The glow of the beam did, and
+		-- pulsed.
+		for _, beam in terrain:GetDescendants() do
+			if beam:IsA("Beam") and beam.Texture == FxImages.Glow then
+				assert(beam.TextureSpeed == 0, "the beam pulses")
+			end
+		end
 		local knocks = Celebration.look(grade).knocks
 		assert(shown == 4 + knocks, `landing, {knocks} knocks, breath, burst and part each show once, not {shown}`)
 		local opens = { [1] = 1, [4] = 2, [7] = 3, [12] = 4 }
