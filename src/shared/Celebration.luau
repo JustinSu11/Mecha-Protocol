@@ -674,16 +674,19 @@ function Celebration.burst(grade: number, color: { number }, lightShare: number)
 	local look = Celebration.look(grade)
 	local strength = Celebration.strength(grade)
 	local size = 1 + 0.35 * (strength - 1)
+	-- The bolts and the red light come first. When the scene moves again, the white heart and the sparks go off, and the part
+	-- shoots out with them.
+	local moves = STOP_AFTER + STOPS[strength]
 	local layers: { Vfx.Layer } = {
 		{
 			layer = 1,
 			kind = "Puffs",
 			puff = "Heart",
-			at = 0,
-			lasts = 0.22,
+			at = moves,
+			lasts = 0.16,
 			color = WHITE,
-			from = 14 * size,
-			to = 22 * size,
+			from = 9 * size,
+			to = 15 * size,
 			count = 1,
 			speed = 0,
 			light = true,
@@ -723,7 +726,7 @@ function Celebration.burst(grade: number, color: { number }, lightShare: number)
 			layer = 4,
 			kind = "Puffs",
 			puff = "Spark",
-			at = 0,
+			at = moves,
 			lasts = 1.1,
 			color = color,
 			from = 0.9,
@@ -751,7 +754,7 @@ function Celebration.burst(grade: number, color: { number }, lightShare: number)
 			layer = 2,
 			kind = "Puffs",
 			puff = "Blaze",
-			at = 0,
+			at = moves,
 			lasts = 0.5,
 			color = color,
 			from = 8,

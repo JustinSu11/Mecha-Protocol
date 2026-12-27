@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Celebration = require(Shared:WaitForChild("Celebration"))
+local FxImages = require(Shared:WaitForChild("FxImages"))
 local GameSound = require(Shared:WaitForChild("GameSound"))
 local Bursts = require(script.Parent:WaitForChild("Bursts"))
 local GameSounds = require(script.Parent:WaitForChild("GameSounds"))
@@ -166,6 +167,19 @@ function CrateBurst.build(
 		emitter.EmissionDirection = Enum.NormalId.Front
 		emitter.Parent = top
 		embers = emitter
+	end
+
+	-- Roblox only loads a picture for the first puff that uses it, and that takes up to 0.13 seconds, as in a recording. So
+	-- each one is there from the start, too small and too clear to see, and the hits come on time.
+	for _, picture in FxImages do
+		local early = Instance.new("ParticleEmitter")
+		early.Texture = picture
+		early.Size = NumberSequence.new(0.05)
+		early.Transparency = NumberSequence.new(0.99)
+		early.Lifetime = NumberRange.new(0.2)
+		early.Rate = 10
+		early.Speed = NumberRange.new(0)
+		early.Parent = top
 	end
 
 	local thrown: { Thrown } = {}

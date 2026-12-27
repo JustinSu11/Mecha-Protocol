@@ -26,9 +26,9 @@ local PUNCH, FLARE = 3.4, 0.9
 local SHAPE_CLEAR = 0.4
 -- How many more glows light up behind it then.
 local SURGE = 3
--- It leans toward the player, in radians. It slams into place this far before its broadest side, and slowly turns past it.
+-- It leans toward the player, who looks up at it a little, in radians. So its top still shows. It slams into place this far before its broadest side, and slowly turns past it.
 -- How far behind it the rays are, in studs, seen from the player.
-local LEANS, BEFORE, BEHIND = 0.16, 0.25, 5
+local LEANS, BEFORE, BEHIND = 0.45, 0.25, 5
 -- Phones and players who want less motion get this share of the rays.
 local LIGHT_SHARE = 0.5
 -- The rays: how long, how wide at their end, how bright, and how fast they turn, in radians a second. Each one is three
@@ -172,7 +172,7 @@ function CratePrize.build(
 		end
 		local turn = -broadest - BEFORE + (if isStill then 0 else Celebration.spin(times, now))
 		block.CFrame = CFrame.new(place) * to.Rotation * CFrame.Angles(LEANS, 0, 0) * CFrame.Angles(0, turn, 0)
-		-- What is behind it for the player, who looks a little down.
+		-- What is behind it for the player.
 		local camera = workspace.CurrentCamera
 		local eye = if camera then camera.CFrame.Position else (to * CFrame.new(0, 0, 15)).Position
 		local facing = CFrame.lookAt(place, eye)
