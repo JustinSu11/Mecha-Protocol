@@ -728,6 +728,7 @@ end
 -- The ribbon across a card's corner for a deal: the size of its square, its letters, and how far the middle of its
 -- words is from the picture's top and right edge.
 local RIBBON, RIBBON_TEXT, RIBBON_AT = pick(56, 44), pick(13, 11), pick(21.5, 17)
+ShopUi.RIBBON = RIBBON
 -- Where on the square's diagonal the ribbon's shadow and the ribbon start, and where it ends, as shares.
 local RIBBON_SHADOW, RIBBON_FROM, RIBBON_TO = 0.477, 0.503, 0.73
 
