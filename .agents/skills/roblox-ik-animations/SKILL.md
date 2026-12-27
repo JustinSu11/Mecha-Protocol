@@ -62,6 +62,25 @@ player's own character (smooth, no network lag).
    natural, and hands meet the handle. Take
    before/after screenshots.
 
+5. **Critic rounds, until it passes**: run
+   `art-critic-loop` on stills before showing it.
+   - References: 3 to 6 stills of characters on
+     slopes, stairs and reaching for things in
+     finished games, half from Roblox.
+   - Views: rock pile, slope and stairs from the
+     side, mid-step too, the head turned, the
+     hand on the handle.
+   - Checks to add: `job`: the body reacts to
+     what is there. `contact`: feet and hands
+     touch, never sink or hover. `body`: no
+     joint bends in a way a body can't.
+   - Stills don't show jitter or snapping. Watch
+     a clip yourself for that and say so.
+   - Not installed: a fresh subagent that sees
+     only the pictures answers these with yes or
+     no. Fix, repeat, and let a second one
+     confirm the pass.
+
 ## Feet starter (Luau)
 
 LocalScript in StarterCharacterScripts.

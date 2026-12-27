@@ -10,6 +10,11 @@ Goal: one-shot a good 3D model by giving the modeler numbers, not vibes.
 This runs for every model, including quick concepts and side-by-side comparisons, and always together with `detail-pass-part-modeling`: this skill makes the pictures and the spec, and that one builds and details from them.
 
 ## Step 1: Generate references
+Start from real stills: `reference-visual-development`
+gives the shapes, colors and "must have" traits. For a
+map, `map-generation-workflow` also gives the box size
+and the style sheet. Don't choose a new style here.
+
 Make 3 images of ONE asset:
 - Hero image (finished look, 3/4 view)
 - Turnaround (front, side, back)
@@ -32,6 +37,12 @@ Give the images to a vision model with this prompt:
 
 Check the spec: every number present, nothing guessed.
 
+**Depth map (helps with overlapping parts):** also give the
+model a depth picture of the hero image, made with the
+script in `reference-visual-development`. It shows which
+part sits in front and which is set back. It gives order
+only. Sizes come from the turnaround.
+
 ## Step 3: Build from the spec
 Hand the spec to the modeling agent in one prompt. It edits the `.blend` file directly with a Python (`bpy`) script and never uses Blender MCP, even if that server is connected:
 
@@ -48,5 +59,45 @@ Add project limits:
 
 ## Step 4: Verify
 Render front, side, 3/4 and wireframe from the saved `.blend`, with a script and not through Blender MCP. Compare to the hero image and the spec. Send back only targeted fixes, max 3 per round.
+
+Then compare depth: render the build from the hero's
+camera with `depth()` and put it beside the depth picture
+of the hero. Parts that are gray in one and white in the
+other sit too deep or too far out. A front that is all
+one gray is too flat: it needs layers.
+
+```python
+import bpy
+def depth(path, near, far):
+    """Render the scene camera as a depth picture: near = white, far = black. Restores everything."""
+    s, layer = bpy.context.scene, bpy.context.view_layer
+    m = bpy.data.materials.new("depth")
+    m.use_nodes = True
+    n, link = m.node_tree.nodes, m.node_tree.links.new
+    n.clear()
+    cam, scale, glow, out = (n.new("ShaderNode" + t) for t in ("CameraData", "MapRange", "Emission", "OutputMaterial"))
+    for name, v in {"From Min": near, "From Max": far, "To Min": 1, "To Max": 0}.items():
+        scale.inputs[name].default_value = v
+    link(cam.outputs["View Z Depth"], scale.inputs["Value"])
+    link(scale.outputs["Result"], glow.inputs["Color"])
+    link(glow.outputs["Emission"], out.inputs["Surface"])
+    old = layer.material_override, s.view_settings.view_transform, s.render.filepath, s.world
+    layer.material_override, s.view_settings.view_transform, s.render.filepath, s.world = m, "Raw", path, None
+    bpy.ops.render.render(write_still=True)
+    layer.material_override, s.view_settings.view_transform, s.render.filepath, s.world = old
+```
+
+`near` and `far` are distances from the camera, just
+before and just behind the model.
+
+## Step 5: Critic rounds, until it passes
+Your own comparison doesn't count as a pass. Run
+`art-critic-loop` once per model, together with
+`detail-pass-part-modeling` (its section 6 has the views
+and checks), and add one check: `spec`: shape,
+proportions and part counts match the hero image and the
+spec. Hand over only after it passes. A model for a map
+is judged in the map by `map-generation-workflow`, so
+skip this step there.
 
 Hand over one spec sheet per model: labeled exploded diagram on top, turnaround below, spec beside it.

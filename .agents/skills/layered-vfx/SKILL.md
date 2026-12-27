@@ -31,3 +31,11 @@ An effect made as one picture looks flat. Build it from 8 layers, each its own e
 - It fades, it doesn't pop off (layer 7).
 - Nearby surfaces light up (layer 8).
 - Particle count fits the platform budget (phones first on Roblox).
+
+## Critic rounds, until it passes
+The checklist is your own look. Then run `art-critic-loop` and show the effect only after it passes.
+- **References:** 3 to 6 stills of finished effects of the same kind, at least half from the same platform or approved by the person.
+- **Views:** start, peak, middle and fade, on a dark and on a bright background, at the real distance.
+- **Checks to add:** `job`: a still shows what the effect does and how strong it is. `layers`: core, body, dark behind it, contact, debris and light are there, and it fades. `calm`: it doesn't hide the character or the target.
+
+Skill not installed: a fresh subagent that sees only the pictures and references answers these checks with yes or no. Fix, repeat, and let a second one confirm the pass.
