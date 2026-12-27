@@ -14,7 +14,7 @@ doesn't need the code.
 2. Open the shared place, with at least 17 GB of memory free. Output shows `ARENA plugin is there and waits`. Save once: that is the
    backup. Write down its version number.
 3. Edit mode: `workspace:SetAttribute("MechaArena", "build")`. It checks the place, loads all meshes and pictures and compares
-   their sizes, keeps the old arena with its ground in `ServerStorage.ArenaBefore`, writes the ground (12 minutes on 2026-12-25 with everything), builds, and
+   their sizes, keeps the old arena with its ground in `ServerStorage.ArenaBefore`, writes the ground (17 minutes and up to 12.4 GB of memory on 2026-12-26 with everything), builds, and
    compares what stands there with the numbers below. Don't press Play and don't save meanwhile. Wait for one of these lines:
    - `ARENA OK, build`: go on.
    - `ARENA WRONG` with `nothing was changed`: report the lines and stop.
