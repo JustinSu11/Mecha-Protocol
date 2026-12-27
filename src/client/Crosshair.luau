@@ -186,6 +186,8 @@ function Crosshair.start()
 	local readout = group(mark)
 	local meters = { meter(readout, -1), meter(readout, 1) }
 	local percent = Ui.label(readout, "", 13, Ui.fonts.number)
+	-- The signs over the arena's places find it by this name to keep clear of it.
+	percent.Name = "Energy"
 	percent.AnchorPoint = Vector2.new(0, 0.5)
 	percent.Size = UDim2.fromOffset(44, 16)
 	percent.TextXAlignment = Enum.TextXAlignment.Left

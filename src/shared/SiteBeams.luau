@@ -47,8 +47,10 @@ local GAP = 18
 -- one view, critics saw a wall of labels in front of the arena (2026-12-26).
 SiteBeams.NAMED = 3
 -- A sign that went away behind a piece of the fight screen comes back once it is this many pixels clear of it, or it would flicker
--- at the edge. Nothing lies closer to the crosshair than this share of the screen's height: what a pilot aims at stays free.
+-- at the edge. Nothing lies closer to the crosshair's mark than this share of the screen's height: what a pilot aims at stays free.
 local CLEAR, AIM = 8, 0.04
+-- Nor closer to its middle than a finger's width in pixels, or on a phone a sign stands right beside the target.
+local FINGER = 48
 -- A sign that found no free spot stays away for this many seconds. While a mech turned, one without much room blinked up to seven
 -- times (a small phone in Studio, 2026-12-26).
 local REST = 1
@@ -178,8 +180,10 @@ end
 
 -- The piece of the screen that stays free around the crosshair, whose mark is `mark`.
 function SiteBeams.aim(mark: Box, screen: number): Box
-	local more = screen * AIM
-	return { left = mark.left - more, right = mark.right + more, top = mark.top - more, bottom = mark.bottom + more }
+	local x, y = (mark.left + mark.right) / 2, (mark.top + mark.bottom) / 2
+	local wide = math.max((mark.right - mark.left) / 2 + screen * AIM, FINGER)
+	local high = math.max((mark.bottom - mark.top) / 2 + screen * AIM, FINGER)
+	return { left = x - wide, right = x + wide, top = y - high, bottom = y + high }
 end
 
 -- How high on the screen the middle of each sign goes, so that no sign covers another or a piece of the fight screen, and none is cut off
