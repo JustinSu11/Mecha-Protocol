@@ -21,11 +21,16 @@ local PAD_WIDE, RIM = 21, 0.3
 local PULL, SPARK_KEEPS, SCRAP_KEEPS, SLIDES = 36, 0.42, 0.35, 0.58
 -- A spark closer to the view than this doesn't show, in studs.
 local CLOSEST = 13
--- The beam's layers, from the inside out: how wide each is, as a share of the whole, and how bright. The first six are
--- its core.
-local BEAM_WIDTHS = { 0.05, 0.1, 0.16, 0.23, 0.31, 0.4, 1, 2.1 }
-local BEAM_LIGHTS = { 0.35, 0.3, 0.25, 0.18, 0.1, 0.05, 0.75, 0.4 }
-local CORES = 6
+-- The beam's layers, from the inside out: how wide each is, as a share of the whole, how bright, and how white. The first
+-- three are one soft glow each, pulled long, and the others are moving light. Plain strips over each other showed as steps
+-- at its sides in a recording.
+local BEAM_WIDTHS = { 0.9, 1.5, 3, 1, 2.1 }
+local BEAM_LIGHTS = { 1, 0.8, 0.5, 0.75, 0.4 }
+local BEAM_WHITES = { 0.85, 0.6, 0, 0, 0 }
+local GLOWS = 3
+-- The glow is brightest in its middle, which is where the crate opens. It reaches this many times as high as the beam, and
+-- the tallest beam, which goes up to the roof, hardly fades on the way.
+local REACH, ROOF_REACH = 2, 5
 -- A bolt is a trunk of this many pieces, with branches that start at these places of it and have this many pieces each. It
 -- jumps to a new path this often, in seconds. It gets thinner from the crate to its end, and so do its branches.
 local TRUNK, BRANCHES, TWIGS, BOLT_EVERY = 10, { 4, 7 }, 3, 0.1
@@ -120,6 +125,7 @@ function CrateBurst.build(
 	end
 
 	local top, beamTop = spotAt(mouth), spotAt(mouth)
+	local glowTop, glowEnd = spotAt(mouth), spotAt(mouth)
 	local lamp = Instance.new("PointLight")
 	lamp.Color = color
 	lamp.Range = 60
@@ -127,26 +133,29 @@ function CrateBurst.build(
 	lamp.Shadows = not isLight
 	lamp.Parent = top
 
-	-- A bright core inside two wider layers of moving light. The core has no picture, so one alone would end in a hard
-	-- edge. Six thin ones over each other get brighter toward the middle instead.
+	-- A bright core inside a glow, and two layers of moving light. The lower half of the glow is hidden under the deck.
 	local beams: { Beam } = {}
 	if look.beam > 0 then
 		for layer, share in BEAM_WIDTHS do
 			local beam = Instance.new("Beam")
-			beam.Attachment0, beam.Attachment1 = top, beamTop
+			local isGlow = layer <= GLOWS
+			beam.Attachment0 = if isGlow then glowEnd else top
+			beam.Attachment1 = if isGlow then glowTop else beamTop
 			beam.FaceCamera = true
 			beam.Segments = 1
 			beam.LightEmission = 1
 			beam.LightInfluence = 0
-			beam.Color = ColorSequence.new(if layer <= CORES then pale:Lerp(Color3.new(1, 1, 1), 0.6) else color)
-			beam.ZOffset = if layer <= CORES then 0.5 else 0
+			beam.Color = ColorSequence.new(color:Lerp(Color3.new(1, 1, 1), BEAM_WHITES[layer]))
 			beam.Width0 = look.beamWidth * share
-			beam.Width1 = look.beamWidth * share * 1.25
-			if layer > CORES then
+			beam.Width1 = look.beamWidth * share * (if isGlow then 1 else 1.25)
+			if isGlow then
+				beam.Texture = FxImages.Glow
+				beam.TextureMode = Enum.TextureMode.Stretch
+			else
 				beam.Texture = SMOKE_PICTURE
 				beam.TextureMode = Enum.TextureMode.Wrap
 				beam.TextureLength = look.beamWidth * share * 2
-				beam.TextureSpeed = if isStill then 0 else 2.4 / (layer - CORES + 1)
+				beam.TextureSpeed = if isStill then 0 else 2.4 / (layer - GLOWS + 1)
 			end
 			beam.Enabled = false
 			beam.Parent = top
@@ -357,14 +366,17 @@ function CrateBurst.build(
 
 		for layer, beam in beams do
 			beam.Enabled = since >= 0 and glow > 0
-			-- The tallest beam reaches the roof. The others thin out on the way up.
+			-- The tallest beam reaches the roof. The others thin out on the way up, which the glow does by itself.
 			local clear = 1 - BEAM_LIGHTS[layer] * glow * flicker * Celebration.column(times, now)
-			local high = if strength == #Celebration.looks then clear else 1
+			local high = if layer <= GLOWS or strength == #Celebration.looks then clear else 1
 			beam.Transparency = NumberSequence.new(math.clamp(clear, 0, 1), math.clamp(high, 0, 1))
 		end
 		if since >= 0 then
 			local grown = if isStill then 1 else math.min(1, since * 7)
 			beamTop.CFrame = floor.Rotation + root.Position + Vector3.yAxis * (mouth + look.beam * grown)
+			local reach = look.beam * grown * (if strength == #Celebration.looks then ROOF_REACH else REACH)
+			glowTop.CFrame = floor.Rotation + root.Position + Vector3.yAxis * (mouth + reach)
+			glowEnd.CFrame = floor.Rotation + root.Position + Vector3.yAxis * (mouth - reach)
 		end
 		if embers then
 			embers.Enabled = since >= 0 and now < times.ends - 1.2
@@ -430,6 +442,8 @@ function CrateBurst.build(
 		folder:Destroy()
 		top:Destroy()
 		beamTop:Destroy()
+		glowTop:Destroy()
+		glowEnd:Destroy()
 		for _, bolt in bolts do
 			for _, corner in bolt.spots do
 				corner:Destroy()
