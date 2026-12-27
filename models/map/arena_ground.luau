@@ -86,7 +86,8 @@ local ROADS = { [ROAD] = true, [RUT] = true, [PRINT] = true }
 -- takes the kind of a place near it: single cells up to about MIX studs across the border, and the border itself winds by about WIND.
 -- Shadows, footprints and craters keep their shape.
 local LOOSE = { true, true, [DARK] = true, [SECOND] = true, [CRUST] = true, [GRAVEL] = true }
-local MIX, WIND = 84, 56
+-- A map with `smooth` has clear borders instead: a place takes the kind that counts most among the cells around it, and only winds a little.
+local MIX, WIND = if Map.smooth then 0 else 84, if Map.smooth then 36 else 56
 -- How many studs one picture covers. The walls here are up to six mechs high, so the rock is drawn large, and each layer at
 -- another size, or it repeats.
 local STUDS = {
@@ -138,6 +139,27 @@ local SHOWS = {
 		elseif KINDS[SECOND].material == Enum.Material.Snow then "Crust"
 		else "Sand",
 	LeafyGrass = if KINDS[1].material == Enum.Material.LeafyGrass then nil else "Gravel",
+}
+-- Sharper pictures for the maps after The Mechyard (models/map/arenas/pictures.py): ledges, cracks and stones of 5 to 60 studs with
+-- their light painted in, because a normal map does nothing in the shade. Until they're uploaded, these maps have the ones above.
+local SHARP = {
+	Cliff = { 0, 0 },
+	Earth = { 0, 0 },
+	Snow = { 0, 0 },
+	Meadow = { 0, 0 },
+}
+-- Which of them a material shows there, and how many studs one covers. No two kinds of rock are alike in size, so their layers
+-- don't line up.
+local SHARPER = {
+	Rock = { "Cliff", 240 },
+	Slate = { "Cliff", 208 },
+	Basalt = { "Cliff", 224 },
+	Limestone = { "Cliff", 232 },
+	Sand = { "Earth", 240 },
+	Ground = { "Earth", 290 },
+	Snow = { if KINDS[1].material == Enum.Material.Snow then "Snow" else "Earth", 260 },
+	Grass = { "Meadow", 220 },
+	LeafyGrass = { if KINDS[1].material == Enum.Material.LeafyGrass then "Meadow" else "Earth", 240 },
 }
 -- The yard's own dirt (models/map/arena_materials.luau): color, normal and roughness.
 local DIRT = { 138594951876413, 116356885889742, 77770858762318 }
@@ -494,6 +516,23 @@ local function mixed(x, z, kind)
 	local east = math.noise(x * 0.71, z * 0.71, 3.5) * MIX + math.noise(across / 60, along / 60, 1.5) * WIND
 	local south = math.noise(x * 0.71, z * 0.71, 7.5) * MIX + math.noise(across / 60, along / 60, 5.5) * WIND
 	local last = Map.side - 1
+	if Map.smooth then
+		local a, b = (across + east) / Map.step - 0.5, (along + south) / Map.step - 0.5
+		local shares, near, most = {}, kind, 0
+		for i = 0, 3 do
+			for j = 0, 3 do
+				local column, row = math.floor(a) - 1 + i, math.floor(b) - 1 + j
+				local at = (last - math.clamp(row, 0, last)) * Map.side + math.clamp(column, 0, last)
+				local name = buffer.readu8(kinds, at) + 1
+				local share = math.max(2 - math.abs(column - a), 0) * math.max(2 - math.abs(row - b), 0)
+				shares[name] = (shares[name] or 0) + share
+				if shares[name] > most then
+					near, most = name, shares[name]
+				end
+			end
+		end
+		return if LOOSE[near] then near else kind
+	end
 	local column = math.clamp((across + east) // Map.step, 0, last)
 	local row = math.clamp((along + south) // Map.step, 0, last)
 	local near = buffer.readu8(kinds, (last - row) * Map.side + column) + 1
@@ -1008,6 +1047,47 @@ local function textures()
 		variant.StudsPerTile = STUDS[name]
 		MaterialService:SetBaseMaterialOverride(material, variant.Name)
 	end
+	for name, look in if Map.kinds then SHARPER else {} do
+		local picture = SHARP[look[1]]
+		if picture[1] == 0 then
+			continue
+		end
+		local material = (Enum.Material :: any)[name]
+		local variant = MaterialService:FindFirstChild(`YardTerrain{name}`)
+		if not variant then
+			variant = Instance.new("MaterialVariant")
+			variant.Name, variant.BaseMaterial, variant.Parent = `YardTerrain{name}`, material, MaterialService
+		end
+		-- Layers stay level only if the picture isn't turned from tile to tile.
+		variant.MaterialPattern = if look[1] == "Cliff"
+			then Enum.MaterialPattern.Regular
+			else Enum.MaterialPattern.Organic
+		variant.ColorMap, variant.NormalMap = `rbxassetid://{picture[1]}`, `rbxassetid://{picture[2]}`
+		variant.RoughnessMap = `rbxassetid://{DIRT[3]}`
+		variant.StudsPerTile = look[2]
+		MaterialService:SetBaseMaterialOverride(material, variant.Name)
+	end
+end
+
+-- The pictures that only one map has, after textures(): Map.pictures has for each material the IDs of its color and its normal map, and how
+-- many studs they cover.
+local function own()
+	for name, look in Map.pictures or {} do
+		local material = (Enum.Material :: any)[name]
+		local variant = MaterialService:FindFirstChild(`YardTerrain{name}`)
+		if not variant then
+			variant = Instance.new("MaterialVariant")
+			variant.Name, variant.BaseMaterial = `YardTerrain{name}`, material
+			variant.Parent = MaterialService
+		end
+		-- "Organic" turns and mixes the picture, which took the cracks out of the salt and the tracks off the roads.
+		variant.MaterialPattern = Enum.MaterialPattern.Regular
+		variant.AlphaMode = Enum.AlphaMode.Opaque
+		variant.ColorMap, variant.NormalMap = `rbxassetid://{look.color}`, `rbxassetid://{look.normal}`
+		variant.RoughnessMap = `rbxassetid://{DIRT[3]}`
+		variant.StudsPerTile = look.studs
+		MaterialService:SetBaseMaterialOverride(material, variant.Name)
+	end
 end
 
 -- A lift and the shaft under it.
@@ -1049,6 +1129,7 @@ function Ground.write(yard, most)
 		terrain:SetMaterialColor(kind.material, kind.color)
 	end
 	textures()
+	own()
 	local solid, hung = buffer.create(SIDE * SIDE * 2), {}
 	squares(function(x, z)
 		local low, high, inside = math.huge, -math.huge, 0
@@ -1128,6 +1209,12 @@ function Ground.write(yard, most)
 			local isStep = over > 20 and over < 80
 			local calm, isBare = isCalm(x + a - 1, z + b - 1)
 			local isPale = look == ROCK and steep < CELL * 0.35 and not isStep and not isBare
+			-- The heather of Old Fairground and the moss of The Crevasse lie as one cloak on wide tops, never as spots on ledges and in cracks.
+			if isPale and (Map.id == "Fairground" or Map.id == "Crevasse") then
+				for _, step in { 6, -6, 6 * wide, -6 * wide, 3, -3, 3 * wide, -3 * wide } do
+					isPale = isPale and math.abs(all[here + step] - height) < CELL * 1.5
+				end
+			end
 			local pale = if isPale then full - 1 else math.huge
 			local last = cells - full
 			local skin = if look == ROCK then math.huge else full + 1 - SKIN
