@@ -14,9 +14,11 @@ test it: `lune run tmp-dry-dock/try.luau <MechaDryDock.rbxmx>`.
 3. In Edit: `workspace:SetAttribute("MechaArenaCopy", true)`, then `workspace:SetAttribute("MechaDryDock", "build")`. It loads every mesh and picture
    first. `DRYDOCK WRONG` with `nothing was changed`: report the lines and stop. Any other `WRONG`: close without saving and report.
 4. `DRYDOCK OK, build`: take the attribute `MechaArenaCopy` away and save to the same local file. Write down its size: Roblox takes places up to 100 MB, and the code still has to fit in.
-5. **Look at the ground first.** Its real pictures were never seen before: in the trial, thin sheets stood in for them. Take the eleven views of
-   `tmp-map-look/PICTURES.md` and compare them with `arena-maps/to-8/shots15`. Sand, salt, roads and cliffs should have the same brightness. The
-   color of each material stands in `tmp-dry-dock/land/Map.luau`, and the light grows with its square: a ground that is 20% too bright needs a
-   color with 0.9 of the linear value.
-6. Play once with bots: lifts, the first fight, a new roll of the places, back to the hangar. No red error names our scripts. Write down the frames
+   **Nothing after this step may be saved into that file.**
+5. **Look at the ground.** Its real pictures were never seen in Roblox before: in the trial, thin sheets stood in for them. Quality level 21, no panels, no grid. For each of
+   `lift24`, `place`, `hero`, `air`, `lift0`, `lift4`, `lift8`, `lift12`, `lift16`, `lift20`, `lift28`: `workspace:SetAttribute("MechaDryDock", "view <name>")`, wait for
+   `DRYDOCK OK`, then a picture of the view alone, 1600 x 900, as `dry_dock-<name>.jpg`. There are no mechs in them, and the lids of the lifts lie on their places. Then
+   `hero` again at 1920 x 1080 as PNG, without signs, for the loading picture. Push all of them to `tmp/dry-dock-place-look`, and don't judge the colors.
+   Studio may have to stay open for a second round: the colors of the ground can be tried with `workspace.Terrain:SetMaterialColor`.
+6. Later, when the version thread has put the code in: play once with bots: lifts, the first fight, a new roll of the places, back to the hangar. No red error names our scripts. Write down the frames
    per second beside those of the first arena: this map has about 230 more detailed boulders.

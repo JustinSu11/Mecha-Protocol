@@ -5,11 +5,14 @@
 -- "build"  loads every mesh and picture first and changes nothing if one is missing. Then it takes the first arena away, builds Dry
 --          Dock in the same spot and checks it
 -- "check"  only checks what stands there
+-- "view <name>"  puts the camera and the game's sunny sky up for one of the pictures in views.luau. Only after the file is saved: the
+--          sky must not get into it.
 -- Every run ends with a line DRYDOCK OK or DRYDOCK WRONG.
 local AssetService = game:GetService("AssetService")
 local CollectionService = game:GetService("CollectionService")
 local ContentProvider = game:GetService("ContentProvider")
 local HttpService = game:GetService("HttpService")
+local Lighting = game:GetService("Lighting")
 local MaterialService = game:GetService("MaterialService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -368,7 +371,68 @@ local function build()
 	return check()
 end
 
-local STEPS = { build = build, check = check }
+local function light()
+	local Skies = tool("Skies")
+	local sky = Skies.list.Clear
+	local clouds = Workspace.Terrain:FindFirstChildOfClass("Clouds") or Instance.new("Clouds")
+	clouds.Cover, clouds.Density, clouds.Color = sky.clouds.cover, sky.clouds.density, sky.clouds.color
+	clouds.Enabled = true
+	clouds.Parent = Workspace.Terrain
+	for _, effect in Lighting:GetChildren() do
+		if effect:IsA("PostEffect") then
+			effect.Enabled = false
+		elseif effect:IsA("Atmosphere") or effect:IsA("Sky") then
+			effect:Destroy()
+		end
+	end
+	Instance.new("Sky").Parent = Lighting
+	local air = Instance.new("Atmosphere")
+	air.Density, air.Haze, air.Glare = sky.air.density, sky.air.haze, sky.air.glare
+	air.Color, air.Decay = sky.air.color, sky.air.decay
+	air.Parent = Lighting
+	local grade = Lighting:FindFirstChild("LookGrade") or Instance.new("ColorCorrectionEffect")
+	grade.Name, grade.Enabled = "LookGrade", true
+	grade.Contrast, grade.Saturation, grade.TintColor = sky.grade.contrast, sky.grade.saturation, sky.grade.tint
+	grade.Parent = Lighting
+	Lighting.ClockTime, Lighting.Brightness = sky.clock, sky.sun
+	Lighting.GeographicLatitude = Skies.LATITUDE
+	Lighting.Ambient, Lighting.OutdoorAmbient = sky.ambient, sky.outdoors
+	Lighting.ExposureCompensation = Skies.EXPOSURE
+	Lighting.EnvironmentDiffuseScale, Lighting.EnvironmentSpecularScale = Skies.DIFFUSE, Skies.SPECULAR
+end
+
+-- The camera as in the pictures of the trial, with the haze that the game has. The trial had more of it.
+local function view(name)
+	local plan = tool("views").views[name]
+	if not plan then
+		return { `there is no view {name}` }
+	end
+	light()
+	local middle = Workspace.SoloYard.Arena:GetAttribute("Middle")
+	local from = middle + V(plan.at[1], plan.high or 0, plan.at[2])
+	if not plan.high then
+		local only = RaycastParams.new()
+		only.FilterType, only.IgnoreWater = Enum.RaycastFilterType.Include, true
+		only.FilterDescendantsInstances = { Workspace.Terrain }
+		local hit = Workspace:Raycast(from + V(0, SKY, 0), V(0, FLOOR - SKY, 0), only)
+		if not hit then
+			return { "there is no ground under the camera" }
+		end
+		from = hit.Position + V(0, plan.up, 0)
+	end
+	local turned, tip = math.rad(plan.turned), math.rad(plan.tip)
+	local way = V(math.cos(turned) * math.cos(tip), math.sin(tip), -math.sin(turned) * math.cos(tip))
+	local camera = Workspace.CurrentCamera
+	local size = camera.ViewportSize
+	camera.CameraType = Enum.CameraType.Scriptable
+	camera.FieldOfView = math.deg(2 * math.atan(math.tan(math.rad(plan.wide / 2)) * size.Y / size.X))
+	camera.CFrame = CFrame.lookAt(from, from + way * 100)
+	camera.Focus = CFrame.new(from + way * 100)
+	task.wait(6)
+	return {}
+end
+
+local STEPS = { build = build, check = check, view = view }
 local busy = false
 Workspace:GetAttributeChangedSignal("MechaDryDock"):Connect(function()
 	local name = Workspace:GetAttribute("MechaDryDock")
@@ -377,15 +441,16 @@ Workspace:GetAttributeChangedSignal("MechaDryDock"):Connect(function()
 		return
 	end
 	Workspace:SetAttribute("MechaDryDock", nil)
-	if busy or not STEPS[name] then
+	local step, about = table.unpack(string.split(name, " "))
+	if busy or not STEPS[step] then
 		print(`DRYDOCK WRONG, {name}: {if busy then "another step still runs" else "no such step"}`)
 		return
 	end
 	busy = true
 	local began = os.clock()
-	local ok, wrong = xpcall(STEPS[name], function(problem)
+	local ok, wrong = xpcall(STEPS[step], function(problem)
 		return `{problem}\n{debug.traceback()}`
-	end)
+	end, about)
 	wrong = if ok then wrong else { wrong }
 	busy = false
 	local seconds = math.round(os.clock() - began)

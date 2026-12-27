@@ -38,7 +38,7 @@ local function pivot(model)
 end
 -- Lune keeps the Position of a part apart from its CFrame, so the scripts read and write the CFrame here.
 local function patched(source)
-	source = string.gsub(source, "%.Parent = MaterialService\n", ".Parent = MaterialService.Folder\n") source = string.gsub(source, "%.Parent = Lighting", ".Parent = Lighting.Folder") source = string.gsub(source, "%.Parent = workspace\n", ".Parent = workspace.Folder\n") source = string.gsub(source, "%.Parent = workspace%.Terrain", ".Parent = workspace.Folder")
+	source = string.gsub(source, "%.Parent = MaterialService\n", ".Parent = MaterialService.Folder\n") source = string.gsub(source, "%.Parent = Lighting", ".Parent = Lighting.Folder") source = string.gsub(source, "%.Parent = workspace\n", ".Parent = workspace.Folder\n") source = string.gsub(source, "%.Parent = Workspace%.Terrain", ".Parent = Workspace.Folder")
 	for _, name in { "part", "mark" } do
 		source =
 			string.gsub(source, `(\n%s*){name}%.Position = ([^\n]+)`, `%1{name}.CFrame = {name}.CFrame.Rotation + (%2)`)
@@ -394,6 +394,8 @@ end
 make("Folder", "Landmarks", arena)
 make("Folder", "Layout", arena)
 make("Folder", "Trails", kit)
+local camera = { ViewportSize = roblox.Vector2.new(1600, 900) }
+getmetatable(Workspace).__index = (function(old) return function(t, name) if name == "CurrentCamera" then return camera end return old(t, name) end end)(getmetatable(Workspace).__index)
 luau.load(patched(plugin.Main.Source), { debugName = "Main", environment = environment })()
 local function run(step)
 	root:SetAttribute("MechaDryDock", step)
@@ -447,6 +449,11 @@ for _, parent in { root, storage } do
 		end
 	end
 end
+for name in load(plugin.views).views do
+	local seen = run("view " .. name)
+	assert(string.find(seen, "OK"), seen)
+end
+assert(string.find(run("view nothing"), "WRONG"), "an unknown view passes")
 local unused = {}
 for _, name in names do
 	if not asked[name] then

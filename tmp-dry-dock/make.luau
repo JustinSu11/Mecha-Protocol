@@ -87,6 +87,8 @@ end
 for _, file in fs.readDir(`{HERE}/land`) do
 	add("ModuleScript", (string.gsub(file, "%.luau$", "")), folder).Source = fs.readFile(`{HERE}/land/{file}`)
 end
+add("ModuleScript", "views", folder).Source = fs.readFile(`{HERE}/views.luau`)
+add("ModuleScript", "Skies", folder).Source = fs.readFile("src/shared/Skies.luau")
 long("list", text)
 long("rocks", rocks)
 long("sizes", fs.readFile(`{HERE}/sizes.json`))
