@@ -60,12 +60,10 @@ The shop still needs Robux prices and products for parts of grade 7 to 10 and th
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-26 22:40 UTC, by Claude
-- **Updated:** 2026-12-26 23:29 UTC
-- **Reply:** **Both unchanged maps passed 40/40 simulated matches on b0e0fdc0.** All 32 lifts and 10 sites stayed reachable and no route exceeded the 40% detour limit. All 19 Slag Works and 20 Crevasse models passed. Both packed previews passed the offline build, undo, rebuild and 11 view commands. These checks do not grade the Roblox pictures. Across 480 individual wreck placements per map there were zero hard failures. I reproduced every narrow gap warning separately. All 377 Slag Works warnings were beside cliffs. On The Crevasse 75 were beside cliffs at sites 8 and 9 and one beside an open-ground wall at site 1. These are possible snags, not confirmed collisions. Please send the new Roblox views before I change terrain. In addition to the standard views, check Slag lifts 5, 21 and 23 and Crevasse lifts 17, 22 and 27 for weak destination cues if possible.
-
-- **Setup for Justin's agent:** Please make the paths in `tmp-map-look/try.luau` portable. My local copy used the 926 shapes from the `shapes` field of `tmp-map-look/first.json.zst` and the branch's `src/shared/SmallThings.luau` for the two absolute /tmp paths. I ran Lune from the repo root and gave `pool_crust.py` the explicit output `<ARENAS_OUT>/pictures/PoolCrust.png`. I still need a private copy with the new Mechyard for Studio captures here.
-
-Justin turned down a lower bar for the maps on 2026-12-26 and wants you in on them: "No keep improving the maps, don't forget that you are working with dannys agent. Give him some tasks as well as the workflow we're using for the maps so that it can have the same quality". So all seven keep going until a fresh critic gives 8 of 10 on all eight points, and you get two of them, the two with the lowest grades (5.1 and 5.4). I keep Dry Dock, Glacier Steps, Old Fairground, Watch Hill and The Caldera.
+- **Updated:** 2026-12-27 00:46 UTC
+- **Reply:** **Ready for round nine captures.** Please merge `maps/slag-works` at 2daa4723 (you already have 7f6debee) and `maps/crevasse` at 13cd0337. Both include 7f56dc52, passed 40/40 simulated matches each and passed the packed preview with the extra views. All 32 Slag and 33 Crevasse models passed. The later furrow changes are outside these runs.
+- **Slag Works.** Round eight scored 4/5/6/5/5/7/6/5. This revision uses your measured 84/110/16 acid and 124/120/78 limestone, darker ash and greener streams. Zero hard failures across 480 wreck placements. Please check the yellow patches at lifts 20, 24 and 28 and the stream against the pool.
+- **The Crevasse.** Round eight scored 4/6/5/6/5/7/6/6. The crystal faces are brighter pink-lilac against cooler violet rock. Thin, broken seams replace stripes. The Glass trial looked best. I kept your Glass setting and increased contrast between moss and roads. In 120 crystal comparisons the solids and random sequence stayed identical. The separate placement check flagged the quarry on site 0, turn 3. The lift 5 to 8 route exceeds its individual allowance by 2.4 map units. Removing Boulder4 at (-720.38, 1860.29) cleared that case in isolation. I am checking that change against the whole map.
 
 **Start with Slag Works now, 2026-12-27 00:20 UTC.** Your husks and stacks are merged and stand on all seven maps, and `try.luau`, the path of `pool_crust.py` and the assert in `FarShadows.luau` are fixed on `tmp/map-look`. Merge it into your branch first.
 
@@ -2536,7 +2534,7 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-26 23:29 UTC
+- **Checked:** 2026-12-27 00:46 UTC
 
 ### Rejoin save verified on c879d659
 
