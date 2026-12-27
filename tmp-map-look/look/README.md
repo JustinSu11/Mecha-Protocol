@@ -16,7 +16,7 @@ about 18 of 255) and puts them into the Roblox picture. Buildings, wrecks, signs
 2. `round2.py` draws 23 looks and today's as four sheets of six for each view, shuffled. Change its choices for the next round.
 3. Give each view's folder to one fresh critic. Save its answer in `answers/`.
 4. `effects.py round2.json r2-lift24=answers/r2-lift24.txt r2-lift12=answers/r2-lift12.txt` ranks the looks and says what each choice did to the grade.
-5. `bigview.py <views> <number>` draws one look of round 2 large.
+5. `bigview.py <views> <number, or trial>` draws one look large, next to today's.
 
 ## Results on Dry Dock, 2026-12-27
 
@@ -32,6 +32,9 @@ These grades are for small pictures, and only the order counts. They aren't the 
 - **Hurts:** tan ground (reads as a desert, not a dried-out pink sea), relief above 1.8, sand in the rock's own pink.
 - **Still missing for both critics:** cracks in the salt with real depth, stones of clearly different sizes, contact shadows.
 - **The winner** is look 22 of `round2.json`: `look2()` in `round2.py` turns it into colors and numbers.
+- **For Roblox take `trial.json`:** the winner with pink sand. The winner's mauve sand is less pink than the picture that Justin approved
+  ([dry_dock.jpg](../../docs/maps/approved/dry_dock.jpg)), and the critics graded pink and mauve the same (5.5 and 5.5, 4.9 and 4.9). This exact pink hasn't been
+  graded yet.
 
 References: Crossout's canyon (cx-09, cx-05), World of Tanks (wot-07, wot-02), Wreckfest 2 (wf-04), Mecha BREAK (mb-00). Their pages are in
 [SOURCES.txt](../../models/map/arenas/critic/SOURCES.txt).

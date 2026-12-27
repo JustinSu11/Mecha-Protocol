@@ -20,7 +20,7 @@ round1.F = F = dict(
     varnish=(0.15, 0.6),
     grain=(0.12, 0.26),
 )
-SAND = dict(rose=("#8c595f", "#7a4a53"), pink=("#a05c68", "#8c4a58"), mauve=("#7f5762", "#6b4654"))
+SAND = dict(rose=("#8c595f", "#7a4a53"), pink=("#a05c68", "#8c4a58"), mauve=("#7f5762", "#6b4654"), approved=("#c06a80", "#a95a72"))
 PAL["salmon"] = ("#dd9480", "#c4705f", "#f2cdb4")
 
 
