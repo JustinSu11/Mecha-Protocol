@@ -1,0 +1,16 @@
+dry_dock.FarContainerYard
+dry_dock.FarPowerPlant
+dry_dock.FarTankFarm
+dry_dock.FarCrushedCars
+dry_dock.FarQuarry
+dry_dock.FarTown
+dry_dock.FarHarbor
+dry_dock.FarBuildingSite
+dry_dock.FarRefinery
+dry_dock.FarAntennas
+dry_dock.FarRobotWreck
+dry_dock.FarTrainWreck
+dry_dock.FarGround
+dry_dock.FarLandmarks
+dry_dock.FarTrees
+dry_dock.FarEdge
