@@ -8,6 +8,8 @@ r("    for piece, M in waiting:\n        put(piece, M)\n", """    for name in li
         own = LANDMARK_NAME if name == MAP else name
         if isinstance(name, str) and os.path.exists(f"{PAINTED}/{own}.npz"):
             PIECES[name][:] = [(painted_mesh(own), Matrix())]
+        if name == "ScrapHeap" and os.path.exists(f"{PAINTED}/CarHillLow.npz"):  # two of the stacks, as giants.py places them
+            PIECES[name][:] = [(painted_mesh(old), Matrix.Translation((x / W.GROW, -z / W.GROW, 0)) @ Matrix.Rotation(math.radians(turned), 4, "Z")) for old, x, z, turned in (("CarHillHigh", -66, 12, 8), ("CarHillLow", 96, -34, -24))]
     for piece, M in waiting:
         put(piece, M)
 """)
@@ -23,9 +25,12 @@ r('''    image = bpy.data.images.load(f"{folders.OUT}/pictures/Ground{name}.png"
     studs = {"calm": 160, "rough": 160, "cliff": 240}.get(tile, studs)
     image = bpy.data.images.load(f"{TILES}/{tile}.png" if tile else f"{folders.OUT}/pictures/Ground{name}.png", check_existing=True)''')
 r('''    return k.mul(tiled(k, name + "Height", studs), studs / W.GROW / ground_textures.DEEP)''', '''    return k.mul(tiled(k, name + "Height", studs), 0.0)''')
+r("""            PIECES["rock:" + name] = mesh  # apart""", """            if os.path.exists(f"{PAINTED}/{name}.npz"):
+                mesh = painted_mesh(name)
+            PIECES["rock:" + name] = mesh  # apart""")
 r('scene.render.filepath = f"{OUT}/{v}.jpg"', 'scene.render.filepath = f"{PAINTED}/{MAP}-{v}.jpg"')
 
-LANDMARK_NAME = {"dry_dock": "NeedlesEye"}.get(sys.argv[1]); LOOKED = LOOK["ground"]
+LANDMARK_NAME = {"dry_dock": "NeedlesEye"}.get(sys.argv[1]); LOOKED = LOOK["ground"]; LOOKED["Snow"]["color"] = "#947673"  # this renderer shows snow without the shade of a picture
 head = f"PAINTED, TILES, LOOKED, LANDMARK_NAME = {PAINTED!r}, {TILES!r}, {LOOKED!r}, {LANDMARK_NAME!r}\n"
 import subprocess
 own = os.path.join(PAINTED, "_scene.py"); s = s.replace('import folders\n', 'import sys\nsys.path.insert(0, ' + repr(A) + ')\nimport folders\n' + head, 1); open(own, "w").write(s); sys.exit(subprocess.call([sys.executable, "-W", "ignore", own, *sys.argv[1:]]))

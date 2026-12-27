@@ -960,7 +960,7 @@ COLORS = {
         "snow": "#c99be4",
         "leaves": _crystal,
     },
-    "coral": {"rib": "#b08e7c", "rust": "#8c5a50", "leaves": _coral},
+    "coral": {"rib": "#cfae98", "rust": "#bd7a62", "leaves": _coral},
 }
 
 
