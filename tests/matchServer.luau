@@ -31,8 +31,10 @@ local clock = 1800000000
 local maps: { [string]: { [string]: any } } = {}
 local dataStores: any = nil
 local areStoresDown = false
--- The attribute MatchServers on Workspace.
-local isSwitchedOn = true
+-- The attribute MatchServers on Workspace: true, false or not there. And what Roblox does when it is asked for the places
+-- of the game: answer or throw.
+local isSwitchedOn: boolean? = true
+local placeList = "work"
 -- The places of the arena maps that have one of their own, and the attribute Bracket in the hangar's place.
 local places: { [string]: number } = {}
 local bracket: string? = nil
@@ -365,13 +367,29 @@ local function open(name: string, privateId: string, place: number?): any
 	world.services.ServerStorage = {}
 	world.load("shared/GameConfig").Levels[level].placeId = PLACE
 	local Maps = world.load("shared/Maps")
-	local list = {}
-	for _, map in Maps.list do
-		map = table.clone(map)
-		map.place = places[map.id] or 0
-		table.insert(list, map)
-	end
-	Maps.list = list
+	world.services.AssetService = {
+		GetGamePlacesAsync = function()
+			if placeList == "throw" then
+				error("The places can't be read")
+			end
+			-- One place on each page, the hangar's first.
+			local entries: { any } = { { Name = "Mecha Protocol", PlaceId = PLACE } }
+			for _, map in Maps.list do
+				if places[map.id] then
+					table.insert(entries, { Name = map.name, PlaceId = places[map.id] })
+				end
+			end
+			local page: any = { at = 1, IsFinished = #entries == 1 }
+			function page.GetCurrentPage()
+				return { entries[page.at] }
+			end
+			function page.AdvanceToNextPageAsync()
+				page.at += 1
+				page.IsFinished = page.at == #entries
+			end
+			return page
+		end,
+	}
 	dataStores = dataStores or world.services.DataStoreService
 	world.services.DataStoreService = dataStores
 	world.services.MemoryStoreService = {
@@ -400,6 +418,8 @@ local function open(name: string, privateId: string, place: number?): any
 			table.insert(teleportCalls, { from = name, to = options.ReservedServerId, count = #group })
 			if teleports == "throw" then
 				error("Teleports are down")
+			elseif teleports == "never" then
+				return
 			end
 			for _, player in group do
 				assert(player.Parent, "Sent someone who had left")
@@ -1186,7 +1206,8 @@ do
 	end)
 end
 
--- A reserved server without a match, such as the one of the admins' move test, is a hangar like any other.
+-- A reserved server without a match, such as the one of the admins' move test, is a hangar like any other. It runs its
+-- matches itself, so nobody goes in circles if Roblox gives the servers other ids than we asked for.
 do
 	start(1)
 	local server = open("test", "test")
@@ -1198,7 +1219,7 @@ do
 	passUntil("a match", 60, function()
 		return isArmed(101)
 	end)
-	assert(not isIn(101, server))
+	assert(isIn(101, server))
 end
 
 -- A server boost that someone bought in the hangar pays in the match.
@@ -1404,6 +1425,57 @@ for count, finished in { { "Mechyard" }, { "Mechyard", "DryDock" } } do
 	end)
 	assert(isIn(171, hangar))
 	table.clear(places)
+end
+
+-- Nobody has to switch anything on: once Dry Dock's place is published, it takes turns with The Mechyard. Until then, or if
+-- Roblox doesn't tell the places, FIGHT works on the hangar server and nobody is sent anywhere.
+for _, case in { "published", "not yet", "unknown" } do
+	isSwitchedOn = nil
+	if case ~= "not yet" then
+		giveEach(2)
+	end
+	placeList = if case == "unknown" then "throw" else "work"
+	local hangar = start(1)[1]
+	pass(3)
+	arrive(hangar, 181)
+	local played: { [string]: number } = {}
+	for _ = 1, 4 do
+		assert(press(181))
+		passUntil("the fight", 90, function()
+			return isArmed(181)
+		end)
+		local server = (where(181))
+		local map = assert(mapOf(server.place))
+		played[map] = (played[map] or 0) + 1
+		assert((server == hangar) == (case ~= "published"), `{case}: the match runs on the wrong server`)
+		destroy(181)
+		pass(1)
+	end
+	if case == "published" then
+		assert(played.Mechyard == 2 and played.DryDock == 2, "The two maps don't take turns")
+	else
+		assert(played.Mechyard == 4 and #teleportCalls == 0, `{case}: someone was sent away`)
+	end
+	table.clear(places)
+	isSwitchedOn, placeList = true, "work"
+end
+
+-- A move that Roblox accepts but never does: the match runs beside the hangar, soon enough that nobody thinks they are stuck.
+-- That is 20 seconds of looking for a match, 45 for the move and 20 for the match on this server, and a little for the lift.
+do
+	isSwitchedOn = nil
+	giveEach(2)
+	local hangar = start(1)[1]
+	arrive(hangar, 191)
+	teleports = "never"
+	assert(press(191))
+	local took = passUntil("a match on the hangar server", 120, function()
+		return isArmed(191)
+	end)
+	assert(isIn(191, hangar), "The match isn't on the hangar server")
+	assert(#teleportCalls > 0 and took <= 100, `It took {took} seconds`)
+	table.clear(places)
+	isSwitchedOn, teleports = true, "work"
 end
 
 -- Switched off, FIGHT works on the hangar server as it always did.

@@ -144,7 +144,9 @@ local function server(ownMap: any?): any
 						return if ownMap and place == ownMap.place then ownMap else nil
 					end,
 					on = function(place: number)
-						return if ownMap and place == ownMap.place then ownMap else { id = "Mechyard", place = 0 }
+						return if place == PLACE
+							then { id = "Mechyard", place = 0 }
+							else { id = "Glacier", place = place }
 					end,
 				},
 			},
@@ -357,7 +359,7 @@ for problem, isThrown in { no = true, Failure = false } do
 	world.isLeaving = isThrown
 	world.throws = if isThrown then { problem } else {}
 	world.send({ anna }, "match-1", START, 200)
-	assert(anna.attributes.MovingTo == 200, "The loading screen doesn't know the map")
+	assert(anna.attributes.MovingTo == "Glacier", "The loading screen doesn't know the map")
 	world.pass(2.5)
 	if not isThrown then
 		world.isLeaving = true
@@ -487,6 +489,15 @@ assert(world.stayed and #world.stayed == 0, "Someone who is moving was taken twi
 world.stayed = nil
 world.pass(5)
 assert(anna.attributes.Moving == nil and #world.tookBack == 1, "Still waiting after 45 seconds")
+
+-- Tries that fail don't add up: 45 seconds after the first one the player is back, however busy Roblox is.
+world = server()
+anna = world.player(1)
+world.throws = { "Flooded", "Flooded", "Flooded", "Flooded", "Flooded" }
+world.send({ anna }, "match-1")
+world.pass(2.5 + 45)
+assert(world.stayed and world.stayed[1] == anna and #world.tookBack == 1, "Kept waiting longer than 45 seconds")
+assert(#world.calls >= 3, "Gave up too early")
 
 -- A boost goes along only for those who have one.
 world = server()

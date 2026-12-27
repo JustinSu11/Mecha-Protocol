@@ -285,7 +285,7 @@ Justin asked on 2026-12-25 for "content for loading screens", "both on load into
 
 #### Matches on their own servers
 
-Justin chose this on 2026-12-24 after reading [what match servers do to the loop](https://claude.ai/artifact/6Yv8YeCzSMhyf6v7Zk4rJY): every match gets its own server, filled with players from all hangar servers. **It is switched off** until we measured in the published game how long the move takes: good is 20 seconds or less in 9 of 10 tries, from the end of the countdown to moving in the arena, and over 40 seconds it isn't worth it. The attribute `MatchServers` = true on Workspace switches it on. The place of an arena map needs no attribute, because it is only for matches. It never runs in Studio, in a private server or on a map with airlocks. There, FIGHT works as described above. `tests/matchServer.luau` plays whole matches across several servers.
+Justin chose this on 2026-12-24 after reading [what match servers do to the loop](https://claude.ai/artifact/6Yv8YeCzSMhyf6v7Zk4rJY): every match gets its own server, filled with players from all hangar servers. **It switches itself on once Dry Dock's place is published,** because Justin decided on 2026-12-27 to put that map in, publish it and test it then: "No don't leave it out, we can put it in and I'll publish it then you can test it". The move still has to be measured there: good is 20 seconds or less in 9 of 10 tries, from the end of the countdown to moving in the arena, and over 40 seconds it isn't worth it. While The Mechyard is the only map, or if a server can't find out within 8 seconds which maps have a place, FIGHT works on the hangar server as described above (Claude's choice). The attribute `MatchServers` = false on Workspace keeps it off, and true has it on with one map too. It never runs in Studio, in a private server or on a map with airlocks. There, FIGHT works as described above. `tests/matchServer.luau` plays whole matches across several servers.
 
 What that page promises:
 
@@ -293,7 +293,7 @@ What that page promises:
 - **The loading screen lasts as long as the move** ([on the way back](screens/ten/loading-back.jpg)). It shows our own picture instead of Roblox's. Then the lift goes up as always.
 - **Whoever is out** goes back to a hangar server, or presses FIGHT AGAIN at once. FIGHT AGAIN goes straight from one match into the next, with one loading screen.
 - **Squads always travel together.**
-- **If the move fails 5 times,** the match runs on the hangar server, the way FIGHT works without match servers.
+- **If the move fails 5 times,** the match runs on the hangar server, the way FIGHT works without match servers. The same if a player is still there 45 seconds after the first try, however often it failed until then (Claude's choice).
 
 The rest is Claude's choice:
 
@@ -309,7 +309,7 @@ The rest is Claude's choice:
 
 *The map*
 
-- Each arena map is a Roblox place of its own, listed in `src/shared/Maps.luau`. Only The Mechyard isn't: it stands beside the hangar, so its matches run on servers of the hangar's place. A new match gets the map its players haven't been on for the longest time, before anyone moves. Someone who plays alone gets all 8 before one comes back.
+- Each arena map is a Roblox place of its own, listed in `src/shared/Maps.luau`. A server finds it by its name, so the place has to be called exactly as in that list, such as `Dry Dock`. Only The Mechyard isn't: it stands beside the hangar, so its matches run on servers of the hangar's place. A new match gets the map its players haven't been on for the longest time, before anyone moves. Someone who plays alone gets all 8 before one comes back.
 - The game remembers each player's last 7 maps for a day after their last match, outside their save.
 - Whoever comes late gets the map of the match they join, so for them a map can come back earlier. Getting into a fight fast counts more.
 - A match can only be on a finished map: The Mechyard, and those that have their place. So new maps can come one by one, each in an update of its own. If a map's place can't be reached, the match runs on the hangar server, as with every move that fails.

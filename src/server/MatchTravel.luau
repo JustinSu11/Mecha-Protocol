@@ -23,8 +23,8 @@ local SCREENS_FOR = 1.5
 local TRIES = 5
 local AGAIN_AFTER = 1
 local FLOODED_AFTER = 15
--- A teleport that was accepted but hasn't taken the player away after this long has failed.
-local GONE_WITHIN = 45
+-- Whoever is still here this long after the first try stays. Justin finds more than 40 seconds too long for a move.
+local GIVE_UP_AFTER = 45
 -- How old the time a player was sent at may be when they arrive. The margin is for two servers' clocks.
 local OLDEST_SENT = 5 * 60
 local CLOCKS_APART = 5
@@ -130,8 +130,13 @@ end
 local function travel(group: { Player }, trip: Trip)
 	local tries = 0
 	local due = onTrip(group, trip)
-	local acceptedAt: number? = nil
-	while #onTrip(group, trip) > 0 do
+	local isAccepted = false
+	local since = time()
+	local function pause(isFlooded: boolean)
+		local left = GIVE_UP_AFTER - (time() - since)
+		task.wait(math.clamp(left, 0, if isFlooded then FLOODED_AFTER else AGAIN_AFTER))
+	end
+	while #onTrip(group, trip) > 0 and time() - since < GIVE_UP_AFTER do
 		due = onTrip(due, trip)
 		if #due > 0 and tries < TRIES then
 			tries += 1
@@ -141,7 +146,7 @@ local function travel(group: { Player }, trip: Trip)
 			end
 			local ok, problem = pcall(teleport, due, trip)
 			if ok then
-				acceptedAt = time()
+				isAccepted = true
 				due = {}
 			else
 				warn(`Teleport try {tries} failed: {problem}`)
@@ -149,10 +154,10 @@ local function travel(group: { Player }, trip: Trip)
 					sent[player] = nil
 				end
 				if tries < TRIES then
-					task.wait(if string.find(tostring(problem), "Flooded") then FLOODED_AFTER else AGAIN_AFTER)
+					pause(string.find(tostring(problem), "Flooded") ~= nil)
 				end
 			end
-		elseif not acceptedAt or time() - acceptedAt >= GONE_WITHIN then
+		elseif not isAccepted then
 			return
 		else
 			-- Roblox tells of a failed teleport later, once for each player.
@@ -168,7 +173,7 @@ local function travel(group: { Player }, trip: Trip)
 			end
 			if isAnyToRetry then
 				-- The wait also collects the others who failed, so that they are tried together.
-				task.wait(if isFlooded then FLOODED_AFTER else AGAIN_AFTER)
+				pause(isFlooded)
 				for _, player in onTrip(group, trip) do
 					local result = trip.failed[player]
 					if result and not HOPELESS[result] then
@@ -200,7 +205,7 @@ function MatchTravel.send(players: { Player }, match: string?, since: number?, p
 		if player.Parent and not moving[player] then
 			moving[player] = trip
 			table.insert(group, player)
-			player:SetAttribute("MovingTo", trip.place)
+			player:SetAttribute("MovingTo", Maps.on(trip.place).id)
 			player:SetAttribute("Moving", trip.way)
 			player:SetAttribute("Mustering", true)
 		end

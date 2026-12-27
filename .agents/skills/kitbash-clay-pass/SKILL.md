@@ -13,9 +13,11 @@ Everything is a Python script that edits the
 **The style below is fixed. The theme is not:** read
 theme, landmarks and colors from the project.
 
-- Rules and routes of a whole map: run
-  `map-generation-workflow` first, then use this for
-  its hero sample and full build.
+- A whole map: `map-generation-workflow` runs first and
+  calls this for its hero sample and full build. Take
+  its map page, boards, greybox and style sheet, and
+  skip steps 1 and 2 here. The checks here only find
+  mistakes early. Its blind critics decide.
 - One single model: `design-spec-modeling`.
 
 ## The style, as rules
@@ -53,8 +55,8 @@ theme, landmarks and colors from the project.
 ## 1. Brief (5 lines, from the project's docs)
 
 Place and its story. ONE focal piece. The main view.
-What must stay walkable. 3+ real reference images,
-with the 5 main colors and big shapes written down.
+What must stay walkable. Boards, 5 main colors and big
+shapes come from `reference-visual-development`.
 
 ## 2. Graybox (skip if it is only a background)
 
@@ -69,7 +71,7 @@ load_gray("graybox.glb", walk=["floor", "route"])
 
 - `walk=True`: scattered art keeps off it.
 - Test routes, cover, jumps and travel time NOW (the
-  four checks in `map-generation-workflow`).
+  greybox checks in `map-generation-workflow`).
 - Box sizes are locked after this step.
 
 ## 3. Look
@@ -108,7 +110,12 @@ K.sky_light(sky, turn=20, fill="#4F78F0")
 
 ## 5. Place in clay, big to small
 
-1. `land()` with terraces, then `lake()`.
+1. `land()` with terraces, then `lake()`. Hills made
+   with `hills()` in `map-generation-workflow` go in as a
+   height function (H = its heights, px = studs per
+   pixel): `lambda x, y: float(H[int((y + size / 2) / px),
+   int((x + size / 2) / px)])`. Keep x and y inside H.
+   No noise on routes.
 2. `swap("box", "piece")` for each graybox. The piece
    is scaled to fit inside it (5% slack).
 3. Big: landmarks, trees, far peaks. Then `ledges()`
@@ -116,10 +123,14 @@ K.sky_light(sky, turn=20, fill="#4F78F0")
 4. Mid, small, focal. Reserve the view line and focal
    spot with `KEEP` BEFORE placing anything.
 5. Dress heavily: 40+ bushes, 500+ grass tufts, vines
-   on ruins, stones at every shoreline.
+   on ruins, stones at every shoreline. Thin them out by
+   a noise map (`tex.fbm`), so clumps and clearings
+   appear instead of an even carpet.
 6. `clay()`, then `shot()`. Look at it: is the focal
    piece the first thing you see at 160 px wide? Are
-   there 4 depth layers? Any large empty area?
+   there 4 depth layers? Count them in a depth picture
+   (`depth()` in `design-spec-modeling`), where color
+   can't fool you. Any large empty area?
 
 `print(check(), gray_check())` must show:
 
@@ -153,9 +164,26 @@ reference video:
 
 A warm or night theme can miss `shadow_blue`. The rest
 always applies. Passing is not enough: put the render
-beside the references and name the 3 biggest
-differences. Fix them. Repeat at least twice. Then
-render a second angle.
+beside the references, name the 3 biggest differences
+and fix them. Then render a second angle.
+
+**Then critic rounds, until it passes.** A whole map:
+the critics of `map-generation-workflow`, not these. A
+diorama, a background or a single zone: run
+`art-critic-loop` before the person sees it.
+
+- References: 3 to 6 stills of the painted look, at least
+  half from the same platform or approved by the person.
+- Views: main view, second angle, one close-up, and the
+  main view at 160 px wide. After the Roblox import once
+  more, on real screenshots.
+- Checks to add: `job`: the focal piece is seen first.
+  `painted`: soft carved shapes and brush strokes, no
+  bare boxes or flat color. `depth`: near, middle and far
+  are clearly apart. `full`: no large empty area.
+- Not installed: a fresh subagent that sees only pictures
+  and references answers these with yes or no. Fix,
+  repeat, and let a second one confirm the pass.
 
 ## 7. Later changes
 

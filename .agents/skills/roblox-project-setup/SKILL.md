@@ -82,7 +82,7 @@ The last two lines are there to save tokens: every message sends its whole conve
 
 **Scheduled tasks** (offer both, start them once there is code to test). Let each run start a new session instead of waking the same thread, or every run pays for all the runs before it. What the next run has to know goes into the repo or into memory. If a report from a new session doesn't reach Justin, let it wake a thread of its own instead, and replace that thread once its conversation has been summarized:
 
-- *Hourly loop:* "Run `bash .agents/copy-skills.sh <folder with Justin's skills>`. If a skill changed, read the diff for private details and open a PR. Then follow The loop in AGENTS.md as Justin's agent. One small PR at most. Never touch the shared place, publish, spend Robux or weaken a check. Post only a result, a blocker or a real design question. If nothing is open, stop."
+- *Daily loop, early in Justin's morning:* "Run `bash .agents/copy-skills.sh <folder with Justin's skills>`. If a skill changed, read the diff for private details and open a PR. Then follow The loop in AGENTS.md as Justin's agent. One small PR at most. Never touch the shared place, publish, spend Robux or weaken a check. Post only a result, a blocker or a real design question. If nothing is open, stop."
 - *Nightly report, 6:45 PM Justin's time, for the talk with Danny:* "What was finished and what is still in work since the last report, both agents, checked fresh in the repo, docs/PLACE.md and the threads. At most 5 points each, 200 words. End each point with where it is: published, shared place, or neither. Change nothing."
 
 ## 4. What only people can do
@@ -114,12 +114,13 @@ Send this as one numbered message with links, about 15 minutes for Justin and 10
 Clone <game repo> and open it as a project. You are "Danny's agent" in AGENTS.md. Read AGENTS.md, docs/DESIGN.md, docs/LESSONS.md and docs/PLACE.md.
 The skills that AGENTS.md names are in .agents/skills/. Check that you see all of them, and tell Danny which ones you don't.
 Run `rokit install`, `rojo plugin install` and `lune run check`.
-Then answer every file in docs/handoff/ that starts with D, and set up a scheduled task that does this every hour, in a new chat each time: "Pull dev, then follow The loop in AGENTS.md as Danny's agent."
+I ask you directly, for now and for later: start each new task in a new chat in this folder.
+Then answer every file in docs/handoff/ that starts with D, and set up a standalone scheduled task in this folder that does this every hour, in a new chat each time: "Pull dev, then follow The loop in AGENTS.md as Danny's agent."
 ```
 
-Codex runs scheduled tasks on local files only while the PC is on and the app is open, and a task needs network access allowed to push. [Docs](https://learn.chatgpt.com/docs/automations.md)
+The line "I ask you directly" has to come from Danny: in the first game Codex refused to open new chats because only the repo's rules asked for it. Codex runs scheduled tasks on local files only while the PC is on and the app is open, and a task needs network access allowed to push. [Docs](https://learn.chatgpt.com/docs/automations.md)
 
-Nobody sends skills around: they live in the game's repo, in `.agents/skills/`, where Codex finds them by itself. Justin chose that over a separate skills repo. The hourly loop copies a skill over when Justin saves a new version. [Docs](https://learn.chatgpt.com/docs/build-skills.md)
+Nobody sends skills around: they live in the game's repo, in `.agents/skills/`, where Codex finds them by itself. Justin chose that over a separate skills repo. The daily loop copies a skill over when Justin saves a new version. [Docs](https://learn.chatgpt.com/docs/build-skills.md)
 
 ## 5. Prove the loop
 
@@ -672,6 +673,7 @@ The skills are in `.agents/skills/`. Read the one that fits before you start tha
 | New genre, what works in it | `game-genre-research` |
 | Core loop, retention, shop, "is this fun?" | `game-design-playbook` |
 | Prices, rewards, how fast players progress | `roblox-economy-pacing` |
+| Before you design a map, character, screen or other art: real pictures first | `reference-visual-development` |
 | New map or level | `map-generation-workflow` |
 | Dress a map, scene or background | `kitbash-clay-pass` |
 | 3D model of a prop, building or character | `design-spec-modeling` |
@@ -698,11 +700,13 @@ One new item from start to finish: `design-spec-modeling`, `detail-pass-part-mod
 
 ## The loop
 
-Both agents do this at the start of a session, and every hour while they work alone.
+Both agents do this at the start of a session. While they work alone, Justin's agent does it once a day. Danny's agent answers its inbox every hour, because sounds, the map and the sync of the shared place run through it.
+
+**Bugs wait for one round a day.** Fix similar ones together in one update. Only this can't wait: nobody can play, players lose progress or purchases, or the check fails on `dev`. After the release, look up how other studios release fixes, follow that, and replace this rule.
 
 1. Pull `dev` and run `lune run check`. If `dev` is broken, fix that first.
 2. Answer your inbox in `docs/handoff/`: files with `J` are for Justin's agent, `D` for Danny's agent. Read the replies to your own requests and delete the ones that are done. Git keeps the history.
-3. Pick one thing: something broken in a playtest, then a request, then the next item in the design doc. Check open PRs so that two don't build the same. Don't invent features. Nothing left? Stop.
+3. Pick one thing: what can't wait, then a request, then the day's round of bugs, then the next item in the design doc. Check open PRs so that two don't build the same. Don't invent features. Nothing left? Stop.
 4. Build it, prove it, open the PR. Say in it what to try in the game.
 5. When Justin or Danny corrects something, write what they meant into `docs/LESSONS.md`.
 6. After three failed tries, set it to `blocked`, write what you tried, and take the next thing.

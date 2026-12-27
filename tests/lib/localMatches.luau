@@ -1,4 +1,4 @@
--- For tests of the match loop: matches run on this server, as they do while the attribute MatchServers is off.
+-- For tests of the match loop: matches run on this server, as they do while the attribute MatchServers is false.
 -- tests/matchServer.luau has the real modules for matches on their own servers.
 local function noop() end
 
@@ -7,6 +7,7 @@ return function(modules: any)
 	modules.MatchMaker = require("../../src/server/MatchMaker")
 	modules.MatchServers = {
 		stop = noop,
+		match = noop,
 		isOn = function()
 			return false
 		end,
