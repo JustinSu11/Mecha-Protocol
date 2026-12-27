@@ -20,10 +20,10 @@ KINDS = {
     "rock": dict(code="#686b60", rough=0.75, grain=0.14),
     "bed": dict(code="#7c7a41", rough=0.75, grain=0.14),
     # Neon comes out 1.7 times brighter and glows, so the yellow-lime of the middle of a stream is dark here.
-    "acid": dict(code="#708723", rough=0.3, glow=1.5),
+    "acid": dict(code="#59932a", rough=0.3, glow=1.5),
     # The thin edges of a stream and of a pool, where the rock shows through: darker and greener, and not glowing. They are called
     # snow only so that pieces.py makes them of Roblox's rough snow: its plastic shines white against the sun.
-    "snow": dict(code="#6a8f28", rough=0.6),
+    "snow": dict(code="#486827", rough=0.6),
 }
 
 
