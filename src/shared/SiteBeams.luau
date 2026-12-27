@@ -49,6 +49,9 @@ SiteBeams.NAMED = 3
 -- A sign that went away behind a piece of the fight screen comes back once it is this many pixels clear of it, or it would flicker
 -- at the edge. Nothing lies closer to the crosshair than this share of the screen's height: what a pilot aims at stays free.
 local CLEAR, AIM = 8, 0.04
+-- A sign that found no free spot stays away for this many seconds. While a mech turned, one without much room blinked up to seven
+-- times (a small phone in Studio, 2026-12-26).
+local REST = 1
 -- The next place stays the next one until another is this much closer, or two lights would swap back and forth between two places.
 local CLOSER = 0.85
 
@@ -161,6 +164,16 @@ function SiteBeams.isClear(sign: Sign, pieces: { Box }, wasClear: boolean): bool
 		end
 	end
 	return true
+end
+
+-- Whether a sign shows again that had no free spot at `lost`, or always had one. Both are in seconds.
+function SiteBeams.isRested(lost: number?, now: number): boolean
+	return lost == nil or now - lost >= REST
+end
+
+-- The piece of the screen with Roblox's own buttons: everything left of `free`, the free part of its top bar.
+function SiteBeams.buttons(free: Box): Box
+	return { left = 0, right = free.left, top = free.top, bottom = free.bottom }
 end
 
 -- The piece of the screen that stays free around the crosshair, whose mark is `mark`.
