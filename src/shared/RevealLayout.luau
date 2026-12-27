@@ -20,6 +20,8 @@ export type Layout = {
 local COMPACT = 500
 local EDGE, GAP = 12, 8
 local LIST_WIDTH, SMALL_LIST, LIST_SHARE = 230, 190, 0.3
+-- One crate holds this many kinds of parts at most.
+local ONE_CRATE = 4
 -- The best part's size, as a share of the screen's height at most, and the others' size as a share of that.
 local FRONT, SIDE = 0.52, 0.6
 -- The best part stays in the middle of the screen unless that makes it smaller than this share of the height.
@@ -40,9 +42,11 @@ function RevealLayout.of(width: number, height: number, rows: number): Layout
 	local button = { w = math.min(BUTTON_WIDTH, math.floor((width - 2 * EDGE - THUMB) / 2)), h = 44 }
 	local buttonBottom = if isCompact then 10 else 16
 	local bottom = height - buttonBottom - button.h - EDGE
-	-- One more line than its rows, for its heading. At least three lines, so it can scroll.
-	local tall =
-		math.min(RevealLayout.ROW * (rows + 1), math.max(math.floor(height * LIST_SHARE), 3 * RevealLayout.ROW))
+	-- One more line than its rows, for its heading. All kinds of parts of one crate always fit without scrolling.
+	local tall = math.min(
+		RevealLayout.ROW * (rows + 1),
+		math.max(math.floor(height * LIST_SHARE), RevealLayout.ROW * (ONE_CRATE + 1))
+	)
 	local list: Rect
 	-- Where the pads may go: left of the list, or above it on an upright screen.
 	local room = width - 2 * EDGE
