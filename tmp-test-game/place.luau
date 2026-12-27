@@ -85,6 +85,10 @@ do
 		table.insert(problems, name .. " is missing")
 	end
 end
+-- The first arena stands in for Dry Dock, so it must not say that it is The Mechyard.
+if kind == "map" and yard and yard:FindFirstChild("Arena") then
+	yard.Arena:SetAttribute("Map", nil)
+end
 fs.writeFile(outPath, roblox.serializePlace(map))
 print("wrote", outPath, kind)
 assert(#problems == 0, table.concat(problems, "\n"))

@@ -109,14 +109,11 @@ function TestGame.start()
 	ask.Parent = ReplicatedStorage
 end
 
--- Where the next test move goes: any map, or the hangar's place while there is none.
+-- Where the next test move goes: any map. The Mechyard is in the hangar's place.
 function TestGame.target(): number
 	local maps = Maps.playable(math.huge)
-	if #maps == 0 then
-		return GameConfig.Levels.Solo.placeId or game.PlaceId
-	end
 	local map = Maps.get(maps[Random.new():NextInteger(1, #maps)])
-	return if map then map.place else game.PlaceId
+	return if map and map.place ~= 0 then map.place else GameConfig.Levels.Solo.placeId or game.PlaceId
 end
 
 return TestGame

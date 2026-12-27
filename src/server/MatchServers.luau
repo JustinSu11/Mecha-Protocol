@@ -59,10 +59,11 @@ function MatchServers.start()
 	isOn = (workspace:GetAttribute("MatchServers") == true or Maps.at(game.PlaceId) ~= nil)
 		and game.PrivateServerOwnerId == 0
 	local id = game.PrivateServerId
-	-- Only in the test build: in Studio a server's own id says nothing, so the first player brings the match's.
+	-- Only in the test build: in Studio a server's own id says nothing, so the first player brings the match's. The Mechyard's
+	-- matches run in the hangar's place, so every server has to ask.
 	local isStudio = RunService:IsStudio()
 	if isStudio then
-		id = if Maps.at(game.PlaceId) then "studio" else ""
+		id = "studio"
 	end
 	if not isOn or id == "" then
 		return
