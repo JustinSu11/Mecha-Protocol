@@ -10,6 +10,7 @@ import re
 import shutil
 import sys
 
+import numpy as np
 from PIL import Image
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -44,6 +45,19 @@ def views(folder):
     return {view: found[view] for view in VIEWS if view in found}
 
 
+def glare(files):
+    """How much of the lower part of the pictures burns out to white, in percent, and how bright it is from 0 to 255. Sunlit ground that
+    burnt out was the first thing critics saw on the painted Dry Dock: 0.08 and 156 before, 0.57 and 186
+    painted."""
+    burnt, bright = [], []
+    for file in files:
+        with Image.open(file) as picture:
+            low = np.asarray(picture.convert("RGB"))[picture.height * 2 // 5 : picture.height * 3 // 4]
+        burnt.append(((low >= 243).sum(-1) >= 2).mean() * 100)
+        bright.append(np.median(low.mean(-1)))
+    return f"{np.mean(burnt):.2f} % burnt out, brightness {np.mean(bright):.0f}"
+
+
 def main(out, now, other=None):
     out = pathlib.Path(out)
     out.mkdir(parents=True)
@@ -61,6 +75,8 @@ def main(out, now, other=None):
     for start in range(0, len(pictures), step):
         sheet(pictures[start : start + step], 2, wide, out / f"map-{start // step + 1}.jpg")
     print(out, len(shown), "views:", *shown)
+    for folder in filter(None, (now, other)):
+        print(folder, glare([path for view, path in views(folder).items() if view != "air"]))
 
 
 if __name__ == "__main__":
