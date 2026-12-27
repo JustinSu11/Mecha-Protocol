@@ -243,8 +243,9 @@ MEASURED = {
         # Keep slag lighter than those scenes, with a gradual shoulder either side of the wheel marks.
         "Sand": [98, 98, 95],
         "Ground": [91, 91, 88],
-        "Salt": [83, 83, 81],
-        "Mud": [75, 75, 73],
+        # A cool worn lane through warm ash. Keep the darker contact shadows below both tracks.
+        "Salt": [76, 78, 78],
+        "Mud": [65, 67, 68],
         "Cobblestone": [85, 84, 80],
         # Lift 20 showed bright yellow rectangles on vertical faces. Keep sulfur at the rim
         # and use the map team's tested limestone range on exposed strata.

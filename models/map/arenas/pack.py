@@ -247,10 +247,15 @@ def acid_tiles(land):
             (x, y), (east, north) = (first + last) / 2, last - first
             if near[index(y), index(x)] and np.hypot(east, north) > 3:
                 # It swells and shrinks, so the line isn't ruled. Tiles that overlap lie a hair apart, or they fight for one plane.
-                wide = 11 + 4 * np.sin(start / 47 + x / 90) + 3 * np.sin(start / 19 + y / 60)
+                # Mostly crust, with broken fringes of exposed acid. A continuous 10–45 stud
+                # rim made square green teeth at the bends in the town view.
+                exposure = np.sin(start / 47 + x / 90) + 0.75 * np.sin(start / 19 + y / 60)
+                if exposure < -0.55:
+                    continue
+                wide = 1.2 + 2 * (exposure + 0.55) / 2.3
                 high = level + 0.06 + len(found) % 4 * 0.008
                 turned = round(float(np.degrees(np.arctan2(north, east))), 1)
-                found.append([float(x), float(y), float(np.hypot(east, north)) + 7, float(wide), high, 1, turned])
+                found.append([float(x), float(y), float(np.hypot(east, north)) + 0.6, float(wide), high, 1, turned])
     print(len(found), "tiles of acid,", sum(tile[5] for tile in found), "of them along the shore")
     return found
 
