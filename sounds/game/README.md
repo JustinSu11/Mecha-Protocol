@@ -129,7 +129,10 @@ Each one tells the player something they have to react to, so it has to stand ou
 | Name | When it plays | Length | Takes |
 | --- | --- | --- | --- |
 | `CrateLand` | A crate drops onto the pad | 1.1 s | 1 |
-| `CrateRattle` | It rattles before it bursts | exactly 1.25 s | 1 |
+| `CrateRattle1` | One knock from inside before it bursts, best part of grade 1 to 3 | 0.2 s | 1 |
+| `CrateRattle2` | Two knocks, grade 4 to 6 | 0.6 s | 1 |
+| `CrateRattle3` | Three knocks, grade 7 to 9 | 0.95 s | 1 |
+| `CrateRattle4` | Four knocks, each harder and sooner, grade 10 to 12 | 1.2 s | 1 |
 | `CrateOpen1` | It opens, best part inside of grade 1 to 3 | 1.2 s | 1 |
 | `CrateOpen2` | Grade 4 to 6 | 1.7 s | 1 |
 | `CrateOpen3` | Grade 7 to 9 | 2.6 s | 1 |

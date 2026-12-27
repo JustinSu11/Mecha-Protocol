@@ -71,6 +71,9 @@ assert(GameSound.land(20) == 0 and GameSound.land(70) > 0.5 and GameSound.land(1
 assert(GameSound.roll(0) == 0 and GameSound.roll(1) == 0 and GameSound.roll(150) == 1)
 assert(GameSound.roll(75) > 0 and GameSound.roll(75) < GameSound.roll(125))
 -- Better crates sound better, with the same four steps as the show.
+for grade, strength in { [1] = 1, [3] = 1, [4] = 2, [6] = 2, [7] = 3, [9] = 3, [10] = 4, [12] = 4 } do
+	assert(GameSound.rattle(grade) == `CrateRattle{strength}`, `A crate of grade {grade} rattles like another one`)
+end
 assert(GameSound.crate(1) == "CrateOpen1" and GameSound.crate(3) == "CrateOpen1")
 assert(
 	GameSound.crate(4) == "CrateOpen2" and GameSound.crate(7) == "CrateOpen3" and GameSound.crate(12) == "CrateOpen4"
@@ -315,7 +318,7 @@ assert(fire({ gun = gun("JunkRailgun") }, { gun = gun("JunkMachineGun") }) == 0,
 wait(1)
 assert(not sounds.has("Step") and not sounds.play("Step", near), "The stand-in for a step has to know")
 sounds.keep("Thrust", "a mech", near)
-sounds.stop("CrateRattle")
+sounds.stop("CrateRattle4")
 wait(0.1)
 assert(#heard == 0)
 
@@ -501,9 +504,9 @@ frames(1, function()
 end)
 assert(#playing("Thrust") == 0)
 -- A crate that the player skips stops rattling.
-sounds.play("CrateRattle")
-sounds.stop("CrateRattle")
-assert(playing("CrateRattle")[1].FadesTo == 0)
+sounds.play("CrateRattle4")
+sounds.stop("CrateRattle4")
+assert(playing("CrateRattle4")[1].FadesTo == 0)
 
 -- Sounds repeat with a small change in pitch. Those with notes don't, so that a crate's chord and the parts that show
 -- up in it stay in one key. Three parts make a chord: each one sounds higher, all within an octave of the file.

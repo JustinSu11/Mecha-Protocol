@@ -63,6 +63,8 @@ function MissingPanel.new(parent: Instance, changed: (id: string, count: number)
 	local ways: { PartSources.Way } = {}
 	local sizes, free = BIG, 0
 	local isOut, busy, isGone = false, false, false
+	-- The part list and the paint panel open over the same place.
+	local isCovered = false
 	local problem: string? = nil
 
 	local function isSold(product: number): boolean
@@ -175,7 +177,7 @@ function MissingPanel.new(parent: Instance, changed: (id: string, count: number)
 	end
 
 	function update()
-		panel.Visible = #shorts > 0
+		panel.Visible = #shorts > 0 and not isCovered
 		if #shorts == 0 then
 			return
 		end
@@ -300,6 +302,7 @@ function MissingPanel.new(parent: Instance, changed: (id: string, count: number)
 		end,
 		arrange = function(layout: BuilderLayout.Layout)
 			sizes = if layout.compact then SMALL else BIG
+			isCovered = layout.cards ~= nil or layout.paint ~= nil
 			local room = layout.free
 			free = room.h
 			-- Beside the mech's numbers, never on top of them.

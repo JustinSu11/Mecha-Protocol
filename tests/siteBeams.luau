@@ -204,6 +204,12 @@ end
 local mark = { left = 781, right = 819, top = 431, bottom = 469 }
 assert(not Beams.isClear(small(800, 400, 90), { Beams.aim(mark, 900) }, true), "Not on a mech at the crosshair")
 assert(Beams.isClear(small(800, 360, 90), { Beams.aim(mark, 900) }, true), "Above it there is room")
+-- On a phone a sign stays a finger's width of 48 pixels away from the crosshair's middle, in every direction (35 in Studio,
+-- 2026-12-27).
+local phone = Beams.aim({ left = 403, right = 441, top = 176, bottom = 214 }, 390)
+for _, reach in { 422 - phone.left, phone.right - 422, 195 - phone.top, phone.bottom - 195 } do
+	assert(reach >= 48, `A sign can stand {reach} pixels from the crosshair`)
+end
 -- The first view on a phone, with the scores, three weapons, FIRE and the kill feed: the sign of the next place moves next to them.
 local pieces = {
 	{ left = 278, right = 565, top = 10, bottom = 35 },
@@ -220,4 +226,31 @@ for index, y in first do
 	assert(Beams.isClear(spot, pieces, true), `Sign {index} lies behind the fight screen at {y}`)
 end
 assert(first[2] == 101 and first[4] == 61, "Signs with room stay on their lights")
+-- No sign lies behind a notice of the fight: whatever the kill list keeps clear of, the signs do too (the warning of the closing
+-- arena covered them on a phone in Studio on 2026-12-27). Each name has to be a screen that the game makes.
+local source = fs.readFile("src/client/SiteBeams.luau")
+local wanted = { "CloseWarning", "TipPrompt", "KillFeed" }
+for name in string.gmatch(fs.readFile("src/client/KillFeed.luau"), 'screen = "(%w+)"') do
+	table.insert(wanted, name)
+end
+assert(#wanted > 6, "The kill list names no screens")
+for _, name in wanted do
+	assert(
+		string.find(source, `"{name}"`, 1, true) or string.find(source, `\t{name} = \{`, 1, true),
+		`Signs lie behind {name}`
+	)
+end
+local made = ""
+for _, file in fs.readDir("src/client") do
+	if string.find(file, "%.luau$") then
+		made ..= fs.readFile(`src/client/{file}`)
+	end
+end
+local plates = assert(string.match(source, "local PLATES = (%b{})"), "SiteBeams has no list of screens")
+for name in string.gmatch(plates, '"(%w+)"') do
+	assert(
+		string.find(made, `.Name = "{name}"`, 1, true) or string.find(made, `InviteAlert.create("{name}"`, 1, true),
+		`No screen is called {name}`
+	)
+end
 print("ok: signs cover neither each other nor the fight screen")

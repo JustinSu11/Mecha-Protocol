@@ -321,6 +321,7 @@ function CrateBurst.build(
 	local floor = CFrame.lookAlong(root.Position + Vector3.yAxis * 0.2, Vector3.yAxis, Vector3.zAxis)
 	-- No more lightning once the part is there. The crate is below the picture then, so only loose ends of it would show.
 	local quiet = if times.show > times.burst then times.show else times.burst + 1.6
+	local rattle = GameSound.rattle(grade)
 	local hasLanded, hasRattled, hasBurst = false, false, false
 	local function update(now: number)
 		if now >= times.land and not hasLanded then
@@ -334,14 +335,14 @@ function CrateBurst.build(
 		if now >= times.rattle and not hasRattled then
 			hasRattled = true
 			if now < times.rattle + LATE then
-				GameSounds.play("CrateRattle")
+				GameSounds.play(rattle)
 			end
 		end
 		local since = now - times.burst
 		if since >= 0 and not hasBurst then
 			hasBurst = true
 			-- A quick opening bursts before the knocks are over.
-			GameSounds.stop("CrateRattle")
+			GameSounds.stop(rattle)
 			local rgb = { color.R * 255, color.G * 255, color.B * 255 }
 			Bursts.show(Celebration.burst(grade, rgb, lightShare), top.CFrame, 1, { floor = floor })
 			-- A rarer part sounds deeper and louder.
@@ -442,7 +443,7 @@ function CrateBurst.build(
 	end
 	local function destroy()
 		-- The player may skip a crate that still rattles.
-		GameSounds.stop("CrateRattle")
+		GameSounds.stop(rattle)
 		folder:Destroy()
 		top:Destroy()
 		beamTop:Destroy()
