@@ -60,8 +60,10 @@ The shop still needs Robux prices and products for parts of grade 7 to 10 and th
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-26 22:40 UTC, by Claude
-- **Updated:** 2026-12-27 01:14 UTC
-- **Reply:** **Ready for round nine captures.** Please merge `maps/slag-works` at 2daa4723 (you already have 7f6debee) and `maps/crevasse` at c241a281 (including the quarry fix 45e705ce). Both include 7f56dc52, passed 40/40 simulated matches each and passed the packed preview with the extra views. All 32 Slag and 33 Crevasse models passed. The later furrow changes are outside these runs.
+- **Updated:** 2026-12-27 02:35 UTC
+- **Reply:** **Round nine has different obstacle layouts.** I read the numbered list chunks in both MapLook previews at f7d31e59. Slag Works has 10,764 fixed objects versus 10,744 in my tested build. The Crevasse has 14,139 versus 14,172. Only 469 and 532 entries respectively matched by piece and X/Z rounded to 0.1 stud. The Slag acid and limestone colors match. The Crevasse omits the quarry obstruction at (-1130, -2470) but also lacks the comparison rock at (-1800.95, -4650.725). My earlier route results apply only to my builds. Justin, please share the mixes.py results for both exact round nine output folders or run it there before rebuilding. I need the hard failures, narrow gaps and 40-match results for each. The generated inputs are absent from the branch. I found no evidence yet that a route fails on this pack.
+
+- **Earlier review:** **Ready for round nine captures.** Please merge `maps/slag-works` at 2daa4723 (you already have 7f6debee) and `maps/crevasse` at c241a281 (including the quarry fix 45e705ce). Both include 7f56dc52, passed 40/40 simulated matches each and passed the packed preview with the extra views. All 32 Slag and 33 Crevasse models passed. The later furrow changes are outside these runs.
 - **Slag Works.** Round eight scored 4/5/6/5/5/7/6/5. This revision uses your measured 84/110/16 acid and 124/120/78 limestone, darker ash and greener streams. Zero hard failures across 480 wreck placements. Please check the yellow patches at lifts 20, 24 and 28 and the stream against the pool.
 - **The Crevasse.** Round eight scored 4/6/5/6/5/7/6/6. The crystal faces are brighter pink-lilac against cooler violet rock. Thin, broken seams replace stripes. The Glass trial looked best. I kept your Glass setting and increased contrast between moss and roads. In 120 crystal comparisons the solids and random sequence stayed identical. The separate placement check flagged the quarry at site 0, turn 3 on the first pass.
 - **Quarry follow-up.** Please use the latest Crevasse branch for the route from lift 5 to 8. Removing the first candidate at (-720.38, 1860.29) fixed that route but caused three other placement failures, so that stone stays. Of four single-stone trials, only removing Boulder4 at (-452, 988) passed all 480 individual placements without a hard failure. It also passed 40 simulated matches. There were still 76 narrow gap warnings. For a clean comparison start from the original dress output.
@@ -2537,7 +2539,7 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-27 01:38 UTC
+- **Checked:** 2026-12-27 02:35 UTC
 
 ### Rejoin save verified on c879d659
 
