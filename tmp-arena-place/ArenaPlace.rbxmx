@@ -4622,9 +4622,9 @@ local HOLE = Color3.fromRGB(38, 32, 28)
 local PACKED_HOLE = Color3.fromRGB(72, 96, 136)
 -- What oil and fire left on the ground.
 local OIL = Color3.fromRGB(84, 44, 14)
--- The folded sheet metal behind the cars of a heap, a warm brown without a picture. Nearly black, it looked like holes from afar, and
--- at 80, 66, 53 like plaster between the cars (Studio, 2026-12-26).
-local HOLLOW = Color3.fromRGB(45, 37, 30)
+-- The folded sheet metal behind the cars of a heap, a dull dark brown without a picture (tried in Studio on 2026-12-26). Darker or
+-- shiny, it looks like black holes in the shade, and lighter like plaster between the cars.
+local HOLLOW = Color3.fromRGB(50, 39, 30)
 -- How much sand each strip around a place has in its color, from the place outward (BORDER in wrecks.py).
 local BORDER: { [string]: number? } =
 	{ edge1 = 0.14, edge2 = 0.28, edge3 = 0.42, edge4 = 0.56, edge5 = 0.7, edge6 = 0.84 }
@@ -4918,7 +4918,7 @@ return function(
 			part.Material, part.Color = (Enum.Material :: any)[mesh.material], Color3.fromHex(mesh.color)
 		end
 		if mesh.paint == "auto_core" then
-			part.Material, part.Color = Enum.Material.CorrodedMetal, HOLLOW
+			part.Material, part.Color = Enum.Material.Concrete, HOLLOW
 		elseif mesh.paint and string.find(mesh.paint, "^auto_") then
 			-- The sheet metal behind the cars casts the shadow of the whole heap. When every car shaded the next one, the heaps were
 			-- nearly black (DESIGN.md, "How bright is bright").
