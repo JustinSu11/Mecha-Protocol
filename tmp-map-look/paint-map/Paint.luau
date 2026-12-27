@@ -28,15 +28,20 @@ local function shaped(name, size, share): (MeshPart, Vector3)
 	local corners, faces = buffer.readu32(from, 0), buffer.readu32(from, 4)
 	local mesh = AssetService:CreateEditableMesh()
 	local places, normals, spots = table.create(corners), table.create(corners), table.create(corners)
+	-- Studio draws the mesh around its own zero, so the corners have to lie around the middle of the piece.
 	local low, high = Vector3.one * math.huge, Vector3.one * -math.huge
+	for index = 0, corners - 1 do
+		local at = 8 + index * 32
+		local place = Vector3.new(buffer.readf32(from, at), buffer.readf32(from, at + 4), buffer.readf32(from, at + 8))
+		low, high = low:Min(place), high:Max(place)
+	end
+	local middle = (low + high) / 2
 	for index = 1, corners do
 		local at = 8 + (index - 1) * 32
 		local function read(skip)
 			return buffer.readf32(from, at + skip * 4)
 		end
-		local place = Vector3.new(read(0), read(1), read(2))
-		low, high = low:Min(place), high:Max(place)
-		places[index] = mesh:AddVertex(place)
+		places[index] = mesh:AddVertex(Vector3.new(read(0), read(1), read(2)) - middle)
 		normals[index] = mesh:AddNormal(Vector3.new(read(3), read(4), read(5)))
 		spots[index] = mesh:AddUV(Vector2.new(read(6), read(7)))
 	end
@@ -63,7 +68,7 @@ local function shaped(name, size, share): (MeshPart, Vector3)
 	skin.ColorMapContent = tiles[share or name]
 	skin.RoughnessMap = WHITE
 	skin.Parent = part
-	return part, (low + high) / 2
+	return part, middle
 end
 
 local function set(thing, values)

@@ -115,6 +115,25 @@ fresh agent with only this:
   hoop and magenta bars are the color of a place on its sign, the stands are far away on purpose, and beams of light stand over the places.
 - **The agent that didn't make the map runs the last critic** before a map counts as done.
 
+### The lean critic, for the rounds in between
+
+Justin found on 2026-12-27 that a round costs a lot and changes little, so the full critic above only decides whether a map passes. In between:
+
+- **One map first.** Dry Dock goes through the rounds until it passes. Then its method goes to the other six in one batch, with one check for each.
+- **A big change starts small:** a rock, some ground and a building in Roblox, before a whole map gets built.
+- **Two worst causes for each round,** in one batch. If they are still there in the next pictures, change the approach instead of polishing.
+- **Scripts find the known faults** before anyone looks: rocks on lifts (`lift_rocks.py`), ways that are blocked (`mixes.py`).
+
+```
+python3 models/map/arenas/critic/lean.py <new folder> <folder with the new pictures> <folder with the old ones>
+```
+
+That puts the same views of both states side by side, by chance on either side. Then start a fresh agent that reads TASK.md, refs.jpg and the map's sheets
+in **one** step and answers. Its own part costs about 17,000 tokens, and the full critic's 104,000, measured on Sonnet 5.6.
+
+**Its grades can't show a small gain.** On five sets with known grades it was up to 1.1 away from the full critic, though it named the same main causes. So
+judge a round by whether the causes are gone, not by the number.
+
 ## How two agents work on it at the same time
 
 - The maps live on the branch `tmp/map-look` until all eight go into the game together. Branch from it with a name such as `maps/slag-works`, commit there, and
