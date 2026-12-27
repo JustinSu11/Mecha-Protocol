@@ -23,6 +23,7 @@ local PIECES: { [string]: { string } } = {
 	MatchHud = { "MatchPlate", "SquadScores", "LevelAndScrap", "Skip", "PowerPanel" },
 	WeaponBar = { "Kinds" },
 	AbilityDials = { "Dials" },
+	Crosshair = { "Energy" },
 }
 -- Screens that hold only small plates: no sign may lie behind any of them, such as a line of the kill list or a warning.
 local PLATES = {
@@ -358,7 +359,7 @@ local function readScreen(playerGui: Instance, camera: Camera): { Rules.Box }
 		local low = item.AbsolutePosition + corner
 		local high = low + item.AbsoluteSize
 		local box: Rules.Box = { left = low.X, right = high.X, top = low.Y, bottom = high.Y }
-		local isMark = item:FindFirstAncestor("Crosshair") ~= nil
+		local isMark = item:HasTag(Ui.CONTROL) and item:FindFirstAncestor("Crosshair") ~= nil
 		table.insert(boxes, if isMark then Rules.aim(box, camera.ViewportSize.Y) else box)
 	end
 	for screen, names in PIECES do

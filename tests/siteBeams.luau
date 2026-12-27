@@ -204,6 +204,12 @@ end
 local mark = { left = 781, right = 819, top = 431, bottom = 469 }
 assert(not Beams.isClear(small(800, 400, 90), { Beams.aim(mark, 900) }, true), "Not on a mech at the crosshair")
 assert(Beams.isClear(small(800, 360, 90), { Beams.aim(mark, 900) }, true), "Above it there is room")
+-- On a phone a sign stays a finger's width of 48 pixels away from the crosshair's middle, in every direction (35 in Studio,
+-- 2026-12-27).
+local phone = Beams.aim({ left = 403, right = 441, top = 176, bottom = 214 }, 390)
+for _, reach in { 422 - phone.left, phone.right - 422, 195 - phone.top, phone.bottom - 195 } do
+	assert(reach >= 48, `A sign can stand {reach} pixels from the crosshair`)
+end
 -- The first view on a phone, with the scores, three weapons, FIRE and the kill feed: the sign of the next place moves next to them.
 local pieces = {
 	{ left = 278, right = 565, top = 10, bottom = 35 },
