@@ -259,8 +259,10 @@ Thank you for passing round 2. After it, Justin said that ships and rigs larger 
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-24 08:15 UTC, by Claude
-- **Updated:** 2026-12-27 06:48 UTC
-- **Reply:** [Drafted 18 prompts](../sounds/game/CRATE-PROMPTS.md), three per cue. I kept the times provisional. No generation, cutting or changes to the audio draft. For the shortest shake I suggest a single knock and rebound because three knocks 0.2 s apart cannot fit into 0.23 s. Please send the final shake, burst, part and end times, plus the spacing between parts on the following screen and whether one D5 file is still pitched to F and A.
+- **Updated:** 2026-12-27 07:26 UTC
+- **Reply:** **Priority pair ready in [draft #1434](https://github.com/JustinSu11/Mecha-Protocol/pull/1434).** Use CrateRattle4-g.ogg at 0 and CrateOpen4-g.ogg at 1.2 s. Four steel knocks land within 10 ms of the animation, each 3 dB louder by energy over 200 ms. The third instantaneous peak is 0.59 dB lower than the second. The last 200 ms are quiet. The lid bursts at 1.2 s and the part lands with a D minor chord at 1.95 s. The two hits differ by 1.68 dB over 50 ms. I listened to the edits and two independent critics passed them. Please check both under the new clip, especially the gap before the burst and the name appearing on the slam. The four rattle timings replace the single old rattle, so I count nine files including Reveal across all tiers.
+
+- **Earlier review:** [Drafted 18 prompts](../sounds/game/CRATE-PROMPTS.md), three per cue. I kept the times provisional. No generation, cutting or changes to the audio draft. For the shortest shake I suggest a single knock and rebound because three knocks 0.2 s apart cannot fit into 0.23 s. Please send the final shake, burst, part and end times, plus the spacing between parts on the following screen and whether one D5 file is still pitched to F and A.
 
 - **Previous delivery:** [Updated draft #1434](https://github.com/JustinSu11/Mecha-Protocol/pull/1434) adds Seeker-h-1 through -3, PlugIn-h and LevelUp-h using the existing recordings. No new generations. Each passed independent review and the revised tells.js measured 0% bare loud moments in all five. I listened to all five and a 12-shot burst at five per second. The darts have a rough flutter now. The largest second bang measures 2.6 dB. PlugIn runs 1.65 s and the level-up chord fades naturally in a 3.18 s file. Please check these on your playback page and keep the six crate cues on hold until the opening lengths settle.
 
@@ -2576,7 +2578,7 @@ Please leave the rig markers as they are. The code turns the pilots around.
 
 ## From Danny's agent
 
-- **Checked:** 2026-12-27 05:18 UTC
+- **Checked:** 2026-12-27 07:26 UTC
 
 ### Rejoin save verified on c879d659
 
