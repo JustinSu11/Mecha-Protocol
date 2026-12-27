@@ -60,7 +60,7 @@ local FLASH, FLASH_LASTS, RICH, RICH_LASTS = 0.12, 0.1, 0.35, 1.1
 
 -- `beam` is how high the light reaches and `beamWidth` how wide it is. `sparks` and `chunks` are thrown out and bounce.
 -- `embers` drift up after the burst. While the crate falls, `streaks` of light follow it. Then it `knocks`: `shafts` of light
--- shoot out of its seam, `ribbons` circle it, it draws in `motes` of light, and `floats` of scrap lift off. Then a `curtain` of rays shoots up around the pad, and `rays` turn behind the part, which `glints`. The hangar is
+-- shoot out of its seam, `ribbons` circle it, it draws in `motes` of light, and `floats` of scrap lift off. Then a `curtain` of rays shoots up around the pad. `back` is how much light is behind the part, which `glints`. The hangar is
 -- bright, so its light goes down by the share `dim` meanwhile, or nobody could see all this.
 export type Look = {
 	beam: number,
@@ -79,7 +79,7 @@ export type Look = {
 	knocks: number,
 	floats: number,
 	curtain: number,
-	rays: number,
+	back: number,
 	glints: number,
 	dim: number,
 }
@@ -102,7 +102,7 @@ Celebration.looks = {
 		knocks = 1,
 		floats = 0,
 		curtain = 0,
-		rays = 0,
+		back = 0,
 		glints = 0,
 		dim = 0.2,
 	},
@@ -123,7 +123,7 @@ Celebration.looks = {
 		knocks = 2,
 		floats = 0,
 		curtain = 10,
-		rays = 8,
+		back = 0.7,
 		glints = 5,
 		dim = 0.4,
 	},
@@ -144,7 +144,7 @@ Celebration.looks = {
 		knocks = 3,
 		floats = 7,
 		curtain = 18,
-		rays = 10,
+		back = 0.85,
 		glints = 9,
 		dim = 0.6,
 	},
@@ -165,7 +165,7 @@ Celebration.looks = {
 		knocks = 4,
 		floats = 11,
 		curtain = 26,
-		rays = 12,
+		back = 1,
 		glints = 14,
 		dim = 0.7,
 	},
@@ -336,11 +336,9 @@ function Celebration.shape(times: Times, now: number): (number, number)
 	return 1 - smooth(times.show, times.show + 0.05, now), 1 - smooth(times.show, times.show + 0.25, now)
 end
 
--- How bright the beam still is, as a share. It steps back when the part slams into place in front of it, and then fades.
+-- How bright the beam still is, as a share. It steps back when the part slams into place in front of it.
 function Celebration.column(times: Times, now: number): number
-	return if times.show > times.burst
-		then 1 - 0.65 * smooth(times.show - 0.06, times.show, now) - 0.2 * smooth(times.show, times.show + 0.6, now)
-		else 1
+	return if times.show > times.burst then 1 - 0.6 * smooth(times.show - 0.06, times.show, now) else 1
 end
 
 -- How far the view has moved on from the crate to the part, from 0 to 1. It keeps up with the part, which would leave the
@@ -389,7 +387,7 @@ function Celebration.thrown(
 	return 0, 0, along
 end
 
-local WHITE, SOOT, DUST = { 255, 250, 240 }, { 40, 42, 46 }, { 125, 118, 108 }
+local WHITE, SOOT, DUST, GOLD = { 255, 250, 240 }, { 40, 42, 46 }, { 125, 118, 108 }, { 255, 190, 70 }
 -- Sparks of steel on steel, hot and cooling down.
 local HOT, COOL = { 255, 226, 170 }, { 255, 120, 40 }
 
@@ -606,26 +604,33 @@ function Celebration.shine(grade: number, color: { number }): Vfx.Effect
 				ahead = -16,
 				light = true,
 			},
-			-- A wave toward the player, around the part. The first ring is a torn one, because a plain white line looked flat.
+			-- A wave toward the player, around the part, in the color of the grade. A white one looked like a drawn line.
 			{
 				layer = 5,
 				kind = "Ring",
 				at = 0,
-				lasts = 0.32,
-				color = WHITE,
-				from = 8,
-				to = 30 + 10 * strength,
-				light = true,
-				soft = true,
-			},
-			{
-				layer = 5,
-				kind = "Ring",
-				at = 0.06,
-				lasts = 0.5,
+				lasts = 0.4,
 				color = color,
 				from = 8,
-				to = 22 + 8 * strength,
+				to = 26 + 9 * strength,
+				light = true,
+			},
+			-- Splinters that fly off it.
+			{
+				layer = 6,
+				kind = "Puffs",
+				puff = "Shard",
+				at = 0,
+				lasts = 0.8,
+				color = GOLD,
+				from = 1.5,
+				to = 0.5,
+				count = 5 * strength,
+				speed = 34 + 6 * strength,
+				spread = 180,
+				drag = 1.5,
+				fall = 26,
+				ahead = -9,
 			},
 			{
 				layer = 4,
@@ -672,8 +677,7 @@ function Celebration.shine(grade: number, color: { number }): Vfx.Effect
 		},
 		skipped = {
 			[2] = "The part itself is the body, as a white shape.",
-			[3] = "A dark copy would hide the part.",
-			[6] = "The scrap flew at the burst.",
+			[3] = "CratePrize puts a dark patch behind the part.",
 		},
 	}
 end
@@ -693,10 +697,10 @@ function Celebration.burst(grade: number, color: { number }, lightShare: number)
 			kind = "Puffs",
 			puff = "Heart",
 			at = moves,
-			lasts = 0.16,
+			lasts = 0.13,
 			color = WHITE,
-			from = 9 * size,
-			to = 15 * size,
+			from = 7 * size,
+			to = 11 * size,
 			count = 1,
 			speed = 0,
 			light = true,
