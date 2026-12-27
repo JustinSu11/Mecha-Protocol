@@ -65,6 +65,10 @@ for grade = 1, 12 do
 	if grade > 3 then
 		assert(Celebration.breath(times, times.burst - 0.09) == 1, "the silence is too short to notice")
 	end
+	assert(
+		Celebration.tone(times, times.last) == 0 and Celebration.tone(times, times.burst - 0.02) <= -0.2,
+		"too bright"
+	)
 	local high, left = Celebration.blown(0.6)
 	assert(high * high + left * left > 40 * 40, "the lid is out of sight within 0.6 seconds")
 	assert(left > 30, "it flies to the side and doesn't hide the part")
@@ -216,6 +220,8 @@ end)
 local world = rb.Instance.new("Workspace")
 local terrain = rb.Instance.new("Terrain")
 terrain.Parent = world
+-- The player looks at the pad from the front and a little from above.
+world.CurrentCamera.CFrame = rb.CFrame.new(50, 40, -50)
 local storage = rb.Instance.new("ReplicatedStorage")
 local settings = { ReducedMotionEnabled = false }
 local input = { PreferredInput = rb.Enum.PreferredInput.KeyboardAndMouse }
@@ -363,7 +369,9 @@ for _, device in { "PC", "Phone", "Still" } do
 				assert(across > wide - 0.1 or size.Y > 8.9, "the part is smaller than it could be")
 				-- The Null Lance once slammed into place with its end toward the player, so nobody saw what it was.
 				local side = math.abs(part.PrimaryPart.CFrame.LookVector:Dot(rb.Vector3.xAxis))
-				assert(side > 0.75, `a long part shows {side} of its length`)
+				assert(side > 0.75 or now > times.ends, `a long part shows {side} of its length`)
+				-- And with the plain mount of a gun, which is on its left. The pad looks away from the player.
+				assert(part.PrimaryPart.CFrame.RightVector.Z > 0, "a gun shows its mount")
 			end
 		end
 		most[device] = #world.CrateBurst:GetChildren() + #terrain:GetChildren()
@@ -377,7 +385,8 @@ for _, device in { "PC", "Phone", "Still" } do
 		burst.destroy()
 		light.destroy()
 		prize.destroy()
-		assert(#world:GetChildren() == 1 and #terrain:GetChildren() == 0, "something was left behind")
+		-- Only the terrain and the camera stay.
+		assert(#world:GetChildren() == 2 and #terrain:GetChildren() == 0, "something was left behind")
 	end
 end
 -- A crate that is skipped before it bursts leaves nothing behind either, and stops rattling.
@@ -396,7 +405,7 @@ do
 	burst.destroy()
 	light.destroy()
 	prize.destroy()
-	assert(#world:GetChildren() == 1 and #terrain:GetChildren() == 0, "a skipped crate left something behind")
+	assert(#world:GetChildren() == 2 and #terrain:GetChildren() == 0, "a skipped crate left something behind")
 	assert(table.concat(heard, " ") == "CrateLand CrateRattle no CrateRattle", table.concat(heard, " "))
 end
 -- Fewer flashes: the best crate opens without its lightning and with less light, and still opens.

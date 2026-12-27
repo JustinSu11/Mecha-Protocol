@@ -277,7 +277,9 @@ function CrateBurst.build(
 		local flicker = if isSteady then 1 else 0.88 + 0.12 * math.sin(now * 37) * math.sin(now * 23)
 		-- Whoever asked for less gets one light that grows instead of a flash with each knock.
 		local leaks = if isSteady then Celebration.charge(times, now) * (1 - breath) else knocked.light
-		local shine = look.light * lightShare * (if since < 0 then leaks * 0.5 else glow * 0.7) * flicker
+		-- It goes down once the part is there, so that the part stands out and the white floor doesn't stay pink.
+		local settled = 0.7 - 0.4 * math.clamp((now - times.show) / 0.6, 0, 1)
+		local shine = look.light * lightShare * (if since < 0 then leaks * 0.5 else glow * settled) * flicker
 		lamp.Brightness = PlayerSettings.flash(shine)
 		lamp.Color = tint
 		-- Each knock lights up a few more strips. They go out while the crate holds its breath.

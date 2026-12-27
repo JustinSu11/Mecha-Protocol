@@ -22,10 +22,13 @@ CratePrize.WIDE, CratePrize.HIGH = 16, 9
 local STARTS, GROWS = 0.35, 0.3
 -- How far it draws back and slams forward, in studs, and how much longer and brighter the rays are at that moment.
 local PUNCH, FLARE = 3.4, 0.6
+-- How clear the shape is before that.
+local SHAPE_CLEAR = 0.4
 -- How many more glows light up behind it then.
 local SURGE = 3
 -- It leans toward the player, in radians. It slams into place this far before its broadest side, and slowly turns past it.
-local LEANS, BEFORE = 0.16, 0.25
+-- How far behind it the rays are, in studs, seen from the player.
+local LEANS, BEFORE, BEHIND = 0.16, 0.25, 5
 -- Phones and players who want less motion get this share of the rays.
 local LIGHT_SHARE = 0.5
 -- The rays: how long, how wide at their end, how bright, and how fast they turn, in radians a second.
@@ -61,18 +64,18 @@ function CratePrize.build(
 	model.PrimaryPart = block
 	local size = model:GetExtentsSize()
 	-- How far to turn it, so that it looks the widest, and how wide it is then. A long gun shows its side that way, and a
-	-- plate its face.
+	-- plate its face. A gun has its mount on its left, so it shows its right.
 	local broadest, wide = math.atan2(size.Z, size.X), Vector2.new(size.X, size.Z).Magnitude
 	local fits = math.min(math.min(CratePrize.WIDE, room) / wide, CratePrize.HIGH / size.Y)
 	-- Its own effects count toward its size, so they come after measuring.
 	local _ = ShowpiecePlayer.dress(block, isLight) or PartAuras.dress(block, isLight)
 	model:ScaleTo(fits)
 
+	-- It flies as a shape of light in the grade's color, with a white edge, and its details show through. Plain white looked
+	-- like a part without its texture.
 	local shape = Instance.new("Highlight")
-	-- White hot, with a breath of the grade's color. More of it makes red look pink.
-	shape.FillColor = WHITE:Lerp(color, 0.04)
-	shape.FillTransparency = 0
-	shape.OutlineTransparency = 1
+	shape.FillColor, shape.FillTransparency = color, SHAPE_CLEAR
+	shape.OutlineColor, shape.OutlineTransparency = WHITE, 0
 	shape.DepthMode = Enum.HighlightDepthMode.Occluded
 	shape.Parent = model
 
@@ -101,12 +104,11 @@ function CratePrize.build(
 		beam.Segments = 1
 		beam.Width0, beam.Width1 = RAY_WIDE, 0.8
 		beam.Color = ColorSequence.new(color, pale)
-		-- Light that only adds up can't be seen in front of the hangar's white walls.
-		beam.LightEmission = 0.5
+		-- Light that only adds up can't be seen in front of the hangar's white walls. With a ZOffset below 0 none of the rays
+		-- showed up in two recordings, so they really are behind the part instead.
+		beam.LightEmission = 0.6
 		beam.LightInfluence = 0
-		beam.Brightness = PlayerSettings.flash(2)
-		-- Behind the part.
-		beam.ZOffset = -4
+		beam.Brightness = PlayerSettings.flash(4)
 		beam.Enabled = false
 		beam.Parent = tip
 		local long = RAY_LONG * (if at % 2 == 0 then 1 else 0.65)
@@ -129,7 +131,6 @@ function CratePrize.build(
 		NumberSequenceKeypoint.new(0.5, 1 - 0.3 * lightShare),
 		NumberSequenceKeypoint.new(1, 1),
 	})
-	halo.ZOffset = -5
 	halo.Parent = middle
 
 	-- Small lights that flash up on the part itself.
@@ -170,14 +171,20 @@ function CratePrize.build(
 			place += to:VectorToWorldSpace(Vector3.new(0, 0, PUNCH * Celebration.punch(times, now)))
 			model:ScaleTo(fits * (STARTS + (1 - STARTS) * math.min(since / GROWS, 1)))
 		end
-		local turn = broadest - BEFORE + (if isStill then 0 else Celebration.spin(times, now))
+		local turn = -broadest - BEFORE + (if isStill then 0 else Celebration.spin(times, now))
 		block.CFrame = CFrame.new(place) * to.Rotation * CFrame.Angles(LEANS, 0, 0) * CFrame.Angles(0, turn, 0)
-		middle.Position = place
+		-- What is behind it for the player, who looks a little down.
+		local camera = workspace.CurrentCamera
+		local eye = if camera then camera.CFrame.Position else (to * CFrame.new(0, 0, 15)).Position
+		local facing = CFrame.lookAt(place, eye)
+		middle.Position = (facing * CFrame.new(0, 0, BEHIND)).Position
 
 		local left = Celebration.shape(times, now)
-		if left > 0 then
-			shape.FillTransparency = 1 - left
-		elseif shape.Parent then
+		if now >= times.show and left > 0 then
+			-- White for a moment where it slams, as in fighting games when a hit lands.
+			shape.FillColor, shape.FillTransparency = WHITE, 1 - left * PlayerSettings.flash(1)
+			shape.OutlineTransparency = 1 - left
+		elseif left <= 0 and shape.Parent then
 			shape:Destroy()
 		end
 
@@ -186,8 +193,10 @@ function CratePrize.build(
 		local flare = if now >= times.show then FLARE * math.exp(-4 * (now - times.show)) else 0
 		for _, it in rays do
 			local angle = it.angle + (if isStill then 0 else now * RAY_TURNS)
-			it.tip.Position = place
-				+ to:VectorToWorldSpace(Vector3.new(math.cos(angle), math.sin(angle), 0)) * it.long * (1 + flare)
+			it.tip.Position = middle.Position
+				+ facing:VectorToWorldSpace(Vector3.new(math.cos(angle), math.sin(angle), 0))
+					* it.long
+					* (1 + flare)
 			it.beam.Enabled = shown > 0.01
 			it.beam.Transparency = NumberSequence.new(1 - math.min(1, RAY_BRIGHT * (1 + flare)) * shown * lightShare)
 		end
@@ -198,13 +207,7 @@ function CratePrize.build(
 		if now >= times.show and not hasShown then
 			hasShown = true
 			local tint = { color.R * 255, color.G * 255, color.B * 255 }
-			-- It looks at the player.
-			Bursts.show(
-				Celebration.shine(grade, tint),
-				CFrame.new(place) * to.Rotation * CFrame.Angles(0, math.pi, 0),
-				1,
-				nil
-			)
+			Bursts.show(Celebration.shine(grade, tint), facing, 1, nil)
 			halo:Emit(SURGE)
 		end
 	end
