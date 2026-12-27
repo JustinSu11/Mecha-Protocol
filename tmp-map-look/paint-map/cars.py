@@ -3,7 +3,7 @@ hill of cars needs one picture. The piles stand where the first arena's do (PILE
 import json, math, random, sys, numpy as np
 import re, bpy
 SRC = open('/tmp/wt14/models/map/arenas/shared/scrap_cars.py').read(); PILES = eval(re.search(r"PILES = (\{.*?\n\})", SRC, re.S)[1])
-PAINTS = ["#b5553f", "#d9a441", "#5f979c", "#e0d6c2", "#5c7899", "#8e4337", "#7f9c80", "#9a9a90"]; GLASS, TIRE, TRIM, DARK = "#27323c", "#24242a", "#8b8a86", "#1d1b20"
+PAINTS = ["#cc6248", "#e8b34a", "#6aa9ad", "#eee4d0", "#688bb3", "#a8513f", "#90b092", "#b0afa4"]; GLASS, TIRE, TRIM, DARK = "#465765", "#33333a", "#a3a29c", "#2c292e"
 # kind: length, width, height, stations along the length as (place, height of the belt, height of the roof), how many copies in the sheet
 KINDS = {"sedan": (13.4, 5.6, 3.7, [(-1, .5, .52), (-.6, .62, .66), (-.38, .62, 1), (.12, .62, .95), (.42, .6, .64), (1, .46, .48)], 5),
          "wagon": (13.8, 5.7, 3.9, [(-1, .55, .58), (-.92, .62, .98), (-.3, .62, .9), (.2, .62, .97), (.46, .6, .64), (1, .46, .48)], 4),

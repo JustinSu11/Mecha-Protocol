@@ -18,7 +18,7 @@ G = 2.5
 def prop():
     v, f = SHAPES[NAME + ".v"].astype(float) * SIZE, SHAPES[NAME + ".f"]; kinds, colors, at = np.zeros(len(f), int), [], 0
     for i, (_, _, paint, count, *_) in enumerate(ABOUT["parts"]): kinds[at:at + count] = i; at += count; colors.append(hexed(LOOK["props"].get(paint) or (paint if paint.startswith("#") else "#808080")))
-    global METAL; METAL = np.array([p[2] not in ("dark", "sand", "stone") and c.max() > 0.26 for p, c in zip(ABOUT["parts"], colors)])
+    global METAL; METAL = np.array([p[2] not in ("dark", "sand", "stone") and c.max() > 0.42 for p, c in zip(ABOUT["parts"], colors)])
     return v, f.tolist(), kinds, colors
 
 V, F, KINDS, COLORS = prop()
