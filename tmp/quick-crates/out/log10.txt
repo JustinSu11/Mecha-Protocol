@@ -1,0 +1,25 @@
+Built from e704bbc1c. Local file quick-crates-10.rbxl, one player, 3D view 1920x1080, graphics level 21 for all runs.
+
+Test run, not recorded:
+QUICK Kingpin ForbiddenRailgun: ok true , 5.02 s, 302 frames, 59 over 20 ms, slowest 26 ms
+
+kingpin10.mp4 (the opening starts at 1.72 s in the video):
+QUICK Kingpin ForbiddenRailgun: ok true , 5.02 s, 302 frames, 83 over 20 ms, slowest 27 ms
+
+all10.mp4:
+QUICK Rustbox JunkCannon: ok true , 1.42 s, 86 frames, 20 over 20 ms, slowest 24 ms
+QUICK Lockbox MilitaryCannon: ok true , 2.62 s, 158 frames, 36 over 20 ms, slowest 24 ms
+QUICK Doomsday ColossusBlade: ok true , 3.82 s, 230 frames, 59 over 20 ms, slowest 26 ms
+QUICK Kingpin ForbiddenRailgun: ok true , 5.03 s, 302 frames, 86 over 20 ms, slowest 28 ms
+
+After every opening: "QUICK left behind: 0 , camera Custom". Every run ended with "QUICK done".
+Red lines: none, on the server and on the client.
+Sound: multiplied by 100, because Studio was at 1% in the Windows mixer.
+
+Share of nearly white pixels around the gun (brightness above 235 of 255), picture by picture, 60 a second:
+take 9:  10 9 9 9 | slam 56 43 34 25 23 23 23
+take 10:  6 3 3 | slam 14 11 10 10 9 9 9
+
+Correction: in the first upload of kingpin9.mp4 the sound was about 0.43 s late. It is replaced here with the sound in the
+right place, by comparing the first loud sound of the opening with all10.mp4. The picture is the same.
+How exactly sound and picture match in all takes is only known to about 0.1 s.
