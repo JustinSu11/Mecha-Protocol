@@ -736,3 +736,73 @@ Previous G version, returned by Justin.
 - **Made with:** Codex's sound generator. Both recordings averaged to mono. Latch burst from take 1 at 0.395–0.640 s, 2 ms fade in and 75 ms out, EQ below 200 Hz -2 dB, 230–780 Hz +4.8 dB, 6600–16500 Hz +4.4 dB. Silence to 0.750. Slam and chord from take 3 at 0.063–2.563 s, 2 ms fade in and 420 ms out, EQ below 195 Hz -5.9 dB, 270–820 Hz +1.5 dB, 4200–17000 Hz +5.8 dB. Third order Butterworth zero phase bands. Relative normalized peak levels 1.018:1 before common gain. No overlap, no added sound. 48 kHz mono Ogg Vorbis.
 - **Ours:** `CrateOpen4-g.ogg` 3.25 s. Whole 27/67/5/1, treble -25 dB, peaks 352, 141 and 70 Hz. Decay 2.74 s.
 - **Critic:** passed on the second slam take with the first burst. The 50 ms levels differ by 1.68 dB. No whine or clipping.
+
+### CrateRattle1
+
+- **Reference:** measured, [Golden chest tap](https://www.youtube.com/watch?v=kt5d-lw2IJA&t=7s), 0:07. Single knock 15/30/43/12, peaks 141, 1594, 1641 and 1688 Hz. See [MEASURED.md](MEASURED.md).
+- **Built on:** [Golden chest tap](https://www.youtube.com/watch?v=kt5d-lw2IJA&t=7s), 0:07
+- **Idea:** Dry steel lid knocks matching the animation.
+- **Prompt:** [373](raw/CrateRattle4-g-373.wav) Field recording. Eight crisp short mechanical ka-chunk impacts as a metal handle knocks against the sprung latch of a steel ammunition chest eight separate times, each harder. A brief hollow metal knock and a snappy bright gritty metallic catch heard together each time. Slightly rattly, tight, detailed, dry. Full silence between. No music, speech, motor, sustained tones or room echo. [One steel latch knock with a chattering catch, moderate for two, hard for four, very hard for two.] Repeated eight times starting at 0.1 s with 0.7 s between cues.
+- **Made with:** Codex's sound generator. Mono 144 ms cuts with 1.5 and 55 ms fades. Gains in dB for 0–160, 230–670, 810–1190, 1450–2800 and 3250–24000 Hz respectively. 373 at 1.542 s (-1,0,4,-3,-4).
+- **Ours:** `CrateRattle1-g.ogg` Starts at 0 of 200 ms. Shares 29/36/31/4. Treble -17 to -18 dB.
+- **Critic:** passed within 10 ms. One knock. The hit drops 20 dB in 80 ms.
+
+### CrateRattle2
+
+- **Reference:** measured, [Golden chest tap](https://www.youtube.com/watch?v=kt5d-lw2IJA&t=7s), 0:07. Single knock 15/30/43/12, peaks 141, 1594, 1641 and 1688 Hz. See [MEASURED.md](MEASURED.md).
+- **Built on:** [Golden chest tap](https://www.youtube.com/watch?v=kt5d-lw2IJA&t=7s), 0:07
+- **Idea:** Dry steel lid knocks matching the animation.
+- **Prompt:** [373](raw/CrateRattle4-g-373.wav) Field recording. Eight crisp short mechanical ka-chunk impacts as a metal handle knocks against the sprung latch of a steel ammunition chest eight separate times, each harder. A brief hollow metal knock and a snappy bright gritty metallic catch heard together each time. Slightly rattly, tight, detailed, dry. Full silence between. No music, speech, motor, sustained tones or room echo. [One steel latch knock with a chattering catch, moderate for two, hard for four, very hard for two.] Repeated eight times starting at 0.1 s with 0.7 s between cues.
+- **Made with:** Codex's sound generator. Mono 144 ms cuts with 1.5 and 55 ms fades. Gains in dB for 0–160, 230–670, 810–1190, 1450–2800 and 3250–24000 Hz respectively. 373 at 1.542 s (-1,0,4,-3,-4), 373 at 4.362 s (1,0,2,-1,0).
+- **Ours:** `CrateRattle2-g.ogg` Starts at 0 and 260 of 600 ms. Shares 29/36/31/4, 30/39/27/5. Treble -17 to -18 dB.
+- **Critic:** passed within 10 ms. Second peak up 3.45 dB. Energy rises 3 dB per knock over 200 ms.
+
+### CrateRattle3
+
+- **Reference:** measured, [Golden chest tap](https://www.youtube.com/watch?v=kt5d-lw2IJA&t=7s), 0:07. Single knock 15/30/43/12, peaks 141, 1594, 1641 and 1688 Hz. See [MEASURED.md](MEASURED.md).
+- **Built on:** [Golden chest tap](https://www.youtube.com/watch?v=kt5d-lw2IJA&t=7s), 0:07
+- **Idea:** Dry steel lid knocks matching the animation.
+- **Prompt:** [373](raw/CrateRattle4-g-373.wav) Field recording. Eight crisp short mechanical ka-chunk impacts as a metal handle knocks against the sprung latch of a steel ammunition chest eight separate times, each harder. A brief hollow metal knock and a snappy bright gritty metallic catch heard together each time. Slightly rattly, tight, detailed, dry. Full silence between. No music, speech, motor, sustained tones or room echo. [One steel latch knock with a chattering catch, moderate for two, hard for four, very hard for two.] Repeated eight times starting at 0.1 s with 0.7 s between cues. [375](raw/CrateRattle4-g-375.wav) Pristine location recording: eight individual heavy ratcheting mechanical CLACKS of a metal trunk latch popping up and snapping down into a wood-lined steel lid. Tight, chunky, rich middle frequencies with a bit of crunchy metal chatter, very short and dry. First one gentle, last one forceful. Eight separate sounds with complete quiet between each. No background or music. [One metal toolbox catch snapping shut, moderate for two, hard for four, very hard for two.] Repeated eight times starting at 0.1 s with 0.7 s between cues.
+- **Made with:** Codex's sound generator. Mono 144 ms cuts with 1.5 and 55 ms fades. Gains in dB for 0–160, 230–670, 810–1190, 1450–2800 and 3250–24000 Hz respectively. 373 at 1.542 s (-1,0,4,-3,-4), 373 at 4.362 s (1,0,2,-1,0), 375 at 0.786 s (-3,0,5,0,-2).
+- **Ours:** `CrateRattle3-g.ogg` Starts at 0, 340 and 570 of 950 ms. Shares 29/36/31/4, 30/39/27/5, 30/39/26/4. Treble -17 to -18 dB.
+- **Critic:** passed within 10 ms. Peaks rise 3.45 then fall 0.55 dB. Energy rises 3 dB per knock over 200 ms.
+
+### CrateOpen1
+
+- **Reference:** measured, [Wooden chest](https://www.youtube.com/watch?v=kt5d-lw2IJA&t=1s), 0:01.5. Whole 13/41/43/3. See [MEASURED.md](MEASURED.md).
+- **Built on:** [Wooden chest](https://www.youtube.com/watch?v=kt5d-lw2IJA&t=1s), 0:01.5
+- **Idea:** Latch burst then a D minor landing.
+- **Prompt:** [burst](raw/CrateOpen1-g-burst.wav) A close field recording of a thick steel supply crate lid violently kicked off its hinges. The bolted catch lets go with one dense chunky hollow metal thock, low and punchy with a tiny bright rattle. Quick and explosive dry attack with a tight stop. Just the one hit, no ringing, no music, no voices, silent background. [slam](raw/CrateOpen1-g-slam.wav) A punchy cinematic steel stomp, metal crates crash together with a single muted D minor staccato ensemble stab D4 F4 A4 precisely on the onset. Loud textured shattering grit, metallic springs and dusty air fizz trailing the impact to silence. Bright short playful reward with tactile real-world weight. Absolutely no sustained tone, siren, speech, melody or second impact.
+- **Made with:** Codex's sound generator. Both Sound recordings averaged to mono. Latch from take 3 at 0.043-0.143 s, fade 2 ms in, 20 ms out, below 175 Hz -5 dB, 850-3000 Hz +4 dB, 6100-16500 Hz +5 dB. Chord and slam from take 9 at 0.045-0.845 s with 2 ms fade in and 155 ms out. Below 190 Hz -6 dB, 275-460 Hz -3 dB, 810-3000 Hz +6 dB, 3250-14000 Hz +1 dB. Third order Butterworth zero phase bands. Peak ratio 1.05 to 1 before common gain. Straight splice at 100 ms, no overlap or extra layers. Pitch components near 149/292, 347/350 and 220/441 Hz. 48 kHz mono Ogg Vorbis.
+- **Ours:** `CrateOpen1-g.ogg` 0.90 s, 26/34/32/9, treble -13 dB, 94/211/281 Hz.
+- **Critic:** passed with the landing at 100 ms, 0.50 dB apart over 50 ms, ring 17%.
+
+### CrateOpen2
+
+- **Reference:** measured, [Golden chest](https://www.youtube.com/watch?v=kt5d-lw2IJA&t=8s), 0:08.9. Whole 9/26/41/24. See [MEASURED.md](MEASURED.md).
+- **Built on:** [Golden chest](https://www.youtube.com/watch?v=kt5d-lw2IJA&t=8s), 0:08.9
+- **Idea:** Latch burst then a D minor landing.
+- **Prompt:** [burst](raw/CrateOpen2-g-burst.wav) Isolated field recording. Very first moment, a spring-loaded steel ammunition chest latch snaps open with a short punchy metallic clack and the lid blasts free in a single crunchy burst. Sturdy hollow box impact with a bright gritty ratchet snap and a short airy hiss. One crisp compact hit, immediately damped to silence. Close mic, dry, no room echo, no voices, music or ambience. [slam](raw/CrateOpen2-g-slam.wav) Original video game item acquisition sound effect. One single impactful thunderous anvil strike, metallic clang and airy chime, reinforced with a sustained victorious D minor chord of four voices D3 F3 A3 D4 played simultaneously on chunky electric piano, bright strings and mellow horns. Strike right on the first instant, instantly full and strong, ringing out for a second and a half. Crisp attack, low mid punch and soft shimmering tail into silence. No other attacks, changes, melody, voice, or riser.
+- **Made with:** Codex's sound generator. Both sources averaged to mono. Take 1 at 0.256 to 0.477 s, 2 ms fade in and 67 ms out, 810–2800 Hz +3 dB, 3500–6300 Hz -4 dB, 9000–16000 Hz -3 dB. 29 ms silence. Take 6 at 0.039 to 1.389 s, 2 ms fade in and 285 ms out, below 175 Hz -4 dB, 190–750 Hz -6 dB, 810–3100 Hz +6 dB, 5100–8700 Hz +5 dB. Third order zero phase Butterworth bands, peak levels 0.94 to 1 before common gain. No overlap or added sound. 48 kHz mono Ogg Vorbis.
+- **Ours:** `CrateOpen2-g.ogg` 1.60 s, 19/41/38/2, treble -18 dB, 1172/352/141 Hz.
+- **Critic:** passed with the landing at 250 ms, 0.03 dB apart over 50 ms. Sustained chord accounts for 96% ring. Cannot isolate the voice count.
+
+### CrateOpen3
+
+- **Reference:** measured, [Epic chest](https://www.youtube.com/watch?v=kt5d-lw2IJA&t=22s), 0:22.2. Whole 31/22/15/32. See [MEASURED.md](MEASURED.md).
+- **Built on:** [Epic chest](https://www.youtube.com/watch?v=kt5d-lw2IJA&t=22s), 0:22.2
+- **Idea:** Latch burst then a D minor landing.
+- **Prompt:** [burst](raw/CrateOpen3-g-burst.wav) Solo cinematic sound design effect. A single chunky metallic WHUMP as a massive pressure vault lid flies off, followed by a compressed-air jet escaping through the open seal. First the meaty low thud with thick steel clunk, then a trailing turbulent airy whoosh that quickly dies away. Short satisfying and bassy, soft top, clean and dry up close. No swell before the impact. One blow, no other hits, no music, no voices. [slam](raw/CrateOpen3-g-slam.wav) A single original cinematic game reward sound. One mechanical slam together with a short triumphant D minor orchestral stab. Starts immediately with one immense detailed metallic crunch of a component locking home over a heavy drum. A short rich D minor chord rings out of that impact in low strings, horns and resonant metal, voices on D3 F3 A3 with a bass D2 below. The brass chord fades in the rippling textured metallic reverb of a large chamber, dying away smoothly. Full and punchy lows, crisp bright airy details. Only one impact, one chord, no voices or tune or buildup.
+- **Made with:** Codex's sound generator. Average stereo to mono. Take 2 burst and hiss 0.241–0.732 s, 2 ms fade in and 112 ms fade out. EQ below 170 Hz −5.4 dB, 200–850 Hz +4 dB, 990–2800 Hz +4.5 dB. Take 4 slam and chord 0.108–2.017 s inserted at 0.491 s (within 9 ms of 0.5), 2 ms fade in and 325 ms out. EQ below 150 Hz −4.2 dB, 185–575 Hz −5.9 dB, 856–2800 Hz −1.9 dB, 3400–15500 Hz −3 dB. Increase tail level linearly in dB by 5.5 dB from 0.55 to 1.11 s into the slam. Third order Butterworth zero phase bands. Relative peak levels 1.018:1 before common gain. No overlap, no added sound. 48 kHz mono Ogg Vorbis.
+- **Ours:** `CrateOpen3-g.ogg` 2.40 s, 55/21/17/7, treble -15 dB, 94/211/703 Hz.
+- **Critic:** passed with the landing at 500 ms, 1.22 dB apart over 50 ms. Air rush audible between hits.
+
+### Reveal
+
+- **Reference:** measured, [Part appears](https://www.youtube.com/watch?v=GcOSf9favac&t=5s), 0:05.7. Whole 21/12/25/43, treble -11 dB. See [MEASURED.md](MEASURED.md).
+- **Built on:** [Part appears](https://www.youtube.com/watch?v=GcOSf9favac&t=5s), 0:05.7
+- **Idea:** Single D5 for repeated part reveals with reduced treble.
+- **Prompt:** [Tap](raw/Reveal-g-tap.wav) Close-mic stereo field recording of one polished steel tine over a large wooden kalimba body, plucked exactly once on D5. Low tactile thumb knock and a very crisp, detailed metallic chink, then a soft bright D5 with many rich overtones and shivering metallic harmonics decays naturally within half a second. Real acoustic instrument, slightly gritty. Silence after the single note. No other notes, no background or voice. [Note](raw/Reveal-g-note.wav) One bright, crisp pluck of a steel string on a steel acoustic guitar at the high tenth fret, tuned to concert D5. Immediate gentle bassy tap of the palm hitting the soundboard with the note. One sparkling D5 with very strong second and third harmonics, detailed pick scrape, percussive transient and a short sustain. Damp it after half a second. Isolated studio sample with no other notes, no reverb, speech or background.
+- **Made with:** Codex's sound generator. Mono. Tap 129–198 ms with 1/18 ms fades, +2 dB below 200 Hz and -6 dB at 3–14 kHz. Note 103–652 ms with 2/160 ms fades, -2.1 dB at 450–760 Hz and -2 dB at 6–16 kHz. Relative peaks 1 to 0.76 with 18 ms overlap.
+- **Ours:** `Reveal-g.ogg` 0.60 s, 30/35/25/9, treble -12 dB, 1172/94/586 Hz.
+- **Critic:** passed at D5 (587.4 Hz). Sustained note explains 99% ring. No bare whistle. Auditioned at 120 ms spacing with D, F and A.
