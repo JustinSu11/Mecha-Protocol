@@ -469,6 +469,22 @@ Studio window. If the maps' window is open and memory is short, do step 1 and wa
     second. (c) In the open: take off, rise, let go and hold the height, land. Once each with thrusters, rotors and wings. Compare the rise speed and the held height with the code before (7d7de3fe): the same
     within 5%. If anything fails, say which part and how.
 
+## Q. The same file again with the last arena package (about 65 minutes, 45 of them building)
+
+Everything of section P stays as it is, with three differences:
+
+1. Arena package 126b6386 on `tmp/arena-place`: the first arena's new far view, and 80 boulders that stand 1 to 52 studs lower. Start from the same `base.rbxl` as in section P and do the
+   steps 1 to 3 again, into new files: `everything-q-map.rbxl`, `everything-q.rbxl`. Hangar and weak swap as before. Each step's seconds, all of its lines, the size in MB.
+2. The code is `tmp/everything-round` with d66008ad in it. The far mech box has its ID now, so no local `.mesh` file and no attribute stands in for it.
+3. Once Q passed, delete `everything-p-map.rbxl`, `everything-p.rbxl` and `everything-p-test.rbxl`. You made them, and Q replaces them. Keep `base.rbxl`.
+
+102. **The fallen giant from far away**, graphics level 1, from the lifts about 1,300 and 1,500 studs away and from the air: it reads as a lying mech with a clean outline, not as crumpled foil, and it
+     doesn't jump in size or place where the near model takes over. Its picture came back as 1024 x 1024 when it was checked, so say whether it looks blurred at 1,300 studs. Compare with
+     `robocraft-map/arena-tested/giant-lowest-graphics-before-after.jpg` in the project folder. Levels 3 and 10 from the same places, and the frame rate at level 1 for 20 seconds.
+103. **Boulders:** a slow flight around the arena, highest graphics. No boulder's edge hangs in the air with light under it, none is so deep that only a crumb shows, and all 32 lifts are free.
+104. **Far mechs with the uploaded box:** level 1, Play, a bot at 600, 1,000 and 2,000 studs is there as boxes in its colors, and your own giant (`yardgiant`) shows its body to its pilot. The box
+     loads (`ContentProvider`, no line in Output that names 113408896643110). At level 10 no box is seen.
+
 ## Report
 
 After A, after B and after C: what matched, what didn't, each red error with its script and line, what you skipped, and free memory before and in Play. For each thing
