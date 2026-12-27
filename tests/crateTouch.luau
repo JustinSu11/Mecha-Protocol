@@ -26,7 +26,9 @@ end
 
 local clock = 0
 local during: () -> () = function() end
-local gui: any = thing({ TouchControlsEnabled = true, ReducedMotionEnabled = false })
+local gui: any = thing({ TouchControlsEnabled = true, ReducedMotionEnabled = false, TopbarInset = { Height = 58 } })
+-- How far down the heading is, in pixels.
+local heading: any = {}
 local isSkipped = false
 -- What plays instead of the crate, and whether it loaded.
 local film: any, hasLoaded = nil, false
@@ -66,7 +68,7 @@ local pilot: any = thing({
 })
 local screen = roblox.Vector2.new(375, 667)
 local camera: any = { ViewportSize = screen, FieldOfView = 70, CFrame = CFrame.new() }
-local prizeFrom, prizeTo = CFrame.new(), CFrame.new()
+local prizeFrom, prizeTo, prizeRoom = CFrame.new(), CFrame.new(), 0
 local modules: { [string]: any } = {
 	AlertLayout = { SMALL = 500 },
 	Celebration = Celebration,
@@ -109,8 +111,8 @@ local modules: { [string]: any } = {
 		end,
 	},
 	CratePrize = {
-		build = function(_, from: CFrame, to: CFrame)
-			prizeFrom, prizeTo = from, to
+		build = function(_, from: CFrame, to: CFrame, room: number)
+			prizeFrom, prizeTo, prizeRoom = from, to, room
 			return thing()
 		end,
 	},
@@ -126,7 +128,10 @@ local modules: { [string]: any } = {
 		end,
 	},
 	SkipCover = {
-		plate = function() end,
+		plate = function()
+			heading.Position = roblox.UDim2.new(0.5, 0, 0, 12)
+			return heading
+		end,
 		add = function()
 			return {
 				button = {},
@@ -271,8 +276,10 @@ assert(not gui.TouchControlsEnabled, "The crate brought back controls that somet
 -- What the player sees, on a tall and on a short screen, for the smallest and the biggest crate: the part stays in the
 -- picture from the moment it comes out, and once the camera is there, nothing of the open crate is left at the lower edge.
 -- In a recording half of it showed there, behind the plate.
-for _, high in { 667, 375 } do
-	screen = roblox.Vector2.new(667, high)
+-- On an upright phone a gun was cut off at the left edge.
+for _, shape in { roblox.Vector2.new(667, 667), roblox.Vector2.new(667, 375), roblox.Vector2.new(402, 874) } do
+	local high = shape.Y
+	screen = shape
 	camera.ViewportSize = screen
 	for id, size in { Contraband = Vector3.new(14.9, 8.7, 9.4), Kingpin = Vector3.new(12, 11.3, 10.6) } do
 		crateSize = size
@@ -313,10 +320,22 @@ for _, high in { 667, 375 } do
 							+ Vector3.yAxis * top
 					)
 					assert(hinge > 1, `{id}, {best}, {high} high: the open crate still shows at {hinge} of the screen`)
+					-- Its near end is up to 2 studs closer than its middle.
+					local seen = camera.CFrame:PointToObjectSpace(prizeTo.Position)
+					local half = (-seen.Z - 2) * math.tan(math.rad(35)) * screen.X / screen.Y
+					local side = (math.abs(seen.X) + math.min(prizeRoom, 16) / 2) / half
+					assert(side < 0.96, `{id}, {best}, {high} high: the part reaches {side} of the way to the edge`)
+					assert(math.abs(seen.X) < 0.1, `{id}, {best}: the part is {seen.X} studs off the middle`)
 				end
 			end
 			isSkipped = false
 			CrateScene.play(id, best)
+			-- Roblox's buttons lay over the start of the heading there.
+			local isUpright = shape.X < shape.Y
+			assert(
+				heading.Position.Y.Offset == (if isUpright then 70 else 12),
+				"the heading is behind Roblox's buttons"
+			)
 		end
 	end
 end

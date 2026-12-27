@@ -53,8 +53,8 @@ local EYE_UNDER, EYE_UNDER_SHORT, EYE_DOWN = 1.2, 1.9, 0.1
 -- The hangar behind the part gets blurry, as in a photo: how much, from 0 to 1, and how many studs around the part stay sharp.
 -- In a recording a sign, a lamp and a crane stood right behind the gun.
 local BLURS, SHARP = 0.6, 10
--- The part fills at most this share of the width of an upright phone.
-local PRIZE_FILLS = 0.86
+-- The part fills at most this share of the width of an upright phone, and its near end comes this much closer, in studs.
+local PRIZE_FILLS, NEAR_END = 0.9, 2
 -- After this many seconds a lid that flew off is out of sight.
 local GONE = 3
 -- The room the camera keeps when there is no crate on the pad, in studs.
@@ -211,7 +211,11 @@ local function run(show: Show): boolean
 	gui.IgnoreGuiInset = true
 	gui.ResetOnSpawn = false
 	local cover = SkipCover.add(gui, Vector2.new(0.5, 1))
-	SkipCover.plate(cover.button, Vector2.new(0.5, 0), string.upper(show.heading), 24, TOP_PLATE)
+	local heading = SkipCover.plate(cover.button, Vector2.new(0.5, 0), string.upper(show.heading), 24, TOP_PLATE)
+	if camera.ViewportSize.X < camera.ViewportSize.Y then
+		-- Roblox's own buttons reach over the middle of an upright phone, so the heading goes below them.
+		heading.Position += UDim2.fromOffset(0, GuiService.TopbarInset.Height)
+	end
 	-- On a short screen the words move up, clear of the plate below them.
 	local isShort = TvScale.at(camera.ViewportSize).Y < AlertLayout.SMALL
 	local wordsAt = if show.prize then (if isShort then 0.57 else 0.65) elseif isShort then 0.66 else 0.76
@@ -277,9 +281,14 @@ local function run(show: Show): boolean
 	local burst = Burst.build(deckFrame, mouth, grade, color, lightShare, times)
 	local seam = Burst.PAD_HIGH + if id then Cases.seam(id) else 0
 	local light = Light.build(deckFrame, crateSize, seam, above, crate ~= nil, grade, color, times)
-	local shownAt = deckFrame * CFrame.new(0, above, PRIZE_FRONT)
+	-- In the middle of the picture. The camera stands a little to the side, so that isn't straight in front of the crate.
+	local shownAt = deckFrame.Rotation
+		+ Vector3.new(middle.X, deckFrame.Position.Y + above, middle.Z)
+		+ far.Unit * PRIZE_FRONT
 	local screen = camera.ViewportSize
-	local seen = 2 * (after.Position - shownAt.Position).Magnitude * math.tan(math.rad(camera.FieldOfView) / 2)
+	-- The camera still drifts closer, and the part turns, so its near end looks bigger.
+	local nearest = (after.Position - shownAt.Position).Magnitude - DRIFT - NEAR_END
+	local seen = 2 * nearest * math.tan(math.rad(camera.FieldOfView) / 2)
 	local room = seen * screen.X / screen.Y * PRIZE_FILLS
 	local part = if prize
 		then Prize.build(
