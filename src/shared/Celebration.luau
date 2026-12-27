@@ -309,7 +309,7 @@ end
 
 -- How far the part came out of the crate, from 0 to 1. It shoots a little too far and settles.
 function Celebration.rise(since: number): number
-	return if since <= 0 then 0 else 1 - math.exp(-5 * since) * math.cos(5 * since)
+	return if since <= 0 then 0 else 1 - math.exp(-4.5 * since) * math.cos(2.6 * since)
 end
 
 -- How far the part has turned, in radians. It spins fast, stops at 0 when it slams into place, and then turns slowly on.
@@ -344,7 +344,7 @@ end
 -- How far the view has moved on from the crate to the part, from 0 to 1. It keeps up with the part, which would leave the
 -- top of the screen otherwise.
 function Celebration.follow(times: Times, now: number): number
-	return smooth(times.burst - 0.05, times.burst + 0.33, now)
+	return smooth(times.burst - 0.04, times.burst + 0.46, now)
 end
 
 -- How far the light of the hangar is down, from 0 to 1.
@@ -604,12 +604,14 @@ function Celebration.shine(grade: number, color: { number }): Vfx.Effect
 				ahead = -16,
 				light = true,
 			},
-			-- A wave toward the player, around the part, in the color of the grade. A white one looked like a drawn line.
+			-- A soft, torn wave toward the player, around the part, in the color of the grade. An even one looked drawn, and a
+			-- white one looked like smoke.
 			{
 				layer = 5,
 				kind = "Ring",
+				soft = true,
 				at = 0,
-				lasts = 0.4,
+				lasts = 0.35,
 				color = color,
 				from = 8,
 				to = 26 + 9 * strength,
