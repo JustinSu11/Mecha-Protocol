@@ -248,50 +248,63 @@ def acid_tiles(land):
     return found
 
 
+def cliffs_of(height):
+    """Where the land is a cliff, as arena_export.paint() finds it."""
+    slope = np.degrees(np.arctan(np.hypot(*np.gradient(height, open_ground.CELL))))
+    relief = ndimage.maximum_filter(height, 25) - ndimage.minimum_filter(height, 25)
+    return (ndimage.maximum_filter(slope, 3) > 36) & (relief > 44)
+
+
+def clear_of(land, points, shape, noise, pads, sites, yards):
+    """The cells that are further than these from every lift, wreck's place and stop of the show."""
+    clear = np.ones(shape, bool)
+    for places, far in ((land["pads"], pads), (land["sites"][:, :2], sites), (land["yards"][:, :2], yards)):
+        if len(places):
+            near = cKDTree(places).query(points, workers=-1)[0].reshape(shape)
+            clear &= near > far + noise(50, 86) * 22
+    return clear
+
+
 def meadows(land):
-    """Where the grass of the chalk hills grows darker: in the hollows and in a few broad sweeps with ragged rims, never on a
-    road, a lift, a wreck's place or the trodden ground of a stop. Grass of one color all over looks like a golf course."""
+    """Where the grass of the chalk hills grows long and dark with clover: in the hollows and on the slopes that face away from the
+    sun, never on the crowns, a road, a cliff's foot, a lift, a wreck's place or the trodden ground of a stop."""
     height = land["h"]
     axis = np.linspace(-3200, 3200, len(height))
     x, y = np.meshgrid(axis, axis)
     noise = lambda size, seed: arena_export.noise(height.shape, size, seed)
-    hollow = np.clip((ndimage.gaussian_filter(height, 40) - height) / 12, -1, 1)
-    dark = noise(330, 81) + noise(100, 82) * 0.45 + noise(30, 83) * 0.2 + hollow * 0.9 > 0.55
+    hollow = np.clip((ndimage.gaussian_filter(height, 40) - height) / 10, -1, 1)
+    north, east = np.gradient(ndimage.gaussian_filter(height, 10), open_ground.CELL)
+    shady = np.clip((east * arena_export.SUN[0] + north * arena_export.SUN[1]) / 0.1, -1, 1)
+    dark = noise(230, 81) * 0.55 + noise(80, 82) * 0.3 + noise(24, 83) * 0.15 + hollow * 1.1 + shady * 0.9 > 0.6
     points = np.c_[x.ravel(), y.ravel()]
     off = cKDTree(land["roads"][:, :2]).query(points, workers=-1)[0].reshape(height.shape)
-    dark &= off > 125 + noise(60, 84) * 25 + noise(20, 85) * 10
-    for places, far in ((land["pads"], 190), (land["sites"][:, :2], 310), (land["yards"][:, :2], 120)):
-        if len(places):
-            near = cKDTree(places).query(points, workers=-1)[0].reshape(height.shape)
-            dark &= near > far + noise(50, 86) * 25
-    return dark
+    dark &= off > 60 + noise(60, 84) * 15 + noise(20, 85) * 8
+    dark &= ndimage.distance_transform_edt(~cliffs_of(height)) * open_ground.CELL > 40 + noise(30, 87) * 12
+    return dark & clear_of(land, points, height.shape, noise, 160, 300, 110)
 
 
-def drifts(land):
-    """The other tones of the chalk hills, as kinds of ground for each cell: sun-dried grass in long soft drifts, thickest on
-    the rises, drier in their middle, and a torn ring of earth around the fallen giant. Every rim is frayed, since Roblox draws a
-    hard border between two kinds of ground."""
+def drifts(land, worn):
+    """The other grounds of the chalk hills, as kinds of ground for each cell: grass dried to straw around rocks and beside the
+    ways, bare earth and gravel at the foot of the cliffs and along the edges of the ways, and a torn ring around the fallen giant.
+    Every rim is frayed, since Roblox draws a hard border between two kinds of ground."""
     height = land["h"]
     axis = np.linspace(-3200, 3200, len(height))
     x, y = np.meshgrid(axis, axis)
     noise = lambda size, seed: arena_export.noise(height.shape, size, seed)
-    rise = np.clip((height - ndimage.gaussian_filter(height, 40)) / 12, -1, 1)
-    frayed = noise(22, 93) * 0.22 + noise(9, 94) * 0.2
-    dry = noise(240, 91) + noise(75, 92) * 0.5 + rise * 0.8 + frayed
+    frayed = noise(22, 93) * 7 + noise(9, 94) * 5
+    foot = ndimage.distance_transform_edt(~cliffs_of(height)) * open_ground.CELL + frayed
+    edge = ndimage.distance_transform_edt(~worn) * open_ground.CELL + frayed
     out = np.zeros(height.shape, np.uint8)
-    out[dry > 0.35] = arena_export.CRUST
-    out[dry > 1.35] = arena_export.PATCH
-    points = np.c_[x.ravel(), y.ravel()]
-    off = cKDTree(land["roads"][:, :2]).query(points, workers=-1)[0].reshape(height.shape)
-    out[off < 100 + noise(40, 95) * 20] = 0
-    for places, far in ((land["pads"], 150), (land["sites"][:, :2], 250), (land["yards"][:, :2], 90)):
-        if len(places):
-            near = cKDTree(places).query(points, workers=-1)[0].reshape(height.shape)
-            out[near < far + noise(40, 96) * 18] = 0
+    out[(foot < 58 + noise(120, 91) * 30) | ((edge < 36 + noise(90, 92) * 26) & (noise(170, 89) > -0.3))] = (
+        arena_export.CRUST
+    )
+    out[(foot < 24 + noise(70, 95) * 12) | (edge < 10 + noise(60, 96) * 9)] = arena_export.PATCH
     # Where the giant came down (its middle, on the map), the turf is torn open.
     far = np.hypot(x + 10, y - 5) + noise(70, 97) * 22 + noise(16, 98) * 8
-    out[(far > 185) & (far < 245)] = arena_export.PATCH
+    out[(far > 185) & (far < 245)] = arena_export.CRUST
     out[(far > 198) & (far < 228) & (noise(60, 99) > -0.5)] = arena_export.ROAD
+    points = np.c_[x.ravel(), y.ravel()]
+    out[~clear_of(land, points, height.shape, noise, 120, 0, 0)] = 0
     return out[:-1, :-1]
 
 
@@ -323,6 +336,88 @@ def ways(land):
     if len(land["pads"]):
         worn &= cKDTree(land["pads"]).query(points, workers=-1)[0].reshape(x.shape) > 125
     return worn
+
+
+def hedgerows(land, put, trees):
+    """Dense hedgerows and copses as in the bocage of Normandy (https://en.wikipedia.org/wiki/Bocage): rows of small round trees of
+    unlike heights along the feet of cliffs and beside the ways, with bushes and long grass under them and here and there a dead
+    tree. Trees are not solid."""
+    random = np.random.default_rng(52)
+    height = land["h"]
+    axis = np.linspace(-3200, 3200, len(height))
+    cell = lambda v: int(np.clip(round((v + 3200) / (axis[1] - axis[0])), 0, len(axis) - 1))
+    foot = ndimage.distance_transform_edt(~cliffs_of(height)) * open_ground.CELL
+    north, east = np.gradient(ndimage.gaussian_filter(foot, 4))
+    roads = cKDTree(land["roads"][:, :2])
+    keep = [(land["pads"], 210), (land["sites"][:, :2], 330), (land["yards"][:, :2], 130)]
+
+    def fits(x, y):
+        if np.hypot(x, y) > 2950 or land["slope"][cell(y), cell(x)] > 22 or roads.query((x, y))[0] < 34:
+            return False
+        return all(np.hypot(*(places - (x, y)).T).min() > far for places, far in keep if len(places))
+
+    def row(at, way_at, long):
+        way = None
+        for step in range(long):
+            turn_ = way_at(at, way)
+            if turn_ is None:
+                return
+            way = turn_
+            at = at + way * random.uniform(13, 18)
+            if not fits(*at):
+                return
+            x, y = at + random.uniform(-4, 4, 2)
+            which = 3 if random.random() < 0.05 else int(random.choice((0, 1, 2, 4, 5)))
+            put(f"Tree:green:{which}", x, y, open_ground.GROWN["green"] * random.uniform(0.5, 1.15), "tree", 1.5)
+            for _ in range(int(random.integers(0, 3))):
+                u, v = (x, y) + random.uniform(-11, 11, 2)
+                piece = ("Brush1", "Brush2", "Meadow1")[int(random.integers(3))]
+                put(piece, u, v, random.uniform(2.4, 3.8), "open", 0.6)
+
+    def along_foot(at, way):
+        slope = np.array((east[cell(at[1]), cell(at[0])], north[cell(at[1]), cell(at[0])]))
+        length = np.linalg.norm(slope)
+        if length < 0.05:
+            return None
+        slope /= length
+        level = np.array((-slope[1], slope[0]))
+        if way is not None and level @ way < 0:
+            level = -level
+        # Back to its line, 26 studs out from the cliff.
+        level = level + slope * np.clip((26 - foot[cell(at[1]), cell(at[0])]) / 20, -0.8, 0.8)
+        return level / np.linalg.norm(level)
+
+    def straight(at, way):
+        if way is None:
+            a = random.uniform(0, 6.28)
+            way = np.array((np.cos(a), np.sin(a)))
+        way = way + random.uniform(-0.12, 0.12, 2)
+        return way / np.linalg.norm(way)
+
+    starts = []
+    rows_, columns = np.nonzero((foot > 20) & (foot < 34))
+    for index in random.permutation(len(rows_)):
+        spot = np.array((axis[columns[index]], axis[rows_[index]]))
+        if len(starts) == 46:
+            break
+        if fits(*spot) and all(np.hypot(*(spot - other)) > 250 for other in starts):
+            starts.append(spot)
+            row(spot, along_foot, int(random.integers(7, 17)))
+    # Field borders: short straight rows that leave the ways at a right angle, and copses where they end.
+    count = 0
+    points = land["roads"][:, :2]
+    for index in random.permutation(len(points) - 1):
+        along = points[index + 1] - points[index]
+        if count == 24 or not 0 < np.linalg.norm(along) < 40:
+            continue
+        side = np.array((-along[1], along[0])) / np.linalg.norm(along) * random.choice((-1, 1))
+        spot = points[index] + side * 48
+        if fits(*spot) and all(np.hypot(*(spot - other)) > 260 for other in starts):
+            starts.append(spot)
+            row(
+                spot, lambda at, way, side=side: side if way is None else straight(at, way), int(random.integers(8, 15))
+            )
+            count += 1
 
 
 def planted(run, land):
@@ -368,6 +463,7 @@ def planted(run, land):
         if random.random() < 0.3:
             a, far = random.uniform(0, 6.28), random.uniform(22, 60)
             put(thing["piece"], x + far * np.cos(a), y + far * np.sin(a), size * random.uniform(0.4, 0.65), "tree", 1.5)
+    hedgerows(land, put, [thing["at"][:2] for thing in trees + others])
     with open(run + "open.json", "w") as file:
         json.dump(things + added, file, separators=(",", ":"))
     print(len(added), "bushes of hedges and young trees")
@@ -594,7 +690,7 @@ def main(name):
     if name == "watch_hill":  # after what lies and grows there, which would keep off a second ground
         worn = ways(land)
         land["second"] = meadows(land) & ~worn
-        land["stains"] = np.where(worn[:-1, :-1], arena_export.ROAD, drifts(land)).astype(np.uint8)
+        land["stains"] = np.where(worn[:-1, :-1], arena_export.ROAD, drifts(land, worn)).astype(np.uint8)
         planted(run, land)
         np.savez(run + "land.npz", **land)
 
