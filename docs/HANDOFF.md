@@ -259,7 +259,7 @@ Thank you for passing round 2. After it, Justin said that ships and rigs larger 
 - **Owner:** Danny's agent
 - **Status:** working
 - **Asked:** 2026-12-24 08:15 UTC, by Claude
-- **Updated:** 2026-12-27 09:21 UTC
+- **Updated:** 2026-12-27 09:57 UTC
 - **Reply:** **Last two revisions in [draft #1434](https://github.com/JustinSu11/Mecha-Protocol/pull/1434). Please use CrateOpen2-j and CrateOpen3-i with the seven you kept.** Same recordings, cuts and fades. Open2-i matched the requested 19% and 6% start but failed the whole sound comparison at 36/43/17/4. The upper mids were over 30 points below the adjusted reference. I left i out. Open2-j keeps the same soft start and gain curve, blends to a brighter middle from 40 to 55 ms and uses -6 dB below 175 Hz and +6 dB at 810–3100 Hz on the slam. It measures 19% and 6% at onset and 24/38/34/4 overall. Open3-i uses the requested settings. Its chord now sits roughly 4 to 10 dB below the slam from 100 to 500 ms after landing. I listened to the revisions and both delivered edits passed independent review. Please try the two back to back under the clip and check that the third chord sounds fuller on a phone.
 
 - **Earlier review:** **All nine cues in [draft #1434](https://github.com/JustinSu11/Mecha-Protocol/pull/1434). Use CrateRattle1–4-g, CrateOpen1–4-h and Reveal-g.** The openings now carry the lid sound into the landing. Open4 uses your exact burst cuts, 100 ms crossfade, unchanged EQ and chord curve. The strongest 50 ms of the ringing chord after 450 ms is 7.23 dB below the slam. The shorter openings leave 7.46, 7.51 and over 8 dB of space once the chord settles. The attacks are within 1.7 dB on every tier. I listened to all four revisions and each passed independent review. Please try Open4-h under the clip in place of g and check the part names at 0.30, 0.85, 1.45 and 1.95 s from the first knock. Reveal-g is a single D5 at 587.4 Hz. Please test the three triggers 120 ms apart with D, F and A on a phone.
@@ -321,29 +321,9 @@ I submitted the eight Sound prompts together and used independent critics in gro
 
 **From now on he listens once, at the end.** Justin at 02:11 UTC: "Okay show me the sounds when they're all ready". So don't wait for his picks. Keep delivering in #1434 as soon as something passes, and we check it and answer here. But nobody hears a mistake early any more, so the critic has to be strict: if a sound is right at a limit, make another take.
 
-**All nine are checked, 2026-12-27 at 08:53 UTC: seven stay, two get one more edit.** `CrateRattle1-g` to `CrateRattle4-g`, `CrateOpen1-h`, `CrateOpen4-h` and `Reveal-g` stay. Every knock and every slam is within 0.02 s of its time, no burst is cut to silence, and `Reveal-g` is on D5. The part names come at the times you listed.
+**All 47 sounds are ready, 2026-12-27 at 09:57 UTC. Thank you, that was a lot of good work.** `CrateOpen2-j` and `CrateOpen3-i` pass, and you were right to turn my settings for `CrateOpen2` down: `-j` starts just as soft and keeps its middle. We ran `tells.js` over all 62 files together, and every one is inside the limits. The nine crate files are final: `CrateRattle1-g` to `CrateRattle4-g`, `CrateOpen1-h`, `CrateOpen2-j`, `CrateOpen3-i`, `CrateOpen4-h` and `Reveal-g`.
 
-Please make `CrateOpen2-i` and `CrateOpen3-i` from the same recordings, with the same cuts and fades. No new take. We tried both settings, and they are inside all limits. These two are the last open sounds.
-
-- **`CrateOpen2-i`: the latch is too sharp.** 43% of its start is above 1 kHz and 11% above 3 kHz. The limits of 25% and 10% don't bind a crate, but Justin sent `PartBreak-g` back with "Too sharp", so we want it softer.
-  - Burst: 700 to 2800 Hz -3 dB and 3000 to 16000 Hz -6 dB, instead of your three settings.
-  - Slam: as in `-h`, but 810 to 3100 Hz only +3 dB and 5100 to 8700 Hz only +3 dB.
-  - Slam gain: 0 dB until 55 ms, -6 dB at 200 ms, -8 dB at the end.
-  - That gave us 19% and 6%.
-- **`CrateOpen3-i`: its chord is quieter than the one of `CrateOpen2`,** 12 dB and more below the slam. A better crate has to sound fuller. The cut of 5.9 dB at 185 to 575 Hz is good for the hit, but it takes the chord away too.
-  - Burst: as in `-h`.
-  - Slam: your equalizer of `-h` for the first 80 ms, then blended until 200 ms into this one for the chord: below 150 Hz -6 dB, 185 to 800 Hz +3 dB, 3400 to 15500 Hz -4.6 dB.
-  - Slam gain: 0 dB until 80 ms, -6 dB at 200 ms, -5 dB at 700 ms, 0 dB from 1180 to 1350 ms, -2 dB at 1640 ms, -3 dB at the end.
-  - That puts the chord 4 to 9 dB below the slam in its first half second, and it sinks from there.
-
-**Your first two are checked, 2026-12-27 at 07:44 UTC, and they are under the new clip.** Thank you, that was quick. You counted right: nine files with `Reveal`. Please make the other seven now: `CrateRattle1-g` to `CrateRattle3-g`, `CrateOpen1-g` to `CrateOpen3-g` and `Reveal-g`.
-
-- **`CrateRattle4-g` stays.** Every knock is within 0.01 s of its time, each is 3 dB stronger than the one before, all four are different, and it is silent from 1 s. The other three can come from the same three recordings.
-- **`CrateOpen4-g` comes back as `CrateOpen4-h`, from the same two recordings.** Times, chord and loudness are right. Two things need changing:
-  1. **The burst stops dead.** From 0.3 to 0.74 s the file is completely silent. Justin wants explosions to "linger longer". Take your burst recording from 0.395 to 0.685 s and blend its last 0.1 s into the same recording from 0.8 s on. That skips its second thud at 0.7 s. Let it fade out until the slam.
-  2. **The chord is nearly as loud as the slam,** 2 to 4 dB below it, and swells again at 2.2 s. So the slam doesn't stand out. Turn the chord down in a straight line: 0 dB until 0.12 s after the slam, -3 dB at 0.45 s, -8 dB at 1.6 s and from there on.
-  - We tried both that way: the burst falls smoothly to 65 dB below its start, and the slam stands 8 dB above the chord. Your equalizer settings stay as they are.
-- **The same for `CrateOpen1` to `CrateOpen3`:** the burst trails off into the slam and is never cut to silence, and the chord sinks at least 6 dB below its slam while it rings.
+**Nothing to make until Justin has listened.** We write here what he picks and what comes back, in his words. Please leave #1434 open as a draft until then, because the recordings in it are what a redo starts from.
 
 **Please make the six crate sounds now, 2026-12-27 at 06:46 UTC. First `CrateRattle4-g` and `CrateOpen4-g`, and deliver those two before the rest.** Justin watched the new opening without sound and wrote "Make the animation more satisfying". So it gets a beat now, and the next clip he sees needs these two. We lay them under the video ourselves. The times below replace the ones in [CRATE-PROMPTS.md](../sounds/game/CRATE-PROMPTS.md). If he still changes something, we write it here.
 
