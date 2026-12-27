@@ -795,6 +795,9 @@ Previous G version, returned by Justin.
 - **Revision h:** Same original Sound recordings and prompts. Linear interpolation in dB. Same EQ and slam as g. The burst now runs from 256 to 506 ms with a 2 ms fade in and 39 ms fade out, joining the slam at 250 ms without silence. Hold the slam through 55 ms, then drop to -8 dB by 120 ms and keep that gain through the fade.
 - **Ours:** `CrateOpen2-h.ogg` 1.60 s. Whole 28/33/32/6, treble -14 dB, peaks 141/211/352 Hz. Decay 1.43 s. Hits 0.03 dB apart.
 - **Critic:** passed the revised timing and decay. The burst trails into the slam. The chord stays below the slam by 7.51 dB after 120 ms comparing 50 ms windows.
+- **Revision j:** Same original Sound recordings and prompts. Gain curves linear in dB. The requested i measured 19/6 at onset but only 17% upper mids overall. Keep the same cuts, fades and relative peaks as h. Start with 700–2800 Hz -3 dB and 3000–16000 -6. From 40 to 55 ms blend linearly into below 185 Hz -6, 200–720 -2, 800–2950 +6 and 3000–16000 -6. Slam below 175 Hz -6, 190–750 -6, 810–3100 +6, 5100–8700 +3. Hold to 55 ms, reach -6 dB at 200 ms and -8 at the end.
+- **Ours:** `CrateOpen2-j.ogg` 1.6 s. Whole 24/38/34/4, treble -17 dB, peaks 164/211/352 Hz. Decay 1.43 s.
+- **Critic:** passed with 19% above 1 kHz and 6% above 3 kHz at the start. The first 50 ms levels differ by 0.69 dB.
 
 ### CrateOpen3
 
@@ -808,6 +811,9 @@ Previous G version, returned by Justin.
 - **Revision h:** Same original Sound recordings and prompts. Linear interpolation in dB. Same cuts and peak ratio as g. Burst EQ below 170 Hz -5.4 dB, 200–850 +4, 990–2500 +4.5, 3400–14600 -2.7. Slam EQ below 150 Hz -4.2, 185–575 -5.9, 856–2800 -1.9, 3400–15500 -4.6. Replace the old gain curve. Hold through 78 ms, then -7.5 dB at 120 and 500 ms, -5.5 at 700 ms, +3.5 at 1180 ms, +3 at 1350 ms and 0 at 1640 ms.
 - **Ours:** `CrateOpen3-h.ogg` 2.40 s. Whole 46/24/23/8, treble -14 dB, peaks 94/211/703 Hz. Decay 1.79 s. Hits 0.72 dB apart at 500 ms.
 - **Critic:** passed the revised timing and decay. The burst trails into the slam. The chord stays below the slam by 8.55 dB after 120 ms comparing 50 ms windows.
+- **Revision i:** Same original Sound recordings and prompts. Gain curves linear in dB. Same cuts, fades, burst and relative peaks as h. Keep the h slam EQ to 80 ms, then blend linearly by 200 ms into below 150 Hz -6 dB, 185–800 +3, 3400–15500 -4.6. Hold level to 80 ms, reach -6 dB at 200 ms, -5 at 700 ms, 0 from 1180 to 1350 ms, -2 at 1640 ms and -3 at the end.
+- **Ours:** `CrateOpen3-i.ogg` 2.4 s. Whole 38/34/21/7, treble -15 dB, peaks 94/211/281 Hz. Decay 1.71 s.
+- **Critic:** passed with a fuller chord after the slam. First 50 ms levels at 0 and 500 ms differ by 0.71 dB. Some early chord windows reach 10 dB below the slam.
 
 ### Reveal
 
