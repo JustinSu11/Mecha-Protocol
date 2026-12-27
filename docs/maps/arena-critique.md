@@ -28,6 +28,10 @@ the place of each fault. The bar is 8 on every point.
 **Justin approved the first arena on 2026-12-26,** after round 19, from five pictures of Roblox next to the grades that the same critic gave
 Robocraft (4.0 and 5.6), War Robots: Frontiers (6.1) and Crossout (about 8). What round 19 found stays on the list for a later round.
 
+**What the uploaded models changed (2026-12-26).** Meshes that the look kit makes in memory cast no shadow, uploaded ones do. Nine of ten views stayed
+as bright as the approved pictures. The heaps of crushed cars shaded themselves nearly black, 84 instead of 121 on average, so the cars cast no
+shadow any more and the sheet metal behind them casts it for the whole heap. Each far hill got a foot, because one hung in the air when seen from above.
+
 **The 8s of rounds 9 to 12 were too kind.** That critic had seen the earlier grades and looked at drawings. Three critics who hadn't gave the same
 drawings 4.9, 4.9 and 5.5. So a critic never hears an earlier grade or what was changed, and only real pictures from Roblox count.
 
