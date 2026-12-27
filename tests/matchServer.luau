@@ -33,7 +33,7 @@ local dataStores: any = nil
 local areStoresDown = false
 -- The attribute MatchServers on Workspace.
 local isSwitchedOn = true
--- The places of the arena maps that have one, and the attribute Bracket in the hangar's place.
+-- The places of the arena maps that have one of their own, and the attribute Bracket in the hangar's place.
 local places: { [string]: number } = {}
 local bracket: string? = nil
 local servers: { [string]: any } = {}
@@ -109,7 +109,11 @@ end
 
 local level, squadSize, needed = "Solo", 1, 4
 
+-- The Mechyard stands beside the hangar, so it is what matches in the hangar's place are on.
 local function mapOf(place: number): string?
+	if place == PLACE then
+		return "Mechyard"
+	end
 	for map, its in places do
 		if its == place then
 			return map
@@ -1251,11 +1255,11 @@ do
 	assert(not isIn(121, hangar))
 end
 
--- The arena maps, once they have places. Justin was promised all 8 before one comes back.
+-- The first `count` arena maps are finished. Justin was promised all 8 before one comes back.
 local function giveEach(count: number)
 	table.clear(places)
 	for index, id in { "Mechyard", "DryDock", "Glacier", "Crevasse", "Fairground", "WatchHill", "Caldera", "SlagWorks" } do
-		if index <= count then
+		if index > 1 and index <= count then
 			places[id] = PLACE + index
 		end
 	end
@@ -1366,18 +1370,24 @@ do
 	end)
 end
 
--- With a single map that has a place, every match is there. If that place can't be reached, the match runs beside the
--- hangar, as without match servers.
-do
-	giveEach(1)
+-- With the first map alone every match is there, on a server of its own. With Dry Dock as well, the two take turns, and
+-- nobody ever gets to a map that isn't finished. If a match's server can't be reached, the match runs beside the hangar.
+for count, finished in { { "Mechyard" }, { "Mechyard", "DryDock" } } do
+	giveEach(count)
 	local hangar = start(1)[1]
 	arrive(hangar, 171)
-	for _ = 1, 2 do
+	local last: string? = nil
+	for _ = 1, 3 * count do
 		assert(press(171))
 		passUntil("the fight", 60, function()
 			return isArmed(171)
 		end)
-		assert(mapOf((where(171)).place) == "Mechyard")
+		local server = (where(171))
+		assert(server ~= hangar and server.state("MatchServer") == true, "The match has no server of its own")
+		local map = assert(mapOf(server.place), "The match isn't in the place of a map")
+		assert(table.find(finished, map), `{map} isn't finished yet`)
+		assert(count == 1 or map ~= last, `{map} came twice in a row`)
+		last = map
 		destroy(171)
 		pass(1)
 	end

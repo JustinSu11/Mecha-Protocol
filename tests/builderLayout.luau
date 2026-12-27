@@ -97,6 +97,12 @@ for _, screen in screens do
 			for at, rect in panels do
 				assert(not overlap(rect, free), `{name}: {at} covers the mech`)
 			end
+			-- The list of missing parts hangs in the corner of this room, right beside the mech's numbers.
+			local mech = layout.mech
+			assert(
+				layout.compact or not mech or mech.y == free.y,
+				`{name}: the missing parts don't line up with the mech's card`
+			)
 		end
 
 		-- A new player's tip has room for a line of text and covers nothing, only the line of help, whose place it takes.

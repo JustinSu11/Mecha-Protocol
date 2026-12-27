@@ -143,6 +143,9 @@ local function server(ownMap: any?): any
 					at = function(place: number)
 						return if ownMap and place == ownMap.place then ownMap else nil
 					end,
+					on = function(place: number)
+						return if ownMap and place == ownMap.place then ownMap else { id = "Mechyard", place = 0 }
+					end,
 				},
 			},
 		},
@@ -172,6 +175,9 @@ local function server(ownMap: any?): any
 		MatchServers = {
 			match = function()
 				return world.ownMatch
+			end,
+			isOn = function()
+				return world.ownMatch ~= nil
 			end,
 			home = function()
 				return PLACE
@@ -373,6 +379,15 @@ assert(#world.saw == 1 and world.saw[1] == "1 Glacier", "Nobody remembers that t
 world.send({ anna })
 world.pass(3)
 assert(world.calls[1].place == PLACE, "The way back doesn't lead to the hangar")
+
+-- The Mechyard stands beside the hangar, so its matches run in the hangar's place. They count for the rotation too, but not
+-- while match servers are off, because then there is no other map.
+for match, saw in { ["match-1"] = "1 Mechyard", [""] = "" } do
+	world = server()
+	world.ownMatch = if match ~= "" then match else nil
+	world.travel.landed(world.player(1))
+	assert(table.concat(world.saw, " ") == saw, `Remembered "{table.concat(world.saw, " ")}" instead of "{saw}"`)
+end
 
 -- One save that can't be stored keeps the whole squad, and everyone gets their save back.
 world = server()

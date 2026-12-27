@@ -51,6 +51,8 @@ function TipPrompt.start()
 	gui.Name = "TipPrompt"
 	gui.ResetOnSpawn = false
 	local panel = Instance.new("Frame")
+	-- The warning of the closing arena and ADMIN find it by this name to keep clear of it.
+	panel.Name = "KnockedOver"
 	panel.AnchorPoint = Vector2.new(0.5, 0)
 	panel.BackgroundColor3 = Ui.colors.steel
 	panel.BackgroundTransparency = Ui.PANEL_FADE
