@@ -1,0 +1,81 @@
+MAPLOOK dry_dock is there and waits
+MAPLOOK shared is there and waits
+NEWLOOK is there and waits
+MAPLOOK shared has 926 meshes of its own in memory, 3215280 triangles
+MAPLOOK OK shared build, 20 s
+MAPLOOK dry_dock has 189 meshes of its own in memory, 551329 triangles
+MAPLOOK dry_dock all meshes are there
+MAPLOOK dry_dock 32 lifts and 96 plates in all have their new picture
+MAPLOOK dry_dock ground written in 291 s
+MAPLOOK dry_dock 11 paints of cars have their new picture
+MAPLOOK dry_dock 12 kinds of wrecks, 99 small things, 9200 pieces
+MAPLOOK dry_dock 38 low ridges are gone, 24 mesas stand on talus
+MAPLOOK dry_dock 8 screens show the new pictures
+MAPLOOK OK dry_dock build, 355 s
+NEWLOOK OK on: 2483 pieces of rock, 7207 parts in new colors, 21 s
+MAPLOOK dry_dock 1 lifts are up
+MAPLOOK dry_dock 0 mechs far away have a dark patch under them
+MAPLOOK dry_dock 8 signs have a copy in front of the camera
+MAPLOOK dry_dock shows lift28 with 659 small things, 152 patches of grass and 1 mechs, 1636 x 1080
+MAPLOOK OK dry_dock view lift28, 7 s
+NEWLOOK OK ground: 252613 squares in 385 sheets, 19 s
+MAPLOOK dry_dock 1 lifts are up
+MAPLOOK dry_dock 5 mechs far away have a dark patch under them
+MAPLOOK dry_dock 10 signs have a copy in front of the camera
+MAPLOOK dry_dock shows air with 0 small things, 0 patches of grass and 5 mechs, 1636 x 1080
+MAPLOOK OK dry_dock view air, 7 s
+NEWLOOK OK ground: 174935 squares in 1141 sheets, 41 s
+MAPLOOK dry_dock 0 lifts are up
+MAPLOOK dry_dock 3 mechs far away have a dark patch under them
+MAPLOOK dry_dock 3 signs have a copy in front of the camera
+MAPLOOK dry_dock shows place with 792 small things, 154 patches of grass and 4 mechs, 1636 x 1080
+MAPLOOK OK dry_dock view place, 7 s
+NEWLOOK OK ground: 206210 squares in 283 sheets, 15 s
+MAPLOOK dry_dock 1 lifts are up
+MAPLOOK dry_dock 0 mechs far away have a dark patch under them
+MAPLOOK dry_dock 9 signs have a copy in front of the camera
+MAPLOOK dry_dock shows lift16 with 642 small things, 132 patches of grass and 1 mechs, 1636 x 1080
+MAPLOOK OK dry_dock view lift16, 7 s
+NEWLOOK OK ground: 232183 squares in 799 sheets, 38 s
+MAPLOOK dry_dock 1 lifts are up
+MAPLOOK dry_dock 0 mechs far away have a dark patch under them
+MAPLOOK dry_dock 9 signs have a copy in front of the camera
+MAPLOOK dry_dock shows lift20 with 1331 small things, 129 patches of grass and 1 mechs, 1636 x 1080
+MAPLOOK OK dry_dock view lift20, 7 s
+NEWLOOK OK ground: 237601 squares in 578 sheets, 22 s
+MAPLOOK dry_dock 1 lifts are up
+MAPLOOK dry_dock 0 mechs far away have a dark patch under them
+MAPLOOK dry_dock 8 signs have a copy in front of the camera
+MAPLOOK dry_dock shows lift12 with 1000 small things, 124 patches of grass and 1 mechs, 1636 x 1080
+MAPLOOK OK dry_dock view lift12, 7 s
+NEWLOOK OK ground: 257460 squares in 500 sheets, 20 s
+MAPLOOK dry_dock 1 lifts are up
+MAPLOOK dry_dock 0 mechs far away have a dark patch under them
+MAPLOOK dry_dock 8 signs have a copy in front of the camera
+MAPLOOK dry_dock shows lift0 with 675 small things, 234 patches of grass and 1 mechs, 1636 x 1080
+MAPLOOK OK dry_dock view lift0, 7 s
+NEWLOOK OK ground: 247969 squares in 634 sheets, 21 s
+MAPLOOK dry_dock 0 lifts are up
+MAPLOOK dry_dock 1 mechs far away have a dark patch under them
+MAPLOOK dry_dock 8 signs have a copy in front of the camera
+MAPLOOK dry_dock shows hero with 1128 small things, 161 patches of grass and 1 mechs, 1636 x 1080
+MAPLOOK OK dry_dock view hero, 7 s
+NEWLOOK OK ground: 181851 squares in 439 sheets, 17 s
+MAPLOOK dry_dock 1 lifts are up
+MAPLOOK dry_dock 0 mechs far away have a dark patch under them
+MAPLOOK dry_dock 6 signs have a copy in front of the camera
+MAPLOOK dry_dock shows lift24 with 1116 small things, 214 patches of grass and 1 mechs, 1636 x 1080
+MAPLOOK OK dry_dock view lift24, 7 s
+NEWLOOK OK ground: 244162 squares in 636 sheets, 21 s
+MAPLOOK dry_dock 1 lifts are up
+MAPLOOK dry_dock 0 mechs far away have a dark patch under them
+MAPLOOK dry_dock 9 signs have a copy in front of the camera
+MAPLOOK dry_dock shows lift8 with 164 small things, 187 patches of grass and 1 mechs, 1636 x 1080
+MAPLOOK OK dry_dock view lift8, 7 s
+NEWLOOK OK ground: 243377 squares in 441 sheets, 18 s
+MAPLOOK dry_dock 1 lifts are up
+MAPLOOK dry_dock 0 mechs far away have a dark patch under them
+MAPLOOK dry_dock 9 signs have a copy in front of the camera
+MAPLOOK dry_dock shows lift4 with 344 small things, 209 patches of grass and 1 mechs, 1636 x 1080
+MAPLOOK OK dry_dock view lift4, 7 s
+NEWLOOK OK ground: 247526 squares in 553 sheets, 20 s
