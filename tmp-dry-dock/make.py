@@ -31,6 +31,10 @@ import bpy  # noqa: E402, F401  before arena_far
 
 import arena_far  # noqa: E402
 
+# Seen on the real terrain in Studio on 12-27 and matched to the pictures that Justin accepted (arena-maps/to-8/shots15): the pictures of these
+# grounds had to be brighter, because a material's color can't go over white. The colors of the materials are measured, not worked out.
+BRIGHT, BRIGHTER = ("sand", "salt", "rim", "gravel", "dry"), np.array([2.2, 2.8, 2.8])
+MEASURED = json.loads((pathlib.Path(__file__).parent / "ground-colors.json").read_text())
 MAP, MOST, WIDEST = "dry_dock", 19000, 2000
 
 
@@ -70,7 +74,8 @@ def ground(tiles, folder, look):
         color, normal = (Image.open(f"{tiles}/{name}{end}.png").convert("RGB") for end in ("", "-normal"))
         if name != "cliff":
             color = pack_new.graded(color, "ground", pack_new.SALT.get(name, 1))
-        color.save(folder / f"{MAP}.Ground{name.title()}Color.png")
+        light = lin(np.asarray(color) / 255) * (BRIGHTER if name in BRIGHT else 1)
+        Image.fromarray(np.round(enc(np.clip(light, 0, 1)) * 255).astype("u1")).save(folder / f"{MAP}.Ground{name.title()}Color.png")
         normal.save(folder / f"{MAP}.Ground{name.title()}Normal.png")
         means[name] = lin(np.asarray(color) / 255).reshape(-1, 3).mean(0)
     rock = [hx(h) for h in look["rock"]]
@@ -157,7 +162,7 @@ def main(look, plugin, baked, tiles, out):
     text = (run / "studio/Map.luau").read_text()
 
     def painted(found):
-        color = colors.get(found[1])
+        color = MEASURED.get(found[1], colors.get(found[1]))
         return found[0] if color is None else f"material = Enum.Material.{found[1]}, color = Color3.fromRGB({', '.join(map(str, color))})"
 
     text = re.sub(r"material = Enum\.Material\.(\w+), color = Color3\.fromRGB\([^)]*\)", painted, text)

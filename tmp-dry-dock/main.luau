@@ -139,6 +139,7 @@ local function newRocks(folder): number
 	for name, look in read("rocks").models do
 		kinds[look.mesh] = name
 	end
+	local old = {}
 	-- By the name of the mesh, because a rock can also be a piece of something larger.
 	for _, like in folder:GetDescendants() do
 		local name = if like:IsA("MeshPart") and like.Transparency < 1 then kinds[like.Name] else nil
@@ -148,9 +149,10 @@ local function newRocks(folder): number
 		local model, look = like.Parent, read("rocks").models[name]
 		local scale = like.Size / V(table.unpack(look.size))
 		local home = like.CFrame * CFrame.new(V(table.unpack(look.middle)) * -scale)
+		-- Hidden only once all new ones stand: in a place, all rocks share one model.
 		for _, part in model:GetChildren() do
 			if part:IsA("MeshPart") and table.find(look.names, part.Name) then
-				part.Transparency, part.CastShadow = 1, false
+				old[part] = true
 			end
 		end
 		for index, piece in look.pieces do
@@ -164,6 +166,9 @@ local function newRocks(folder): number
 			task.wait()
 			waited = os.clock()
 		end
+	end
+	for part in old do
+		part.Transparency, part.CastShadow = 1, false
 	end
 	return count
 end
@@ -254,16 +259,22 @@ local function check()
 	need("places on their sites", #arena.Layout:GetChildren(), SITES)
 	need("lids on the lifts", #arena.Dressing.LiftLids:GetChildren(), LIFTS)
 	need("old trails", kit:FindFirstChild("Trails") == nil, true)
-	local new, old = 0, 0
-	for _, part in arena.Landmarks:GetDescendants() do
-		new += if part.Name == "NewRock" then 1 else 0
-	end
+	local pieces = {}
 	for _, look in read("rocks").models do
-		for _, part in arena.Landmarks:GetDescendants() do
-			old += if part.Name == look.mesh and part:IsA("BasePart") and part.Transparency < 1 then 1 else 0
+		pieces[look.mesh] = #look.pieces
+	end
+	local new, old, all = 0, 0, 0
+	for _, folder in { arena.Landmarks, arena.Layout, kit.Modules } do
+		for _, part in folder:GetDescendants() do
+			if part.Name == "NewRock" then
+				new += 1
+			elseif part:IsA("BasePart") and pieces[part.Name] then
+				all += pieces[part.Name]
+				old += if part.Transparency < 1 then 1 else 0
+			end
 		end
 	end
-	say(`{new} new rocks`)
+	need("new rocks", new, all)
 	need("rocks with their old look", old, 0)
 	if new == 0 then
 		table.insert(wrong, "no rock has its new look")
