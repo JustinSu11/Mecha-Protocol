@@ -282,9 +282,24 @@ base = lin(np.array(COLORS))[kind]; drift = noise(pos, 130 if ROCK else 40, 9)[.
 wavy = pos[..., 2] + 2.2 * SIZE * noise(pos, 70 * SIZE, 83) + 0.7 * SIZE * noise(pos, 14 * SIZE, 84)
 for paint in ("low", "band"):  # the layers of the rock, level, with the edge of a wide brush
     much = np.interp(wavy, *LAYERS[paint])[..., None] * 0.92; base = base * (1 - much) + lin(hexed(LOOK[paint])) * (1 + drift * np.array([0.06, 0.01, -0.06])) * much
+COVER = np.zeros((N, N), "f4")
+if LOOK.get("top") and ROCK:  # snow, moss or a meadow lies on what faces up and hangs over the edge in tongues
+    high_ = np.full(COUNT, -1e9); np.maximum.at(high_, rid[ON], pos[..., 2][ON]); size_ = np.bincount(rid[ON], minlength=COUNT) / S ** 2; much = LOOK.get("cover", 1.0)
+    from mathutils.bvhtree import BVHTree
+    tree = BVHTree.FromPolygons(V.tolist(), [list(map(int, q)) for q in tri]); OPEN = np.zeros(COUNT, "f4")  # nothing lies under an overhang: a ray goes up from the upper edge of each plane
+    for r_ in range(COUNT):
+        own = np.nonzero(treg == r_)[0]
+        if not len(own): continue
+        q = V[tri[own]].reshape(-1, 3); far_ = np.array([RN[r_][0], RN[r_][1], 0.0]); best = q[np.argsort(-q[:, 2])[:6]]; OPEN[r_] = np.mean([tree.ray_cast(p_ + far_ * 1.5 * SIZE + [0, 0, 2.0 * SIZE], (0, 0, 1), 60 * SIZE)[0] is None for p_ in best])
+    OPEN = ease((OPEN - 0.35) / 0.3)
+    lying = ease((RN[rid][..., 2] - 0.60 + 0.16 * noise(pos, 26 * SIZE, 91) - (1 - much) * 0.35) / 0.10 + 0.5); tongue = (10 + 11 * LOOK.get("drip", 1.0) * noise(pos * np.array([1, 1, 0.1], "f4"), 11 * SIZE / LOOK.get("drip", 1.0), 92) + 7 * noise(pos * np.array([1, 1, 0.1], "f4"), 34 * SIZE, 93)) * SIZE * much
+    hang = ease((tongue - (high_[rid] - pos[..., 2])) / (2.2 * SIZE) + 0.5) * (RN[rid][..., 2] > -0.2) * ease((size_[rid] / SIZE ** 2 - 250) / 300) * OPEN[rid]; COVER = np.maximum(lying, hang * 0.96) * ease((pos[..., 2] - FLOOR) / (12 * SIZE)); strokes = 1 + LOOK.get("stroke", 0.10) * noise(pos * np.array([1, 1, 0.35], "f4"), 12 * SIZE, 94) + 0.03 * noise(pos, 4 * SIZE, 95); base += (lin(hexed(LOOK["top"])) * (1 + drift * np.array([0.05, 0.05, -0.04])) * strokes[..., None] - base) * COVER[..., None]
+    step_ = max(1, int(3.2 * SIZE * S)); same = rid == np.roll(rid, -step_, 0); below = np.clip(soft(np.roll(COVER, -step_, 0) * same, 1.0) - COVER, 0, 1) * (RN[rid][..., 2] < 0.6); base *= (1 - 0.42 * below)[..., None]  # it is thick: a shadow lies under its edge, and the edge itself is lit
+    rim_ = max(1, int(1.6 * SIZE * S)); lip = np.clip(COVER - np.roll(COVER, rim_, 0) * (rid == np.roll(rid, rim_, 0)), 0, 1) * COVER * (RN[rid][..., 2] < 0.6); base *= (1 + 0.22 * lip)[..., None]
+    picture += (picture * 0.55 + 0.45 * picture[ON].mean(0) * 1.12 - picture) * (COVER * 0.8)[..., None]
 EARTH = lin(hexed(LOOK["earth"])); over = np.maximum(pos[..., 2] - FLOOR, 0); foot = np.exp(-over / (3 if STONE else 15 if ROCK else 3.5)); lies = ease((RN[rid][..., 2] - 0.62) / 0.2) * (0.45 + 0.55 * np.exp(-over / 70) if not STONE else 0.5) if ROCK else ease((nor[..., 2] - 0.8) / 0.15)
 flat_ = pos * np.array([1, 1, 0.12], 'f4'); ragged = noise(flat_, 9 if STONE else 42 if ROCK else 7, 51) + (0.10 if ROCK and not STONE else 0.45) * noise(flat_, 2.5 if STONE else 7 if ROCK else 1.8, 52); reach = (2.2 if STONE else 13 if ROCK else 2.6) * np.clip(1 + (0.2 if STONE else 0.75 if ROCK else 0.5) * ragged, 0.2, 2.3)
-climb = ease((reach - over) / (3.0 if STONE else 4 if ROCK else 0.6) + 0.5); EARTH = EARTH * (1 + 0.16 * (lies * (1 - climb) if ROCK and not STONE else 0 * climb)[..., None] * np.array([0.9, 1.0, 1.35])); dust = np.clip(np.maximum(climb * 0.6, lies * (0.5 if ROCK else 0.12)), 0, 1)[..., None]; base = base * (1 - dust) + EARTH * dust
+climb = ease((reach - over) / (3.0 if STONE else 4 if ROCK else 0.6) + 0.5); EARTH = EARTH * (1 + 0.16 * (lies * (1 - climb) if ROCK and not STONE else 0 * climb)[..., None] * np.array([0.9, 1.0, 1.35])); dust = (np.clip(np.maximum(climb * 0.6, lies * (0.5 if ROCK else 0.12)), 0, 1) * (1 - COVER))[..., None]; base = base * (1 - dust) + EARTH * dust
 if not ROCK:  # bare metal and rust where things rub: along the edges that stick out, in patches
     around = np.arctan2(pos[..., 1], pos[..., 0]); far_ = np.hypot(pos[..., 0], pos[..., 1]); wall = (kind == WALL) & (np.abs(nor[..., 2]) < 0.5); hoops = np.array([0, 0.27, 0.51, 0.76, 0.93]) * HIGH; z_ = pos[..., 2]; rust = np.zeros((N, N), "f4"); wet = np.zeros((N, N), "f4")
     grain = 0.5 + 0.5 * np.clip(noise(pos, 0.9, 61), -1, 1); dirty = [(c, g) for c in range(4) for g in range(9) if pick.random() < (0.7 if 2 < g < 7 else 0.16) * (1.2 if c == 0 else 1)]

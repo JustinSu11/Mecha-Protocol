@@ -1,0 +1,9 @@
+{
+ "rock": "#cfb088",
+ "band": "#ecd8b2",
+ "low": "#a98c78",
+ "earth": "#8d7088",
+ "top": "#8a66c0",
+ "cover": 0.9,
+ "drip": 0.45
+}
