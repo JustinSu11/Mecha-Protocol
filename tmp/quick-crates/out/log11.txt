@@ -1,0 +1,18 @@
+Built from 379a12675. Local file quick-crates-11.rbxl, one player, 3D view 1920x1080, graphics level 21 for all runs.
+
+Test run, not recorded:
+QUICK Kingpin ForbiddenRailgun: ok true , 5.02 s, 302 frames, 54 over 20 ms, slowest 26 ms
+
+kingpin11.mp4 (the opening starts at 2.57 s in the video):
+QUICK Kingpin ForbiddenRailgun: ok true , 5.02 s, 302 frames, 79 over 20 ms, slowest 27 ms
+
+all11.mp4:
+QUICK Rustbox JunkCannon: ok true , 1.42 s, 86 frames, 24 over 20 ms, slowest 26 ms
+QUICK Lockbox MilitaryCannon: ok true , 2.62 s, 158 frames, 34 over 20 ms, slowest 27 ms
+QUICK Doomsday ColossusBlade: ok true , 3.82 s, 230 frames, 59 over 20 ms, slowest 26 ms
+QUICK Kingpin ForbiddenRailgun: ok true , 5.02 s, 302 frames, 81 over 20 ms, slowest 29 ms
+
+After every opening: "QUICK left behind: 0 , camera Custom". Every run ended with "QUICK done".
+Red lines: none, on the server and on the client.
+Sound: multiplied by 100, because Studio was at 1% in the Windows mixer. It is placed so that the landing sound comes when the
+crate lands (Celebration.luau). In the takes before this one, the sound is about 0.1 s early.
