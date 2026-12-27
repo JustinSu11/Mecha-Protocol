@@ -86,7 +86,8 @@ local ROADS = { [ROAD] = true, [RUT] = true, [PRINT] = true }
 -- takes the kind of a place near it: single cells up to about MIX studs across the border, and the border itself winds by about WIND.
 -- Shadows, footprints and craters keep their shape.
 local LOOSE = { true, true, [DARK] = true, [SECOND] = true, [CRUST] = true, [GRAVEL] = true }
-local MIX, WIND = 84, 56
+-- A map with `smooth` has clear borders instead: a place takes the kind that counts most among the cells around it, and only winds a little.
+local MIX, WIND = if Map.smooth then 0 else 84, if Map.smooth then 36 else 56
 -- How many studs one picture covers. The walls here are up to six mechs high, so the rock is drawn large, and each layer at
 -- another size, or it repeats.
 local STUDS = {
@@ -515,6 +516,23 @@ local function mixed(x, z, kind)
 	local east = math.noise(x * 0.71, z * 0.71, 3.5) * MIX + math.noise(across / 60, along / 60, 1.5) * WIND
 	local south = math.noise(x * 0.71, z * 0.71, 7.5) * MIX + math.noise(across / 60, along / 60, 5.5) * WIND
 	local last = Map.side - 1
+	if Map.smooth then
+		local a, b = (across + east) / Map.step - 0.5, (along + south) / Map.step - 0.5
+		local shares, near, most = {}, kind, 0
+		for i = 0, 3 do
+			for j = 0, 3 do
+				local column, row = math.floor(a) - 1 + i, math.floor(b) - 1 + j
+				local at = (last - math.clamp(row, 0, last)) * Map.side + math.clamp(column, 0, last)
+				local name = buffer.readu8(kinds, at) + 1
+				local share = math.max(2 - math.abs(column - a), 0) * math.max(2 - math.abs(row - b), 0)
+				shares[name] = (shares[name] or 0) + share
+				if shares[name] > most then
+					near, most = name, shares[name]
+				end
+			end
+		end
+		return if LOOSE[near] then near else kind
+	end
 	local column = math.clamp((across + east) // Map.step, 0, last)
 	local row = math.clamp((along + south) // Map.step, 0, last)
 	local near = buffer.readu8(kinds, (last - row) * Map.side + column) + 1
@@ -1051,6 +1069,27 @@ local function textures()
 	end
 end
 
+-- The pictures that only one map has, after textures(): Map.pictures has for each material the IDs of its color and its normal map, and how
+-- many studs they cover.
+local function own()
+	for name, look in Map.pictures or {} do
+		local material = (Enum.Material :: any)[name]
+		local variant = MaterialService:FindFirstChild(`YardTerrain{name}`)
+		if not variant then
+			variant = Instance.new("MaterialVariant")
+			variant.Name, variant.BaseMaterial = `YardTerrain{name}`, material
+			variant.Parent = MaterialService
+		end
+		-- Layers stay level only if the picture isn't turned from tile to tile.
+		variant.MaterialPattern = if look.level then Enum.MaterialPattern.Regular else Enum.MaterialPattern.Organic
+		variant.AlphaMode = Enum.AlphaMode.Opaque
+		variant.ColorMap, variant.NormalMap = `rbxassetid://{look.color}`, `rbxassetid://{look.normal}`
+		variant.RoughnessMap = `rbxassetid://{DIRT[3]}`
+		variant.StudsPerTile = look.studs
+		MaterialService:SetBaseMaterialOverride(material, variant.Name)
+	end
+end
+
 -- A lift and the shaft under it.
 local function lifts(yard)
 	local list = {}
@@ -1090,6 +1129,7 @@ function Ground.write(yard, most)
 		terrain:SetMaterialColor(kind.material, kind.color)
 	end
 	textures()
+	own()
 	local solid, hung = buffer.create(SIDE * SIDE * 2), {}
 	squares(function(x, z)
 		local low, high, inside = math.huge, -math.huge, 0
