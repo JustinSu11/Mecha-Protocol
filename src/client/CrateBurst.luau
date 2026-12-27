@@ -28,8 +28,9 @@ local BEAM_WIDTHS = { 0.9, 1.5, 3, 1, 2.1 }
 local BEAM_LIGHTS = { 1, 0.8, 0.5, 0.75, 0.4 }
 local BEAM_WHITES = { 0.85, 0.6, 0, 0, 0 }
 local GLOWS = 3
--- The glow is brightest in its middle, which is where the crate opens. It reaches this many times as high as the beam, and
--- the tallest beam, which goes up to the roof, hardly fades on the way.
+-- The glow is brightest in its middle, halfway up the beam. It reaches this many times as far as the beam is high, up and
+-- down, and the tallest beam, which goes up to the roof, hardly fades on the way. Roblox draws what is farther away first,
+-- and with its middle at the crate the light behind the part was drawn over it, so the beam went dull.
 local REACH, ROOF_REACH = 2, 5
 -- A bolt is a trunk of this many pieces, with branches that start at these places of it and have this many pieces each. It
 -- jumps to a new path this often, in seconds. It gets thinner from the crate to its end, and so do its branches.
@@ -374,9 +375,10 @@ function CrateBurst.build(
 		if since >= 0 then
 			local grown = if isStill then 1 else math.min(1, since * 7)
 			beamTop.CFrame = floor.Rotation + root.Position + Vector3.yAxis * (mouth + look.beam * grown)
+			local half = look.beam * grown / 2
 			local reach = look.beam * grown * (if strength == #Celebration.looks then ROOF_REACH else REACH)
-			glowTop.CFrame = floor.Rotation + root.Position + Vector3.yAxis * (mouth + reach)
-			glowEnd.CFrame = floor.Rotation + root.Position + Vector3.yAxis * (mouth - reach)
+			glowTop.CFrame = floor.Rotation + root.Position + Vector3.yAxis * (mouth + half + reach)
+			glowEnd.CFrame = floor.Rotation + root.Position + Vector3.yAxis * (mouth + half - reach)
 		end
 		if embers then
 			embers.Enabled = since >= 0 and now < times.ends - 1.2

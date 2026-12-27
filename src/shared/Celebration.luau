@@ -299,7 +299,7 @@ end
 -- Where the lid that flies off is `since` seconds after the burst: how high, how far to the left, so it never hides the
 -- part, how far back, and how far it turned, in radians.
 function Celebration.blown(since: number): (number, number, number, number)
-	return 48 * since - 12 * since * since, 62 * since, 6 * since, 11 * since
+	return 48 * since - 12 * since * since, 74 * since, 6 * since, 11 * since
 end
 
 -- How much of the light is left after the burst.
@@ -592,20 +592,32 @@ function Celebration.shine(grade: number, color: { number }): Vfx.Effect
 			{
 				layer = 1,
 				kind = "Puffs",
-				puff = "Flare",
+				puff = "Heart",
 				at = 0,
-				lasts = 0.24,
-				-- In the color of the grade, with a white heart, and small. A white one that filled the view hid the part.
-				color = color,
-				from = 12 + 4 * strength,
-				to = 18 + 5 * strength,
+				lasts = 0.2,
+				-- A small white core right behind the part, in front of the light there, with spikes that reach past it. Farther
+				-- back it drowned in that light, and one that filled the view hid the part.
+				color = WHITE,
+				from = 10 + 4 * strength,
+				to = 14 + 5 * strength,
 				count = 1,
 				speed = 0,
-				ahead = -16,
+				ahead = -9,
 				light = true,
 			},
-			-- A soft, torn wave toward the player, around the part, in the color of the grade. An even one looked drawn, and a
-			-- white one looked like smoke.
+			-- A wave toward the player, around the part: a thin white line, and a soft, torn one in the color of the grade that
+			-- follows it. A thick even one looked drawn, and the torn one alone looked like red fog.
+			{
+				layer = 5,
+				kind = "Ring",
+				line = 3,
+				at = 0,
+				lasts = 0.25,
+				color = WHITE,
+				from = 8,
+				to = 28 + 9 * strength,
+				light = true,
+			},
 			{
 				layer = 5,
 				kind = "Ring",
