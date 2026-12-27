@@ -262,13 +262,15 @@ def lavender():
                 size = pick.uniform(0.8, 1.15)
                 number += 1
                 flower = dark if number % 3 else pale
-                bush(leaves, pick, x, y, 2.6 * size, 2.0 * size, 0.9 * size)
-                for i in range(20):
-                    way, out = i * 2.4 + pick.uniform(-0.3, 0.3), math.sqrt((i + 0.5) / 20)
+                # From a lift a row is one violet cushion: the heads stand so close that only the foot shows leaves.
+                bush(leaves, pick, x, y, 2.7 * size, 2.1 * size, 0.8 * size)
+                bush(flower, pick, x, y, 2.4 * size, 1.8 * size, 1.9 * size)
+                for i in range(30):
+                    way, out = i * 2.4 + pick.uniform(-0.3, 0.3), math.sqrt((i + 0.5) / 30)
                     ox, oy = math.cos(way) * out, math.sin(way) * out
-                    foot = (x + ox * 1.7 * size, y + oy * 1.4 * size, 0.5 * size)
+                    foot = (x + ox * 2.1 * size, y + oy * 1.6 * size, (1.3 - 0.8 * out**2) * size)
                     up = size * pick.uniform(2.8, 3.5) * (1.05 - 0.3 * out**2)
-                    needle(flower, foot, (foot[0] + ox * 1.5 * size, foot[1] + oy * 1.2 * size, up), 0.45 * size)
+                    needle(flower, foot, (foot[0] + ox * 0.9 * size, foot[1] + oy * 0.8 * size, up), 0.32 * size)
                 for i in range(7):  # leaf tips that stick out of the cushion, so its outline is soft
                     way = i * math.tau / 7 + pick.uniform(-0.3, 0.3)
                     tip = (
@@ -287,8 +289,8 @@ def lavender():
                 title,
                 [
                     (dome, "Fabric", "#8b9478"),
-                    (rocks.finished(f"{title}_violet", dark), "Fabric", "#83709c"),
-                    (rocks.finished(f"{title}_lilac", pale), "Fabric", "#a08eae"),
+                    (rocks.finished(f"{title}_violet", dark), "Fabric", "#8069a8"),
+                    (rocks.finished(f"{title}_lilac", pale), "Fabric", "#a28fc2"),
                 ],
             )
         )
