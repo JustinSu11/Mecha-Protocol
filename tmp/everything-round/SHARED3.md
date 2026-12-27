@@ -30,3 +30,21 @@ Don't publish it: Justin does. The old `test-hangar.rbxl` and `test-drydock.rbxl
 
 Justin is at the PC: no focus, no mouse, no keys, script input only. If the shared place is already open in a window of theirs, if somebody else is in it, or if less than
 17 GB of memory is free: stop before you open it and write me the numbers and the largest programs. Below 6 GB free while it runs, wait with the next step and write me.
+
+## The one test of everything (step 9), after the save, about 45 minutes
+
+In the shared place, in Play. Studio gives every player a test save with all parts, so nothing real is touched. Changes to mechs and builds only in Play, by script on the server, with `builds.luau` and
+`give.server.luau` as in the local rounds. Keep every red error with its time. Stop at the first thing that a player can't play on with, and write me.
+
+1. **Coming in:** the loading screen names the game, then the hangar, on foot, up to the dock and into the mech. Frames in the hangar's middle and in the yard.
+2. **A match with a normal mech** to its results and back: 20 seconds at most until the launch, all lifts free, bots move and shoot, music, the arena closes in, results, level and Scrap, FIGHT AGAIN.
+3. **A build like Danny's:** a wide mech on spider legs. Turning on the spot and walking, legs don't flicker. **One like Justin's:** 33 cubes high with everything on it, out of the giant bay, one match.
+   **A flyer** with rotors and wings, once around the arena.
+4. **Builder:** TEST and back, TRY IT on one part, one part mirrored, SAVE, the mech in the dock is the new one.
+5. **Crates:** one Kingpin, ten Rustboxes. On the page with the parts the own pilot and the name over the head are out of sight, and both are back after COLLECT ITEMS. That is new since your last look. Picture.
+   The iPhone 14 held sideways: all four lines of the list, and "OPEN 1: WEAPON PART" on one line. Picture of both.
+6. **Two players:** Server & Clients with 2 clients (only with 17 GB free). Both FIGHT, one mech destroyed by script: that player watches the other one and the rivals, can switch between them, and gets
+   back to the hangar. Never done before, so look closely.
+7. **Dry Dock:** `D:/projects/mp-test-place/Dry Dock.rbxl` in a window of its own, after the shared place's Play has stopped: one match to its results. Its title in the loading screen has to be Dry Dock.
+
+Then step 10, the real saves, in the shared place.
