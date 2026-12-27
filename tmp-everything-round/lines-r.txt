@@ -1,0 +1,191 @@
+2026-12-27T10:33:17 PACE ready
+2026-12-27T10:33:17 ZBREAK ready
+2026-12-27T10:33:27 PACE phase Break
+2026-12-27T10:34:37 TESTLIFT 18300, 26, -3200 site is 0 studs from there
+2026-12-27T10:34:37 PACE phase Launch
+2026-12-27T10:34:47 PACE fight starts with 24 mechs in the folder
+2026-12-27T10:34:47 PACE now after 1 s: 16 left, 0 gone, most kills of those left 0
+2026-12-27T10:35:07 PACE gone Mad Magpie 9 parts, Power 560, lived 20 s 0 kills, 851 dealt took 0.72 of its health
+2026-12-27T10:35:12 PACE gone Salty Toaster 12 parts, Power 730, lived 25 s 0 kills, 157 dealt took 0.30 of its health
+2026-12-27T10:35:15 PACE gone Stubborn Sprocket 9 parts, Power 560, lived 29 s 0 kills, 648 dealt took 0.52 of its health
+2026-12-27T10:35:17 PACE now after 31 s: 13 left, 3 gone, most kills of those left 1
+2026-12-27T10:35:29 PACE gone Hungry Goose 10 parts, Power 630, lived 42 s 0 kills, 78 dealt took 0.21 of its health
+2026-12-27T10:35:30 PACE gone Lucky Pigeon 20 parts, Power 1480, lived 43 s 0 kills, 291 dealt took 0.56 of its health
+2026-12-27T10:35:32 PACE gone Grumpy Pigeon 12 parts, Power 730, lived 46 s 0 kills, 561 dealt took 0.62 of its health
+2026-12-27T10:35:39 PACE gone Crooked Ferret 9 parts, Power 560, lived 52 s 0 kills, 976 dealt took 0.62 of its health
+2026-12-27T10:35:47 PACE now after 61 s: 9 left, 7 gone, most kills of those left 2
+2026-12-27T10:36:17 PACE now after 91 s: 9 left, 7 gone, most kills of those left 2
+2026-12-27T10:36:28 PACE gone Crooked Goose 20 parts, Power 1500, lived 102 s 1 kills, 4083 dealt took 0.95 of its health
+2026-12-27T10:36:32 ZBREAK leg 5 JunkSpiderLeg2 dealt 512
+2026-12-27T10:36:32 ZBREAK leg 6 JunkSpiderLeg2 dealt 576
+2026-12-27T10:36:32 ZBREAK leg 7 JunkSpiderLeg2 dealt 576
+2026-12-27T10:36:32 ZBREAK leg 8 JunkSpiderLeg2 dealt 576
+2026-12-27T10:36:33 ZBREAK 0.5 s: lowest JunkFrame 58.9 over Terrain, root 83.0 high, legs left 0, joined to root true
+2026-12-27T10:36:33 ZBREAK 1.0 s: lowest JunkFrame -15.7 over JunkSpiderLeg2, root 6.3 high, legs left 0, joined to root true
+2026-12-27T10:36:34 ZBREAK 1.5 s: lowest JunkFrame 17.9 over Terrain, root 29.1 high, legs left 0, joined to root true
+2026-12-27T10:36:34 ZBREAK 2.0 s: lowest JunkFrame 12.7 over Terrain, root 24.0 high, legs left 0, joined to root true
+2026-12-27T10:36:35 ZBREAK 2.5 s: lowest JunkFrame 13.2 over Terrain, root 23.7 high, legs left 0, joined to root true
+2026-12-27T10:36:35 ZBREAK 3.0 s: lowest JunkFrame 17.9 over Terrain, root 28.0 high, legs left 0, joined to root true
+2026-12-27T10:36:36 ZBREAK 3.5 s: lowest JunkFrame 17.9 over Terrain, root 28.0 high, legs left 0, joined to root true
+2026-12-27T10:36:36 ZBREAK 4.0 s: lowest JunkFrame 17.5 over Terrain, root 27.5 high, legs left 0, joined to root true
+2026-12-27T10:36:37 ZBREAK 4.5 s: lowest JunkFrame 12.5 over Terrain, root 22.5 high, legs left 0, joined to root true
+2026-12-27T10:36:38 ZBREAK 5.0 s: lowest JunkFrame 12.4 over Terrain, root 22.4 high, legs left 0, joined to root true
+2026-12-27T10:36:38 ZBREAK 5.5 s: lowest JunkFrame 12.2 over Terrain, root 22.2 high, legs left 0, joined to root true
+2026-12-27T10:36:39 ZBREAK 6.0 s: lowest JunkFrame 12.2 over Terrain, root 22.2 high, legs left 0, joined to root true
+2026-12-27T10:36:39 ZBREAK 6.5 s: lowest JunkFrame 12.3 over Terrain, root 22.3 high, legs left 0, joined to root true
+2026-12-27T10:36:40 ZBREAK 7.0 s: lowest JunkFrame 12.4 over Terrain, root 22.4 high, legs left 0, joined to root true
+2026-12-27T10:36:40 ZBREAK 7.5 s: lowest JunkFrame 12.6 over Terrain, root 22.6 high, legs left 0, joined to root true
+2026-12-27T10:36:40 PACE gone Greasy Toaster 10 parts, Power 630, lived 114 s 1 kills, 7349 dealt took 0.82 of its health
+2026-12-27T10:36:41 ZBREAK 8.0 s: lowest JunkFrame 15.6 over Terrain, root 25.6 high, legs left 0, joined to root true
+2026-12-27T10:36:45 PACE gone Scrappy Magpie 14 parts, Power 700, lived 119 s 0 kills, 527 dealt took 0.69 of its health
+2026-12-27T10:36:47 PACE now after 121 s: 6 left, 10 gone, most kills of those left 2
+2026-12-27T10:36:50 PACE gone Dusty Goose 13 parts, Power 780, lived 124 s 1 kills, 2176 dealt took 0.80 of its health
+2026-12-27T10:37:08 ZBREAK leg 5 JunkSpiderLeg2 dealt 576
+2026-12-27T10:37:08 ZBREAK leg 6 JunkSpiderLeg2 dealt 576
+2026-12-27T10:37:08 ZBREAK leg 7 JunkSpiderLeg2 dealt 576
+2026-12-27T10:37:08 ZBREAK leg 8 JunkSpiderLeg2 dealt 576
+2026-12-27T10:37:09 ZBREAK 0.5 s: lowest JunkFrame 19.0 over Terrain, root 43.5 high, legs left 0, joined to root true
+2026-12-27T10:37:09 ZBREAK 1.0 s: lowest JunkFrame 18.5 over Terrain, root 40.6 high, legs left 0, joined to root true
+2026-12-27T10:37:10 ZBREAK 1.5 s: lowest JunkFrame 19.8 over Terrain, root 30.9 high, legs left 0, joined to root true
+2026-12-27T10:37:10 ZBREAK 2.0 s: lowest JunkFrame 11.0 over Terrain, root 22.4 high, legs left 0, joined to root true
+2026-12-27T10:37:11 ZBREAK 2.5 s: lowest JunkFrame 11.5 over Terrain, root 22.0 high, legs left 0, joined to root true
+2026-12-27T10:37:11 ZBREAK 3.0 s: lowest JunkFrame 20.5 over Terrain, root 30.6 high, legs left 0, joined to root true
+2026-12-27T10:37:12 ZBREAK 3.5 s: lowest JunkFrame 21.1 over Terrain, root 31.2 high, legs left 0, joined to root true
+2026-12-27T10:37:12 ZBREAK 4.0 s: lowest JunkFrame 21.7 over Terrain, root 31.7 high, legs left 0, joined to root true
+2026-12-27T10:37:13 ZBREAK 4.5 s: lowest JunkFrame 11.6 over Terrain, root 21.6 high, legs left 0, joined to root true
+2026-12-27T10:37:13 ZBREAK 5.0 s: lowest JunkFrame 11.8 over Terrain, root 21.8 high, legs left 0, joined to root true
+2026-12-27T10:37:14 ZBREAK 5.5 s: lowest JunkFrame 11.9 over Terrain, root 21.9 high, legs left 0, joined to root true
+2026-12-27T10:37:14 ZBREAK 6.0 s: lowest JunkFrame 11.8 over Terrain, root 21.8 high, legs left 0, joined to root true
+2026-12-27T10:37:15 ZBREAK 6.5 s: lowest JunkFrame 12.2 over Terrain, root 22.6 high, legs left 0, joined to root true
+2026-12-27T10:37:15 ZBREAK 7.0 s: lowest JunkFrame 11.7 over Terrain, root 22.4 high, legs left 0, joined to root true
+2026-12-27T10:37:16 ZBREAK 7.5 s: lowest JunkFrame 11.8 over Terrain, root 22.1 high, legs left 0, joined to root true
+2026-12-27T10:37:16 ZBREAK 8.0 s: lowest JunkFrame 11.8 over Terrain, root 22.2 high, legs left 0, joined to root true
+2026-12-27T10:37:17 PACE now after 151 s: 5 left, 11 gone, most kills of those left 2
+2026-12-27T10:37:36 PACE gone Greasy Magpie 11 parts, Power 710, lived 169 s 2 kills, 6129 dealt took 1.23 of its health
+2026-12-27T10:37:47 PACE now after 181 s: 4 left, 12 gone, most kills of those left 3
+2026-12-27T10:38:17 PACE now after 211 s: 4 left, 12 gone, most kills of those left 3
+2026-12-27T10:38:36 PACE gone Grumpy Moose 10 parts, Power 630, lived 230 s 3 kills, 7781 dealt took 2.22 of its health
+2026-12-27T10:38:47 PACE now after 241 s: 3 left, 13 gone, most kills of those left 3
+2026-12-27T10:39:17 PACE now after 271 s: 3 left, 13 gone, most kills of those left 3
+2026-12-27T10:39:47 PACE fight over after 301 s: 3 left, 13 gone, most kills of those left 3
+2026-12-27T10:39:47 PACE middle life of those destroyed 52 s
+2026-12-27T10:39:47 PACE phase End
+2026-12-27T10:39:57 PACE phase Break
+2026-12-27T10:40:49 ZOWN cut 26
+2026-12-27T10:42:18 ZOWN back
+2026-12-27T10:42:42 TESTLIFT 17700, 63, 3200 site is 6 studs from there
+2026-12-27T10:42:42 PACE phase Launch
+2026-12-27T10:42:52 PACE fight starts with 24 mechs in the folder
+2026-12-27T10:43:11 PACE gone own mech 31 parts, Power 2290, lived 19 s 0 kills, 0 dealt took 0.30 of its health
+2026-12-27T10:43:11 PACE fight over after 19 s: 15 left, 1 gone, most kills of those left 1
+2026-12-27T10:43:11 PACE middle life of those destroyed 19 s
+2026-12-27T10:43:11 PACE phase End
+2026-12-27T10:43:25 PACE phase Break
+2026-12-27T10:44:00 TESTLIFT 17500, 31, 1500 site is 6 studs from there
+2026-12-27T10:44:00 PACE phase Launch
+2026-12-27T10:44:10 PACE fight starts with 24 mechs in the folder
+2026-12-27T10:44:17 PACE now after 8 s: 16 left, 0 gone, most kills of those left 0
+2026-12-27T10:44:32 PACE gone Mad Ferret 8 parts, Power 640, lived 22 s 0 kills, 1440 dealt took 0.62 of its health
+2026-12-27T10:44:36 PACE gone Scrappy Toaster 11 parts, Power 710, lived 26 s 0 kills, 2224 dealt took 0.78 of its health
+2026-12-27T10:44:36 PACE gone Rusty Pigeon 12 parts, Power 730, lived 26 s 0 kills, 1134 dealt took 0.72 of its health
+2026-12-27T10:44:42 PACE gone Grumpy Wrench 14 parts, Power 700, lived 32 s 0 kills, 724 dealt took 0.47 of its health
+2026-12-27T10:44:48 PACE now after 38 s: 12 left, 4 gone, most kills of those left 1
+2026-12-27T10:44:55 PACE gone Quiet Piston 13 parts, Power 700, lived 45 s 0 kills, 3570 dealt took 0.55 of its health
+2026-12-27T10:44:58 PACE gone Greasy Otter 14 parts, Power 700, lived 49 s 0 kills, 1562 dealt took 0.52 of its health
+2026-12-27T10:45:01 PACE gone Crooked Walrus 10 parts, Power 630, lived 51 s 0 kills, 480 dealt took 0.32 of its health
+2026-12-27T10:45:17 PACE gone Hungry Bucket 8 parts, Power 640, lived 68 s 1 kills, 1819 dealt took 1.00 of its health
+2026-12-27T10:45:18 PACE now after 68 s: 8 left, 8 gone, most kills of those left 2
+2026-12-27T10:45:19 PACE gone Dusty Goose 20 parts, Power 1480, lived 70 s 1 kills, 2785 dealt took 0.67 of its health
+2026-12-27T10:45:40 PACE gone Rusty Walrus 14 parts, Power 700, lived 91 s 0 kills, 0 dealt took 0.54 of its health
+2026-12-27T10:45:48 PACE now after 98 s: 6 left, 10 gone, most kills of those left 4
+2026-12-27T10:45:50 PACE gone Dusty Toaster 10 parts, Power 630, lived 100 s 0 kills, 2325 dealt took 0.70 of its health
+2026-12-27T10:46:18 PACE now after 128 s: 5 left, 11 gone, most kills of those left 4
+2026-12-27T10:46:44 PACE gone Sleepy Kettle 10 parts, Power 630, lived 154 s 4 kills, 7138 dealt took 1.80 of its health
+2026-12-27T10:46:48 PACE now after 158 s: 4 left, 12 gone, most kills of those left 3
+2026-12-27T10:47:18 PACE now after 188 s: 4 left, 12 gone, most kills of those left 3
+2026-12-27T10:47:48 PACE now after 218 s: 4 left, 12 gone, most kills of those left 3
+2026-12-27T10:48:09 ZBREAK leg 7 JunkLeg dealt 590
+2026-12-27T10:48:09 ZBREAK leg 11 JunkLeg dealt 590
+2026-12-27T10:48:09 ZBREAK 0.5 s: lowest JunkFrame 46.6 over Platform, root 57.8 high, legs left 0, joined to root true
+2026-12-27T10:48:10 ZBREAK 1.0 s: lowest JunkFrame 1.0 over Platform, root 13.2 high, legs left 0, joined to root true
+2026-12-27T10:48:10 ZBREAK 1.5 s: lowest JunkFrame 1.1 over Platform, root 11.8 high, legs left 0, joined to root true
+2026-12-27T10:48:11 ZBREAK 2.0 s: lowest JunkFrame 1.2 over Platform, root 11.3 high, legs left 0, joined to root true
+2026-12-27T10:48:11 ZBREAK 2.5 s: lowest JunkFrame 0.9 over Outer flange, root 11.1 high, legs left 0, joined to root true
+2026-12-27T10:48:12 ZBREAK 3.0 s: lowest JunkFrame 1.0 over Outer flange, root 11.2 high, legs left 0, joined to root true
+2026-12-27T10:48:12 ZBREAK 3.5 s: lowest JunkFrame 0.8 over Platform, root 11.0 high, legs left 0, joined to root true
+2026-12-27T10:48:13 ZBREAK 4.0 s: lowest JunkFrame 0.3 over Platform, root 10.9 high, legs left 0, joined to root true
+2026-12-27T10:48:13 ZBREAK 4.5 s: lowest JunkFrame 1.3 over Platform, root 11.8 high, legs left 0, joined to root true
+2026-12-27T10:48:14 ZBREAK 5.0 s: lowest JunkFrame 1.3 over Platform, root 11.3 high, legs left 0, joined to root true
+2026-12-27T10:48:14 ZBREAK 5.5 s: lowest JunkFrame 1.2 over Platform, root 11.7 high, legs left 0, joined to root true
+2026-12-27T10:48:15 ZBREAK 6.0 s: lowest JunkFrame 1.3 over Platform, root 11.7 high, legs left 0, joined to root true
+2026-12-27T10:48:15 ZBREAK 6.5 s: lowest JunkFrame 1.3 over Platform, root 11.3 high, legs left 0, joined to root true
+2026-12-27T10:48:16 ZBREAK 7.0 s: lowest JunkFrame 1.2 over Platform, root 11.3 high, legs left 0, joined to root true
+2026-12-27T10:48:16 ZBREAK 7.5 s: lowest JunkFrame 1.2 over Platform, root 11.3 high, legs left 0, joined to root true
+2026-12-27T10:48:17 ZBREAK 8.0 s: lowest JunkFrame 1.2 over Platform, root 11.3 high, legs left 0, joined to root true
+2026-12-27T10:48:18 PACE now after 248 s: 4 left, 12 gone, most kills of those left 3
+2026-12-27T10:48:21 PACE gone Quiet Bucket 8 parts, Power 640, lived 251 s 2 kills, 5885 dealt took 1.21 of its health
+2026-12-27T10:48:48 PACE now after 278 s: 3 left, 13 gone, most kills of those left 3
+2026-12-27T10:49:04 PACE gone Bent Bucket 13 parts, Power 780, lived 294 s 1 kills, 7719 dealt took 1.00 of its health
+2026-12-27T10:49:10 PACE fight over after 300 s: 2 left, 14 gone, most kills of those left 4
+2026-12-27T10:49:10 PACE middle life of those destroyed 51 s
+2026-12-27T10:49:10 PACE phase End
+2026-12-27T10:49:20 PACE phase Break
+2026-12-27T10:51:41 TESTLIFT 14000, 26, 2500 site is 7 studs from there
+2026-12-27T10:51:41 PACE phase Launch
+2026-12-27T10:51:50 PACE fight starts with 24 mechs in the folder
+2026-12-27T10:52:18 PACE now after 27 s: 16 left, 0 gone, most kills of those left 0
+2026-12-27T10:52:19 PACE gone Greasy Walrus 14 parts, Power 700, lived 29 s 0 kills, 1519 dealt took 0.68 of its health
+2026-12-27T10:52:20 PACE gone Mad Bucket 10 parts, Power 630, lived 30 s 0 kills, 2068 dealt took 0.66 of its health
+2026-12-27T10:52:21 PACE gone Wired Ferret 14 parts, Power 700, lived 31 s 0 kills, 629 dealt took 0.50 of its health
+2026-12-27T10:52:28 PACE gone Sleepy Gasket 20 parts, Power 1480, lived 38 s 0 kills, 1539 dealt took 0.59 of its health
+2026-12-27T10:52:37 PACE gone Mad Piston 10 parts, Power 630, lived 47 s 1 kills, 3251 dealt took 0.72 of its health
+2026-12-27T10:52:38 PACE gone Quiet Bucket 14 parts, Power 700, lived 47 s 0 kills, 184 dealt took 0.64 of its health
+2026-12-27T10:52:45 PACE gone Hungry Piston 12 parts, Power 730, lived 55 s 1 kills, 1433 dealt took 0.87 of its health
+2026-12-27T10:52:48 PACE now after 57 s: 9 left, 7 gone, most kills of those left 2
+2026-12-27T10:53:00 PACE gone own mech 28 parts, Power 1480, lived 70 s 0 kills, 0 dealt took 0.44 of its health
+2026-12-27T10:53:00 PACE fight over after 70 s: 8 left, 8 gone, most kills of those left 2
+2026-12-27T10:53:00 PACE middle life of those destroyed 38 s
+2026-12-27T10:53:00 PACE phase End
+2026-12-27T10:53:14 PACE phase Break
+2026-12-27T10:53:39 TESTLIFT 13000, 46, 3500 site is 5 studs from there
+2026-12-27T10:53:39 PACE phase Launch
+2026-12-27T10:53:48 PACE fight starts with 24 mechs in the folder
+2026-12-27T10:54:12 PACE gone Wired Gasket 10 parts, Power 630, lived 24 s 0 kills, 1120 dealt took 0.36 of its health
+2026-12-27T10:54:18 PACE now after 29 s: 15 left, 1 gone, most kills of those left 1
+2026-12-27T10:54:18 PACE gone Dusty Sprocket 10 parts, Power 630, lived 30 s 0 kills, 960 dealt took 0.31 of its health
+2026-12-27T10:54:31 PACE gone Bent Otter 10 parts, Power 630, lived 43 s 0 kills, 1421 dealt took 0.78 of its health
+2026-12-27T10:54:32 PACE gone own mech 241 parts, Power 9820, lived 43 s 0 kills, 0 dealt took 0.50 of its health
+2026-12-27T10:54:32 PACE fight over after 44 s: 12 left, 4 gone, most kills of those left 1
+2026-12-27T10:54:32 PACE middle life of those destroyed 30 s
+2026-12-27T10:54:32 PACE phase End
+2026-12-27T10:54:45 PACE phase Break
+2026-12-27T10:55:43 TESTLIFT 17500, 31, 1500 site is 6 studs from there
+2026-12-27T10:55:43 PACE phase Launch
+2026-12-27T10:55:52 PACE fight starts with 24 mechs in the folder
+2026-12-27T10:56:17 PACE gone Quiet Toaster 12 parts, Power 730, lived 25 s 0 kills, 1243 dealt took 0.83 of its health
+2026-12-27T10:56:17 PACE gone Quiet Bucket 20 parts, Power 1480, lived 25 s 0 kills, 0 dealt took 0.28 of its health
+2026-12-27T10:56:18 PACE now after 26 s: 14 left, 2 gone, most kills of those left 1
+2026-12-27T10:56:18 PACE gone Mad Magpie 11 parts, Power 710, lived 26 s 0 kills, 320 dealt took 0.60 of its health
+2026-12-27T10:56:24 PACE gone Wired Gasket 20 parts, Power 1480, lived 32 s 0 kills, 567 dealt took 0.35 of its health
+2026-12-27T10:56:37 PACE gone Rusty Bucket 13 parts, Power 700, lived 45 s 0 kills, 1428 dealt took 0.34 of its health
+2026-12-27T10:56:41 PACE gone Loud Moose 9 parts, Power 560, lived 49 s 0 kills, 1498 dealt took 0.58 of its health
+2026-12-27T10:56:48 PACE now after 56 s: 10 left, 6 gone, most kills of those left 2
+2026-12-27T10:57:18 PACE now after 86 s: 10 left, 6 gone, most kills of those left 2
+2026-12-27T10:57:20 PACE gone Loud Magpie 20 parts, Power 1500, lived 88 s 0 kills, 1924 dealt took 0.83 of its health
+2026-12-27T10:57:30 PACE gone Grumpy Ferret 10 parts, Power 630, lived 98 s 0 kills, 320 dealt took 0.84 of its health
+2026-12-27T10:57:48 PACE now after 116 s: 8 left, 8 gone, most kills of those left 2
+2026-12-27T10:57:52 PACE gone Wired Moose 11 parts, Power 710, lived 119 s 1 kills, 5057 dealt took 0.96 of its health
+2026-12-27T10:58:03 PACE gone Salty Piston 13 parts, Power 780, lived 131 s 1 kills, 3040 dealt took 0.86 of its health
+2026-12-27T10:58:17 PACE gone Sleepy Badger 12 parts, Power 730, lived 145 s 1 kills, 2719 dealt took 1.07 of its health
+2026-12-27T10:58:18 PACE now after 146 s: 5 left, 11 gone, most kills of those left 3
+2026-12-27T10:58:48 PACE now after 176 s: 5 left, 11 gone, most kills of those left 3
+2026-12-27T10:59:18 PACE now after 206 s: 5 left, 11 gone, most kills of those left 3
+2026-12-27T10:59:36 PACE gone Loud Kettle 9 parts, Power 550, lived 224 s 3 kills, 7347 dealt took 0.63 of its health
+2026-12-27T10:59:49 PACE now after 236 s: 4 left, 12 gone, most kills of those left 2
+2026-12-27T10:59:51 PACE gone Salty Kettle 10 parts, Power 580, lived 239 s 2 kills, 7886 dealt took 0.86 of its health
+2026-12-27T10:59:51 PACE gone Loud Gasket 9 parts, Power 560, lived 239 s 1 kills, 2440 dealt took 0.67 of its health
+2026-12-27T10:59:52 PACE gone Hungry Toaster 20 parts, Power 1500, lived 240 s 2 kills, 4731 dealt took 0.26 of its health
+2026-12-27T10:59:54 PACE fight over after 242 s: 1 left, 15 gone, most kills of those left 0
+2026-12-27T10:59:54 PACE middle life of those destroyed 98 s
+2026-12-27T10:59:54 PACE phase End
+2026-12-27T11:00:05 PACE phase Break
