@@ -2086,7 +2086,7 @@ def fill(name, land, kinds):
             sites=ground.sites,
             own=True,
         )
-        for x, y, way, size, which in lavender.beds(fields, arena_export.DUST, lifts):
+        for x, y, way, size, which in lavender.beds(fields, arena_export.DUST, lifts, ground.sites):
             # It lies as the ground does, or its far side hovers over a slope.
             rise = [
                 (ground.at(x + 12, y) - ground.at(x - 12, y)) / 24,

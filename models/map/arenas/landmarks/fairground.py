@@ -16,15 +16,14 @@ from small import *
 from draw import METER, round_rail
 
 KINDS = {
-    # The pale warm brown of the approved picture, in long ridges with deep grooves. With #87543e it came out as a dark
-    # red-brown in Roblox.
-    "pale": dict(code="#d8a882", rough=0.85, grain=0.2),
-    "bark": dict(code="#bd8a66", rough=0.9, grain=0.22),
-    "furrow": dict(code="#7d5138", rough=0.95, grain=0.2),
-    # Three oranges: the crown of the approved picture has no red in it.
-    "gold": dict(code="#ffb62c", rough=0.65, glow=0.05),
-    "leaf": dict(code="#fc6a15", rough=0.7),
-    "ember": dict(code="#d24c0e", rough=0.8),
+    # Dark red-brown bark in three tones, as on a giant sequoia (General Sherman, Sequoia National Park).
+    "pale": dict(code="#a4654a", rough=0.85, grain=0.2),
+    "bark": dict(code="#83473a", rough=0.9, grain=0.22),
+    "furrow": dict(code="#522d27", rough=0.95, grain=0.2),
+    # Three oranges, and the darkest is the shade under each tier.
+    "gold": dict(code="#f6a82a", rough=0.65, glow=0.03),
+    "leaf": dict(code="#e05f17", rough=0.7),
+    "ember": dict(code="#8e3418", rough=0.8),
     "bulb": dict(code="#ffe28a", rough=0.3, glow=3.0),
 }
 
@@ -32,7 +31,7 @@ KINDS = {
 
 STRANDS = [(math.radians(a), thick) for a, thick in ((6, 23), (58, 20), (112, 22), (160, 24), (212, 21), (258, 19), (312, 23))]
 TWIST = 1.25  # how far the trunk turns up to its fork
-DEEP, HIGH = 0.66, 0.24  # how deep in a furrow the bark is dark, and up to where it is bleached
+DEEP, HIGH = 0.58, 0.2  # how deep in a furrow the bark is dark, and up to where it is bleached
 
 
 def round_(a, far, z):
@@ -125,7 +124,8 @@ def parted(points, faces, level):
 
 
 def trunk(w):
-    """Seven stems wound around each other: below they run out as roots, above they part as the mighty limbs."""
+    """One heavy gnarled body with buttress roots, as the base of a very old strangler fig or sequoia. Seven ridges wind up
+    it and part above as the mighty boughs."""
     r = Rock((-215, -215, -48), (215, 215, 268), 1.8, seed=31)
     limbs = []
 
@@ -133,16 +133,23 @@ def trunk(w):
         limbs.append(points)
         r.limb(points, soft)
 
-    r.limb([(0, 0, -48, 36), (0, 0, 40, 25), (0, 0, 120, 18)], 8)
+    r.limb([(0, 0, -48, 66), (0, 0, 10, 49), (0, 0, 70, 38), (0, 0, 130, 36), (0, 0, 165, 27)], 12)
+    # Buttresses: thin walls of wood that flare out of the foot, as under a kapok or a Moreton Bay fig.
+    for a, long in ((35, 108), (88, 92), (135, 100), (184, 112), (232, 90), (286, 104), (335, 96)):
+        a = math.radians(a)
+        x, y, _ = round_(a + 0.12, long, 0)
+        low = w.ground_at(x, y)
+        limb([(*round_(a, 24, 74), 11), (*round_(a, 48, 34), 9), (*round_(a + 0.05, long * 0.7, 10), 7.5), (x, y, low - 8, 6)], 11)
+        limb([(*round_(a, 28, 26), 17), (*round_(a + 0.05, long * 0.62, 0), 12), (x, y, low - 12, 7)], 11)
     for k, (a, thick) in enumerate(STRANDS):
-        stem = [(far, z, t) for far, z, t in ((34, -48, 1.05), (27, 0, 1.0), (23, 45, 0.9), (23, 95, 0.88), (31, 135, 0.86))]
+        stem = ((48, -48, 1.05), (38, 0, 1.0), (31, 45, 0.9), (29, 95, 0.9), (34, 135, 0.95))
         pts = [(*round_(a + TWIST * max(z, 0) / 135, far, z), thick * t) for far, z, t in stem]
         top = a + TWIST
         reach, lift = (1.0, 1.1, 0.95, 1.05, 0.9, 1.12, 0.98)[k], (0, 8, -7, 5, -10, 3, -3)[k]
         pts += [
-            (*round_(top + 0.12, 58 * reach, 172 + lift), thick * 0.74),
-            (*round_(top + 0.06, 92 * reach, 212 + lift), thick * 0.6),
-            (*round_(top + 0.16, 132 * reach, 240 + lift), thick * 0.42),
+            (*round_(top + 0.12, 58 * reach, 172 + lift), thick * 0.86),
+            (*round_(top + 0.06, 92 * reach, 212 + lift), thick * 0.72),
+            (*round_(top + 0.16, 132 * reach, 240 + lift), thick * 0.56),
         ]
         limb(pts, 5)
     # Two roots arch high enough that a mech of 40 studs walks under them.
@@ -261,52 +268,41 @@ def crown(w):
     noise = Rock((0, 0, 0), (1, 1, 1), 1.0, seed=5).noise
     tips = []
     # Rings of clumps, lower toward the rim: an umbrella. Where two are missing, the sky shows through.
-    for count, far, z, wide, first in ((1, 0, 326, 50, 0), (6, 70, 322, 45, 0.3), (10, 128, 304, 39, 0.05), (16, 188, 276, 34, 0.2)):
+    # Three tiers with sky between them: the top, a wide middle one and a few low boughs.
+    for count, far, z, wide, first in ((1, 0, 346, 58, 0), (7, 74, 338, 52, 0.3), (5, 72, 302, 36, 0.9), (12, 146, 296, 50, 0.05), (7, 192, 254, 40, 0.55)):
         for k in range(count):
             a = first + 2 * math.pi * k / count + r.uniform(-0.09, 0.09)
             f = far * r.uniform(0.91, 1.1)
-            tips.append((a, f, z + r.uniform(-10, 10) - (8 if k % 2 else 0) * (far > 0), wide * r.uniform(0.82, 1.14)))
+            tips.append((a, f, z + r.uniform(-7, 7) - (6 if k % 2 else 0) * (far > 0), wide * r.uniform(0.82, 1.14)))
     for a, far, z, wide in tips:
         x, y, _ = round_(a, far, 0)
         # Gold on top of each cushion, orange around it and deep red underneath.
         top_, side_ = ("gold", "leaf")
-        clump(w, ball, (x, y, z), wide, wide * 0.62, noise, top_, side_)
+        clump(w, ball, (x, y, z), wide, wide * 0.52, noise, top_, side_)
+        clump(w, ball, (x, y, z - wide * 0.24), wide * 0.6, wide * 0.2, noise, "ember", "ember")  # its dark underside
         # its branch, from the nearest of the mighty limbs
         k = min(range(len(STRANDS)), key=lambda k: abs(math.remainder(a - STRANDS[k][0] - TWIST - 0.1, 2 * math.pi)))
         top = STRANDS[k][0] + TWIST
         lift = (0, 8, -7, 5, -10, 3, -3)[k]
         if far < 100:
-            start = (*round_(top + 0.12, 56, 170 + lift), 10)
+            start = (*round_(top + 0.12, 56, 170 + lift), 17)
         elif far < 160:
-            start = (*round_(top + 0.07, 88, 208 + lift), 9)
+            start = (*round_(top + 0.07, 88, 208 + lift), 15)
         else:
-            start = (*round_(top + 0.15, 122, 234 + lift), 8)
+            start = (*round_(top + 0.15, 122, 234 + lift), 12)
         end = Vector((x, y, z - wide * 0.12))
         a0 = Vector(start[:3])
         elbow = a0.lerp(end, 0.55) + Vector((r.uniform(-8, 8), r.uniform(-8, 8), -r.uniform(2, 12)))
-        branch(w, [start, (*elbow, 6.0), (*end, 3.4)])
+        branch(w, [start, (*elbow, 10.5), (*end, 5.5)], 9)
         for _ in range(3):  # it forks again under the leaves
             b = r.uniform(0, 2 * math.pi)
             fork = elbow.lerp(end, r.uniform(0.15, 0.6))
             twig = end + Vector((math.cos(b) * wide * 0.6, math.sin(b) * wide * 0.6, r.uniform(-2, 5)))
             joint = fork.lerp(twig, 0.5) - Z * 4
-            branch(w, [(*fork, 3.6), (*joint, 2.4), (*twig, 0.7)], 5)
+            branch(w, [(*fork, 5.0), (*joint, 3.2), (*twig, 1.0)], 5)
             # and each twig splits once more into a fine tip
             aside = Vector((math.cos(b + 1.6), math.sin(b + 1.6), 0)) * wide * 0.28
             branch(w, [(*joint, 1.9), (*joint.lerp(twig + aside, 0.9) + Z * 2, 0.5)], 4)
-    # Smaller cushions fill in under the middle, between the two upper layers.
-    for k in range(13):
-        x, y, _ = round_(k * 2.4 + 0.5, 70 + (k % 4) * 34, 0)
-        clump(w, ball, (x, y, 276 - (k % 4) * 12), 33 - (k % 3) * 3, 19, noise, "ember" if k % 3 == 0 else "leaf", "ember")
-    # More cushions between the rings, and a darker layer that hangs under all of them.
-    for count, far, z, wide in ((5, 42, 334, 34), (9, 102, 316, 31), (13, 160, 292, 28)):
-        for k in range(count):
-            x, y, _ = round_(2 * math.pi * k / count + far + r.uniform(-0.15, 0.15), far * r.uniform(0.9, 1.1), 0)
-            clump(w, ball, (x, y, z + r.uniform(-9, 9)), wide, wide * 0.62, noise)
-    for k in range(24):
-        x, y, _ = round_(k * 2.4 + 1.3, 40 + 150 * ((k + 0.5) / 24) ** 0.6, 0)
-        far = math.hypot(x, y)
-        clump(w, ball, (x, y, 292 - 46 * (far / 190) ** 2), 26, 13, noise, "ember", "ember")
     # Fallen leaves in drifts between the roots.
     for k in range(560):
         a, far = r.uniform(0, 2 * math.pi), 45 + 230 * r.random() ** 1.3  # thick under the crown, thin beyond it
