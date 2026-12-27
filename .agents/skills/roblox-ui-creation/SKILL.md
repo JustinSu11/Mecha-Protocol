@@ -35,7 +35,13 @@ First write what this screen is for and its one main action. Use only the princi
 - **Squint test:** shrink or blur the frame until text is unreadable and note what you see first. It must be the item, then the main button. If the close X stands out before the item, tone down the X and brighten the item. Keep the X easy to find and tap.
 - **Icon row test:** put every icon side by side at in-game size. Any that looks like it came from another set gets redone.
 - Save a picture of each frame in the repo (for example docs/screens/), so other agents and people can see it.
-- Show the person. Build nothing in game until they approve.
+- **Critic rounds, until the frames pass:** run `art-critic-loop` on them.
+  - References: 3 to 6 real screens of the same kind from section 1, at least half from Roblox or approved by the person.
+  - Views: each state at PC and phone size.
+  - Checks to add: `job`: in half a second you see what the screen is for. `order`: the eye goes to the item, then its price, then the main button (for a HUD: the fight first). `read`: all text is readable at phone size. `theme`: it belongs to this game's world.
+  - Tell the critic what is a placeholder and which look is already approved.
+  - Not installed: a fresh subagent that sees only pictures and references answers these with yes or no. Fix, repeat, and let a second one confirm the pass.
+- Then show the person. Build nothing in game until they approve.
 
 ## 4. Build it in Luau to match the frames
 - Put the screen's look in one theme module (such as ShopUi.luau) with the same API as the existing UI module (colors, fonts, button, tint, item, cards, tabs, window, stat...). Screens then swap one require line, and the rest of the game keeps its own look.
@@ -110,6 +116,7 @@ end
 ## 5. Check before calling it done
 - Run the repo's full check (type check, format, lint, build, tests). Selene flags UDim2.new calls that set only scale or only offset: use fromScale or fromOffset.
 - Run the game-ui-checks skill: overlap, alignment, layering, text size on phone, tablet, PC and console, and consistent open and close timing.
+- Run `art-critic-loop` again on real screenshots from the game, with the approved frames as references. Fix and repeat until it passes.
 - Playtest in Studio's device emulator. If you can't, say so in the PR and ask whoever can.
 - Open the PR with a link to the design, what was built, what wasn't built yet and why, and any detail you chose yourself.
 
