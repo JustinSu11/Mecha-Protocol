@@ -56,11 +56,6 @@ function FightFeel.pulse(powerLeft: number, seconds: number): number
 	return PULSE + PULSE_SWING * wave
 end
 
--- Counts those pulses: a new number each time one begins, or nothing while there is no pulse.
-function FightFeel.beat(powerLeft: number, seconds: number): number?
-	return if FightFeel.pulse(powerLeft, seconds) > 0 then math.floor(seconds * PULSE_RATE) else nil
-end
-
 -- What a pilot reads when guns broke off their mech. `lost` has the kind of each, and `left` is how many guns remain.
 -- Without any left it says what they can still do: in a match only a kill or a squadmate repairs them, and out of a
 -- practice arena they just drive. Many guns lost at once make one line, not one each. The first of them broke off `age`
