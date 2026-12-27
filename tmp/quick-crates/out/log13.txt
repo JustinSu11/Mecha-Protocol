@@ -1,0 +1,23 @@
+Built from fa854e74c, with BEAM_WIDTHS and BEAM_LIGHTS unchanged. Local file quick-crates-13.rbxl, one player, 3D view
+1920x1080, graphics level 21 for all runs.
+
+First run, filmed only to look at the new beam, not kept:
+QUICK Kingpin ForbiddenRailgun: ok true , 5.02 s, 302 frames, 78 over 20 ms, slowest 26 ms
+
+kingpin13.mp4 (the opening starts at 3.50 s in the video):
+QUICK Kingpin ForbiddenRailgun: ok true , 5.03 s, 302 frames, 79 over 20 ms, slowest 25 ms
+
+all13.mp4:
+QUICK Rustbox JunkCannon: ok true , 1.42 s, 86 frames, 18 over 20 ms, slowest 23 ms
+QUICK Lockbox MilitaryCannon: ok true , 2.62 s, 158 frames, 42 over 20 ms, slowest 33 ms
+QUICK Doomsday ColossusBlade: ok true , 3.83 s, 230 frames, 60 over 20 ms, slowest 27 ms
+QUICK Kingpin ForbiddenRailgun: ok true , 5.03 s, 302 frames, 75 over 20 ms, slowest 26 ms
+
+After every opening: "QUICK left behind: 0 , camera Custom". Every run ended with "QUICK done".
+Red lines: none, on the server and on the client.
+
+Brightness (0 to 255) in the middle of the beam, below the name, every 0.05 s from 2.7 s after the start of the Kingpin opening:
+take 12: 189 192 181 182 177 179 179 183 187 184 187 180 184 170 177 169 178 173 183 174 181 172 175 172
+take 13: 151 203 213 189 172 148 138 120 113 104 102 118 124  99  99  98 106 115 134 155 175 194 199 176
+
+Sound: multiplied by 100, because Studio was at 1% in the Windows mixer. The landing sound comes when the crate lands.
