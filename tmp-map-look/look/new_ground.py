@@ -8,7 +8,7 @@ import ground_tiles
 from ground_tiles import NAMES, SIZE
 from stage import *
 
-SAND, DRY, SALT, RIM, GRAVEL, ROAD, CLIFF = range(7)
+SAND, DRY, SALT, RIM, GRAVEL, ROAD, CLIFF, YARD = range(8)
 # The kinds of arena_export.py that keep their ground: roads, ruts, prints, rock and painted shade.
 OLD = dict(road=(2, 3, 13), rock=(4,), shade=(11, 12))
 CELL = 10
@@ -81,10 +81,15 @@ def worn(old, x, y, rock):
     way = far < 14 * one(60, 403)
     thing, path = camps(x, y, roads)
     way |= (thing < 62 + 24 * one(70, 404)) | (path < 34 + 10 * one(60, 405))
+    # Each lift has a way to the next road, or its worn ground ends in the sand like a spot.
+    pads = land["pads"][:, :2] * 2.5
+    ends = roads[cKDTree(roads).query(pads)[1]]
+    leads = np.concatenate([np.linspace(a, b, max(int(np.linalg.norm(b - a) / 10), 2)) for a, b in zip(pads, ends)])
+    way |= cKDTree(leads).query(at, workers=-1)[0] < 62 + 14 * one(60, 406)
     yard = cKDTree(land["sites"][:, :2] * 2.5).query(at, workers=-1)[0] + 90 * one(260, 81) + 35 * one(80, 82) < 520
     pad = cKDTree(land["pads"][:, :2] * 2.5).query(at, workers=-1)[0] < 330
     drawn = np.isin(old, OLD["road"])
-    return (way | yard | (drawn & (pad | (far < 75)))) & ~rock
+    return (way | yard | (drawn & (pad | (far < 75)))) & ~rock, yard & ~rock
 
 
 def lay_out(old, height, foot, look):
@@ -98,10 +103,10 @@ def lay_out(old, height, foot, look):
     near = nd.zoom(foot, old.shape[0] / foot.shape[0], order=1)
     x, y = p[:, 0].reshape(old.shape), p[:, 1].reshape(old.shape)
     rock = np.isin(old, OLD["rock"])
-    road = worn(old, x, y, rock)
+    road, yard = worn(old, x, y, rock)
     near = np.minimum(near, nd.distance_transform_edt(~nd.binary_opening(rock, iterations=2)) * CELL)
     out = np.full(old.shape, SAND, "u1")
-    out[one(620, 14) * 0.8 + one(170, 15) * 0.4 > 0.58] = DRY
+    out[one(620, 14) * 0.8 + one(170, 15) * 0.4 > 0.34] = DRY
     # Under 0 is salt. Bays and tongues at two sizes; the feet of rocks push the salt back, so they stand on islands of sand.
     shore = off_the_pan(x, y) + 210 * one(620, 1) + 70 * one(190, 11) + np.clip(150 - near, 0, 150) * 1.6
     ponds = 260 - 900 * (one(900, 3) * 0.75 + one(340, 12) * 0.35 - 0.12) + np.clip(170 - near, 0, 170) * 2
@@ -113,6 +118,8 @@ def lay_out(old, height, foot, look):
     out[near < (44 + 44 * one(120, 234) + 12 * one(40, 235)) * look.get("reach", 1)] = GRAVEL
     out = calm_edges(out, rock)
     out[road] = ROAD
+    if look.get("yards"):  # a number of its own, which the pictures of the quick tool do not know
+        out[yard] = YARD
     out[rock] = CLIFF
     return out
 

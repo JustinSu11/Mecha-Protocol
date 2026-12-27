@@ -357,8 +357,11 @@ def near_rocks(models):
         x, y = scene.LAND["sites"][site][:2]
         c, s = math.cos(math.radians(turned)), math.sin(math.radians(turned))
         for rock in models[name].get("rocks") or []:
-            a, _, b = rock["at"][:3]
-            spots.append((x + (c * a + s * b) / GROW, y - (c * b - s * a) / GROW))
+            # The long rocks count at both ends and in between.
+            long = {"Arch": 270, "Fin": 270, "Wall": 210}.get(rock["piece"], 0) * max(rock.get("scale") or [1])
+            for along in (-1, -0.5, 0, 0.5, 1):
+                a, b = (rock["at"][k] + rock["at"][3 if k == 0 else 9] * along * long for k in (0, 2))
+                spots.append((x + (c * a + s * b) / GROW, y - (c * b - s * a) / GROW))
     return np.array(spots)
 
 
@@ -384,7 +387,7 @@ def place_spot(high, steep, was, filled, own, wide, models):
     for _, ex, ey, turned, x, y, site in sorted(found):
         east, north = math.cos(math.radians(turned)), math.sin(math.radians(turned))
         # A player's camera never stands with its nose at a rock.
-        if (np.hypot(*(rocks - (ex, ey)).T) < 70).any():
+        if (np.hypot(*(rocks - (ex, ey)).T) < 62).any():
             continue
         eye, d = scene.ground(ex, ey) + up, math.hypot(x - ex, y - ey)
         share = np.linspace(0, 0.8, 60)
@@ -619,7 +622,7 @@ def main():
     if MAP == "dry_dock":
         # More haze, so near, middle and far come apart. All skies get this value with the new hangar (draft PR 1253).
         assert "Skies.HAZE = 0.085" in scripts["Skies"]
-        scripts["Skies"] = scripts["Skies"].replace("Skies.HAZE = 0.085", "Skies.HAZE = 0.12")
+        scripts["Skies"] = scripts["Skies"].replace("Skies.HAZE = 0.085", "Skies.HAZE = 0.1")
     scripts |= {"shapes": f"return {{\n{''.join(shapes)}}}\n"}
     scripts |= {file.stem: file.read_text() for file in (RUN / "studio").glob("*.luau")}
     texts = {"list": json.dumps(listed, separators=(",", ":")), "ids": json.dumps(ids, separators=(",", ":"))}

@@ -149,7 +149,7 @@ def carved(v, t, uv, region):
     z = p[:, 2] + 9 * vnoise(p, 90, 90, 90, 71)
     ends = np.cumsum(np.random.default_rng(5).uniform(14, 34, 60)) - 500
     layer = np.searchsorted(ends, z)
-    out = np.random.default_rng(6).uniform(-6, 6, 61)[layer] + 7 * vnoise(p, 60, 60, 38, 72) + 3.5 * vnoise(p, 22, 22, 16, 73)
+    out = np.random.default_rng(6).uniform(-6, 6, 61)[layer] + 7 * vnoise(p, 60, 60, 38, 72) + 1.5 * vnoise(p, 22, 22, 16, 73)
     side = np.clip(1.2 - np.abs(normal[:, 2]), 0.25, 1)
     return dict(v=v + normal * (out * side)[:, None], t=t, uv=uv, region=np.tile(region, 4))
 
@@ -199,7 +199,7 @@ def one(job):
         d = way[region[who[on]]].astype("f4")
         d -= nn * (d * nn).sum(1, keepdims=True)
         d /= np.linalg.norm(d, axis=1, keepdims=True) + 1e-6
-        slopes.append((at(p + d * step)[1] - high) / step * k["relief"])
+        slopes.append((at(p + d * step)[1] - high) / step * k["relief"] * (0.5 if name.startswith("Boulder") else 1))
     a, b = slopes
     much = 1 / np.sqrt(1 + a * a + b * b)
     bumps = np.stack([-a * much, -b * much, np.ones_like(a)], 1)

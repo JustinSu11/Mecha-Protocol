@@ -18,7 +18,7 @@ import new_ground  # noqa: E402
 from round2 import look2  # noqa: E402
 
 # The number of each picture's kind in arena_ground.luau: Sand, Ground, Snow, Sandstone, Cobblestone.
-KIND = {new_ground.SAND: 0, new_ground.DRY: 1, new_ground.SALT: 7, new_ground.RIM: 8, new_ground.GRAVEL: 9, new_ground.ROAD: 2}
+KIND = {new_ground.SAND: 0, new_ground.DRY: 1, new_ground.SALT: 7, new_ground.RIM: 8, new_ground.GRAVEL: 9, new_ground.ROAD: 2, new_ground.YARD: 13}
 LETTERS = 190_000
 # The border of loose ground as smooth as that of a road: a place takes the kind that counts most among the four cells around it, not the nearest
 # cell, which made steps of 10 studs.
@@ -57,10 +57,11 @@ def main(look, plugin, out):
     z = np.load(f"{new_ground.GG}/dry_dock-kinds.npz")
     same = ((old == 4) == (z["paint"] == 4)).mean()
     assert same > 0.99, f"the rock lies elsewhere: {same}"
-    look = {**new_ground.BASE, **look2(json.loads(pathlib.Path(look).read_text())), "reach": 0.75}
+    look = {**new_ground.BASE, **look2(json.loads(pathlib.Path(look).read_text())), "reach": 0.75, "yards": True}
     ground = new_ground.lay_out(old, z["high"], np.load(f"{new_ground.GG}/dry_dock-foot.npz")["far"], look)
     new = old.copy()
-    keep = np.isin(old, new_ground.OLD["shade"] + new_ground.OLD["rock"])
+    # The painted shade stays on open ground. On a road it was a round pink spot.
+    keep = np.isin(old, new_ground.OLD["rock"]) | (np.isin(old, new_ground.OLD["shade"]) & ~np.isin(ground, (new_ground.ROAD, new_ground.YARD)))
     for picture, kind in KIND.items():
         new[(ground == picture) & ~keep] = kind
     packed = base64.b64encode(zstandard.ZstdCompressor(level=19).compress(raw[: 2 * side * side] + new.tobytes())).decode()

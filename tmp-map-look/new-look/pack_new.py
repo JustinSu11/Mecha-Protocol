@@ -25,14 +25,15 @@ STUDS = 240
 # Which picture each material of the ground shows, and its color: 1 leaves the picture as it is.
 GROUND = dict(
     Sand=("sand", 1),
-    Ground=("dry", 1),
+    Ground=("dry", (0.8, 0.74, 0.66)),
     Snow=("salt", 1),
     Sandstone=("rim", 1),
     Cobblestone=("gravel", 1),
     # Grayer than sand and rock, so a road is told by its color too and not only by how dark it is.
-    Mud=("road", (0.34, 0.59, 0.5)),
-    Salt=("road", (0.3, 0.52, 0.44)),
-    Asphalt=("road", (0.22, 0.38, 0.33)),
+    Mud=("road", (0.27, 0.45, 0.39)),
+    Salt=("road", (0.24, 0.41, 0.35)),
+    # The yards of the places: brown and darker than a road, so that they can be told from it from the air.
+    Asphalt=("road", (0.27, 0.27, 0.19)),
     LeafyGrass=("sand", 0.6),
 )
 # The rocks of the ground, with the color of the look's rock that each has. The picture's own light is about 0.72.

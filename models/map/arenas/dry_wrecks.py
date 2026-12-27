@@ -47,7 +47,7 @@ FLAT = 0.9925
 # The gap around a plate, how far it can stand out, and how deep the machinery behind a lost one lies, in studs of the game.
 GAP, OUT, DEEP = 1.3, (2.4, 3.4, 4.6), 10
 # Of all plates, so many are rusted, have the second color, or are gone.
-RUSTED, OTHER, GONE = 0.17, 0.12, 0.1
+RUSTED, OTHER, GONE = 0.23, 0.13, 0.12
 # What each part of a dead mech shows. Its own earth is left out, because the ground rises around it instead.
 LOOK = {"void": "machine", "iron": "machine", "steel": "calm", "edge": "calm", "rust": "rust", "scab": "rust", "body": "hull", "trim": "hull"}
 WORN = {kind: dict(giants.HUSK, steel="titan_pale", **colors) for kind, colors in giants.WORN.items()}
@@ -56,8 +56,11 @@ WORN[3] |= {"body": "ochre", "trim": "mark_turquoise"}
 WORN[4] |= {"body": "mark_turquoise"}
 # Nine of the seventeen dead mechs are the fifth kind. These are the same meshes in other paint, so they cost nothing.
 REPAINT = {"DryMech5Teal": {"ochre": "mark_turquoise", "slate": "bone"}, "DryMech5Rust": {"ochre": "orange", "slate": "titan_pale"}}
-# The mech in the Tank Farm: it was gray-green on gray concrete.
-TANK = {"old_sage": "ochre", "old_bone": "bone", "old_slate": "slate"}
+# The places with mechs in them, and a strong color for each mech. In the shared places they are gray-green, gray-blue and tan.
+PLACES = {
+    "TankFarm": ("tank_farm", "DryTankFarm", 705, ("ochre",)),
+    "RobotWreck": ("robot_wreck", "DryRobotWreck", 740, ("mark_turquoise", "orange", "ochre", "red", "orange", "bone", "mark_turquoise", "ochre")),
+}
 # The drift: how high it is where it meets the steel and how far it runs out, in studs of the game.
 HIGH, RUNS, LOW = 20, 74, 7
 # Steel that hangs lower than this over the ground gets sand up to its underside.
@@ -583,21 +586,23 @@ GIANTS = {
 }
 
 
-def tank_farm():
-    """The Tank Farm with another mech in it: what the shared one has, as Roblox has to know it, all of its meshes, and which of them are
-    new. The rest has the names of the meshes that all maps share."""
-    whole, drawn, own = {m[0]: m for m in wrecks.pieces(module("tank_farm"), GROW)}, wrecks.dead_mech, []
+def own_place(place, title, seed, coats):
+    """A place of wrecks.py with this map's own mechs in it: what the shared one has, as Roblox has to know it, all of its meshes, and which of them
+    are new. The rest has the names of the meshes that all maps share. `coats` has a color for each mech, in the order that the place puts them."""
+    whole, drawn, own = {m[0]: m for m in wrecks.pieces(module(place), GROW)}, wrecks.dead_mech, []
 
-    def apart(w, *rest, **more):
+    def apart(w, main, second, *rest, **more):
         before = {key: (len(verts), len(faces)) for key, (verts, faces, *_) in w.meshes.items()}
-        drawn(w, *rest, **more)  # it rolls the same dice and has the same solid boxes
-        mech = Wreck("DryTankFarm", 5)
+        drawn(w, main, second, *rest, **more)  # it rolls the same dice and has the same solid boxes
+        mech, coat = Wreck(title, 5), coats[len(own) % len(coats)]
+        paints = {f"old_{second}": "bone", f"old_{main}": coat, f"old_{more.get('third')}": "ochre", "old_slate": "slate"}
+        paints[f"old_{main}"] = coat
         for (paint, cut), (verts, faces, uvs, round_) in w.meshes.items():
             n, first = before.get((paint, cut), (0, 0))
             if len(faces) == first:
                 continue
             if paint not in ("sand", "stain"):  # it gets a drift instead of its three heaps
-                to = mech.meshes.setdefault((TANK.get(paint, paint), cut), ([], [], [], []))
+                to = mech.meshes.setdefault((paints.get(paint, paint), cut), ([], [], [], []))
                 shift = len(to[0]) - n
                 to[0].extend(verts[n:])
                 to[1].extend(tuple(i + shift for i in face) for face in faces[first:])
@@ -605,21 +610,25 @@ def tank_farm():
                 to[3].extend(round_[first:])
             for list_, start in ((verts, n), (faces, first), (uvs, first), (round_, first)):
                 del list_[start:]
-        own.append(mech)
+        own.append((mech, coat))
 
     wrecks.dead_mech = apart
     try:
-        w = module("tank_farm")
+        w = module(place)
     finally:
         wrecks.dead_mech = drawn
     w.meshes = {key: mesh for key, mesh in w.meshes.items() if mesh[1]}
-    (mech,), new = own, {}
-    for _, paint, *mesh in of_wreck(mech, "DryTankFarm", 705, {"ochre": "bone", "bone": "ochre"}):
-        new.setdefault(paint, []).append(mesh)
-    new["sand"] = [heap(samples([(None, None, *mesh) for list_ in new.values() for mesh in list_]))]
+    new = {}
+    for index, (mech, coat) in enumerate(own):
+        # Plates of the second color: pale on a painted mech, and paint on a pale one.
+        here = [(paint, mesh) for _, paint, *mesh in of_wreck(mech, title, seed + index, {coat: "bone", "bone": coat})]
+        for paint, mesh in here:
+            new.setdefault(paint, []).append(mesh)
+        if around := heap(samples([(None, None, *mesh) for _, mesh in here])):
+            new.setdefault("sand", []).append(around)
     kept = []
-    for title, paint, *mesh in wrecks.pieces(w, GROW):
-        old = whole.get(title)
+    for name, paint, *mesh in wrecks.pieces(w, GROW):
+        old = whole.get(name)
         if old and len(old[2]) == len(mesh[0]) and np.abs(np.subtract(old[2], mesh[0])).max() < 0.01:
             kept.append(old)
         else:
@@ -628,11 +637,11 @@ def tank_farm():
     for paint, list_ in new.items():
         together = []
         for mesh in sorted(list_, key=lambda mesh: len(mesh[3])):
-            if together and len(together[-1][3]) + len(mesh[3]) <= 19500:
+            if together and len(together[-1][3]) + len(mesh[3]) <= 19500 and len(together[-1][0]) + len(mesh[0]) <= 60000:
                 together[-1] = both(together[-1], mesh)
             else:
                 together.append(mesh)
-        made += [(f"DryTankFarm_{paint}{k or ''}", paint, *mesh) for k, mesh in enumerate(together)]
+        made += [(f"{title}_{paint}{k or ''}", paint, *mesh) for k, mesh in enumerate(together)]
     return {"group": "module", **wrecks.describe(w, GROW)}, kept, made
 
 
@@ -660,6 +669,8 @@ def heap(points, high=15, runs=42, step=8):
     steel = ndimage.binary_fill_holes(ndimage.binary_closing(steel))
     parts, _ = ndimage.label(steel)  # plates that lie around on their own get none
     tall = points[(points[:, 1] > 2.2 * high) & (points[:, 1] < 5 * high)]
+    if not len(tall):
+        return None
     found = parts[tuple(((tall - first) / step).astype(int)[:, [0, 2]].T)]
     count = np.bincount(found, minlength=2)
     body = np.zeros_like(steel)
@@ -824,12 +835,16 @@ def add(name):
         meshes = of_wreck(thing, thing.name, 700 + len(old), seconds)
         model(thing.name, {"group": "fixed", **wrecks.describe(thing, GROW)}, meshes)
         names[old], spots[thing.name] = [thing.name], samples(meshes)
-    about, old, new = tank_farm()
-    # Two models with one name, and the game clones the first: the shared farm with its gray mech has to go.
-    pieces["models"] = [model for model in pieces["models"] if model["name"] != about["name"]]
-    model("DryTankFarm", about, new)
-    pieces["models"][-1]["name"] = about["name"]  # the game picks a place by its name
-    pieces["models"][-1]["meshes"] += [{"name": m[0], "paint": m[1], "middle": wrecks.middle(m[2])} for m in old]
+    for name_, place in PLACES.items():
+        about, old, new = own_place(*place)
+        # What stands around stays as dry_dock_own.py left it, with its own tank cars. Two models with one name would be wrong as well: the game
+        # clones the first, and that is the shared one with its gray mech.
+        if name_ in shared:
+            about["small"] = shared[name_]["small"]
+        pieces["models"] = [model for model in pieces["models"] if model["name"] != name_]
+        model(place[1], about, new)
+        pieces["models"][-1]["name"] = name_  # the game picks a place by its name
+        pieces["models"][-1]["meshes"] += [{"name": m[0], "paint": m[1], "middle": wrecks.middle(m[2])} for m in old]
     pieces["models"] = [model for model in pieces["models"] if not model["name"].startswith("LostMech")]
     seen = defaultdict(int)
     for place in pieces["fixed"]:

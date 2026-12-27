@@ -152,6 +152,8 @@ local function rocks(plan, folder): number
 		for _, piece in made[name] do
 			local part = piece.part:Clone()
 			part.Size *= scale
+			-- The caps of the rocks lie on them with an open edge.
+			part.DoubleSided = true
 			part.CFrame = home * CFrame.new(piece.middle * scale)
 			part.Parent = model
 			table.insert(skins, part:FindFirstChildOfClass("SurfaceAppearance"))
@@ -311,7 +313,9 @@ end
 
 -- Which materials lie within about SOFT studs of each point, and how much of each. Cells of the terrain are 4 studs wide. Roblox blends them
 -- into each other, a sheet can't, so the border between two sheets runs where both have the same share: a smooth line without steps.
-local SOFT = 9
+local SOFT = 14
+-- The border frays: stones, tufts and tongues of one kind lie in the other. How large they are in studs, and how much each size counts.
+local FRAYS = { { 17, 0.7 }, { 6.5, 0.8 }, { 2.6, 0.6 } }
 local function vote(grid, plan)
 	for y = 0, DOWN do
 		for x = 0, ACROSS do
@@ -339,6 +343,15 @@ local function vote(grid, plan)
 				shares[here.name], all = 1, 1
 			end
 			here.shares, here.all = shares, all
+			-- Where the points are too far apart for a size, it would only show as speckle.
+			local gap, fray = math.max(1 / across, 1 / down), 0
+			for index, size in FRAYS do
+				local clear = math.clamp(size[1] / (gap * 3) - 0.6, 0, 1)
+				if clear > 0 then
+					fray += math.noise(p.X / size[1], p.Z / size[1], 20.5 + index) * size[2] * clear
+				end
+			end
+			here.fray = fray
 		end
 		if y % 10 == 0 then
 			task.wait()
@@ -382,7 +395,7 @@ local function cut(four, take)
 	end
 	local lead = {}
 	for index, it in four do
-		lead[index] = ((it.shares[first] or 0) - (it.shares[second] or 0)) / it.all + 0.0001
+		lead[index] = ((it.shares[first] or 0) - (it.shares[second] or 0)) / it.all + it.fray + 0.0001
 	end
 	local ones, others = {}, {}
 	for index, it in four do
@@ -410,12 +423,12 @@ end
 -- How dark the picture gets at this corner, so that a light material fades into the dark one beside it instead of ending in a line.
 local function faded(grid, plan, x, y, name): Color3
 	local here, own = grid[y][x], plan.ground[name].mean
-	local across, down = steps(grid, x, y, 7)
+	local across, down = steps(grid, x, y, 14)
 	local sum, count = Vector3.zero, 0
 	for _, way in RING do
 		local row = grid[y + math.round(way[2] * down)]
 		local other = row and row[x + math.round(way[1] * across)]
-		if other and (other.at - here.at).Magnitude < 25 and plan.ground[other.name] then
+		if other and (other.at - here.at).Magnitude < 45 and plan.ground[other.name] then
 			local mean = plan.ground[other.name].mean
 			sum += Vector3.new(
 				math.min(mean[1] / own[1], 1),
