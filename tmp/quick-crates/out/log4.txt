@@ -1,0 +1,17 @@
+Built from b9363106. Local file quick-crates-4.rbxl, one player, 3D view 1920x1080, graphics level 21 for all runs.
+
+Test run, not recorded:
+QUICK Kingpin ForbiddenRailgun: ok true , 5.02 s, 302 frames, 51 over 20 ms, slowest 24 ms
+
+kingpin4.mp4 (the opening starts at 3.42 s in the video):
+QUICK Kingpin ForbiddenRailgun: ok true , 5.02 s, 302 frames, 69 over 20 ms, slowest 26 ms
+
+all4.mp4:
+QUICK Rustbox JunkCannon: ok true , 1.41 s, 85 frames, 19 over 20 ms, slowest 22 ms
+QUICK Lockbox MilitaryCannon: ok true , 2.62 s, 158 frames, 39 over 20 ms, slowest 24 ms
+QUICK Doomsday ColossusBlade: ok true , 3.82 s, 230 frames, 60 over 20 ms, slowest 25 ms
+QUICK Kingpin ForbiddenRailgun: ok true , 5.02 s, 302 frames, 69 over 20 ms, slowest 31 ms
+
+After every opening: "QUICK left behind: 0 , camera Custom". Every run ended with "QUICK done".
+Red lines: none, on the server and on the client.
+Sound: multiplied by 100, because Studio was at 1% in the Windows mixer.
