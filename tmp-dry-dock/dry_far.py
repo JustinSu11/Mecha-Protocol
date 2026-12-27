@@ -1,5 +1,6 @@
 """Dry Dock's far view with its new ground, painted mechs and rocks: python3 -W ignore dry_far.py <look.json> <packed map> <ground tiles>
 With one more word at the end it only measures the ground, which takes as long as the rest and can run at the same time.
+Run pillar.py after it, which closes a gap in the pillar beside the arch.
 As models/map/arenas/far.py, which runs here with the new kinds and colors of the ground."""
 
 import json
