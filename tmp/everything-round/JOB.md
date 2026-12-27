@@ -448,6 +448,11 @@ Studio window. If the maps' window is open and memory is short, do step 1 and wa
 95. **A mech without legs:** shoot or script all legs off a bot in the arena, and off your own mech. The lowest block that is left lies on the ground, nothing of it is under the ground, and the camera stays above the ground.
     (The arena's drive saw a bot's PrimaryPart 9 studs under the ground. That alone is fine, because the PrimaryPart is only the middle.)
 
+96. **The list of missing parts** (code newer than 9a0ebe5d): with a copied build that misses parts, the list shows while the part list is closed, goes when PARTS or PAINT opens, and comes back when it closes.
+    PC and Galaxy A06 sideways.
+97. **Ground on the way** (e287): drive a fast mech, no script for the loading point, from lift 32 through x 17,450 to 17,600, z -2,770 to -2,620, and once across the whole arena. At no moment does ground
+    within 500 studs of the mech stay a dark hole for more than about a second. Also with the emulator's phone at graphics level 1.
+
 ## Report
 
 After A, after B and after C: what matched, what didn't, each red error with its script and line, what you skipped, and free memory before and in Play. For each thing
