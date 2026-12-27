@@ -460,6 +460,9 @@ Studio window. If the maps' window is open and memory is short, do step 1 and wa
     or yellow closing warning, KNOCKED OVER or the alerts, none closer than 48 pixels to the crosshair's middle or on the energy number; after a match with a reward CLIMB IN
     comes only once the reward is closed; ADMIN doesn't cover the closing warning.
 
+100. **KNOCKED OVER outside the arena**, Galaxy A06 with six kinds of weapons and iPhone 14 with four, `TipWait` held at 0 as in look 99: the red warning stands left of KNOCKED OVER and
+    covers neither it nor the weapons, the crosshair or the Power, and ADMIN covers no part of GET UP.
+
 ## Report
 
 After A, after B and after C: what matched, what didn't, each red error with its script and line, what you skipped, and free memory before and in Play. For each thing
