@@ -556,6 +556,9 @@ def main():
     models = [model for model in base["models"] if model["group"] != "fixed" or model["name"] in used]
     known = {model["name"] for model in models} | {model["name"] for model in pieces["models"]}
     assert used <= known, used - known
+    # A map's own place with the name of a shared one takes its stead, or the kit would hold two and clone the first.
+    own_places = {model["name"] for model in pieces["models"] if model["group"] == "module"}
+    models = [model for model in models if model["name"] not in own_places]
     models = [model for model in models if model["group"] != "edge"] + pieces["models"]
     models += [model for model in base["models"] if model["group"] == "edge"]
     # The cars' colors changed since the first arena's plugin was packed. wrecks.py changes some of the other paints.
@@ -578,6 +581,8 @@ def main():
 
     scripts = {name: (MAPS / f"{name}.luau").read_text() for name in ("arena_ground", "wrecks", "lift_plates")}
     scripts["wreck_assets"] = has["wreck_assets"]
+    if MAP == "dry_dock":
+        scripts["dry_dock_horizon"] = (MAPS / "arenas/dry_dock_horizon.luau").read_text()
     grower = (MAPS.parents[1] / "src/client/GroundCover.luau").read_text()
     rules = 'ReplicatedStorage:WaitForChild("Shared"):WaitForChild("GroundCover")'
     assert rules in grower

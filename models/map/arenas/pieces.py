@@ -22,6 +22,7 @@ import arena_export
 import arena_far
 import arena_places
 import camps
+import dry_dock_own
 import edges
 import flora
 import giants
@@ -371,6 +372,7 @@ def main(name):
         json.dump({"models": stand, "fixed": still}, file)
     arena_export.main(run + "land.npz", run + "studio", run + "looks.json", run + "stand.json")
     giants.add(name)
+    dry_dock_own.add(name)
     ways.add(name)
     rills.add(name)
     edges.add(name)
