@@ -73,7 +73,8 @@ EMPTY = 1.3
 OTHER, LITTLE = 8000, 90
 # A dead mech of The Caldera stood where the new and wider one made two ways half as long again, in 36 of 40 matches. A hundred studs
 # further on nothing gets longer: the place it had, and the one it has now with its height.
-MOVED = {(-1514, -663): (-1415, -762, 3.6)}
+# On Watch Hill one closed the way out of a lift together with the trees and stones around it.
+MOVED = {(-1514, -663): (-1415, -762, 3.6), (1891, 1358): (1951, 1462, -0.3)}
 # Two stacks of cars stand where the old heap was: which, how far from its middle, and how far they are turned.
 HEAP = (("CarHillHigh", -66, 12, 8), ("CarHillLow", 96, -34, -24))
 
