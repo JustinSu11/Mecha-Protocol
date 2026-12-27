@@ -38,8 +38,18 @@ local mech = {
 }
 local prompts = { Enabled = true }
 local guiService = { TouchControlsEnabled = true }
+-- One piece of the pilot, who may be half see-through already because the camera is close.
+local body: any = { LocalTransparencyModifier = 0.5 }
+function body.IsA(_, class: string)
+	return class == "BasePart"
+end
 local player = {
 	UserId = 7,
+	Character = {
+		GetDescendants = function()
+			return { body }
+		end,
+	},
 	GetAttribute = function() end,
 	WaitForChild = thing,
 }
@@ -192,11 +202,13 @@ end
 assert(names == 2, "The names of the parts aren't on the screen")
 assert(Reveal.isOpen(), "The reveal doesn't show in the hangar")
 assert(not prompts.Enabled, "The hangar's buttons show through the reveal")
+assert(body.LocalTransparencyModifier == 1, "The pilot stands behind the parts")
 
 -- The fight begins: it goes by itself, gives the screen and the controls back, and leaves no window behind.
 inMatch = true
 frame()
 assert(not Reveal.isOpen(), "The reveal stays over the match")
+assert(body.LocalTransparencyModifier == 0.5, "The pilot stays out of sight")
 assert(prompts.Enabled and guiService.TouchControlsEnabled, "The controls stay off in the match")
 assert(restored == 1 and windowsClosed == 1, "The shop window behind it comes back in the match")
 frame()
@@ -211,4 +223,18 @@ inMatch = false
 Reveal.show({ "JunkCannon" })
 frame()
 assert(Reveal.isOpen(), "No reveal after the match")
+
+-- The pilot comes back as it was after a second reveal on top of the first, and a pilot who respawned in the middle isn't
+-- left out of sight.
+Reveal.show({ "JunkCannon" })
+local first = body
+body = {
+	LocalTransparencyModifier = 0,
+	IsA = first.IsA,
+}
+Reveal.show({ "JunkCannon" })
+assert(first.LocalTransparencyModifier == 0.5 and body.LocalTransparencyModifier == 1, "The new pilot is in the way")
+inMatch = true
+frame()
+assert(first.LocalTransparencyModifier == 0.5 and body.LocalTransparencyModifier == 0, "A pilot stays out of sight")
 print("ok: the reveal closes when a match starts")
