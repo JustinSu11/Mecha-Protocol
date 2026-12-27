@@ -240,7 +240,7 @@ def frond(t, root, way, long, wide, droop, snowy):
     t.add("leaf", [top, *ring], [[0, 1 + k, 1 + (k + 1) % m] for k in range(m)])
     t.add("leaf2", [under, *ring], [[0, 1 + (k + 1) % m, 1 + k] for k in range(m)])
     if snowy:
-        lift, reach = Vector((0, 0, wide * 0.14)), r.uniform(0.55, 0.82)
+        lift, reach = Vector((0, 0, wide * 0.2)), r.uniform(0.7, 0.94)
         lips = [top.lerp(p, reach if k % 2 else reach * 0.75) + lift for k, p in enumerate(ring)]
         t.add("snow", [top + lift * 2.4, *lips], [[0, 1 + k, 1 + (k + 1) % m] for k in range(m)])
 
@@ -911,7 +911,12 @@ KINDS = {
         together(meadow_tree(63, 60, 0.34, 0.66, 7), meadow_tree(5, 38, 0.44, 0.62, 6), (19, -9), round_leaves=True),
         blown(meadow_tree(27, 52, 0.4, 0.6, 8), 0.34),
     ],
-    "snow": [pine(5, 86, 0.27, 20, 0.015), pine(9, 60, 0.36, 15, -0.03), pine(14, 74, 0.22, 20, 0.06, bare=0.75)],
+    "snow": [
+        pine(5, 86, 0.27, 20, 0.015),
+        pine(9, 60, 0.36, 15, -0.03),
+        pine(14, 74, 0.22, 20, 0.06, bare=0.75),
+        dead(4, 66, 0),
+    ],
     "burnt": [dead(4, 62, 0), dead(12, 46, 2)],
     # Slag Works: hot water with minerals killed these, and what it left is a pale crust around the foot, like the "bobby socks" of the
     # dead pines at Yellowstone's geysers
@@ -944,7 +949,7 @@ _green = [("#3d6a28", "#54933a", "#81b650"), ("#346238", "#468543", "#6da44e")]
 COLORS = {
     "autumn": {"wood": "#6b4330", "leaf": _autumn[0][0], "leaf2": _autumn[0][1], "leaves": _autumn},
     "green": {"wood": "#71492f", "leaf": _green[0][0], "leaf2": _green[0][1], "leaf3": _green[0][2], "leaves": _green},
-    "snow": {"wood": "#6a4a38", "leaf": "#35654f", "leaf2": "#3f726c", "snow": "#e6eef8"},
+    "snow": {"wood": "#6a4a38", "leaf": "#33614b", "leaf2": "#244a42", "snow": "#e6eef8"},
     "burnt": {"wood": "#2e2724", "leaf2": "#a8704a"},
     # Gray-brown, not black: thin black forks looked like cut paper.
     "crusted": {"wood": "#6c5f54", "leaf2": "#b0a496"},

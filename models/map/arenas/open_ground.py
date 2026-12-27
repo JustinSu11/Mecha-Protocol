@@ -721,6 +721,9 @@ def sized(things):
             fate = int(abs(x * 3.7 + y * 11.9)) % 11
             way = Matrix.Rotation((x * 0.37 + y * 0.53) % 6.28, 3, "Z")
             thing["scale"] = [much] * 3
+            # A few are dead, and more lost the branches of one side.
+            if fate in (3, 4):
+                thing["piece"] = f"Tree:snow:{3 if fate == 3 else 2}"
             if fate == 0:  # fallen
                 way = way @ Matrix.Rotation(1.47, 3, "Y")
             elif fate == 1:  # snapped off: a thick stump of a tree
@@ -751,6 +754,39 @@ def drifts(land, water):
         open_ &= np.hypot(east - x, north - y) > 165
     open_ = ndimage.gaussian_filter(open_.astype(np.float32), 4) * ndimage.binary_erosion(open_, iterations=2)
     return ridge * open_
+
+
+def snow_zones(land, ridge, water):
+    """Three kinds of open snow on Glacier Steps, where wind and sun put them: bright fresh snow on the tops and in the lee,
+    packed blue-gray wind crust in long rippled drifts on what faces the wind, and gray-blue ice with gravel moraine along the
+    foot of the cliffs and beside the ways, as below the walls of Skaftafell. All are drawn out the way the wind blows."""
+    height = arena_export.middles(land["h"])
+    shape = height.shape
+    axis = (np.arange(shape[0]) + 0.5) * CELL - RADIUS
+    east, north = np.meshgrid(axis, axis)
+    u, v = east * 0.87 + north * 0.5, north * 0.87 - east * 0.5
+
+    def drawn(size, seed, long=5.0):
+        field = arena_export.noise(shape, size, seed)
+        at = [((w + RADIUS) / CELL) for w in (v, u / long)]
+        return ndimage.map_coordinates(field, at, order=1, mode="wrap")
+
+    soft = ndimage.gaussian_filter(height, 8)
+    north_rise, east_rise = np.gradient(soft, CELL)
+    rise = east_rise * 0.87 + north_rise * 0.5  # above 0: the ground climbs downwind, so it faces the wind
+    slope = arena_export.middles(land["slope"])
+    road = arena_export.middles(land["road"])
+    streak = drawn(90, 151)
+    windward = (rise + 0.08 * streak > 0.1) & (slope < 34)
+    ripple = np.cos((v + 16 * drawn(60, 152, 3.0)) / 44 * 2 * math.pi) < 0.6
+    crest = arena_export.middles(ridge) > 0.3
+    zones = np.where(windward & (ripple | crest), arena_export.PATCH, 0).astype(np.uint8)
+    cliff = ndimage.distance_transform_edt(~(slope > 36)) * CELL
+    zones[(cliff < 30 + 16 * drawn(60, 153)) & (slope < 14)] = arena_export.GRAVEL
+    beside = (road > ROAD_EDGE + 2) & (road < ROAD_EDGE + 24 + 14 * drawn(50, 154))
+    zones[beside & (drawn(70, 155) > 0.3) & (slope < 14)] = arena_export.CRUST
+    zones[arena_export.middles(water.astype(float)) >= 0.5] = 0
+    return zones
 
 
 def snow_groups(places, land, free):
@@ -1870,9 +1906,8 @@ def fill(name, land, kinds):
     if name == "glacier":
         ridge = drifts(land, land["second"])
         land["h"], land["slope"] = land["h"] + 3.4 * ridge, land["slope"]
-        # A pale blue hollow lies along the lee side of each ridge.
-        beside = arena_export.middles(np.roll(ridge, 4, axis=0)) - arena_export.middles(ridge) > 0.16
-        land["stains"] = np.where(beside & (land["stains"] == 0), arena_export.PATCH, land["stains"]).astype(np.uint8)
+        zones = snow_zones(land, ridge, land["second"])
+        land["stains"] = np.where(land["stains"] == 0, zones, land["stains"]).astype(np.uint8)
     for thing in fixed:
         if thing["kind"] == "tree":
             thing["at"][2] = round(float(S.at(land["h"], *thing["at"][:2])) - 2, 2)
