@@ -233,10 +233,10 @@ MEASURED = {
         "Mud": [75, 75, 73],
         "Cobblestone": [85, 84, 80],
         # Lift 20 showed bright yellow rectangles on vertical faces. Keep sulfur at the rim
-        # and hold the two light cliff layers within 12 channel steps of the base rock.
+        # and use the map team's tested limestone range on exposed strata.
         "Rock": [99, 99, 79],
         "Slate": [76, 78, 69],
-        "Limestone": [111, 107, 78],
+        "Limestone": [124, 120, 78],
         "Basalt": [108, 104, 80],
     },
     "glacier": {

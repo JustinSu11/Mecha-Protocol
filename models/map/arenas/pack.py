@@ -209,7 +209,7 @@ def canals(height, wet, pads):
 
 # The acid glows through the gaps of its crust (pool_crust.py) and in a bright line along the shore, as on the approved picture. Both
 # are Neon, which Roblox shows brighter than it's written.
-ACID, RIM = [69, 119, 20], [101, 154, 31]
+ACID, RIM = [84, 110, 16], [96, 137, 27]
 ACID_CRUST = {"color": [47, 92, 28], "clear": 0.06, "wide": 160}
 
 
