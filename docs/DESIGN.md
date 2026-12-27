@@ -1504,7 +1504,7 @@ Justin asked on 2026-12-20 to start making the effects: "lets start making vfx".
 
 ### What the game sounds like
 
-**All sounds are made again.** On 2026-12-24 Justin found them too weak ("Sounds need to be better") and gave all of them to Danny's agent, which starts from zero: no sound we have now is a base or a reference, because "its like training on bad data". [The list of sounds](../sounds/game/README.md) says when each one plays. What this section says about how a sound sounds describes the old ones, until the new ones are in. When, how far and how many at once stays.
+**All sounds are made again.** On 2026-12-24 Justin found them too weak ("Sounds need to be better") and gave all of them to Danny's agent, which started from zero: no sound we had was a base or a reference, because "its like training on bad data". On 2026-12-27 he had picked all but the countdown, and [his picks](../sounds/game/AGAIN.md) are in the game. [The list of sounds](../sounds/game/README.md) says when each one plays.
 
 Justin heard two new versions of all 107 sounds on 2026-12-25. He picked 25, sent 51 back and took 31 out of the game. What he said about all of them: "explosions should carry the sound / linger longer, sounds should not sound distorted".
 
@@ -1541,8 +1541,8 @@ Justin heard two versions of four sounds on 2026-12-22 and picked: "I like roblo
 - **A finished contract or achievement rings the reward sound,** once for several at the same time. While a crate opens it waits (Claude's choice).
 - **Every grade and set sounds like its type.** Justin on 2026-12-25, on the sounds of the 15 sets, the Dragonstorm EMP, the ice wolf's blink and the breaking mirror shield: "Should just use the same sounds as the part it belongs to, i.e., if it is a cannon it makes cannon sounds". So no grade and no set has a voice of its own.
 - **Shaped like Armored Core 6.** Eight of its weapons were measured in [this recording](https://www.youtube.com/watch?v=VqdD0zY-KL0): every shot is loudest below 80 Hz, and how bright it is tells the weapons apart. None of its audio is used.
-- **Where they come from:** Danny's agent made the cannon and its two hits. All others are mixed from the free Sonniss bundles. Their license covers games but forbids passing the sounds on, so the files aren't in this public repo. [sounds/fight](../sounds/fight/make.py) mixes the first three again.
-- **A sound without an uploaded file is silent.** The IDs are in `src/shared/SoundFiles.luau`. The railgun's hit waits for its new file and sounds like a bullet's until then. A new one starts with 0 as its ID, and the steps and the crates would play their old sound until it has one. A reward window would stay silent.
+- **Where they come from:** Danny's agent makes all of them, since 2026-12-25 with Codex's sound generator. The countdown is the last one mixed from the free Sonniss bundles. Their license covers games but forbids passing the sounds on, so that file isn't in this public repo.
+- **A sound without an uploaded file is silent.** The IDs are in `src/shared/SoundFiles.luau`. A new one starts with 0 as its ID.
 - **Matches have music.** Justin asked for it "However robocraft does it", whose matches had music, and on 2026-12-27 picked the version with music over one with only wind. It plays from the launch to the end of the fight, and win and loss have a few notes. The hangar has none.
 
 ### Health and Scrap in a match

@@ -62,11 +62,12 @@ local REACH: { [string]: Reach } = {
 	RailgunHit = { farthest = 2000, most = 4 },
 	Blade = { farthest = 600, most = 3, gap = 0.1 },
 	Ram = { farthest = 1000, most = 3, gap = 0.2 },
-	Burst = { farthest = 1500, most = 8, gap = 0.05 },
+	-- Their rumble rolls on for more than 2 seconds, so there are enough for a new one not to cut it off.
+	Burst = { farthest = 1500, most = 12, gap = 0.05 },
 	-- Only for whoever stands close to where it lands.
 	MortarFall = { farthest = 450, most = 2, gap = 0.3 },
 	MortarBurst = { farthest = 2850, most = 4, gap = 0.05 },
-	FlakBurst = { farthest = 3000, most = 8, gap = 0.05 },
+	FlakBurst = { farthest = 3000, most = 12, gap = 0.05 },
 	ShieldHit = { farthest = 800, most = 4, gap = 0.08 },
 	ShieldBreak = { farthest = 1500, most = 3 },
 	ShieldUp = { farthest = 500, most = 2 },

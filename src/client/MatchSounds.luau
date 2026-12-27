@@ -14,8 +14,9 @@ local MatchSounds = {}
 
 -- How many of the last seconds before a launch are heard.
 local COUNTS = 10
--- The hangar door takes 2 seconds to shut (src/server/ArenaLaunch.luau), and its sound slams after 0.82.
-local DOOR_SHUTS, DOOR_SLAMS = 2, 0.82
+-- The hangar door takes 2 seconds to shut (src/server/ArenaLaunch.luau). In its sound the rollers run that long, and the
+-- latches fall right after.
+local DOOR_SHUTS = 2
 -- The server says who won a moment after it ends the match, in seconds. A new level waits for the music of the end.
 local RESULT_AFTER, LEVEL_AFTER = 0.3, 4
 -- A wreck groans somewhere in the arena, this many seconds after the last one and this many studs from the camera.
@@ -101,10 +102,7 @@ function MatchSounds.start()
 				return
 			end
 			ridesFrom = os.clock() + DOOR_SHUTS
-			task.wait(DOOR_SHUTS - DOOR_SLAMS)
-			if ridesFrom then
-				GameSounds.play("DoorShut")
-			end
+			GameSounds.play("DoorShut")
 		elseif lift ~= "Launching" and ridesFrom then
 			ridesFrom = nil
 		end
