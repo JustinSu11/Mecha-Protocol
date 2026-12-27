@@ -7,6 +7,7 @@ or higher than before goes along. pieces.py runs this after ways.py.
 """
 
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -28,6 +29,8 @@ GENTLE, STEEP = 4, 9
 RAINS, CHANCE = 14, 0.6
 # So far from what stands on the ground, from ways and from rock the full depth starts, in cells of 10 studs.
 FAR = 7
+# What a giant did to the ground when it fell: how long the furrow behind it is, how wide it starts and how deep, in studs of the game.
+FURROW, BROAD, PLOWED = 380, 62, 13
 # Low swells on all open ground, in studs of the game: how large and how high.
 SWELL, HIGH = 130, 2.6
 
@@ -76,6 +79,54 @@ def near_pieces(run, side):
     return held
 
 
+def scars(run, slope, held, noise):
+    """Where the dead mechs fell: a furrow with a bank on both sides that ends at each of them, and churned earth all around. How much
+    lower or higher the ground gets there, and which of it is torn open. Seven critics said the wrecks stand on the ground as if somebody
+    had put them down.
+
+    Reference: the torn, darker earth and the pressed tracks around the tanks in a picture of World of Tanks (wot-05 in critic/SOURCES.txt)."""
+    side = len(held)
+    axis = (np.arange(side) + 0.5) * CELL - RADIUS
+    east, north = np.meshgrid(axis, axis)
+    with open(run + "pieces.json") as file:
+        pieces = json.load(file)
+    sizes = {
+        model["name"]: max(
+            math.hypot(box["at"][0], box["at"][2]) + min(box["size"][0], box["size"][2]) / 2 for box in model["solid"]
+        )
+        for model in pieces["models"]
+        if model["name"].startswith("LostMech") and model.get("solid")
+    }
+    good = ~held & (slope < 16) & (np.hypot(east, north) < RADIUS - 60)
+    change, torn = np.zeros(held.shape), np.zeros(held.shape, bool)
+    wander, ragged = noise(34, 406), noise(9, 407)
+    for place in pieces["fixed"]:
+        if place["piece"] not in sizes:
+            continue
+        x, y, reach = place["at"][0] / GROW, -place["at"][2] / GROW, sizes[place["piece"]] * 0.8
+        right, up = (east - x) * GROW, (north - y) * GROW
+        far = np.hypot(right, up)
+        torn |= (far < reach * (1.22 + ragged * 0.22)) & (far > reach * 0.2)
+        best = 0, 0
+        for turn in range(16):
+            way = turn * math.pi / 8
+            along, aside = right * math.cos(way) + up * math.sin(way), up * math.cos(way) - right * math.sin(way)
+            strip = (along > reach) & (along < reach + FURROW) & (np.abs(aside) < BROAD * 1.6)
+            best = max(best, (good[strip].mean() if strip.any() else 0, way))
+        if best[0] < 0.86:  # no room to slide: it fell where it stood
+            continue
+        along = right * math.cos(best[1]) + up * math.sin(best[1])
+        aside = up * math.cos(best[1]) - right * math.sin(best[1]) + wander * 16
+        done = np.clip((along - reach * 0.5) / (FURROW + reach * 0.5), 0, 1)
+        width = BROAD * (1 - 0.62 * done) * (1 + ragged * 0.12)
+        across = np.abs(aside) / width
+        fades = np.clip((1 - done) * 3, 0, 1) * np.clip((along - reach * 0.5) / 40, 0, 1)
+        change -= fades * PLOWED * np.clip(1 - across**2, 0, 1)
+        change += fades * PLOWED * 0.6 * np.exp(-(((across - 1.3) / 0.26) ** 2))
+        torn |= (fades > 0.12) & (across < 1.5 + ragged * 0.2)
+    return change * good, torn & good
+
+
 def cut(run, height, kind):
     """How much lower or higher the ground gets, and its kinds with stones in the gullies."""
     land = np.load(run + "land.npz")
@@ -117,6 +168,9 @@ def cut(run, height, kind):
     bed = np.isin(kind, (ways.DUST, ways.PATCH, arena_export.CRUST, arena_export.SECOND))
     done[bed & (channel > 0.2 + torn)] = arena_export.CRUST
     done[bed & (channel > 0.4 + torn)] = arena_export.GRAVEL
+    plowed, open_earth = scars(run, slope, held, noise)
+    change += plowed * np.clip(free * 3, 0, 1)
+    done[bed & open_earth] = np.where(noise(13, 408) > 0.42, arena_export.GRAVEL, arena_export.PRINT)[bed & open_earth]
     return np.round(change * arena_export.UNIT) / arena_export.UNIT, done, channel
 
 

@@ -116,7 +116,7 @@ GROUND = {
     # Studio, and pale cold rock looked like concrete. The ways are a little darker than the ash, as on the approved picture, and
     # loose rock and boulders are dark too: pale, they looked like loaves of bread.
     "caldera": dict(ground="#565054", road="#48434a", rock="#a08f88", loose="#7d6e69"),
-    "slag_works": dict(ground="#969a9e", road="#5f6266", rock="#77744a"),  # gray slag, and rock with sulfur in it
+    "slag_works": dict(ground="#7d7d79", road="#494a48", rock="#676748"),  # gray slag, and rock with sulfur in it
 }
 # How high the second ground of a map reaches, on the map of 6,400 studs: water, acid and lava stand level at this height, and salt
 # and ice lie in hollows below it.
@@ -166,7 +166,7 @@ CRUST = {
     "slag_works": ("#d9cc7a", 0.16),  # its crust has a color of its own (own_kinds)
 }
 # What lies on the ledges of the cliffs, where it isn't just paler rock: snow, and sulfur.
-LEDGES = {"caldera": "#877874", "glacier": "#e3ecf3", "slag_works": "#a69c55"}
+LEDGES = {"caldera": "#877874", "glacier": "#e3ecf3", "slag_works": "#847e57"}
 # What grows on the open ground: the color of the grass, of the bushes and of dead wood. The bushes are green samphire on the salt
 # (https://en.wikipedia.org/wiki/Tecticornia), dwarf birch under rime (https://en.wikipedia.org/wiki/Betula_nana) in the snow, and
 # lavender in its fields. On the lava grow only lichens, as in Timanfaya
@@ -227,10 +227,20 @@ MEASURED = {
         "Basalt": [112, 98, 94],
     },
     "slag_works": {
-        "Rock": [112, 112, 82],
-        "Slate": [78, 80, 70],
-        "Limestone": [146, 134, 66],
-        "Basalt": [140, 130, 74],
+        # Round 8, lifts 0/4/12: median luma at 60-75% of frame height was 150-159.
+        # Compare critic/SOURCES.txt (cx-09.jpg, wot-07.jpg, wf-04.jpg): 90, 69, 79.
+        # Keep slag lighter than those scenes, with a gradual shoulder either side of the wheel marks.
+        "Sand": [98, 98, 95],
+        "Ground": [91, 91, 88],
+        "Salt": [83, 83, 81],
+        "Mud": [75, 75, 73],
+        "Cobblestone": [85, 84, 80],
+        # Lift 20 showed bright yellow rectangles on vertical faces. Keep sulfur at the rim
+        # and hold the two light cliff layers within 12 channel steps of the base rock.
+        "Rock": [99, 99, 79],
+        "Slate": [76, 78, 69],
+        "Limestone": [111, 107, 78],
+        "Basalt": [108, 104, 80],
     },
     "glacier": {
         "Snow": [155, 162, 176],
@@ -332,7 +342,7 @@ BANDS = {
     "fairground": "#d8b083",
     "watch_hill": "#ae945f",
     "caldera": "#857470",
-    "slag_works": "#a0964f",
+    "slag_works": "#867f56",
 }
 
 # The maps whose ground is grass.

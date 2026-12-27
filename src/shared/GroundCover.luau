@@ -83,6 +83,12 @@ function GroundCover.cell(position: Vector3): Vector3
 	return Vector3.new(position.X // GroundCover.CELL, 0, position.Z // GroundCover.CELL)
 end
 
+-- Whether loose stones lie in a square on the maps with litter: in drifts of three or four squares, on about two fifths of the
+-- ground. One stone in every square looked like confetti (critics of three maps, 2026-12-27).
+function GroundCover.isStony(cell: Vector3): boolean
+	return math.noise(cell.X / 3.4 + 0.57, cell.Z / 3.4 + 0.17) > 0.08
+end
+
 -- What lies in a square, or nil if it stays empty.
 function GroundCover.patch(cell: Vector3): Patch?
 	local random = Random.new(cell.X * 73856093 + cell.Z * 19349663 + cell.Y * 83492791)
