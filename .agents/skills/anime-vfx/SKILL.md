@@ -115,8 +115,9 @@ feel. Keep camera, ribbons and particles smooth.
      ends.
    - Particles: instanced flat shapes that tumble.
 4. Render the start, peak, loop and end, from the
-   front and the side. Run the check below, fix, and
-   show the user before porting.
+   front and the side. Run the check below and fix.
+   Then the critic rounds below, until they pass. Show
+   the user after that, and before porting.
 
 ## Step 7. Port to Roblox
 
@@ -163,6 +164,25 @@ Style:
 - [ ] It appears fast and breaks apart at the end
 
 Any fail: fix it and render again.
+
+## Critic rounds, until it passes
+
+The check above is your own look. Then run
+`art-critic-loop`, once in the preview and once more on
+Roblox screenshots after porting:
+
+- References: 3 to 6 stills of finished cel-shaded
+  effects, at least half from the same platform or
+  approved by the user. For their finish, not their hero.
+- Views: start, peak, loop, end, front and side.
+- Checks to add: `job`: a still says what the ability is.
+  `style`: hard shading steps, colored outlines and 3
+  color families, never soft or realistic. `hero`: it
+  reads first, and the character stays visible.
+
+Not installed: a fresh subagent that sees only pictures
+and references answers these with yes or no. Fix, repeat,
+and let a second one confirm the pass.
 
 ## Prompt version for other AIs
 

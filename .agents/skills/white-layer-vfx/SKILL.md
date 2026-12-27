@@ -119,6 +119,8 @@ point, then fades.
    elements look alike, the shape clips the
    cell edge, or it pops off instead of fading.
 3. Fix the script, rerun, look again.
+4. Then the critic rounds of step 8. Nothing is
+   delivered before they pass.
 
 ## 4. Stack in the engine
 
@@ -223,10 +225,10 @@ one in one thread.
    60). Each worker adds its function to
    spells.js in its own file, renders, and
    checks its own preview.
-3. One review pass at the end: run all
-   previews together, apply the `layered-vfx`
-   checklist, fix the weakest, then port to
-   Luau.
+3. At the end run all previews together and
+   apply the `layered-vfx` checklist. Then the
+   critic rounds of step 8, each spell on its
+   own. Port only spells that passed to Luau.
 4. No subagent tool: same steps, one spell at
    a time.
 
@@ -242,7 +244,23 @@ the default because it reruns with no setup.
 ## 8. Check
 
 1. Run the `layered-vfx` review checklist.
-2. Hand over: sheets, preview, Luau module,
+2. Run `art-critic-loop` until it passes, once
+   for the whole effect, not again for each
+   skill.
+   - References: 3 to 6 stills of finished
+     effects of this kind, half from the same
+     platform or approved by the person.
+   - Views: start, peak, break-up and fade, in
+     two tints, on dark and bright.
+   - Checks to add: `job`: the shape alone says
+     what the ability does. `tints`: each
+     element reads as itself. `edge`: outline
+     and core show, no cut at the cell edge.
+   - Not installed: a fresh subagent that sees
+     only pictures and references answers these
+     with yes or no. Fix, repeat, and let a
+     second one confirm the pass.
+3. Hand over: sheets, preview, Luau module,
    and what was not tested (not run in Studio
    until the ids or meshes are uploaded).
 
