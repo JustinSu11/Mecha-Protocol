@@ -1012,6 +1012,8 @@ function Hud.start()
 	end
 	gui.Parent = playerGui
 	alertGui.Parent = gui.Parent
+	-- A scene such as a crate that opens cuts the view at once, so the buttons can't wait for their turn.
+	ProximityPromptService:GetPropertyChangedSignal("Enabled"):Connect(refresh)
 	while true do
 		refresh()
 		task.wait(REFRESH_EVERY)

@@ -47,10 +47,18 @@ MIRRORED = {"calm", "split", "sheet", "patched", "vents", "rust", "steel", "conc
 RARE = {"code": ("split", 24), "slab": ("concrete", 16)}
 PAINT = {
     "bone": "#B4AD9C",
+    # The slabs of streets and yards: concrete that dust and oil got into. As pale as the walls they were nearly white in the sun.
+    "paving": "#8B8373",
     "ochre": "#C98F2A",
     "red": "#8E3B28",
     "teal": "#3E7074",
     "sage": "#8A9A8C",
+    # The armor of the giants, mint and white, darker than its color looks here: Roblox shows it half as bright again, and as
+    # pale as other paint it lost its panel lines in the sun.
+    "titan": "#677369",
+    "titan_pale": "#837E72",
+    # What bends on a mech, such as rubber boots and hoses, and what burned on it. Nearly black, it looked like holes in the picture.
+    "joint": "#3F4247",
     "slate": "#66717A",
     "orange": "#C4602A",
     "blue": "#2D4B78",
@@ -69,12 +77,25 @@ PAINT = {
     "brick": "#8F4C3A",
     "chalk": "#BDB8AB",
     "asphalt": "#4A4744",
-    # The scrap walls that builders put up. Only the giants are pale green, so nobody takes a wall for one.
+    # The scrap walls that builders put up. Only the giants are pale green (titan), so nobody takes a wall for one.
     "wall": "#9D9383",
     # The inside of a heap, which shows between the things on it.
     "dark": "#3C322C",
-    # The same in a hill of cars: rust.
-    "core": "#4E342A",
+    # The cars in a heap have a picture sheet of their own (cars_sheet in wreck_textures.py), and so have these paints. A few strong
+    # ones, the quiet ones between rust and dusty white, and what lies deeper in a heap in the dark. They come out about a quarter
+    # darker than here, because where that sheet has paint it is gray and not white (PALE).
+    "auto_rust": "#A85D3B",
+    "auto_slate": "#747F84",
+    "auto_gray": "#918370",
+    "auto_blue": "#64879E",
+    "auto_bone": "#A49582",
+    "auto_red": "#E35639",
+    "auto_teal": "#4CB0BA",
+    "auto_ochre": "#FAB241",
+    "auto_orange": "#FF7F3A",
+    # What lies in the shade of a heap, and what lies deep in it. Brown and not black, or a heap flickers in black and white from afar.
+    "auto_shade": "#5E4F42",
+    "auto_core": "#372C23",
     # One large thing in each place wears the color of its masts, toned down like paint in the sun.
     "mark_orange": "#CC6A2A",
     "mark_yellow": "#D0A62B",
@@ -92,6 +113,9 @@ LIGHTS = {"light": "#FFF0CD", "tier": "#28AAFF"}
 # The stadium wall has eight sectors, and in each of them the paint "tier" shines in one color, so that players know where they
 # are (critique-4.md, 3).
 SECTORS = ("#28AAFF", "#FF8C28", "#3CF07A", "#FF4678", "#FFE02E", "#A66BFF", "#1CF0DC", "#FF3A30")
+# The cloth of the flags in each sector: the same colors as paint in the sun, and what is printed on them.
+FLAGS = ("#1F78B8", "#C9661C", "#2E9E55", "#C2365C", "#D1A824", "#7548B8", "#1C9C92", "#B93028")
+PRINT = "#DCD5C4"
 # The walls of houses.
 HOUSES = ("plaster", "faded", "brick", "chalk", "plaster", "chalk")
 # Freshly cut rock. Roblox shows it in a material of its own (ArenaStone in arena_ground.luau), so only its color is here.
@@ -122,6 +146,8 @@ class Wreck:
         self.spots = []
         self.props = []  # small things of props.py: name, place and paint
         self.rocks = []  # rocks for cover: name, place and how many times as large along each axis
+        self.cars = []  # crushed cars in a heap: their paint, and which faces of its mesh are theirs
+        self.hills = []  # large pieces that a place has more than once: name and place
         self.base, self.span = base, span
         self.trim = 1.0  # makes the cut edges of a scaled piece smaller
         self.quiet = {}  # for each busy cell, how many faces still can't show it again
@@ -437,8 +463,9 @@ class Wreck:
             uvs.append(((a, b), (c, b), (c, d), (a, d)))
             round_.append(False)
 
-    def opened(self, wide, tall, frame, out, back, front):
-        """What a missing plate shows: ribs, pistons, hoses and housings between the core at `back` and where the plate was."""
+    def opened(self, paint, wide, tall, frame, out, back, front):
+        """What a missing plate shows: ribs, pistons, hoses and housings between the core at `back` and where the plate was, and the
+        torn border that is left of it."""
         pick = random.Random(f"{self.name} {wide:.2f} {tall:.2f} {out}")
         at = lambda x, y, z: frame @ move(x, out * y, z)
         spot = lambda x, y, z: at(x, y, z).translation
@@ -466,13 +493,22 @@ class Wreck:
                 self.pipe(paint, "calm", p, q, 0.95, 1, 6)
         self.box("slate", "machine", (wide * 0.3, 14, tall * 0.24), at(-0.12 * wide, back + 7, -0.2 * tall), (0.9, 0.9), cut=1.0)
         self.box("red", "rust", (wide * 0.2, 12, tall * 0.16), at(0.25 * wide, back + 6, 0.24 * tall), (0.9, 0.9), cut=1.0)
-        for k in range(9):  # shreds of the plate along its border
-            side, share = pick.choice("nesw"), pick.uniform(-0.44, 0.44)
-            x, z = {"n": (share, 0.5), "s": (share, -0.5), "e": (0.5, share), "w": (-0.5, share)}[side]
-            lies = at(x * wide, front * 0.6, z * tall) @ turn(pick.uniform(-30, 30)) @ turn(pick.uniform(-40, 40), "Y")
-            self.box(
-                "red", "rust", (pick.uniform(5, 11), 1.6, pick.uniform(5, 10)), lies @ turn(pick.uniform(-30, 30), "X"), (0.4, 0.8), cut=0.3
-            )
+        # Teeth of the plate hang on its border, bent outward. They start on the border, or they float in front of the hole.
+        for long, high, along_, inward in ((wide, tall, X, -Z), (wide, tall, X, Z), (tall, wide, Z, -X), (tall, wide, Z, X)):
+            count = max(3, round(long / 13))
+            for k in range(count):
+                if pick.random() < 0.2:
+                    continue
+                bend, deep = math.radians(pick.uniform(8, 50)), min(pick.uniform(0.1, 0.24) * high, 22)
+                way = inward * math.cos(bend) + Vector((0, out * math.sin(bend), 0))
+                foot = along_ * ((k + 0.5) / count - 0.5) * long - inward * high * 0.505 + Vector((0, out * front * 0.7, 0))
+                lies = Matrix((along_, way.cross(along_), way)).transposed().to_4x4()
+                tooth = (long / count * pick.uniform(0.9, 1.15), 1.8, deep)
+                look = ("red", "rust") if pick.random() < 0.55 else (paint, "calm")
+                self.box(
+                    *look, tooth, frame @ Matrix.Translation(foot + way * deep * 0.46) @ lies, (pick.uniform(0.15, 0.6), 0.6),
+                    (pick.uniform(-0.2, 0.2) * tooth[0], 0), cut=0.3,
+                )  # fmt: skip
 
     def armor(self, paint, size, frame=Matrix(), taper=(1, 1), thick=0.06, holes=0.07, cut=1.0, gone=()):
         """A big armored block: a dark core, large plates of two depths with gaps on every side, and a cap. `gone` names plates that
@@ -513,7 +549,7 @@ class Wreck:
                             continue
                         faces_ = -side if axis == 0 else side
                         if (axis, side, j, i) in gone:
-                            self.opened(plate[0], plate[2], frame @ t, faces_, -0.07 * at, extra)
+                            self.opened(paint, plate[0], plate[2], frame @ t, faces_, -0.07 * at, extra)
                             continue
                         # No plate of a giant is a plain square: two corners are cut, and every other one has a second layer.
                         c = min(plate[0], plate[2])
@@ -599,7 +635,8 @@ class Wreck:
             layer = mesh.uv_layers.new(name="UVMap")
             layer.data.foreach_set("uv", [v for face in uvs for corner in face for v in corner])
             mesh.shade_smooth()
-            mesh.set_sharp_from_angle(angle=math.radians(32))
+            # The crushed cars are bent in few places and round in between, so the light runs over their shoulders.
+            mesh.set_sharp_from_angle(angle=math.radians(58 if paint.startswith("auto_") else 32))
             thing = bpy.data.objects.new(mesh.name, mesh)
             bpy.context.scene.collection.objects.link(thing)
             if cut:
@@ -741,7 +778,6 @@ BOX = (12.19, 2.44, 2.59)  # a freight container of 40 feet, in meters
 FREIGHT = ("ochre", "red", "teal", "bone", "slate", "orange")
 # The paint of these is the color of their walls.
 WALLED = {"house", "cottage", "flats", "ruin"}
-CARS = FREIGHT + ("sage", "slate", "bone")
 
 
 # Some of the small things come in several versions.

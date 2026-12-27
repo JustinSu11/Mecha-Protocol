@@ -11,6 +11,7 @@ and the loud TV-show look of the Capitol
 A segment's frame: x along the wall, y outward, z up, the inner foot at y = 0. Every kind has the same two ends.
 """
 
+import itertools
 import math
 import random
 
@@ -29,13 +30,17 @@ BANK = move(0, 46, 404) @ turn(-10, "X")
 
 # The seating decks. Each: (y, z) of its front edge's foot. A deck is a ribbon board, a rake of seats that goes DECK_RUN back
 # and DECK_RISE up, and a shaded walk behind it, under the next deck. Above some decks lies a floor of glass boxes.
-TILE = 46.0  # what the crowd picture covers, in studs
+TILE = 46.0  # what the crowd picture covers from side to side, in studs
+# The crowd picture (stadium_textures.py): strips of people over each other, as shares of its height from the top, and how many
+# sit in one. Then the laps of a row as they look from above, and the cloth of the flags, eight beside each other.
+STRIPS, STRIP, SEATS_WIDE = 8, 112 / 1024, 12
+LAPS, CLOTH, CLOTHS = (896.5 / 1024, 979 / 1024), (982 / 1024, 1022 / 1024), 8
 BOARD, DECK_RUN, DECK_RISE, PITCH, BOXES = 3.0, 18.0, 20.0, 30.0, 8.5
 BOXED = (1, 3)
 DECKS = [(11.0 + 12.0 * k, 137.0 + PITCH * k + BOXES * sum(b < k for b in BOXED)) for k in range(7)]
 FLOOR = 4.1
-STEPS, STANDING = 5, 4.6
-NOSE = 3.3  # how far the steps stand out from the line that a deck rises along
+STEPS, STANDING = 4, 5.0
+NOSE = 4.2  # how far the steps stand out from the line that a deck rises along
 # The ribbon boards along the decks shine in the color of their sector (SECTORS in draw.py), so they read as lines of light from
 # the other side, and players know which side it is. Every seventh is white.
 WHITE = 7
@@ -105,36 +110,92 @@ def door(w, x, y, z):
     rect(w, "slate", "machine", x, y - 0.3, z, 1.25, 2.5)
 
 
+# The plates of the wall show quiet parts of the sheet (left, bottom, right and top of a cell, and the cell's column and row from
+# below): bare paint, a corner between two seams, and a row of bolts. The whole cell on each plate put the same pale scratch at the
+# same height all around the arena. The last part has a smear of rust, for one plate in six.
+QUIET = (
+    ((0.13, 0.52, 0.87, 0.9), 0, 3),
+    ((0.05, 0.06, 0.54, 0.31), 1, 3),
+    ((0.06, 0.04, 0.94, 0.25), 2, 2),
+    ((0.14, 0.12, 0.86, 0.5), 0, 3),
+)
+# How far a plate stands out of the wall, how wide its slanted edge is, and half of the dark seam around it.
+OUT, SLANT, SEAM = 1.1, 1.0, 0.45
+
+
+def quiet(dice, smeared):
+    """A part of the sheet for one plate, turned around or upside down at random."""
+    (a, b, c, d), column, row = QUIET[3] if smeared else QUIET[dice.choice((0, 0, 1, 1, 2))]
+    if dice.random() < 0.5:
+        a, c = c, a
+    if dice.random() < 0.5:
+        b, d = d, b
+    return (column + a) / 4, (row + b) / 4, (column + c) / 4, (row + d) / 4
+
+
+def armor_plate(w, paint, at, part, t0, t1, z0, z1, out=OUT):
+    """A plate on the lower wall with slanted edges, from t0 to t1 of half its width. `at` is how deep the wall is at a height."""
+    corner = lambda t, z, side, up, off, inset: (t * hw(at(z)) + side * inset, at(z) - off, z + up * inset)
+    round_ = ((t0, z0, 1, 1), (t1, z0, -1, 1), (t1, z1, -1, -1), (t0, z1, 1, -1))
+    foot = [corner(*one, 0.0, SEAM) for one in round_]
+    face = [corner(*one, out, SEAM + SLANT) for one in round_]
+    w.piece(paint, face, part)
+    a, b, c, d = part
+    plain = (a + (c - a) * 0.4, b + (d - b) * 0.4, a + (c - a) * 0.6, b + (d - b) * 0.6)
+    for k in range(4):
+        m = (k + 1) % 4
+        w.piece(paint, [foot[k], foot[m], face[m], face[k]], plain)
+
+
 def lower_wall(w):
-    """Smooth closed armor that mechs drive against, of many plates."""
+    """Closed armor that mechs drive against, of plates in several sizes over a dark wall."""
     strip(w, "red", "rust", (0, -40), (0, 1))
     at = lambda z: 0.0 if z <= 16 else (z - 16) / 90 * 6  # the wall's lean
-    rows, cols, dice = (1, 16, 46, 76, 106), 10, random.Random(5)
-    for z0, z1 in zip(rows, rows[1:]):
-        for i in range(cols):
-            a, b = 2 * i / cols - 1, 2 * (i + 1) / cols - 1
-            paint = "ochre" if dice.random() < 0.06 else "red"
-            w.face(
-                paint,
-                dice.choice(("calm", "calm", "calm", "rust")),
-                [(a * hw(at(z0)), at(z0), z0), (b * hw(at(z0)), at(z0), z0), (b * hw(at(z1)), at(z1), z1), (a * hw(at(z1)), at(z1), z1)],
-                0.0,
+    strip(w, "slate", "machine", (0, 1), (0, 16), 6)
+    strip(w, "slate", "machine", (0, 16), (6, 106), 6)
+    dice, smeared = random.Random(int.from_bytes(w.name.encode(), "big") % 9973), 0
+    ribs = (-1, -0.6, 0, 0.6, 1)  # the plates between two ribs are one field
+    for left, right in itertools.pairwise(ribs):
+        for k in range(cells := round((right - left) / 0.2)):  # a low course of steel that feet and wheels scratch
+            a, b = (left + (right - left) * (i / cells) for i in (k, k + 1))
+            armor_plate(w, "slate", at, quiet(dice, False), a, b, 1, 16, 1.9)
+        # Each field has another order: two courses or three, and wide plates beside narrow ones.
+        rows = dice.choice(((16, 62, 106), (16, 46, 106), (16, 46, 76, 106)))
+        for low, high in itertools.pairwise(rows):
+            cuts = dice.choice(
+                ((0, 0.5, 1), (0, 0.34, 1), (0, 0.66, 1), (0, 0.33, 0.67, 1)) if high - low < 50 else ((0, 0.5, 1), (0, 0.36, 1))
             )
-    for i in range(1, cols):  # seams and, on each second one, a low rib
-        x = (2 * i / cols - 1) * hw(3)
-        bar(w, "red", "steel", (x, -0.4, 1), (x, 5.4, 105), 1.3, 1.0)
+            for u, v in itertools.pairwise(cuts):
+                smeared += 1
+                paint = "brick" if dice.random() < 0.16 else "red"
+                a, b = (left + (right - left) * t for t in (u, v))
+                armor_plate(w, paint, at, quiet(dice, smeared % 6 == 0), a, b, low, high)
+                if high < 106 or dice.random() > 0.27:
+                    continue
+                # Rust that ran down from the yellow edge, 20 to 60 studs of the game long. No paint reaches that part of the sheet.
+                for _ in range(dice.randint(2, 4)):
+                    t, wide, long = dice.uniform(a + 0.02, b - 0.02), dice.uniform(1.0, 2.8), dice.uniform(8, 24)
+                    x, z = t * hw(6), 105.6
+                    quad_ = [
+                        (x + s, at(z_) - OUT - 0.12, z_)
+                        for s, z_ in ((-wide * 0.2, z - long), (wide * 0.2, z - long), (wide, z), (-wide, z))
+                    ]
+                    w.piece("red", quad_, (0.78, 0.27, 0.86, 0.33))
+    for t in ribs[1:-1]:
+        x = t * hw(3)
+        bar(w, "slate", "steel", (x, -0.9, 1), (x, 4.9, 105), 3.4, 2.6)
     for x in (-68, 68):  # big gates for mechs, each with a door for people beside it
-        quad(w, "slate", "steel", x - 30, x + 30, -0.9, 1, -0.9, 16)
-        quad(w, "slate", "steel", x - 30, x + 30, -0.9, 16, 2.6, 68)
+        quad(w, "slate", "steel", x - 30, x + 30, -2.2, 1, -2.2, 16)
+        quad(w, "slate", "steel", x - 30, x + 30, -2.2, 16, 1.3, 68)
         for k in range(1, 6):
             z = 1 + k * 11.2
-            quad(w, "slate", "machine", x - 30, x + 30, -1.1 + at(z), z, -1.1 + at(z + 1), z + 1)
+            quad(w, "slate", "machine", x - 30, x + 30, -2.4 + at(z), z, -2.4 + at(z + 1), z + 1)
         for dx in (-32, 32):
-            bar(w, "ochre", "hazard", (x + dx, -1.2, 1), (x + dx, 3.4, 68), 4, 2.5)
-        bar(w, "ochre", "calm", (x - 34, 3.0, 70), (x + 34, 3.0, 70), 4, 3)
-        door(w, x + 39, -0.6, 1)
+            bar(w, "ochre", "hazard", (x + dx, -2.0, 1), (x + dx, 2.0, 68), 4, 3.5)
+        bar(w, "ochre", "calm", (x - 34, 1.9, 70), (x + 34, 1.9, 70), 4, 4)
+        door(w, x + 39, -2.0, 1)
     for x in (-136, 0, 136):
-        door(w, x, -0.7, 1)
+        door(w, x, -2.0, 1)
     strip(w, "ochre", "hazard", (6, 106), (6.4, 111), 8)
     strip(w, "red", "calm", (6.4, 111), (8, 119), 6)
     strip(w, "slate", "machine", (8, 119), (8.5, 121.5))  # a floor of windows
@@ -145,6 +206,53 @@ def lower_wall(w):
     strip(w, "red", "calm", (11, 132), (11, 137), 4)
 
 
+# How many flags the crowd waves on each deck of a segment.
+FLAGS = 3
+
+
+def empty(strip):
+    """The seats of a strip that nobody sits on, as stadium_textures.py draws them."""
+    return {(strip * 5 + 2) % SEATS_WIDE, (strip * 5 + 2 + 5 * (strip % 4 == 0)) % SEATS_WIDE}
+
+
+def stander(w, dice, paint, x, y, z):
+    """One of the people in the picture, cut out along the head and the shoulders, with the foot of the cut at (x, y, z)."""
+    strip = dice.randrange(STRIPS)
+    seat = dice.choice([n for n in range(SEATS_WIDE) if n not in empty(strip)])
+    # The outline in pixels from the middle of the seat and from the top of the strip. The dark around the person is its rim.
+    half = [(41, 111), (43, 72), (33, 56), (23, 50), (28, 24), (18, 6)]
+    line = [(-a, b) for a, b in half] + [(a, b) for a, b in reversed(half)]
+    size = TILE / 1024 * dice.uniform(1.0, 1.12)
+    verts, faces, uvs, round_ = w._mesh(paint, 0.0)
+    n = len(verts)
+    verts.extend(w.base @ Vector((x + a * size, y, z + (111 - b) * size)) for a, b in line)
+    faces.append(tuple(reversed(range(n, n + len(line)))))
+    uvs.append(tuple(((seat + 0.5) / SEATS_WIDE + a / 1024, 1 - strip * STRIP - b / 1024) for a, b in reversed(line)))
+    round_.append(False)
+
+
+def wave(w, dice, x, y, z):
+    """A flag that somebody in the crowd waves: a pole that leans, and a cloth in three bends. Its color is the sector's in three
+    of four, and the picture has the others."""
+    size, side = dice.choice((1.0, 1.0, 1.25, 1.7)), dice.choice((-1, 1))
+    wide, tall, high, lean = 13 * size, 8 * size, 15 * size, dice.uniform(-0.25, 0.25)
+    cell = dice.randrange(CLOTHS // 2) + (CLOTHS // 2 if dice.random() < 0.25 else 0)
+    w.bar("bone", "steel", (x, y, z), (x + lean * high, y - 1.5, z + high), 0.5 * size, cut=0.0)
+    phase, bends = dice.uniform(0, 6.28), 4
+    at = lambda u, t: (
+        x + lean * (high - tall * (1 - t)) + side * wide * u,
+        y - 1.7 - 1.3 * size * math.sin(phase + u * 5) * u,
+        z + high - tall * (1 - t) + tall * 0.22 * math.sin(phase + u * 4) * u,
+    )
+    paint, (up, low) = "fans" if dice.random() < 0.2 else "crowd", CLOTH
+    for k in range(bends):
+        u, v = k / bends, (k + 1) / bends
+        pts = [(at(u, 0), u, 1 - low), (at(v, 0), v, 1 - low), (at(v, 1), v, 1 - up), (at(u, 1), u, 1 - up)]
+        if side < 0:
+            pts = [pts[1], pts[0], pts[3], pts[2]]
+        free(w, paint, [p for p, _, _ in pts], [((cell + 0.03 + 0.94 * u_) / CLOTHS, v_) for _, u_, v_ in pts])
+
+
 def deck(w, k, y, z):
     """One tier of the stands: board, rail, seats with their crowd, tunnel mouths and the shaded walk behind."""
     dice = random.Random(100 + k)
@@ -153,31 +261,59 @@ def deck(w, k, y, z):
         quad(w, "light" if (k * 2 + n) % WHITE == 3 else "tier", "calm", t0 * hw(y), t1 * hw(y), y, z, y, z + BOARD)
     foot, top = (y + 0.3, z + BOARD), (y + DECK_RUN, z + BOARD + DECK_RISE)
     quad(w, "bone", "calm", -hw(y), hw(y), y - 0.2, z + BOARD + 1.04, y - 0.2, z + BOARD + 1.24)  # the front rail
-    shift, seen = dice.random(), k * 0.37
     # Fans of one color sit together: a third of the blocks belongs to another team, and none of those are side by side.
     guests = {(k * 2 + 1) % 6, (k * 2 + 4) % 6} if k % 3 else {k % 6}
     # The stairs between two blocks run a little aside from those of the decks above and below.
     edges = [t + (dice.uniform(-0.05, 0.05) if abs(t) < 1 else 0) for t in BLOCKS]
+    seat = TILE / SEATS_WIDE
 
-    def people(a, b):  # a band of the crowd from a = (y, z) up to b
-        nonlocal seen
-        high = math.hypot(b[0] - a[0], b[1] - a[1]) / TILE
+    def rows(a, b, low, high):
+        """One row of the crowd from a = (y, z) up to b, with the picture between two heights. It starts at another seat each time.
+        In a third of the blocks some friends of the other team sit together, or each block is a rectangle of one color."""
+        shift = dice.randrange(SEATS_WIDE) + dice.random()
         for n, (t0, t1) in enumerate(zip(edges, edges[1:])):
-            pts = [(t0 * hw(a[0]), *a), (t1 * hw(a[0]), *a), (t1 * hw(b[0]), *b), (t0 * hw(b[0]), *b)]
-            free(w, "fans" if n in guests else "crowd", pts, [(p[0] / TILE + shift, seen + v) for p, v in zip(pts, (0, 0, high, high))])
-        seen += high
+            own, runs = n in guests, [(t0, t1, False)]
+            if dice.random() < 0.36:
+                many = dice.randint(3, 8) * seat / hw(a[0])
+                start = dice.uniform(t0, t1 - many)
+                near = dice.random()
+                if near < 0.33:
+                    runs = [(t0, t0 + many, True), (t0 + many, t1, False)]
+                elif near < 0.66:
+                    runs = [(t0, t1 - many, False), (t1 - many, t1, True)]
+                else:
+                    runs = [(t0, start, False), (start, start + many, True), (start + many, t1, False)]
+            for u, v, other in runs:
+                pts = [(u * hw(a[0]), *a), (v * hw(a[0]), *a), (v * hw(b[0]), *b), (u * hw(b[0]), *b)]
+                uv = [((p[0] / seat + shift) / SEATS_WIDE, 1 - q) for p, q in zip(pts, (low, low, high, high))]
+                free(w, "fans" if own != other else "crowd", pts, uv)
 
-    # In steps, because a mech looks up at the stands and would see a flat slope only as a thin line.
+    def strip_(n):
+        """The lower and the upper end of a strip of people, half a pixel inside of it."""
+        return (n + 1) * STRIP - 0.0008, n * STRIP + 0.0008
+
+    # In steps, because a mech looks up at the stands and would see a flat slope only as a thin line. A step is as high as the
+    # head and the shoulders of one row, so nobody is cut in half.
     run, rise = (top[0] - foot[0]) / STEPS, (top[1] - foot[1]) / STEPS
+    order = dice.sample(range(STRIPS), STEPS + 1)
     for i in range(STEPS):
         y0, z0 = foot[0] + run * i, foot[1] + rise * i
-        people((y0, z0), (y0 + run * 0.15, z0 + rise))
-        people((y0 + run * 0.15, z0 + rise), (y0 + run, z0 + rise))
+        rows((y0, z0), (y0 + run * 0.15, z0 + rise), *strip_(order[i]))
+        rows((y0 + run * 0.15, z0 + rise), (y0 + run, z0 + rise), *reversed(LAPS))
+        # Some of them jumped up, in groups. They stand in front of the next row and stick out over it.
+        for _ in range(dice.randint(1, 3)):
+            x = dice.uniform(-0.94, 0.94) * hw(y)
+            for _ in range(dice.randint(1, 4)):
+                stander(w, dice, "fans" if dice.random() < 0.3 else "crowd", x, y0 + run * 0.6, z0 + rise + dice.uniform(-0.3, 1.0))
+                x += seat * dice.uniform(1, 1.7)
+    for _ in range(FLAGS):  # and some wave a flag
+        x, i = dice.uniform(-0.93, 0.93) * hw(y), dice.randrange(STEPS)
+        wave(w, dice, x, foot[0] + run * i - 0.8, foot[1] + rise * i)
     for t in edges[1:-1]:  # the stairs between the blocks, pale, so the blocks can be told apart from afar
         x, (ya, za), (yb, zb) = t * hw(y), foot, top
         quad(w, "bone", "slab", x - 1.5, x + 1.5, ya - NOSE, za + 0.35, yb - NOSE, zb + 0.35)
-    # Phones and torches in the crowd. They sit in groups, and from the other side they show that the stands are full.
-    for n in range(11):
+    # Phones and torches in the crowd. They sit in groups, and few of them, or they are white grain from the other side.
+    for n in range(5):
         x0, row = dice.uniform(-0.95, 0.95) * hw(y), dice.uniform(0, STEPS)
         for _ in range(dice.randint(3, 13)):
             x, i = x0 + dice.gauss(0, 11), int(min(max(dice.gauss(row, 1.1), 0), STEPS - 1))
@@ -195,7 +331,7 @@ def deck(w, k, y, z):
     # The walk behind, dark under the next deck, with thin columns and doors.
     end = z + PITCH
     strip(w, "red", "machine", (top[0], top[1] + STANDING), (top[0], end))
-    people(top, (top[0] - 0.02, top[1] + STANDING))  # those who stand behind the last row
+    rows(top, (top[0] - 0.02, top[1] + STANDING), *strip_(order[STEPS]))  # those who stand behind the last row
     for i in range(-7, 8):
         rect(w, "bone", "calm", i * 26, top[0] - 0.3, top[1], 1.1, end - top[1])
     strip(w, "bone", "calm", (top[0] - 0.4, top[1] + 1.0), (top[0] - 0.4, top[1] + 1.35))
@@ -335,6 +471,34 @@ def front(z):
     return 10 - 8 * (z - 230) / 60
 
 
+# The girders that hold the screens and the house of glass: 7 drawn studs wide, 17 in the game. Thinner ones don't show from a
+# lift, and the big boxes seemed to hang on nothing.
+GIRDER, BRACE = 7.0, 1.4
+
+
+def girder(w, p, q):
+    """A lattice arm from p to q with a plate and a pin at both ends."""
+    w.truss("bone", p, q, GIRDER, 11.0, BRACE, "steel")
+    for at in (p, q):
+        w.box("ochre", "steel", (GIRDER + 3, GIRDER + 1, GIRDER + 1), move(*at), cut=1.2)
+
+
+def cable(w, p, q, sag):
+    """A thick dark cable that hangs through between two points."""
+    p, q = Vector(p), Vector(q)
+    points = [p.lerp(q, t) - Vector((0, 0, sag * 4 * t * (1 - t))) for t in (0, 0.25, 0.5, 0.75, 1)]
+    for a, b in itertools.pairwise(points):
+        w.bar("dark", "calm", a, b, 1.5, cut=0.0)
+
+
+def vent(w, frame, wide, tall):
+    """A vent in a wall that faces the frame's -Y: a rim, a dark hole and four slats over it."""
+    w.box("slate", "steel", (wide + 3, 1.4, tall + 3), frame @ move(0, -0.4, 0), cut=0.6)
+    w.box("dark", "calm", (wide, 0.8, tall), frame @ move(0, -1.3, 0), cut=0.0)
+    for k in range(4):
+        w.box("slate", "steel", (wide - 1, 1.3, tall / 9), frame @ move(0, -2.0, tall * (k - 1.5) / 4.4) @ turn(-28, "X"), cut=0.15)
+
+
 def screen():
     x0, x1, y0, z0, y1, z1 = SCREEN
     w = segment("StadiumScreen")
@@ -369,6 +533,19 @@ def screen():
         w.truss("bone", at(x, 11, 40), (x, 100, 374), 8, 55, 1.1, "steel")
         bar(w, "bone", "steel", at(x, 10, -50), (x, 50, 222), 2.5)
         bar(w, "bone", "steel", at(x, 10, 66), (x, 57, 376), 2)
+    # The back stands clear of the stands, and players see it from the side along the wall.
+    for i in range(-4, 5):
+        w.box("slate", "steel", (3.0, 4.0, long + 6), frame @ move(i * 36, 11, 0), cut=0.9)
+    for z in (-long / 2 + 4, 0, long / 2 - 4):
+        w.box("bone", "steel", (x1 - x0 + 14, 3.0, 3.5), frame @ move(0, 12.5, z), cut=0.8)
+    for s in (-1, 1):
+        x = s * (x1 + 5)
+        for z in (-48, 0, 48):
+            vent(w, frame @ move(x, 6, z) @ turn(90 * s), 9, 22)
+        cable(w, at(s * (x1 + 6), 9, long / 2 - 8), (s * 132, 40, 205), 12)
+        # Two arms up to the edge of the roof, and two masts down to the top of the wall.
+        girder(w, at(s * 130, 3, long / 2 + 6), (s * 130, 59, 397))
+        girder(w, at(s * 130, 4, -long / 2 - 8), (s * 130, 9, 126))
     w.block((x1 - x0 + 34, 15, long + 26), frame @ move(0, 3, 0))
     return w
 
@@ -409,6 +586,16 @@ def tower():
         bar(w, "bone", "steel", (x, 26, 222), (x, 55, 196), 3)
     for x in (-30, 30):
         bar(w, "ochre", "steel", (x, 34, 308), (x, 34, 344), 0.8)
+    for s in (-1, 1):
+        for y in (3, 19, 35, 50):  # ribs down its sides
+            w.box("bone", "steel", (3.6, 2.6, 66), move(s * 81.2, y, 260), cut=0.8)
+        for y, z in ((11, 244), (27, 272), (43, 244)):
+            vent(w, move(s * 81, y, z) @ turn(90 * s), 10, 14)
+        cable(w, (s * 84, 34, 290), (s * 86, 54, 236), 8)
+        cable(w, (s * 72, 40, 292), (s * 76, 72, 366), 9)
+        # Two arms from its roof to the edge of the big one, and two masts from its floor to the top of the wall.
+        girder(w, (s * 68, 6, 294), (s * 68, 59, 382))
+        girder(w, (s * 68, 22, 221), (s * 68, 8, 127))
     w.block((170, 52, 90), move(0, 30, 262))
     # The floodlight mast through the roof, and its bank of small lamps that looks into the arena.
     w.truss("bone", (0, 100, 350), (0, 56, 408), 16, 24, 1.2, "steel")
@@ -433,15 +620,43 @@ def tower():
 DIGITS = {1: "bcd", 2: "abged", 3: "abgcd", 4: "fgbc", 5: "afgcd", 6: "afgedc", 7: "abc", 8: "abcdefg"}
 
 
-def number(sector):
-    """The number of a sector, 150 studs high in the game, between the two gates of each of its segments."""
-    w = Wreck(f"StadiumNumber{sector}", seed=3)
-    wide, tall, thick, foot, y = 40.0, 60.0, 11.5, 34.0, -3.4
+# The plate between the two gates of a segment: its digit's width and height, the height of its foot and how far it stands out.
+SIGN = (40.0, 60.0, 34.0, -3.4)
+
+
+def sign_plate(w):
+    wide, tall, foot, y = SIGN
     w.box("slate", "machine", (wide + 20, 5, tall + 18), move(0, y + 3.5, foot + tall / 2), cut=1.5)
+    # A dark plate with a rim behind the digit. Without them its glow ran into the wall, and the 5 read as an S.
+    w.box("dark", "calm", (wide + 14, 1.0, tall + 12), move(0, y + 0.7, foot + tall / 2), cut=0.2)
+    for s in (-1, 1):
+        w.box("slate", "steel", (wide + 19, 2.2, 2.6), move(0, y + 0.4, foot + tall / 2 + s * (tall / 2 + 7.3)), cut=0.6)
+        w.box("slate", "steel", (2.6, 2.2, tall + 12), move(s * (wide / 2 + 8.2), y + 0.4, foot + tall / 2), cut=0.6)
     for s in (-1, 1):  # what holds it on the wall
         w.box("ochre", "calm", (wide + 24, 6, 4), move(0, y + 3, foot + tall / 2 + s * (tall / 2 + 10)), cut=0.8)
         for x in (-22, 22):
             w.box("slate", "steel", (5, 9, 5), move(x, y + 8, foot + tall / 2 + s * 26), cut=0.4)
+
+
+def hazard():
+    """What stands between the gates of the other segments: the same plate with three chevrons that point down to the gates. With
+    the number on every plate, "5" stood there five times in a row and didn't say where one was."""
+    w = Wreck("StadiumNumberGate", seed=3)
+    sign_plate(w)
+    _, _, foot, y = SIGN
+    for k in range(3):
+        z = foot + 9 + k * 17
+        for s in (-1, 1):
+            w.bar("ochre", "calm", (0, y - 0.6, z), (s * 18, y - 0.6, z + 12), 9.0, 2.6, cut=1.0)
+    return w
+
+
+def number(sector):
+    """The number of a sector, on one segment in the middle of it."""
+    w = Wreck(f"StadiumNumber{sector}", seed=3)
+    sign_plate(w)
+    wide, tall, foot, y = SIGN
+    thick = 9.8
     x, z = (
         (-wide / 2, -wide / 2 + thick, wide / 2 - thick, wide / 2),
         (0, thick, (tall - thick) / 2, (tall + thick) / 2, tall - thick, tall),
@@ -461,11 +676,12 @@ def number(sector):
         full = {(1, row) for row in range(5)} | {(0, 4), (0, 0), (2, 0)}
     for column, row in full:
         (x0, x1), (z0, z1) = x[column : column + 2], (foot + z[row], foot + z[row + 1])
-        # The outer corners are cut, as on the back of a jersey.
+        # The outer corners are cut a little, as on the back of a jersey. The top left of the 5 stays a sharp corner, and its belly
+        # is cut as little as the rest, or it turns into an S.
         free_ = lambda dx, dz: (column + dx, row + dz) not in full
-        points, cut = [], thick * 0.42
+        points, cut = [], thick * 0.22
         for (px, dx), (pz, dz) in (((x0, -1), (z0, -1)), ((x1, 1), (z0, -1)), ((x1, 1), (z1, 1)), ((x0, -1), (z1, 1))):
-            if free_(dx, 0) and free_(0, dz) and not free_(-dx, 0) and not free_(0, -dz):
+            if free_(dx, 0) and free_(0, dz) and not free_(-dx, 0) and not free_(0, -dz) and not (sector == 5 and dx < 0 and dz > 0):
                 points += [(px, pz - dz * cut), (px - dx * cut, pz)]
             else:
                 points.append((px, pz))
@@ -478,6 +694,107 @@ def number(sector):
         for corners in faces:
             w.face("tier", "calm", [(px, y, pz) for px, pz in corners], 0.0)
     return w
+
+
+# The axis of a pylon, and where its shaft starts and ends.
+PYLON = (15.0, 100.0, 440.0)
+
+
+def pylon():
+    """A round tower in front of the joint between two stands, with the flags of its sector. Without one, the stands look like one
+    long stripe. The idea is from the eleven towers of San Siro, which stand out of its wall and carry the roof:
+    https://en.wikipedia.org/wiki/San_Siro"""
+    w = Wreck("StadiumPylon", seed=11, base=Matrix(), span=20)
+    y, low, high = PYLON
+    axis = move(0, y, 0)
+    w.tube("slate", "machine", [(3, low - 48), (11, low - 24), (22, low)], axis, panels=6, faces=3)
+    # The walk around the shaft goes up in rings, one floor of the stands apart.
+    w.tube("bone", "calm", [(16, low), (16, high)], axis, panels=6, faces=3)
+    floors = int((high - low) // 15)
+    for k in range(floors):
+        z = low + k * 15
+        w.tube("red" if k % 5 == 0 else "bone", "steel", [(16, z - 1), (22, z), (22, z + 5.5), (16, z + 6)], axis, panels=6, faces=3)
+    # Its head: a wide crown with a ring of lamps, and a mast with a long flag.
+    w.tube("red", "calm", [(16, high), (30, high + 14), (30, high + 26), (22, high + 32)], axis, panels=8, faces=2, caps="steel")
+    w.tube("ochre", "calm", [(30, high + 13), (31.5, high + 14), (31.5, high + 17), (30, high + 18)], axis, panels=8, faces=2)
+    for k in range(16):
+        around = axis @ turn(k * 22.5)
+        points = [
+            around @ Vector((x, -31.2 * math.cos(math.pi / 16), high + 22 + z)) for x, z in ((-4, -2.5), (4, -2.5), (4, 2.5), (-4, 2.5))
+        ]
+        w.face("light", "calm", points, 0.0)
+    w.tube("bone", "steel", [(1.6, high + 30), (0.9, high + 104)], axis, panels=2, faces=3)
+    # The light up its front shines in the color of the sector.
+    w.box("tier", "calm", (4, 1.4, high - low - 14), move(0, y - 22.4, (low + high) / 2), cut=0.0)
+    for s in (-1, 1):
+        w.box("slate", "steel", (2.2, 2.6, high - low - 10), move(s * 3.2, y - 22.0, (low + high) / 2), cut=0.0)
+    # A flag on each side, from an arm under the crown. It hangs a little crooked and ends in two tails.
+    top, foot = high - 34, high - 214
+    for s in (-1, 1):
+        w.bar("bone", "steel", (s * 12, y, top + 3), (s * 66, y, top + 3), 3.2, cut=0.0)
+        w.bar("bone", "steel", (s * 14, y, top + 30), (s * 62, y, top + 4), 1.4, cut=0.0)
+        w.bar("bone", "steel", (s * 12, y, foot + 34), (s * 64, y, foot + 34), 1.6, cut=0.0)
+        flag(w, s * 45, y - 2.4, foot, top)
+    pennant(w, y, high + 66, high + 100)
+    w.block((44, 44, high - low + 30), move(0, y, (low + high) / 2 + 15))
+    return w
+
+
+def cloth(w, paint, grid):
+    """A cloth that is seen from both sides. `grid` has its rows from the foot up, each from the left to the right."""
+    verts = [p for row in grid for p in row]
+    wide = len(grid[0])
+    faces = [
+        (k * wide + i, k * wide + i + 1, (k + 1) * wide + i + 1, (k + 1) * wide + i) for k in range(len(grid) - 1) for i in range(wide - 1)
+    ]
+    behind = [(x, y + 0.6, z) for x, y, z in verts]
+    w.flat(paint, verts, faces, smooth=True)
+    w.flat(paint, behind, [tuple(reversed(face)) for face in faces], smooth=True)
+
+
+def flag(w, x, y, foot, top):
+    """A long flag in the color of the sector, with two pale stripes and a pale ring, 36 wide."""
+    sway = lambda u, t: y - 1.6 * math.sin(u * 5 + t * 7) * (1 - t) - 0.8 * math.sin(t * 15)
+    rows = 12
+
+    def sheet(paint, x0, x1, z0, z1, over, tails=0.0):
+        grid = []
+        for k in range(rows + 1):
+            row = []
+            for i in range(5):
+                u = i / 4
+                z = z0 + (z1 - z0) * k / rows
+                if k == 0:
+                    z += tails * (1 - abs(2 * u - 1))
+                px = x0 + (x1 - x0) * u
+                row.append((px, sway((px - x) / 36, (z - foot) / (top - foot)) - over, z))
+            grid.append(row)
+        cloth(w, paint, grid)
+
+    sheet("flag", x - 18, x + 18, foot, top, 0.0, 16.0)
+    for s in (-1, 1):
+        sheet("pale", x + s * 14.5 - 1.2, x + s * 14.5 + 1.2, foot + 8, top, 0.5)
+    # The ring: a cog, the sign of the mechyard.
+    middle, around = (foot + top) / 2 + 24, 24
+    ring = []
+    for k in range(around):
+        a, b = 2 * math.pi * k / around, 2 * math.pi * (k + 1) / around
+        far_ = 11.5 if k % 3 else 8.6
+        for r, c in ((5, a), (far_, a), (far_, b), (5, b)):
+            px, z = x + math.cos(c) * r, middle + math.sin(c) * r
+            ring.append((px, sway((px - x) / 36, (z - foot) / (top - foot)) - 0.7, z))
+    w.flat("pale", ring, [tuple(4 * k + i for i in range(4)) for k in range(around)])
+
+
+def pennant(w, y, low, high):
+    """The flag on the mast, which blows to one side."""
+    grid = []
+    for k in range(4):
+        t = k / 3
+        grid.append(
+            [(1 + 62 * u, y + 5 * math.sin(u * 7) * u, low + (high - low) * (u * 0.5 + t * (1 - u))) for u in (i / 8 for i in range(9))]
+        )
+    cloth(w, "flag", grid)
 
 
 KINDS = {"stand": stand, "screen": screen, "tower": tower}
@@ -493,6 +810,11 @@ def fronts():
             ([(x, front(z), z) for x, z in corners(80, 224, 292)], 54),
             ([BANK @ Vector((x, 2, z)) for x, z in corners(85, -22, 22)], 56),
         ],
+        "pylon": [
+            ([(x, PYLON[0] - 22, z) for x, z in corners(20, PYLON[1] - 20, PYLON[2])], PYLON[0] + 20),
+            ([(x, PYLON[0] - 30, z) for x, z in corners(29, PYLON[2] + 8, PYLON[2] + 32)], PYLON[0] + 30),
+            *(([(s * 45 + x, PYLON[0] - 4, z) for x, z in corners(18, PYLON[2] - 206, PYLON[2] - 30)], PYLON[0] + 4) for s in (-1, 1)),
+        ],
     }
 
 
@@ -503,10 +825,21 @@ def ring():
         yield kind, turn(i * 360 / SEGMENTS) @ move(0, RADIUS, 0)
 
 
+def pylons():
+    """Where the pylons stand: (number of the segment before it, Matrix). Between two screens there is a tower with floodlights in the
+    middle, and a pylon on each side of it, so something else stands in the wall every 1,500 studs."""
+    for i in range(1, SEGMENTS, 3):
+        yield i, turn((i + 0.5) * 360 / SEGMENTS) @ move(0, RADIUS / math.cos(math.pi / SEGMENTS), 0)
+
+
 def build():
-    """The three kinds of segments and the numbers of the sectors, like build() in wrecks.py."""
-    for thing in [make() for make in KINDS.values()] + [number(sector) for sector in range(1, SECTORS + 1)]:
+    """The three kinds of segments, the pylon and the numbers of the sectors, like build() in wrecks.py."""
+    for thing in [make() for make in KINDS.values()] + [pylon()] + [hazard()] + [number(sector) for sector in range(1, SECTORS + 1)]:
         yield {"group": "edge", **describe(thing, GROW)}, list(pieces(thing, GROW))
+
+
+# Which segment of a sector's six carries the number, and how much larger it is there than the hazard signs.
+NUMBERED, NUMBER_GROW = 3, 1.6
 
 
 def places():
@@ -516,5 +849,15 @@ def places():
         x, y, z, *turned = frame(matrix)
         # From one screen to the next is one sector, with a color and a number of its own.
         sector = i // (SEGMENTS // SECTORS) + 1
-        for piece in (names[kind], f"StadiumNumber{sector}"):
-            yield {"piece": piece, "at": [round(v * GROW, 3) for v in (x, y, z)] + turned, "tint": sector}
+        at = [round(v * GROW, 3) for v in (x, y, z)] + turned
+        yield {"piece": names[kind], "at": at, "tint": sector}
+        if i % (SEGMENTS // SECTORS) != NUMBERED:
+            yield {"piece": "StadiumNumberGate", "at": at, "tint": sector}
+            continue
+        # The number stands once in its sector, larger, and lower so that it stays on the wall under the stands.
+        lower = at[1] - (NUMBER_GROW - 1) * (SIGN[2] + SIGN[1] / 2) * GROW * 0.8
+        big = [at[0], round(lower, 3), *at[2:]]
+        yield {"piece": f"StadiumNumber{sector}", "at": big, "tint": sector, "scale": [NUMBER_GROW] * 3}
+    for i, matrix in pylons():
+        x, y, z, *turned = frame(matrix)
+        yield {"piece": "StadiumPylon", "at": [round(v * GROW, 3) for v in (x, y, z)] + turned, "tint": i // (SEGMENTS // SECTORS) + 1}

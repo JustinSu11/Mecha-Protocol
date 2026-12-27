@@ -72,11 +72,15 @@ Fix what you know falls short before you report it.
 Never give Justin a step that a thread can do on the PC. Collect what truly needs Justin into one message. While Justin sleeps: no cards, no questions.
 Only Justin or Danny publishes, spends Robux or invites people.
 Research prices and set them. Don't ask whether they feel right.
+Every task gets its own thread. Plan, build and test it there. A new task that comes up goes to a new thread with a short brief, not into this one.
+Use subagents without asking for parts that stand alone or print a lot, as "One task, one conversation" in AGENTS.md says. Sonnet is enough for clearly described work. Check what comes back before you use it.
 ```
+
+The last two lines are there to save tokens: every message sends its whole conversation again, so old work in a thread is paid for each time. They have to be in the instructions, because threads don't start subagents on their own. Docs: [Claude's costs](https://code.claude.com/docs/en/costs), [when a subagent fits](https://code.claude.com/docs/en/sub-agents), [Codex](https://learn.chatgpt.com/guides/best-practices).
 
 **Memory:** the index holds one line per note and nothing else. Standing rules go into the instructions above, corrections into `docs/LESSONS.md`. A note holds the current state: replace it, never add to it like a diary. (An index of 28 KB got cut off in every thread, and a turn list grew to 47 KB.)
 
-**Scheduled tasks** (offer both, start them once there is code to test):
+**Scheduled tasks** (offer both, start them once there is code to test). Let each run start a new session instead of waking the same thread, or every run pays for all the runs before it. What the next run has to know goes into the repo or into memory. If a report from a new session doesn't reach Justin, let it wake a thread of its own instead, and replace that thread once its conversation has been summarized:
 
 - *Hourly loop:* "Run `bash .agents/copy-skills.sh <folder with Justin's skills>`. If a skill changed, read the diff for private details and open a PR. Then follow The loop in AGENTS.md as Justin's agent. One small PR at most. Never touch the shared place, publish, spend Robux or weaken a check. Post only a result, a blocker or a real design question. If nothing is open, stop."
 - *Nightly report, 6:45 PM Justin's time, for the talk with Danny:* "What was finished and what is still in work since the last report, both agents, checked fresh in the repo, docs/PLACE.md and the threads. At most 5 points each, 200 words. End each point with where it is: published, shared place, or neither. Change nothing."
@@ -110,7 +114,7 @@ Send this as one numbered message with links, about 15 minutes for Justin and 10
 Clone <game repo> and open it as a project. You are "Danny's agent" in AGENTS.md. Read AGENTS.md, docs/DESIGN.md, docs/LESSONS.md and docs/PLACE.md.
 The skills that AGENTS.md names are in .agents/skills/. Check that you see all of them, and tell Danny which ones you don't.
 Run `rokit install`, `rojo plugin install` and `lune run check`.
-Then answer every file in docs/handoff/ that starts with D, and set up a scheduled task that does this every hour: "Pull dev, then follow The loop in AGENTS.md as Danny's agent."
+Then answer every file in docs/handoff/ that starts with D, and set up a scheduled task that does this every hour, in a new chat each time: "Pull dev, then follow The loop in AGENTS.md as Danny's agent."
 ```
 
 Codex runs scheduled tasks on local files only while the PC is on and the app is open, and a task needs network access allowed to push. [Docs](https://learn.chatgpt.com/docs/automations.md)
@@ -162,7 +166,7 @@ These cost the most time in the first game:
 | Free CI minutes ran out after 5 days and about 680 PRs. 38% of merged changes were docs only | Docs-only PRs run only the docs checks |
 | Tools couldn't download in cloud containers, so the lint never ran there | `cloud-setup.sh` |
 | Tests repeated what the code did and passed while it was wrong | Expected numbers come from the design doc |
-| Threads open for days got worse | Start a fresh thread from a short handoff note |
+| Threads open for days got worse, and each message sent all of their old work again | One thread per task, subagents for parts that stand alone, a new session for each scheduled run |
 
 GitHub Free includes about 2,000 CI minutes a month for private repos, and public repos are free. When they run low, tell Justin: GitHub Pro (3,000), or going public after the secret scan. [Docs](https://docs.github.com/en/billing/concepts/product-billing/github-actions)
 
@@ -619,6 +623,17 @@ Change this table when Justin or Danny says so.
 - Commit the script or source that builds anything you make. What exists only on one PC is lost when that agent stops.
 - Finished means in the game: uploaded, swapped in, synced and played. Plan that last step from the start.
 - If something of the other agent's has been blocked for a day, take it over, unless it needs a person.
+
+## One task, one conversation
+
+This saves tokens: each message sends its whole conversation again, and old work in it makes answers worse.
+
+- Every task gets its own thread (Claude) or chat (Codex). Its plan, code and tests stay together there. For a new task, start a new one with a brief: the goal, the files to read, what is ruled out.
+- Use subagents without asking for parts that stand alone or print a lot: research, reading many files, logs, long test runs, one model or screen each. Give the same brief, and say how short the answer should be.
+- A subagent starts from nothing and its tokens count too. So a step of a few tool calls, or one that needs what you just learned, you do yourself.
+- Two that write at the same time get their own branch and worktree, and never the same files.
+- Playing an update is one task of its own, not one for each change in it.
+- If a single task runs for days, write a short handoff note and go on in a new thread.
 
 ## Checks
 

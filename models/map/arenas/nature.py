@@ -145,8 +145,8 @@ class Rock:
 
     def mesh(self, most=60000):
         """Points, faces, and for each point how shaded and how exposed it is, for the material."""
+        # Its faces look out of the rock already. Turned around, Roblox would show only the far side of it, from inside.
         points, faces, _, _ = measure.marching_cubes(self.d, 0.0, spacing=(self.step,) * 3)
-        faces = faces[:, ::-1]
         data = bpy.data.meshes.new("rock")
         data.from_pydata((points + self.low).tolist(), [], faces.tolist())
         # Small loose bits hang in the air: only the largest piece stays, and any that is a tenth as large.
@@ -164,7 +164,10 @@ class Rock:
         f = np.zeros(len(done.loop_triangles) * 3, np.int32)
         done.loop_triangles.foreach_get("vertices", f)
         bpy.data.meshes.remove(done)
-        return self._largest(v, f.reshape(-1, 3))
+        v, f = self._largest(v, f.reshape(-1, 3))
+        a, b, c = (v[f[:, k]] - v.mean(0) for k in range(3))
+        assert (a * np.cross(b, c)).sum() > 0, "this rock is inside out: Roblox draws a face only from the side it looks to"
+        return v, f
 
     def _largest(self, v, f):
         from scipy.sparse import coo_matrix

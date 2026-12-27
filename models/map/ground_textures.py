@@ -2,7 +2,7 @@
 
     python3 ground_textures.py <out folder>
 
-writes a color and a normal picture for each. They have hardly any color of their own: terrain:SetMaterialColor tints them
+writes a color, a normal and a height picture for each. They have hardly any color of their own: terrain:SetMaterialColor tints them
 (KINDS in arena_ground.luau), so all maps share them. Each repeats without a seam. STUDS in arena_ground.luau says how many
 studs one covers, and the sizes here are for those numbers: plates of dry mud 4 studs wide, stones of 1 to 2 and ripples of 4.
 Everybody knows how large those are. Drawn larger, they turn a mech of 100 studs into a person.
@@ -22,6 +22,8 @@ from scipy.spatial import cKDTree
 SIDE = 2048
 # How bright each is on average, as light and not as a number in the file. The tints count on it.
 MEAN = 0.6
+# A height of 1 / DEEP of its width is as much as a picture of heights can hold.
+DEEP = 20
 
 
 def soft(size, seed, stretch=(1, 1)):
@@ -262,6 +264,9 @@ def main(folder):
         turned = normal(ndimage.gaussian_filter(height, 0.8, mode="wrap")) * 0.5 + 0.5
         small = Image.fromarray(np.uint8(turned * 255)).resize((SIDE // 2, SIDE // 2), Image.LANCZOS)
         small.save(os.path.join(folder, f"{name}Normal.png"))
+        # For the drawings in Blender, which can't lay a Normal on a cliff from three sides.
+        high = np.uint16(np.clip(0.5 + ndimage.gaussian_filter(height, 0.8, mode="wrap") * DEEP, 0, 1) * 65535)
+        Image.fromarray(high).save(os.path.join(folder, f"{name}Height.png"))
         print(name, light.mean().round(3))
 
 

@@ -35,9 +35,10 @@ function SmallThings.read(entry: Entry, frame: CFrame): Thing
 	}
 end
 
--- Whether a mech can still break it: it stands upright and nobody stamped on it yet.
+-- Whether a mech can still break it: it stands upright and nobody stamped on it yet. What has the print of a foot in it from the
+-- start (props.py ends its name with "_crushed") stays as it is, or its folds would become a flat sticker.
 function SmallThings.stands(thing: Thing): boolean
-	return thing.at.UpVector.Y > LEANS and thing.scale.Y > LOW
+	return thing.at.UpVector.Y > LEANS and thing.scale.Y > LOW and not thing.piece:find("_crushed$")
 end
 
 function SmallThings.cell(position: Vector3): Vector3

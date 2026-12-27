@@ -12,6 +12,7 @@ from PIL import Image, ImageDraw
 
 import footing
 import sight as ml
+from looks import GROWN
 from standing import *
 
 # --- one wreck on each site -----------------------------------------------------------------------------------------
@@ -184,6 +185,7 @@ def try_wall(kind, x, y, t):
 
 
 order = ["giant_leg", "scrap_heap", "giant_hand", "plate_wall"]
+used = Counter()
 # a second round, closer together and turned any way, on maps with little open ground
 for apart, enough in ((340, WANT_WALLS), (250, 20), (200, 16), (330, 14)):
     if apart == 330:
@@ -205,7 +207,6 @@ for apart, enough in ((340, WANT_WALLS), (250, 20), (200, 16), (330, 14)):
         tries += 1
         k = max(range(8), key=lambda k: min(far[i][k], 1600) + min(far[i][k + 8], 1600))
         t = k * math.pi / 8 + math.pi / 2 + rnd.uniform(-0.2, 0.2)
-        first = order[len(walls) % 4]
         done = False
         before = why["way"]
         moves = [(0, 0, 0), (0, 0, 0.5), (0, 0, -0.5), (60, 30, 0), (-60, -30, 0), (30, -60, 0), (-30, 60, 0)]
@@ -219,12 +220,14 @@ for apart, enough in ((340, WANT_WALLS), (250, 20), (200, 16), (330, 14)):
                 (0, 100, 0),
                 (0, -100, 0),
             ]
-        for kind in [first] + [n for n in order if n != first]:
+        # The kind that stands on the map the fewest times goes first, and none more than eight times. Hands fit nearly anywhere.
+        for kind in sorted((n for n in order if used[n] < 8), key=lambda n: used[n]):
             for dx, dy, dt in moves:
                 if why["way"] - before >= 3:
                     break
                 if try_wall(kind, P[i, 0] + dx, P[i, 1] + dy, t + dt):
                     done = True
+                    used[kind] += 1
                     break
             if done:
                 break
@@ -232,7 +235,7 @@ for apart, enough in ((340, WANT_WALLS), (250, 20), (200, 16), (330, 14)):
             dead |= np.hypot(P[:, 0] - P[i, 0], P[:, 1] - P[i, 1]) < 90
         else:
             dead[i] = True
-print(f"walls: {len(walls)} {dict(why)} of {int(ok0.sum())} spots  {time.time() - T0:.0f}s")
+print(f"walls: {len(walls)} {dict(used)} {dict(why)} of {int(ok0.sum())} spots  {time.time() - T0:.0f}s")
 
 # --- boulders at the feet of cliffs ---------------------------------------------------------------------------------
 smooth_h = nd.gaussian_filter(H.astype(float), 8)
@@ -277,6 +280,14 @@ def rock(x, y, r):
     ), (x, y, r * 0.85, z + r * tall)
 
 
+def over_edge(E, r):
+    """Whether a boulder reaches out over an edge, with air under a fifth of it."""
+    x, y, z = E["at"][:3]
+    a, b = np.mgrid[-0.8:0.81:0.2, -0.8:0.81:0.2].reshape(2, -1) * r
+    inside = np.hypot(a, b) < 0.8 * r
+    return np.mean(z - 45 * E["scale"][2] * 0.9 - at(H, x + a[inside], y + b[inside]) > 3) > 0.2
+
+
 WANT_GROUPS = 40
 groups = []
 for i, j in cand[rnd.permutation(len(cand))]:
@@ -298,7 +309,7 @@ for i, j in cand[rnd.permutation(len(cand))]:
         continue
     E, c = rock(x, y, big_r)
     C = np.array([c])
-    if not clear_of(C) or gaps(C) or not check(C):
+    if over_edge(E, big_r) or not clear_of(C) or gaps(C) or not check(C):
         continue
     mine = [(E, c)]
     along = np.array([-up[1], up[0]])
@@ -323,7 +334,7 @@ for i, j in cand[rnd.permutation(len(cand))]:
         ):
             continue
         E2, c2 = rock(px, py, r)
-        if not clear_of(np.array([c2])):
+        if over_edge(E2, r) or not clear_of(np.array([c2])):
             continue
         if r >= 16:
             C2 = np.array([c2])
@@ -357,23 +368,29 @@ if TREES:
         free &= np.maximum(np.abs(X - x), np.abs(Y - y)) > 88
     for x, y, *_ in sites:
         free &= np.hypot(X - x, Y - y) > 300
+    if TREES == "crystal":  # never on a ledge or a plate's edge, where a cluster seems to hang in the air
+        free &= H - nd.minimum_filter(H, 41) < 20
     free &= np.hypot(X - lx, Y - ly) > (360 if NAME != "slag_works" else 300)
     # the bluffs' feet, the shoulders above them, and the banks of water
     drop = H - nd.minimum_filter(H, 41)
     want_ = 0.12 + 1.0 * ((rise > 40) & (cliff_far < 90)) + 0.9 * ((drop > 40) & (cliff_far < 100))
     if NAME not in ("caldera",):
         want_ = want_ + 1.0 * (water_far < 140)
-    if TREES == "burnt":
+    if NAME == "caldera":  # only above the lava
         level = np.percentile(H[RAD < 2900], 55)
         want_ = want_ * np.where(H > level, 1.0, 0.04)
+    # What grows here says which map this is, so it has to be in the first view: most of it around the lifts, at about their height.
+    lift_far, near = cKDTree(pads).query(np.stack([X, Y], -1))
+    seen = (lift_far > 130) & (lift_far < 430) & (np.abs(H - at(H, *np.array(pads).T)[near]) < 40)
+    want_ = want_ * np.where(seen, 4.0, 0.25) * np.where(RAD < 2900, 1.0, 0.1)
     ij = np.argwhere(free[::4, ::4]) * 4
     p = want_[ij[:, 0], ij[:, 1]]
     p = p / p.sum()
-    total = 240 if TREES == "burnt" else int(rnd.integers(660, 740))
+    total = {"burnt": 240, "crusted": 240, "crystal": 300, "coral": 280}.get(TREES) or int(rnd.integers(420, 480))
     loners = total // 12
-    top = 1 if TREES in ("snow", "burnt") else 2
+    top = 1 if TREES in ("snow", "burnt", "crusted") else 2
     bins = {}
-    TALL = 0.2
+    TALL = GROWN.get(TREES, 0.2)
 
     def clear(x, y, d):
         k = (int(x // 60), int(y // 60))
@@ -391,16 +408,15 @@ if TREES:
             entry(f"Tree:{TREES}:{index}", place(x, y, ground(x, y) - 2, rnd.uniform(0, 6.28)), "tree", (scale,) * 3)
         )
 
-    # a big tree is 12 to 14 meters high, so it reaches a mech's knee; the models are drawn 5 times as large
     centres = []
     tries = 0
     while len(trees) < total - loners and tries < 6000:
         tries += 1
         i, j = ij[rnd.choice(len(ij), p=p)]
         x, y = AX[j], AX[i]
-        if any((x - a) ** 2 + (y - b) ** 2 < 230**2 for a, b in centres) and tries < 2500:
+        if any((x - a) ** 2 + (y - b) ** 2 < 150**2 for a, b in centres) and tries < 2500:
             continue
-        size = int(min(rnd.integers(9, 27), total - loners - len(trees)))
+        size = int(min(rnd.integers(6, 15), total - loners - len(trees)))
         main = int(rnd.integers(top + 1))
         grove = [(x, y)]
         for _ in range(size * 14):
@@ -510,7 +526,15 @@ for e in trees:
         x,
         y,
         17 * e["scale"][0],
-        fill={"autumn": (200, 80, 20), "green": (25, 95, 30), "snow": (30, 90, 80), "burnt": (10, 10, 10)}[TREES],
+        fill=dict(
+            autumn=(200, 80, 20),
+            green=(25, 95, 30),
+            snow=(30, 90, 80),
+            burnt=(10, 10, 10),
+            crusted=(10, 10, 10),
+            crystal=(200, 90, 230),
+            coral=(240, 140, 60),
+        )[TREES],
         outline=(20, 20, 20),
     )
 colors = dict(landmark=(150, 0, 170), wreck=(90, 90, 100), wall=(220, 30, 30), boulder=(120, 70, 40))

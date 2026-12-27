@@ -14,7 +14,7 @@ So no sound goes into a pull request before a critic has passed it. Give this pa
 
 **You judge one sound against one reference. You answer `passed` or `failed`, never "almost".** If it failed, name the one thing that is furthest off, with both numbers, and say in plain words what should be heard instead. The maker turns that into the next prompt.
 
-**First: where does it come from?** The sound has to come out of Codex's sound generator. Anything built from code has failed, however close its numbers are: waves, noise, filters or envelopes from a script, and layers from a script on top of a generated sound. Code may only change what the generator made: cut, fade, set the level, turn stereo into mono, join the ends of a loop, take a piece out of a recording and join what is left, turn a band up or down by at most 6 dB, and save the file. Two recordings from the generator may follow each other, blended over at most 0.12 s where they meet, but never play on top of each other. It adds nothing, and no filter takes the top off. You fail it if one of these is true:
+**First: where does it come from?** The sound has to come out of Codex's sound generator. Anything built from code has failed, however close its numbers are: waves, noise, filters or envelopes from a script, and layers from a script on top of a generated sound. Code may only change what the generator made: cut, fade, set the level, turn stereo into mono, join the ends of a loop, take a piece out of a recording and join what is left, play a recording backwards, turn a band up or down by at most 6 dB, and save the file. Two recordings from the generator may follow each other, blended over at most 0.12 s where they meet, but never play on top of each other. It adds nothing, and no filter takes the top off. You fail it if one of these is true:
 
 - The generator's own file or its prompt is missing.
 - The finished file has something in it that the generator's file doesn't have.
@@ -33,9 +33,13 @@ So no sound goes into a pull request before a critic has passed it. Give this pa
 
 Two hits on a tank in War Thunder have 1% and 12% of thin lines, the clang that `HeavyHit-g` was built on has 32%. A few pure tones that die away evenly are what a script makes too. A real hit is a rough mix of many things. **These limits win over the reference:** if it is sharper or rings more, the sound still has to stay inside. They come from the sounds he has judged so far, and five that he sent back would pass them (`MortarBurst-c` and `-d`, `ShieldHit-c` and `-d`, `Ram-g`), so they catch a lot and not everything. Guns only have the last two, and engines, warnings, menus and crates are free of all four.
 
-**No bare beep.** A tick, a ping, a warning or a sound of the menus has at least two tones within 20 dB of the strongest. tells.js counts them. One tone alone is what a script makes, and nothing that he picked is one, except for the low hum of `Lift-b`. `LowPower-g` and `Countdown-g` came out of the generator as one bare tone and had to go back.
+**No bare beep.** A tick, a ping, a warning or a sound of the menus has at least two tones within 20 dB of the strongest, and at least two in its loudest 0.09 s. tells.js counts both. One tone alone is what a script makes, and nothing that he picked is one, except for the low hum of `Lift-b`. `LowPower-g` and `Countdown-g` came out of the generator as one bare tone and had to go back, and so did `Countdown-h`: it had three tones, but only in the tail that was joined to the same bare beep.
+
+**No bare whistle.** A motor, a siren or a dart that climbs is a machine: next to its tone there is air, wear and rattling. `PlugIn-g` and `Seeker-g` were one clean line that glides, and nothing around it. tells.js counted many tones in them, because the line passes through many. So look at its number for the loud moments that are one bare line: at most 33%. In all that passed or that Justin picked it is 0 to 28%, in those two 71 to 97%.
 
 **No whine.** The generator sometimes leaves a thin, steady tone at 10,240 Hz. In every sound that passed it is at -30 dB or lower. In `Spotted-g` it is at -9 dB, and once the ping fades, the whine is most of what is left. So at most -25 dB, and here a filter may help, because it only takes a flaw out: one narrow notch at 10,240 Hz, 200 Hz wide.
+
+**Nothing narrow gets louder.** A band that is turned up is at least half an octave wide. A narrow one puts a whistle into the sound just to meet the pitch of the reference: in `UiHover-g`, +6 dB from 10,750 to 10,950 Hz turned 8% of the sound into 31%. A recording that lacks the pitch needs another cut or another take.
 
 **Then: is it the same event as the reference?** Compare the last line of measure.js, the one for the whole sound, with the row in MEASURED.md.
 
@@ -48,6 +52,8 @@ Two hits on a tank in War Thunder have 1% and 12% of thin lines, the clang that 
 | Its pitch | One of its strongest pitches is within a quarter of one of the reference's |
 
 **A note in the last column of MEASURED.md wins over these limits.** Where it asks for less above 3 kHz, take that share off and spread it over the other three bands before you compare. Where it says an octave lower, half of the reference's pitch passes.
+
+**A loop may be shorter than AGAIN.md asks for.** If only a part of the recording is steady, 2 s of it are enough for `Wheels` and `Skate`, as long as nothing in it stands out that the ear hears come back.
 
 **One event can have several swells.** If measure.js divides it, but the reference does it in steps too (`Blink`, `Kill`, `Reveal`), judge all steps together: from the first start to the moment when it is 20 dB below its loudest for good.
 
@@ -67,6 +73,7 @@ Justin on 2026-12-26, about all the work: "Dont skip corners on the critics but 
 
 - **Failed:** change the prompt and generate again. Don't repair the sound in code.
 - **What worked in a prompt:** `Hit-g-1`, the first one he picked, asks for a "field recording" of a real event with several things at once: the blow, sparks, fragments, rattling panels. `HeavyHit-g` asked for a "giant industrial gong" with "shimmering treble in the ringing tail", and `PartBreak-g` for "clean, crisp detail" and a "bright ripping snap".
+- **Never name a frequency in a prompt.** `PlugIn-g` and the darts were asked for "smoothly climbing in pitch from 360 Hz through 750 Hz", and a bare tone that climbs is what came out. Name the machine, what it is made of and what it does.
 - **If your sound tool allows only one new take for each delivery,** that is no reason to stop for good. Go on with the next sound, and come back to this one in your next run. Justin wants it repeated until it passes.
 - **After three tries that fail on the same thing,** write the prompt from the start, with other words for the material and the event, or pick another reference.
 - **After ten,** leave the sound out of the pull request and write in the reply what fails. One that hasn't passed never gets delivered as if it had.

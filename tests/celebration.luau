@@ -1,7 +1,8 @@
 --!strict
 -- Justin approved four strengths on 2026-12-21: Junk to Street, Riot to Siege, Warlord to Meltdown, and Extinction to
 -- Calamity. On 2026-12-26 he asked for quick openings with more effects: a crate slams down, strains and bursts, and the
--- real part comes out. That takes about 1 second for a common part and at most 5 for the best.
+-- real part comes out. That takes about 1 second for a common part and at most 5 for the best. Then he asked for a more
+-- satisfying one: it knocks from inside, holds its breath, and the part slams into place.
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local rb = require("@lune/roblox")
@@ -49,21 +50,57 @@ for grade = 1, 12 do
 	assert(Celebration.hop(times, times.land + 0.2) == 0, "it stands again")
 	assert(Celebration.charge(times, times.land) == 0 and Celebration.charge(times, times.burst) == 0)
 	assert(Celebration.charge(times, times.burst - 0.01) > 0.9, "it strains the most right before the burst")
+	local knocks = Celebration.look(grade).knocks
+	assert(knocks == Celebration.strength(grade), "one knock more for each strength")
 	for step = 0, 99 do
 		local now = times.burst * step / 100
-		assert(Celebration.lid(times, now) < 0.05, "the lid stays shut until the burst, so nobody sees inside")
+		local knocked = Celebration.knocked(times, knocks, now)
+		assert(knocked.lid <= 0.2, "a knock lifts the lid a little, and it only opens at the burst")
 		assert(Celebration.rise(now - times.burst) == 0, "the part stays inside until the burst")
 	end
-	local high = Celebration.blown(0.5)
-	assert(high > 30, "then it flies off, out of sight within half a second")
+	-- The breath: right before the burst the crate stands still, shut and dark.
+	local held = Celebration.knocked(times, knocks, times.burst - 0.021)
+	assert(math.abs(held.tips) < 0.01 and held.light < 0.02, "it still rocks or shines right before the burst")
+	assert(Celebration.breath(times, times.rattle) == 0 and Celebration.breath(times, times.burst - 0.02) == 1)
+	if grade > 3 then
+		assert(Celebration.breath(times, times.burst - 0.09) == 1, "the silence is too short to notice")
+	end
+	local high, left = Celebration.blown(0.6)
+	assert(high * high + left * left > 40 * 40, "the lid is out of sight within 0.6 seconds")
+	assert(left > 30, "it flies to the side and doesn't hide the part")
+	-- The hit: everything stands still for a moment at the burst, and has caught up when the part shows.
+	local stood, before = 0, 0
+	for step = 0, 5000 do
+		local real = step / 1000
+		local now = Celebration.clock(times, Celebration.strength(grade), real)
+		assert(now >= before and now <= real + 0.0001, "the show runs backward or ahead")
+		stood += if now == before and real > 0 then 1 else 0
+		before = now
+	end
+	assert(stood >= 20 and stood <= 120, `it stands still for {stood} ms`)
+	assert(Celebration.clock(times, Celebration.strength(grade), times.show) == times.show, "the name comes on time")
+	-- The part stops spinning when it slams into place: from behind, past its place, and to rest.
+	assert(math.abs(Celebration.spin(times, times.show)) < 0.001, "it faces the player when its name shows")
+	assert(Celebration.punch(times, times.burst) > -0.01 and Celebration.punch(times, times.show) < -0.99)
+	assert(Celebration.punch(times, times.show + 0.05) > 0.4, "it slams past its place")
+	assert(math.abs(Celebration.punch(times, times.show + 0.75)) < 0.02, "then it stands still")
 	assert(Celebration.glow(times, times.burst - 0.1) == 0 and Celebration.glow(times, times.show) == 1)
 	assert(Celebration.glow(times, times.ends) == 0, "the light fades out")
 	-- The name stands next to a bright shape first, and next to the part itself soon after.
 	assert(Celebration.shape(times, times.show) == 1 and Celebration.shape(times, times.show + 0.4) == 0)
 	assert(math.abs(Celebration.rise(times.ends - times.burst) - 1) < 0.02, "the part came to rest")
+	-- 17 studs up for the part, 16 for the view, which starts 4 studs lower. The screen shows about 13 studs above its middle.
+	for step = 0, 60 do
+		local after = step / 60
+		local ahead = 17 * Celebration.rise(after) + 4 - 16 * Celebration.follow(times, times.burst + after)
+		assert(ahead < 9, "the view keeps up with the part, so it never leaves the top of the screen")
+	end
 	assert(Celebration.dim(grade, times, times.land) == 0, "the hangar is as bright as ever until the crate has landed")
 	assert(Celebration.dim(grade, times, times.ends) == 0, "the hangar gets all of its light back")
-	assert(Celebration.dim(grade, times, times.show) <= 0.7, "the hangar stays visible behind the show")
+	assert(
+		Celebration.dim(grade, times, times.burst) <= 0.85 and Celebration.dim(grade, times, times.show) <= 0.7,
+		"the hangar stays visible behind the show"
+	)
 	-- No near miss: the light is white, then turns once to the true grade and stays there.
 	assert(Celebration.tint(times, times.rattle) == 0 and Celebration.tint(times, times.burst) == 1)
 	local last = 0
@@ -72,14 +109,18 @@ for grade = 1, 12 do
 		assert(tint >= last and tint - last < 0.6, "the light only turns one way")
 		last = tint
 	end
-	-- The pulses come faster and faster, and all of them before the burst.
-	local beats = Celebration.beats(times, Celebration.look(grade).pulses)
+	-- The knocks come faster and harder, and all of them before the burst.
+	local beats = Celebration.beats(times, knocks)
 	for at, beat in beats do
-		assert(beat > times.rattle and beat < times.burst, "a pulse outside the straining")
+		assert(beat >= times.rattle and beat < times.burst, "a knock after the burst")
+		if at > 1 then
+			assert(Celebration.force(at, knocks) > Celebration.force(at - 1, knocks), "a weaker knock")
+		end
 		if at > 2 then
-			assert(beat - beats[at - 1] < beats[at - 1] - beats[at - 2], "the pulses get slower")
+			assert(beat - beats[at - 1] < beats[at - 1] - beats[at - 2], "the knocks get slower")
 		end
 	end
+	assert(Celebration.force(knocks, knocks) == 1, "the last knock is the hardest")
 end
 
 -- Whatever is thrown bounces lower each time, never sinks into the floor and comes to rest.
@@ -116,6 +157,7 @@ for grade = 1, 12 do
 		{
 			landing = Celebration.landing(grade),
 			pulse = Celebration.pulse(red),
+			knock = Celebration.knock(red, 1),
 			shine = Celebration.shine(grade, red),
 		}
 	do
@@ -147,7 +189,9 @@ rb.implementMethod("WorldRoot", "BulkMoveTo", function(_, parts: { any }, poses:
 	assert(#parts == #poses, "each moved part needs its place")
 	for at, part in parts do
 		part.CFrame = poses[at]
-		assert(poses[at].Position.Y >= 19.9, "something sank into the deck")
+		-- The pad gives way under the crate, so its middle sinks. Its top and everything else stay above the deck, at 20.
+		local lowest = if part.Material == rb.Enum.Material.DiamondPlate then 20 - part.Size.Y / 2 else 19.9
+		assert(poses[at].Position.Y >= lowest, `a {part.Name} sank into the deck`)
 	end
 end)
 rb.implementMethod("Sound", "Play", function() end)
@@ -310,8 +354,8 @@ for _, device in { "PC", "Phone", "Still" } do
 			end
 		end
 		most[device] = #world.CrateBurst:GetChildren() + #terrain:GetChildren()
-		local pulses = Celebration.look(grade).pulses
-		assert(shown == 3 + pulses, `the landing, {pulses} pulses, the burst and the part each show once, not {shown}`)
+		local knocks = Celebration.look(grade).knocks
+		assert(shown == 4 + knocks, `landing, {knocks} knocks, breath, burst and part each show once, not {shown}`)
 		local opens = { [1] = 1, [4] = 2, [7] = 3, [12] = 4 }
 		assert(
 			table.concat(heard, " ") == `CrateLand CrateRattle no CrateRattle CrateOpen{opens[grade]}`,

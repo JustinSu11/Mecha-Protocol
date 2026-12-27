@@ -104,6 +104,7 @@ local function applySky(sky: Skies.Sky)
 	swap(grade, "YardGrade")
 
 	Lighting.ClockTime = sky.clock
+	Lighting.GeographicLatitude = Skies.LATITUDE
 	Lighting.Brightness = sky.sun
 	Lighting.Ambient = sky.ambient
 	Lighting.OutdoorAmbient = sky.outdoors
@@ -190,6 +191,13 @@ function Rotation.prepareBreak(yard: Model)
 		RunService.Heartbeat:Wait()
 		slot.Parent = current
 		Ground.raise(slot)
+		-- What lies on the way to this wreck (models/map/wrecks.luau). It belongs to the slot, so it goes away with it.
+		local trails = kit:FindFirstChild("Trails")
+		local ways = trails and trails:FindFirstChild(slot.Name)
+		local way = ways and ways:FindFirstChild(choice.module)
+		if way then
+			way:Clone().Parent = slot
+		end
 	end
 	Launch.survey(yard)
 	ArenaWays.survey(yard)

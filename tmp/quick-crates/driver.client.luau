@@ -1,5 +1,6 @@
 --!strict
--- For a local copy only. `workspace:SetAttribute("QuickCrates", "all")` opens the crates of `ROUND` one after another, and
+-- For a local copy only. `workspace:SetAttribute("QuickCrates", "all")` opens the crates of `ROUND` one after another,
+-- "others" the ones of `OTHERS`, and
 -- `"Kingpin ForbiddenRailgun"` opens one. It prints lines that start with QUICK.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -13,6 +14,14 @@ local ROUND = {
 	{ "Lockbox", "MilitaryCannon" },
 	{ "Doomsday", "ColossusBlade" },
 	{ "Kingpin", "ForbiddenRailgun" },
+}
+-- The two that the first recordings left out, and the best part of the plainest crates.
+local OTHERS = {
+	{ "Warden", "SiegeRailgun" },
+	{ "Warden", "WarlordRailgun" },
+	{ "Contraband", "WarlordRailgun" },
+	{ "Contraband", "ForbiddenRailgun" },
+	{ "Rustbox", "StreetCannon" },
 }
 
 local function open(id: string, best: string)
@@ -49,7 +58,9 @@ local function open(id: string, best: string)
 		end
 	end
 	local camera = workspace.CurrentCamera
-	print(`QUICK left behind: {#left} {table.concat(left, " ", 1, math.min(#left, 5))}, camera {camera and camera.CameraType.Name}`)
+	print(
+		`QUICK left behind: {#left} {table.concat(left, " ", 1, math.min(#left, 5))}, camera {camera and camera.CameraType.Name}`
+	)
 end
 
 local isBusy = false
@@ -61,8 +72,9 @@ local function run(what: string)
 	Bursts.preload()
 	task.wait(2)
 	print("QUICK starts:", what)
-	if what == "all" then
-		for _, pair in ROUND do
+	local rounds = { all = ROUND, others = OTHERS }
+	if rounds[what] then
+		for _, pair in rounds[what] do
 			open(pair[1], pair[2])
 			task.wait(1.5)
 		end
