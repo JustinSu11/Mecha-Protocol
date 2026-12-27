@@ -26,550 +26,602 @@
 00:39:27 ERROR Redundant Flag ID: SoundAsAShim
 00:39:27 ERROR Redundant Flag ID: UIBlur
 00:39:27 ERROR Redundant Flag ID: VideoApi
-00:40:06 ERROR ARENA plugin is there and waits
-00:40:14 ERROR ARENA loading every mesh and picture
+00:40:06 ARENA plugin is there and waits
+00:40:14 ARENA loading every mesh and picture
 00:41:27 ERROR Cache clean process failed to get available space: The system cannot find the path specified
-00:49:55 ERROR ARENA 1120 meshes loaded
-00:50:09 ERROR ARENA all pictures loaded
-00:50:13 ERROR ARENA the old one is kept
-00:50:14 ERROR ARENA writing the ground, about 15 minutes
-00:56:46 ERROR ARENA building the wrecks
+00:49:55 ARENA 1120 meshes loaded
+00:50:09 ARENA all pictures loaded
+00:50:13 ARENA the old one is kept
+00:50:14 ARENA writing the ground, about 15 minutes
+00:56:46 ARENA building the wrecks
 00:56:46 ERROR Asset (Image) "https://assetdelivery.roblox.com/v1/asset?id=94784702519130" load failed in Workspace.SoloYard.SpawnPoints.Spawn01.Platform.LiftPlate.Texture: No asset content representation found while do_not_fallback_to_baseline is set to true.
 00:56:46 ERROR Asset (Image) "https://assetdelivery.roblox.com/v1/asset?id=90429892415226" load failed in Workspace.SoloYard.SpawnPoints.Spawn02.Platform.LiftSand.Texture: No asset content representation found while do_not_fallback_to_baseline is set to true.
 00:56:46 ERROR Asset (Image) "https://assetdelivery.roblox.com/v1/asset?id=106618807073055" load failed in Workspace.SoloYard.Arena.Dressing.LiftLids.LiftLid.LiftSand.Sand.Texture: No asset content representation found while do_not_fallback_to_baseline is set to true.
-00:56:54 ERROR ARENA apothem: 8002
-00:56:54 ERROR ARENA map: Mechyard
-00:56:54 ERROR ARENA groups: Dressing Landmarks Layout LiftPads ModuleSlots Shafts
-00:56:54 ERROR ARENA modules: 12
-00:56:54 ERROR ARENA start wall: true
-00:56:54 ERROR ARENA small things: 89
-00:56:54 ERROR ARENA ground cover: true
-00:56:54 ERROR ARENA lids on the lifts: 32
-00:56:54 ERROR ARENA landmarks: 8250
-00:56:54 ERROR ARENA blocks in low gaps: 886
-00:56:54 ERROR ARENA backdrops: 3
-00:56:54 ERROR ARENA ways to the places: 120
-00:56:54 ERROR ARENA sky: Clear
-00:56:54 ERROR ARENA wrecks on their sites: 10
-00:56:54 ERROR ARENA sites: 10
-00:56:59 ERROR ARENA holes in the ground at 4765 spots: 0
-00:57:03 ERROR ARENA lift pads: 32
-00:57:03 ERROR ARENA dressed lift plates: 64
-00:57:03 ERROR ARENA lifts: 32
-00:57:03 ERROR ARENA lift: floor 304 wide, with its shaft 350.00390625 wide and 456 deep
+00:56:54 ARENA apothem: 8002
+00:56:54 ARENA map: Mechyard
+00:56:54 ARENA groups: Dressing Landmarks Layout LiftPads ModuleSlots Shafts
+00:56:54 ARENA modules: 12
+00:56:54 ARENA start wall: true
+00:56:54 ARENA small things: 89
+00:56:54 ARENA ground cover: true
+00:56:54 ARENA lids on the lifts: 32
+00:56:54 ARENA landmarks: 8250
+00:56:54 ARENA blocks in low gaps: 886
+00:56:54 ARENA backdrops: 3
+00:56:54 ARENA ways to the places: 120
+00:56:54 ARENA sky: Clear
+00:56:54 ARENA wrecks on their sites: 10
+00:56:54 ARENA sites: 10
+00:56:59 ARENA holes in the ground at 4765 spots: 0
+00:57:03 ARENA lift pads: 32
+00:57:03 ARENA dressed lift plates: 64
+00:57:03 ARENA lifts: 32
+00:57:03 ARENA lift: floor 304 wide, with its shaft 350.00390625 wide and 456 deep
 00:57:03 ERROR Asset (Image) "https://assetdelivery.roblox.com/v1/asset?id=130758661735541" load failed in Workspace.SoloYard.Arena.Landmarks.Backdrop.FarLandmarks.Mesh.TextureId: No asset content representation found while do_not_fallback_to_baseline is set to true.
 00:57:03 ERROR Asset (Image) "https://assetdelivery.roblox.com/v1/asset?id=70556569008331" load failed in Workspace.SoloYard.Arena.Landmarks.Backdrop.FarGround.Mesh.TextureId: No asset content representation found while do_not_fallback_to_baseline is set to true.
-00:57:03 ERROR ARENA spots with old ground: 0
-00:57:03 ERROR ARENA OK, build, 1010 s
-00:57:33 ERROR ARENA apothem: 8002
-00:57:33 ERROR ARENA map: Mechyard
-00:57:33 ERROR ARENA groups: Dressing Landmarks Layout LiftPads ModuleSlots Shafts
-00:57:33 ERROR ARENA modules: 12
-00:57:33 ERROR ARENA start wall: true
-00:57:33 ERROR ARENA small things: 89
-00:57:33 ERROR ARENA ground cover: true
-00:57:33 ERROR ARENA lids on the lifts: 32
-00:57:33 ERROR ARENA landmarks: 8250
-00:57:33 ERROR ARENA blocks in low gaps: 886
-00:57:33 ERROR ARENA backdrops: 3
-00:57:33 ERROR ARENA ways to the places: 120
-00:57:33 ERROR ARENA sky: Clear
-00:57:33 ERROR ARENA wrecks on their sites: 10
-00:57:33 ERROR ARENA sites: 10
-00:57:33 ERROR ARENA holes in the ground at 4765 spots: 0
-00:57:33 ERROR ARENA lift pads: 32
-00:57:33 ERROR ARENA dressed lift plates: 64
-00:57:33 ERROR ARENA lifts: 32
-00:57:33 ERROR ARENA lift: floor 304 wide, with its shaft 350.00390625 wide and 456 deep
-00:57:33 ERROR ARENA spots with old ground: 0
-00:57:33 ERROR ARENA OK, done, 1 s
-00:58:04 ERROR ARENATEST the ground stands under 32 of 32 lift places 0.1 s after the server started
-00:58:09 ERROR ARENATEST starts
-00:58:10 ERROR ARENATEST change 1: 10 wrecks, 0 off their site, sky GoldenMorning, 1.0 s, the slowest step 64 ms, 13 MB of scripts
-00:58:13 ERROR ARENATEST change 2: 10 wrecks, 0 off their site, sky Cloudy, 3.4 s, the slowest step 929 ms, 18 MB of scripts
+00:57:03 ARENA spots with old ground: 0
+00:57:03 ARENA OK, build, 1010 s
+00:57:33 ARENA apothem: 8002
+00:57:33 ARENA map: Mechyard
+00:57:33 ARENA groups: Dressing Landmarks Layout LiftPads ModuleSlots Shafts
+00:57:33 ARENA modules: 12
+00:57:33 ARENA start wall: true
+00:57:33 ARENA small things: 89
+00:57:33 ARENA ground cover: true
+00:57:33 ARENA lids on the lifts: 32
+00:57:33 ARENA landmarks: 8250
+00:57:33 ARENA blocks in low gaps: 886
+00:57:33 ARENA backdrops: 3
+00:57:33 ARENA ways to the places: 120
+00:57:33 ARENA sky: Clear
+00:57:33 ARENA wrecks on their sites: 10
+00:57:33 ARENA sites: 10
+00:57:33 ARENA holes in the ground at 4765 spots: 0
+00:57:33 ARENA lift pads: 32
+00:57:33 ARENA dressed lift plates: 64
+00:57:33 ARENA lifts: 32
+00:57:33 ARENA lift: floor 304 wide, with its shaft 350.00390625 wide and 456 deep
+00:57:33 ARENA spots with old ground: 0
+00:57:33 ARENA OK, done, 1 s
+00:58:04 ARENATEST the ground stands under 32 of 32 lift places 0.1 s after the server started
+00:58:09 ARENATEST starts
+00:58:10 ARENATEST change 1: 10 wrecks, 0 off their site, sky GoldenMorning, 1.0 s, the slowest step 64 ms, 13 MB of scripts
+00:58:13 ARENATEST change 2: 10 wrecks, 0 off their site, sky Cloudy, 3.4 s, the slowest step 929 ms, 18 MB of scripts
 00:58:13 ERROR Asset (Image) "https://assetdelivery.roblox.com/v1/asset?id=94784702519130" load failed in Workspace.SoloYard.Arena.Dressing.LiftLids.LiftLid.LiftPlate.Texture: No asset content representation found while do_not_fallback_to_baseline is set to true.
 00:58:13 ERROR Asset (Image) "https://assetdelivery.roblox.com/v1/asset?id=106618807073055" load failed in Workspace.SoloYard.Arena.Dressing.LiftLids.LiftLid.LiftSand.Sand.Texture: No asset content representation found while do_not_fallback_to_baseline is set to true.
 00:58:13 ERROR Asset (Image) "https://assetdelivery.roblox.com/v1/asset?id=90429892415226" load failed in Workspace.SoloYard.Arena.Dressing.LiftLids.LiftLid.LiftSand.Sand.Texture: No asset content representation found while do_not_fallback_to_baseline is set to true.
-00:58:16 ERROR ARENATEST change 3: 10 wrecks, 0 off their site, sky GoldenMorning, 3.1 s, the slowest step 898 ms, 19 MB of scripts
-00:58:18 ERROR ARENATEST change 4: 10 wrecks, 0 off their site, sky Cloudy, 1.9 s, the slowest step 72 ms, 17 MB of scripts
-00:58:20 ERROR ARENATEST change 5: 10 wrecks, 0 off their site, sky Clear, 2.2 s, the slowest step 70 ms, 22 MB of scripts
-00:58:32 ERROR ARENATEST fight 10 s: 16 bots, nearest rival 1231 studs off on average, 0 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
-00:58:43 ERROR ARENATEST fight 20 s: 16 bots, nearest rival 839 studs off on average, 1 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
-00:58:53 ERROR ARENATEST fight 30 s: 14 bots, nearest rival 888 studs off on average, 3 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
-00:59:03 ERROR ARENATEST fight 40 s: 16 bots, nearest rival 588 studs off on average, 4 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
-00:59:13 ERROR ARENATEST fight 50 s: 14 bots, nearest rival 544 studs off on average, 7 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
-00:59:23 ERROR ARENATEST fight 60 s: 16 bots, nearest rival 701 studs off on average, 9 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
-00:59:33 ERROR ARENATEST fight 70 s: 16 bots, nearest rival 770 studs off on average, 11 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 2 under the ground
-00:59:33 ERROR ARENATEST   still: Bot2 at -2946, 49, -1982, UNDER the ground at 58
-00:59:33 ERROR ARENATEST   still: Bot5 at -2874, 50, -1852, UNDER the ground at 58
-00:59:43 ERROR ARENATEST fight 80 s: 15 bots, nearest rival 843 studs off on average, 13 wrecked, 1 moved under 40 studs in 10 s, 0 lie, 1 under the ground
-00:59:43 ERROR ARENATEST   still: Bot2 at -2946, 49, -1982, UNDER the ground at 58
-00:59:43 ERROR ARENATEST   still: Bot2 at -2946, -1982, nearest rival 796, touches only ground, speed 0, 9% whole
-00:59:54 ERROR ARENATEST fight 90 s: 16 bots, nearest rival 724 studs off on average, 14 wrecked, 1 moved under 40 studs in 10 s, 0 lie, 1 under the ground
-00:59:54 ERROR ARENATEST   still: Bot2 at -2946, 49, -1982, UNDER the ground at 58
-00:59:54 ERROR ARENATEST   still: Bot2 at -2946, -1982, nearest rival 634, touches only ground, speed 0, 9% whole
-01:00:04 ERROR ARENATEST fight 100 s: 15 bots, nearest rival 610 studs off on average, 16 wrecked, 1 moved under 40 studs in 10 s, 0 lie, 1 under the ground
-01:00:04 ERROR ARENATEST   still: Bot2 at -2946, 50, -1982, UNDER the ground at 58
-01:00:04 ERROR ARENATEST   still: Bot2 at -2946, -1982, nearest rival 546, touches only ground, speed 0, 6% whole
-01:00:14 ERROR ARENATEST fight 110 s: 15 bots, nearest rival 1212 studs off on average, 21 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
-01:00:24 ERROR ARENATEST fight 120 s: 16 bots, nearest rival 1058 studs off on average, 22 wrecked, 1 moved under 40 studs in 10 s, 0 lie, 0 under the ground
-01:00:24 ERROR ARENATEST   still: Bot12 at 2239, -4907, nearest rival 247, touches Quarry, speed 205, 91% whole
-01:00:34 ERROR ARENATEST fight 130 s: 16 bots, nearest rival 866 studs off on average, 25 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
-01:00:44 ERROR ARENATEST fight 140 s: 15 bots, nearest rival 711 studs off on average, 27 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
-01:00:54 ERROR ARENATEST fight 150 s: 16 bots, nearest rival 688 studs off on average, 28 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
-01:00:54 ERROR ARENATEST the fight ran 154 s, 28 wrecked, the worst bot stood still 3 of 15 times
-01:00:54 ERROR ARENATEST RESULT done, the bots fight on
-01:01:00 ERROR ARENATEST scene train_wreck_in: the mech is 92 studs tall
-01:01:00 ERROR ARENATEST scene train_wreck_in: the pilot is 5.2 studs tall
-01:01:35 ERROR ARENATEST scene pad20: the mech is 92 studs tall
-01:01:35 ERROR ARENATEST scene pad20: the pilot is 5.2 studs tall
-01:01:51 ERROR ARENATEST scene harbor_in: the mech is 92 studs tall
-01:01:51 ERROR ARENATEST scene harbor_in: the pilot is 5.2 studs tall
-01:02:07 ERROR ARENATEST scene town_in: the mech is 92 studs tall
-01:02:07 ERROR ARENATEST scene town_in: the pilot is 5.2 studs tall
-01:02:24 ERROR ARENATEST scene antennas_up: the mech is 92 studs tall
-01:02:24 ERROR ARENATEST scene antennas_up: the pilot is 5.2 studs tall
-01:02:40 ERROR ARENATEST scene crushed_cars_in: the mech is 92 studs tall
-01:02:40 ERROR ARENATEST scene crushed_cars_in: the pilot is 5.2 studs tall
-01:03:09 ERROR ARENATEST scene heap: the mech is 92 studs tall
-01:03:09 ERROR ARENATEST scene heap: the pilot is 5.2 studs tall
-01:03:25 ERROR ARENATEST scene hero: the mech is 92 studs tall
-01:03:25 ERROR ARENATEST scene hero: the pilot is 5.2 studs tall
-01:03:41 ERROR ARENATEST scene air2: the mech is 92 studs tall
-01:03:41 ERROR ARENATEST scene air2: the pilot is 5.2 studs tall
-01:04:01 ERROR ARENATEST scene quarry_in: the mech is 92 studs tall
-01:04:01 ERROR ARENATEST scene quarry_in: the pilot is 5.2 studs tall
-01:05:09 ERROR ARENATEST scene air2: the mech is 92 studs tall
-01:05:09 ERROR ARENATEST scene air2: the pilot is 5.2 studs tall
-01:05:52 ERROR ARENATEST scene quarry_in: the mech is 92 studs tall
-01:05:52 ERROR ARENATEST scene quarry_in: the pilot is 5.2 studs tall
-01:06:09 ERROR ARENATEST scene pad20: the mech is 92 studs tall
-01:06:09 ERROR ARENATEST scene pad20: the pilot is 5.2 studs tall
-01:06:28 ERROR ARENATEST scene town_in: the mech is 92 studs tall
-01:06:28 ERROR ARENATEST scene town_in: the pilot is 5.2 studs tall
-01:06:47 ERROR ARENATEST scene quarry_in: the mech is 92 studs tall
-01:06:47 ERROR ARENATEST scene quarry_in: the pilot is 5.2 studs tall
-01:07:18 ERROR ARENATEST scene pad20: the mech is 92 studs tall
-01:07:18 ERROR ARENATEST scene pad20: the pilot is 5.2 studs tall
-01:08:10 ERROR ARENATEST scene hero: the mech is 92 studs tall
-01:08:10 ERROR ARENATEST scene hero: the pilot is 5.2 studs tall
-01:11:17 ERROR ARENATEST the crusher walked for 6 s
-01:11:19 ERROR ARENATEST crushed: 98 parts are flat, 10 fell over: 1 house3_old, 10 house2, 10 pole, 10 yard2, 12 garden, 12 sedan, 2 house2_old, 2 yard2_old, 2 yard_old, 3 barn_old, 3 bus, 4 van, 4 yard, 4 yard3_old, 6 fence, 6 house3, 8 yard3, 9 barn
-01:11:52 ERROR ARENATEST the ground stands under 32 of 32 lift places 0.1 s after the server started
-01:11:57 ERROR ARENATEST starts
-01:11:58 ERROR ARENATEST change 1: 10 wrecks, 0 off their site, sky GoldenMorning, 1.4 s, the slowest step 108 ms, 13 MB of scripts
-01:11:59 ERROR ARENATEST change 2: 10 wrecks, 0 off their site, sky Cloudy, 1.2 s, the slowest step 47 ms, 18 MB of scripts
-01:12:01 ERROR ARENATEST change 3: 10 wrecks, 0 off their site, sky Clear, 1.6 s, the slowest step 77 ms, 20 MB of scripts
-01:12:16 ERROR ARENATEST far out: small mech at x = 0: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 795 studs, height jumps 0.000 in one step at most, ends 51 over the plate
-01:12:16 ERROR ARENATEST far out: giant mech at x = 0: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 131 studs, height jumps 0.000 in one step at most, ends 51 over the plate
-01:12:16 ERROR ARENATEST far out: small mech at x = 24200: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 795 studs, height jumps 0.000 in one step at most, ends 51 over the plate
-01:12:16 ERROR ARENATEST far out: giant mech at x = 24200: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 131 studs, height jumps 0.000 in one step at most, ends 51 over the plate
-01:12:17 ERROR ARENATEST 15 small mechs start, speed 139, size 80 x 110 x 58
-01:12:18 ERROR ARENATEST small: 15 of 15 still drive after 1 s
-01:12:38 ERROR ARENATEST small: 12 of 15 still drive after 21 s
-01:12:58 ERROR ARENATEST small: 10 of 15 still drive after 41 s
-01:13:19 ERROR ARENATEST small: 9 of 15 still drive after 61 s
-01:13:39 ERROR ARENATEST small: 7 of 15 still drive after 82 s
-01:13:46 ERROR ARENATEST PASS small tour 1: 12619 studs in 85 s, stuck 0, fell 0, leans 0 at most, middle at least 50 over the ground
-01:13:46 ERROR ARENATEST PASS small tour 1: 2767 studs in 21 s, stuck 0, fell 0, leans 0 at most, middle at least 50 over the ground
-01:13:46 ERROR ARENATEST PASS small tour 2: 12559 studs in 88 s, stuck 0, fell 0, leans 8 at most, middle at least 50 over the ground
-01:13:46 ERROR ARENATEST PASS small tour 2: 7387 studs in 53 s, stuck 0, fell 0, leans 3 at most, middle at least 50 over the ground
-01:13:46 ERROR ARENATEST PASS small tour 3: 12511 studs in 88 s, stuck 0, fell 0, leans 0 at most, middle at least 49 over the ground
-01:13:46 ERROR ARENATEST PASS small tour 3: 791 studs in 5 s, stuck 0, fell 0, leans 0 at most, middle at least 50 over the ground
-01:13:46 ERROR ARENATEST PASS small tour 4: 12537 studs in 87 s, stuck 0, fell 0, leans 0 at most, middle at least 50 over the ground
-01:13:46 ERROR ARENATEST PASS small tour 4: 3889 studs in 26 s, stuck 0, fell 0, leans 5 at most, middle at least 49 over the ground
-01:13:46 ERROR ARENATEST PASS small tour 5: 12576 studs in 87 s, stuck 0, fell 0, leans 0 at most, middle at least 50 over the ground
-01:13:46 ERROR ARENATEST PASS small tour 5: 10922 studs in 77 s, stuck 0, fell 0, leans 12 at most, middle at least 49 over the ground
-01:13:46 ERROR ARENATEST PASS small tour 6: 12548 studs in 86 s, stuck 0, fell 0, leans 1 at most, middle at least 50 over the ground
-01:13:46 ERROR ARENATEST PASS small tour 6: 2356 studs in 15 s, stuck 0, fell 0, leans 1 at most, middle at least 50 over the ground
-01:13:46 ERROR ARENATEST PASS small tour 7: 11353 studs in 80 s, stuck 0, fell 0, leans 8 at most, middle at least 50 over the ground
-01:13:46 ERROR ARENATEST PASS small tour 8: 12529 studs in 88 s, stuck 0, fell 0, leans 0 at most, middle at least 50 over the ground
-01:13:46 ERROR ARENATEST PASS small tour 8: 1745 studs in 13 s, stuck 0, fell 0, leans 3 at most, middle at least 48 over the ground
-01:13:47 ERROR ARENATEST 16 giant mechs start, speed 22, size 304 x 330 x 80
-01:13:47 ERROR ARENATEST giant: 16 of 16 still drive after 1 s
-01:14:08 ERROR ARENATEST giant: 16 of 16 still drive after 21 s
-01:14:28 ERROR ARENATEST giant: 16 of 16 still drive after 41 s
-01:14:49 ERROR ARENATEST giant: 16 of 16 still drive after 62 s
-01:15:09 ERROR ARENATEST giant: 15 of 16 still drive after 82 s
-01:15:29 ERROR ARENATEST giant: 15 of 16 still drive after 103 s
-01:15:50 ERROR ARENATEST giant: 15 of 16 still drive after 123 s
-01:16:03 ERROR ARENATEST STUCK giant tour 9 at -685, 141, 3571, step 22 of 45, leans 21, touches: Boulder6
-01:16:10 ERROR ARENATEST giant: 15 of 16 still drive after 143 s
-01:16:11 ERROR ARENATEST MET another giant tour 15 at 236, 64, -4758, step 25 of 92, leans 0, touches: Testgiant
-01:16:11 ERROR ARENATEST MET another giant tour 16 at 200, 63, -4855, step 26 of 95, leans 0, touches: only ground
-01:16:30 ERROR ARENATEST giant: 14 of 16 still drive after 163 s
-01:16:51 ERROR ARENATEST giant: 14 of 16 still drive after 184 s
-01:17:02 ERROR ARENATEST MET another giant tour 14 at 5855, 140, -115, step 34 of 93, leans 1, touches: Testgiant
-01:17:03 ERROR ARENATEST STUCK giant tour 13 at 5798, 177, 110, step 31 of 93, leans 0, touches: only ground
-01:17:11 ERROR ARENATEST giant: 14 of 16 still drive after 204 s
-01:17:31 ERROR ARENATEST giant: 12 of 16 still drive after 224 s
-01:17:52 ERROR ARENATEST giant: 12 of 16 still drive after 245 s
-01:18:12 ERROR ARENATEST giant: 11 of 16 still drive after 265 s
-01:18:32 ERROR ARENATEST giant: 10 of 16 still drive after 285 s
-01:18:53 ERROR ARENATEST giant: 10 of 16 still drive after 306 s
-01:19:13 ERROR ARENATEST giant: 10 of 16 still drive after 326 s
-01:19:33 ERROR ARENATEST giant: 10 of 16 still drive after 347 s
-01:19:54 ERROR ARENATEST giant: 10 of 16 still drive after 367 s
-01:20:14 ERROR ARENATEST giant: 10 of 16 still drive after 387 s
-01:20:35 ERROR ARENATEST giant: 10 of 16 still drive after 408 s
-01:20:55 ERROR ARENATEST giant: 10 of 16 still drive after 428 s
-01:20:57 ERROR ARENATEST STUCK giant tour 10 at -778, 141, 3440, step 70 of 93, leans 0, touches: Boulder6
-01:21:15 ERROR ARENATEST giant: 10 of 16 still drive after 448 s
-01:21:36 ERROR ARENATEST giant: 10 of 16 still drive after 469 s
-01:21:56 ERROR ARENATEST giant: 10 of 16 still drive after 489 s
-01:22:16 ERROR ARENATEST giant: 10 of 16 still drive after 510 s
-01:22:37 ERROR ARENATEST giant: 10 of 16 still drive after 530 s
-01:22:57 ERROR ARENATEST giant: 4 of 16 still drive after 550 s
-01:23:18 ERROR ARENATEST giant: 1 of 16 still drive after 571 s
-01:23:20 ERROR ARENATEST PASS giant tour 9: 12640 studs in 554 s, stuck 0, fell 0, leans 0 at most, middle at least 50 over the ground
-01:23:20 ERROR ARENATEST FAIL giant tour 9: 5843 studs in 259 s, stuck 1, fell 0, leans 28 at most, middle at least 50 over the ground
-01:23:20 ERROR ARENATEST FAIL giant tour 10: 12540 studs in 546 s, stuck 1, fell 0, leans 2 at most, middle at least 50 over the ground
-01:23:20 ERROR ARENATEST PASS giant tour 10: 12536 studs in 564 s, stuck 0, fell 0, leans 0 at most, middle at least 50 over the ground
-01:23:20 ERROR ARENATEST PASS giant tour 10: 1420 studs in 67 s, stuck 0, fell 0, leans 5 at most, middle at least 51 over the ground
-01:23:20 ERROR ARENATEST PASS giant tour 11: 12504 studs in 562 s, stuck 0, fell 0, leans 3 at most, middle at least 50 over the ground
-01:23:20 ERROR ARENATEST PASS giant tour 11: 4632 studs in 208 s, stuck 0, fell 0, leans 0 at most, middle at least 50 over the ground
-01:23:20 ERROR ARENATEST PASS giant tour 12: 12611 studs in 572 s, stuck 0, fell 0, leans 6 at most, middle at least 50 over the ground
-01:23:20 ERROR ARENATEST PASS giant tour 12: 3597 studs in 159 s, stuck 0, fell 0, leans 7 at most, middle at least 52 over the ground
-01:23:20 ERROR ARENATEST FAIL giant tour 13: 12577 studs in 543 s, stuck 1, fell 0, leans 7 at most, middle at least 50 over the ground
-01:23:20 ERROR ARENATEST PASS giant tour 13: 11761 studs in 535 s, stuck 0, fell 0, leans 1 at most, middle at least 50 over the ground
-01:23:20 ERROR ARENATEST PASS giant tour 14: 12540 studs in 537 s, stuck 0, fell 0, leans 1 at most, middle at least 50 over the ground
-01:23:20 ERROR ARENATEST PASS giant tour 14: 4646 studs in 206 s, stuck 0, fell 0, leans 11 at most, middle at least 51 over the ground
-01:23:20 ERROR ARENATEST PASS giant tour 15: 12062 studs in 533 s, stuck 0, fell 0, leans 3 at most, middle at least 50 over the ground
-01:23:20 ERROR ARENATEST PASS giant tour 16: 12521 studs in 539 s, stuck 0, fell 0, leans 1 at most, middle at least 50 over the ground
-01:23:20 ERROR ARENATEST PASS giant tour 16: 5953 studs in 277 s, stuck 0, fell 0, leans 0 at most, middle at least 50 over the ground
-01:23:31 ERROR ARENATEST fight 10 s: 16 bots, nearest rival 1201 studs off on average, 0 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
-01:23:41 ERROR ARENATEST fight 20 s: 16 bots, nearest rival 1098 studs off on average, 1 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
-01:23:52 ERROR ARENATEST fight 30 s: 15 bots, nearest rival 1069 studs off on average, 4 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
-01:24:02 ERROR ARENATEST fight 40 s: 15 bots, nearest rival 673 studs off on average, 5 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
-01:24:12 ERROR ARENATEST fight 50 s: 15 bots, nearest rival 697 studs off on average, 7 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
-01:24:22 ERROR ARENATEST fight 60 s: 15 bots, nearest rival 684 studs off on average, 10 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
-01:24:32 ERROR ARENATEST fight 70 s: 15 bots, nearest rival 945 studs off on average, 12 wrecked, 1 moved under 40 studs in 10 s, 0 lie, 0 under the ground
-01:24:32 ERROR ARENATEST   still: Bot4 at -1988, 5751, nearest rival 552, touches GiantLeg, Fillers, speed 220, 97% whole
-01:24:42 ERROR ARENATEST fight 80 s: 16 bots, nearest rival 999 studs off on average, 14 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
-01:24:52 ERROR ARENATEST fight 90 s: 15 bots, nearest rival 849 studs off on average, 16 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
-01:25:02 ERROR ARENATEST fight 100 s: 16 bots, nearest rival 663 studs off on average, 17 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
-01:25:12 ERROR ARENATEST fight 110 s: 14 bots, nearest rival 780 studs off on average, 21 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
-01:25:22 ERROR ARENATEST fight 120 s: 15 bots, nearest rival 1268 studs off on average, 23 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
-01:25:33 ERROR ARENATEST fight 130 s: 14 bots, nearest rival 1330 studs off on average, 25 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
-01:25:43 ERROR ARENATEST fight 140 s: 15 bots, nearest rival 995 studs off on average, 26 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
-01:25:53 ERROR ARENATEST fight 150 s: 16 bots, nearest rival 456 studs off on average, 27 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
-01:25:53 ERROR ARENATEST the fight ran 152 s, 27 wrecked, the worst bot stood still 1 of 15 times
-01:25:53 ERROR ARENATEST RESULT done, the bots fight on
-01:26:30 ERROR ARENATEST scene pad20: the mech is 92 studs tall
-01:26:30 ERROR ARENATEST scene pad20: the pilot is 5.2 studs tall
-01:27:33 ERROR ARENATEST scene pad3: the mech is 92 studs tall
-01:27:33 ERROR ARENATEST scene pad3: the pilot is 5.2 studs tall
-01:27:49 ERROR ARENATEST scene pad12: the mech is 92 studs tall
-01:27:49 ERROR ARENATEST scene pad12: the pilot is 5.2 studs tall
-01:28:05 ERROR ARENATEST scene pad27: the mech is 92 studs tall
-01:28:05 ERROR ARENATEST scene pad27: the pilot is 5.2 studs tall
-01:28:45 ERROR ARENAFOOT 24 of 30 mesas have a foot now
-01:28:45 ERROR ARENACARS 206 meshes of cars without a shadow, 16 of sheet metal in 0.243137, 0.2, 0.160784
-01:29:28 ERROR ARENATEST the ground stands under 32 of 32 lift places 0.1 s after the server started
-01:29:33 ERROR ARENATEST starts
-01:29:34 ERROR ARENATEST change 1: 10 wrecks, 0 off their site, sky Cloudy, 1.2 s, the slowest step 152 ms, 13 MB of scripts
-01:29:35 ERROR ARENATEST change 2: 10 wrecks, 0 off their site, sky GoldenMorning, 1.1 s, the slowest step 37 ms, 17 MB of scripts
-01:29:37 ERROR ARENATEST change 3: 10 wrecks, 0 off their site, sky Cloudy, 1.5 s, the slowest step 46 ms, 22 MB of scripts
-01:29:39 ERROR ARENATEST change 4: 10 wrecks, 0 off their site, sky GoldenMorning, 1.8 s, the slowest step 56 ms, 20 MB of scripts
-01:29:41 ERROR ARENATEST change 5: 10 wrecks, 0 off their site, sky Clear, 2.3 s, the slowest step 68 ms, 17 MB of scripts
-01:29:44 ERROR ARENATEST scene air2: the mech is 92 studs tall
-01:29:44 ERROR ARENATEST scene air2: the pilot is 5.2 studs tall
-01:29:56 ERROR ARENATEST far out: small mech at x = 0: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 558 studs, height jumps 0.000 in one step at most, ends 51 over the plate
-01:29:56 ERROR ARENATEST far out: giant mech at x = 0: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 94 studs, height jumps 0.000 in one step at most, ends 51 over the plate
-01:29:56 ERROR ARENATEST far out: small mech at x = 24200: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 558 studs, height jumps 0.000 in one step at most, ends 51 over the plate
-01:29:56 ERROR ARENATEST far out: giant mech at x = 24200: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 94 studs, height jumps 0.000 in one step at most, ends 51 over the plate
-01:29:57 ERROR ARENATEST 15 small mechs start, speed 139, size 80 x 110 x 58
-01:29:58 ERROR ARENATEST small: 15 of 15 still drive after 1 s
-01:30:03 ERROR ARENATEST STUCK small tour 3 at 4015, 823, 2573, step 3 of 7, leans 0, touches: Harbor
-01:30:09 ERROR ARENATEST STUCK small tour 4 at 2491, 425, -222, step 3 of 33, leans 0, touches: Antennas
-01:30:15 ERROR ARENATEST STUCK small tour 6 at 1960, -400, -4520, step 15 of 19, leans 0, touches: TrainWreck
-01:30:18 ERROR ARENATEST small: 12 of 15 still drive after 21 s
-01:30:21 ERROR ARENATEST STUCK small tour 1 at 1339, 550, 4977, step 20 of 24, leans 0, touches: ContainerYard
-01:30:28 ERROR ARENATEST scene town_in: the mech is 92 studs tall
-01:30:28 ERROR ARENATEST scene town_in: the pilot is 5.2 studs tall
-01:30:38 ERROR ARENATEST small: 11 of 15 still drive after 41 s
-01:30:53 ERROR ARENATEST STUCK small tour 2 at -3438, 425, 290, step 46 of 51, leans 0, touches: BuildingSite
-01:30:54 ERROR ARENATEST scene antennas_up: the mech is 92 studs tall
-01:30:54 ERROR ARENATEST scene antennas_up: the pilot is 5.2 studs tall
-01:30:58 ERROR ARENATEST small: 9 of 15 still drive after 61 s
-01:31:19 ERROR ARENATEST small: 9 of 15 still drive after 82 s
-01:31:21 ERROR ARENATEST STUCK small tour 1 at -2120, 125, 4200, step 82 of 95, leans 0, touches: PowerPlant
-01:31:24 ERROR ARENATEST STUCK small tour 7 at -1630, 800, -4782, step 88 of 89, leans 0, touches: CrushedCars
-01:31:32 ERROR ARENATEST STUCK small tour 4 at 2494, 425, -250, step 92 of 92, leans 0, touches: Antennas
-01:31:33 ERROR ARENATEST scene crushed_cars_in: the mech is 92 studs tall
-01:31:33 ERROR ARENATEST scene crushed_cars_in: the pilot is 5.2 studs tall
-01:31:38 ERROR ARENATEST STUCK small tour 1 at -1542, 124, 5001, step 91 of 95, leans 0, touches: Harbor
-01:31:39 ERROR ARENATEST small: 1 of 15 still drive after 102 s
-01:31:40 ERROR ARENATEST FAIL small tour 1: 12619 studs in 100 s, stuck 2, fell 0, leans 21 at most, middle at least 50 over the ground
-01:31:40 ERROR ARENATEST FAIL small tour 1: 2767 studs in 24 s, stuck 1, fell 0, leans 4 at most, middle at least 50 over the ground
-01:31:40 ERROR ARENATEST PASS small tour 2: 12559 studs in 88 s, stuck 0, fell 0, leans 3 at most, middle at least 50 over the ground
-01:31:40 ERROR ARENATEST FAIL small tour 2: 7387 studs in 56 s, stuck 1, fell 0, leans 7 at most, middle at least 49 over the ground
-01:31:40 ERROR ARENATEST PASS small tour 3: 12511 studs in 90 s, stuck 0, fell 0, leans 7 at most, middle at least 50 over the ground
-01:31:40 ERROR ARENATEST FAIL small tour 3: 791 studs in 7 s, stuck 1, fell 0, leans 2 at most, middle at least 50 over the ground
-01:31:40 ERROR ARENATEST FAIL small tour 4: 12537 studs in 94 s, stuck 1, fell 1, leans 112 at most, middle at least 6 over the ground
-01:31:40 ERROR ARENATEST FAIL small tour 4: 3889 studs in 50 s, stuck 1, fell 0, leans 7 at most, middle at least 14 over the ground
-01:31:40 ERROR ARENATEST PASS small tour 5: 12576 studs in 87 s, stuck 0, fell 0, leans 0 at most, middle at least 50 over the ground
-01:31:40 ERROR ARENATEST PASS small tour 5: 10922 studs in 80 s, stuck 0, fell 0, leans 17 at most, middle at least 49 over the ground
-01:31:40 ERROR ARENATEST PASS small tour 6: 12548 studs in 86 s, stuck 0, fell 0, leans 1 at most, middle at least 50 over the ground
-01:31:40 ERROR ARENATEST FAIL small tour 6: 2356 studs in 17 s, stuck 1, fell 0, leans 5 at most, middle at least 50 over the ground
-01:31:40 ERROR ARENATEST FAIL small tour 7: 11353 studs in 84 s, stuck 1, fell 0, leans 10 at most, middle at least 50 over the ground
-01:31:40 ERROR ARENATEST PASS small tour 8: 12529 studs in 88 s, stuck 0, fell 0, leans 0 at most, middle at least 50 over the ground
-01:31:40 ERROR ARENATEST PASS small tour 8: 1745 studs in 13 s, stuck 0, fell 0, leans 6 at most, middle at least 49 over the ground
-01:31:42 ERROR ARENATEST 16 giant mechs start, speed 22, size 304 x 330 x 80
-01:31:42 ERROR ARENATEST giant: 16 of 16 still drive after 1 s
-01:32:03 ERROR ARENATEST giant: 16 of 16 still drive after 21 s
-01:32:12 ERROR ARENATEST scene heap: the mech is 92 studs tall
-01:32:12 ERROR ARENATEST scene heap: the pilot is 5.2 studs tall
-01:32:23 ERROR ARENATEST giant: 16 of 16 still drive after 41 s
-01:32:43 ERROR ARENATEST giant: 16 of 16 still drive after 62 s
-01:33:04 ERROR ARENATEST giant: 15 of 16 still drive after 82 s
-01:33:05 ERROR ARENATEST scene crushed_cars_in: the mech is 92 studs tall
-01:33:05 ERROR ARENATEST scene crushed_cars_in: the pilot is 5.2 studs tall
-01:33:24 ERROR ARENATEST giant: 15 of 16 still drive after 102 s
-01:33:44 ERROR ARENATEST giant: 15 of 16 still drive after 123 s
-01:34:01 ERROR ARENACARS template 162 meshes of cars without a shadow, 12 of sheet metal in 0.243137, 0.2, 0.160784
-01:34:18 ERROR ARENATEST the ground stands under 32 of 32 lift places 0.1 s after the server started
-01:34:23 ERROR ARENATEST starts
-01:34:25 ERROR ARENATEST change 1: 10 wrecks, 0 off their site, sky Cloudy, 1.1 s, the slowest step 67 ms, 13 MB of scripts
-01:34:26 ERROR ARENATEST change 2: 10 wrecks, 0 off their site, sky Clear, 1.1 s, the slowest step 33 ms, 18 MB of scripts
-01:34:34 ERROR ARENATEST scene crushed_cars_in: the mech is 92 studs tall
-01:34:34 ERROR ARENATEST scene crushed_cars_in: the pilot is 5.2 studs tall
-01:34:41 ERROR ARENATEST far out: small mech at x = 0: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 718 studs, height jumps 0.000 in one step at most, ends 51 over the plate
-01:34:41 ERROR ARENATEST far out: giant mech at x = 0: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 119 studs, height jumps 0.000 in one step at most, ends 51 over the plate
-01:34:41 ERROR ARENATEST far out: small mech at x = 24200: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 718 studs, height jumps 0.000 in one step at most, ends 51 over the plate
-01:34:41 ERROR ARENATEST far out: giant mech at x = 24200: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 119 studs, height jumps 0.000 in one step at most, ends 51 over the plate
-01:34:42 ERROR ARENATEST 15 small mechs start, speed 139, size 80 x 110 x 58
-01:34:42 ERROR ARENATEST small: 15 of 15 still drive after 1 s
-01:34:52 ERROR ARENATEST STUCK small tour 4 at 2960, 425, -220, step 10 of 33, leans 1, touches: TrainWreck
-01:34:58 ERROR ARENATEST STUCK small tour 8 at -4821, 800, -1793, step 10 of 14, leans 0, touches: PowerPlant
-01:35:02 ERROR ARENATEST STUCK small tour 5 at 4758, 548, -2880, step 16 of 78, leans 0, touches: CrushedCars
-01:35:02 ERROR ARENATEST small: 12 of 15 still drive after 21 s
-01:35:08 ERROR ARENATEST STUCK small tour 5 at 5147, 550, -2504, step 20 of 78, leans 0, touches: CrushedCars
-01:35:13 ERROR ARENATEST STUCK small tour 2 at -5059, 550, 2584, step 25 of 51, leans 0, touches: ContainerYard
-01:35:14 ERROR ARENATEST STUCK small tour 5 at 5128, 550, -2341, step 24 of 78, leans 0, touches: CrushedCars
-01:35:19 ERROR ARENATEST LOST small tour 5 at step 28 of 78
-01:35:23 ERROR ARENATEST small: 9 of 15 still drive after 41 s
-01:35:43 ERROR ARENATEST small: 8 of 15 still drive after 61 s
-01:35:59 ERROR ARENATEST STUCK small tour 1 at -2180, 125, 4108, step 81 of 95, leans 0, touches: Harbor
-01:36:04 ERROR ARENATEST small: 8 of 15 still drive after 82 s
-01:36:09 ERROR ARENATEST STUCK small tour 1 at -1564, 134, 4824, step 90 of 95, leans 0, touches: Harbor
-01:36:42 ERROR ARENATEST the ground stands under 32 of 32 lift places 0.1 s after the server started
-01:36:47 ERROR ARENATEST starts
-01:36:48 ERROR ARENATEST change 1: 10 wrecks, 0 off their site, sky Cloudy, 1.1 s, the slowest step 65 ms, 13 MB of scripts
-01:36:49 ERROR ARENATEST change 2: 10 wrecks, 0 off their site, sky GoldenMorning, 1.1 s, the slowest step 38 ms, 18 MB of scripts
-01:36:51 ERROR ARENATEST change 3: 10 wrecks, 0 off their site, sky Clear, 1.5 s, the slowest step 50 ms, 20 MB of scripts
-01:37:02 ERROR ARENATEST fight 10 s: 16 bots, nearest rival 1274 studs off on average, 0 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
-01:37:12 ERROR ARENATEST fight 20 s: 16 bots, nearest rival 1136 studs off on average, 1 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
-01:37:23 ERROR ARENATEST fight 30 s: 16 bots, nearest rival 1148 studs off on average, 5 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
-01:37:33 ERROR ARENATEST fight 40 s: 14 bots, nearest rival 1240 studs off on average, 8 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
-01:37:43 ERROR ARENATEST fight 50 s: 16 bots, nearest rival 846 studs off on average, 9 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
-01:37:53 ERROR ARENATEST fight 60 s: 16 bots, nearest rival 1071 studs off on average, 11 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 1 under the ground
-01:37:53 ERROR ARENATEST   still: Bot13 at 4563, 46, -167, UNDER the ground at 50
-01:38:03 ERROR ARENATEST fight 70 s: 15 bots, nearest rival 989 studs off on average, 13 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
-01:38:13 ERROR ARENATEST fight 80 s: 15 bots, nearest rival 824 studs off on average, 16 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
-01:38:23 ERROR ARENATEST fight 90 s: 15 bots, nearest rival 842 studs off on average, 18 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
-01:38:33 ERROR ARENATEST fight 100 s: 15 bots, nearest rival 805 studs off on average, 20 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
-01:38:43 ERROR ARENATEST fight 110 s: 16 bots, nearest rival 518 studs off on average, 22 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
-01:38:53 ERROR ARENATEST fight 120 s: 16 bots, nearest rival 481 studs off on average, 24 wrecked, 1 moved under 40 studs in 10 s, 0 lie, 0 under the ground
-01:38:53 ERROR ARENATEST   still: Bot5 at -6026, 1385, nearest rival 2039, touches FaceWide, FaceSteps, FaceBank, FaceTall, speed 0, 15% whole
-01:39:03 ERROR ARENATEST fight 130 s: 13 bots, nearest rival 830 studs off on average, 30 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
-01:39:14 ERROR ARENATEST fight 140 s: 16 bots, nearest rival 867 studs off on average, 31 wrecked, 0 moved under 40 studs in 10 s, 1 lie, 0 under the ground
-01:39:24 ERROR ARENATEST fight 150 s: 15 bots, nearest rival 1198 studs off on average, 34 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
-01:39:24 ERROR ARENATEST the fight ran 153 s, 34 wrecked, the worst bot stood still 1 of 15 times
-01:39:24 ERROR ARENATEST RESULT done, the bots fight on
-01:42:27 ERROR ARENATEST SPEED Bot1, everything, 1: 53 FPS, frame 18.9 ms, slowest 1% 43.6 ms, render CPU 0, GPU 0, 623 draws, 1342k triangles, quality Automatic
-01:42:32 ERROR ARENATEST SPEED Bot1, no wrecks, 1: 55 FPS, frame 18.2 ms, slowest 1% 47.6 ms, render CPU 0, GPU 0, 567 draws, 518k triangles, quality Automatic
-01:42:37 ERROR ARENATEST SPEED Bot1, no small things, 1: 59 FPS, frame 16.9 ms, slowest 1% 29.5 ms, render CPU 0, GPU 0, 678 draws, 1114k triangles, quality Automatic
-01:42:42 ERROR ARENATEST SPEED Bot1, no mechs, 1: 60 FPS, frame 16.7 ms, slowest 1% 19.4 ms, render CPU 0, GPU 0, 1263 draws, 6178k triangles, quality Automatic
-01:42:47 ERROR ARENATEST SPEED Bot1, everything, 2: 60 FPS, frame 16.7 ms, slowest 1% 29.6 ms, render CPU 0, GPU 0, 1346 draws, 5669k triangles, quality Automatic
-01:42:52 ERROR ARENATEST SPEED Bot1, no wrecks, 2: 60 FPS, frame 16.7 ms, slowest 1% 20.3 ms, render CPU 0, GPU 0, 792 draws, 688k triangles, quality Automatic
-01:42:57 ERROR ARENATEST SPEED Bot1, no small things, 2: 60 FPS, frame 16.7 ms, slowest 1% 20.3 ms, render CPU 0, GPU 0, 1274 draws, 5695k triangles, quality Automatic
-01:43:02 ERROR ARENATEST SPEED Bot1, no mechs, 2: 60 FPS, frame 16.7 ms, slowest 1% 20.3 ms, render CPU 0, GPU 0, 1303 draws, 5640k triangles, quality Automatic
-01:43:07 ERROR ARENATEST SPEED Bot1, everything, 3: 60 FPS, frame 16.7 ms, slowest 1% 18.7 ms, render CPU 0, GPU 0, 1345 draws, 5703k triangles, quality Automatic
-01:43:12 ERROR ARENATEST SPEED Bot1, no wrecks, 3: 60 FPS, frame 16.7 ms, slowest 1% 18.9 ms, render CPU 0, GPU 0, 811 draws, 690k triangles, quality Automatic
-01:43:17 ERROR ARENATEST SPEED Bot1, no small things, 3: 60 FPS, frame 16.7 ms, slowest 1% 19.2 ms, render CPU 0, GPU 0, 1221 draws, 5581k triangles, quality Automatic
-01:43:22 ERROR ARENATEST SPEED Bot1, no mechs, 3: 60 FPS, frame 16.7 ms, slowest 1% 18.3 ms, render CPU 0, GPU 0, 1293 draws, 5611k triangles, quality Automatic
-01:43:30 ERROR ARENATEST SPEED look:near, everything, 1: 39 FPS, frame 25.4 ms, slowest 1% 112.6 ms, render CPU 0, GPU 0, 1371 draws, 6083k triangles, quality Automatic
-01:43:35 ERROR ARENATEST SPEED look:near, no wrecks, 1: 50 FPS, frame 20.1 ms, slowest 1% 102.2 ms, render CPU 0, GPU 0, 913 draws, 767k triangles, quality Automatic
-01:43:40 ERROR ARENATEST SPEED look:near, no small things, 1: 60 FPS, frame 16.7 ms, slowest 1% 24.1 ms, render CPU 0, GPU 0, 1400 draws, 6241k triangles, quality Automatic
-01:43:45 ERROR ARENATEST SPEED look:near, no mechs, 1: 60 FPS, frame 16.6 ms, slowest 1% 24.2 ms, render CPU 0, GPU 0, 1405 draws, 6237k triangles, quality Automatic
-01:43:50 ERROR ARENATEST SPEED look:near, everything, 2: 60 FPS, frame 16.7 ms, slowest 1% 20.1 ms, render CPU 0, GPU 0, 1406 draws, 6237k triangles, quality Automatic
-01:43:55 ERROR ARENATEST SPEED look:near, no wrecks, 2: 60 FPS, frame 16.7 ms, slowest 1% 18.6 ms, render CPU 0, GPU 0, 842 draws, 592k triangles, quality Automatic
-01:44:00 ERROR ARENATEST SPEED look:near, no small things, 2: 60 FPS, frame 16.7 ms, slowest 1% 18.8 ms, render CPU 0, GPU 0, 1388 draws, 6231k triangles, quality Automatic
-01:44:05 ERROR ARENATEST SPEED look:near, no mechs, 2: 60 FPS, frame 16.7 ms, slowest 1% 19.3 ms, render CPU 0, GPU 0, 1412 draws, 6240k triangles, quality Automatic
-01:44:10 ERROR ARENATEST SPEED look:near, everything, 3: 60 FPS, frame 16.7 ms, slowest 1% 18.6 ms, render CPU 0, GPU 0, 1414 draws, 6243k triangles, quality Automatic
-01:44:15 ERROR ARENATEST SPEED look:near, no wrecks, 3: 60 FPS, frame 16.7 ms, slowest 1% 19.9 ms, render CPU 0, GPU 0, 842 draws, 592k triangles, quality Automatic
-01:44:20 ERROR ARENATEST SPEED look:near, no small things, 3: 60 FPS, frame 16.7 ms, slowest 1% 21.3 ms, render CPU 0, GPU 0, 1387 draws, 6231k triangles, quality Automatic
-01:44:25 ERROR ARENATEST SPEED look:near, no mechs, 3: 60 FPS, frame 16.7 ms, slowest 1% 18.3 ms, render CPU 0, GPU 0, 1405 draws, 6237k triangles, quality Automatic
-01:44:33 ERROR ARENATEST SPEED look:pad20, everything, 1: 57 FPS, frame 17.6 ms, slowest 1% 38 ms, render CPU 0, GPU 0, 1288 draws, 4716k triangles, quality Automatic
-01:44:38 ERROR ARENATEST SPEED look:pad20, no wrecks, 1: 55 FPS, frame 18.1 ms, slowest 1% 43.8 ms, render CPU 0, GPU 0, 945 draws, 874k triangles, quality Automatic
-01:44:43 ERROR ARENATEST SPEED look:pad20, no small things, 1: 60 FPS, frame 16.7 ms, slowest 1% 26.9 ms, render CPU 0, GPU 0, 1300 draws, 4858k triangles, quality Automatic
-01:44:48 ERROR ARENATEST SPEED look:pad20, no mechs, 1: 60 FPS, frame 16.7 ms, slowest 1% 19.2 ms, render CPU 0, GPU 0, 1315 draws, 4856k triangles, quality Automatic
-01:44:53 ERROR ARENATEST SPEED look:pad20, everything, 2: 60 FPS, frame 16.7 ms, slowest 1% 19.3 ms, render CPU 0, GPU 0, 1317 draws, 4864k triangles, quality Automatic
-01:44:58 ERROR ARENATEST SPEED look:pad20, no wrecks, 2: 60 FPS, frame 16.7 ms, slowest 1% 18.6 ms, render CPU 0, GPU 0, 902 draws, 751k triangles, quality Automatic
-01:45:03 ERROR ARENATEST SPEED look:pad20, no small things, 2: 60 FPS, frame 16.7 ms, slowest 1% 19.9 ms, render CPU 0, GPU 0, 1306 draws, 4863k triangles, quality Automatic
-01:45:08 ERROR ARENATEST SPEED look:pad20, no mechs, 2: 60 FPS, frame 16.7 ms, slowest 1% 17.8 ms, render CPU 0, GPU 0, 1299 draws, 4827k triangles, quality Automatic
-01:45:13 ERROR ARENATEST SPEED look:pad20, everything, 3: 60 FPS, frame 16.7 ms, slowest 1% 19.1 ms, render CPU 0, GPU 0, 1314 draws, 4849k triangles, quality Automatic
-01:45:18 ERROR ARENATEST SPEED look:pad20, no wrecks, 3: 60 FPS, frame 16.7 ms, slowest 1% 19.1 ms, render CPU 0, GPU 0, 915 draws, 770k triangles, quality Automatic
-01:45:23 ERROR ARENATEST SPEED look:pad20, no small things, 3: 60 FPS, frame 16.7 ms, slowest 1% 20.2 ms, render CPU 0, GPU 0, 1335 draws, 4906k triangles, quality Automatic
-01:45:28 ERROR ARENATEST SPEED look:pad20, no mechs, 3: 60 FPS, frame 16.7 ms, slowest 1% 18.6 ms, render CPU 0, GPU 0, 1300 draws, 4836k triangles, quality Automatic
-01:45:36 ERROR ARENATEST SPEED look:heap, everything, 1: 60 FPS, frame 16.6 ms, slowest 1% 25.9 ms, render CPU 0, GPU 0, 702 draws, 1508k triangles, quality Automatic
-01:45:41 ERROR ARENATEST SPEED look:heap, no wrecks, 1: 60 FPS, frame 16.7 ms, slowest 1% 21.8 ms, render CPU 0, GPU 0, 473 draws, 509k triangles, quality Automatic
-01:45:46 ERROR ARENATEST SPEED look:heap, no small things, 1: 60 FPS, frame 16.7 ms, slowest 1% 21.2 ms, render CPU 0, GPU 0, 702 draws, 1558k triangles, quality Automatic
-01:45:51 ERROR ARENATEST SPEED look:heap, no mechs, 1: 60 FPS, frame 16.7 ms, slowest 1% 24 ms, render CPU 0, GPU 0, 641 draws, 1451k triangles, quality Automatic
-01:45:56 ERROR ARENATEST SPEED look:heap, everything, 2: 60 FPS, frame 16.7 ms, slowest 1% 20.4 ms, render CPU 0, GPU 0, 696 draws, 1497k triangles, quality Automatic
-01:46:01 ERROR ARENATEST SPEED look:heap, no wrecks, 2: 60 FPS, frame 16.7 ms, slowest 1% 26.3 ms, render CPU 0, GPU 0, 452 draws, 444k triangles, quality Automatic
-01:46:06 ERROR ARENATEST SPEED look:heap, no small things, 2: 60 FPS, frame 16.7 ms, slowest 1% 19.6 ms, render CPU 0, GPU 0, 649 draws, 1458k triangles, quality Automatic
-01:46:11 ERROR ARENATEST SPEED look:heap, no mechs, 2: 60 FPS, frame 16.7 ms, slowest 1% 23.2 ms, render CPU 0, GPU 0, 658 draws, 1455k triangles, quality Automatic
-01:46:16 ERROR ARENATEST SPEED look:heap, everything, 3: 60 FPS, frame 16.7 ms, slowest 1% 22.2 ms, render CPU 0, GPU 0, 696 draws, 1516k triangles, quality Automatic
-01:46:21 ERROR ARENATEST SPEED look:heap, no wrecks, 3: 60 FPS, frame 16.7 ms, slowest 1% 19.2 ms, render CPU 0, GPU 0, 443 draws, 438k triangles, quality Automatic
-01:46:26 ERROR ARENATEST SPEED look:heap, no small things, 3: 60 FPS, frame 16.7 ms, slowest 1% 19.2 ms, render CPU 0, GPU 0, 688 draws, 1507k triangles, quality Automatic
-01:46:31 ERROR ARENATEST SPEED look:heap, no mechs, 3: 60 FPS, frame 16.7 ms, slowest 1% 20.2 ms, render CPU 0, GPU 0, 635 draws, 1436k triangles, quality Automatic
-01:46:39 ERROR ARENATEST SPEED look:crushed_cars_in, everything, 1: 60 FPS, frame 16.7 ms, slowest 1% 24.3 ms, render CPU 0, GPU 0, 942 draws, 5207k triangles, quality Automatic
-01:46:45 ERROR ARENATEST SPEED look:crushed_cars_in, no wrecks, 1: 60 FPS, frame 16.7 ms, slowest 1% 21.6 ms, render CPU 0, GPU 0, 712 draws, 562k triangles, quality Automatic
-01:46:50 ERROR ARENATEST SPEED look:crushed_cars_in, no small things, 1: 60 FPS, frame 16.7 ms, slowest 1% 20.6 ms, render CPU 0, GPU 0, 908 draws, 5170k triangles, quality Automatic
-01:46:54 ERROR ARENATEST SPEED look:crushed_cars_in, no mechs, 1: 59 FPS, frame 16.8 ms, slowest 1% 23.6 ms, render CPU 0, GPU 0, 919 draws, 5163k triangles, quality Automatic
-01:46:59 ERROR ARENATEST SPEED look:crushed_cars_in, everything, 2: 60 FPS, frame 16.7 ms, slowest 1% 22.7 ms, render CPU 0, GPU 0, 919 draws, 5163k triangles, quality Automatic
-01:47:05 ERROR ARENATEST SPEED look:crushed_cars_in, no wrecks, 2: 60 FPS, frame 16.7 ms, slowest 1% 23.9 ms, render CPU 0, GPU 0, 729 draws, 617k triangles, quality Automatic
-01:47:10 ERROR ARENATEST SPEED look:crushed_cars_in, no small things, 2: 60 FPS, frame 16.7 ms, slowest 1% 20.3 ms, render CPU 0, GPU 0, 898 draws, 5159k triangles, quality Automatic
-01:47:15 ERROR ARENATEST SPEED look:crushed_cars_in, no mechs, 2: 60 FPS, frame 16.7 ms, slowest 1% 20.7 ms, render CPU 0, GPU 0, 921 draws, 5163k triangles, quality Automatic
-01:47:20 ERROR ARENATEST SPEED look:crushed_cars_in, everything, 3: 60 FPS, frame 16.7 ms, slowest 1% 20.4 ms, render CPU 0, GPU 0, 919 draws, 5163k triangles, quality Automatic
-01:47:25 ERROR ARENATEST SPEED look:crushed_cars_in, no wrecks, 3: 60 FPS, frame 16.7 ms, slowest 1% 19.3 ms, render CPU 0, GPU 0, 728 draws, 589k triangles, quality Automatic
-01:47:30 ERROR ARENATEST SPEED look:crushed_cars_in, no small things, 3: 60 FPS, frame 16.7 ms, slowest 1% 23.4 ms, render CPU 0, GPU 0, 889 draws, 5149k triangles, quality Automatic
-01:47:35 ERROR ARENATEST SPEED look:crushed_cars_in, no mechs, 3: 60 FPS, frame 16.7 ms, slowest 1% 23.7 ms, render CPU 0, GPU 0, 919 draws, 5163k triangles, quality Automatic
-01:47:43 ERROR ARENATEST SPEED look:air2, everything, 1: 60 FPS, frame 16.7 ms, slowest 1% 20.1 ms, render CPU 0, GPU 0, 2015 draws, 7168k triangles, quality Automatic
-01:47:48 ERROR ARENATEST SPEED look:air2, no wrecks, 1: 60 FPS, frame 16.7 ms, slowest 1% 20.5 ms, render CPU 0, GPU 0, 1404 draws, 639k triangles, quality Automatic
-01:47:53 ERROR ARENATEST SPEED look:air2, no small things, 1: 60 FPS, frame 16.7 ms, slowest 1% 19.5 ms, render CPU 0, GPU 0, 1973 draws, 7190k triangles, quality Automatic
-01:47:58 ERROR ARENATEST SPEED look:air2, no mechs, 1: 60 FPS, frame 16.7 ms, slowest 1% 19.6 ms, render CPU 0, GPU 0, 1981 draws, 7129k triangles, quality Automatic
-01:48:03 ERROR ARENATEST SPEED look:air2, everything, 2: 60 FPS, frame 16.7 ms, slowest 1% 19.1 ms, render CPU 0, GPU 0, 2024 draws, 7212k triangles, quality Automatic
-01:48:08 ERROR ARENATEST SPEED look:air2, no wrecks, 2: 60 FPS, frame 16.7 ms, slowest 1% 26.9 ms, render CPU 0, GPU 0, 1385 draws, 591k triangles, quality Automatic
-01:48:13 ERROR ARENATEST SPEED look:air2, no small things, 2: 60 FPS, frame 16.7 ms, slowest 1% 23.8 ms, render CPU 0, GPU 0, 1955 draws, 7091k triangles, quality Automatic
-01:48:18 ERROR ARENATEST SPEED look:air2, no mechs, 2: 60 FPS, frame 16.7 ms, slowest 1% 19.9 ms, render CPU 0, GPU 0, 1992 draws, 7135k triangles, quality Automatic
-01:48:23 ERROR ARENATEST SPEED look:air2, everything, 3: 60 FPS, frame 16.7 ms, slowest 1% 20.3 ms, render CPU 0, GPU 0, 2017 draws, 7209k triangles, quality Automatic
-01:48:28 ERROR ARENATEST SPEED look:air2, no wrecks, 3: 60 FPS, frame 16.7 ms, slowest 1% 25.7 ms, render CPU 0, GPU 0, 1400 draws, 642k triangles, quality Automatic
-01:48:33 ERROR ARENATEST SPEED look:air2, no small things, 3: 60 FPS, frame 16.7 ms, slowest 1% 22.9 ms, render CPU 0, GPU 0, 1978 draws, 7151k triangles, quality Automatic
-01:48:38 ERROR ARENATEST SPEED look:air2, no mechs, 3: 60 FPS, frame 16.7 ms, slowest 1% 20 ms, render CPU 0, GPU 0, 2004 draws, 7160k triangles, quality Automatic
-01:48:38 ERROR ARENATEST SPEED done with 15 mechs, the server uses 12682 MB
-01:49:18 ERROR ARENABOULDERS 66 of 66 are half as large now
-01:49:18 ERROR ARENABOULDERS the next Play drives only four tours: true
-01:49:25 ERROR ARENAHILLS 15 hills with a thin neck are buttes and walls now
-01:49:25 ERROR ARENACORES 28 pieces of sheet metal in 0.313726, 0.258824, 0.207843
-01:49:50 ERROR ARENATEST the ground stands under 32 of 32 lift places 0.1 s after the server started
-01:49:55 ERROR ARENATEST starts
-01:49:56 ERROR ARENATEST change 1: 10 wrecks, 0 off their site, sky Cloudy, 1.1 s, the slowest step 74 ms, 13 MB of scripts
-01:49:58 ERROR ARENATEST change 2: 10 wrecks, 0 off their site, sky GoldenMorning, 1.2 s, the slowest step 57 ms, 17 MB of scripts
-01:49:59 ERROR ARENATEST change 3: 10 wrecks, 0 off their site, sky Clear, 1.5 s, the slowest step 84 ms, 16 MB of scripts
-01:50:14 ERROR ARENATEST far out: small mech at x = 0: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 795 studs, height jumps 0.000 in one step at most, ends 51 over the plate
-01:50:14 ERROR ARENATEST far out: giant mech at x = 0: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 131 studs, height jumps 0.000 in one step at most, ends 51 over the plate
-01:50:14 ERROR ARENATEST far out: small mech at x = 24200: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 795 studs, height jumps 0.000 in one step at most, ends 51 over the plate
-01:50:14 ERROR ARENATEST far out: giant mech at x = 24200: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 131 studs, height jumps 0.000 in one step at most, ends 51 over the plate
-01:50:16 ERROR ARENATEST 9 giant mechs start, speed 22, size 304 x 330 x 80
-01:50:16 ERROR ARENATEST giant: 9 of 9 still drive after 1 s
-01:50:34 ERROR ARENATEST scene air2: the mech is 92 studs tall
-01:50:34 ERROR ARENATEST scene air2: the pilot is 5.2 studs tall
-01:50:36 ERROR ARENATEST giant: 9 of 9 still drive after 21 s
-01:50:57 ERROR ARENATEST giant: 9 of 9 still drive after 41 s
-01:51:10 ERROR ARENATEST scene crushed_cars_in: the mech is 92 studs tall
-01:51:10 ERROR ARENATEST scene crushed_cars_in: the pilot is 5.2 studs tall
-01:51:17 ERROR ARENATEST giant: 9 of 9 still drive after 61 s
-01:51:37 ERROR ARENATEST giant: 8 of 9 still drive after 82 s
-01:51:42 ERROR ARENATEST scene heap: the mech is 92 studs tall
-01:51:42 ERROR ARENATEST scene heap: the pilot is 5.2 studs tall
-01:51:58 ERROR ARENATEST giant: 8 of 9 still drive after 102 s
-01:52:18 ERROR ARENATEST giant: 8 of 9 still drive after 123 s
-01:52:39 ERROR ARENATEST giant: 8 of 9 still drive after 143 s
-01:52:59 ERROR ARENATEST giant: 8 of 9 still drive after 163 s
-01:53:19 ERROR ARENATEST giant: 8 of 9 still drive after 184 s
-01:53:40 ERROR ARENATEST giant: 8 of 9 still drive after 204 s
-01:54:00 ERROR ARENATEST giant: 7 of 9 still drive after 224 s
-01:54:20 ERROR ARENATEST giant: 7 of 9 still drive after 245 s
-01:54:41 ERROR ARENATEST giant: 7 of 9 still drive after 265 s
-01:55:01 ERROR ARENATEST giant: 6 of 9 still drive after 286 s
-01:55:22 ERROR ARENATEST giant: 6 of 9 still drive after 306 s
-01:55:42 ERROR ARENATEST giant: 6 of 9 still drive after 326 s
-01:56:02 ERROR ARENATEST giant: 6 of 9 still drive after 347 s
-01:56:23 ERROR ARENATEST giant: 6 of 9 still drive after 367 s
-01:56:43 ERROR ARENATEST giant: 6 of 9 still drive after 388 s
-01:57:04 ERROR ARENATEST giant: 6 of 9 still drive after 408 s
-01:57:24 ERROR ARENATEST giant: 6 of 9 still drive after 428 s
-01:57:44 ERROR ARENATEST giant: 6 of 9 still drive after 449 s
-01:58:05 ERROR ARENATEST giant: 6 of 9 still drive after 469 s
-01:58:25 ERROR ARENATEST giant: 6 of 9 still drive after 489 s
-01:58:45 ERROR ARENATEST giant: 6 of 9 still drive after 510 s
-01:59:06 ERROR ARENATEST giant: 6 of 9 still drive after 530 s
-01:59:26 ERROR ARENATEST giant: 5 of 9 still drive after 551 s
-01:59:27 ERROR ARENATEST STUCK giant tour 9 at -2036, 125, 4478, step 93 of 96, leans 0, touches: PowerPlant
-01:59:46 ERROR ARENATEST giant: 0 of 9 still drive after 571 s
-01:59:46 ERROR ARENATEST FAIL giant tour 9: 12640 studs in 553 s, stuck 1, fell 0, leans 12 at most, middle at least 50 over the ground
-01:59:46 ERROR ARENATEST PASS giant tour 9: 5843 studs in 266 s, stuck 0, fell 0, leans 0 at most, middle at least 50 over the ground
-01:59:46 ERROR ARENATEST PASS giant tour 10: 12540 studs in 555 s, stuck 0, fell 0, leans 1 at most, middle at least 50 over the ground
-01:59:46 ERROR ARENATEST PASS giant tour 10: 12536 studs in 566 s, stuck 0, fell 0, leans 2 at most, middle at least 50 over the ground
-01:59:46 ERROR ARENATEST PASS giant tour 10: 1420 studs in 67 s, stuck 0, fell 0, leans 5 at most, middle at least 51 over the ground
-01:59:46 ERROR ARENATEST PASS giant tour 11: 12504 studs in 558 s, stuck 0, fell 0, leans 1 at most, middle at least 50 over the ground
-01:59:46 ERROR ARENATEST PASS giant tour 11: 4632 studs in 208 s, stuck 0, fell 0, leans 0 at most, middle at least 50 over the ground
-01:59:46 ERROR ARENATEST PASS giant tour 13: 12577 studs in 557 s, stuck 0, fell 0, leans 0 at most, middle at least 50 over the ground
-01:59:46 ERROR ARENATEST PASS giant tour 13: 11761 studs in 532 s, stuck 0, fell 0, leans 1 at most, middle at least 50 over the ground
-01:59:57 ERROR ARENATEST fight 10 s: 17 bots, nearest rival 1229 studs off on average, 0 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
-02:00:07 ERROR ARENATEST fight 20 s: 15 bots, nearest rival 1291 studs off on average, 2 wrecked, 2 moved under 40 studs in 10 s, 0 lie, 0 under the ground
-02:00:07 ERROR ARENATEST   still: SceneMech1 at 2665, 1394, nearest rival 464, touches only ground, speed 205, 0% whole
-02:00:07 ERROR ARENATEST   still: Bot15 at 2119, -2495, nearest rival 1641, touches Boulder3, StackFlat, speed 220, 100% whole
-02:00:17 ERROR ARENATEST fight 30 s: 17 bots, nearest rival 1051 studs off on average, 2 wrecked, 1 moved under 40 studs in 10 s, 0 lie, 0 under the ground
-02:00:17 ERROR ARENATEST   still: SceneMech1 at 2665, 1394, nearest rival 527, touches only ground, speed 205, 0% whole
-02:00:28 ERROR ARENATEST fight 40 s: 17 bots, nearest rival 1102 studs off on average, 3 wrecked, 1 moved under 40 studs in 10 s, 0 lie, 0 under the ground
-02:00:28 ERROR ARENATEST   still: SceneMech1 at 2665, 1394, nearest rival 527, touches only ground, speed 205, 0% whole
-02:00:38 ERROR ARENATEST fight 50 s: 17 bots, nearest rival 1018 studs off on average, 3 wrecked, 1 moved under 40 studs in 10 s, 0 lie, 0 under the ground
-02:00:38 ERROR ARENATEST   still: SceneMech1 at 2665, 1394, nearest rival 532, touches only ground, speed 205, 0% whole
-02:00:48 ERROR ARENATEST fight 60 s: 15 bots, nearest rival 1157 studs off on average, 7 wrecked, 1 moved under 40 studs in 10 s, 0 lie, 0 under the ground
-02:00:48 ERROR ARENATEST   still: SceneMech1 at 2665, 1394, nearest rival 40, touches Bot13, speed 205, 0% whole
-02:00:58 ERROR ARENATEST fight 70 s: 17 bots, nearest rival 1050 studs off on average, 9 wrecked, 1 moved under 40 studs in 10 s, 0 lie, 0 under the ground
-02:00:58 ERROR ARENATEST   still: SceneMech1 at 2665, 1394, nearest rival 491, touches only ground, speed 205, 0% whole
-02:01:08 ERROR ARENATEST fight 80 s: 17 bots, nearest rival 1000 studs off on average, 10 wrecked, 1 moved under 40 studs in 10 s, 0 lie, 0 under the ground
-02:01:08 ERROR ARENATEST   still: SceneMech1 at 2665, 1394, nearest rival 407, touches only ground, speed 205, 0% whole
-02:01:18 ERROR ARENATEST fight 90 s: 16 bots, nearest rival 793 studs off on average, 11 wrecked, 1 moved under 40 studs in 10 s, 0 lie, 0 under the ground
-02:01:18 ERROR ARENATEST   still: SceneMech1 at 2665, 1394, nearest rival 614, touches only ground, speed 205, 0% whole
-02:01:28 ERROR ARENATEST fight 100 s: 17 bots, nearest rival 900 studs off on average, 14 wrecked, 1 moved under 40 studs in 10 s, 0 lie, 0 under the ground
-02:01:28 ERROR ARENATEST   still: SceneMech1 at 2665, 1394, nearest rival 502, touches only ground, speed 205, 0% whole
-02:01:38 ERROR ARENATEST fight 110 s: 17 bots, nearest rival 746 studs off on average, 15 wrecked, 2 moved under 40 studs in 10 s, 0 lie, 0 under the ground
-02:01:38 ERROR ARENATEST   still: SceneMech1 at 2665, 1394, nearest rival 1000, touches only ground, speed 205, 0% whole
-02:01:38 ERROR ARENATEST   still: Bot6 at -82, 6043, nearest rival 422, touches StackFlat, speed 0, 21% whole
-02:01:48 ERROR ARENATEST fight 120 s: 17 bots, nearest rival 979 studs off on average, 17 wrecked, 1 moved under 40 studs in 10 s, 0 lie, 0 under the ground
-02:01:48 ERROR ARENATEST   still: SceneMech1 at 2665, 1394, nearest rival 317, touches only ground, speed 205, 0% whole
-02:01:58 ERROR ARENATEST fight 130 s: 17 bots, nearest rival 627 studs off on average, 19 wrecked, 1 moved under 40 studs in 10 s, 0 lie, 0 under the ground
-02:01:58 ERROR ARENATEST   still: SceneMech1 at 2665, 1394, nearest rival 39, touches Bot13, speed 205, 0% whole
-02:02:09 ERROR ARENATEST fight 140 s: 16 bots, nearest rival 724 studs off on average, 21 wrecked, 1 moved under 40 studs in 10 s, 0 lie, 0 under the ground
-02:02:09 ERROR ARENATEST   still: SceneMech1 at 2665, 1394, nearest rival 69, touches only ground, speed 205, 0% whole
-02:02:19 ERROR ARENATEST fight 150 s: 16 bots, nearest rival 493 studs off on average, 23 wrecked, 2 moved under 40 studs in 10 s, 0 lie, 0 under the ground
-02:02:19 ERROR ARENATEST   still: SceneMech1 at 2665, 1394, nearest rival 90, touches only ground, speed 205, 0% whole
-02:02:19 ERROR ARENATEST   still: Bot15 at 1941, -2917, nearest rival 401, touches only ground, speed 220, 95% whole
-02:02:19 ERROR ARENATEST the fight ran 152 s, 23 wrecked, the worst bot stood still 14 of 15 times
-02:02:19 ERROR ARENATEST RESULT done, the bots fight on
-02:02:41 ERROR ARENACORES 28 pieces of sheet metal in 45, 37, 30
-02:02:59 ERROR ARENATEST the ground stands under 32 of 32 lift places 0.1 s after the server started
-02:03:04 ERROR ARENATEST starts
-02:03:05 ERROR ARENATEST change 1: 10 wrecks, 0 off their site, sky Cloudy, 1.0 s, the slowest step 64 ms, 13 MB of scripts
-02:03:06 ERROR ARENATEST change 2: 10 wrecks, 0 off their site, sky Clear, 1.1 s, the slowest step 37 ms, 17 MB of scripts
-02:03:14 ERROR ARENATEST scene crushed_cars_in: the mech is 92 studs tall
-02:03:14 ERROR ARENATEST scene crushed_cars_in: the pilot is 5.2 studs tall
-02:03:21 ERROR ARENATEST far out: small mech at x = 0: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 636 studs, height jumps 0.000 in one step at most, ends 51 over the plate
-02:03:21 ERROR ARENATEST far out: giant mech at x = 0: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 106 studs, height jumps 0.000 in one step at most, ends 51 over the plate
-02:03:21 ERROR ARENATEST far out: small mech at x = 24200: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 636 studs, height jumps 0.000 in one step at most, ends 51 over the plate
-02:03:21 ERROR ARENATEST far out: giant mech at x = 24200: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 106 studs, height jumps 0.000 in one step at most, ends 51 over the plate
-02:03:22 ERROR ARENATEST 9 giant mechs start, speed 22, size 304 x 330 x 80
-02:03:23 ERROR ARENATEST giant: 9 of 9 still drive after 1 s
-02:03:43 ERROR ARENATEST giant: 9 of 9 still drive after 21 s
-02:04:27 ERROR ARENATEST the ground stands under 32 of 32 lift places 0.2 s after the server started
-02:04:32 ERROR ARENATEST starts
-02:04:33 ERROR ARENATEST change 1: 10 wrecks, 0 off their site, sky Cloudy, 1.2 s, the slowest step 101 ms, 13 MB of scripts
-02:04:34 ERROR ARENATEST change 2: 10 wrecks, 0 off their site, sky Clear, 1.1 s, the slowest step 41 ms, 18 MB of scripts
-02:04:42 ERROR ARENATEST scene crushed_cars_in: the mech is 92 studs tall
-02:04:42 ERROR ARENATEST scene crushed_cars_in: the pilot is 5.2 studs tall
-02:04:49 ERROR ARENATEST far out: small mech at x = 0: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 630 studs, height jumps 0.000 in one step at most, ends 51 over the plate
-02:04:49 ERROR ARENATEST far out: giant mech at x = 0: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 105 studs, height jumps 0.000 in one step at most, ends 51 over the plate
-02:04:49 ERROR ARENATEST far out: small mech at x = 24200: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 630 studs, height jumps 0.000 in one step at most, ends 51 over the plate
-02:04:49 ERROR ARENATEST far out: giant mech at x = 24200: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 105 studs, height jumps 0.000 in one step at most, ends 51 over the plate
-02:04:51 ERROR ARENATEST 9 giant mechs start, speed 22, size 304 x 330 x 80
-02:04:51 ERROR ARENATEST giant: 9 of 9 still drive after 1 s
-02:05:12 ERROR ARENATEST giant: 9 of 9 still drive after 21 s
-02:05:32 ERROR ARENATEST giant: 9 of 9 still drive after 42 s
-02:05:52 ERROR ARENATEST giant: 9 of 9 still drive after 62 s
-02:06:08 ERROR ARENACORES 28 pieces of sheet metal in Metal 62, 51, 41
+00:58:16 ARENATEST change 3: 10 wrecks, 0 off their site, sky GoldenMorning, 3.1 s, the slowest step 898 ms, 19 MB of scripts
+00:58:18 ARENATEST change 4: 10 wrecks, 0 off their site, sky Cloudy, 1.9 s, the slowest step 72 ms, 17 MB of scripts
+00:58:20 ARENATEST change 5: 10 wrecks, 0 off their site, sky Clear, 2.2 s, the slowest step 70 ms, 22 MB of scripts
+00:58:32 ARENATEST fight 10 s: 16 bots, nearest rival 1231 studs off on average, 0 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+00:58:43 ARENATEST fight 20 s: 16 bots, nearest rival 839 studs off on average, 1 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+00:58:53 ARENATEST fight 30 s: 14 bots, nearest rival 888 studs off on average, 3 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+00:59:03 ARENATEST fight 40 s: 16 bots, nearest rival 588 studs off on average, 4 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+00:59:13 ARENATEST fight 50 s: 14 bots, nearest rival 544 studs off on average, 7 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+00:59:23 ARENATEST fight 60 s: 16 bots, nearest rival 701 studs off on average, 9 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+00:59:33 ARENATEST fight 70 s: 16 bots, nearest rival 770 studs off on average, 11 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 2 under the ground
+00:59:33 ARENATEST   still: Bot2 at -2946, 49, -1982, UNDER the ground at 58
+00:59:33 ARENATEST   still: Bot5 at -2874, 50, -1852, UNDER the ground at 58
+00:59:43 ARENATEST fight 80 s: 15 bots, nearest rival 843 studs off on average, 13 wrecked, 1 moved under 40 studs in 10 s, 0 lie, 1 under the ground
+00:59:43 ARENATEST   still: Bot2 at -2946, 49, -1982, UNDER the ground at 58
+00:59:43 ARENATEST   still: Bot2 at -2946, -1982, nearest rival 796, touches only ground, speed 0, 9% whole
+00:59:54 ARENATEST fight 90 s: 16 bots, nearest rival 724 studs off on average, 14 wrecked, 1 moved under 40 studs in 10 s, 0 lie, 1 under the ground
+00:59:54 ARENATEST   still: Bot2 at -2946, 49, -1982, UNDER the ground at 58
+00:59:54 ARENATEST   still: Bot2 at -2946, -1982, nearest rival 634, touches only ground, speed 0, 9% whole
+01:00:04 ARENATEST fight 100 s: 15 bots, nearest rival 610 studs off on average, 16 wrecked, 1 moved under 40 studs in 10 s, 0 lie, 1 under the ground
+01:00:04 ARENATEST   still: Bot2 at -2946, 50, -1982, UNDER the ground at 58
+01:00:04 ARENATEST   still: Bot2 at -2946, -1982, nearest rival 546, touches only ground, speed 0, 6% whole
+01:00:14 ARENATEST fight 110 s: 15 bots, nearest rival 1212 studs off on average, 21 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+01:00:24 ARENATEST fight 120 s: 16 bots, nearest rival 1058 studs off on average, 22 wrecked, 1 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+01:00:24 ARENATEST   still: Bot12 at 2239, -4907, nearest rival 247, touches Quarry, speed 205, 91% whole
+01:00:34 ARENATEST fight 130 s: 16 bots, nearest rival 866 studs off on average, 25 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+01:00:44 ARENATEST fight 140 s: 15 bots, nearest rival 711 studs off on average, 27 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+01:00:54 ARENATEST fight 150 s: 16 bots, nearest rival 688 studs off on average, 28 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+01:00:54 ARENATEST the fight ran 154 s, 28 wrecked, the worst bot stood still 3 of 15 times
+01:00:54 ARENATEST RESULT done, the bots fight on
+01:01:00 ARENATEST scene train_wreck_in: the mech is 92 studs tall
+01:01:00 ARENATEST scene train_wreck_in: the pilot is 5.2 studs tall
+01:01:35 ARENATEST scene pad20: the mech is 92 studs tall
+01:01:35 ARENATEST scene pad20: the pilot is 5.2 studs tall
+01:01:51 ARENATEST scene harbor_in: the mech is 92 studs tall
+01:01:51 ARENATEST scene harbor_in: the pilot is 5.2 studs tall
+01:02:07 ARENATEST scene town_in: the mech is 92 studs tall
+01:02:07 ARENATEST scene town_in: the pilot is 5.2 studs tall
+01:02:24 ARENATEST scene antennas_up: the mech is 92 studs tall
+01:02:24 ARENATEST scene antennas_up: the pilot is 5.2 studs tall
+01:02:40 ARENATEST scene crushed_cars_in: the mech is 92 studs tall
+01:02:40 ARENATEST scene crushed_cars_in: the pilot is 5.2 studs tall
+01:03:09 ARENATEST scene heap: the mech is 92 studs tall
+01:03:09 ARENATEST scene heap: the pilot is 5.2 studs tall
+01:03:25 ARENATEST scene hero: the mech is 92 studs tall
+01:03:25 ARENATEST scene hero: the pilot is 5.2 studs tall
+01:03:41 ARENATEST scene air2: the mech is 92 studs tall
+01:03:41 ARENATEST scene air2: the pilot is 5.2 studs tall
+01:04:01 ARENATEST scene quarry_in: the mech is 92 studs tall
+01:04:01 ARENATEST scene quarry_in: the pilot is 5.2 studs tall
+01:05:09 ARENATEST scene air2: the mech is 92 studs tall
+01:05:09 ARENATEST scene air2: the pilot is 5.2 studs tall
+01:05:52 ARENATEST scene quarry_in: the mech is 92 studs tall
+01:05:52 ARENATEST scene quarry_in: the pilot is 5.2 studs tall
+01:06:09 ARENATEST scene pad20: the mech is 92 studs tall
+01:06:09 ARENATEST scene pad20: the pilot is 5.2 studs tall
+01:06:28 ARENATEST scene town_in: the mech is 92 studs tall
+01:06:28 ARENATEST scene town_in: the pilot is 5.2 studs tall
+01:06:47 ARENATEST scene quarry_in: the mech is 92 studs tall
+01:06:47 ARENATEST scene quarry_in: the pilot is 5.2 studs tall
+01:07:18 ARENATEST scene pad20: the mech is 92 studs tall
+01:07:18 ARENATEST scene pad20: the pilot is 5.2 studs tall
+01:08:10 ARENATEST scene hero: the mech is 92 studs tall
+01:08:10 ARENATEST scene hero: the pilot is 5.2 studs tall
+01:11:17 ARENATEST the crusher walked for 6 s
+01:11:19 ARENATEST crushed: 98 parts are flat, 10 fell over: 1 house3_old, 10 house2, 10 pole, 10 yard2, 12 garden, 12 sedan, 2 house2_old, 2 yard2_old, 2 yard_old, 3 barn_old, 3 bus, 4 van, 4 yard, 4 yard3_old, 6 fence, 6 house3, 8 yard3, 9 barn
+01:11:52 ARENATEST the ground stands under 32 of 32 lift places 0.1 s after the server started
+01:11:57 ARENATEST starts
+01:11:58 ARENATEST change 1: 10 wrecks, 0 off their site, sky GoldenMorning, 1.4 s, the slowest step 108 ms, 13 MB of scripts
+01:11:59 ARENATEST change 2: 10 wrecks, 0 off their site, sky Cloudy, 1.2 s, the slowest step 47 ms, 18 MB of scripts
+01:12:01 ARENATEST change 3: 10 wrecks, 0 off their site, sky Clear, 1.6 s, the slowest step 77 ms, 20 MB of scripts
+01:12:16 ARENATEST far out: small mech at x = 0: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 795 studs, height jumps 0.000 in one step at most, ends 51 over the plate
+01:12:16 ARENATEST far out: giant mech at x = 0: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 131 studs, height jumps 0.000 in one step at most, ends 51 over the plate
+01:12:16 ARENATEST far out: small mech at x = 24200: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 795 studs, height jumps 0.000 in one step at most, ends 51 over the plate
+01:12:16 ARENATEST far out: giant mech at x = 24200: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 131 studs, height jumps 0.000 in one step at most, ends 51 over the plate
+01:12:17 ARENATEST 15 small mechs start, speed 139, size 80 x 110 x 58
+01:12:18 ARENATEST small: 15 of 15 still drive after 1 s
+01:12:38 ARENATEST small: 12 of 15 still drive after 21 s
+01:12:58 ARENATEST small: 10 of 15 still drive after 41 s
+01:13:19 ARENATEST small: 9 of 15 still drive after 61 s
+01:13:39 ARENATEST small: 7 of 15 still drive after 82 s
+01:13:46 ARENATEST PASS small tour 1: 12619 studs in 85 s, stuck 0, fell 0, leans 0 at most, middle at least 50 over the ground
+01:13:46 ARENATEST PASS small tour 1: 2767 studs in 21 s, stuck 0, fell 0, leans 0 at most, middle at least 50 over the ground
+01:13:46 ARENATEST PASS small tour 2: 12559 studs in 88 s, stuck 0, fell 0, leans 8 at most, middle at least 50 over the ground
+01:13:46 ARENATEST PASS small tour 2: 7387 studs in 53 s, stuck 0, fell 0, leans 3 at most, middle at least 50 over the ground
+01:13:46 ARENATEST PASS small tour 3: 12511 studs in 88 s, stuck 0, fell 0, leans 0 at most, middle at least 49 over the ground
+01:13:46 ARENATEST PASS small tour 3: 791 studs in 5 s, stuck 0, fell 0, leans 0 at most, middle at least 50 over the ground
+01:13:46 ARENATEST PASS small tour 4: 12537 studs in 87 s, stuck 0, fell 0, leans 0 at most, middle at least 50 over the ground
+01:13:46 ARENATEST PASS small tour 4: 3889 studs in 26 s, stuck 0, fell 0, leans 5 at most, middle at least 49 over the ground
+01:13:46 ARENATEST PASS small tour 5: 12576 studs in 87 s, stuck 0, fell 0, leans 0 at most, middle at least 50 over the ground
+01:13:46 ARENATEST PASS small tour 5: 10922 studs in 77 s, stuck 0, fell 0, leans 12 at most, middle at least 49 over the ground
+01:13:46 ARENATEST PASS small tour 6: 12548 studs in 86 s, stuck 0, fell 0, leans 1 at most, middle at least 50 over the ground
+01:13:46 ARENATEST PASS small tour 6: 2356 studs in 15 s, stuck 0, fell 0, leans 1 at most, middle at least 50 over the ground
+01:13:46 ARENATEST PASS small tour 7: 11353 studs in 80 s, stuck 0, fell 0, leans 8 at most, middle at least 50 over the ground
+01:13:46 ARENATEST PASS small tour 8: 12529 studs in 88 s, stuck 0, fell 0, leans 0 at most, middle at least 50 over the ground
+01:13:46 ARENATEST PASS small tour 8: 1745 studs in 13 s, stuck 0, fell 0, leans 3 at most, middle at least 48 over the ground
+01:13:47 ARENATEST 16 giant mechs start, speed 22, size 304 x 330 x 80
+01:13:47 ARENATEST giant: 16 of 16 still drive after 1 s
+01:14:08 ARENATEST giant: 16 of 16 still drive after 21 s
+01:14:28 ARENATEST giant: 16 of 16 still drive after 41 s
+01:14:49 ARENATEST giant: 16 of 16 still drive after 62 s
+01:15:09 ARENATEST giant: 15 of 16 still drive after 82 s
+01:15:29 ARENATEST giant: 15 of 16 still drive after 103 s
+01:15:50 ARENATEST giant: 15 of 16 still drive after 123 s
+01:16:03 ARENATEST STUCK giant tour 9 at -685, 141, 3571, step 22 of 45, leans 21, touches: Boulder6
+01:16:10 ARENATEST giant: 15 of 16 still drive after 143 s
+01:16:11 ARENATEST MET another giant tour 15 at 236, 64, -4758, step 25 of 92, leans 0, touches: Testgiant
+01:16:11 ARENATEST MET another giant tour 16 at 200, 63, -4855, step 26 of 95, leans 0, touches: only ground
+01:16:30 ARENATEST giant: 14 of 16 still drive after 163 s
+01:16:51 ARENATEST giant: 14 of 16 still drive after 184 s
+01:17:02 ARENATEST MET another giant tour 14 at 5855, 140, -115, step 34 of 93, leans 1, touches: Testgiant
+01:17:03 ARENATEST STUCK giant tour 13 at 5798, 177, 110, step 31 of 93, leans 0, touches: only ground
+01:17:11 ARENATEST giant: 14 of 16 still drive after 204 s
+01:17:31 ARENATEST giant: 12 of 16 still drive after 224 s
+01:17:52 ARENATEST giant: 12 of 16 still drive after 245 s
+01:18:12 ARENATEST giant: 11 of 16 still drive after 265 s
+01:18:32 ARENATEST giant: 10 of 16 still drive after 285 s
+01:18:53 ARENATEST giant: 10 of 16 still drive after 306 s
+01:19:13 ARENATEST giant: 10 of 16 still drive after 326 s
+01:19:33 ARENATEST giant: 10 of 16 still drive after 347 s
+01:19:54 ARENATEST giant: 10 of 16 still drive after 367 s
+01:20:14 ARENATEST giant: 10 of 16 still drive after 387 s
+01:20:35 ARENATEST giant: 10 of 16 still drive after 408 s
+01:20:55 ARENATEST giant: 10 of 16 still drive after 428 s
+01:20:57 ARENATEST STUCK giant tour 10 at -778, 141, 3440, step 70 of 93, leans 0, touches: Boulder6
+01:21:15 ARENATEST giant: 10 of 16 still drive after 448 s
+01:21:36 ARENATEST giant: 10 of 16 still drive after 469 s
+01:21:56 ARENATEST giant: 10 of 16 still drive after 489 s
+01:22:16 ARENATEST giant: 10 of 16 still drive after 510 s
+01:22:37 ARENATEST giant: 10 of 16 still drive after 530 s
+01:22:57 ARENATEST giant: 4 of 16 still drive after 550 s
+01:23:18 ARENATEST giant: 1 of 16 still drive after 571 s
+01:23:20 ARENATEST PASS giant tour 9: 12640 studs in 554 s, stuck 0, fell 0, leans 0 at most, middle at least 50 over the ground
+01:23:20 ARENATEST FAIL giant tour 9: 5843 studs in 259 s, stuck 1, fell 0, leans 28 at most, middle at least 50 over the ground
+01:23:20 ARENATEST FAIL giant tour 10: 12540 studs in 546 s, stuck 1, fell 0, leans 2 at most, middle at least 50 over the ground
+01:23:20 ARENATEST PASS giant tour 10: 12536 studs in 564 s, stuck 0, fell 0, leans 0 at most, middle at least 50 over the ground
+01:23:20 ARENATEST PASS giant tour 10: 1420 studs in 67 s, stuck 0, fell 0, leans 5 at most, middle at least 51 over the ground
+01:23:20 ARENATEST PASS giant tour 11: 12504 studs in 562 s, stuck 0, fell 0, leans 3 at most, middle at least 50 over the ground
+01:23:20 ARENATEST PASS giant tour 11: 4632 studs in 208 s, stuck 0, fell 0, leans 0 at most, middle at least 50 over the ground
+01:23:20 ARENATEST PASS giant tour 12: 12611 studs in 572 s, stuck 0, fell 0, leans 6 at most, middle at least 50 over the ground
+01:23:20 ARENATEST PASS giant tour 12: 3597 studs in 159 s, stuck 0, fell 0, leans 7 at most, middle at least 52 over the ground
+01:23:20 ARENATEST FAIL giant tour 13: 12577 studs in 543 s, stuck 1, fell 0, leans 7 at most, middle at least 50 over the ground
+01:23:20 ARENATEST PASS giant tour 13: 11761 studs in 535 s, stuck 0, fell 0, leans 1 at most, middle at least 50 over the ground
+01:23:20 ARENATEST PASS giant tour 14: 12540 studs in 537 s, stuck 0, fell 0, leans 1 at most, middle at least 50 over the ground
+01:23:20 ARENATEST PASS giant tour 14: 4646 studs in 206 s, stuck 0, fell 0, leans 11 at most, middle at least 51 over the ground
+01:23:20 ARENATEST PASS giant tour 15: 12062 studs in 533 s, stuck 0, fell 0, leans 3 at most, middle at least 50 over the ground
+01:23:20 ARENATEST PASS giant tour 16: 12521 studs in 539 s, stuck 0, fell 0, leans 1 at most, middle at least 50 over the ground
+01:23:20 ARENATEST PASS giant tour 16: 5953 studs in 277 s, stuck 0, fell 0, leans 0 at most, middle at least 50 over the ground
+01:23:31 ARENATEST fight 10 s: 16 bots, nearest rival 1201 studs off on average, 0 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+01:23:41 ARENATEST fight 20 s: 16 bots, nearest rival 1098 studs off on average, 1 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+01:23:52 ARENATEST fight 30 s: 15 bots, nearest rival 1069 studs off on average, 4 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+01:24:02 ARENATEST fight 40 s: 15 bots, nearest rival 673 studs off on average, 5 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+01:24:12 ARENATEST fight 50 s: 15 bots, nearest rival 697 studs off on average, 7 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+01:24:22 ARENATEST fight 60 s: 15 bots, nearest rival 684 studs off on average, 10 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+01:24:32 ARENATEST fight 70 s: 15 bots, nearest rival 945 studs off on average, 12 wrecked, 1 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+01:24:32 ARENATEST   still: Bot4 at -1988, 5751, nearest rival 552, touches GiantLeg, Fillers, speed 220, 97% whole
+01:24:42 ARENATEST fight 80 s: 16 bots, nearest rival 999 studs off on average, 14 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+01:24:52 ARENATEST fight 90 s: 15 bots, nearest rival 849 studs off on average, 16 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+01:25:02 ARENATEST fight 100 s: 16 bots, nearest rival 663 studs off on average, 17 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+01:25:12 ARENATEST fight 110 s: 14 bots, nearest rival 780 studs off on average, 21 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+01:25:22 ARENATEST fight 120 s: 15 bots, nearest rival 1268 studs off on average, 23 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+01:25:33 ARENATEST fight 130 s: 14 bots, nearest rival 1330 studs off on average, 25 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+01:25:43 ARENATEST fight 140 s: 15 bots, nearest rival 995 studs off on average, 26 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+01:25:53 ARENATEST fight 150 s: 16 bots, nearest rival 456 studs off on average, 27 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+01:25:53 ARENATEST the fight ran 152 s, 27 wrecked, the worst bot stood still 1 of 15 times
+01:25:53 ARENATEST RESULT done, the bots fight on
+01:26:30 ARENATEST scene pad20: the mech is 92 studs tall
+01:26:30 ARENATEST scene pad20: the pilot is 5.2 studs tall
+01:27:33 ARENATEST scene pad3: the mech is 92 studs tall
+01:27:33 ARENATEST scene pad3: the pilot is 5.2 studs tall
+01:27:49 ARENATEST scene pad12: the mech is 92 studs tall
+01:27:49 ARENATEST scene pad12: the pilot is 5.2 studs tall
+01:28:05 ARENATEST scene pad27: the mech is 92 studs tall
+01:28:05 ARENATEST scene pad27: the pilot is 5.2 studs tall
+01:28:45 ARENAFOOT 24 of 30 mesas have a foot now
+01:28:45 ARENACARS 206 meshes of cars without a shadow, 16 of sheet metal in 0.243137, 0.2, 0.160784
+01:29:28 ARENATEST the ground stands under 32 of 32 lift places 0.1 s after the server started
+01:29:33 ARENATEST starts
+01:29:34 ARENATEST change 1: 10 wrecks, 0 off their site, sky Cloudy, 1.2 s, the slowest step 152 ms, 13 MB of scripts
+01:29:35 ARENATEST change 2: 10 wrecks, 0 off their site, sky GoldenMorning, 1.1 s, the slowest step 37 ms, 17 MB of scripts
+01:29:37 ARENATEST change 3: 10 wrecks, 0 off their site, sky Cloudy, 1.5 s, the slowest step 46 ms, 22 MB of scripts
+01:29:39 ARENATEST change 4: 10 wrecks, 0 off their site, sky GoldenMorning, 1.8 s, the slowest step 56 ms, 20 MB of scripts
+01:29:41 ARENATEST change 5: 10 wrecks, 0 off their site, sky Clear, 2.3 s, the slowest step 68 ms, 17 MB of scripts
+01:29:44 ARENATEST scene air2: the mech is 92 studs tall
+01:29:44 ARENATEST scene air2: the pilot is 5.2 studs tall
+01:29:56 ARENATEST far out: small mech at x = 0: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 558 studs, height jumps 0.000 in one step at most, ends 51 over the plate
+01:29:56 ARENATEST far out: giant mech at x = 0: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 94 studs, height jumps 0.000 in one step at most, ends 51 over the plate
+01:29:56 ARENATEST far out: small mech at x = 24200: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 558 studs, height jumps 0.000 in one step at most, ends 51 over the plate
+01:29:56 ARENATEST far out: giant mech at x = 24200: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 94 studs, height jumps 0.000 in one step at most, ends 51 over the plate
+01:29:57 ARENATEST 15 small mechs start, speed 139, size 80 x 110 x 58
+01:29:58 ARENATEST small: 15 of 15 still drive after 1 s
+01:30:03 ARENATEST STUCK small tour 3 at 4015, 823, 2573, step 3 of 7, leans 0, touches: Harbor
+01:30:09 ARENATEST STUCK small tour 4 at 2491, 425, -222, step 3 of 33, leans 0, touches: Antennas
+01:30:15 ARENATEST STUCK small tour 6 at 1960, -400, -4520, step 15 of 19, leans 0, touches: TrainWreck
+01:30:18 ARENATEST small: 12 of 15 still drive after 21 s
+01:30:21 ARENATEST STUCK small tour 1 at 1339, 550, 4977, step 20 of 24, leans 0, touches: ContainerYard
+01:30:28 ARENATEST scene town_in: the mech is 92 studs tall
+01:30:28 ARENATEST scene town_in: the pilot is 5.2 studs tall
+01:30:38 ARENATEST small: 11 of 15 still drive after 41 s
+01:30:53 ARENATEST STUCK small tour 2 at -3438, 425, 290, step 46 of 51, leans 0, touches: BuildingSite
+01:30:54 ARENATEST scene antennas_up: the mech is 92 studs tall
+01:30:54 ARENATEST scene antennas_up: the pilot is 5.2 studs tall
+01:30:58 ARENATEST small: 9 of 15 still drive after 61 s
+01:31:19 ARENATEST small: 9 of 15 still drive after 82 s
+01:31:21 ARENATEST STUCK small tour 1 at -2120, 125, 4200, step 82 of 95, leans 0, touches: PowerPlant
+01:31:24 ARENATEST STUCK small tour 7 at -1630, 800, -4782, step 88 of 89, leans 0, touches: CrushedCars
+01:31:32 ARENATEST STUCK small tour 4 at 2494, 425, -250, step 92 of 92, leans 0, touches: Antennas
+01:31:33 ARENATEST scene crushed_cars_in: the mech is 92 studs tall
+01:31:33 ARENATEST scene crushed_cars_in: the pilot is 5.2 studs tall
+01:31:38 ARENATEST STUCK small tour 1 at -1542, 124, 5001, step 91 of 95, leans 0, touches: Harbor
+01:31:39 ARENATEST small: 1 of 15 still drive after 102 s
+01:31:40 ARENATEST FAIL small tour 1: 12619 studs in 100 s, stuck 2, fell 0, leans 21 at most, middle at least 50 over the ground
+01:31:40 ARENATEST FAIL small tour 1: 2767 studs in 24 s, stuck 1, fell 0, leans 4 at most, middle at least 50 over the ground
+01:31:40 ARENATEST PASS small tour 2: 12559 studs in 88 s, stuck 0, fell 0, leans 3 at most, middle at least 50 over the ground
+01:31:40 ARENATEST FAIL small tour 2: 7387 studs in 56 s, stuck 1, fell 0, leans 7 at most, middle at least 49 over the ground
+01:31:40 ARENATEST PASS small tour 3: 12511 studs in 90 s, stuck 0, fell 0, leans 7 at most, middle at least 50 over the ground
+01:31:40 ARENATEST FAIL small tour 3: 791 studs in 7 s, stuck 1, fell 0, leans 2 at most, middle at least 50 over the ground
+01:31:40 ARENATEST FAIL small tour 4: 12537 studs in 94 s, stuck 1, fell 1, leans 112 at most, middle at least 6 over the ground
+01:31:40 ARENATEST FAIL small tour 4: 3889 studs in 50 s, stuck 1, fell 0, leans 7 at most, middle at least 14 over the ground
+01:31:40 ARENATEST PASS small tour 5: 12576 studs in 87 s, stuck 0, fell 0, leans 0 at most, middle at least 50 over the ground
+01:31:40 ARENATEST PASS small tour 5: 10922 studs in 80 s, stuck 0, fell 0, leans 17 at most, middle at least 49 over the ground
+01:31:40 ARENATEST PASS small tour 6: 12548 studs in 86 s, stuck 0, fell 0, leans 1 at most, middle at least 50 over the ground
+01:31:40 ARENATEST FAIL small tour 6: 2356 studs in 17 s, stuck 1, fell 0, leans 5 at most, middle at least 50 over the ground
+01:31:40 ARENATEST FAIL small tour 7: 11353 studs in 84 s, stuck 1, fell 0, leans 10 at most, middle at least 50 over the ground
+01:31:40 ARENATEST PASS small tour 8: 12529 studs in 88 s, stuck 0, fell 0, leans 0 at most, middle at least 50 over the ground
+01:31:40 ARENATEST PASS small tour 8: 1745 studs in 13 s, stuck 0, fell 0, leans 6 at most, middle at least 49 over the ground
+01:31:42 ARENATEST 16 giant mechs start, speed 22, size 304 x 330 x 80
+01:31:42 ARENATEST giant: 16 of 16 still drive after 1 s
+01:32:03 ARENATEST giant: 16 of 16 still drive after 21 s
+01:32:12 ARENATEST scene heap: the mech is 92 studs tall
+01:32:12 ARENATEST scene heap: the pilot is 5.2 studs tall
+01:32:23 ARENATEST giant: 16 of 16 still drive after 41 s
+01:32:43 ARENATEST giant: 16 of 16 still drive after 62 s
+01:33:04 ARENATEST giant: 15 of 16 still drive after 82 s
+01:33:05 ARENATEST scene crushed_cars_in: the mech is 92 studs tall
+01:33:05 ARENATEST scene crushed_cars_in: the pilot is 5.2 studs tall
+01:33:24 ARENATEST giant: 15 of 16 still drive after 102 s
+01:33:44 ARENATEST giant: 15 of 16 still drive after 123 s
+01:34:01 ARENACARS template 162 meshes of cars without a shadow, 12 of sheet metal in 0.243137, 0.2, 0.160784
+01:34:18 ARENATEST the ground stands under 32 of 32 lift places 0.1 s after the server started
+01:34:23 ARENATEST starts
+01:34:25 ARENATEST change 1: 10 wrecks, 0 off their site, sky Cloudy, 1.1 s, the slowest step 67 ms, 13 MB of scripts
+01:34:26 ARENATEST change 2: 10 wrecks, 0 off their site, sky Clear, 1.1 s, the slowest step 33 ms, 18 MB of scripts
+01:34:34 ARENATEST scene crushed_cars_in: the mech is 92 studs tall
+01:34:34 ARENATEST scene crushed_cars_in: the pilot is 5.2 studs tall
+01:34:41 ARENATEST far out: small mech at x = 0: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 718 studs, height jumps 0.000 in one step at most, ends 51 over the plate
+01:34:41 ARENATEST far out: giant mech at x = 0: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 119 studs, height jumps 0.000 in one step at most, ends 51 over the plate
+01:34:41 ARENATEST far out: small mech at x = 24200: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 718 studs, height jumps 0.000 in one step at most, ends 51 over the plate
+01:34:41 ARENATEST far out: giant mech at x = 24200: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 119 studs, height jumps 0.000 in one step at most, ends 51 over the plate
+01:34:42 ARENATEST 15 small mechs start, speed 139, size 80 x 110 x 58
+01:34:42 ARENATEST small: 15 of 15 still drive after 1 s
+01:34:52 ARENATEST STUCK small tour 4 at 2960, 425, -220, step 10 of 33, leans 1, touches: TrainWreck
+01:34:58 ARENATEST STUCK small tour 8 at -4821, 800, -1793, step 10 of 14, leans 0, touches: PowerPlant
+01:35:02 ARENATEST STUCK small tour 5 at 4758, 548, -2880, step 16 of 78, leans 0, touches: CrushedCars
+01:35:02 ARENATEST small: 12 of 15 still drive after 21 s
+01:35:08 ARENATEST STUCK small tour 5 at 5147, 550, -2504, step 20 of 78, leans 0, touches: CrushedCars
+01:35:13 ARENATEST STUCK small tour 2 at -5059, 550, 2584, step 25 of 51, leans 0, touches: ContainerYard
+01:35:14 ARENATEST STUCK small tour 5 at 5128, 550, -2341, step 24 of 78, leans 0, touches: CrushedCars
+01:35:19 ARENATEST LOST small tour 5 at step 28 of 78
+01:35:23 ARENATEST small: 9 of 15 still drive after 41 s
+01:35:43 ARENATEST small: 8 of 15 still drive after 61 s
+01:35:59 ARENATEST STUCK small tour 1 at -2180, 125, 4108, step 81 of 95, leans 0, touches: Harbor
+01:36:04 ARENATEST small: 8 of 15 still drive after 82 s
+01:36:09 ARENATEST STUCK small tour 1 at -1564, 134, 4824, step 90 of 95, leans 0, touches: Harbor
+01:36:42 ARENATEST the ground stands under 32 of 32 lift places 0.1 s after the server started
+01:36:47 ARENATEST starts
+01:36:48 ARENATEST change 1: 10 wrecks, 0 off their site, sky Cloudy, 1.1 s, the slowest step 65 ms, 13 MB of scripts
+01:36:49 ARENATEST change 2: 10 wrecks, 0 off their site, sky GoldenMorning, 1.1 s, the slowest step 38 ms, 18 MB of scripts
+01:36:51 ARENATEST change 3: 10 wrecks, 0 off their site, sky Clear, 1.5 s, the slowest step 50 ms, 20 MB of scripts
+01:37:02 ARENATEST fight 10 s: 16 bots, nearest rival 1274 studs off on average, 0 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+01:37:12 ARENATEST fight 20 s: 16 bots, nearest rival 1136 studs off on average, 1 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+01:37:23 ARENATEST fight 30 s: 16 bots, nearest rival 1148 studs off on average, 5 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+01:37:33 ARENATEST fight 40 s: 14 bots, nearest rival 1240 studs off on average, 8 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+01:37:43 ARENATEST fight 50 s: 16 bots, nearest rival 846 studs off on average, 9 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+01:37:53 ARENATEST fight 60 s: 16 bots, nearest rival 1071 studs off on average, 11 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 1 under the ground
+01:37:53 ARENATEST   still: Bot13 at 4563, 46, -167, UNDER the ground at 50
+01:38:03 ARENATEST fight 70 s: 15 bots, nearest rival 989 studs off on average, 13 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+01:38:13 ARENATEST fight 80 s: 15 bots, nearest rival 824 studs off on average, 16 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+01:38:23 ARENATEST fight 90 s: 15 bots, nearest rival 842 studs off on average, 18 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+01:38:33 ARENATEST fight 100 s: 15 bots, nearest rival 805 studs off on average, 20 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+01:38:43 ARENATEST fight 110 s: 16 bots, nearest rival 518 studs off on average, 22 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+01:38:53 ARENATEST fight 120 s: 16 bots, nearest rival 481 studs off on average, 24 wrecked, 1 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+01:38:53 ARENATEST   still: Bot5 at -6026, 1385, nearest rival 2039, touches FaceWide, FaceSteps, FaceBank, FaceTall, speed 0, 15% whole
+01:39:03 ARENATEST fight 130 s: 13 bots, nearest rival 830 studs off on average, 30 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+01:39:14 ARENATEST fight 140 s: 16 bots, nearest rival 867 studs off on average, 31 wrecked, 0 moved under 40 studs in 10 s, 1 lie, 0 under the ground
+01:39:24 ARENATEST fight 150 s: 15 bots, nearest rival 1198 studs off on average, 34 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+01:39:24 ARENATEST the fight ran 153 s, 34 wrecked, the worst bot stood still 1 of 15 times
+01:39:24 ARENATEST RESULT done, the bots fight on
+01:42:27 ARENATEST SPEED Bot1, everything, 1: 53 FPS, frame 18.9 ms, slowest 1% 43.6 ms, render CPU 0, GPU 0, 623 draws, 1342k triangles, quality Automatic
+01:42:32 ARENATEST SPEED Bot1, no wrecks, 1: 55 FPS, frame 18.2 ms, slowest 1% 47.6 ms, render CPU 0, GPU 0, 567 draws, 518k triangles, quality Automatic
+01:42:37 ARENATEST SPEED Bot1, no small things, 1: 59 FPS, frame 16.9 ms, slowest 1% 29.5 ms, render CPU 0, GPU 0, 678 draws, 1114k triangles, quality Automatic
+01:42:42 ARENATEST SPEED Bot1, no mechs, 1: 60 FPS, frame 16.7 ms, slowest 1% 19.4 ms, render CPU 0, GPU 0, 1263 draws, 6178k triangles, quality Automatic
+01:42:47 ARENATEST SPEED Bot1, everything, 2: 60 FPS, frame 16.7 ms, slowest 1% 29.6 ms, render CPU 0, GPU 0, 1346 draws, 5669k triangles, quality Automatic
+01:42:52 ARENATEST SPEED Bot1, no wrecks, 2: 60 FPS, frame 16.7 ms, slowest 1% 20.3 ms, render CPU 0, GPU 0, 792 draws, 688k triangles, quality Automatic
+01:42:57 ARENATEST SPEED Bot1, no small things, 2: 60 FPS, frame 16.7 ms, slowest 1% 20.3 ms, render CPU 0, GPU 0, 1274 draws, 5695k triangles, quality Automatic
+01:43:02 ARENATEST SPEED Bot1, no mechs, 2: 60 FPS, frame 16.7 ms, slowest 1% 20.3 ms, render CPU 0, GPU 0, 1303 draws, 5640k triangles, quality Automatic
+01:43:07 ARENATEST SPEED Bot1, everything, 3: 60 FPS, frame 16.7 ms, slowest 1% 18.7 ms, render CPU 0, GPU 0, 1345 draws, 5703k triangles, quality Automatic
+01:43:12 ARENATEST SPEED Bot1, no wrecks, 3: 60 FPS, frame 16.7 ms, slowest 1% 18.9 ms, render CPU 0, GPU 0, 811 draws, 690k triangles, quality Automatic
+01:43:17 ARENATEST SPEED Bot1, no small things, 3: 60 FPS, frame 16.7 ms, slowest 1% 19.2 ms, render CPU 0, GPU 0, 1221 draws, 5581k triangles, quality Automatic
+01:43:22 ARENATEST SPEED Bot1, no mechs, 3: 60 FPS, frame 16.7 ms, slowest 1% 18.3 ms, render CPU 0, GPU 0, 1293 draws, 5611k triangles, quality Automatic
+01:43:30 ARENATEST SPEED look:near, everything, 1: 39 FPS, frame 25.4 ms, slowest 1% 112.6 ms, render CPU 0, GPU 0, 1371 draws, 6083k triangles, quality Automatic
+01:43:35 ARENATEST SPEED look:near, no wrecks, 1: 50 FPS, frame 20.1 ms, slowest 1% 102.2 ms, render CPU 0, GPU 0, 913 draws, 767k triangles, quality Automatic
+01:43:40 ARENATEST SPEED look:near, no small things, 1: 60 FPS, frame 16.7 ms, slowest 1% 24.1 ms, render CPU 0, GPU 0, 1400 draws, 6241k triangles, quality Automatic
+01:43:45 ARENATEST SPEED look:near, no mechs, 1: 60 FPS, frame 16.6 ms, slowest 1% 24.2 ms, render CPU 0, GPU 0, 1405 draws, 6237k triangles, quality Automatic
+01:43:50 ARENATEST SPEED look:near, everything, 2: 60 FPS, frame 16.7 ms, slowest 1% 20.1 ms, render CPU 0, GPU 0, 1406 draws, 6237k triangles, quality Automatic
+01:43:55 ARENATEST SPEED look:near, no wrecks, 2: 60 FPS, frame 16.7 ms, slowest 1% 18.6 ms, render CPU 0, GPU 0, 842 draws, 592k triangles, quality Automatic
+01:44:00 ARENATEST SPEED look:near, no small things, 2: 60 FPS, frame 16.7 ms, slowest 1% 18.8 ms, render CPU 0, GPU 0, 1388 draws, 6231k triangles, quality Automatic
+01:44:05 ARENATEST SPEED look:near, no mechs, 2: 60 FPS, frame 16.7 ms, slowest 1% 19.3 ms, render CPU 0, GPU 0, 1412 draws, 6240k triangles, quality Automatic
+01:44:10 ARENATEST SPEED look:near, everything, 3: 60 FPS, frame 16.7 ms, slowest 1% 18.6 ms, render CPU 0, GPU 0, 1414 draws, 6243k triangles, quality Automatic
+01:44:15 ARENATEST SPEED look:near, no wrecks, 3: 60 FPS, frame 16.7 ms, slowest 1% 19.9 ms, render CPU 0, GPU 0, 842 draws, 592k triangles, quality Automatic
+01:44:20 ARENATEST SPEED look:near, no small things, 3: 60 FPS, frame 16.7 ms, slowest 1% 21.3 ms, render CPU 0, GPU 0, 1387 draws, 6231k triangles, quality Automatic
+01:44:25 ARENATEST SPEED look:near, no mechs, 3: 60 FPS, frame 16.7 ms, slowest 1% 18.3 ms, render CPU 0, GPU 0, 1405 draws, 6237k triangles, quality Automatic
+01:44:33 ARENATEST SPEED look:pad20, everything, 1: 57 FPS, frame 17.6 ms, slowest 1% 38 ms, render CPU 0, GPU 0, 1288 draws, 4716k triangles, quality Automatic
+01:44:38 ARENATEST SPEED look:pad20, no wrecks, 1: 55 FPS, frame 18.1 ms, slowest 1% 43.8 ms, render CPU 0, GPU 0, 945 draws, 874k triangles, quality Automatic
+01:44:43 ARENATEST SPEED look:pad20, no small things, 1: 60 FPS, frame 16.7 ms, slowest 1% 26.9 ms, render CPU 0, GPU 0, 1300 draws, 4858k triangles, quality Automatic
+01:44:48 ARENATEST SPEED look:pad20, no mechs, 1: 60 FPS, frame 16.7 ms, slowest 1% 19.2 ms, render CPU 0, GPU 0, 1315 draws, 4856k triangles, quality Automatic
+01:44:53 ARENATEST SPEED look:pad20, everything, 2: 60 FPS, frame 16.7 ms, slowest 1% 19.3 ms, render CPU 0, GPU 0, 1317 draws, 4864k triangles, quality Automatic
+01:44:58 ARENATEST SPEED look:pad20, no wrecks, 2: 60 FPS, frame 16.7 ms, slowest 1% 18.6 ms, render CPU 0, GPU 0, 902 draws, 751k triangles, quality Automatic
+01:45:03 ARENATEST SPEED look:pad20, no small things, 2: 60 FPS, frame 16.7 ms, slowest 1% 19.9 ms, render CPU 0, GPU 0, 1306 draws, 4863k triangles, quality Automatic
+01:45:08 ARENATEST SPEED look:pad20, no mechs, 2: 60 FPS, frame 16.7 ms, slowest 1% 17.8 ms, render CPU 0, GPU 0, 1299 draws, 4827k triangles, quality Automatic
+01:45:13 ARENATEST SPEED look:pad20, everything, 3: 60 FPS, frame 16.7 ms, slowest 1% 19.1 ms, render CPU 0, GPU 0, 1314 draws, 4849k triangles, quality Automatic
+01:45:18 ARENATEST SPEED look:pad20, no wrecks, 3: 60 FPS, frame 16.7 ms, slowest 1% 19.1 ms, render CPU 0, GPU 0, 915 draws, 770k triangles, quality Automatic
+01:45:23 ARENATEST SPEED look:pad20, no small things, 3: 60 FPS, frame 16.7 ms, slowest 1% 20.2 ms, render CPU 0, GPU 0, 1335 draws, 4906k triangles, quality Automatic
+01:45:28 ARENATEST SPEED look:pad20, no mechs, 3: 60 FPS, frame 16.7 ms, slowest 1% 18.6 ms, render CPU 0, GPU 0, 1300 draws, 4836k triangles, quality Automatic
+01:45:36 ARENATEST SPEED look:heap, everything, 1: 60 FPS, frame 16.6 ms, slowest 1% 25.9 ms, render CPU 0, GPU 0, 702 draws, 1508k triangles, quality Automatic
+01:45:41 ARENATEST SPEED look:heap, no wrecks, 1: 60 FPS, frame 16.7 ms, slowest 1% 21.8 ms, render CPU 0, GPU 0, 473 draws, 509k triangles, quality Automatic
+01:45:46 ARENATEST SPEED look:heap, no small things, 1: 60 FPS, frame 16.7 ms, slowest 1% 21.2 ms, render CPU 0, GPU 0, 702 draws, 1558k triangles, quality Automatic
+01:45:51 ARENATEST SPEED look:heap, no mechs, 1: 60 FPS, frame 16.7 ms, slowest 1% 24 ms, render CPU 0, GPU 0, 641 draws, 1451k triangles, quality Automatic
+01:45:56 ARENATEST SPEED look:heap, everything, 2: 60 FPS, frame 16.7 ms, slowest 1% 20.4 ms, render CPU 0, GPU 0, 696 draws, 1497k triangles, quality Automatic
+01:46:01 ARENATEST SPEED look:heap, no wrecks, 2: 60 FPS, frame 16.7 ms, slowest 1% 26.3 ms, render CPU 0, GPU 0, 452 draws, 444k triangles, quality Automatic
+01:46:06 ARENATEST SPEED look:heap, no small things, 2: 60 FPS, frame 16.7 ms, slowest 1% 19.6 ms, render CPU 0, GPU 0, 649 draws, 1458k triangles, quality Automatic
+01:46:11 ARENATEST SPEED look:heap, no mechs, 2: 60 FPS, frame 16.7 ms, slowest 1% 23.2 ms, render CPU 0, GPU 0, 658 draws, 1455k triangles, quality Automatic
+01:46:16 ARENATEST SPEED look:heap, everything, 3: 60 FPS, frame 16.7 ms, slowest 1% 22.2 ms, render CPU 0, GPU 0, 696 draws, 1516k triangles, quality Automatic
+01:46:21 ARENATEST SPEED look:heap, no wrecks, 3: 60 FPS, frame 16.7 ms, slowest 1% 19.2 ms, render CPU 0, GPU 0, 443 draws, 438k triangles, quality Automatic
+01:46:26 ARENATEST SPEED look:heap, no small things, 3: 60 FPS, frame 16.7 ms, slowest 1% 19.2 ms, render CPU 0, GPU 0, 688 draws, 1507k triangles, quality Automatic
+01:46:31 ARENATEST SPEED look:heap, no mechs, 3: 60 FPS, frame 16.7 ms, slowest 1% 20.2 ms, render CPU 0, GPU 0, 635 draws, 1436k triangles, quality Automatic
+01:46:39 ARENATEST SPEED look:crushed_cars_in, everything, 1: 60 FPS, frame 16.7 ms, slowest 1% 24.3 ms, render CPU 0, GPU 0, 942 draws, 5207k triangles, quality Automatic
+01:46:45 ARENATEST SPEED look:crushed_cars_in, no wrecks, 1: 60 FPS, frame 16.7 ms, slowest 1% 21.6 ms, render CPU 0, GPU 0, 712 draws, 562k triangles, quality Automatic
+01:46:50 ARENATEST SPEED look:crushed_cars_in, no small things, 1: 60 FPS, frame 16.7 ms, slowest 1% 20.6 ms, render CPU 0, GPU 0, 908 draws, 5170k triangles, quality Automatic
+01:46:54 ARENATEST SPEED look:crushed_cars_in, no mechs, 1: 59 FPS, frame 16.8 ms, slowest 1% 23.6 ms, render CPU 0, GPU 0, 919 draws, 5163k triangles, quality Automatic
+01:46:59 ARENATEST SPEED look:crushed_cars_in, everything, 2: 60 FPS, frame 16.7 ms, slowest 1% 22.7 ms, render CPU 0, GPU 0, 919 draws, 5163k triangles, quality Automatic
+01:47:05 ARENATEST SPEED look:crushed_cars_in, no wrecks, 2: 60 FPS, frame 16.7 ms, slowest 1% 23.9 ms, render CPU 0, GPU 0, 729 draws, 617k triangles, quality Automatic
+01:47:10 ARENATEST SPEED look:crushed_cars_in, no small things, 2: 60 FPS, frame 16.7 ms, slowest 1% 20.3 ms, render CPU 0, GPU 0, 898 draws, 5159k triangles, quality Automatic
+01:47:15 ARENATEST SPEED look:crushed_cars_in, no mechs, 2: 60 FPS, frame 16.7 ms, slowest 1% 20.7 ms, render CPU 0, GPU 0, 921 draws, 5163k triangles, quality Automatic
+01:47:20 ARENATEST SPEED look:crushed_cars_in, everything, 3: 60 FPS, frame 16.7 ms, slowest 1% 20.4 ms, render CPU 0, GPU 0, 919 draws, 5163k triangles, quality Automatic
+01:47:25 ARENATEST SPEED look:crushed_cars_in, no wrecks, 3: 60 FPS, frame 16.7 ms, slowest 1% 19.3 ms, render CPU 0, GPU 0, 728 draws, 589k triangles, quality Automatic
+01:47:30 ARENATEST SPEED look:crushed_cars_in, no small things, 3: 60 FPS, frame 16.7 ms, slowest 1% 23.4 ms, render CPU 0, GPU 0, 889 draws, 5149k triangles, quality Automatic
+01:47:35 ARENATEST SPEED look:crushed_cars_in, no mechs, 3: 60 FPS, frame 16.7 ms, slowest 1% 23.7 ms, render CPU 0, GPU 0, 919 draws, 5163k triangles, quality Automatic
+01:47:43 ARENATEST SPEED look:air2, everything, 1: 60 FPS, frame 16.7 ms, slowest 1% 20.1 ms, render CPU 0, GPU 0, 2015 draws, 7168k triangles, quality Automatic
+01:47:48 ARENATEST SPEED look:air2, no wrecks, 1: 60 FPS, frame 16.7 ms, slowest 1% 20.5 ms, render CPU 0, GPU 0, 1404 draws, 639k triangles, quality Automatic
+01:47:53 ARENATEST SPEED look:air2, no small things, 1: 60 FPS, frame 16.7 ms, slowest 1% 19.5 ms, render CPU 0, GPU 0, 1973 draws, 7190k triangles, quality Automatic
+01:47:58 ARENATEST SPEED look:air2, no mechs, 1: 60 FPS, frame 16.7 ms, slowest 1% 19.6 ms, render CPU 0, GPU 0, 1981 draws, 7129k triangles, quality Automatic
+01:48:03 ARENATEST SPEED look:air2, everything, 2: 60 FPS, frame 16.7 ms, slowest 1% 19.1 ms, render CPU 0, GPU 0, 2024 draws, 7212k triangles, quality Automatic
+01:48:08 ARENATEST SPEED look:air2, no wrecks, 2: 60 FPS, frame 16.7 ms, slowest 1% 26.9 ms, render CPU 0, GPU 0, 1385 draws, 591k triangles, quality Automatic
+01:48:13 ARENATEST SPEED look:air2, no small things, 2: 60 FPS, frame 16.7 ms, slowest 1% 23.8 ms, render CPU 0, GPU 0, 1955 draws, 7091k triangles, quality Automatic
+01:48:18 ARENATEST SPEED look:air2, no mechs, 2: 60 FPS, frame 16.7 ms, slowest 1% 19.9 ms, render CPU 0, GPU 0, 1992 draws, 7135k triangles, quality Automatic
+01:48:23 ARENATEST SPEED look:air2, everything, 3: 60 FPS, frame 16.7 ms, slowest 1% 20.3 ms, render CPU 0, GPU 0, 2017 draws, 7209k triangles, quality Automatic
+01:48:28 ARENATEST SPEED look:air2, no wrecks, 3: 60 FPS, frame 16.7 ms, slowest 1% 25.7 ms, render CPU 0, GPU 0, 1400 draws, 642k triangles, quality Automatic
+01:48:33 ARENATEST SPEED look:air2, no small things, 3: 60 FPS, frame 16.7 ms, slowest 1% 22.9 ms, render CPU 0, GPU 0, 1978 draws, 7151k triangles, quality Automatic
+01:48:38 ARENATEST SPEED look:air2, no mechs, 3: 60 FPS, frame 16.7 ms, slowest 1% 20 ms, render CPU 0, GPU 0, 2004 draws, 7160k triangles, quality Automatic
+01:48:38 ARENATEST SPEED done with 15 mechs, the server uses 12682 MB
+01:49:18 ARENABOULDERS 66 of 66 are half as large now
+01:49:18 ARENABOULDERS the next Play drives only four tours: true
+01:49:25 ARENAHILLS 15 hills with a thin neck are buttes and walls now
+01:49:25 ARENACORES 28 pieces of sheet metal in 0.313726, 0.258824, 0.207843
+01:49:50 ARENATEST the ground stands under 32 of 32 lift places 0.1 s after the server started
+01:49:55 ARENATEST starts
+01:49:56 ARENATEST change 1: 10 wrecks, 0 off their site, sky Cloudy, 1.1 s, the slowest step 74 ms, 13 MB of scripts
+01:49:58 ARENATEST change 2: 10 wrecks, 0 off their site, sky GoldenMorning, 1.2 s, the slowest step 57 ms, 17 MB of scripts
+01:49:59 ARENATEST change 3: 10 wrecks, 0 off their site, sky Clear, 1.5 s, the slowest step 84 ms, 16 MB of scripts
+01:50:14 ARENATEST far out: small mech at x = 0: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 795 studs, height jumps 0.000 in one step at most, ends 51 over the plate
+01:50:14 ARENATEST far out: giant mech at x = 0: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 131 studs, height jumps 0.000 in one step at most, ends 51 over the plate
+01:50:14 ARENATEST far out: small mech at x = 24200: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 795 studs, height jumps 0.000 in one step at most, ends 51 over the plate
+01:50:14 ARENATEST far out: giant mech at x = 24200: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 131 studs, height jumps 0.000 in one step at most, ends 51 over the plate
+01:50:16 ARENATEST 9 giant mechs start, speed 22, size 304 x 330 x 80
+01:50:16 ARENATEST giant: 9 of 9 still drive after 1 s
+01:50:34 ARENATEST scene air2: the mech is 92 studs tall
+01:50:34 ARENATEST scene air2: the pilot is 5.2 studs tall
+01:50:36 ARENATEST giant: 9 of 9 still drive after 21 s
+01:50:57 ARENATEST giant: 9 of 9 still drive after 41 s
+01:51:10 ARENATEST scene crushed_cars_in: the mech is 92 studs tall
+01:51:10 ARENATEST scene crushed_cars_in: the pilot is 5.2 studs tall
+01:51:17 ARENATEST giant: 9 of 9 still drive after 61 s
+01:51:37 ARENATEST giant: 8 of 9 still drive after 82 s
+01:51:42 ARENATEST scene heap: the mech is 92 studs tall
+01:51:42 ARENATEST scene heap: the pilot is 5.2 studs tall
+01:51:58 ARENATEST giant: 8 of 9 still drive after 102 s
+01:52:18 ARENATEST giant: 8 of 9 still drive after 123 s
+01:52:39 ARENATEST giant: 8 of 9 still drive after 143 s
+01:52:59 ARENATEST giant: 8 of 9 still drive after 163 s
+01:53:19 ARENATEST giant: 8 of 9 still drive after 184 s
+01:53:40 ARENATEST giant: 8 of 9 still drive after 204 s
+01:54:00 ARENATEST giant: 7 of 9 still drive after 224 s
+01:54:20 ARENATEST giant: 7 of 9 still drive after 245 s
+01:54:41 ARENATEST giant: 7 of 9 still drive after 265 s
+01:55:01 ARENATEST giant: 6 of 9 still drive after 286 s
+01:55:22 ARENATEST giant: 6 of 9 still drive after 306 s
+01:55:42 ARENATEST giant: 6 of 9 still drive after 326 s
+01:56:02 ARENATEST giant: 6 of 9 still drive after 347 s
+01:56:23 ARENATEST giant: 6 of 9 still drive after 367 s
+01:56:43 ARENATEST giant: 6 of 9 still drive after 388 s
+01:57:04 ARENATEST giant: 6 of 9 still drive after 408 s
+01:57:24 ARENATEST giant: 6 of 9 still drive after 428 s
+01:57:44 ARENATEST giant: 6 of 9 still drive after 449 s
+01:58:05 ARENATEST giant: 6 of 9 still drive after 469 s
+01:58:25 ARENATEST giant: 6 of 9 still drive after 489 s
+01:58:45 ARENATEST giant: 6 of 9 still drive after 510 s
+01:59:06 ARENATEST giant: 6 of 9 still drive after 530 s
+01:59:26 ARENATEST giant: 5 of 9 still drive after 551 s
+01:59:27 ARENATEST STUCK giant tour 9 at -2036, 125, 4478, step 93 of 96, leans 0, touches: PowerPlant
+01:59:46 ARENATEST giant: 0 of 9 still drive after 571 s
+01:59:46 ARENATEST FAIL giant tour 9: 12640 studs in 553 s, stuck 1, fell 0, leans 12 at most, middle at least 50 over the ground
+01:59:46 ARENATEST PASS giant tour 9: 5843 studs in 266 s, stuck 0, fell 0, leans 0 at most, middle at least 50 over the ground
+01:59:46 ARENATEST PASS giant tour 10: 12540 studs in 555 s, stuck 0, fell 0, leans 1 at most, middle at least 50 over the ground
+01:59:46 ARENATEST PASS giant tour 10: 12536 studs in 566 s, stuck 0, fell 0, leans 2 at most, middle at least 50 over the ground
+01:59:46 ARENATEST PASS giant tour 10: 1420 studs in 67 s, stuck 0, fell 0, leans 5 at most, middle at least 51 over the ground
+01:59:46 ARENATEST PASS giant tour 11: 12504 studs in 558 s, stuck 0, fell 0, leans 1 at most, middle at least 50 over the ground
+01:59:46 ARENATEST PASS giant tour 11: 4632 studs in 208 s, stuck 0, fell 0, leans 0 at most, middle at least 50 over the ground
+01:59:46 ARENATEST PASS giant tour 13: 12577 studs in 557 s, stuck 0, fell 0, leans 0 at most, middle at least 50 over the ground
+01:59:46 ARENATEST PASS giant tour 13: 11761 studs in 532 s, stuck 0, fell 0, leans 1 at most, middle at least 50 over the ground
+01:59:57 ARENATEST fight 10 s: 17 bots, nearest rival 1229 studs off on average, 0 wrecked, 0 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+02:00:07 ARENATEST fight 20 s: 15 bots, nearest rival 1291 studs off on average, 2 wrecked, 2 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+02:00:07 ARENATEST   still: SceneMech1 at 2665, 1394, nearest rival 464, touches only ground, speed 205, 0% whole
+02:00:07 ARENATEST   still: Bot15 at 2119, -2495, nearest rival 1641, touches Boulder3, StackFlat, speed 220, 100% whole
+02:00:17 ARENATEST fight 30 s: 17 bots, nearest rival 1051 studs off on average, 2 wrecked, 1 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+02:00:17 ARENATEST   still: SceneMech1 at 2665, 1394, nearest rival 527, touches only ground, speed 205, 0% whole
+02:00:28 ARENATEST fight 40 s: 17 bots, nearest rival 1102 studs off on average, 3 wrecked, 1 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+02:00:28 ARENATEST   still: SceneMech1 at 2665, 1394, nearest rival 527, touches only ground, speed 205, 0% whole
+02:00:38 ARENATEST fight 50 s: 17 bots, nearest rival 1018 studs off on average, 3 wrecked, 1 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+02:00:38 ARENATEST   still: SceneMech1 at 2665, 1394, nearest rival 532, touches only ground, speed 205, 0% whole
+02:00:48 ARENATEST fight 60 s: 15 bots, nearest rival 1157 studs off on average, 7 wrecked, 1 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+02:00:48 ARENATEST   still: SceneMech1 at 2665, 1394, nearest rival 40, touches Bot13, speed 205, 0% whole
+02:00:58 ARENATEST fight 70 s: 17 bots, nearest rival 1050 studs off on average, 9 wrecked, 1 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+02:00:58 ARENATEST   still: SceneMech1 at 2665, 1394, nearest rival 491, touches only ground, speed 205, 0% whole
+02:01:08 ARENATEST fight 80 s: 17 bots, nearest rival 1000 studs off on average, 10 wrecked, 1 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+02:01:08 ARENATEST   still: SceneMech1 at 2665, 1394, nearest rival 407, touches only ground, speed 205, 0% whole
+02:01:18 ARENATEST fight 90 s: 16 bots, nearest rival 793 studs off on average, 11 wrecked, 1 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+02:01:18 ARENATEST   still: SceneMech1 at 2665, 1394, nearest rival 614, touches only ground, speed 205, 0% whole
+02:01:28 ARENATEST fight 100 s: 17 bots, nearest rival 900 studs off on average, 14 wrecked, 1 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+02:01:28 ARENATEST   still: SceneMech1 at 2665, 1394, nearest rival 502, touches only ground, speed 205, 0% whole
+02:01:38 ARENATEST fight 110 s: 17 bots, nearest rival 746 studs off on average, 15 wrecked, 2 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+02:01:38 ARENATEST   still: SceneMech1 at 2665, 1394, nearest rival 1000, touches only ground, speed 205, 0% whole
+02:01:38 ARENATEST   still: Bot6 at -82, 6043, nearest rival 422, touches StackFlat, speed 0, 21% whole
+02:01:48 ARENATEST fight 120 s: 17 bots, nearest rival 979 studs off on average, 17 wrecked, 1 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+02:01:48 ARENATEST   still: SceneMech1 at 2665, 1394, nearest rival 317, touches only ground, speed 205, 0% whole
+02:01:58 ARENATEST fight 130 s: 17 bots, nearest rival 627 studs off on average, 19 wrecked, 1 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+02:01:58 ARENATEST   still: SceneMech1 at 2665, 1394, nearest rival 39, touches Bot13, speed 205, 0% whole
+02:02:09 ARENATEST fight 140 s: 16 bots, nearest rival 724 studs off on average, 21 wrecked, 1 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+02:02:09 ARENATEST   still: SceneMech1 at 2665, 1394, nearest rival 69, touches only ground, speed 205, 0% whole
+02:02:19 ARENATEST fight 150 s: 16 bots, nearest rival 493 studs off on average, 23 wrecked, 2 moved under 40 studs in 10 s, 0 lie, 0 under the ground
+02:02:19 ARENATEST   still: SceneMech1 at 2665, 1394, nearest rival 90, touches only ground, speed 205, 0% whole
+02:02:19 ARENATEST   still: Bot15 at 1941, -2917, nearest rival 401, touches only ground, speed 220, 95% whole
+02:02:19 ARENATEST the fight ran 152 s, 23 wrecked, the worst bot stood still 14 of 15 times
+02:02:19 ARENATEST RESULT done, the bots fight on
+02:02:41 ARENACORES 28 pieces of sheet metal in 45, 37, 30
+02:02:59 ARENATEST the ground stands under 32 of 32 lift places 0.1 s after the server started
+02:03:04 ARENATEST starts
+02:03:05 ARENATEST change 1: 10 wrecks, 0 off their site, sky Cloudy, 1.0 s, the slowest step 64 ms, 13 MB of scripts
+02:03:06 ARENATEST change 2: 10 wrecks, 0 off their site, sky Clear, 1.1 s, the slowest step 37 ms, 17 MB of scripts
+02:03:14 ARENATEST scene crushed_cars_in: the mech is 92 studs tall
+02:03:14 ARENATEST scene crushed_cars_in: the pilot is 5.2 studs tall
+02:03:21 ARENATEST far out: small mech at x = 0: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 636 studs, height jumps 0.000 in one step at most, ends 51 over the plate
+02:03:21 ARENATEST far out: giant mech at x = 0: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 106 studs, height jumps 0.000 in one step at most, ends 51 over the plate
+02:03:21 ARENATEST far out: small mech at x = 24200: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 636 studs, height jumps 0.000 in one step at most, ends 51 over the plate
+02:03:21 ARENATEST far out: giant mech at x = 24200: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 106 studs, height jumps 0.000 in one step at most, ends 51 over the plate
+02:03:22 ARENATEST 9 giant mechs start, speed 22, size 304 x 330 x 80
+02:03:23 ARENATEST giant: 9 of 9 still drive after 1 s
+02:03:43 ARENATEST giant: 9 of 9 still drive after 21 s
+02:04:27 ARENATEST the ground stands under 32 of 32 lift places 0.2 s after the server started
+02:04:32 ARENATEST starts
+02:04:33 ARENATEST change 1: 10 wrecks, 0 off their site, sky Cloudy, 1.2 s, the slowest step 101 ms, 13 MB of scripts
+02:04:34 ARENATEST change 2: 10 wrecks, 0 off their site, sky Clear, 1.1 s, the slowest step 41 ms, 18 MB of scripts
+02:04:42 ARENATEST scene crushed_cars_in: the mech is 92 studs tall
+02:04:42 ARENATEST scene crushed_cars_in: the pilot is 5.2 studs tall
+02:04:49 ARENATEST far out: small mech at x = 0: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 630 studs, height jumps 0.000 in one step at most, ends 51 over the plate
+02:04:49 ARENATEST far out: giant mech at x = 0: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 105 studs, height jumps 0.000 in one step at most, ends 51 over the plate
+02:04:49 ARENATEST far out: small mech at x = 24200: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 630 studs, height jumps 0.000 in one step at most, ends 51 over the plate
+02:04:49 ARENATEST far out: giant mech at x = 24200: standing it moves up and down by 0.0000 studs and turns 0.0000 rad/s at most. In 6 s it walks 105 studs, height jumps 0.000 in one step at most, ends 51 over the plate
+02:04:51 ARENATEST 9 giant mechs start, speed 22, size 304 x 330 x 80
+02:04:51 ARENATEST giant: 9 of 9 still drive after 1 s
+02:05:12 ARENATEST giant: 9 of 9 still drive after 21 s
+02:05:32 ARENATEST giant: 9 of 9 still drive after 42 s
+02:05:52 ARENATEST giant: 9 of 9 still drive after 62 s
+02:06:08 ARENACORES 28 pieces of sheet metal in Metal 62, 51, 41
+02:13:17 ARENA match 2 Slot01 TrainWreck signs 1 "TRAINS" 20,224,166 beam 0.0784314, 0.878431, 0.65098 icon 7
+02:13:17 ARENA match 2 Slot02 Antennas signs 1 "ANTENNAS" 205,185,255 beam 0.803922, 0.72549, 1 icon 7
+02:13:17 ARENA match 2 Slot03 Harbor signs 1 "HARBOR" 31,107,255 beam 0.121569, 0.419608, 1 icon 6
+02:13:17 ARENA match 2 Slot04 Refinery signs 1 "REFINERY" 255,154,20 beam 1, 0.603922, 0.0784314 icon 5
+02:13:17 ARENA match 2 Slot05 CrushedCars signs 1 "CAR STACKS" 154,43,255 beam 0.603922, 0.168627, 1 icon 6
+02:13:17 ARENA match 2 Slot06 ContainerYard signs 1 "CONTAINERS" 220,58,16 beam 0.862745, 0.227451, 0.0627451 icon 3
+02:13:17 ARENA match 2 Slot07 Quarry signs 1 "QUARRY" 191,192,186 beam 0.74902, 0.752941, 0.729412 icon 3
+02:13:17 ARENA match 2 Slot08 BuildingSite signs 1 "BUILD SITE" 204,31,184 beam 0.8, 0.121569, 0.721569 icon 5
+02:13:17 ARENA match 2 Slot09 PowerPlant signs 1 "POWER PLANT" 255,230,0 beam 1, 0.901961, 0 icon 3
+02:13:17 ARENA match 2 Slot10 TankFarm signs 1 "TANK FARM" 212,16,74 beam 0.831373, 0.0627451, 0.290196 icon 5
+02:13:34 ARENA note: the SPEED line of match 2 above was measured in the hangar, not in a match. Ignore it.
+02:14:06 ARENA real match 2 Slot01 TrainWreck signs 1 TRAINS
+02:14:06 ARENA real match 2 Slot02 Antennas signs 1 ANTENNAS
+02:14:06 ARENA real match 2 Slot03 Harbor signs 1 HARBOR
+02:14:06 ARENA real match 2 Slot04 Refinery signs 1 REFINERY
+02:14:06 ARENA real match 2 Slot05 CrushedCars signs 1 CAR STACKS
+02:14:06 ARENA real match 2 Slot06 ContainerYard signs 1 CONTAINERS
+02:14:06 ARENA real match 2 Slot07 Quarry signs 1 QUARRY
+02:14:06 ARENA real match 2 Slot08 BuildingSite signs 1 BUILD SITE
+02:14:06 ARENA real match 2 Slot09 PowerPlant signs 1 POWER PLANT
+02:14:06 ARENA real match 2 Slot10 TankFarm signs 1 TANK FARM
+02:15:29 ARENA signs, one full turn and up at the sky: 2761 frames
+02:15:29 ARENA sign TRAINS: on/off 3 times, 1 of them under 0.5 s apart
+02:15:29 ARENA sign ANTENNAS: on/off 3 times, 1 of them under 0.5 s apart
+02:15:29 ARENA sign HARBOR: on/off 2 times, 0 of them under 0.5 s apart
+02:15:29 ARENA sign REFINERY: on/off 2 times, 0 of them under 0.5 s apart
+02:15:29 ARENA sign CAR STACKS: on/off 3 times, 1 of them under 0.5 s apart
+02:15:29 ARENA sign CONTAINERS: on/off 3 times, 1 of them under 0.5 s apart
+02:15:29 ARENA sign QUARRY: on/off 3 times, 1 of them under 0.5 s apart
+02:15:29 ARENA sign BUILD SITE: on/off 3 times, 1 of them under 0.5 s apart
+02:15:29 ARENA sign POWER PLANT: on/off 3 times, 1 of them under 0.5 s apart
+02:15:29 ARENA sign TANK FARM: on/off 3 times, 1 of them under 0.5 s apart
+02:20:08 ARENA phone 749, 388: 2161 frames, checked: Kinds, MatchPlate, SquadScores, PowerPanel, button Frame, button TextButton, button JumpButton, button Fire, button Spot, button Sink, text 15 squads alive, text Score 0   Damage 0, text 100%, text POWER, text explodes at 25%, text 5:36, text YOUR SQUAD, text 0, text BEST RIVAL, text 0
+02:20:08 ARENA phone sign CONTAINERS flickered 1 times
+02:20:08 ARENA phone sign HARBOR flickered 2 times
+02:22:38 ARENA phone 705, 338: 2040 frames, a sign lay behind Roblox's own buttons in 913
+02:22:38 ARENA phone sign CAR STACKS flickered 1 times
+02:22:38 ARENA phone sign REFINERY flickered 7 times
+02:22:38 ARENA phone sign TOWN on Roblox's own buttons: 119 frames, up to 24 px
+02:22:38 ARENA phone sign ANTENNAS on Roblox's own buttons: 107 frames, up to 24 px
+02:22:38 ARENA phone sign HARBOR on Roblox's own buttons: 115 frames, up to 24 px
+02:22:38 ARENA phone sign BUILD SITE on Roblox's own buttons: 115 frames, up to 24 px
+02:22:38 ARENA phone sign TRAINS on Roblox's own buttons: 78 frames, up to 24 px
+02:22:38 ARENA phone sign POWER PLANT on Roblox's own buttons: 114 frames, up to 24 px
+02:22:38 ARENA phone sign REFINERY on Roblox's own buttons: 28 frames, up to 24 px
+02:22:38 ARENA phone sign TANK FARM on Roblox's own buttons: 112 frames, up to 24 px
+02:22:38 ARENA phone sign QUARRY on Roblox's own buttons: 125 frames, up to 29 px
+02:23:05 ARENACORES 28 pieces in Concrete 50, 39, 30
+02:24:00 ERROR Asset (Image) "https://assetdelivery.roblox.com/v1/asset?id=90429892415226" load failed in Workspace.SoloYard.Arena.Dressing.LiftLids.LiftLid.LiftSand.Sand.Texture: No asset content representation found while do_not_fallback_to_baseline is set to true.
+02:24:00 ERROR Asset (Image) "https://assetdelivery.roblox.com/v1/asset?id=106618807073055" load failed in Workspace.SoloYard.Arena.Dressing.LiftLids.LiftLid.LiftSand.Sand.Texture: No asset content representation found while do_not_fallback_to_baseline is set to true.
+02:24:00 ERROR Asset (Image) "https://assetdelivery.roblox.com/v1/asset?id=94784702519130" load failed in Workspace.SoloYard.Arena.Dressing.LiftLids.LiftLid.LiftPlate.Texture: No asset content representation found while do_not_fallback_to_baseline is set to true.
+02:24:02 ARENACORES Arena 16, ScrapyardKit 12 in Concrete 50, 39, 30
