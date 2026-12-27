@@ -29,6 +29,15 @@ low hills behind the stadium, other sand on each lift, no straight rows of stone
    backdrop has to show there: ground, rocks, wrecks and the stadium in the distance, no hole where the real ones end. Does the ground change its brightness or
    its color at that border? Then the highest again.
 6. `workspace:SetAttribute("ArenaCrush", "town")`: pictures 6 seconds after the start, in the middle of the walk, and after the line `crushed:`.
+6b. **Two finds to look into, after the drives and before the frame rate, about 10 minutes, same window:**
+   - Still in Play, lowest graphics (`QualityLevel.Level01`), `ArenaView` = `crit:pad20`. There a black patch lay on the ground in front of the lift. Wait 40 seconds, then
+     `play13/dark-1.jpg`. Then on the client: `for _, p in workspace.SoloYard.Arena:GetDescendants() do if p.Name == "FarGround" then p.CFrame -= Vector3.new(0, 3000, 0) end end`,
+     wait 5 seconds, `play13/dark-2.jpg` (is the patch still there without the far ground?). Then the same line with `+=`, wait 5 seconds, `play13/dark-3.jpg`. Then the same
+     lowest graphics from `crit:pad3`, `crit:pad12` and `crit:pad27`, 15 seconds each: `play13/dark-pad3.jpg`, `dark-pad12.jpg`, `dark-pad27.jpg`. Highest graphics again.
+   - Stop Play. In Edit, run `tmp-arena-play/foot.luau` in the command bar. It has to print `ARENAFOOT 30 of 30`. It gives the far hills a foot, because one hung in the air.
+     **Save the file.** Then Play, highest graphics, stop the drives (`ArenaStop`), and take `crit:air2`, `crit:town_in` and `crit:antennas_up` as `play13/foot-<name>.jpg`.
+   - In step 8, in the first match, once with the lowest graphics: your own mech from behind and one enemy about 200 studs away, `play13/level1-own-mech.jpg`. Does your own
+     mech show?
 7. **The frame rate, only once I have told you that this session has the PC alone.** The window in 1920 x 1080 and in front, highest graphics, the bots fight
    again (stop and start Play). On the server: `workspace:SetAttribute("ArenaSpeed", "Bot1 look:near look:pad20 look:heap look:crushed_cars_in look:air2")`. Wait for
    `SPEED done`. Write down the FPS and the slowest 1% of every view, the triangles, the memory of Studio and what is free in Windows.
