@@ -6,6 +6,8 @@ local SiteBeams = {}
 
 -- Where the middle of a sign is on the screen, and its size, in pixels.
 export type Sign = { x: number, y: number, wide: number, high: number }
+-- A piece of the fight screen, in the same pixels.
+export type Box = { left: number, right: number, top: number, bottom: number }
 
 -- The light over the next place, with its colored edges, is this share of the distance wide, which is 17 pixels on a screen
 -- 1,600 wide and 900 high. Thinner and paler ones vanished in the sky (2026-12-26). The two bounds are in studs.
@@ -44,6 +46,12 @@ local GAP = 18
 -- So many signs on the screen say their name, the next place's and the closest ones. The others show only their icon: with eleven names in
 -- one view, critics saw a wall of labels in front of the arena (2026-12-26).
 SiteBeams.NAMED = 3
+-- A sign that went away behind a piece of the fight screen comes back once it is this many pixels clear of it, or it would flicker
+-- at the edge. Nothing lies closer to the crosshair than this share of the screen's height: what a pilot aims at stays free.
+local CLEAR, AIM = 8, 0.04
+-- A sign that found no free spot stays away for this many seconds. While a mech turned, one without much room blinked up to seven
+-- times (a small phone in Studio, 2026-12-26).
+local REST = 1
 -- The next place stays the next one until another is this much closer, or two lights would swap back and forth between two places.
 local CLOSER = 0.85
 
@@ -141,36 +149,80 @@ function SiteBeams.column(x: number, wide: number, screen: number): number
 	return math.clamp(x, GAP + wide / 2, screen - GAP - wide / 2)
 end
 
--- How high on the screen the middle of each sign goes, so that no sign covers another and none is cut off at the top. `signs`
--- are in order: the first one stays where it is. A row up comes before a row down.
-function SiteBeams.rows(signs: { Sign }, screen: number): { number }
-	local placed: { number } = {}
-	local top = screen * TOP
+-- Whether a sign lies on none of these pieces. `wasClear` is whether it did the last time.
+function SiteBeams.isClear(sign: Sign, pieces: { Box }, wasClear: boolean): boolean
+	local gap = if wasClear then 0 else CLEAR
+	local besides, over = sign.wide / 2 + gap, sign.high / 2 + gap
+	for _, piece in pieces do
+		if
+			sign.x + besides > piece.left
+			and sign.x - besides < piece.right
+			and sign.y + over > piece.top
+			and sign.y - over < piece.bottom
+		then
+			return false
+		end
+	end
+	return true
+end
+
+-- Whether a sign shows again that had no free spot at `lost`, or always had one. Both are in seconds.
+function SiteBeams.isRested(lost: number?, now: number): boolean
+	return lost == nil or now - lost >= REST
+end
+
+-- The piece of the screen with Roblox's own buttons: everything left of `free`, the free part of its top bar.
+function SiteBeams.buttons(free: Box): Box
+	return { left = 0, right = free.left, top = free.top, bottom = free.bottom }
+end
+
+-- The piece of the screen that stays free around the crosshair, whose mark is `mark`.
+function SiteBeams.aim(mark: Box, screen: number): Box
+	local more = screen * AIM
+	return { left = mark.left - more, right = mark.right + more, top = mark.top - more, bottom = mark.bottom + more }
+end
+
+-- How high on the screen the middle of each sign goes, so that no sign covers another or a piece of the fight screen, and none is cut off
+-- at the top. `signs` are in order: the first one has the first pick. Each takes the closest free spot, and none moves down to
+-- where the pilot aims. One without a free spot is missing in the answer: it stays away. `wasHome` is whether each stood on its light
+-- the last time.
+function SiteBeams.rows(signs: { Sign }, screen: number, pieces: { Box }, wasHome: { boolean }): { [number]: number }
+	local placed: { [number]: number } = {}
 	for index, sign in signs do
-		local start = math.max(sign.y, top + sign.high / 2)
-		local function isFree(y: number): boolean
-			for other, at in placed do
+		local highest = screen * TOP + sign.high / 2
+		local home = math.max(sign.y, highest)
+		local lowest = math.max(home, screen / 2 - sign.high)
+		local spots = { home }
+		for _, piece in pieces do
+			table.insert(spots, piece.top - CLEAR - sign.high / 2)
+			table.insert(spots, piece.bottom + CLEAR + sign.high / 2)
+		end
+		for other, at in placed do
+			local apart = (signs[other].high + sign.high) / 2 + GAP + 1
+			table.insert(spots, at - apart)
+			table.insert(spots, at + apart)
+		end
+		local found: number? = nil
+		for at, y in spots do
+			local isCloser = not found or math.abs(y - home) < math.abs(found - home)
+			if not isCloser or y < highest or y > lowest then
+				continue
+			end
+			local here = { x = sign.x, y = y, wide = sign.wide, high = sign.high }
+			local isFree = SiteBeams.isClear(here, pieces, at > 1 or wasHome[index])
+			for other, taken in placed do
 				local besides = signs[other]
-				if
-					math.abs(besides.x - sign.x) < (besides.wide + sign.wide) / 2 + GAP
-					and math.abs(at - y) < (besides.high + sign.high) / 2 + GAP
-				then
-					return false
-				end
+				isFree = isFree
+					and (
+						math.abs(besides.x - sign.x) >= (besides.wide + sign.wide) / 2 + GAP
+						or math.abs(taken - y) >= (besides.high + sign.high) / 2 + GAP
+					)
 			end
-			return y - sign.high / 2 >= top
+			found = if isFree then y else found
 		end
-		local found = start
-		-- A sign is in the way of three rows at most, so one of these is free.
-		for step = 0, #signs * 6 do
-			local row = math.ceil(step / 2) * (if step % 2 == 1 then -1 else 1)
-			local y = start + row * (sign.high + GAP)
-			if isFree(y) then
-				found = y
-				break
-			end
+		if found then
+			placed[index] = found
 		end
-		placed[index] = found
 	end
 	return placed
 end

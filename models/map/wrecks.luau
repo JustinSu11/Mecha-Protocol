@@ -59,9 +59,9 @@ local HOLE = Color3.fromRGB(38, 32, 28)
 local PACKED_HOLE = Color3.fromRGB(72, 96, 136)
 -- What oil and fire left on the ground.
 local OIL = Color3.fromRGB(84, 44, 14)
--- The rust and the undersides of the folded sheet metal behind the cars of a heap (wreck_assets.luau). A warm brown a little darker
--- than its paint. Nearly black, it looked like holes from afar, and twice as bright the cars in front of it got lost.
-local HOLLOW = Color3.fromRGB(42, 34, 27)
+-- The folded sheet metal behind the cars of a heap, a dull dark brown without a picture (tried in Studio on 2026-12-26). Darker or
+-- shiny, it looks like black holes in the shade, and lighter like plaster between the cars.
+local HOLLOW = Color3.fromRGB(50, 39, 30)
 -- How much sand each strip around a place has in its color, from the place outward (BORDER in wrecks.py).
 local BORDER: { [string]: number? } =
 	{ edge1 = 0.14, edge2 = 0.28, edge3 = 0.42, edge4 = 0.56, edge5 = 0.7, edge6 = 0.84 }
@@ -98,7 +98,8 @@ local PLATE = Color3.fromRGB(20, 20, 22)
 -- Roblox lets a mesh get. How many there are, how far from the middle, how much of their color is haze, and how many degrees to
 -- both sides of the hangar stay free.
 local MESAS, MESA_NEAR, MESA_FAR, HAZE, FREE = 30, 11000, 13500, 0.2, 35
-local MESA_ROCKS = { "Butte", "StackFlat", "Wall", "Stack", "StackSplit" }
+-- No stacks: their necks are thin, and from the air such a cap seemed to float over the stands.
+local MESA_ROCKS = { "Butte", "Wall", "Butte" }
 local HAZE_COLOR = Color3.fromRGB(168, 186, 200)
 local LARGEST = 2048
 -- How far from the middle small plants and stones lie on a map that doesn't say how large it is.
@@ -106,6 +107,8 @@ local COVERED = 7800
 -- How far under the ground of the arena the mesas start. Around them lies a plain, this wide and this deep. The hollows of the arena
 -- are up to 452 studs deep, and a plain at 450 covered one like snow.
 local MESA_LOW, PLAIN, PLAIN_LOW = 225, 60000, 700
+-- How far the foot of a mesa reaches into it, and how much wider than the mesa it is.
+local FOOT_IN, FOOT_WIDE = 90, 1.25
 -- Between the mesas and in front of them lie low ridges: how many, how near and far, and how high at most next to the mesas. With 30
 -- towers alone on a pale plate that ended in a knife edge, seven critics on 2026-12-26 called it unfinished.
 local RIDGES, RIDGE_NEAR, RIDGE_FAR, RIDGE_HIGH = 46, 11000, 16500, 0.34
@@ -354,7 +357,11 @@ return function(
 			part.Material, part.Color = (Enum.Material :: any)[mesh.material], Color3.fromHex(mesh.color)
 		end
 		if mesh.paint == "auto_core" then
-			part.Color = HOLLOW
+			part.Material, part.Color = Enum.Material.Concrete, HOLLOW
+		elseif mesh.paint and string.find(mesh.paint, "^auto_") then
+			-- The sheet metal behind the cars casts the shadow of the whole heap. When every car shaded the next one, the heaps were
+			-- nearly black (DESIGN.md, "How bright is bright").
+			part.CastShadow = false
 		end
 		if STANDS[item.name] and (mesh.paint == "tier" or mesh.paint == "light") then
 			part.Color = Color3.new():Lerp(part.Color, STAND_GLOW)
@@ -366,6 +373,7 @@ return function(
 		end
 		local look = not isPlate
 			and mesh.paint
+			and mesh.paint ~= "auto_core"
 			and looks[if mesh.paint == "screen" then `screen{((tint or 1) - 1) % SCREENS + 1}` else mesh.paint]
 		-- Without a picture and without a color a mesh stands there in plain white, as all plants once did. "any" gets its color later.
 		local isBare = not look and mesh.paint ~= "any" and part.Color == Color3.new(1, 1, 1)
@@ -667,8 +675,9 @@ return function(
 				mesa.WorldPivot = CFrame.identity
 				mesa:PivotTo(turnedTo * CFrame.new(side or 0, -low, -far) * CFrame.Angles(0, spin, 0))
 				mesa.Parent = ring
+				return mesa
 			end
-			rock(kind, if isRidge then PLAIN_LOW else MESA_LOW, LARGEST * share, function(slim)
+			local first = rock(kind, if isRidge then PLAIN_LOW else MESA_LOW, LARGEST * share, function(slim)
 				return math.min(slim, 2.2) * (if isRidge then RIDGE_HIGH else 1)
 			end)
 			-- The mesas start high over the plain. From the air it showed, and all seven critics of 2026-12-27 saw rocks that float.
@@ -685,6 +694,16 @@ return function(
 						return slim * SLOPE_HIGH / LARGEST
 					end, Color3.fromHex(earth):Lerp(Color3.new(), 0.3), side)
 				end
+			elseif not isRidge then
+				-- It starts high over the plain. From the air it hung there, so its lowest rock comes a second time as its foot.
+				local lowest, pivot = first:GetChildren()[1] :: any, first:GetPivot()
+				local base = lowest:Clone()
+				local drop, high = PLAIN_LOW - MESA_LOW, PLAIN_LOW - MESA_LOW + FOOT_IN
+				base.Size = Vector3.new(lowest.Size.X * FOOT_WIDE, high, lowest.Size.Z * FOOT_WIDE)
+					:Min(Vector3.one * LARGEST)
+				local at = pivot:ToObjectSpace(lowest.CFrame)
+				base.CFrame = pivot * (at.Rotation + Vector3.new(at.X, high / 2 - drop, at.Z))
+				base.Parent = first
 			end
 		end
 		-- A part can't be that wide, but its mesh can. A cylinder lies along X.

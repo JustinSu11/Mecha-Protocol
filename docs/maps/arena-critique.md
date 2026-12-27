@@ -25,6 +25,13 @@ the place of each fault. The bar is 8 on every point.
 | 18, pictures from Roblox, two new critics | 6 to 8, 6.8 on average | free-standing rocks like folded paper beside layered cliffs, car stacks like pepper and salt from far, hardly any plants, flat pictures of cars inside the stacks, trampled houses that bend like rubber, lifts without cover, small groups on clean sand like toys | rocks built of beds and blocks like the cliffs, dark scrap without outlines inside the stacks, wide areas of different ground, four times the plants, houses that break into stiff pieces, rocks to hide behind at every lift, a trampled yard under every group, a third less haze |
 | 19, pictures from Roblox, two new critics | 6 to 7, 6.4 on average | big rocks in the shade like flat walls with torn, thin rims, crushed cars all in one beige with filler between them, pale shards at the foot of cliffs, mesas that seem to float over the stadium's roof, smooth ground with stepped borders, no haze between near and far cliffs | nothing: Justin approved the arena as it was then on 2026-12-26 |
 
+**Justin approved the first arena on 2026-12-26,** after round 19, from five pictures of Roblox next to the grades that the same critic gave
+Robocraft (4.0 and 5.6), War Robots: Frontiers (6.1) and Crossout (about 8). What round 19 found stays on the list for a later round.
+
+**What the uploaded models changed (2026-12-26).** Meshes that the look kit makes in memory cast no shadow, uploaded ones do. Nine of ten views stayed
+as bright as the approved pictures. The heaps of crushed cars shaded themselves nearly black, 84 instead of 121 on average, so the cars cast no
+shadow any more and the sheet metal behind them casts it for the whole heap. Each far hill got a foot, because one hung in the air when seen from above.
+
 **The 8s of rounds 9 to 12 were too kind.** That critic had seen the earlier grades and looked at drawings. Three critics who hadn't gave the same
 drawings 4.9, 4.9 and 5.5. So a critic never hears an earlier grade or what was changed, and only real pictures from Roblox count.
 
