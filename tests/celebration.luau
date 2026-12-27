@@ -82,7 +82,16 @@ for grade = 1, 12 do
 	-- The part stops spinning when it slams into place: from behind, past its place, and to rest.
 	assert(math.abs(Celebration.spin(times, times.show)) < 0.001, "it faces the player when its name shows")
 	assert(Celebration.punch(times, times.burst) > -0.01 and Celebration.punch(times, times.show) < -0.99)
-	assert(Celebration.punch(times, times.show + 0.05) > 0.4, "it slams past its place")
+	assert(Celebration.punch(times, times.show + 0.05) > 0.9, "it slams past its place")
+	assert(Celebration.punch(times, times.show + 0.09) > 0.9, "it stays close for a moment, so the slam can be seen")
+	local shine = Celebration.shine(grade, { 255, 60, 60 })
+	for _, layer in shine.layers do
+		-- In the first recording nobody saw the slam. Bursts drew its puffs 11 studs and more ahead of the part, and the
+		-- view is only 15 studs away from it, or 10 when it is at its closest.
+		if layer.kind == "Puffs" then
+			assert(layer.layer ~= 2 and layer.layer ~= 3 and (layer.ahead or 0) <= -8, "the slam is behind the player")
+		end
+	end
 	assert(math.abs(Celebration.punch(times, times.show + 0.75)) < 0.02, "then it stands still")
 	assert(Celebration.glow(times, times.burst - 0.1) == 0 and Celebration.glow(times, times.show) == 1)
 	assert(Celebration.glow(times, times.ends) == 0, "the light fades out")
@@ -195,6 +204,7 @@ rb.implementMethod("WorldRoot", "BulkMoveTo", function(_, parts: { any }, poses:
 	end
 end)
 rb.implementMethod("Sound", "Play", function() end)
+rb.implementMethod("ParticleEmitter", "Emit", function() end)
 rb.implementMethod("Model", "GetExtentsSize", function(model)
 	return model.PrimaryPart.Size
 end)
@@ -347,10 +357,13 @@ for _, device in { "PC", "Phone", "Still" } do
 			if part and now > times.show + 0.5 then
 				assert(not part:FindFirstChildOfClass("Highlight"), "the part stays a bright shape")
 				local size = part.PrimaryPart.Size * scaled
-				-- An upright phone is only about 13 studs wide there.
-				local wide = math.min(room, 16)
-				assert(size.Z <= wide + 0.01 and size.Y <= 9.01, "the part is too big for the view")
-				assert(size.Z > wide - 0.1 or size.Y > 8.9, "the part is smaller than it could be")
+				-- An upright phone is only about 13 studs wide there. The part turns, so its diagonal has to fit.
+				local wide, across = math.min(room, 16), math.sqrt(size.X ^ 2 + size.Z ^ 2)
+				assert(across <= wide + 0.01 and size.Y <= 9.01, "the part is too big for the view")
+				assert(across > wide - 0.1 or size.Y > 8.9, "the part is smaller than it could be")
+				-- The Null Lance once slammed into place with its end toward the player, so nobody saw what it was.
+				local side = math.abs(part.PrimaryPart.CFrame.LookVector:Dot(rb.Vector3.xAxis))
+				assert(side > 0.75, `a long part shows {side} of its length`)
 			end
 		end
 		most[device] = #world.CrateBurst:GetChildren() + #terrain:GetChildren()

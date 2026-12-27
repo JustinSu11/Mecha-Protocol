@@ -79,13 +79,9 @@ local function addWords(parent: Instance, height: number, size: number, color: C
 	return label
 end
 
--- Stamps the name of the grade onto the screen. It hits after `STAMP_FALLS` seconds.
-local function stamp(label: TextLabel)
-	local scale = Instance.new("UIScale")
-	scale.Name = "Stamp"
-	scale.Scale = STAMP
-	scale.Parent = label
-	label.Visible = true
+-- Stamps the name of the grade onto the screen, at `place`. It hits after `STAMP_FALLS` seconds.
+local function stamp(label: TextLabel, scale: UIScale, place: UDim2)
+	label.Position = place
 	local falls = TweenService:Create(
 		scale,
 		TweenInfo.new(STAMP_FALLS, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
@@ -227,6 +223,13 @@ local function run(show: Show): boolean
 	local partName = addWords(cover.button, wordsAt, 24, Ui.colors.bone)
 	partName.Position = UDim2.new(0.5, 0, wordsAt, (Ui.text(52) + Ui.text(24)) / 2)
 	partName.Text = show.small
+	-- For one frame a label that just became visible shows without its scale. So the stamp waits above the screen instead.
+	local gradeAt, gradeScale = gradeName.Position, Instance.new("UIScale")
+	if not GuiService.ReducedMotionEnabled then
+		gradeName.Position, gradeName.Visible = UDim2.fromScale(0.5, -1), true
+		gradeScale.Scale = STAMP
+	end
+	gradeScale.Parent = gradeName
 	local stamped, revealed = false, false
 
 	-- This also closes the hangar windows, and keeps the builder and the rig from taking the camera.
@@ -362,10 +365,11 @@ local function run(show: Show): boolean
 		end
 		if not stamped and not isStill and now >= times.show - STAMP_FALLS then
 			stamped = true
-			stamp(gradeName)
+			stamp(gradeName, gradeScale, gradeAt)
 		end
 		if now >= times.show and not revealed then
 			revealed = true
+			gradeName.Position = gradeAt
 			partName.Visible, gradeName.Visible = true, true
 			Ui.pop(partName)
 		end

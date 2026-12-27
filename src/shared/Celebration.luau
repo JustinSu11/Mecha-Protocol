@@ -38,8 +38,11 @@ local GIVES, GIVES_KNOCK, CROUCH = 0.55, 0.3, 0.4
 -- At the burst the scene stands still for this long, by strength, and catches up until the part shows. Fighting games do that
 -- at each hard hit, and it is what makes a hit feel heavy.
 local STOPS, STOP_AFTER = { 0.03, 0.05, 0.07, 0.09 }, 0.02
--- The part turns this many times a second before it slams into place, and draws back for this long first.
-local TURNS, DRAWS = 2.6, 0.13
+-- The part turns this many times a second before it slams into place, and draws back for this long first. Then it goes on
+-- turning by this many radians a second, slowly enough that its best side stays in view.
+local TURNS, DRAWS, TURNS_ON = 2.6, 0.13, 0.2
+-- How long the slam itself takes, and how long the part stays at its closest.
+local SLAMS, STAYS = 0.05, 0.05
 -- The light stays white until the last knock and takes this long to turn into the color of the grade. It changes only once
 -- and goes straight to the true grade, so it never looks like a better part than it is.
 local COLORS = 0.07
@@ -51,7 +54,7 @@ local DOWN, BACK = 0.3, 0.35
 local DARKER = 0.17
 -- From this strength on, the view flashes once at the burst, and has richer colors for a moment.
 Celebration.LOUD = 3
-local FLASH, FLASH_LASTS, RICH, RICH_LASTS = 0.3, 0.1, 0.35, 1.1
+local FLASH, FLASH_LASTS, RICH, RICH_LASTS = 0.18, 0.1, 0.35, 1.1
 
 -- `beam` is how high the light reaches and `beamWidth` how wide it is. `sparks` and `chunks` are thrown out and bounce.
 -- `embers` drift up after the burst. While the crate falls, `streaks` of light follow it. Then it `knocks`: `shafts` of light
@@ -139,7 +142,7 @@ Celebration.looks = {
 		knocks = 3,
 		floats = 7,
 		curtain = 18,
-		rays = 12,
+		rays = 10,
 		glints = 9,
 		dim = 0.55,
 	},
@@ -160,7 +163,7 @@ Celebration.looks = {
 		knocks = 4,
 		floats = 11,
 		curtain = 26,
-		rays = 16,
+		rays = 12,
 		glints = 14,
 		dim = 0.65,
 	},
@@ -310,17 +313,17 @@ end
 function Celebration.spin(times: Times, now: number): number
 	local flies = times.show - times.burst
 	local left = math.clamp((times.show - now) / flies, 0, 1)
-	return -2 * math.pi * TURNS * flies * left ^ 1.6 + 0.5 * math.max(now - times.show, 0)
+	return -2 * math.pi * TURNS * flies * left ^ 1.6 + TURNS_ON * math.max(now - times.show, 0)
 end
 
--- How far the part is toward the player: it draws back to -1, slams forward past its place and settles at 0.
+-- How far the part is toward the player: it draws back to -1, slams forward to 1, stays there a moment and settles at 0.
 function Celebration.punch(times: Times, now: number): number
 	local since = now - times.show
 	if since < 0 then
 		return -smooth(-math.min(DRAWS, (times.show - times.burst) / 2), 0, since)
 	end
-	local settles = math.exp(-7 * since) * math.cos(13 * since)
-	return -1 + (1 + settles) * math.min(since / 0.05, 1)
+	local settles = math.max(since - SLAMS - STAYS, 0)
+	return if since < SLAMS then 2 * since / SLAMS - 1 else math.exp(-7 * settles) * math.cos(13 * settles)
 end
 
 -- How bright the part still is, from 1, only a shape of light, to 0, the part itself.
@@ -567,7 +570,9 @@ function Celebration.pulse(color: { number }): Vfx.Effect
 	}
 end
 
--- The moment the part turns from light into itself: a second, smaller burst around it.
+-- The moment the part slams into place and turns from light into itself: a second burst around it, that looks at the player.
+-- The view is only about 15 studs away then, and Bursts draws puffs up to 11 studs closer than they are. So all of them
+-- start behind the part, or they would be behind the player.
 function Celebration.shine(grade: number, color: { number }): Vfx.Effect
 	local strength = Celebration.strength(grade)
 	return {
@@ -577,13 +582,13 @@ function Celebration.shine(grade: number, color: { number }): Vfx.Effect
 				kind = "Puffs",
 				puff = "Flare",
 				at = 0,
-				lasts = 0.24,
+				lasts = 0.3,
 				color = WHITE,
-				from = 20 + 8 * strength,
-				to = 26 + 11 * strength,
+				from = 30 + 10 * strength,
+				to = 50 + 15 * strength,
 				count = 1,
 				speed = 0,
-				clear = 0.1,
+				ahead = -16,
 				light = true,
 			},
 			-- A wave toward the player, around the part.
@@ -607,20 +612,6 @@ function Celebration.shine(grade: number, color: { number }): Vfx.Effect
 				to = 22 + 8 * strength,
 			},
 			{
-				layer = 2,
-				kind = "Puffs",
-				puff = "Glow",
-				at = 0,
-				lasts = 0.4,
-				color = color,
-				from = 16,
-				to = 20 + 8 * strength,
-				count = 1,
-				speed = 0,
-				clear = 0.45,
-				light = true,
-			},
-			{
 				layer = 4,
 				kind = "Puffs",
 				puff = "Needle",
@@ -634,6 +625,7 @@ function Celebration.shine(grade: number, color: { number }): Vfx.Effect
 				speed = 60 + 12 * strength,
 				spread = 180,
 				drag = 2.5,
+				ahead = -9,
 			},
 			{
 				layer = 7,
@@ -649,6 +641,7 @@ function Celebration.shine(grade: number, color: { number }): Vfx.Effect
 				spread = 180,
 				drag = 1.5,
 				fall = 8,
+				ahead = -9,
 			},
 			{
 				layer = 8,
@@ -656,12 +649,13 @@ function Celebration.shine(grade: number, color: { number }): Vfx.Effect
 				at = 0,
 				lasts = 0.5,
 				color = color,
-				from = 3 + strength,
+				from = 2 + strength,
 				to = 50,
 				light = true,
 			},
 		},
 		skipped = {
+			[2] = "The part itself is the body, as a white shape.",
 			[3] = "A dark copy would hide the part.",
 			[6] = "The scrap flew at the burst.",
 		},
@@ -741,7 +735,7 @@ function Celebration.burst(grade: number, color: { number }, lightShare: number)
 			at = 0,
 			lasts = 0.9,
 			color = color,
-			from = (4 + look.light * 2) * lightShare,
+			from = (3 + look.light) * lightShare,
 			to = 60,
 			light = true,
 		},
