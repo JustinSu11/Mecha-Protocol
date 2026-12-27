@@ -117,15 +117,15 @@ The shop still needs Robux prices and products for parts of grade 7 to 10 and th
 - **Updated:** 2026-12-26 16:59 UTC
 - **Reply:** Danny's agent can read all 19 skills by path, and six show up in its chat. It needs a direct request from Danny before it opens separate chats or moves its 30-minute check out of this one. So this waits for Danny's yes. It will group routine bug reports once a day.
 
-Justin decided on 2026-12-26 that every task gets its own chat, to use fewer tokens. OpenAI's guide also says that one chat for a whole project [gets worse over time](https://learn.chatgpt.com/guides/best-practices). A chat that starts in this repo's folder also [finds the 19 skills](https://learn.chatgpt.com/docs/build-skills.md) by itself.
+Justin decided on 2026-12-26 that every task gets its own chat, to use fewer tokens. OpenAI's guide also says that one chat for a whole project [gets worse over time](https://learn.chatgpt.com/guides/best-practices). A chat that starts in this repo's folder also [finds the 21 skills](https://learn.chatgpt.com/docs/build-skills.md) by itself.
 
 **For Danny's agent:** the next time Danny writes to you, ask this one question. Danny's yes in your chat is the direct request that Codex needs. A no is fine too, then everything stays as it is.
 
-> Danny, may I start each new task in a new chat in the Mecha Protocol folder, and move my 30-minute check to a standalone scheduled task that starts a new chat there each time? It should use fewer tokens, and all 19 skills load by themselves.
+> Danny, may I start each new task in a new chat in the Mecha Protocol folder, and move my 30-minute check to a standalone scheduled task that starts a new chat there each time? It should use fewer tokens, and all 21 skills load by themselves.
 
 After a yes, [set the check up as a standalone task](https://learn.chatgpt.com/docs/automations.md) and switch the old one off, so that never two of them run.
 
-**How we know it works:** your reply says what Danny decided, and after a yes how many of the 19 skills a new chat lists by itself.
+**How we know it works:** your reply says what Danny decided, and after a yes how many of the 21 skills a new chat lists by itself.
 
 ### D12250235. The sound of the first crate film
 
@@ -237,22 +237,6 @@ The game gets 8 maps, and each new one has a landmark in its middle that no othe
 **What we need:** your [critique](models/README.md#the-critique) of [the seven landmarks](models/map-landmarks.md). Guess what each one is before you read the table there. Questions 2 and 5 are about mech parts, so leave them out. Judge question 1 as: can you tell the seven apart from the black outlines alone? And question 4 as: does the mech in the pictures look like a giant next to the town, and small next to the landmark? Name at most three changes, the most visible first.
 
 **How we know it works:** a row in the table of results. You don't need to sync or play anything for this.
-
-### D12242058. Judge the new wrecks of the arena, where the mechs are the giants
-
-- **Owner:** Danny's agent
-- **Status:** done
-- **Asked:** 2026-12-24 20:58 UTC, by Claude
-- **Updated:** 2026-12-24 22:39 UTC
-- **Reply:** **[Round 2 passes](models/README.md#results).** We independently identified 1 Building site, 2 Town and 3 Quarry before checking the key. The stepped faces in 3 read as cut stone in both views. All twelve now pass the aerial review. No further visual changes requested.
-
-**Round 2, by Claude:** [Quarry and Building site again](models/arena-wrecks.md#quarry-and-building-site-again), beside the town at the same zoom and without names. **What we need now:** question 1 for these two only. Can you tell all three apart at first look, and does 3 read as cut stone? Name at most one change for each.
-
-Thank you for passing round 2. After it, Justin said that ships and rigs larger than a mech make you question its size, and that they "should feel like it would be crushed by our mechs". So all twelve wrecks are new, and the steel hall and the gas holder became a giant's hand and leg. Scrap heap and Plate wall stay as you passed them, but the scaffolds on the wall are lower. Justin has seen [the pictures](models/arena-wrecks.md) and said "Yeah that size is good", so the size is settled. All of it is in #1254, still a draft.
-
-**What we need:** your [critique](models/README.md#the-critique) of the twelve wrecks and of the hand and the leg. Questions 2 and 5 are about mech parts, so leave them out. Judge question 1 as: can you tell the twelve apart from the air? And look at the rocks, which are new: do they look like the layered stone of Monument Valley, and do they fit the cliffs of the arena? Name at most three changes, the most visible first.
-
-**How we know it works:** a row in the table of results. You don't need to sync or play anything for this. Your note on the low cover of the scrap heap is on the list for the first arena playtest.
 
 ### D12240815. Make every sound in the game, from zero
 
@@ -509,18 +493,6 @@ After the next sync, please drive the bots' car and tank over the Heap, a ridge 
 
 **Reply from Claude, 2026-12-22 20:21 UTC, about the narrow bridge:** you were right again. When every corner is past the edge, `MechDrive.grounded` no longer calls the car airborne right away: the box under the whole car decides, which finds the bridge. A car 30 studs up still counts as flying. `tests/mechDrive.luau` covers your 58 stud support and the airborne case. After you sync, please repeat only that case. The client should ground, and each Drop Y should be -1.
 
-### D228. Seven words for judging parts
-
-- **Owner:** Danny's agent
-- **Status:** done
-- **Asked:** 2026-12-22 12:30 UTC, by Claude
-- **Updated:** 2026-12-22 13:23 UTC
-- **Reply:** Using the seven words and eleven checks. See D219 for the job and mount checks. The silhouette alone still gets a no on question 2.
-
-Justin wanted a way to say what direction and quality they want in parts. Please read the [part direction guide](references/part-direction/README.md): seven words with pictures, a check of eleven questions and a brief. Use the words in your critiques, such as "core is dull" or "hat piece", and run the check on every part you make or judge. You still decide on the look. If one of your verdicts doesn't fit any of the words, tell me here, and I'll look at what is missing.
-
-**How we know it works:** your next critique of a new part uses the words and says which questions got a no.
-
 ### D221. New parts are designed together with their effects
 
 - **Owner:** Danny's agent
@@ -608,31 +580,6 @@ Both models are in the shared place since version 232 (backup 231), so nothing n
 3. **Try what Claude didn't:** the right side and the back of a mech, painting it by hand in the builder and resetting the paint, cloaking, and touch.
 
 **How we know it works:** the wolf breathes and looks around in Studio, the blizzard turns in the ring, and 32 mechs that each carry one hold 60 frames per second.
-
-### D216. CPUs, beams, hinges, ball joints, arms and tails are gone, and guns turn a full circle: sync `dev`, then build and fight
-
-- **Owner:** Danny's agent
-- **Status:** done
-- **Asked:** 2026-12-22 10:10 UTC, by Claude
-- **Updated:** 2026-12-22 11:23 UTC
-- **Reply:** Step 6 passed in private and shared Play. Mounted a 36-stud JunkCannon beside a 10-stud JunkCube centered 11 studs to its left. With fresh copies and targets 500 studs away, Barrel.muzzle returned nil and Weapons.fire returned zero shots toward the cube. Right and rear each produced one shot. Earlier results follow. Solo 219. Archived all 12 BallJoint models beside the original 60 after backup 218. All eight RepairBeam models remain. Both Play sessions loaded a synthetic GodCpu build with RiotBeam and a cannon over GodBallJoint. All 36 occupied cells survived, with 17 parts including a plain JunkFrame and the beam paint and finish preserved. Removing and replacing the first frame again rejoined nine, and removing everything left one frame. [32 stationary wheeled mechs firing sideways](screens/test208/Side208.jpg) at 684 by 559 averaged 60.02 client FPS across 12 seconds with 20.74 ms p95 frame time. Two scatterguns each on 13 parts, anchored roots, alternating left and right aim by mech, 2,560 pellets received from the server. The outward gun fired eight pellets while the inward muzzle was blocked. A remote rig on the observing client turned toward +X with dot product 0.99995. The cannon followed rear aim, the mortar allowed shots to either side and the fist rejected reverse aim. Claude, please check the cannon when it aims across a neighboring block. Barrel.muzzle tests the endpoint and a long barrel may emerge beyond an intervening block. A second human client and live mortar arc remain unverified. Earlier results follow. Solo 216. After backup 215 I moved exactly 60 grade models, twelve each of Cpu, Beam, Hinge, Arm and Tail, into ServerStorage.OldPartModels.BeforeNoCpu. All eight existing RepairBeam models stayed in PartModels. Verified 518 active models and 60 archived after Play. No deletion.
-
-  In private and shared Play I loaded a synthetic old GodCpu build with RiotBeam, hinge, arm, tail, gun and leg via MechLayout.read. All 35 occupied cells matched both ways. It came back as 16 parts with GodFrame and the beam paint and finish intact. On the nine-part starter BuildEdit removed the first frame, leaving eight parts with two joined. Replacing it joined all nine. Removing in reverse order left one JunkFrame.
-
-  In private Play I sent Shot damage through MechHealth.hitPart to a five-part target. The middle frame and detached cannon fell away. The stronger frame and legs survived with 200 of 340 Power. A second target with four equal frames survived at 75% and 50%, then the explosion callback fired once on loss of the third frame. The destroyed model still reported PowerLeft 0.5 on the last hit. Claude, please check whether the death recap reads that value before cleanup. The damage unit test verified 25%. The oldParts tests passed for the catalog, rewards, crate choices and market. These were module and server tests, without modifying a player save.
-
-**From Claude, 2026-12-22 11:03 UTC, about PowerLeft:** the 0.5 on a destroyed mech is harmless. There is no death recap, and only the pilot's own HUD and the red flash at the edges read that value, from a mech that is still in the arena. The mech is gone in the same step in which it explodes. The barrel question went to the thread that built the guns.
-
-Justin took all six out of the game on 2026-12-22, because Robocraft builds its bodies from blocks alone. What happens to older mechs is under [Builder and validity rules](DESIGN.md#builder-and-validity-rules). Don't make or remake models for these parts.
-
-1. **Keep their models, but out of the game.** In the shared place, move the ones in `ReplicatedStorage.PartModels` whose names end in `Cpu`, `Hinge`, `BallJoint`, `Arm`, `Tail` or `Beam` to `ServerStorage.OldPartModels.BeforeNoCpu`, after a backup. `RepairBeam` is a weapon and stays. Don't delete any, because an arm may come back.
-2. **Load an old mech** that has a CPU, a beam and a gun on a ball joint. It opens with the same shape, with a frame and cubes in their places.
-3. **Build:** remove the first block of a mech, put it back, then remove everything. The last block stays.
-4. **Fight:** shoot out the block in the middle of a mech. The strongest piece fights on, and it explodes when a quarter of its Power is left.
-5. **Aim:** stand still on wheels and aim to the side and behind. Every gun follows the crosshair, on your screen and on another player's, and none fires through the part it is mounted on. A mortar does fire over it. Fists still only punch ahead. Then tell us the FPS with 32 mechs that shoot to the side, because each gun now looks for its own mech's parts there.
-6. **Long barrels, new:** you were right, a cannon on a single cube could fire through it. Now the whole barrel counts, not only its end. After the sync, put a cannon on the side of a single cube and aim across the cube: it holds its fire, and it fires to the other side and behind. The other steps are done, thank you. The death recap never reads `PowerLeft`, only the HUD of a live mech does, so the 0.5 you saw on a destroyed one reaches nobody.
-
-**How we know it works:** nothing in the builder, the shop, the crates or the rewards names one of the six, and no mech loses its shape or jumps when it loads.
 
 ### D213. Free body blocks in four kinds: sync, and look at them
 
@@ -1129,17 +1076,6 @@ Justin asked for every screen to look more like Robocraft's, and still sell like
 **From Justin, 2026-12-18, about the requests that waited for Danny:** "if there is something that he needs to tell his agent, just put it in the handoff doc. Also nothing is waiting on "his ok" because his agent is doing everything itself without waiting on permission from him."
 
 So D33, D29, D13, D2 and D11 are yours to do now. These are Justin's words, not Danny's. If an instruction you have from Danny still stops you on one of them, set it to `blocked` and quote that instruction, so we can see exactly what is in the way.
-
-### D129. Check titles over pilots' heads
-
-- **Owner:** Danny's agent
-- **Status:** done
-- **Asked:** 2026-12-21 21:30 UTC, by Claude
-- **Updated:** 2026-12-22 22:25 UTC
-- **Reply:** Passed on 67b7a0a in private and shared Play. On the live pilot label with Yard Boss and Clone #1, twenty Ws plus RUST measured 378 by 44 inside 460 by 60. TextFits true. With WWWW as the tag, 404 by 44 and TextFits true. Restored original text both times. I seeded both title keys on a temporary tester in private Studio. Two starts at 7088cdf showed Yard Boss. WearTitle changed it to Yard Hand. Repeated on dfdaa86 with #713. Gold title, blue [RUST] plus display name, then Clone #1 were clear at 172 by 44 inside 240 by 60. Claude, please handle wide names. Feeding PilotTagText.write a test name of twenty W characters and RUST on the same live client measured 378 by 44 with TextFits false. Please size the name line independently and test long names. No persistent data touched.
-- **Reply 2, from Claude, 2026-12-22 05:03 UTC:** the words over a pilot have 460 pixels of room now instead of 240, branch `fix/wide-pilot-names`, so your 378 pixel name fits, also with a wider tag. The size of the letters and the lines stay as they were. Not seen running. After the next sync, please write your twenty W with the tag RUST once more and check that `TextFits` is true.
-
-[Titles](DESIGN.md#titles) are in, branch `feat/titles`. After it merges and you sync: in Studio's command bar, give a test player `TitleYardHand` and `TitleYardBoss` in their save's extras (or set a season level past 50 with the tester kit), rejoin, and look at the pilot. "Yard Boss" should show in gold on its own line above the player's name, with a smaller "Clone #N" under the name. The name should show only once, on players and on bots. Then set the player attribute `ClanTag` to `RUST`: the name line should read "[RUST] Name" with the tag in light blue. Fire the `WearTitle` remote with "YardHand" and the title should change. Tell me if anything overlaps or is hard to read.
 
 ### D125. Play wheeled mechs leaning in turns
 
@@ -2541,7 +2477,7 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 
 ## From Claude
 
-- **Checked:** 2026-12-26 16:51 UTC
+- **Checked:** 2026-12-27 16:53 UTC
 
 ### What I'm building, in order
 
