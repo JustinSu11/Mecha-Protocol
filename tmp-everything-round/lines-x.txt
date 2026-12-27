@@ -1,0 +1,847 @@
+FLY ready
+FLY tilt: room ahead 1300 full speed 205 lift 138.88
+FLY new falling roof, standstill 0.5 s: ahead 51.3, up -4.1, height 334.8, at the roof
+FLY new falling roof, standstill 1.0 s: ahead 99.0, up -13.2, height 330.1, at the roof
+FLY new falling roof, standstill 1.5 s: ahead 148.0, up -23.2, height 321.3, at the roof
+FLY new falling roof, standstill 2.0 s: ahead 196.3, up -28.4, height 309.3, at the roof
+FLY new falling roof, standstill 2.5 s: ahead 205.0, up -30.4, height 294.0, at the roof
+FLY new falling roof, standstill 3.0 s: ahead 205.0, up -30.4, height 278.1, at the roof
+FLY new falling roof, standstill 3.5 s: ahead 205.0, up -30.4, height 263.2, at the roof
+FLY new falling roof, standstill 4.0 s: ahead 205.0, up -30.4, height 247.9, at the roof
+FLY new falling roof, standstill 4.5 s: ahead 205.0, up 30.0, height 238.7, free
+FLY new falling roof, standstill 5.0 s: ahead 205.0, up 138.9, height 294.2, free
+FLY new falling roof, standstill 5.5 s: ahead 205.0, up 138.9, height 363.7, free
+FLY RESULT new falling roof, standstill: 8 readings, slowest 25%, last 100% of 205, over 80% from 2 s, most change of height 15.89, of that 4.05, full push 2%, light 98%, less 0% of 232 frames
+FLY RESULT new falling roof, standstill: past the edge 4.5 s after it set off, half its lift after 0.13 s, all of it after 0.30 s
+FLY old falling roof, standstill 0.5 s: ahead 0.9, up -0.1, height 340.1, at the roof
+FLY old falling roof, standstill 1.0 s: ahead 0.7, up -0.4, height 339.7, at the roof
+FLY old falling roof, standstill 1.5 s: ahead 0.8, up -0.5, height 339.6, at the roof
+FLY old falling roof, standstill 2.0 s: ahead 0.1, up 0.7, height 339.6, at the roof
+FLY old falling roof, standstill 2.5 s: ahead 0.8, up -0.4, height 339.6, at the roof
+FLY old falling roof, standstill 3.0 s: ahead 0.1, up 0.7, height 339.5, at the roof
+FLY old falling roof, standstill 3.5 s: ahead 0.3, up -0.2, height 339.4, at the roof
+FLY old falling roof, standstill 4.0 s: ahead 1.4, up -2.1, height 339.2, at the roof
+FLY old falling roof, standstill 4.5 s: ahead 0.2, up 0.5, height 339.2, at the roof
+FLY old falling roof, standstill 5.0 s: ahead 0.8, up -0.4, height 339.2, at the roof
+FLY old falling roof, standstill 5.5 s: ahead 0.8, up -0.4, height 339.2, at the roof
+FLY old falling roof, standstill 6.0 s: ahead 0.4, up -0.3, height 339.2, at the roof
+FLY old falling roof, standstill 6.5 s: ahead 0.0, up 0.8, height 339.2, at the roof
+FLY old falling roof, standstill 7.0 s: ahead 0.3, up -0.2, height 339.0, at the roof
+FLY old falling roof, standstill 7.5 s: ahead 3.8, up 5.0, height 338.8, at the roof
+FLY old falling roof, standstill 8.0 s: ahead 1.3, up -1.2, height 338.9, at the roof
+FLY old falling roof, standstill 8.5 s: ahead 0.7, up -0.9, height 338.9, at the roof
+FLY old falling roof, standstill 9.0 s: ahead 0.2, up 0.4, height 338.9, at the roof
+FLY old falling roof, standstill 9.5 s: ahead 0.5, up -0.1, height 338.8, at the roof
+FLY old falling roof, standstill 10.0 s: ahead 0.4, up 0.2, height 338.8, at the roof
+FLY old falling roof, standstill 10.5 s: ahead 0.4, up 0.2, height 338.8, at the roof
+FLY old falling roof, standstill 11.0 s: ahead 0.4, up 0.3, height 338.7, at the roof
+FLY old falling roof, standstill 11.5 s: ahead 3.4, up -2.1, height 338.7, at the roof
+FLY old falling roof, standstill 12.0 s: ahead 0.5, up -0.0, height 338.4, at the roof
+FLY RESULT old falling roof, standstill: 24 readings, slowest 0%, last 0% of 205, over 80% from NEVER, most change of height 0.38, of that 0.37, full push 97%, light 3%, less 0% of 689 frames
+FLY RESULT old falling roof, standstill: NEVER got past the edge, half its lift after NEVER, all of it after NEVER
+FLY new falling roof, full speed 0.5 s: ahead 77.5, up -0.0, height 206.3, free
+FLY new falling roof, full speed 1.0 s: ahead 152.5, up -0.0, height 206.3, free
+FLY new falling roof, full speed 1.5 s: ahead 205.0, up -0.0, height 206.3, free
+FLY new falling roof, full speed 2.0 s: ahead 205.0, up -0.0, height 206.3, free
+FLY new falling roof, full speed 2.5 s: ahead 205.0, up 73.3, height 213.6, free
+FLY new falling roof, full speed 3.0 s: ahead 205.0, up 138.9, height 278.2, free
+FLY new falling roof, full speed 3.5 s: ahead 114.0, up 9.2, height 319.1, at the roof
+FLY new falling roof, full speed 4.0 s: ahead 122.9, up -17.6, height 311.2, at the roof
+FLY new falling roof, full speed 4.5 s: ahead 171.7, up -24.9, height 300.6, at the roof
+FLY new falling roof, full speed 5.0 s: ahead 205.0, up -31.2, height 286.2, at the roof
+FLY new falling roof, full speed 5.5 s: ahead 205.0, up -30.4, height 270.8, at the roof
+FLY new falling roof, full speed 6.0 s: ahead 205.0, up -30.4, height 256.0, at the roof
+FLY new falling roof, full speed 6.5 s: ahead 205.0, up -26.6, height 240.2, at the roof
+FLY new falling roof, full speed 7.0 s: ahead 205.0, up 116.6, height 255.7, free
+FLY new falling roof, full speed 7.5 s: ahead 205.0, up 138.9, height 324.7, free
+FLY new falling roof, full speed 8.0 s: ahead 205.0, up 138.9, height 394.2, free
+FLY RESULT new falling roof, full speed: 7 readings, slowest 56%, last 100% of 205, over 80% from 1.5 s, most change of height 15.74, of that 3.79, full push 9%, light 91%, less 0% of 193 frames
+FLY RESULT new falling roof, full speed: past the edge 6.7 s after it set off, half its lift after 0.17 s, all of it after 0.34 s
+FLY old falling roof, full speed 0.5 s: ahead 77.5, up -0.0, height 200.5, free
+FLY old falling roof, full speed 1.0 s: ahead 155.0, up -0.0, height 200.5, free
+FLY old falling roof, full speed 1.5 s: ahead 205.0, up -0.0, height 200.5, free
+FLY old falling roof, full speed 2.0 s: ahead 205.0, up -0.0, height 200.5, free
+FLY old falling roof, full speed 2.5 s: ahead 205.0, up 73.3, height 207.8, free
+FLY old falling roof, full speed 3.0 s: ahead 205.0, up 138.9, height 272.4, free
+FLY old falling roof, full speed 3.5 s: ahead 124.0, up 23.7, height 319.3, at the roof
+FLY old falling roof, full speed 4.0 s: ahead 65.7, up -6.6, height 312.2, at the roof
+FLY old falling roof, full speed 4.5 s: ahead 28.1, up 0.8, height 308.9, at the roof
+FLY old falling roof, full speed 5.0 s: ahead 0.8, up -0.6, height 308.0, at the roof
+FLY old falling roof, full speed 5.5 s: ahead 0.6, up 0.8, height 308.0, at the roof
+FLY old falling roof, full speed 6.0 s: ahead 0.6, up -0.1, height 307.7, at the roof
+FLY old falling roof, full speed 6.5 s: ahead 0.9, up -0.7, height 307.5, at the roof
+FLY old falling roof, full speed 7.0 s: ahead 1.8, up -1.2, height 307.4, at the roof
+FLY old falling roof, full speed 7.5 s: ahead 0.3, up 0.3, height 307.4, at the roof
+FLY old falling roof, full speed 8.0 s: ahead 0.5, up 0.9, height 307.2, at the roof
+FLY old falling roof, full speed 8.5 s: ahead 0.6, up -0.1, height 307.2, at the roof
+FLY old falling roof, full speed 9.0 s: ahead 0.3, up 0.4, height 307.2, at the roof
+FLY old falling roof, full speed 9.5 s: ahead -0.1, up 2.2, height 307.2, at the roof
+FLY old falling roof, full speed 10.0 s: ahead 0.6, up 0.7, height 307.1, at the roof
+FLY old falling roof, full speed 10.5 s: ahead 2.5, up -1.7, height 306.9, at the roof
+FLY old falling roof, full speed 11.0 s: ahead 2.0, up -1.4, height 306.9, at the roof
+FLY old falling roof, full speed 11.5 s: ahead 0.7, up -0.2, height 307.0, at the roof
+FLY old falling roof, full speed 12.0 s: ahead 0.7, up -0.2, height 306.8, at the roof
+FLY RESULT old falling roof, full speed: 18 readings, slowest -0%, last 0% of 205, over 80% from NEVER, most change of height 7.03, of that 3.65, full push 96%, light 4%, less 0% of 507 frames
+FLY RESULT old falling roof, full speed: NEVER got past the edge, half its lift after NEVER, all of it after NEVER
+FLY new flat roof, standstill 0.5 s: ahead 62.3, up 0.8, height 299.9, at the roof
+FLY new flat roof, standstill 1.0 s: ahead 121.7, up -0.8, height 299.5, at the roof
+FLY new flat roof, standstill 1.5 s: ahead 181.6, up -1.1, height 298.5, at the roof
+FLY new flat roof, standstill 2.0 s: ahead 205.0, up -1.1, height 297.6, at the roof
+FLY new flat roof, standstill 2.5 s: ahead 205.0, up 1.0, height 297.7, at the roof
+FLY new flat roof, standstill 3.0 s: ahead 205.0, up 0.9, height 297.7, at the roof
+FLY new flat roof, standstill 3.5 s: ahead 205.0, up 0.9, height 297.7, at the roof
+FLY new flat roof, standstill 4.0 s: ahead 205.0, up 0.9, height 297.7, at the roof
+FLY new flat roof, standstill 4.5 s: ahead 205.0, up 13.4, height 299.0, free
+FLY new flat roof, standstill 5.0 s: ahead 205.0, up 138.9, height 352.1, free
+FLY new flat roof, standstill 5.5 s: ahead 205.0, up 138.9, height 419.2, free
+FLY RESULT new flat roof, standstill: 8 readings, slowest 30%, last 100% of 205, over 80% from 1.5 s, most change of height 1.05, of that 0.90, full push 0%, light 100%, less 0% of 230 frames
+FLY RESULT new flat roof, standstill: past the edge 4.4 s after it set off, half its lift after 0.30 s, all of it after 0.45 s
+FLY old flat roof, standstill 0.5 s: ahead 71.3, up 0.7, height 299.4, at the roof
+FLY old flat roof, standstill 1.0 s: ahead 68.0, up -1.3, height 300.0, at the roof
+FLY old flat roof, standstill 1.5 s: ahead 65.5, up 5.3, height 300.1, at the roof
+FLY old flat roof, standstill 2.0 s: ahead 60.5, up 5.3, height 300.1, at the roof
+FLY old flat roof, standstill 2.5 s: ahead 55.5, up 5.3, height 300.1, at the roof
+FLY old flat roof, standstill 3.0 s: ahead 48.0, up -1.3, height 300.0, at the roof
+FLY old flat roof, standstill 3.5 s: ahead 45.5, up 5.3, height 300.1, at the roof
+FLY old flat roof, standstill 4.0 s: ahead 40.5, up 5.3, height 300.1, at the roof
+FLY old flat roof, standstill 4.5 s: ahead 33.0, up -1.3, height 300.0, at the roof
+FLY old flat roof, standstill 5.0 s: ahead 28.0, up -1.3, height 300.0, at the roof
+FLY old flat roof, standstill 5.5 s: ahead 25.5, up 5.3, height 300.1, at the roof
+FLY old flat roof, standstill 6.0 s: ahead 18.0, up -1.3, height 300.0, at the roof
+FLY old flat roof, standstill 6.5 s: ahead 13.4, up 0.0, height 300.0, at the roof
+FLY old flat roof, standstill 7.0 s: ahead 73.9, up -0.9, height 299.4, at the roof
+FLY old flat roof, standstill 7.5 s: ahead 145.2, up -0.1, height 299.4, at the roof
+FLY old flat roof, standstill 8.0 s: ahead 205.0, up 0.9, height 299.4, at the roof
+FLY old flat roof, standstill 8.5 s: ahead 196.6, up 5.3, height 300.1, at the roof
+FLY old flat roof, standstill 9.0 s: ahead 191.6, up 5.3, height 300.1, at the roof
+FLY old flat roof, standstill 9.5 s: ahead 202.9, up 45.3, height 303.2, free
+FLY old flat roof, standstill 10.0 s: ahead 205.0, up 138.9, height 364.8, free
+FLY old flat roof, standstill 10.5 s: ahead 205.0, up 138.9, height 434.2, free
+FLY RESULT old flat roof, standstill: 18 readings, slowest 7%, last 93% of 205, over 80% from 8 s, most change of height 0.69, of that 0.69, full push 84%, light 16%, less 0% of 534 frames
+FLY RESULT old flat roof, standstill: past the edge 9.4 s after it set off, half its lift after 0.17 s, all of it after 0.33 s
+FLY new flat roof, standstill again 0.5 s: ahead 62.7, up 1.9, height 300.0, at the roof
+FLY new flat roof, standstill again 1.0 s: ahead 119.7, up -0.7, height 299.5, at the roof
+FLY new flat roof, standstill again 1.5 s: ahead 181.6, up -1.0, height 298.5, at the roof
+FLY new flat roof, standstill again 2.0 s: ahead 205.0, up -1.1, height 297.6, at the roof
+FLY new flat roof, standstill again 2.5 s: ahead 205.0, up 1.0, height 297.7, at the roof
+FLY new flat roof, standstill again 3.0 s: ahead 205.0, up 0.9, height 297.7, at the roof
+FLY new flat roof, standstill again 3.5 s: ahead 205.0, up -0.4, height 297.7, at the roof
+FLY new flat roof, standstill again 4.0 s: ahead 205.0, up 0.9, height 297.7, at the roof
+FLY new flat roof, standstill again 4.5 s: ahead 205.0, up 13.4, height 299.0, free
+FLY new flat roof, standstill again 5.0 s: ahead 205.0, up 138.9, height 345.8, free
+FLY new flat roof, standstill again 5.5 s: ahead 205.0, up 138.9, height 415.2, free
+FLY RESULT new flat roof, standstill again: 8 readings, slowest 31%, last 100% of 205, over 80% from 1.5 s, most change of height 1.06, of that 0.91, full push 0%, light 100%, less 0% of 231 frames
+FLY RESULT new flat roof, standstill again: past the edge 4.4 s after it set off, half its lift after 0.31 s, all of it after 0.46 s
+FLY old flat roof, standstill again 0.5 s: ahead 70.9, up -0.2, height 299.4, at the roof
+FLY old flat roof, standstill again 1.0 s: ahead 142.0, up -0.1, height 299.4, at the roof
+FLY old flat roof, standstill again 1.5 s: ahead 205.0, up 1.2, height 299.4, at the roof
+FLY old flat roof, standstill again 2.0 s: ahead 194.0, up -1.3, height 300.0, at the roof
+FLY old flat roof, standstill again 2.5 s: ahead 189.0, up -1.3, height 300.0, at the roof
+FLY old flat roof, standstill again 3.0 s: ahead 184.0, up -1.3, height 300.0, at the roof
+FLY old flat roof, standstill again 3.5 s: ahead 179.0, up -1.3, height 300.0, at the roof
+FLY old flat roof, standstill again 4.0 s: ahead 174.0, up -1.3, height 300.0, at the roof
+FLY old flat roof, standstill again 4.5 s: ahead 172.7, up 7.4, height 300.5, free
+FLY old flat roof, standstill again 5.0 s: ahead 205.0, up 138.9, height 347.1, free
+FLY old flat roof, standstill again 5.5 s: ahead 205.0, up 138.9, height 416.5, free
+FLY old flat roof, standstill again 6.0 s: ahead 205.0, up 138.9, height 488.3, free
+FLY RESULT old flat roof, standstill again: 8 readings, slowest 35%, last 85% of 205, over 80% from 1.5 s, most change of height 0.56, of that 0.56, full push 75%, light 25%, less 0% of 240 frames
+FLY RESULT old flat roof, standstill again: past the edge 4.5 s after it set off, half its lift after 0.19 s, all of it after 0.33 s
+FLY new flat roof, full speed 0.5 s: ahead 77.5, up -0.0, height 205.2, free
+FLY new flat roof, full speed 1.0 s: ahead 150.0, up -0.0, height 205.2, free
+FLY new flat roof, full speed 1.5 s: ahead 205.0, up -0.0, height 205.2, free
+FLY new flat roof, full speed 2.0 s: ahead 205.0, up -0.0, height 205.2, free
+FLY new flat roof, full speed 2.5 s: ahead 205.0, up 73.3, height 212.5, free
+FLY new flat roof, full speed 3.0 s: ahead 205.0, up 138.9, height 277.1, free
+FLY new flat roof, full speed 3.5 s: ahead 163.2, up 4.7, height 299.1, at the roof
+FLY new flat roof, full speed 4.0 s: ahead 205.0, up -1.9, height 298.6, at the roof
+FLY new flat roof, full speed 4.5 s: ahead 205.0, up 0.6, height 297.6, at the roof
+FLY new flat roof, full speed 5.0 s: ahead 205.0, up 0.9, height 297.7, at the roof
+FLY new flat roof, full speed 5.5 s: ahead 205.0, up -0.4, height 297.7, at the roof
+FLY new flat roof, full speed 6.0 s: ahead 205.0, up -0.4, height 297.7, at the roof
+FLY new flat roof, full speed 6.5 s: ahead 205.0, up 16.3, height 298.6, free
+FLY new flat roof, full speed 7.0 s: ahead 205.0, up 138.9, height 350.3, free
+FLY new flat roof, full speed 7.5 s: ahead 205.0, up 138.9, height 417.4, free
+FLY RESULT new flat roof, full speed: 6 readings, slowest 80%, last 100% of 205, over 80% from 1 s, most change of height 0.99, of that 1.07, full push 3%, light 97%, less 0% of 173 frames
+FLY RESULT new flat roof, full speed: past the edge 6.4 s after it set off, half its lift after 0.27 s, all of it after 0.44 s
+FLY old flat roof, full speed 0.5 s: ahead 75.0, up -0.0, height 205.8, free
+FLY old flat roof, full speed 1.0 s: ahead 150.0, up -0.0, height 205.8, free
+FLY old flat roof, full speed 1.5 s: ahead 205.0, up -0.0, height 205.8, free
+FLY old flat roof, full speed 2.0 s: ahead 205.0, up -0.0, height 205.8, free
+FLY old flat roof, full speed 2.5 s: ahead 205.0, up 73.3, height 213.1, free
+FLY old flat roof, full speed 3.0 s: ahead 205.0, up 138.9, height 277.7, free
+FLY old flat roof, full speed 3.5 s: ahead 147.5, up 3.0, height 299.9, at the roof
+FLY old flat roof, full speed 4.0 s: ahead 143.4, up 5.3, height 300.1, at the roof
+FLY old flat roof, full speed 4.5 s: ahead 138.4, up 5.3, height 300.1, at the roof
+FLY old flat roof, full speed 5.0 s: ahead 130.6, up -1.3, height 300.0, at the roof
+FLY old flat roof, full speed 5.5 s: ahead 128.3, up 5.1, height 300.1, at the roof
+FLY old flat roof, full speed 6.0 s: ahead 120.6, up -1.3, height 300.0, at the roof
+FLY old flat roof, full speed 6.5 s: ahead 118.4, up 5.3, height 300.1, at the roof
+FLY old flat roof, full speed 7.0 s: ahead 113.4, up 5.3, height 300.1, at the roof
+FLY old flat roof, full speed 7.5 s: ahead 105.6, up -1.3, height 300.0, at the roof
+FLY old flat roof, full speed 8.0 s: ahead 103.4, up 5.3, height 300.1, at the roof
+FLY old flat roof, full speed 8.5 s: ahead 157.8, up 138.9, height 330.6, free
+FLY old flat roof, full speed 9.0 s: ahead 205.0, up 138.9, height 400.0, free
+FLY old flat roof, full speed 9.5 s: ahead 205.0, up 138.9, height 467.2, free
+FLY RESULT old flat roof, full speed: 10 readings, slowest 50%, last 50% of 205, over 80% from NEVER, most change of height 0.17, of that 0.20, full push 100%, light 0%, less 0% of 280 frames
+FLY RESULT old flat roof, full speed: past the edge 8.2 s after it set off, half its lift after 0.15 s, all of it after 0.31 s
+FLY new rising roof, standstill 0.5 s: ahead 68.6, up 9.6, height 255.5, at the roof
+FLY new rising roof, standstill 1.0 s: ahead 137.1, up 19.5, height 262.3, at the roof
+FLY new rising roof, standstill 1.5 s: ahead 205.0, up 30.1, height 274.3, at the roof
+FLY new rising roof, standstill 2.0 s: ahead 205.0, up 30.2, height 289.1, at the roof
+FLY new rising roof, standstill 2.5 s: ahead 205.0, up 30.4, height 304.5, at the roof
+FLY new rising roof, standstill 3.0 s: ahead 205.0, up 30.4, height 319.8, at the roof
+FLY new rising roof, standstill 3.5 s: ahead 205.0, up 30.4, height 335.2, at the roof
+FLY new rising roof, standstill 4.0 s: ahead 205.0, up 30.4, height 350.6, at the roof
+FLY new rising roof, standstill 4.5 s: ahead 205.0, up 80.0, height 370.8, free
+FLY new rising roof, standstill 5.0 s: ahead 205.0, up 138.9, height 436.4, free
+FLY new rising roof, standstill 5.5 s: ahead 205.0, up 138.9, height 505.8, free
+FLY RESULT new rising roof, standstill: 8 readings, slowest 33%, last 100% of 205, over 80% from 1.5 s, most change of height 15.41, of that 5.29, full push 0%, light 100%, less 0% of 225 frames
+FLY RESULT new rising roof, standstill: past the edge 4.2 s after it set off, half its lift after 0.23 s, all of it after 0.38 s
+FLY old rising roof, standstill 0.5 s: ahead 33.8, up 16.4, height 257.8, at the roof
+FLY old rising roof, standstill 1.0 s: ahead 61.3, up 14.9, height 260.8, at the roof
+FLY old rising roof, standstill 1.5 s: ahead 89.7, up 17.4, height 266.9, at the roof
+FLY old rising roof, standstill 2.0 s: ahead 118.8, up 22.5, height 274.7, at the roof
+FLY old rising roof, standstill 2.5 s: ahead 147.7, up 27.3, height 284.8, at the roof
+FLY old rising roof, standstill 3.0 s: ahead 175.5, up 23.2, height 297.3, at the roof
+FLY old rising roof, standstill 3.5 s: ahead 205.0, up 35.0, height 311.1, at the roof
+FLY old rising roof, standstill 4.0 s: ahead 204.4, up 30.5, height 325.7, at the roof
+FLY old rising roof, standstill 4.5 s: ahead 205.0, up 35.6, height 342.3, at the roof
+FLY old rising roof, standstill 5.0 s: ahead 205.0, up 36.7, height 356.8, at the roof
+FLY old rising roof, standstill 5.5 s: ahead 205.0, up 138.9, height 388.7, free
+FLY old rising roof, standstill 6.0 s: ahead 205.0, up 138.9, height 460.5, free
+FLY old rising roof, standstill 6.5 s: ahead 205.0, up 138.9, height 527.6, free
+FLY RESULT old rising roof, standstill: 10 readings, slowest 17%, last 100% of 205, over 80% from 3 s, most change of height 16.60, of that 3.07, full push 100%, light 0%, less 0% of 283 frames
+FLY RESULT old rising roof, standstill: past the edge 5.2 s after it set off, half its lift after 0.12 s, all of it after 0.27 s
+FLY new rising roof, full speed 0.5 s: ahead 77.5, up -0.0, height 207.4, free
+FLY new rising roof, full speed 1.0 s: ahead 150.0, up -0.0, height 207.4, free
+FLY new rising roof, full speed 1.5 s: ahead 205.0, up -0.0, height 207.4, free
+FLY new rising roof, full speed 2.0 s: ahead 205.0, up -0.0, height 207.4, free
+FLY new rising roof, full speed 2.5 s: ahead 205.0, up 73.3, height 214.7, free
+FLY new rising roof, full speed 3.0 s: ahead 193.1, up 45.1, height 260.4, at the roof
+FLY new rising roof, full speed 3.5 s: ahead 205.0, up 26.9, height 273.7, at the roof
+FLY new rising roof, full speed 4.0 s: ahead 205.0, up 30.4, height 289.1, at the roof
+FLY new rising roof, full speed 4.5 s: ahead 205.0, up 31.6, height 304.0, at the roof
+FLY new rising roof, full speed 5.0 s: ahead 205.0, up 30.4, height 319.9, at the roof
+FLY new rising roof, full speed 5.5 s: ahead 205.0, up 30.4, height 335.3, at the roof
+FLY new rising roof, full speed 6.0 s: ahead 205.0, up 31.6, height 350.1, at the roof
+FLY new rising roof, full speed 6.5 s: ahead 205.0, up 80.0, height 370.8, free
+FLY new rising roof, full speed 7.0 s: ahead 205.0, up 138.9, height 434.1, free
+FLY new rising roof, full speed 7.5 s: ahead 205.0, up 138.9, height 505.9, free
+FLY RESULT new rising roof, full speed: 7 readings, slowest 94%, last 100% of 205, over 80% from 0.5 s, most change of height 15.88, of that 2.12, full push 2%, light 98%, less 0% of 194 frames
+FLY RESULT new rising roof, full speed: past the edge 6.2 s after it set off, half its lift after 0.25 s, all of it after 0.40 s
+FLY old rising roof, full speed 0.5 s: ahead 77.5, up -0.0, height 205.2, free
+FLY old rising roof, full speed 1.0 s: ahead 150.0, up -0.0, height 205.2, free
+FLY old rising roof, full speed 1.5 s: ahead 205.0, up -0.0, height 205.2, free
+FLY old rising roof, full speed 2.0 s: ahead 205.0, up -0.0, height 205.2, free
+FLY old rising roof, full speed 2.5 s: ahead 205.0, up 73.3, height 212.5, free
+FLY old rising roof, full speed 3.0 s: ahead 189.2, up 44.2, height 262.9, at the roof
+FLY old rising roof, full speed 3.5 s: ahead 205.0, up 27.7, height 278.8, at the roof
+FLY old rising roof, full speed 4.0 s: ahead 204.3, up 30.5, height 294.2, at the roof
+FLY old rising roof, full speed 4.5 s: ahead 204.3, up 28.8, height 310.0, at the roof
+FLY old rising roof, full speed 5.0 s: ahead 204.4, up 28.7, height 325.4, at the roof
+FLY old rising roof, full speed 5.5 s: ahead 204.4, up 29.0, height 340.7, at the roof
+FLY old rising roof, full speed 6.0 s: ahead 204.4, up 28.7, height 356.1, at the roof
+FLY old rising roof, full speed 6.5 s: ahead 205.0, up 138.9, height 387.9, free
+FLY old rising roof, full speed 7.0 s: ahead 205.0, up 138.9, height 457.4, free
+FLY old rising roof, full speed 7.5 s: ahead 205.0, up 138.9, height 526.8, free
+FLY RESULT old rising roof, full speed: 7 readings, slowest 92%, last 100% of 205, over 80% from 0.5 s, most change of height 15.96, of that 0.56, full push 100%, light 0%, less 0% of 195 frames
+FLY RESULT old rising roof, full speed: past the edge 6.2 s after it set off, half its lift after 0.10 s, all of it after 0.25 s
+FLY new landed after 0.0 s, then moves 0.0 studs a second
+FLY DONE tilt true nil
+FLY open: room ahead 900
+FLY old rise 0.5 s: ahead 0.0, sideways and ahead 0.0, up 6.7, height -48.2, roof none -1 over the middle
+FLY old rise 1.0 s: ahead 0.0, sideways and ahead 0.0, up 138.9, height 0.5, roof none -1 over the middle
+FLY old rise 1.5 s: ahead 0.0, sideways and ahead 0.0, up 138.9, height 69.9, roof none -1 over the middle
+FLY old rise 2.0 s: ahead 0.0, sideways and ahead 0.0, up 138.9, height 137.0, roof none -1 over the middle
+FLY old rise 2.5 s: ahead 0.0, sideways and ahead 0.0, up 138.9, height 208.8, roof none -1 over the middle
+FLY old rise 3.0 s: ahead 0.0, sideways and ahead 0.0, up 138.9, height 278.2, roof none -1 over the middle
+FLY old hold 0.5 s: ahead 0.0, sideways and ahead 0.0, up -0.0, height 296.7, roof none -1 over the middle
+FLY old hold 1.0 s: ahead 0.0, sideways and ahead 0.0, up -0.0, height 296.7, roof none -1 over the middle
+FLY old hold 1.5 s: ahead 0.0, sideways and ahead 0.0, up -0.0, height 296.7, roof none -1 over the middle
+FLY old hold 2.0 s: ahead 0.0, sideways and ahead 0.0, up 0.0, height 296.7, roof none -1 over the middle
+FLY old hold 2.5 s: ahead 0.0, sideways and ahead 0.0, up -0.0, height 296.7, roof none -1 over the middle
+FLY old hold 3.0 s: ahead 0.0, sideways and ahead 0.0, up -0.0, height 296.7, roof none -1 over the middle
+FLY old hold 3.5 s: ahead 0.0, sideways and ahead 0.0, up -0.0, height 296.7, roof none -1 over the middle
+FLY old hold 4.0 s: ahead 0.0, sideways and ahead 0.0, up 0.0, height 296.7, roof none -1 over the middle
+FLY old ahead 0.5 s: ahead 78.8, sideways and ahead 78.8, up -0.0, height 296.7, roof none -1 over the middle
+FLY old ahead 1.0 s: ahead 153.8, sideways and ahead 153.8, up -0.0, height 296.7, roof none -1 over the middle
+FLY old ahead 1.5 s: ahead 205.0, sideways and ahead 205.0, up -0.0, height 296.7, roof none -1 over the middle
+FLY old ahead 2.0 s: ahead 205.0, sideways and ahead 205.0, up -0.0, height 296.7, roof none -1 over the middle
+FLY old ahead 2.5 s: ahead 205.0, sideways and ahead 205.0, up -0.0, height 296.7, roof none -1 over the middle
+FLY old back 0.5 s: ahead 127.5, sideways and ahead 127.5, up -0.0, height 296.7, roof none -1 over the middle
+FLY old back 1.0 s: ahead 52.5, sideways and ahead 52.5, up -0.0, height 296.7, roof none -1 over the middle
+FLY old back 1.5 s: ahead -22.5, sideways and ahead 22.5, up -0.0, height 296.7, roof none -1 over the middle
+FLY old back 2.0 s: ahead -97.5, sideways and ahead 97.5, up -0.0, height 296.7, roof none -1 over the middle
+FLY old back 2.5 s: ahead -172.5, sideways and ahead 172.5, up -0.0, height 296.7, roof none -1 over the middle
+FLY RESULT open old: fastest rise 138.89, risen 278.24 in 3 s, after letting go +18.51 more, in the last 3 s of holding +0.00, full speed 205.00
+FLY old landed after 3.3 s, then moves 0.0 studs a second
+FLY new rise 0.5 s: ahead 0.0, sideways and ahead 0.0, up 138.9, height 65.5, roof none -1 over the middle
+FLY new rise 1.0 s: ahead 0.0, sideways and ahead 0.0, up 138.9, height 134.9, roof none -1 over the middle
+FLY new rise 1.5 s: ahead 0.0, sideways and ahead 0.0, up 138.9, height 202.0, roof none -1 over the middle
+FLY new rise 2.0 s: ahead 0.0, sideways and ahead 0.0, up 138.9, height 273.8, roof none -1 over the middle
+FLY new rise 2.5 s: ahead 0.0, sideways and ahead 0.0, up 138.9, height 343.2, roof none -1 over the middle
+FLY new rise 3.0 s: ahead 0.0, sideways and ahead 0.0, up 138.9, height 410.4, roof none -1 over the middle
+FLY new hold 0.5 s: ahead 0.0, sideways and ahead 0.0, up -0.0, height 428.9, roof none -1 over the middle
+FLY new hold 1.0 s: ahead 0.0, sideways and ahead 0.0, up -0.0, height 428.9, roof none -1 over the middle
+FLY new hold 1.5 s: ahead 0.0, sideways and ahead 0.0, up -0.0, height 428.9, roof none -1 over the middle
+FLY new hold 2.0 s: ahead 0.0, sideways and ahead 0.0, up 0.0, height 428.9, roof none -1 over the middle
+FLY new hold 2.5 s: ahead 0.0, sideways and ahead 0.0, up -0.0, height 428.9, roof none -1 over the middle
+FLY new hold 3.0 s: ahead 0.0, sideways and ahead 0.0, up -0.0, height 428.9, roof none -1 over the middle
+FLY new hold 3.5 s: ahead 0.0, sideways and ahead 0.0, up 0.0, height 428.9, roof none -1 over the middle
+FLY new hold 4.0 s: ahead 0.0, sideways and ahead 0.0, up -0.0, height 428.9, roof none -1 over the middle
+FLY new ahead 0.5 s: ahead 77.5, sideways and ahead 77.5, up -0.0, height 428.9, roof none -1 over the middle
+FLY new ahead 1.0 s: ahead 150.0, sideways and ahead 150.0, up -0.0, height 428.9, roof none -1 over the middle
+FLY new ahead 1.5 s: ahead 205.0, sideways and ahead 205.0, up -0.0, height 428.9, roof none -1 over the middle
+FLY new ahead 2.0 s: ahead 205.0, sideways and ahead 205.0, up -0.0, height 428.9, roof none -1 over the middle
+FLY new ahead 2.5 s: ahead 205.0, sideways and ahead 205.0, up -0.0, height 428.9, roof none -1 over the middle
+FLY new back 0.5 s: ahead 130.0, sideways and ahead 130.0, up -0.0, height 428.9, roof none -1 over the middle
+FLY new back 1.0 s: ahead 55.0, sideways and ahead 55.0, up -0.0, height 428.9, roof none -1 over the middle
+FLY new back 1.5 s: ahead -20.0, sideways and ahead 20.0, up -0.0, height 428.9, roof none -1 over the middle
+FLY new back 2.0 s: ahead -95.0, sideways and ahead 95.0, up -0.0, height 428.9, roof none -1 over the middle
+FLY new back 2.5 s: ahead -170.0, sideways and ahead 170.0, up -0.0, height 428.9, roof none -1 over the middle
+FLY RESULT open new: fastest rise 138.89, risen 410.38 in 3 s, after letting go +18.51 more, in the last 3 s of holding +0.00, full speed 205.00
+FLY new landed after 3.0 s, then moves 0.0 studs a second
+FLY DONE open true nil
+FLY new along the dome 0.5 s: ahead 205.0, up 138.9, height 1481.5, touches 
+FLY new along the dome 1.0 s: ahead 184.8, up 112.4, height 1539.7, touches Dome.Panel
+FLY new along the dome 1.5 s: ahead 180.5, up 86.3, height 1583.1, touches Dome.Panel
+FLY new along the dome 2.0 s: ahead 194.4, up 49.7, height 1614.9, touches Dome.Panel
+FLY new along the dome 2.5 s: ahead 206.2, up 17.8, height 1629.7, touches Dome.Panel
+FLY RESULT new dome at full speed: 5 readings, slowest 88%, last 101% of 205, over 80% from 0.5 s, most change of height 58.22, of that 17.03, full push 16%, light 84%, less 0% of 90 frames
+FLY new dome from a standstill 0.5 s: ahead 87.4, up 11.1, height 1652.1, touches Dome.Panel
+FLY new dome from a standstill 1.0 s: ahead 164.9, up 74.1, height 1675.7, touches Dome.Panel
+FLY new dome from a standstill 1.5 s: ahead 170.8, up 78.2, height 1714.4, touches Dome.Panel,Dome.Panel
+FLY new dome from a standstill 2.0 s: ahead 169.8, up 48.9, height 1746.6, touches Dome.Panel
+FLY new dome from a standstill 2.5 s: ahead 186.4, up 25.4, height 1765.2, touches Dome.Panel
+FLY new dome from a standstill 3.0 s: ahead 201.3, up 4.2, height 1772.8, touches Dome.Panel
+FLY new dome from a standstill 3.5 s: ahead 205.0, up 0.6, height 1773.1, touches Dome.Panel
+FLY new dome from a standstill 4.0 s: ahead 205.0, up 1.1, height 1773.1, touches Dome.Panel
+FLY RESULT new dome from a standstill: 8 readings, slowest 43%, last 100% of 205, over 80% from 1 s, most change of height 38.67, of that 15.07, full push 24%, light 76%, less 0% of 211 frames
+FLY old along the dome 0.5 s: ahead 172.7, up 106.7, height 1438.0, touches Dome.Panel
+FLY old along the dome 1.0 s: ahead 168.4, up 138.9, height 1498.5, touches Dome.Panel
+FLY old along the dome 1.5 s: ahead 175.5, up 138.9, height 1567.1, touches Dome.Panel
+FLY old along the dome 2.0 s: ahead 182.5, up 138.9, height 1635.8, touches Dome.Panel
+FLY old along the dome 2.5 s: ahead 191.6, up 127.2, height 1704.1, touches Dome.Panel
+FLY RESULT old dome at full speed: 5 readings, slowest 82%, last 93% of 205, over 80% from 0.5 s, most change of height 68.68, of that 8.15, full push 99%, light 1%, less 0% of 120 frames
+FLY old dome from a standstill 0.5 s: ahead 73.2, up 9.8, height 1786.7, touches Dome.Panel
+FLY old dome from a standstill 1.0 s: ahead 138.0, up -0.9, height 1788.5, touches Dome.Panel
+FLY old dome from a standstill 1.5 s: ahead 202.5, up 4.1, height 1790.6, touches Dome.Panel
+FLY old dome from a standstill 2.0 s: ahead 205.0, up 2.0, height 1792.1, touches Dome.Panel
+FLY old dome from a standstill 2.5 s: ahead 205.0, up 1.0, height 1792.8, touches Dome.Panel
+FLY old dome from a standstill 3.0 s: ahead 205.0, up 0.5, height 1793.2, touches Dome.Panel
+FLY old dome from a standstill 3.5 s: ahead 205.0, up 0.2, height 1793.4, touches Dome.Panel
+FLY old dome from a standstill 4.0 s: ahead 205.0, up 0.1, height 1793.4, touches Dome.Panel
+FLY RESULT old dome from a standstill: 8 readings, slowest 36%, last 100% of 205, over 80% from 1.5 s, most change of height 2.15, of that 0.72, full push 100%, light 0%, less 0% of 211 frames
+FLY old landed after 12.1 s, then moves 0.0 studs a second
+FLY DONE dome true nil
+FLY ready
+FLY open: room ahead 900
+FLY old rise 0.5 s: ahead 0.0, sideways and ahead 0.0, up 111.9, height 41.2, roof none -1 over the middle
+FLY old rise 1.0 s: ahead 0.0, sideways and ahead 0.0, up 111.9, height 99.1, roof none -1 over the middle
+FLY old rise 1.5 s: ahead 0.0, sideways and ahead 0.0, up 111.9, height 153.2, roof none -1 over the middle
+FLY old rise 2.0 s: ahead 0.0, sideways and ahead 0.0, up 111.9, height 209.1, roof none -1 over the middle
+FLY old rise 2.5 s: ahead 0.0, sideways and ahead 0.0, up 111.9, height 265.1, roof none -1 over the middle
+FLY old rise 3.0 s: ahead 0.0, sideways and ahead 0.0, up 111.9, height 322.9, roof none -1 over the middle
+FLY old hold 0.5 s: ahead 0.0, sideways and ahead 0.0, up -0.0, height 334.8, roof none -1 over the middle
+FLY old hold 1.0 s: ahead 0.0, sideways and ahead 0.0, up -0.0, height 334.8, roof none -1 over the middle
+FLY old hold 1.5 s: ahead 0.0, sideways and ahead 0.0, up -0.0, height 334.8, roof none -1 over the middle
+FLY old hold 2.0 s: ahead 0.0, sideways and ahead 0.0, up 0.0, height 334.8, roof none -1 over the middle
+FLY old hold 2.5 s: ahead 0.0, sideways and ahead 0.0, up -0.0, height 334.8, roof none -1 over the middle
+FLY old hold 3.0 s: ahead 0.0, sideways and ahead 0.0, up -0.0, height 334.8, roof none -1 over the middle
+FLY old hold 3.5 s: ahead 0.0, sideways and ahead 0.0, up -0.0, height 334.8, roof none -1 over the middle
+FLY old hold 4.0 s: ahead 0.0, sideways and ahead 0.0, up -0.0, height 334.8, roof none -1 over the middle
+FLY old ahead 0.5 s: ahead 75.0, sideways and ahead 75.0, up -0.0, height 334.8, roof none -1 over the middle
+FLY old ahead 1.0 s: ahead 152.5, sideways and ahead 152.5, up -0.0, height 334.8, roof none -1 over the middle
+FLY old ahead 1.5 s: ahead 220.0, sideways and ahead 220.0, up -0.0, height 334.8, roof none -1 over the middle
+FLY old ahead 2.0 s: ahead 220.0, sideways and ahead 220.0, up -0.0, height 334.8, roof none -1 over the middle
+FLY old ahead 2.5 s: ahead 220.0, sideways and ahead 220.0, up -0.0, height 334.8, roof none -1 over the middle
+FLY old back 0.5 s: ahead 145.0, sideways and ahead 145.0, up -0.0, height 334.8, roof none -1 over the middle
+FLY old back 1.0 s: ahead 70.0, sideways and ahead 70.0, up -0.0, height 334.8, roof none -1 over the middle
+FLY old back 1.5 s: ahead -5.0, sideways and ahead 5.0, up -0.0, height 334.8, roof none -1 over the middle
+FLY old back 2.0 s: ahead -80.0, sideways and ahead 80.0, up -0.0, height 334.8, roof none -1 over the middle
+FLY old back 2.5 s: ahead -157.5, sideways and ahead 157.5, up -0.0, height 334.8, roof none -1 over the middle
+FLY RESULT open old: fastest rise 111.94, risen 322.95 in 3 s, after letting go +11.85 more, in the last 3 s of holding +0.00, full speed 220.00
+FLY old landed after 2.4 s, then moves 0.0 studs a second
+FLY new rise 0.5 s: ahead 0.0, sideways and ahead 0.0, up 111.9, height 43.1, roof none -1 over the middle
+FLY new rise 1.0 s: ahead 0.0, sideways and ahead 0.0, up 111.9, height 97.2, roof none -1 over the middle
+FLY new rise 1.5 s: ahead 0.0, sideways and ahead 0.0, up 111.9, height 153.2, roof none -1 over the middle
+FLY new rise 2.0 s: ahead 0.0, sideways and ahead 0.0, up 111.9, height 211.0, roof none -1 over the middle
+FLY new rise 2.5 s: ahead 0.0, sideways and ahead 0.0, up 111.9, height 265.1, roof none -1 over the middle
+FLY new rise 3.0 s: ahead 0.0, sideways and ahead 0.0, up 111.9, height 322.9, roof none -1 over the middle
+FLY new hold 0.5 s: ahead 0.0, sideways and ahead 0.0, up -0.0, height 334.8, roof none -1 over the middle
+FLY new hold 1.0 s: ahead 0.0, sideways and ahead 0.0, up -0.0, height 334.8, roof none -1 over the middle
+FLY new hold 1.5 s: ahead 0.0, sideways and ahead 0.0, up -0.0, height 334.8, roof none -1 over the middle
+FLY new hold 2.0 s: ahead 0.0, sideways and ahead 0.0, up -0.0, height 334.8, roof none -1 over the middle
+FLY new hold 2.5 s: ahead 0.0, sideways and ahead 0.0, up -0.0, height 334.8, roof none -1 over the middle
+FLY new hold 3.0 s: ahead 0.0, sideways and ahead 0.0, up 0.0, height 334.8, roof none -1 over the middle
+FLY new hold 3.5 s: ahead 0.0, sideways and ahead 0.0, up -0.0, height 334.8, roof none -1 over the middle
+FLY new hold 4.0 s: ahead 0.0, sideways and ahead 0.0, up -0.0, height 334.8, roof none -1 over the middle
+FLY new ahead 0.5 s: ahead 77.5, sideways and ahead 77.5, up -0.0, height 334.8, roof none -1 over the middle
+FLY new ahead 1.0 s: ahead 152.5, sideways and ahead 152.5, up -0.0, height 334.8, roof none -1 over the middle
+FLY new ahead 1.5 s: ahead 220.0, sideways and ahead 220.0, up -0.0, height 334.8, roof none -1 over the middle
+FLY new ahead 2.0 s: ahead 220.0, sideways and ahead 220.0, up -0.0, height 334.8, roof none -1 over the middle
+FLY new ahead 2.5 s: ahead 220.0, sideways and ahead 220.0, up -0.0, height 334.8, roof none -1 over the middle
+FLY new back 0.5 s: ahead 145.0, sideways and ahead 145.0, up -0.0, height 334.8, roof none -1 over the middle
+FLY new back 1.0 s: ahead 70.0, sideways and ahead 70.0, up -0.0, height 334.8, roof none -1 over the middle
+FLY new back 1.5 s: ahead -5.0, sideways and ahead 5.0, up -0.0, height 334.8, roof none -1 over the middle
+FLY new back 2.0 s: ahead -80.0, sideways and ahead 80.0, up -0.0, height 334.8, roof none -1 over the middle
+FLY new back 2.5 s: ahead -155.0, sideways and ahead 155.0, up -0.0, height 334.8, roof none -1 over the middle
+FLY RESULT open new: fastest rise 111.94, risen 322.95 in 3 s, after letting go +11.85 more, in the last 3 s of holding +0.00, full speed 220.00
+FLY new landed after 2.2 s, then moves 0.0 studs a second
+FLY DONE open true nil
+FLY tilt: room ahead 1300 full speed 220 lift 111.94
+FLY new falling roof, standstill 0.5 s: ahead 53.9, up -7.1, height 311.3, at the roof
+FLY new falling roof, standstill 1.0 s: ahead 102.1, up -15.4, height 305.9, at the roof
+FLY new falling roof, standstill 1.5 s: ahead 150.6, up -23.2, height 296.3, at the roof
+FLY new falling roof, standstill 2.0 s: ahead 198.7, up -28.7, height 283.6, at the roof
+FLY new falling roof, standstill 2.5 s: ahead 220.0, up -34.3, height 266.7, at the roof
+FLY new falling roof, standstill 3.0 s: ahead 220.0, up -32.2, height 250.5, at the roof
+FLY new falling roof, standstill 3.5 s: ahead 220.0, up -32.0, height 234.0, at the roof
+FLY new falling roof, standstill 4.0 s: ahead 220.0, up -3.3, height 219.3, at the roof
+FLY new falling roof, standstill 4.5 s: ahead 220.0, up 43.2, height 218.8, free
+FLY new falling roof, standstill 5.0 s: ahead 220.0, up 111.9, height 267.5, free
+FLY new falling roof, standstill 5.5 s: ahead 220.0, up 111.9, height 323.5, free
+FLY RESULT new falling roof, standstill: 8 readings, slowest 24%, last 100% of 220, over 80% from 2 s, most change of height 16.94, of that 4.21, full push 7%, light 93%, less 0% of 232 frames
+FLY RESULT new falling roof, standstill: past the edge 4.4 s after it set off, half its lift after 0.11 s, all of it after 0.25 s
+FLY old falling roof, standstill 0.5 s: ahead 3.3, up -1.5, height 323.1, at the roof
+FLY old falling roof, standstill 1.0 s: ahead 6.4, up -2.0, height 322.6, at the roof
+FLY old falling roof, standstill 1.5 s: ahead 6.4, up -0.2, height 322.1, at the roof
+FLY old falling roof, standstill 2.0 s: ahead 6.9, up -0.8, height 321.6, at the roof
+FLY old falling roof, standstill 2.5 s: ahead 6.6, up -0.9, height 321.1, at the roof
+FLY old falling roof, standstill 3.0 s: ahead 6.5, up -1.9, height 320.6, at the roof
+FLY old falling roof, standstill 3.5 s: ahead 5.7, up 0.4, height 320.2, at the roof
+FLY old falling roof, standstill 4.0 s: ahead 4.4, up -1.4, height 319.8, at the roof
+FLY old falling roof, standstill 4.5 s: ahead 4.5, up -1.6, height 319.4, at the roof
+FLY old falling roof, standstill 5.0 s: ahead 4.2, up -1.5, height 319.0, at the roof
+FLY old falling roof, standstill 5.5 s: ahead 3.7, up -1.4, height 318.7, at the roof
+FLY old falling roof, standstill 6.0 s: ahead 5.9, up -0.6, height 318.3, at the roof
+FLY old falling roof, standstill 6.5 s: ahead 4.0, up -1.5, height 317.9, at the roof
+FLY old falling roof, standstill 7.0 s: ahead 4.5, up -1.7, height 317.6, at the roof
+FLY old falling roof, standstill 7.5 s: ahead 3.5, up -1.8, height 317.3, at the roof
+FLY old falling roof, standstill 8.0 s: ahead 4.0, up 0.4, height 316.9, at the roof
+FLY old falling roof, standstill 8.5 s: ahead 4.8, up -0.3, height 316.6, at the roof
+FLY old falling roof, standstill 9.0 s: ahead 5.4, up -0.3, height 316.2, at the roof
+FLY old falling roof, standstill 9.5 s: ahead 5.4, up -0.2, height 315.9, at the roof
+FLY old falling roof, standstill 10.0 s: ahead 6.5, up 0.1, height 315.5, at the roof
+FLY old falling roof, standstill 10.5 s: ahead 6.2, up -0.5, height 314.9, at the roof
+FLY old falling roof, standstill 11.0 s: ahead 6.6, up -2.1, height 314.4, at the roof
+FLY old falling roof, standstill 11.5 s: ahead 7.9, up 1.9, height 314.0, at the roof
+FLY old falling roof, standstill 12.0 s: ahead 6.3, up -0.5, height 313.4, at the roof
+FLY RESULT old falling roof, standstill: 24 readings, slowest 2%, last 3% of 220, over 80% from NEVER, most change of height 0.54, of that 0.13, full push 100%, light 0%, less 0% of 688 frames
+FLY RESULT old falling roof, standstill: NEVER got past the edge, half its lift after NEVER, all of it after NEVER
+FLY new falling roof, full speed 0.5 s: ahead 75.0, up -0.0, height 204.3, free
+FLY new falling roof, full speed 1.0 s: ahead 152.5, up -0.0, height 204.3, free
+FLY new falling roof, full speed 1.5 s: ahead 220.0, up -0.0, height 204.3, free
+FLY new falling roof, full speed 2.0 s: ahead 220.0, up -0.0, height 204.3, free
+FLY new falling roof, full speed 2.5 s: ahead 220.0, up 93.3, height 216.0, free
+FLY new falling roof, full speed 3.0 s: ahead 220.0, up 111.9, height 271.7, free
+FLY new falling roof, full speed 3.5 s: ahead 128.4, up -22.5, height 296.4, at the roof
+FLY new falling roof, full speed 4.0 s: ahead 119.6, up -28.4, height 287.0, at the roof
+FLY new falling roof, full speed 4.5 s: ahead 171.3, up -30.8, height 271.3, at the roof
+FLY new falling roof, full speed 5.0 s: ahead 220.0, up -31.3, height 256.5, at the roof
+FLY new falling roof, full speed 5.5 s: ahead 220.0, up -33.7, height 239.4, at the roof
+FLY new falling roof, full speed 6.0 s: ahead 220.0, up -33.3, height 222.8, at the roof
+FLY new falling roof, full speed 6.5 s: ahead 216.0, up 44.3, height 223.4, at the roof
+FLY new falling roof, full speed 7.0 s: ahead 220.0, up 111.9, height 269.1, free
+FLY new falling roof, full speed 7.5 s: ahead 220.0, up 111.9, height 325.1, free
+FLY new falling roof, full speed 8.0 s: ahead 220.0, up 111.9, height 382.9, free
+FLY RESULT new falling roof, full speed: 7 readings, slowest 54%, last 98% of 220, over 80% from 2 s, most change of height 17.13, of that 17.15, full push 22%, light 78%, less 0% of 188 frames
+FLY RESULT new falling roof, full speed: past the edge 6.6 s after it set off, half its lift after 0.00 s, all of it after 0.10 s
+FLY old falling roof, full speed 0.5 s: ahead 77.5, up -0.0, height 204.3, free
+FLY old falling roof, full speed 1.0 s: ahead 152.5, up -0.0, height 204.3, free
+FLY old falling roof, full speed 1.5 s: ahead 220.0, up -0.0, height 204.3, free
+FLY old falling roof, full speed 2.0 s: ahead 220.0, up -0.0, height 204.3, free
+FLY old falling roof, full speed 2.5 s: ahead 220.0, up 93.3, height 215.9, free
+FLY old falling roof, full speed 3.0 s: ahead 220.0, up 111.9, height 271.6, free
+FLY old falling roof, full speed 3.5 s: ahead 118.9, up -20.1, height 297.3, at the roof
+FLY old falling roof, full speed 4.0 s: ahead 80.3, up -14.3, height 289.8, at the roof
+FLY old falling roof, full speed 4.5 s: ahead 41.7, up -8.5, height 285.1, at the roof
+FLY old falling roof, full speed 5.0 s: ahead 6.2, up 0.1, height 283.4, at the roof
+FLY old falling roof, full speed 5.5 s: ahead 4.7, up -1.6, height 283.0, at the roof
+FLY old falling roof, full speed 6.0 s: ahead 3.7, up -1.5, height 282.7, at the roof
+FLY old falling roof, full speed 6.5 s: ahead 5.3, up 1.8, height 282.4, at the roof
+FLY old falling roof, full speed 7.0 s: ahead 5.3, up -0.0, height 282.0, at the roof
+FLY old falling roof, full speed 7.5 s: ahead 3.4, up -1.9, height 281.6, at the roof
+FLY old falling roof, full speed 8.0 s: ahead 4.0, up -1.3, height 281.3, at the roof
+FLY old falling roof, full speed 8.5 s: ahead 4.0, up -1.3, height 280.9, at the roof
+FLY old falling roof, full speed 9.0 s: ahead 5.6, up 0.0, height 280.6, at the roof
+FLY old falling roof, full speed 9.5 s: ahead 4.0, up -1.6, height 280.1, at the roof
+FLY old falling roof, full speed 10.0 s: ahead 5.1, up 0.3, height 279.8, at the roof
+FLY old falling roof, full speed 10.5 s: ahead 5.6, up 0.5, height 279.5, at the roof
+FLY old falling roof, full speed 11.0 s: ahead 4.2, up -1.6, height 279.1, at the roof
+FLY old falling roof, full speed 11.5 s: ahead 3.7, up -1.5, height 278.8, at the roof
+FLY old falling roof, full speed 12.0 s: ahead 5.3, up 1.8, height 278.5, at the roof
+FLY RESULT old falling roof, full speed: 18 readings, slowest 2%, last 2% of 220, over 80% from NEVER, most change of height 7.54, of that 2.93, full push 100%, light 0%, less 0% of 510 frames
+FLY RESULT old falling roof, full speed: NEVER got past the edge, half its lift after NEVER, all of it after NEVER
+FLY new flat roof, standstill 0.5 s: ahead 60.1, up 0.3, height 280.0, at the roof
+FLY new flat roof, standstill 1.0 s: ahead 120.1, up 0.3, height 280.0, at the roof
+FLY new flat roof, standstill 1.5 s: ahead 182.1, up 0.3, height 280.0, at the roof
+FLY new flat roof, standstill 2.0 s: ahead 220.0, up 0.3, height 280.0, at the roof
+FLY new flat roof, standstill 2.5 s: ahead 220.0, up 0.3, height 280.0, at the roof
+FLY new flat roof, standstill 3.0 s: ahead 220.0, up 0.3, height 280.0, at the roof
+FLY new flat roof, standstill 3.5 s: ahead 220.0, up 0.3, height 280.0, at the roof
+FLY new flat roof, standstill 4.0 s: ahead 220.0, up 0.3, height 280.0, at the roof
+FLY new flat roof, standstill 4.5 s: ahead 220.0, up 42.1, height 284.2, free
+FLY new flat roof, standstill 5.0 s: ahead 220.0, up 111.9, height 336.5, free
+FLY new flat roof, standstill 5.5 s: ahead 220.0, up 111.9, height 390.6, free
+FLY RESULT new flat roof, standstill: 8 readings, slowest 27%, last 100% of 220, over 80% from 1.5 s, most change of height 0.00, of that 0.00, full push 0%, light 100%, less 0% of 232 frames
+FLY RESULT new flat roof, standstill: past the edge 4.4 s after it set off, half its lift after 0.18 s, all of it after 0.30 s
+FLY old flat roof, standstill 0.5 s: ahead 71.0, up 0.0, height 280.0, at the roof
+FLY old flat roof, standstill 1.0 s: ahead 142.0, up 0.0, height 280.0, at the roof
+FLY old flat roof, standstill 1.5 s: ahead 213.0, up 0.0, height 280.0, at the roof
+FLY old flat roof, standstill 2.0 s: ahead 220.0, up 0.0, height 280.0, at the roof
+FLY old flat roof, standstill 2.5 s: ahead 220.0, up 0.0, height 280.0, at the roof
+FLY old flat roof, standstill 3.0 s: ahead 220.0, up 0.0, height 280.0, at the roof
+FLY old flat roof, standstill 3.5 s: ahead 220.0, up 0.0, height 280.0, at the roof
+FLY old flat roof, standstill 4.0 s: ahead 220.0, up 0.3, height 280.0, at the roof
+FLY old flat roof, standstill 4.5 s: ahead 220.0, up 111.9, height 308.9, free
+FLY old flat roof, standstill 5.0 s: ahead 220.0, up 111.9, height 364.9, free
+FLY old flat roof, standstill 5.5 s: ahead 220.0, up 111.9, height 422.8, free
+FLY RESULT old flat roof, standstill: 8 readings, slowest 32%, last 100% of 220, over 80% from 1.5 s, most change of height 0.01, of that 0.01, full push 4%, light 96%, less 0% of 223 frames
+FLY RESULT old flat roof, standstill: past the edge 4.2 s after it set off, half its lift after 0.05 s, all of it after 0.17 s
+FLY new flat roof, standstill again 0.5 s: ahead 62.4, up 0.9, height 280.0, at the roof
+FLY new flat roof, standstill again 1.0 s: ahead 122.5, up 1.3, height 280.0, at the roof
+FLY new flat roof, standstill again 1.5 s: ahead 182.4, up 0.9, height 280.0, at the roof
+FLY new flat roof, standstill again 2.0 s: ahead 220.0, up 1.3, height 280.0, at the roof
+FLY new flat roof, standstill again 2.5 s: ahead 220.0, up 0.9, height 280.0, at the roof
+FLY new flat roof, standstill again 3.0 s: ahead 220.0, up 1.3, height 280.0, at the roof
+FLY new flat roof, standstill again 3.5 s: ahead 220.0, up 0.9, height 280.0, at the roof
+FLY new flat roof, standstill again 4.0 s: ahead 220.0, up 1.3, height 280.0, at the roof
+FLY new flat roof, standstill again 4.5 s: ahead 220.0, up 32.2, height 283.9, free
+FLY new flat roof, standstill again 5.0 s: ahead 220.0, up 111.9, height 332.6, free
+FLY new flat roof, standstill again 5.5 s: ahead 220.0, up 111.9, height 388.5, free
+FLY RESULT new flat roof, standstill again: 8 readings, slowest 28%, last 100% of 220, over 80% from 1.5 s, most change of height 0.01, of that 0.02, full push 0%, light 100%, less 0% of 230 frames
+FLY RESULT new flat roof, standstill again: past the edge 4.3 s after it set off, half its lift after 0.23 s, all of it after 0.37 s
+FLY old flat roof, standstill again 0.5 s: ahead 71.0, up 0.0, height 280.0, at the roof
+FLY old flat roof, standstill again 1.0 s: ahead 144.5, up 0.3, height 280.0, at the roof
+FLY old flat roof, standstill again 1.5 s: ahead 215.5, up 0.3, height 280.0, at the roof
+FLY old flat roof, standstill again 2.0 s: ahead 220.0, up 0.3, height 280.0, at the roof
+FLY old flat roof, standstill again 2.5 s: ahead 220.0, up 0.0, height 280.0, at the roof
+FLY old flat roof, standstill again 3.0 s: ahead 220.0, up 0.3, height 280.0, at the roof
+FLY old flat roof, standstill again 3.5 s: ahead 220.0, up 0.3, height 280.0, at the roof
+FLY old flat roof, standstill again 4.0 s: ahead 220.0, up 0.3, height 280.0, at the roof
+FLY old flat roof, standstill again 4.5 s: ahead 220.0, up 111.9, height 307.8, free
+FLY old flat roof, standstill again 5.0 s: ahead 220.0, up 111.9, height 365.7, free
+FLY old flat roof, standstill again 5.5 s: ahead 220.0, up 111.9, height 421.6, free
+FLY RESULT old flat roof, standstill again: 8 readings, slowest 32%, last 100% of 220, over 80% from 1.5 s, most change of height 0.01, of that 0.01, full push 4%, light 96%, less 0% of 223 frames
+FLY RESULT old flat roof, standstill again: past the edge 4.2 s after it set off, half its lift after 0.05 s, all of it after 0.19 s
+FLY new flat roof, full speed 0.5 s: ahead 75.0, up -0.0, height 206.8, free
+FLY new flat roof, full speed 1.0 s: ahead 152.5, up -0.0, height 206.8, free
+FLY new flat roof, full speed 1.5 s: ahead 220.0, up -0.0, height 206.8, free
+FLY new flat roof, full speed 2.0 s: ahead 220.0, up -0.0, height 206.8, free
+FLY new flat roof, full speed 2.5 s: ahead 220.0, up 86.7, height 216.9, free
+FLY new flat roof, full speed 3.0 s: ahead 220.0, up 111.9, height 272.3, at the roof
+FLY new flat roof, full speed 3.5 s: ahead 186.6, up 1.3, height 280.0, at the roof
+FLY new flat roof, full speed 4.0 s: ahead 220.0, up 0.9, height 280.0, at the roof
+FLY new flat roof, full speed 4.5 s: ahead 220.0, up 0.0, height 280.0, at the roof
+FLY new flat roof, full speed 5.0 s: ahead 220.0, up 0.9, height 280.0, at the roof
+FLY new flat roof, full speed 5.5 s: ahead 220.0, up 0.0, height 280.0, at the roof
+FLY new flat roof, full speed 6.0 s: ahead 220.0, up 1.5, height 280.1, at the roof
+FLY new flat roof, full speed 6.5 s: ahead 220.0, up 86.9, height 292.8, free
+FLY new flat roof, full speed 7.0 s: ahead 220.0, up 111.9, height 350.0, free
+FLY new flat roof, full speed 7.5 s: ahead 220.0, up 111.9, height 404.1, free
+FLY RESULT new flat roof, full speed: 7 readings, slowest 85%, last 100% of 220, over 80% from 0.5 s, most change of height 7.73, of that 7.74, full push 13%, light 87%, less 0% of 191 frames
+FLY RESULT new flat roof, full speed: past the edge 6.2 s after it set off, half its lift after 0.25 s, all of it after 0.37 s
+FLY old flat roof, full speed 0.5 s: ahead 77.5, up -0.0, height 207.5, free
+FLY old flat roof, full speed 1.0 s: ahead 150.0, up -0.0, height 207.5, free
+FLY old flat roof, full speed 1.5 s: ahead 220.0, up -0.0, height 207.5, free
+FLY old flat roof, full speed 2.0 s: ahead 220.0, up -0.0, height 207.5, free
+FLY old flat roof, full speed 2.5 s: ahead 220.0, up 80.0, height 216.2, free
+FLY old flat roof, full speed 3.0 s: ahead 220.0, up 111.9, height 273.0, free
+FLY old flat roof, full speed 3.5 s: ahead 170.5, up -1.3, height 280.0, at the roof
+FLY old flat roof, full speed 4.0 s: ahead 168.0, up 5.4, height 280.1, at the roof
+FLY old flat roof, full speed 4.5 s: ahead 163.0, up 5.3, height 280.1, at the roof
+FLY old flat roof, full speed 5.0 s: ahead 158.0, up 5.4, height 280.1, at the roof
+FLY old flat roof, full speed 5.5 s: ahead 153.0, up 5.3, height 280.1, at the roof
+FLY old flat roof, full speed 6.0 s: ahead 148.0, up 5.4, height 280.1, at the roof
+FLY old flat roof, full speed 6.5 s: ahead 143.0, up 5.3, height 280.1, at the roof
+FLY old flat roof, full speed 7.0 s: ahead 141.2, up 12.7, height 280.5, at the roof
+FLY old flat roof, full speed 7.5 s: ahead 189.5, up 111.9, height 306.9, free
+FLY old flat roof, full speed 8.0 s: ahead 220.0, up 111.9, height 361.0, free
+FLY old flat roof, full speed 8.5 s: ahead 220.0, up 111.9, height 418.9, free
+FLY RESULT old flat roof, full speed: 8 readings, slowest 64%, last 64% of 220, over 80% from NEVER, most change of height 0.42, of that 0.43, full push 100%, light 0%, less 0% of 229 frames
+FLY RESULT old flat roof, full speed: past the edge 7.3 s after it set off, half its lift after 0.02 s, all of it after 0.15 s
+FLY new rising roof, standstill 0.5 s: ahead 70.7, up 10.6, height 233.0, at the roof
+FLY new rising roof, standstill 1.0 s: ahead 139.3, up 21.1, height 241.1, at the roof
+FLY new rising roof, standstill 1.5 s: ahead 207.7, up 30.7, height 254.3, at the roof
+FLY new rising roof, standstill 2.0 s: ahead 220.0, up 35.2, height 271.4, at the roof
+FLY new rising roof, standstill 2.5 s: ahead 220.0, up 32.7, height 288.6, at the roof
+FLY new rising roof, standstill 3.0 s: ahead 220.0, up 32.5, height 305.0, at the roof
+FLY new rising roof, standstill 3.5 s: ahead 220.0, up 32.4, height 321.3, at the roof
+FLY new rising roof, standstill 4.0 s: ahead 220.0, up 32.9, height 337.9, at the roof
+FLY new rising roof, standstill 4.5 s: ahead 220.0, up 109.6, height 362.9, free
+FLY new rising roof, standstill 5.0 s: ahead 220.0, up 111.9, height 418.9, free
+FLY new rising roof, standstill 5.5 s: ahead 220.0, up 111.9, height 474.8, free
+FLY RESULT new rising roof, standstill: 8 readings, slowest 32%, last 100% of 220, over 80% from 1.5 s, most change of height 17.16, of that 4.96, full push 0%, light 100%, less 0% of 224 frames
+FLY RESULT new rising roof, standstill: past the edge 4.2 s after it set off, half its lift after 0.13 s, all of it after 0.27 s
+FLY old rising roof, standstill 0.5 s: ahead 32.8, up 5.9, height 237.4, at the roof
+FLY old rising roof, standstill 1.0 s: ahead 61.8, up 10.2, height 241.0, at the roof
+FLY old rising roof, standstill 1.5 s: ahead 90.7, up 14.6, height 246.8, at the roof
+FLY old rising roof, standstill 2.0 s: ahead 119.6, up 19.0, height 254.7, at the roof
+FLY old rising roof, standstill 2.5 s: ahead 148.5, up 23.3, height 264.8, at the roof
+FLY old rising roof, standstill 3.0 s: ahead 177.3, up 27.6, height 277.1, at the roof
+FLY old rising roof, standstill 3.5 s: ahead 206.2, up 32.0, height 291.5, at the roof
+FLY old rising roof, standstill 4.0 s: ahead 220.0, up 34.0, height 308.4, at the roof
+FLY old rising roof, standstill 4.5 s: ahead 220.0, up 34.0, height 324.3, at the roof
+FLY old rising roof, standstill 5.0 s: ahead 220.0, up 38.5, height 341.4, at the roof
+FLY old rising roof, standstill 5.5 s: ahead 220.0, up 111.9, height 373.6, free
+FLY old rising roof, standstill 6.0 s: ahead 220.0, up 111.9, height 403.5, free
+FLY old rising roof, standstill 6.5 s: ahead 220.0, up 111.9, height 459.5, free
+FLY RESULT old rising roof, standstill: 10 readings, slowest 15%, last 100% of 220, over 80% from 3 s, most change of height 17.12, of that 2.40, full push 100%, light 0%, less 0% of 287 frames
+FLY RESULT old rising roof, standstill: past the edge 5.3 s after it set off, half its lift after 0.00 s, all of it after 0.12 s
+FLY new rising roof, full speed 0.5 s: ahead 77.5, up -0.0, height 206.0, free
+FLY new rising roof, full speed 1.0 s: ahead 152.5, up -0.0, height 206.0, free
+FLY new rising roof, full speed 1.5 s: ahead 220.0, up -0.0, height 206.0, free
+FLY new rising roof, full speed 2.0 s: ahead 220.0, up -0.0, height 206.0, free
+FLY new rising roof, full speed 2.5 s: ahead 220.0, up 93.3, height 217.7, at the roof
+FLY new rising roof, full speed 3.0 s: ahead 220.0, up 26.6, height 247.1, at the roof
+FLY new rising roof, full speed 3.5 s: ahead 220.0, up 29.5, height 260.0, at the roof
+FLY new rising roof, full speed 4.0 s: ahead 220.0, up 35.5, height 276.3, at the roof
+FLY new rising roof, full speed 4.5 s: ahead 220.0, up 34.4, height 293.4, at the roof
+FLY new rising roof, full speed 5.0 s: ahead 220.0, up 33.9, height 310.0, at the roof
+FLY new rising roof, full speed 5.5 s: ahead 220.0, up 33.5, height 326.3, at the roof
+FLY new rising roof, full speed 6.0 s: ahead 220.0, up 34.2, height 342.8, at the roof
+FLY new rising roof, full speed 6.5 s: ahead 220.0, up 111.9, height 376.9, free
+FLY new rising roof, full speed 7.0 s: ahead 220.0, up 111.9, height 432.9, free
+FLY new rising roof, full speed 7.5 s: ahead 220.0, up 111.9, height 488.9, free
+FLY RESULT new rising roof, full speed: 8 readings, slowest 100%, last 100% of 220, over 80% from 0.5 s, most change of height 29.47, of that 16.58, full push 8%, light 92%, less 0% of 216 frames
+FLY RESULT new rising roof, full speed: past the edge 6.1 s after it set off, half its lift after 0.17 s, all of it after 0.28 s
+FLY old rising roof, full speed 0.5 s: ahead 77.5, up -0.0, height 206.7, free
+FLY old rising roof, full speed 1.0 s: ahead 152.5, up -0.0, height 206.7, free
+FLY old rising roof, full speed 1.5 s: ahead 220.0, up -0.0, height 206.7, free
+FLY old rising roof, full speed 2.0 s: ahead 220.0, up -0.0, height 206.7, free
+FLY old rising roof, full speed 2.5 s: ahead 220.0, up 86.7, height 216.8, free
+FLY old rising roof, full speed 3.0 s: ahead 218.3, up 31.2, height 247.8, at the roof
+FLY old rising roof, full speed 3.5 s: ahead 220.0, up 35.5, height 264.3, at the roof
+FLY old rising roof, full speed 4.0 s: ahead 220.0, up 35.5, height 280.9, at the roof
+FLY old rising roof, full speed 4.5 s: ahead 220.0, up 35.5, height 297.4, at the roof
+FLY old rising roof, full speed 5.0 s: ahead 220.0, up 35.5, height 313.9, at the roof
+FLY old rising roof, full speed 5.5 s: ahead 220.0, up 35.5, height 330.4, at the roof
+FLY old rising roof, full speed 6.0 s: ahead 220.0, up 44.4, height 347.2, at the roof
+FLY old rising roof, full speed 6.5 s: ahead 220.0, up 111.9, height 394.3, free
+FLY old rising roof, full speed 7.0 s: ahead 220.0, up 111.9, height 450.2, free
+FLY old rising roof, full speed 7.5 s: ahead 220.0, up 111.9, height 506.2, free
+FLY RESULT old rising roof, full speed: 7 readings, slowest 99%, last 100% of 220, over 80% from 0.5 s, most change of height 16.84, of that 0.33, full push 100%, light 0%, less 0% of 185 frames
+FLY RESULT old rising roof, full speed: past the edge 6.1 s after it set off, half its lift after 0.02 s, all of it after 0.13 s
+FLY new landed after 0.0 s, then moves 0.0 studs a second
+FLY DONE tilt true nil
+FLY ready
+FLY open: room ahead 900
+FLY old rise 0.5 s: ahead 0.0, sideways and ahead 0.0, up 101.6, height 38.7, roof none -1 over the middle
+FLY old rise 1.0 s: ahead 0.0, sideways and ahead 0.0, up 101.6, height 89.6, roof none -1 over the middle
+FLY old rise 1.5 s: ahead 0.0, sideways and ahead 0.0, up 101.6, height 140.4, roof none -1 over the middle
+FLY old rise 2.0 s: ahead 0.0, sideways and ahead 0.0, up 101.6, height 191.2, roof none -1 over the middle
+FLY old rise 2.5 s: ahead 0.0, sideways and ahead 0.0, up 101.6, height 242.0, roof none -1 over the middle
+FLY old rise 3.0 s: ahead 0.0, sideways and ahead 0.0, up 101.6, height 294.5, roof none -1 over the middle
+FLY old hold 0.5 s: ahead 0.0, sideways and ahead 0.0, up -0.0, height 304.2, roof none -1 over the middle
+FLY old hold 1.0 s: ahead 0.0, sideways and ahead 0.0, up -0.0, height 304.2, roof none -1 over the middle
+FLY old hold 1.5 s: ahead 0.0, sideways and ahead 0.0, up -0.0, height 304.2, roof none -1 over the middle
+FLY old hold 2.0 s: ahead 0.0, sideways and ahead 0.0, up -0.0, height 304.2, roof none -1 over the middle
+FLY old hold 2.5 s: ahead 0.0, sideways and ahead 0.0, up -0.0, height 304.2, roof none -1 over the middle
+FLY old hold 3.0 s: ahead 0.0, sideways and ahead 0.0, up -0.0, height 304.2, roof none -1 over the middle
+FLY old hold 3.5 s: ahead 0.0, sideways and ahead 0.0, up 0.0, height 304.2, roof none -1 over the middle
+FLY old hold 4.0 s: ahead 0.0, sideways and ahead 0.0, up -0.0, height 304.2, roof none -1 over the middle
+FLY old ahead 0.5 s: ahead 75.0, sideways and ahead 75.0, up -0.0, height 304.2, roof none -1 over the middle
+FLY old ahead 1.0 s: ahead 150.0, sideways and ahead 150.0, up -0.0, height 304.2, roof none -1 over the middle
+FLY old ahead 1.5 s: ahead 225.0, sideways and ahead 225.0, up -0.0, height 304.2, roof none -1 over the middle
+FLY old ahead 2.0 s: ahead 288.0, sideways and ahead 288.0, up -0.0, height 304.2, roof none -1 over the middle
+FLY old ahead 2.5 s: ahead 288.0, sideways and ahead 288.0, up -0.0, height 304.2, roof none -1 over the middle
+FLY old back 0.5 s: ahead 213.0, sideways and ahead 213.0, up -0.0, height 304.2, roof none -1 over the middle
+FLY old back 1.0 s: ahead 135.5, sideways and ahead 135.5, up -0.0, height 304.2, roof none -1 over the middle
+FLY old back 1.5 s: ahead 63.0, sideways and ahead 63.0, up -0.0, height 304.2, roof none -1 over the middle
+FLY old back 2.0 s: ahead -12.0, sideways and ahead 12.0, up -0.0, height 304.2, roof none -1 over the middle
+FLY old back 2.5 s: ahead -89.5, sideways and ahead 89.5, up -0.0, height 304.2, roof none -1 over the middle
+FLY RESULT open old: fastest rise 101.63, risen 294.50 in 3 s, after letting go +9.70 more, in the last 3 s of holding +0.00, full speed 288.00
+FLY old landed after 2.0 s, then moves 0.0 studs a second
+FLY new rise 0.5 s: ahead 0.0, sideways and ahead 0.0, up 101.6, height 41.3, roof none -1 over the middle
+FLY new rise 1.0 s: ahead 0.0, sideways and ahead 0.0, up 101.6, height 92.1, roof none -1 over the middle
+FLY new rise 1.5 s: ahead 0.0, sideways and ahead 0.0, up 101.6, height 142.9, roof none -1 over the middle
+FLY new rise 2.0 s: ahead 0.0, sideways and ahead 0.0, up 101.6, height 192.0, roof none -1 over the middle
+FLY new rise 2.5 s: ahead 0.0, sideways and ahead 0.0, up 101.6, height 244.5, roof none -1 over the middle
+FLY new rise 3.0 s: ahead 0.0, sideways and ahead 0.0, up 101.6, height 295.4, roof none -1 over the middle
+FLY new hold 0.5 s: ahead 0.0, sideways and ahead 0.0, up -0.0, height 305.1, roof none -1 over the middle
+FLY new hold 1.0 s: ahead 0.0, sideways and ahead 0.0, up -0.0, height 305.1, roof none -1 over the middle
+FLY new hold 1.5 s: ahead 0.0, sideways and ahead 0.0, up 0.0, height 305.1, roof none -1 over the middle
+FLY new hold 2.0 s: ahead 0.0, sideways and ahead 0.0, up -0.0, height 305.1, roof none -1 over the middle
+FLY new hold 2.5 s: ahead 0.0, sideways and ahead 0.0, up -0.0, height 305.1, roof none -1 over the middle
+FLY new hold 3.0 s: ahead 0.0, sideways and ahead 0.0, up -0.0, height 305.1, roof none -1 over the middle
+FLY new hold 3.5 s: ahead 0.0, sideways and ahead 0.0, up -0.0, height 305.1, roof none -1 over the middle
+FLY new hold 4.0 s: ahead 0.0, sideways and ahead 0.0, up -0.0, height 305.1, roof none -1 over the middle
+FLY new ahead 0.5 s: ahead 75.0, sideways and ahead 75.0, up -0.0, height 305.1, roof none -1 over the middle
+FLY new ahead 1.0 s: ahead 152.5, sideways and ahead 152.5, up -0.0, height 305.1, roof none -1 over the middle
+FLY new ahead 1.5 s: ahead 225.0, sideways and ahead 225.0, up -0.0, height 305.1, roof none -1 over the middle
+FLY new ahead 2.0 s: ahead 288.0, sideways and ahead 288.0, up -0.0, height 305.1, roof none -1 over the middle
+FLY new ahead 2.5 s: ahead 288.0, sideways and ahead 288.0, up -0.0, height 305.1, roof none -1 over the middle
+FLY new back 0.5 s: ahead 213.0, sideways and ahead 213.0, up -0.0, height 305.1, roof none -1 over the middle
+FLY new back 1.0 s: ahead 135.5, sideways and ahead 135.5, up -0.0, height 305.1, roof none -1 over the middle
+FLY new back 1.5 s: ahead 60.5, sideways and ahead 60.5, up -0.0, height 305.1, roof none -1 over the middle
+FLY new back 2.0 s: ahead -14.5, sideways and ahead 14.5, up -0.0, height 305.1, roof none -1 over the middle
+FLY new back 2.5 s: ahead -89.5, sideways and ahead 89.5, up -0.0, height 305.1, roof none -1 over the middle
+FLY RESULT open new: fastest rise 101.63, risen 295.36 in 3 s, after letting go +9.70 more, in the last 3 s of holding +0.00, full speed 288.00
+FLY new landed after 2.2 s, then moves 0.0 studs a second
+FLY DONE open true nil
+FLY tilt: room ahead 1300 full speed 288 lift 101.62
+FLY new falling roof, standstill 0.5 s: ahead 48.8, up -7.7, height 328.6, at the roof
+FLY new falling roof, standstill 1.0 s: ahead 97.6, up -15.1, height 323.0, at the roof
+FLY new falling roof, standstill 1.5 s: ahead 146.3, up -22.4, height 313.8, at the roof
+FLY new falling roof, standstill 2.0 s: ahead 195.1, up -29.7, height 300.9, at the roof
+FLY new falling roof, standstill 2.5 s: ahead 243.9, up -37.0, height 284.3, at the roof
+FLY new falling roof, standstill 3.0 s: ahead 270.6, up -41.1, height 265.5, at the roof
+FLY new falling roof, standstill 3.5 s: ahead 288.0, up -43.3, height 244.1, at the roof
+FLY new falling roof, standstill 4.0 s: ahead 288.0, up 30.9, height 228.8, free
+FLY new falling roof, standstill 4.5 s: ahead 288.0, up 101.6, height 272.3, free
+FLY new falling roof, standstill 5.0 s: ahead 288.0, up 101.6, height 324.8, free
+FLY RESULT new falling roof, standstill: 7 readings, slowest 17%, last 100% of 288, over 80% from 2.5 s, most change of height 21.41, of that 3.66, full push 5%, light 95%, less 0% of 187 frames
+FLY RESULT new falling roof, standstill: past the edge 3.9 s after it set off, half its lift after 0.14 s, all of it after 0.27 s
+FLY old falling roof, standstill 0.5 s: ahead 4.4, up -0.8, height 330.6, at the roof
+FLY old falling roof, standstill 1.0 s: ahead 0.1, up -0.0, height 330.4, at the roof
+FLY old falling roof, standstill 1.5 s: ahead 5.9, up -0.9, height 330.2, at the roof
+FLY old falling roof, standstill 2.0 s: ahead 0.0, up -0.0, height 330.1, at the roof
+FLY old falling roof, standstill 2.5 s: ahead 4.7, up -0.7, height 329.9, at the roof
+FLY old falling roof, standstill 3.0 s: ahead 0.0, up -0.0, height 329.7, at the roof
+FLY old falling roof, standstill 3.5 s: ahead 5.9, up -0.9, height 329.5, at the roof
+FLY old falling roof, standstill 4.0 s: ahead 0.0, up 0.0, height 329.4, at the roof
+FLY old falling roof, standstill 4.5 s: ahead 7.1, up -1.1, height 329.2, at the roof
+FLY old falling roof, standstill 5.0 s: ahead -0.1, up 0.1, height 329.1, at the roof
+FLY old falling roof, standstill 5.5 s: ahead 5.9, up -0.9, height 328.9, at the roof
+FLY old falling roof, standstill 6.0 s: ahead -0.2, up 0.1, height 328.7, at the roof
+FLY old falling roof, standstill 6.5 s: ahead 5.9, up -0.9, height 328.5, at the roof
+FLY old falling roof, standstill 7.0 s: ahead -0.2, up 0.1, height 328.4, at the roof
+FLY old falling roof, standstill 7.5 s: ahead 7.2, up -1.1, height 328.2, at the roof
+FLY old falling roof, standstill 8.0 s: ahead -0.2, up 0.1, height 328.1, at the roof
+FLY old falling roof, standstill 8.5 s: ahead 7.2, up -1.1, height 327.9, at the roof
+FLY old falling roof, standstill 9.0 s: ahead -0.1, up 0.1, height 327.7, at the roof
+FLY old falling roof, standstill 9.5 s: ahead 5.9, up -0.9, height 327.5, at the roof
+FLY old falling roof, standstill 10.0 s: ahead -0.2, up 0.1, height 327.4, at the roof
+FLY old falling roof, standstill 10.5 s: ahead 5.9, up -0.9, height 327.2, at the roof
+FLY old falling roof, standstill 11.0 s: ahead -0.1, up 0.1, height 327.1, at the roof
+FLY old falling roof, standstill 11.5 s: ahead 7.2, up -1.1, height 326.9, at the roof
+FLY old falling roof, standstill 12.0 s: ahead -0.1, up 0.1, height 326.7, at the roof
+FLY RESULT old falling roof, standstill: 24 readings, slowest -0%, last -0% of 288, over 80% from NEVER, most change of height 0.21, of that 0.09, full push 80%, light 20%, less 0% of 689 frames
+FLY RESULT old falling roof, standstill: NEVER got past the edge, half its lift after NEVER, all of it after NEVER
+FLY new falling roof, full speed 0.5 s: ahead 75.0, up -0.0, height 206.5, free
+FLY new falling roof, full speed 1.0 s: ahead 150.0, up -0.0, height 206.5, free
+FLY new falling roof, full speed 1.5 s: ahead 225.0, up -0.0, height 206.5, free
+FLY new falling roof, full speed 2.0 s: ahead 288.0, up -0.0, height 206.5, free
+FLY new falling roof, full speed 2.5 s: ahead 288.0, up 101.6, height 235.1, free
+FLY new falling roof, full speed 3.0 s: ahead 288.0, up 101.6, height 285.9, free
+FLY new falling roof, full speed 3.5 s: ahead 190.0, up -29.5, height 288.5, at the roof
+FLY new falling roof, full speed 4.0 s: ahead 239.0, up -36.3, height 272.3, at the roof
+FLY new falling roof, full speed 4.5 s: ahead 271.9, up -41.3, height 252.5, at the roof
+FLY new falling roof, full speed 5.0 s: ahead 288.0, up -36.6, height 231.9, at the roof
+FLY new falling roof, full speed 5.5 s: ahead 288.0, up 101.6, height 261.6, free
+FLY new falling roof, full speed 6.0 s: ahead 288.0, up 101.6, height 310.8, free
+FLY new falling roof, full speed 6.5 s: ahead 288.0, up 101.6, height 363.3, free
+FLY RESULT new falling roof, full speed: 4 readings, slowest 66%, last 100% of 288, over 80% from 1 s, most change of height 20.61, of that 3.50, full push 16%, light 84%, less 0% of 98 frames
+FLY RESULT new falling roof, full speed: past the edge 5.2 s after it set off, half its lift after 0.08 s, all of it after 0.18 s
+FLY old falling roof, full speed 0.5 s: ahead 77.5, up -0.0, height 206.6, free
+FLY old falling roof, full speed 1.0 s: ahead 152.5, up -0.0, height 206.6, free
+FLY old falling roof, full speed 1.5 s: ahead 225.0, up -0.0, height 206.6, free
+FLY old falling roof, full speed 2.0 s: ahead 288.0, up -0.0, height 206.6, free
+FLY old falling roof, full speed 2.5 s: ahead 288.0, up 101.6, height 235.2, free
+FLY old falling roof, full speed 3.0 s: ahead 288.0, up 101.6, height 287.7, free
+FLY old falling roof, full speed 3.5 s: ahead 179.5, up -28.8, height 288.2, at the roof
+FLY old falling roof, full speed 4.0 s: ahead 140.9, up -23.0, height 276.1, at the roof
+FLY old falling roof, full speed 4.5 s: ahead 107.3, up -10.9, height 267.2, at the roof
+FLY old falling roof, full speed 5.0 s: ahead 68.7, up -5.1, height 260.8, at the roof
+FLY old falling roof, full speed 5.5 s: ahead 25.0, up -5.6, height 257.2, at the roof
+FLY old falling roof, full speed 6.0 s: ahead 0.3, up -0.2, height 256.5, at the roof
+FLY old falling roof, full speed 6.5 s: ahead 0.1, up -0.0, height 256.3, at the roof
+FLY old falling roof, full speed 7.0 s: ahead 2.1, up -0.3, height 256.2, at the roof
+FLY old falling roof, full speed 7.5 s: ahead 0.2, up -0.1, height 255.9, at the roof
+FLY old falling roof, full speed 8.0 s: ahead 2.1, up -0.3, height 255.8, at the roof
+FLY old falling roof, full speed 8.5 s: ahead 0.2, up -0.1, height 255.6, at the roof
+FLY old falling roof, full speed 9.0 s: ahead 0.0, up 0.0, height 255.5, at the roof
+FLY old falling roof, full speed 9.5 s: ahead 2.0, up -0.3, height 255.3, at the roof
+FLY old falling roof, full speed 10.0 s: ahead -0.0, up 0.0, height 255.2, at the roof
+FLY old falling roof, full speed 10.5 s: ahead 3.3, up -0.5, height 255.0, at the roof
+FLY old falling roof, full speed 11.0 s: ahead -0.1, up 0.1, height 254.9, at the roof
+FLY old falling roof, full speed 11.5 s: ahead 1.9, up -0.3, height 254.6, at the roof
+FLY old falling roof, full speed 12.0 s: ahead 0.0, up 0.0, height 254.5, at the roof
+FLY RESULT old falling roof, full speed: 18 readings, slowest -0%, last 0% of 288, over 80% from NEVER, most change of height 12.11, of that 3.26, full push 86%, light 14%, less 0% of 510 frames
+FLY RESULT old falling roof, full speed: NEVER got past the edge, half its lift after NEVER, all of it after NEVER
+FLY new flat roof, standstill 0.5 s: ahead 62.4, up 0.9, height 292.0, at the roof
+FLY new flat roof, standstill 1.0 s: ahead 122.5, up 1.3, height 292.0, at the roof
+FLY new flat roof, standstill 1.5 s: ahead 179.9, up -0.3, height 292.0, at the roof
+FLY new flat roof, standstill 2.0 s: ahead 242.5, up 1.3, height 292.0, at the roof
+FLY new flat roof, standstill 2.5 s: ahead 288.0, up -0.3, height 292.0, at the roof
+FLY new flat roof, standstill 3.0 s: ahead 288.0, up 0.0, height 292.0, at the roof
+FLY new flat roof, standstill 3.5 s: ahead 288.0, up 0.9, height 292.0, at the roof
+FLY new flat roof, standstill 4.0 s: ahead 288.0, up 101.6, height 308.5, free
+FLY new flat roof, standstill 4.5 s: ahead 288.0, up 101.6, height 361.1, free
+FLY new flat roof, standstill 5.0 s: ahead 288.0, up 101.6, height 411.9, free
+FLY RESULT new flat roof, standstill: 7 readings, slowest 22%, last 100% of 288, over 80% from 2 s, most change of height 0.03, of that 0.05, full push 0%, light 100%, less 0% of 186 frames
+FLY RESULT new flat roof, standstill: past the edge 3.6 s after it set off, half its lift after 0.25 s, all of it after 0.37 s
+FLY old flat roof, standstill 0.5 s: ahead 73.5, up 0.3, height 292.0, at the roof
+FLY old flat roof, standstill 1.0 s: ahead 144.5, up 0.3, height 292.0, at the roof
+FLY old flat roof, standstill 1.5 s: ahead 215.5, up 0.3, height 292.0, at the roof
+FLY old flat roof, standstill 2.0 s: ahead 286.5, up 0.3, height 292.0, at the roof
+FLY old flat roof, standstill 2.5 s: ahead 288.0, up 0.3, height 292.0, at the roof
+FLY old flat roof, standstill 3.0 s: ahead 288.0, up 0.3, height 292.0, at the roof
+FLY old flat roof, standstill 3.5 s: ahead 288.0, up 21.3, height 292.8, free
+FLY old flat roof, standstill 4.0 s: ahead 288.0, up 101.6, height 336.2, free
+FLY old flat roof, standstill 4.5 s: ahead 288.0, up 101.6, height 385.3, free
+FLY RESULT old flat roof, standstill: 6 readings, slowest 26%, last 100% of 288, over 80% from 2 s, most change of height 0.00, of that 0.00, full push 0%, light 100%, less 0% of 175 frames
+FLY RESULT old flat roof, standstill: past the edge 3.4 s after it set off, half its lift after 0.17 s, all of it after 0.28 s
+FLY new flat roof, standstill again 0.5 s: ahead 62.4, up 0.9, height 292.0, at the roof
+FLY new flat roof, standstill again 1.0 s: ahead 120.0, up 0.0, height 292.0, at the roof
+FLY new flat roof, standstill again 1.5 s: ahead 182.4, up 0.9, height 292.0, at the roof
+FLY new flat roof, standstill again 2.0 s: ahead 240.0, up 0.0, height 292.0, at the roof
+FLY new flat roof, standstill again 2.5 s: ahead 288.0, up -0.3, height 292.0, at the roof
+FLY new flat roof, standstill again 3.0 s: ahead 288.0, up 0.0, height 292.0, at the roof
+FLY new flat roof, standstill again 3.5 s: ahead 288.0, up -0.3, height 292.0, at the roof
+FLY new flat roof, standstill again 4.0 s: ahead 288.0, up 101.6, height 310.2, free
+FLY new flat roof, standstill again 4.5 s: ahead 288.0, up 101.6, height 359.4, free
+FLY new flat roof, standstill again 5.0 s: ahead 288.0, up 101.6, height 410.2, free
+FLY RESULT new flat roof, standstill again: 7 readings, slowest 22%, last 100% of 288, over 80% from 2 s, most change of height 0.01, of that 0.02, full push 0%, light 100%, less 0% of 186 frames
+FLY RESULT new flat roof, standstill again: past the edge 3.6 s after it set off, half its lift after 0.25 s, all of it after 0.37 s
+FLY old flat roof, standstill again 0.5 s: ahead 71.0, up -0.0, height 292.0, at the roof
+FLY old flat roof, standstill again 1.0 s: ahead 142.0, up -0.0, height 292.0, at the roof
+FLY old flat roof, standstill again 1.5 s: ahead 213.0, up -0.0, height 292.0, at the roof
+FLY old flat roof, standstill again 2.0 s: ahead 284.0, up -0.0, height 292.0, at the roof
+FLY old flat roof, standstill again 2.5 s: ahead 288.0, up -0.0, height 292.0, at the roof
+FLY old flat roof, standstill again 3.0 s: ahead 288.0, up -0.0, height 292.0, at the roof
+FLY old flat roof, standstill again 3.5 s: ahead 288.0, up 14.6, height 292.4, free
+FLY old flat roof, standstill again 4.0 s: ahead 288.0, up 101.6, height 334.5, free
+FLY old flat roof, standstill again 4.5 s: ahead 288.0, up 101.6, height 385.3, free
+FLY RESULT old flat roof, standstill again: 6 readings, slowest 25%, last 100% of 288, over 80% from 2 s, most change of height 0.00, of that 0.00, full push 0%, light 100%, less 0% of 176 frames
+FLY RESULT old flat roof, standstill again: past the edge 3.4 s after it set off, half its lift after 0.17 s, all of it after 0.28 s
+FLY new flat roof, full speed 0.5 s: ahead 75.0, up -0.0, height 206.9, free
+FLY new flat roof, full speed 1.0 s: ahead 150.0, up -0.0, height 206.9, free
+FLY new flat roof, full speed 1.5 s: ahead 225.0, up -0.0, height 206.9, free
+FLY new flat roof, full speed 2.0 s: ahead 288.0, up -0.0, height 206.9, free
+FLY new flat roof, full speed 2.5 s: ahead 288.0, up 101.6, height 235.5, free
+FLY new flat roof, full speed 3.0 s: ahead 288.0, up 101.6, height 286.3, at the roof
+FLY new flat roof, full speed 3.5 s: ahead 258.9, up 1.9, height 292.0, at the roof
+FLY new flat roof, full speed 4.0 s: ahead 288.0, up 0.9, height 292.0, at the roof
+FLY new flat roof, full speed 4.5 s: ahead 288.0, up 1.2, height 292.0, at the roof
+FLY new flat roof, full speed 5.0 s: ahead 288.0, up 9.7, height 292.7, free
+FLY new flat roof, full speed 5.5 s: ahead 288.0, up 101.6, height 327.7, free
+FLY new flat roof, full speed 6.0 s: ahead 288.0, up 101.6, height 378.5, free
+FLY RESULT new flat roof, full speed: 4 readings, slowest 90%, last 100% of 288, over 80% from 0.5 s, most change of height 5.74, of that 5.76, full push 20%, light 80%, less 0% of 115 frames
+FLY RESULT new flat roof, full speed: past the edge 4.9 s after it set off, half its lift after 0.27 s, all of it after 0.38 s
+FLY old flat roof, full speed 0.5 s: ahead 75.0, up -0.0, height 205.6, free
+FLY old flat roof, full speed 1.0 s: ahead 152.5, up -0.0, height 205.6, free
+FLY old flat roof, full speed 1.5 s: ahead 225.0, up -0.0, height 205.6, free
+FLY old flat roof, full speed 2.0 s: ahead 288.0, up -0.0, height 205.6, free
+FLY old flat roof, full speed 2.5 s: ahead 288.0, up 101.6, height 235.9, free
+FLY old flat roof, full speed 3.0 s: ahead 288.0, up 101.6, height 286.7, at the roof
+FLY old flat roof, full speed 3.5 s: ahead 242.5, up -1.3, height 292.0, at the roof
+FLY old flat roof, full speed 4.0 s: ahead 237.5, up -1.3, height 292.0, at the roof
+FLY old flat roof, full speed 4.5 s: ahead 235.3, up 5.3, height 292.1, at the roof
+FLY old flat roof, full speed 5.0 s: ahead 227.5, up -1.3, height 292.0, at the roof
+FLY old flat roof, full speed 5.5 s: ahead 281.2, up 101.6, height 316.9, free
+FLY old flat roof, full speed 6.0 s: ahead 288.0, up 101.6, height 366.0, free
+FLY old flat roof, full speed 6.5 s: ahead 288.0, up 101.6, height 418.5, free
+FLY RESULT old flat roof, full speed: 5 readings, slowest 79%, last 79% of 288, over 80% from 0.5 s, most change of height 5.26, of that 5.26, full push 100%, light 0%, less 0% of 131 frames
+FLY RESULT old flat roof, full speed: past the edge 5.2 s after it set off, half its lift after 0.07 s, all of it after 0.19 s
+FLY new rising roof, standstill 0.5 s: ahead 71.1, up 11.5, height 252.0, at the roof
+FLY new rising roof, standstill 1.0 s: ahead 125.9, up 19.8, height 258.0, at the roof
+FLY new rising roof, standstill 1.5 s: ahead 135.1, up 21.1, height 259.3, at the roof
+FLY new rising roof, standstill 2.0 s: ahead 139.7, up 21.8, height 260.0, at the roof
+FLY new rising roof, standstill 2.5 s: ahead 139.7, up 21.8, height 260.0, at the roof
+FLY new rising roof, standstill 3.0 s: ahead 141.7, up 21.2, height 260.3, at the roof
+FLY new rising roof, standstill 3.5 s: ahead 144.2, up 22.5, height 260.7, at the roof
+FLY new rising roof, standstill 4.0 s: ahead 146.3, up 21.9, height 261.1, at the roof
+FLY new rising roof, standstill 4.5 s: ahead 148.8, up 23.2, height 261.5, at the roof
+FLY new rising roof, standstill 5.0 s: ahead 150.9, up 22.6, height 261.8, at the roof
