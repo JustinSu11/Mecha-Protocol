@@ -247,8 +247,8 @@ MEASURED = {
         "Mud": [98, 110, 134],
         "Rock": [120, 142, 164],
         # The layers and ledges of the cliffs stay near the rock: much darker and paler ones broke the walls into zigzag stripes.
-        "Slate": [84, 108, 138],
-        "Limestone": [150, 172, 190],  # a paler bed of ice: a gray one showed as brown blotches on the blue walls
+        "Slate": [104, 126, 152],
+        "Limestone": [136, 158, 178],  # a paler bed of ice: a gray one showed as brown blotches on the blue walls
         "Basalt": [160, 170, 184],
         "Cobblestone": [86, 102, 132],
         "Glacier": [20, 62, 82],  # the frozen lakes: darker and greener than any shade on snow
@@ -265,8 +265,8 @@ MEASURED = {
         "Mud": [118, 94, 88],
         "Cobblestone": [59, 43, 82],
         "Rock": [166, 137, 105],
-        "Slate": [138, 112, 86],
-        "Limestone": [190, 163, 128],
+        "Slate": [150, 124, 95],
+        "Limestone": [177, 150, 116],
         "Basalt": [112, 84, 142],
     },
     # Watch Hill: Roblox's grass shows much lighter and more lime than leafy grass of the same color. [61, 80, 33] still came
@@ -275,8 +275,8 @@ MEASURED = {
     "watch_hill": {
         "Grass": [76, 90, 52],
         "Rock": [160, 146, 120],
-        "Slate": [112, 102, 78],
-        "Limestone": [178, 164, 136],
+        "Slate": [140, 128, 104],
+        "Limestone": [170, 156, 129],
         "Basalt": [82, 116, 52],
     },
 }

@@ -55,7 +55,7 @@ The first time, make the pictures that all maps use and the first three steps fo
 ```
 python3 ../ground_textures.py <ARENAS_OUT>/pictures
 python3 ../lift_plate.py <ARENAS_OUT>/pictures/LiftPlate.png
-python3 pool_crust.py                       # only for The Caldera and Slag Works
+python3 pool_crust.py <ARENAS_OUT>/pictures/PoolCrust.png   # only for The Caldera and Slag Works
 python3 land.py <map>
 python3 dress.py <map>
 python3 measure.py <map> solids
@@ -79,6 +79,18 @@ It is good when:
 - `lune run models` finds nothing over a limit. A mesh has at most 20,000 triangles and 2,048 studs a side, a large model 12 meshes, a small one 4.
 - Nothing lies past the rim, 3,200 studs of the drawing from the middle. There is no ground in Roblox.
 - A model that also exists on another map under the same name has the same shape there. `upload.py` stops at a name with two shapes.
+
+At its end `pieces.py` runs four steps that work on every map by themselves, so don't build these by hand:
+
+| Step | What it does |
+|---|---|
+| `giants.py` | Puts the fallen giants and stacks of cars from `shared/husks.py` and `shared/scrap_cars.py` on maps 2 to 8. It gives them the names of The Mechyard's (`LostMech1`, `CarHillLow`, `ScrapHeap`), and on its own map a map's own model wins over the shared one. Each one lies so that it blocks no more than the old one did. |
+| `ways.py` | Wears ways into the ground from each lift to the middle and from each place to the nearest way, with two ruts. |
+| `rills.py` | Lets rain run down the smooth hills, so gullies up to 15 studs deep branch into them. |
+| `edges.py` | Stands buttresses, pipes, lamps and damage in front of the wall under the stands, and heaps a bank of earth around each lift. |
+
+Before the job in Studio, `lune run tmp-map-look/try.luau <plugin.rbxmx>` builds the packed map on a stand-in of the place in about 30 seconds and finds
+what would stop it there.
 
 If only colors changed, `python3 tmp-map-look/kinds.py <map>` puts them into the packed map, and pack.py can wait.
 

@@ -56,3 +56,9 @@ pictures took about an hour.
 After the pictures of `caldera`: close your own window without saving, put the new `MapLook_sheet.rbxmx` in the place of the old one in the Plugins folder, open the window
 again as you did after `dry_dock`, and go on with `glacier`. Then take the `new-lift8`, `new-lift20` and `new-lift28` pictures of step 5 on `glacier`, `crevasse` and `fairground`.
 They decide whether all seven maps get these pictures, so push the ones of `glacier` at once. If it says `SHEET WRONG` again, note the line and go on without it.
+
+## Added at 4:05 PM Pacific: the second limit
+
+Your guess was right: each square had four normals of its own. Now they share their corners, 9,241 normals in a sheet instead of 36,000. After the pictures of `crevasse`:
+close your own window without saving, put the new `MapLook_sheet.rbxmx` in the place of the old one, open the window again and go on with `fairground`. Take the `new-` pictures
+there for `lift8`, `lift20`, `lift28` and `hero`, and push them at once, before anything else. If it says `SHEET WRONG` again, go on without it.

@@ -14,7 +14,10 @@ from skimage.graph import MCP_Geometric
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 import wrecks as W
+import giants
 from looks import LOOKS, LANDMARK, HERO
+
+giants.stand_in()
 
 T0 = time.time()
 NAME = sys.argv[1]
