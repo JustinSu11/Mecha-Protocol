@@ -308,7 +308,7 @@ function CrateBurst.build(
 		for layer, beam in beams do
 			beam.Enabled = since >= 0 and glow > 0
 			-- The tallest beam reaches the roof. The others thin out on the way up.
-			local clear = 1 - BEAM_LIGHTS[layer] * glow * flicker
+			local clear = 1 - BEAM_LIGHTS[layer] * glow * flicker * Celebration.column(times, now)
 			local high = if strength == #Celebration.looks then clear else 1
 			beam.Transparency = NumberSequence.new(math.clamp(clear, 0, 1), math.clamp(high, 0, 1))
 		end

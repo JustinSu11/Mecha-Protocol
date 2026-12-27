@@ -20,7 +20,7 @@ local CratePrize = {}
 CratePrize.WIDE, CratePrize.HIGH = 16, 9
 -- It comes out this small, and is whole after this many seconds.
 local STARTS, GROWS = 0.35, 0.3
--- How far it draws back and slams forward, in studs, and how much longer and brighter the rays are at that moment.
+-- How far it draws back and slams forward, in studs, and how much longer the rays are at that moment.
 local PUNCH, FLARE = 3.4, 0.9
 -- How clear the shape is before that.
 local SHAPE_CLEAR = 0.4
@@ -33,7 +33,7 @@ local LEANS, BEFORE, BEHIND = 0.45, 0.25, 5
 local LIGHT_SHARE = 0.5
 -- The rays: how long, how wide at their end, how bright, and how fast they turn, in radians a second. Each one is three
 -- plain strips over each other, this wide, so it gets brighter toward its middle and has no hard edge.
-local RAY_LONG, RAY_WIDE, RAY_BRIGHT, RAY_TURNS = 24, 5, 0.22, 0.35
+local RAY_LONG, RAY_WIDE, RAY_BRIGHT, RAY_TURNS = 24, 5, 0.2, 0.35
 local STRIPS = { 1, 0.62, 0.28 }
 local SPARKLE = "rbxasset://textures/particles/sparkles_main.dds"
 local WHITE = Color3.new(1, 1, 1)
@@ -178,12 +178,12 @@ function CratePrize.build(
 		local facing = CFrame.lookAt(place, eye)
 		middle.Position = (facing * CFrame.new(0, 0, BEHIND)).Position
 
-		local left = Celebration.shape(times, now)
-		if now >= times.show and left > 0 then
-			-- White for a moment where it slams, as in fighting games when a hit lands.
-			shape.FillColor, shape.FillTransparency = WHITE, 1 - left * PlayerSettings.flash(1)
-			shape.OutlineTransparency = 1 - left
-		elseif left <= 0 and shape.Parent then
+		local left, edge = Celebration.shape(times, now)
+		if now >= times.show and edge > 0 then
+			-- White for a moment where it slams, as in fighting games when a hit lands. The white edge stays a little longer.
+			shape.FillColor, shape.FillTransparency = WHITE, 1 - 0.8 * left * PlayerSettings.flash(1)
+			shape.OutlineTransparency = 1 - edge
+		elseif edge <= 0 and shape.Parent then
 			shape:Destroy()
 		end
 
@@ -191,7 +191,7 @@ function CratePrize.build(
 		local shown = glow * math.clamp(since / 0.25, 0, 1)
 		local flare = if now >= times.show then FLARE * math.exp(-4 * (now - times.show)) else 0
 		-- From nothing at the tip to its full light halfway to the part.
-		local bright = math.min(1, RAY_BRIGHT * (1 + flare)) * shown * lightShare
+		local bright = RAY_BRIGHT * shown * lightShare
 		local fades = NumberSequence.new({
 			NumberSequenceKeypoint.new(0, 1),
 			NumberSequenceKeypoint.new(0.55, 1 - bright),

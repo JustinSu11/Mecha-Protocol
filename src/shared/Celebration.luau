@@ -329,9 +329,16 @@ function Celebration.punch(times: Times, now: number): number
 	return if since < SLAMS then 2 * since / SLAMS - 1 else math.exp(-7 * settles) * math.cos(13 * settles)
 end
 
--- How much the part still glows, from 1, a shape in the color of the grade, to 0, the part itself.
-function Celebration.shape(times: Times, now: number): number
-	return 1 - smooth(times.show, times.show + 0.12, now)
+-- How much the part still glows, from 1, a shape in the color of the grade, to 0, the part itself, and how much of the white
+-- edge around it is left. The white has to be gone in about three pictures: with 0.12 seconds, a blind critic saw a gun that
+-- dissolves into light instead of a hit.
+function Celebration.shape(times: Times, now: number): (number, number)
+	return 1 - smooth(times.show, times.show + 0.05, now), 1 - smooth(times.show, times.show + 0.25, now)
+end
+
+-- How bright the beam still is, as a share. It steps back when the part slams into place in front of it.
+function Celebration.column(times: Times, now: number): number
+	return if times.show > times.burst then 1 - 0.65 * smooth(times.show - 0.06, times.show, now) else 1
 end
 
 -- How far the view has moved on from the crate to the part, from 0 to 1. It keeps up with the part, which would leave the
@@ -590,8 +597,8 @@ function Celebration.shine(grade: number, color: { number }): Vfx.Effect
 				lasts = 0.24,
 				-- In the color of the grade, with a white heart, and small. A white one that filled the view hid the part.
 				color = color,
-				from = 16 + 6 * strength,
-				to = 26 + 9 * strength,
+				from = 12 + 4 * strength,
+				to = 18 + 5 * strength,
 				count = 1,
 				speed = 0,
 				ahead = -16,
