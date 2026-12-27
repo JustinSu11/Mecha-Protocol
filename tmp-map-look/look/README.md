@@ -48,7 +48,12 @@ flat. Meshes do take pictures from memory, so the test lays thin meshes over the
 1. `ground_tiles.py roblox.json <folder>` makes the seven repeating pictures with their bumps.
 2. `bake_rocks.py trial.json <atlases of paint.py> <rocks.npz,own.npz> <folder>` paints all rocks, with bumps (5 minutes).
 3. `../new-look/new_map.py` changes where salt, gravel and sand lie, `../new-look/pack_new.py` packs the rest, and `lune run ../new-look/try_new.luau <file>` tries it.
-4. `NewLook.luau` lists its commands at the top. The steps on the PC: `JOB11.md` on the branch `tmp/new-look-pack`.
+4. `NewLook.luau` lists its commands at the top. The steps on the PC: [JOB11.md](../JOB11.md).
+
+**Result in Roblox, 2026-12-27:** the third try beat today's look in all 8 views with both blind critics ([answers](answers/roblox-3.txt)). What it took: `../new-look/grade.py`
+turns the quick tool's colors into those that Roblox needs, because sunlit ground comes out about three times as light there and rock gets only about a ninth of that light.
+Each rock starts at its own place in the layers. Faults of the test only, not of the look: sheets cover the floor of far platforms and of the Tank Farm, a thin line of sand
+shows along the inner edge of the platform, and borders between sand and salt have small steps.
 
 References: Crossout's canyon (cx-09, cx-05), World of Tanks (wot-07, wot-02), Wreckfest 2 (wf-04), Mecha BREAK (mb-00). Their pages are in
 [SOURCES.txt](../../models/map/arenas/critic/SOURCES.txt).
