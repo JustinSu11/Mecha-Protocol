@@ -52,7 +52,7 @@ UiImages.icons = {
 	Star = "94369511766202",
 	-- The loading screen's picture of each arena map, by its id in Maps.luau.
 	ArenaMechyard = "",
-	ArenaDryDock = "",
+	ArenaDryDock = "82140003870509",
 	ArenaGlacier = "",
 	ArenaCrevasse = "",
 	ArenaFairground = "",
