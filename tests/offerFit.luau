@@ -56,4 +56,14 @@ assert(
 	not string.find(pack, ".TextWrapped = ", 1, true),
 	"the starter pack turns off the wrapping its names need to shrink"
 )
+
+-- No ribbon covers the name of an offer. On a crate's page three cards share the width, and "-11%" lay on "BETTER" and
+-- "10 CRATES" on a Galaxy A06 (Danny's agent, 2026-12-26). In drawings it touched "3 CRATES" on a PC of 1280 by 720 too.
+-- A wide card keeps the ribbon in its corner, as in the design. The ribbon is 44 pixels on a phone and 56 on a PC.
+for _, case in { { 78, 44 }, { 83, 44 }, { 141, 56 } } do
+	assert(OfferFit.isRibbonBelow(case[1], case[2]), `a ribbon beside the name on a card of {case[1]}`)
+end
+for _, case in { { 167, 44 }, { 230, 56 } } do
+	assert(not OfferFit.isRibbonBelow(case[1], case[2]), `the ribbon left the corner of a card of {case[1]}`)
+end
 print("ok: the offers on a phone and a PC")

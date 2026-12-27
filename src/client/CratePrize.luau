@@ -1,6 +1,6 @@
 --!strict
 -- The best part of a crate, as the real 3D part with its own effects. It shoots up out of the open crate as a bright shape
--- that spins, and turns into itself when its name shows. Rays turn behind it. `Shared.Celebration` has the timing.
+-- that spins, slams into place and turns into itself with its name. Rays turn behind it. `Shared.Celebration` has the timing.
 local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
@@ -20,6 +20,8 @@ local CratePrize = {}
 CratePrize.WIDE, CratePrize.HIGH = 16, 9
 -- It comes out this small, and is whole after this many seconds.
 local STARTS, GROWS = 0.35, 0.3
+-- How far it draws back and slams forward, in studs, and how much longer and brighter the rays are at that moment.
+local PUNCH, FLARE = 3.4, 0.6
 -- It leans toward the player and starts turned to the side, in radians, so its shape is easy to read.
 local LEANS, TURNED = 0.16, 0.6
 -- Phones and players who want less motion get this share of the rays.
@@ -61,8 +63,8 @@ function CratePrize.build(
 	model:ScaleTo(fits)
 
 	local shape = Instance.new("Highlight")
-	-- White hot, with a touch of the grade's color.
-	shape.FillColor = WHITE:Lerp(color, 0.12)
+	-- White hot, with a breath of the grade's color. More of it makes red look pink.
+	shape.FillColor = WHITE:Lerp(color, 0.04)
 	shape.FillTransparency = 0
 	shape.OutlineTransparency = 1
 	shape.DepthMode = Enum.HighlightDepthMode.Occluded
@@ -159,9 +161,10 @@ function CratePrize.build(
 		local rise = if isStill then 1 else Celebration.rise(since)
 		local place = from.Position:Lerp(to.Position, rise)
 		if not isStill then
+			place += to:VectorToWorldSpace(Vector3.new(0, 0, PUNCH * Celebration.punch(times, now)))
 			model:ScaleTo(fits * (STARTS + (1 - STARTS) * math.min(since / GROWS, 1)))
 		end
-		local turn = TURNED + (if isStill then 0 else Celebration.spin(since))
+		local turn = TURNED + (if isStill then 0 else Celebration.spin(times, now))
 		block.CFrame = CFrame.new(place) * to.Rotation * CFrame.Angles(LEANS, 0, 0) * CFrame.Angles(0, turn, 0)
 		middle.Position = place
 
@@ -174,11 +177,13 @@ function CratePrize.build(
 
 		local glow = Celebration.glow(times, now)
 		local shown = glow * math.clamp(since / 0.25, 0, 1)
+		local flare = if now >= times.show then FLARE * math.exp(-4 * (now - times.show)) else 0
 		for _, it in rays do
 			local angle = it.angle + (if isStill then 0 else now * RAY_TURNS)
-			it.tip.Position = place + to:VectorToWorldSpace(Vector3.new(math.cos(angle), math.sin(angle), 0)) * it.long
+			it.tip.Position = place
+				+ to:VectorToWorldSpace(Vector3.new(math.cos(angle), math.sin(angle), 0)) * it.long * (1 + flare)
 			it.beam.Enabled = shown > 0.01
-			it.beam.Transparency = NumberSequence.new(1 - RAY_BRIGHT * shown * lightShare)
+			it.beam.Transparency = NumberSequence.new(1 - math.min(1, RAY_BRIGHT * (1 + flare)) * shown * lightShare)
 		end
 		halo.Enabled = glow > 0.4
 		if glints then

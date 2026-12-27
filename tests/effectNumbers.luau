@@ -346,15 +346,19 @@ for grade = 1, 12 do
 	check(Celebration.burst(grade, { 255, 128, 0 }, 1), `crate burst {grade}`)
 	check(Celebration.landing(grade), `crate landing {grade}`)
 	check(Celebration.shine(grade, { 255, 128, 0 }), `crate shine {grade}`)
+	check(Celebration.knock({ 255, 128, 0 }, 0.45), `crate knock {grade}`)
 	play(`crate of grade {grade}`, times.ends, function(now)
 		burst.update(now)
 		light.update(now, 46 * Celebration.height(times, now))
-		for _, name in { "rise", "spin", "blown" } do
+		for _, name in { "rise", "blown" } do
 			check({ (Celebration :: any)[name](now - times.burst) }, `crate {name} {grade}`)
 		end
-		for _, name in { "follow", "shape", "tone", "tint", "lid", "hop" } do
+		for _, name in { "follow", "shape", "tone", "tint", "hop", "spin", "punch", "breath" } do
 			check({ (Celebration :: any)[name](times, now) }, `crate {name} {grade}`)
 		end
+		local knocks = Celebration.look(grade).knocks
+		check(Celebration.knocked(times, knocks, now), `crate knocked {grade}`)
+		check({ Celebration.dip(times, knocks, now) }, `crate dip {grade}`)
 	end, function()
 		local parts = {}
 		for _, item in world:GetDescendants() do

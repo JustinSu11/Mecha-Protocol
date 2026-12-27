@@ -101,6 +101,17 @@ function MissingPanel.new(parent: Instance, changed: (id: string, count: number)
 		end
 	end
 
+	-- Whether the player has this much Scrap. If not, the heading says how much is missing and nothing gets bought, or
+	-- GET ALL would spend the Scrap on some of the parts and stop halfway.
+	local function canPay(cost: number): boolean
+		local lacks = cost - Ui.scrap()
+		if lacks > 0 and not busy then
+			problem = `YOU NEED {UiText.number(lacks)} MORE SCRAP`
+			update()
+		end
+		return lacks <= 0
+	end
+
 	local function get(at: number)
 		local short, way = shorts[at], ways[at]
 		if not short or not way or busy then
@@ -109,9 +120,11 @@ function MissingPanel.new(parent: Instance, changed: (id: string, count: number)
 		if way.kind == "Crate" then
 			toCrates()
 		elseif way.kind == "Scrap" then
-			run(function()
-				return trade("buy", short.id)
-			end)
+			if canPay(way.price) then
+				run(function()
+					return trade("buy", short.id)
+				end)
+			end
 		else
 			-- Roblox shows its own window now. The part arrives through Purchases below.
 			run(function()
@@ -232,6 +245,9 @@ function MissingPanel.new(parent: Instance, changed: (id: string, count: number)
 		update()
 	end)
 	all.Activated:Connect(function()
+		if not canPay((total())) then
+			return
+		end
 		run(function()
 			-- What is missing now. Each part that arrives changes the list.
 			local wanted: { string } = {}
@@ -254,6 +270,8 @@ function MissingPanel.new(parent: Instance, changed: (id: string, count: number)
 	end)
 	local connections = {
 		player:GetAttributeChangedSignal("Scrap"):Connect(function()
+			-- How much Scrap was missing is out of date now.
+			problem = nil
 			update()
 		end),
 		-- A part bought with Robux arrived.

@@ -2,6 +2,8 @@
 
 import functools
 
+import folders  # noqa: F401  it says where the first arena's scripts are
+
 import bpy  # noqa: F401  before the first arena's scripts, which take mathutils from it
 import numpy as np
 from mathutils import Matrix
@@ -14,6 +16,17 @@ import wrecks
 CELL, RADIUS = arena_places.CELL, arena_places.RADIUS
 # Earth against a foot is no steeper than sand can lie, and no higher than a mech steps.
 SLOPE, HIGHEST = 0.4, 10
+
+
+def raised(height, solids):
+    """The ground with everything solid on it, as it hides the view."""
+    height = height.copy()
+    for x, y, far, top in solids:
+        rows, columns = (
+            slice(max(int((v - far + RADIUS) / CELL), 0), int((v + far + RADIUS) / CELL) + 2) for v in (y, x)
+        )
+        height[rows, columns] = np.maximum(height[rows, columns], top)
+    return height
 
 
 @functools.cache

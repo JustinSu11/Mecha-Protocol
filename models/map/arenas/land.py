@@ -16,6 +16,7 @@ from scipy.interpolate import CubicSpline, splprep, splev
 from scipy.spatial import cKDTree
 import folders
 import sight as ml
+from looks import DRY
 
 R = 3200  # middle to the hangar wall
 CELL = 4  # a Roblox terrain cell
@@ -542,6 +543,7 @@ def make(name, draft=False, shut=()):
             d = np.maximum(np.abs(X[w] - x), np.abs(Y[w] - y))
             z = float(np.median(h[w][d < 50]))
             z = 1 + (z - 1) * 0.3 if clear[w][d < PAD + 40].min() < 12 else z
+            z = max(z, DRY.get(name, z))
             k = (1 - smooth((d - PAD - 4) / 40)) * core[w]
             h[w] = h[w] * (1 - k) + z * k
         return h
@@ -555,9 +557,11 @@ def make(name, draft=False, shut=()):
     say("rock")
     h = broken(h, L, draft)
     say("blocks")
-    for s in spec.SITES:
-        k = smooth(1 - (np.hypot(X - s[1], Y - s[2]) - SITE) / 40)
-        h = h * (1 - k) + s[3] * k
+    sites = np.array([s[1:5] for s in spec.SITES], float)
+    sites[:, 2] = np.maximum(sites[:, 2], DRY.get(name, -np.inf))
+    for x, y, z, _ in sites:
+        k = smooth(1 - (np.hypot(X - x, Y - y) - SITE) / 40)
+        h = h * (1 - k) + z * k
     if hasattr(spec, "after"):
         h = spec.after(h, road, L)
     h = level(h)
@@ -577,7 +581,7 @@ def make(name, draft=False, shut=()):
         road=road,
         slope=slope,
         look=L.look,
-        sites=np.array([s[1:5] for s in spec.SITES], float),
+        sites=sites,
     )
     np.save(f"{out}pads.npy", pads)
     np.save(f"{out}lines.npy", np.array(lines, dtype=object), allow_pickle=True)

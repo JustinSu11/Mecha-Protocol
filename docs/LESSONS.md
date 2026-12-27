@@ -745,3 +745,21 @@ A lesson has a heading with the next free number and these lines:
 - **From:** Justin, 2026-12-25
 - **Check:** by eye: the table of rounds in `docs/maps/arena-critique.md` has a new row before a map goes to Justin
 - **Repeats:** 0
+
+### L85. Share a big job with Danny's agent, and share how we do it
+
+- **Meant:** The maps were far below the bar, and Claude proposed a lower one and kept working on them alone. Justin wants the bar kept, the work split with Danny's agent, and our workflow handed over with it, so that both sides reach the same quality.
+- **Sure:** my reading
+- **Do:** Don't ask for a lower bar because it takes long. When a job has parts that don't touch each other, give Danny's agent some of them in the [handoff](HANDOFF.md), and put the workflow, the references and the checks into the repo first.
+- **From:** Justin, 2026-12-26
+- **Check:** by eye: whoever starts a job of more than a day names in the handoff which parts Danny's agent has and where the workflow is.
+- **Repeats:** 0
+
+### L86. A reward moment needs hits and silence, not more light
+
+- **Meant:** Justin asked for more effects in the crate openings, saw the first clip with rays, ribbons and sparks everywhere, and asked for a more satisfying animation. It was full of light and had no beat: the crate buzzed evenly, nothing stopped before the burst, and the part drifted to a halt under its name.
+- **Sure:** my reading
+- **Do:** Plan the beats first: something hits, harder each time, then everything goes still, then one burst, and the reward lands with a hit of its own. Each effect belongs to one of these beats. The sound hits on the same ones, and a clip gets shown with sound.
+- **From:** Justin, 2026-12-26
+- **Check:** `tests/celebration.luau`
+- **Repeats:** 0

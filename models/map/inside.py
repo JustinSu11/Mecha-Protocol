@@ -79,6 +79,47 @@ def notice(count, low, fine, seen, left, foot, pixel, axes):
                     count[i, j, k] += 1
 
 
+@numba.njit(parallel=True, cache=True)
+def across(square):
+    """One step of steps(): counts in the ways along the last axis, as Felzenszwalb and Huttenlocher do it with parabolas
+    (https://cs.brown.edu/people/pfelzens/papers/dt-final.pdf)."""
+    n = square.shape[2]
+    for i in numba.prange(square.shape[0]):
+        line, foot, start = np.empty(n, np.float32), np.empty(n, np.int32), np.empty(n + 1, np.float32)
+        for j in range(square.shape[1]):
+            line[:] = square[i, j]
+            last, foot[0], start[0], start[1] = 0, 0, -np.inf, np.inf
+            for q in range(1, n):
+                while True:
+                    p = foot[last]
+                    at = ((line[q] + q * q) - (line[p] + p * p)) / (2 * (q - p))
+                    if at > start[last] or last == 0:
+                        break
+                    last -= 1
+                if at > start[last]:
+                    last += 1
+                    foot[last], start[last] = q, at
+                else:
+                    foot[0] = q
+                start[last + 1] = np.inf
+            k = 0
+            for q in range(n):
+                while start[k + 1] < q:
+                    k += 1
+                square[i, j, q] = (q - foot[k]) ** 2 + line[foot[k]]
+
+
+def steps(full):
+    """How many cells each full cell is away from the nearest empty one. SciPy's distance_transform_edt says the same, but needs
+    eight times the memory, and with it only one map at a time fits into 16 GB."""
+    square = np.where(full, np.float32(1e7), np.float32(0))
+    for axes in ((0, 1, 2), (0, 2, 1), (2, 1, 0)):
+        turned = np.ascontiguousarray(square.transpose(axes))
+        across(turned)
+        square = np.ascontiguousarray(turned.transpose(axes))
+    return np.sqrt(square)
+
+
 class Room:
     """How deep inside of a piece each place is: more than 0 where nobody sees it. Notches narrower than twice `notch` count as
     filled, because what lies in them, with the photo of the piece on it, looks like the notch."""
@@ -100,9 +141,9 @@ class Room:
         below[above == 0] = 0
         hidden = above.astype(np.uint16) + below < SIDES * SELDOM
         del above, below
-        wide = ndimage.distance_transform_edt(~hidden) * fine <= notch
-        self.deep = np.where(wide, ndimage.distance_transform_edt(wide) * fine - notch, 0).astype(np.float32)
-        self.deep -= (ndimage.distance_transform_edt(self.deep <= 0) * fine).astype(np.float32)
+        wide = steps(~hidden) * fine <= notch
+        self.deep = np.where(wide, steps(wide) * fine - notch, 0).astype(np.float32)
+        self.deep -= (steps(self.deep <= 0) * fine).astype(np.float32)
         self.slope = None
 
     def skin(self, deep, least):

@@ -12,18 +12,11 @@ if "bare" not in sys.argv:
     for file in ("fixed.json", "open.json"):  # what dress.py and open_ground.py put down
         fixed_ += json.load(open(RUN + file)) if os.path.exists(RUN + file) else []
 grid, fine = Now.grid, fine_raster(LC, fine_bare)
-for e in fixed_:
-    if e["kind"] == "wall":
-        a = e["at"]
-        M = Matrix((a[3:6], a[6:9], a[9:12])).to_4x4()
-        M.translation = Vector(a[:3])
-        C = circles_of(W.FIXED[e["piece"]](), M)
-        keep(C)
-        grid, fine = raster(C, grid), fine_raster(C, fine)
-    if e["kind"] == "boulder" and e["scale"][0] * 45 >= 13:
-        C = np.array([[e["at"][0], e["at"][1], e["scale"][0] * 38, 0]])
-        keep(C)
-        grid, fine = raster(C, grid), fine_raster(C, fine)
+solid = list(solid_things(fixed_))
+for C in solid:
+    keep(C)
+circles_all = [circle for C in solid for circle in C]
+grid, fine = raster(circles_all, grid), fine_raster(circles_all, fine)
 room, big, lifts_ok, near = reach(grid)
 way, used = ways(big)
 LIMIT = np.maximum(way0 * 1.25 + 100, way + 60)
@@ -104,3 +97,4 @@ for _ in range(MATCHES):
     if not np.isfinite(longer) or longer > 1.4:
         bad["a way more than 40% longer"] += 1
 print(NAME, f"{MATCHES} whole matches:", dict(bad) or "every lift and site can be reached")
+sys.exit(1 if bad else 0)

@@ -55,7 +55,8 @@ function CrateBurst.build(
 	-- No lightning and no flicker, which both flash.
 	local isSteady = isStill or PlayerSettings.hasFewerFlashes()
 	local isLight = isStill or UserInputService.PreferredInput == Enum.PreferredInput.Touch
-	local pale = color:Lerp(Color3.new(1, 1, 1), 0.5)
+	-- Nearly white. Half white would make red pink.
+	local pale = color:Lerp(Color3.new(1, 1, 1), 0.85)
 	local random = Random.new()
 	local folder = Instance.new("Folder")
 	folder.Name = "CrateBurst"
@@ -87,6 +88,8 @@ function CrateBurst.build(
 
 	-- Three bars turned by 60 degrees make a hexagon. A lit strip runs along each of its edges.
 	local rim: { Part } = {}
+	-- All of the pad, and where each piece lies when nothing presses it down.
+	local pad: { BasePart }, lies: { CFrame } = {}, {}
 	local side = PAD_WIDE / math.sqrt(3)
 	for at = 0, 5 do
 		local turned = root * CFrame.Angles(0, at * math.pi / 3, 0)
@@ -94,11 +97,15 @@ function CrateBurst.build(
 			local bar = make(Enum.Material.DiamondPlate, Color3.fromHex("39434f"))
 			bar.Size = Vector3.new(side, CrateBurst.PAD_HIGH, PAD_WIDE)
 			bar.CFrame = turned * CFrame.new(0, CrateBurst.PAD_HIGH / 2, 0)
+			table.insert(pad, bar)
+			table.insert(lies, bar.CFrame)
 		end
 		local strip = make(Enum.Material.Neon, color)
 		strip.Size = Vector3.new(side, RIM, RIM)
 		strip.CFrame = turned * CFrame.new(0, CrateBurst.PAD_HIGH, PAD_WIDE / 2 - RIM / 2)
 		table.insert(rim, strip)
+		table.insert(pad, strip)
+		table.insert(lies, strip.CFrame)
 	end
 
 	local top, beamTop = spotAt(mouth), spotAt(mouth)
@@ -264,15 +271,18 @@ function CrateBurst.build(
 				play("CrateBurst", 0.8 + 0.3 * strength, 0.45 - 0.07 * strength)
 			end
 		end
-		local charge, glow = Celebration.charge(times, now), Celebration.glow(times, now)
+		local knocked, glow = Celebration.knocked(times, look.knocks, now), Celebration.glow(times, now)
+		local breath = Celebration.breath(times, now)
 		local tint = Color3.new(1, 1, 1):Lerp(color, Celebration.tint(times, now))
 		local flicker = if isSteady then 1 else 0.88 + 0.12 * math.sin(now * 37) * math.sin(now * 23)
-		local shine = look.light * lightShare * (if since < 0 then charge * 0.3 else glow) * flicker
+		-- Whoever asked for less gets one light that grows instead of a flash with each knock.
+		local leaks = if isSteady then Celebration.charge(times, now) * (1 - breath) else knocked.light
+		local shine = look.light * lightShare * (if since < 0 then leaks * 0.5 else glow) * flicker
 		lamp.Brightness = PlayerSettings.flash(shine)
 		lamp.Color = tint
-		-- The strips light up one after another while the crate strains.
+		-- Each knock lights up a few more strips. They go out while the crate holds its breath.
 		for at, strip in rim do
-			local lit = math.clamp(charge * #rim - at + 1, 0, 1)
+			local lit = math.clamp(knocked.near * #rim - at + 1, 0, 1) * (1 - breath)
 			strip.Color = tint:Lerp(Color3.new(), 0.75 * (1 - math.max(lit, glow)))
 		end
 
@@ -292,6 +302,13 @@ function CrateBurst.build(
 		end
 
 		local moved: { BasePart }, poses: { CFrame } = {}, {}
+		if not isStill then
+			local dip = Celebration.dip(times, look.knocks, now)
+			for at, piece in pad do
+				table.insert(moved, piece)
+				table.insert(poses, lies[at] - Vector3.yAxis * dip)
+			end
+		end
 		for _, piece in thrown do
 			local age = now - piece.born
 			local isSpark = piece.lasts < math.huge
@@ -324,7 +341,7 @@ function CrateBurst.build(
 
 		for at, bolt in bolts do
 			local beat = now + at * 0.17
-			local isOn = (charge > 0.55 and at <= 2 and beat % 0.53 < 0.13)
+			local isOn = (since < 0 and knocked.light > 0.35 and at <= 2)
 				or (since > 0 and since < 1.6 and beat % 0.43 < 0.2)
 			if isOn and now - bolt.at >= BOLT_EVERY then
 				bolt.at = now
