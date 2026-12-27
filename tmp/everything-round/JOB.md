@@ -453,6 +453,9 @@ Studio window. If the maps' window is open and memory is short, do step 1 and wa
 97. **Ground on the way** (e287): drive a fast mech, no script for the loading point, from lift 32 through x 17,450 to 17,600, z -2,770 to -2,620, and once across the whole arena. At no moment does ground
     within 500 studs of the mech stay a dark hole for more than about a second. Also with the emulator's phone at graphics level 1.
 
+98. **Lifts on their places** (code with "One blocked place no longer brings lifts up"): two matches with 16 squads. Every lift stands on one of the 32 marked places, inside its steel frame, none on the fallen
+    giant or a wreck. Print each lift's height and the distance to the closest `LiftPad`.
+
 ## Report
 
 After A, after B and after C: what matched, what didn't, each red error with its script and line, what you skipped, and free memory before and in Play. For each thing
