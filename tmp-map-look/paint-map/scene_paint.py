@@ -8,7 +8,7 @@ r("    for piece, M in waiting:\n        put(piece, M)\n", """    for name in li
         own = LANDMARK_NAME if name == MAP else name
         if isinstance(name, str) and os.path.exists(f"{PAINTED}/{own}.npz"):
             PIECES[name][:] = [(painted_mesh(own), Matrix())]
-        if name == "ScrapHeap" and os.path.exists(f"{PAINTED}/CarHillLow.npz"):  # two of the stacks, as giants.py places them
+        if name == "scrap_heap" and os.path.exists(f"{PAINTED}/CarHillLow.npz"):  # two of the stacks, as giants.py places them
             PIECES[name][:] = [(painted_mesh(old), Matrix.Translation((x / W.GROW, -z / W.GROW, 0)) @ Matrix.Rotation(math.radians(turned), 4, "Z")) for old, x, z, turned in (("CarHillHigh", -66, 12, 8), ("CarHillLow", 96, -34, -24))]
     for piece, M in waiting:
         put(piece, M)
