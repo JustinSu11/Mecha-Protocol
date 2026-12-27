@@ -29,8 +29,7 @@ local BEAM_LIGHTS = { 1, 0.8, 0.5, 0.75, 0.4 }
 local BEAM_WHITES = { 0.85, 0.6, 0, 0, 0 }
 local GLOWS = 3
 -- The glow is brightest in its middle, halfway up the beam. It reaches this many times as far as the beam is high, up and
--- down, and the tallest beam, which goes up to the roof, hardly fades on the way. Roblox draws what is farther away first,
--- and with its middle at the crate the light behind the part was drawn over it, so the beam went dull.
+-- down, and the tallest beam, which goes up to the roof, hardly fades on the way.
 local REACH, ROOF_REACH = 2, 5
 -- A bolt is a trunk of this many pieces, with branches that start at these places of it and have this many pieces each. It
 -- jumps to a new path this often, in seconds. It gets thinner from the crate to its end, and so do its branches.
@@ -152,6 +151,8 @@ function CrateBurst.build(
 			if isGlow then
 				beam.Texture = FxImages.Glow
 				beam.TextureMode = Enum.TextureMode.Stretch
+				-- A beam moves its picture by one length a second unless told otherwise, and this one pulsed.
+				beam.TextureSpeed = 0
 			else
 				beam.Texture = SMOKE_PICTURE
 				beam.TextureMode = Enum.TextureMode.Wrap
@@ -354,8 +355,9 @@ function CrateBurst.build(
 		local flicker = if isSteady then 1 else 0.88 + 0.12 * math.sin(now * 37) * math.sin(now * 23)
 		-- Whoever asked for less gets one light that grows instead of a flash with each knock.
 		local leaks = if isSteady then Celebration.charge(times, now) * (1 - breath) else knocked.light
-		-- It goes down once the part is there, so that the part stands out and the white floor doesn't stay pink.
-		local settled = 0.5 - 0.2 * math.clamp((now - times.show) / 0.6, 0, 1)
+		-- Not much of it after the burst: the white floor turned into a bright pink sheet. It goes down once more when the
+		-- part is there, so that the part stands out.
+		local settled = 0.3 - 0.1 * math.clamp((now - times.show) / 0.6, 0, 1)
 		local shine = look.light * lightShare * (if since < 0 then leaks * 0.25 else glow * settled) * flicker
 		lamp.Brightness = PlayerSettings.flash(shine)
 		lamp.Color = tint
