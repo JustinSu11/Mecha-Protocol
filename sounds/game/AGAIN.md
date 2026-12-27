@@ -1,30 +1,30 @@
 # The sounds to make again
 
-Justin heard both versions of all 107 sounds on 2026-12-25. He picked 25, sent 51 back and took 31 out of the game. This page has the ones to make again, for Danny's agent. The request is [D12240815](../../docs/HANDOFF.md). Where this page and [the list](README.md) differ, this page counts.
+Justin heard both versions of all 107 sounds on 2026-12-25. He picked 25, sent 51 back and took 31 out of the game. This page had the ones to make again, for Danny's agent. All of them are picked since 2026-12-27. Where this page and [the list](README.md) differ, this page counts.
 
 **He said about all of them:** "explosions should carry the sound / linger longer, sounds should not sound distorted".
 
 ## What he picked on 2026-12-27
 
-**This comes before everything below.** Justin heard all 47 at 18:28 UTC. **Only `Countdown` is left to make,** and [the request](../../docs/HANDOFF.md) says how. The rest of this page is the history, and the reason why a sound is the way it is.
+**This comes before everything below.** Justin heard all 47 at 18:28 UTC and the new countdown at 20:16 UTC. **Nothing is left to make.** The rest of this page is the history, and the reason why a sound is the way it is.
 
 | What | Sounds |
 | --- | --- |
-| Picked now | `Hit-g-3`, `HeavyHit-i`, `HitMark-g`, `Scattergun-g`, `Flak-i`, `Drone-g-1` to `-3`, `Seeker-h-1` to `-3`, `MissileLock-g`, `MortarBurst-h`, `Blade-h`, `RepairBeam-g`, `Jammed-g-1` and `Jammed-h-2`, `Emp-i`, `Spotted-h`, `CloakOn-g`, `Wheels-h`, `Skate-h`, `DoorShut-g`, `Arena-g`, `Win-g`, `Lose-g`, `Place-g-1` to `-3`, `Remove-g`, `Turn-g`, `CrateRattle1-g` to `CrateRattle4-g`, `CrateOpen1-h`, `CrateOpen2-j`, `CrateOpen3-i`, `CrateOpen4-h`, `Reveal-g`, `Fuse-g`, `Reward-g`, `LevelUp-h` |
+| Picked now | `Hit-g-3`, `HeavyHit-i`, `HitMark-g`, `Scattergun-g`, `Flak-i`, `Drone-g-1` to `-3`, `Seeker-h-1` to `-3`, `MissileLock-g`, `MortarBurst-h`, `Blade-h`, `RepairBeam-g`, `Jammed-g-1` and `Jammed-h-2`, `Emp-i`, `Spotted-h`, `CloakOn-g`, `Wheels-h`, `Skate-h`, `DoorShut-g`, `Arena-g`, `Win-g`, `Lose-g`, `Place-g-1` to `-3`, `Remove-g`, `Turn-g`, `CrateRattle1-g` to `CrateRattle4-g`, `CrateOpen1-h`, `CrateOpen2-j`, `CrateOpen3-i`, `CrateOpen4-h`, `Reveal-g`, `Fuse-g`, `Reward-g`, `LevelUp-h`, `Countdown-k` |
 | Picked before, and it stays | `Hit-g-1`, `Hit-g-2`, `PartBreak-h`, `Kill-g`, `ShieldHit-g`, `Blink-g`, `Ram-g`, `Burst-c`, `FlakBurst-c`, `Repair-d`, `MortarFall-d` |
 | No sound for that moment | `LowPower` and `CloakOff`: "No sound for this one". `PlugIn`, `Unplug`, `FightStart`, `UiHover`, `UiPress` and `Alert`: "Lets not use a sound for this" |
-| Again | `Countdown-j`: "Are you using codex's sound generator?". It was two of the generator's recordings, cut together and equalized. The next one is a single recording without either |
+| Turned down | `Countdown-j`: "Are you using codex's sound generator?". It was two of the generator's recordings, cut together and equalized. `Countdown-k` is a single recording without either, and so was `Countdown-l`, the choice next to it |
 
 So matches have music, and menus are silent.
 
 ## Round 4: one reference, the sound generator and a critic
 
-**It counted for the 47 sounds without a pick, and still does for `Countdown`.** Justin on 2026-12-25 at 22:12 UTC: "Tell dannys agent to pick one reference and have it critiqued by a subagent and reiterate on the sound until it passes. Tell it to use the new sound generator, tell the critique to not accept sounds built from code".
+**It counted for the 47 sounds without a pick, and does for every new one.** Justin on 2026-12-25 at 22:12 UTC: "Tell dannys agent to pick one reference and have it critiqued by a subagent and reiterate on the sound until it passes. Tell it to use the new sound generator, tell the critique to not accept sounds built from code".
 
 - **One reference for each sound,** the closest one, and measured. [REFERENCES.md](REFERENCES.md) says how to pick it, and [MEASURED.md](MEASURED.md) has the numbers of a clip for each of the 47.
-- **Made with Codex's own sound generator,** from a text prompt. Not computed in code.
+- **Made with Codex's own sound generator,** from a text prompt. Not computed in code. Try one uncut recording without an equalizer first. He picked sounds with joins too, but `Countdown-j` made him ask whether it came from the generator.
 - **Judged by a subagent that didn't make it,** with [the critic's page](CRITIC.md), again and again until it passes.
-- **Many at once.** Each sound has its own maker and its own critic. [The request](../../docs/HANDOFF.md) says how many and in which order.
+- **Many at once.** Each sound has its own maker and its own critic.
 - **Next to the critic's other limits, three for everything that hits, breaks or blows up:** how sharp it starts, how much it rings, and that it doesn't come back like a second hit. [The critic's page](CRITIC.md#what-the-critic-decides) has them.
 - **One version, `-g`, for all of them,** also for those that stopped at `-d`. Several takes keep their numbers: `Hit-g-1.ogg`. The generator's own file goes next to it, untouched: `raw/Hit-g-1.ogg`, or whatever format it comes in.
 
