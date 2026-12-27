@@ -1,0 +1,1 @@
+PAINTFIT OK build 1083 1, 1 s / OK far, rock, tank, foot. As built: every mesh is drawn shifted by its own middle once more, so rock faces hang too high and the ground tiles stand apart.

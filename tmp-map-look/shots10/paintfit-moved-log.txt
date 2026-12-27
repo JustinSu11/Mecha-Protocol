@@ -1,0 +1,1 @@
+The same sample after every part was moved back by the middle of its mesh (part.CFrame *= CFrame.new(-middle * scale)), in the test window only. 1083 parts, at most 725 studs.
