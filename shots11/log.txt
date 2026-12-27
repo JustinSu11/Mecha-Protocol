@@ -1,0 +1,12 @@
+MAPLOOK dry_dock is there and waits
+MAPLOOK shared is there and waits
+NEWLOOK is there and waits
+MAPLOOK OK shared build, 20 s
+MAPLOOK OK dry_dock build, 321 s
+NEWLOOK OK on: 1909 pieces of rock, 7607 parts in new colors, 7 s
+MAPLOOK OK dry_dock view lift24, 7 s
+NEWLOOK OK ground: 155953 squares in 552 sheets, 17 s
+MAPLOOK OK dry_dock view lift16, 7 s
+NEWLOOK OK ground: 148250 squares in 650 sheets, 19 s
+MAPLOOK OK dry_dock view hero, 7 s
+NEWLOOK OK ground: 116030 squares in 357 sheets, 10 s
