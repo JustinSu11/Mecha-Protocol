@@ -73,6 +73,22 @@ everyone else.
 5. Thumbnail must not lie: if AI invents
    anything not in the game, trash it.
 6. Make several options per promise, not one.
+7. **Critic rounds, until one per promise passes:** run
+   `art-critic-loop` before anyone sees them.
+   - References: 3 to 6 thumbnails of top games of the
+     genre from step 2.
+   - Views: full size, and 170 px wide in a row of 5
+     other games' thumbnails.
+   - Checks to add: `job`: at 170 px you can say what you
+     do in this game. `pop`: it isn't the one you skip in
+     the row. `true`: nothing that isn't in the game.
+     `words`: at most 3, spelled right, not corny.
+   - Paid images: stop at the approved amount.
+   - Not installed: a fresh subagent that sees only the
+     pictures answers these with yes or no. Fix, repeat,
+     and let a second one confirm the pass.
+   A pass means well made, not more clicks. Only step 4
+   measures clicks.
 
 ### Prompt template (from the video)
 

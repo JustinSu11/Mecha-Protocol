@@ -165,6 +165,7 @@ The skills are in `.agents/skills/`. Read the one that fits before you start tha
 | Core loop, retention, shop, "is this fun?" | `game-design-playbook` |
 | Prices, rewards, how fast players progress | `roblox-economy-pacing` |
 | New map or level | `map-generation-workflow` |
+| Before designing any map, character, screen or other art | `reference-visual-development` |
 | Dress a map, scene or background | `kitbash-clay-pass` |
 | 3D model of a prop, building or character | `design-spec-modeling` |
 | Mechanical model, such as a crane, robot or gun | `design-spec-modeling` for the spec, then `detail-pass-part-modeling` to build it |
@@ -178,6 +179,7 @@ The skills are in `.agents/skills/`. Read the one that fits before you start tha
 | Lag from models, or before a map ships | `roblox-model-perf-pass` |
 | Lag from scripts | no skill, start with the [MicroProfiler](https://create.roblox.com/docs/performance-optimization/microprofiler) |
 | Icon or thumbnail | `roblox-thumbnail` |
+| Any art, before a person sees it | `art-critic-loop` |
 | Justin or Danny sends a tutorial video | `video-to-skill` |
 | New Roblox game with Danny | `roblox-project-setup` |
 | New repo that isn't a Roblox game | `all-code-is-slop` |

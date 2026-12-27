@@ -7,7 +7,7 @@ description: "Build a game 3D part in code (three.js or headless Blender) and ad
 
 Goal: a hard-surface part that looks like a piece of a real war machine, built from code so every round is repeatable. One pass adds one kind of detail. Render and look after each pass.
 
-Use with `design-spec-modeling` when there are reference images. This skill covers the build and the detail.
+Use with `design-spec-modeling` when there are reference images. This skill covers the build and the detail. For a map, `map-generation-workflow` gives the box and the style sheet, and its critics judge the result in the engine.
 
 ## 1. Start from a brief, not a vibe
 
@@ -54,7 +54,7 @@ Do not rely on one blind decimate. In testing, a track made of many small links 
 2. **Layers.** Every armor plate: thick slab, flat chamfers, raised trim band on the edge, a smaller second plate bolted on top, bites out of the long edges. Put this inside `plate()` so every plate gets it for free.
 3. **Machinery.** In the gaps between plates, add only what explains how this part works. Something that pushes needs a piston, something hot needs fins, something fed needs a hose. Don't add all of them to every part.
 4. **Small detail.** Choose 2-3 kinds that suit the style (such as rivets, panel cuts, vents or markings) and leave the rest out. Keep it in groups with calm surface between.
-5. **Wear.** Scratches, chipped paint, grime, pitting. With a palette texture, put grime and edge darkening in gradient strips (5b). If the game paints parts by channel and allows no textures, wear must be geometry: chips, dents, patch plates.
+5. **Wear.** Scratches, chipped paint, grime, pitting. With a palette texture, put grime and edge darkening in gradient strips (5b). If the game paints parts by channel and allows no textures, wear must be geometry: chips, dents, patch plates. For noise, see 5c.
 6. **Paint.** Map every part to its palette cell (5b). Do it last so new detail is never left unpainted.
 
 ## 5. What makes it look wrong
@@ -92,12 +92,40 @@ The Palette Grid add-on ($25) does this by
 hand in Blender's UV editor. The technique is
 free; do it with `bpy` or in three.js.
 
+## 5c. Noise and height maps
+
+- **Edges and dents decide where wear goes, noise only
+  breaks up its border.** Paint comes off at edges
+  (curvature), dirt sits in corners (ambient occlusion).
+  Multiply that mask by a noise map, so the line is
+  ragged. Noise alone looks like stains at random.
+- Use noise for cast metal, rust, stone and bark. Leave
+  machined and painted plates calm.
+- Moving vertices by noise: only on rough stuff, small
+  against the part, never on joints, edges that meet
+  another part, or the outline.
+- **Height map:** gray picture, light = higher. Roblox has
+  no slot for it (only color, normal, metalness and
+  roughness, emissive). Bake it into a normal map for
+  small bumps. Anything seen from the side or in the
+  outline must be real geometry.
+
 ## 6. Check loop after every pass
 
 1. Render front, back, both sides, 3/4 and top headless and look at the images yourself. Fix anything that only looks right from one angle.
 2. Read the numbers: triangles, mesh count, bounding box against the block.
-3. Check that nothing clips or floats.
-4. Fix, then show the person one sheet and say what changed. Ask which part looks weakest and go deep on that one.
+3. Check that nothing clips or floats. After pass 2, look at a depth picture (`depth()` in `design-spec-modeling`): plates, machinery and frame must show as separate grays.
+4. Fix, then go on to the next pass.
+
+**After the last pass: critic rounds, until it passes.** Run `art-critic-loop` once per part, before the person sees it (a part for a map is judged by the map's critics instead):
+
+- **References:** 3 to 6 pictures: approved parts of the same grade or set first, then real machines or finished games.
+- **Views:** front, back, both sides, 3/4 and top, the black outline alone, and the game-ready model at its real distance.
+- **Checks to add:** `job`: the outline alone says what kind of part it is. `detail`: big, medium and small shapes on every side, no large bare surface, and calm areas between. `finish`: clear color blocks, no toy plastic, no mud, no confetti. `far`: the game-ready model keeps the shapes and colors.
+- In 317 parts and pilots judged this way, the most common faults were torn, loose or clipping pieces, bare surfaces, and a crumpled game-ready model. Look for these first.
+- Not installed: a fresh subagent that sees only pictures and references answers these with yes or no. Fix, repeat, and let a second one confirm the pass.
+
+Then show the person one sheet and say what changed.
 
 ## 7. Tools
 
@@ -114,6 +142,10 @@ free; do it with `bpy` or in three.js.
 
 ## Sources
 
+- Wear masks with noise: Adobe Substance 3D Painter docs,
+  "Metal Edge Wear" and "Dirt" generators
+- Roblox texture slots: create.roblox.com/docs,
+  `SurfaceAppearance`
 - Palette texturing: @savedpixel (TikTok),
   https://www.tiktok.com/@savedpixel/video/[REDACTED-PAN]
   and Palette Grid docs on Superhive Market.
