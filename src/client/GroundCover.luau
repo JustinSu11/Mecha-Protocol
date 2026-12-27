@@ -137,6 +137,9 @@ local function build(
 		elseif EARTH[hit.Material] then "earth"
 		else "loose"
 	local grows, size = Rules.fits(patch, ground)
+	if grows == false and #litter > 0 and not Rules.isStony(cell) then
+		return false
+	end
 	if grows and not patch.isMeadow then
 		local foot = atFoot(hit.Position, solid)
 		if foot then

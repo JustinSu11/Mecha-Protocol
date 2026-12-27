@@ -174,3 +174,18 @@ end
 for _, name in { "Rubble1", "Rubble3", "Brush1", "Grass2", "Meadow1", "LitterShells1" } do
 	assert(Cover.isLoose(name), `{name} can lie anywhere`)
 end
+
+-- Three critics on 2026-12-27 took one stone in every square for confetti, and asked for heaps with bare ground between them.
+do
+	local stony, alike, squares = 0, 0, 0
+	for x = -40, 39 do
+		for z = -40, 39 do
+			squares += 1
+			local here = Cover.isStony(Vector3.new(x, 0, z) :: any)
+			stony += if here then 1 else 0
+			alike += if here == Cover.isStony(Vector3.new(x + 1, 0, z) :: any) then 1 else 0
+		end
+	end
+	assert(stony > squares * 0.2 and stony < squares * 0.5, `Most of the ground has no loose stones: {stony / squares}`)
+	assert(alike > squares * 0.7, `Stones lie in drifts, not in every other square: {alike / squares}`)
+end
