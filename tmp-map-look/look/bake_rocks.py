@@ -14,9 +14,9 @@ import numpy as np
 
 SHADE = 0.55  # how much light is gone in the deepest corner
 CREASE = math.cos(math.radians(38))  # where two faces meet at more than this, the edge stays hard
-SIZES = dict(CliffBlock=0.2, Boulder=0.45)
+SIZES = dict(CliffBlock=0.2, Boulder=0.9)
 DEEP = dict(FaceSteps=50, FaceTall=50, FaceWide=45, FaceSplit=36, FaceLow=28, FaceLedge=8, FaceBank=8)
-LARGE = ("Butte", "Fin", "Wall", "Arch", "Face", "NeedlesEye")
+LARGE = ("Boulder", "Butte", "Fin", "Wall", "Arch", "Face", "NeedlesEye")
 
 
 def about(name, tables):
@@ -124,6 +124,36 @@ def shaded(v, t, uv, floor, size, reach):
     return a.reshape(size, size, 4)[..., 0]
 
 
+def carved(v, t, uv, region):
+    """A boulder with four times the triangles, and ledges and hollows in them. The largest are 420 studs wide, and 3,000 triangles showed as flat
+    facets there. A corner moves by its place alone, so the seams stay shut."""
+    from looks import vnoise
+
+    edges = np.concatenate([t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]])
+    pairs, at = np.unique(np.sort(edges, 1), axis=0, return_inverse=True)
+    ab, bc, ca = at.reshape(3, -1) + len(v)
+    v = np.concatenate([v, v[pairs].mean(1)])
+    a, b, c = t.T
+    t = np.concatenate([np.stack(q, 1) for q in ((a, ab, ca), (ab, b, bc), (ca, bc, c), (ab, bc, ca))])
+    A, B, C = uv.transpose(1, 0, 2)
+    AB, BC, CA = (A + B) / 2, (B + C) / 2, (C + A) / 2
+    uv = np.concatenate([np.stack(q, 1) for q in ((A, AB, CA), (AB, B, BC), (CA, BC, C), (AB, BC, CA))])
+    _, spot = np.unique(np.round(v, 1), axis=0, return_inverse=True)
+    spot, face = spot.ravel(), np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]])
+    normal = np.zeros((spot.max() + 1, 3))
+    for i in range(3):
+        np.add.at(normal, spot[t[:, i]], face)
+    normal = (normal / (np.linalg.norm(normal, axis=1, keepdims=True) + 1e-9))[spot]
+    p = np.round(v, 1).astype("f4")
+    # Ledges: each layer stands out or lies back, and wears off toward its top. Then dents of two sizes.
+    z = p[:, 2] + 9 * vnoise(p, 90, 90, 90, 71)
+    ends = np.cumsum(np.random.default_rng(5).uniform(14, 34, 60)) - 500
+    layer = np.searchsorted(ends, z)
+    out = np.random.default_rng(6).uniform(-6, 6, 61)[layer] + 7 * vnoise(p, 60, 60, 38, 72) + 3.5 * vnoise(p, 22, 22, 16, 73)
+    side = np.clip(1.2 - np.abs(normal[:, 2]), 0.25, 1)
+    return dict(v=v + normal * (out * side)[:, None], t=t, uv=uv, region=np.tile(region, 4))
+
+
 def one(job):
     name, look, painted, tables, out = job
     from looks import BASE, enc, hx, rock_paint, vnoise
@@ -133,6 +163,8 @@ def one(job):
     k = {**BASE, **look}
     z = np.load(f"{painted}/{name}.npz")
     size, floor = about(name, tables)
+    if name.startswith("Boulder"):
+        z = carved(*[z[key] for key in ("v", "t", "uv", "region")])
     v, t, uv, region = z["v"] * size, z["t"], z["uv"], z["region"]
     n = 2048 if name.startswith(LARGE) else 1024 if not name.startswith("CliffBlock") else 512
     normal, face = corners(v, t)

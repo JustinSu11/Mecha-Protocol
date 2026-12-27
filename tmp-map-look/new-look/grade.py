@@ -24,7 +24,8 @@ SHADE = 0.115
 # red, the rock twice as light.
 # Measured again in those pictures: rock in the sun was as light (165 to 177 of 255) as the sand (152 to 168), so cover melted into the floor. Now
 # it aims at about 138, redder, and at 70 in the shade. The sand gets a little more of its pink back.
-AFTER = dict(ground=(1.4, 1.6, 1.48), rock=(0.34, 0.275, 0.24))
+# A critic then found lit rock (186, 114, 104) too close in hue to the sand (208, 151, 162), so the rock goes further to orange.
+AFTER = dict(ground=(1.4, 1.6, 1.48), rock=(0.29, 0.27, 0.173))
 STEPS = np.linspace(0, 1, 129) ** 2
 
 

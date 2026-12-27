@@ -29,22 +29,34 @@ local function data(name): buffer
 end
 
 -- The three colors lie one after the other in the data, which packs much smaller.
-local function picture(name, size): any
-	if not pictures[name] then
-		local from, count = data(name), size * size
-		local all = buffer.create(count * 4)
+-- A picture from memory has no smaller copies for far away, as an uploaded one has, so thin cracks turn into dots there. With `less`, each point
+-- is the mean of that many points across and down.
+local function picture(name, size, less: number?): any
+	local by = less or 1
+	local key = `{name} {by}`
+	if not pictures[key] then
+		local from, side = data(name), size // by
+		local all = buffer.create(side * side * 4)
 		buffer.fill(all, 0, 255)
 		for channel = 0, 2 do
-			local start = channel * count
-			for index = 0, count - 1 do
-				buffer.writeu8(all, index * 4 + channel, buffer.readu8(from, start + index))
+			local start = channel * size * size
+			for row = 0, side - 1 do
+				for column = 0, side - 1 do
+					local first, sum = start + row * by * size + column * by, 0
+					for down = 0, by - 1 do
+						for across = 0, by - 1 do
+							sum += buffer.readu8(from, first + down * size + across)
+						end
+					end
+					buffer.writeu8(all, (row * side + column) * 4 + channel, sum // (by * by))
+				end
 			end
 		end
-		local image = AssetService:CreateEditableImage({ Size = Vector2.new(size, size) })
-		image:WritePixelsBuffer(Vector2.zero, Vector2.new(size, size), all)
-		pictures[name] = image
+		local image = AssetService:CreateEditableImage({ Size = Vector2.new(side, side) })
+		image:WritePixelsBuffer(Vector2.zero, Vector2.new(side, side), all)
+		pictures[key] = image
 	end
-	return Content.fromObject(pictures[name])
+	return Content.fromObject(pictures[key])
 end
 
 -- A mesh part with its middle at the middle of its corners.
@@ -287,29 +299,112 @@ local function soften(grid, studs)
 	end
 end
 
--- Cells of the terrain are 4 studs wide. Roblox blends them into each other, a sheet can't. So the border bends softly, and each square takes
--- the material that most points around it have, which rounds off the steps and leaves no single squares.
-local function wander(grid, x, y): string
+-- How many points one stud is, to the side and down.
+local function rate(grid, x, y): (number, number)
 	local here = grid[y][x]
-	local across, down = steps(grid, x, y, 1)
-	local p = here.at
-	local a = x + math.noise(p.X / 17, p.Z / 17, 0.5) * 8 * across
-	local b = y + math.noise(p.X / 17, p.Z / 17, 9.5) * 8 * down
-	local wide, high = steps(grid, x, y, 4.5)
-	local votes, best = { [here.name] = 0.5 }, here.name
-	for _, reach in { 0, 0.5, 1 } do
-		for _, way in RING do
-			local row = grid[math.round(b + way[2] * high * reach)]
-			local other = row and row[math.round(a + way[1] * wide * reach)]
-			if other and (other.at - p).Magnitude < 20 + here.far * 0.02 then
-				votes[other.name] = (votes[other.name] or 0) + 1
-				if votes[other.name] > votes[best] then
-					best = other.name
+	local side = grid[y][if x < ACROSS then x + 1 else x - 1]
+	local below = grid[if y < DOWN then y + 1 else y - 1][x]
+	local a = if side then (side.at - here.at).Magnitude else 1
+	local b = if below then (below.at - here.at).Magnitude else 1
+	return 1 / math.max(a, 0.01), 1 / math.max(b, 0.01)
+end
+
+-- Which materials lie within about SOFT studs of each point, and how much of each. Cells of the terrain are 4 studs wide. Roblox blends them
+-- into each other, a sheet can't, so the border between two sheets runs where both have the same share: a smooth line without steps.
+local SOFT = 9
+local function vote(grid, plan)
+	for y = 0, DOWN do
+		for x = 0, ACROSS do
+			local here = grid[y][x]
+			if not here then
+				continue
+			end
+			local across, down = rate(grid, x, y)
+			local p = here.at
+			local a = x + math.noise(p.X / 19, p.Z / 19, 0.5) * 7 * across
+			local b = y + math.noise(p.X / 19, p.Z / 19, 9.5) * 7 * down
+			local wide, high = math.clamp(SOFT * across, 1, 80), math.clamp(SOFT * down, 1, 80)
+			local shares, all = {}, 0
+			for _, reach in { 0.45, 1 } do
+				for _, way in RING do
+					local row = grid[math.round(b + way[2] * high * reach)]
+					local other = row and row[math.round(a + way[1] * wide * reach)]
+					if other and plan.ground[other.name] and (other.at - p).Magnitude < 30 + here.far * 0.03 then
+						shares[other.name] = (shares[other.name] or 0) + 1
+						all += 1
+					end
 				end
 			end
+			if all == 0 then
+				shares[here.name], all = 1, 1
+			end
+			here.shares, here.all = shares, all
+		end
+		if y % 10 == 0 then
+			task.wait()
 		end
 	end
-	return best
+end
+
+local function between(a, b, by)
+	return {
+		at = a.at:Lerp(b.at, by),
+		up = a.up:Lerp(b.up, by),
+		smooth = a.smooth:Lerp(b.smooth, by),
+		x = if by < 0.5 then a.x else b.x,
+		y = if by < 0.5 then a.y else b.y,
+	}
+end
+
+-- The square between four points in one piece, or cut along the border of its two main materials: calls take(name, corners).
+local function cut(four, take)
+	local sums = {}
+	for _, it in four do
+		for name, count in it.shares do
+			sums[name] = (sums[name] or 0) + count / it.all
+		end
+	end
+	local first, second
+	for name, sum in sums do
+		if not first or sum > sums[first] or (sum == sums[first] and name < first) then
+			first, second = name, first
+		elseif not second or sum > sums[second] or (sum == sums[second] and name < second) then
+			second = name
+		end
+	end
+	if not second then
+		take(first, four)
+		return
+	end
+	-- The same order in every square, so two neighbors cut their common edge at the same place.
+	if second < first then
+		first, second = second, first
+	end
+	local lead = {}
+	for index, it in four do
+		lead[index] = ((it.shares[first] or 0) - (it.shares[second] or 0)) / it.all + 0.0001
+	end
+	local ones, others = {}, {}
+	for index, it in four do
+		local after = index % 4 + 1
+		table.insert(if lead[index] > 0 then ones else others, it)
+		if (lead[index] > 0) ~= (lead[after] > 0) then
+			local edge = between(it, four[after], lead[index] / (lead[index] - lead[after]))
+			table.insert(ones, edge)
+			table.insert(others, edge)
+		end
+	end
+	if #ones > 2 then
+		take(first, ones)
+	end
+	if #others == 6 then
+		-- Two opposite corners: each has a triangle of its own, and the first material runs between them.
+		local at = if lead[1] > 0 then { 1, 2, 3, 4, 5, 6 } else { 6, 1, 2, 3, 4, 5 }
+		take(second, { others[at[1]], others[at[2]], others[at[3]] })
+		take(second, { others[at[4]], others[at[5]], others[at[6]] })
+	elseif #others > 2 then
+		take(second, others)
+	end
 end
 
 -- How dark the picture gets at this corner, so that a light material fades into the dark one beside it instead of ending in a line.
@@ -366,9 +461,9 @@ local function sheet(folder, group, grid, plan, light: Vector3)
 		end
 		return ids
 	end
-	for _, four in group.corners do
-		for _, three in { { 1, 2, 3 }, { 1, 3, 4 } } do
-			local a, b, c = corner(four[three[1]]), corner(four[three[2]]), corner(four[three[3]])
+	for _, piece in group.corners do
+		for last = 3, #piece do
+			local a, b, c = corner(piece[1]), corner(piece[last - 1]), corner(piece[last])
 			local face = mesh:AddTriangle(a[1], b[1], c[1])
 			mesh:SetFaceNormals(face, { a[2], b[2], c[2] })
 			mesh:SetFaceUVs(face, { a[3], b[3], c[3] })
@@ -385,8 +480,8 @@ local function sheet(folder, group, grid, plan, light: Vector3)
 	part.Material, part.Color = Enum.Material.Plastic, Color3.new(1, 1, 1)
 	part.Position = middle
 	local skin = Instance.new("SurfaceAppearance")
-	skin.ColorMapContent = picture(`tile_{look.tile}`, 1024)
-	skin.NormalMapContent = picture(`tilebumps_{look.tile}`, 1024)
+	skin.ColorMapContent = picture(`tile_{look.tile}`, 1024, group.less)
+	skin.NormalMapContent = picture(`tilebumps_{look.tile}`, 1024, group.less)
 	skin.RoughnessMap = WHITE
 	skin.AlphaMode = Enum.AlphaMode.TintMask
 	skin.Color = Color3.new(coded(look.color[1] * light.X), coded(look.color[2] * light.Y), coded(look.color[3] * light.Z))
@@ -413,6 +508,7 @@ local function cover(plan, light: Vector3): (number, number)
 	raise(grid)
 	soften(grid, 4)
 	soften(grid, 2.5)
+	vote(grid, plan)
 	local groups, list, squares = {}, {}, 0
 	for y = 0, DOWN - 1 do
 		for x = 0, ACROSS - 1 do
@@ -427,23 +523,27 @@ local function cover(plan, light: Vector3): (number, number)
 				continue
 			end
 			local wide = a.at:Max(b.at):Max(c.at):Max(d.at) - a.at:Min(b.at):Min(c.at):Min(d.at)
-			local name = wander(grid, x, y)
-			if not plan.ground[name] then
-				name = a.name
-			end
-			if math.max(wide.X, wide.Y, wide.Z) > 500 or not plan.ground[name] then
+			if math.max(wide.X, wide.Y, wide.Z) > 500 then
 				continue
 			end
 			local axis = if math.abs(up.Y) > 0.62 then 2 elseif math.abs(up.X) > math.abs(up.Z) then 1 else 3
-			-- A mesh may be 2,048 studs wide at most, so each block of the map gets sheets of its own.
-			local key = `{name} {axis} {a.at.X // BLOCK} {a.at.Y // BLOCK} {a.at.Z // BLOCK}`
-			local group = groups[key]
-			if not group or #group.corners >= MOST then
-				group = { corners = {}, axis = axis, name = name }
-				groups[key] = group
-				table.insert(list, group)
-			end
-			table.insert(group.corners, { a, b, c, d })
+			-- How many studs one point of the screen covers there: a point of the grid is two of them.
+			local seen = ((b.at - a.at).Magnitude * 2 + (d.at - a.at).Magnitude) / 6
+			local less = if seen < 0.6 then 1 elseif seen < 3 then 4 else 16
+			cut({ a, b, c, d }, function(name, corners)
+				if not plan.ground[name] then
+					return
+				end
+				-- A mesh may be 2,048 studs wide at most, so each block of the map gets sheets of its own.
+				local key = `{name} {axis} {less} {a.at.X // BLOCK} {a.at.Y // BLOCK} {a.at.Z // BLOCK}`
+				local group = groups[key]
+				if not group or #group.corners >= MOST then
+					group = { corners = {}, axis = axis, name = name, less = less }
+					groups[key] = group
+					table.insert(list, group)
+				end
+				table.insert(group.corners, corners)
+			end)
 			squares += 1
 		end
 		if y % 20 == 0 then

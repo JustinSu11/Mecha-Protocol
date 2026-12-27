@@ -350,7 +350,19 @@ def place_shares(eye, view, x, y, things, filled):
     return seen.mean(), seen[middle].mean() if middle.any() else 0.0
 
 
-def place_spot(high, steep, was, filled, own, wide):
+def near_rocks(models):
+    """Where the big rocks of the ten places stand, as `roll` turns them, on the plan."""
+    models, spots = {model["name"]: model for model in models}, []
+    for site, (name, turned) in wrecked():
+        x, y = scene.LAND["sites"][site][:2]
+        c, s = math.cos(math.radians(turned)), math.sin(math.radians(turned))
+        for rock in models[name].get("rocks") or []:
+            a, _, b = rock["at"][:3]
+            spots.append((x + (c * a + s * b) / GROW, y - (c * b - s * a) / GROW))
+    return np.array(spots)
+
+
+def place_spot(high, steep, was, filled, own, wide, models):
     """scene.place_view() as it was, or the nearest like it where the front mech has room and is whole in the picture, and no
     rock stands before the place in the middle of it: a camera, its heading, and how far ahead of it the mech stands."""
     back, up, far = scene.arena_places.CAMERA_BACK, scene.arena_places.CAMERA_UP, scene.PLACE_FROM
@@ -358,7 +370,7 @@ def place_spot(high, steep, was, filled, own, wide):
     at = lambda a, x, y: a[round((y + scene.R) / scene.CELL), round((x + scene.R) / scene.CELL)]
     paint = np.isin(scene.PAINT, (scene.arena_export.ROCK, scene.arena_export.SECOND))
     wet = np.pad(paint, ((0, 1), (0, 1)), mode="edge")
-    found = []
+    found, rocks = [], near_rocks(models)
     for site, (x, y, *_) in enumerate(scene.LAND["sites"]):
         for turned in range(0, 360, 5):
             for d in (far, far - 40, far + 40, far - 80, far + 80):
@@ -371,6 +383,9 @@ def place_spot(high, steep, was, filled, own, wide):
     best = None
     for _, ex, ey, turned, x, y, site in sorted(found):
         east, north = math.cos(math.radians(turned)), math.sin(math.radians(turned))
+        # A player's camera never stands with its nose at a rock.
+        if (np.hypot(*(rocks - (ex, ey)).T) < 70).any():
+            continue
         eye, d = scene.ground(ex, ey) + up, math.hypot(x - ex, y - ey)
         share = np.linspace(0, 0.8, 60)
         line = [at(height, ex + d * s * east, ey + d * s * north) for s in share]
@@ -448,7 +463,7 @@ def views(pieces, models, shared):
         east, north = way(turned)
         text += shown(f"lift{lift}", x - back * east, y - back * north, turned, up, -12, wide_open, [(x, y, turned)])
     x, y, _, was = scene.place_view()
-    x, y, turned, ahead = place_spot(high, steep, (x, y, was), filled, own, wide_open)
+    x, y, turned, ahead = place_spot(high, steep, (x, y, was), filled, own, wide_open, models)
     east, north = way(turned)
     cast = [(x + ahead * east, y + ahead * north, turned)]
     lens, view = eye_at(x, y, up), frame(turned, -12, wide_open)
@@ -566,6 +581,9 @@ def main():
     models += [model for model in base["models"] if model["group"] == "edge"]
     # The cars' colors changed since the first arena's plugin was packed. wrecks.py changes some of the other paints.
     paints = base["paints"] | {name: color for name, color in PAINT.items() if name.startswith("auto_")}
+    if MAP == "dry_dock":
+        # The mechs of the shared places, such as the Robot Wreck, wear colors as strong as this map's own.
+        paints |= {"old_sage": "#B4623A", "old_teal": "#38877C", "old_blue": "#3A6590", "old_ochre": "#BC8730", "old_orange": "#B85B2E"}
     listed = dict(paints=paints, models=models, fixed=pieces["fixed"], far=[], fillers=pieces["fillers"])
     listed["colors"] = pieces["colors"]
 
@@ -598,6 +616,10 @@ def main():
         },
         "views": views(pieces, models, has),
     }
+    if MAP == "dry_dock":
+        # More haze, so near, middle and far come apart. All skies get this value with the new hangar (draft PR 1253).
+        assert "Skies.HAZE = 0.085" in scripts["Skies"]
+        scripts["Skies"] = scripts["Skies"].replace("Skies.HAZE = 0.085", "Skies.HAZE = 0.12")
     scripts |= {"shapes": f"return {{\n{''.join(shapes)}}}\n"}
     scripts |= {file.stem: file.read_text() for file in (RUN / "studio").glob("*.luau")}
     texts = {"list": json.dumps(listed, separators=(",", ":")), "ids": json.dumps(ids, separators=(",", ":"))}

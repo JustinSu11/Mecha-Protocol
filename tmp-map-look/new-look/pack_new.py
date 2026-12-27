@@ -29,9 +29,10 @@ GROUND = dict(
     Snow=("salt", 1),
     Sandstone=("rim", 1),
     Cobblestone=("gravel", 1),
-    Mud=("road", 0.52),
-    Salt=("road", 0.46),
-    Asphalt=("road", 0.34),
+    # Grayer than sand and rock, so a road is told by its color too and not only by how dark it is.
+    Mud=("road", (0.34, 0.59, 0.5)),
+    Salt=("road", (0.3, 0.52, 0.44)),
+    Asphalt=("road", (0.22, 0.38, 0.33)),
     LeafyGrass=("sand", 0.6),
 )
 # The rocks of the ground, with the color of the look's rock that each has. The picture's own light is about 0.72.
@@ -206,7 +207,7 @@ def main(look, rocks, tiles, lists, out):
         body += [long(f"tile_{name}", color), long(f"tilebumps_{name}", bumps)]
     pal = [hx(h) for h in k["rock"]]
     means = {name: mean for name, _, _, mean in made}
-    ground = {m: (t, np.array([light] * 3)) for m, (t, light) in GROUND.items()}
+    ground = {m: (t, np.ones(3) * light) for m, (t, light) in GROUND.items()}
     # Closer to each other than on the rocks: the layers of the terrain are cells of 4 studs, and a strong step shows them as blocks.
     soft = np.mean(pal, 0) + 0.5 * (np.array(pal) - np.mean(pal, 0))
     ground |= {m: ("cliff", np.minimum(grade(GRADE["rock"], soft[i]) / 0.72, 1)) for m, i in CLIFFS.items()}

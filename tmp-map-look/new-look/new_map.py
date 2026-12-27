@@ -20,7 +20,32 @@ from round2 import look2  # noqa: E402
 # The number of each picture's kind in arena_ground.luau: Sand, Ground, Snow, Sandstone, Cobblestone.
 KIND = {new_ground.SAND: 0, new_ground.DRY: 1, new_ground.SALT: 7, new_ground.RIM: 8, new_ground.GRAVEL: 9, new_ground.ROAD: 2}
 LETTERS = 190_000
-MIX = ("local MIX, WIND = 84, 56", "local MIX, WIND = 5, 36")
+# The border of loose ground as smooth as that of a road: a place takes the kind that counts most among the four cells around it, not the nearest
+# cell, which made steps of 10 studs.
+SMOOTH = [
+    ("local MIX, WIND = 84, 56", "local MIX, WIND = 0, 36"),
+    (
+        """	local column = math.clamp((across + east) // Map.step, 0, last)
+	local row = math.clamp((along + south) // Map.step, 0, last)
+	local near = buffer.readu8(kinds, (last - row) * Map.side + column) + 1
+""",
+        """	local a, b = (across + east) / Map.step - 0.5, (along + south) / Map.step - 0.5
+	local shares, near, most = {}, kind, 0
+	for i = 0, 3 do
+		for j = 0, 3 do
+			local column, row = math.floor(a) - 1 + i, math.floor(b) - 1 + j
+			local at = (last - math.clamp(row, 0, last)) * Map.side + math.clamp(column, 0, last)
+			local name = buffer.readu8(kinds, at) + 1
+			local share = math.max(2 - math.abs(column - a), 0) * math.max(2 - math.abs(row - b), 0)
+			shares[name] = (shares[name] or 0) + share
+			if shares[name] > most then
+				near, most = name, shares[name]
+			end
+		end
+	end
+""",
+    ),
+]
 
 
 def main(look, plugin, out):
@@ -44,8 +69,10 @@ def main(look, plugin, out):
     cut += [""] * (len(parts) - len(cut))
     for i, part in enumerate(cut):
         text = text.replace(f'return "{parts[i + 1]}"', f'return "{part}"')
-    assert text.count(MIX[0]) == 1
-    pathlib.Path(out).write_text(text.replace(*MIX))
+    for was, now in SMOOTH:
+        assert text.count(was) == 1, was
+        text = text.replace(was, now)
+    pathlib.Path(out).write_text(text)
     count = lambda a: {int(k): round(float((a == k).mean()) * 100, 1) for k in np.unique(a)}
     print("kinds in % before", count(old), "and now", count(new), "rock in the same place", round(float(same), 4))
 

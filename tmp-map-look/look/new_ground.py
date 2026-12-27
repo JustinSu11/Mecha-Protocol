@@ -44,6 +44,27 @@ def calm_edges(kinds, keep, size=5, times=2):
     return kinds
 
 
+def camps(x, y, roads):
+    """The trodden ground around the small places between the big ones, and a path from each to the nearest road. Without it, houses and cranes looked
+    as if somebody had put them down on empty sand."""
+    from scipy.spatial import cKDTree
+
+    with open(os.environ.get("ARENAS_OUT", "/home/user/w/build") + "/dry_dock/pieces.json") as file:
+        pieces = json.load(file)
+    small = {model["name"]: model.get("small") or [] for model in pieces["models"]}
+    things, ways = [], []
+    for place in pieces["fixed"]:
+        if not place["piece"].startswith(("Stop", "NeedlesEyeCamp")) or not small.get(place["piece"]):
+            continue
+        spot = np.array([thing["at"][:3] for thing in small[place["piece"]]]) @ np.array(place["at"][3:]).reshape(3, 3).T + place["at"][:3]
+        things.append(spot[:, [0, 2]] * [1, -1])
+        middle = things[-1].mean(0)
+        end = roads[np.linalg.norm(roads - middle, axis=1).argmin()]
+        ways.append(np.linspace(middle, end, max(int(np.linalg.norm(end - middle) / 10), 2)))
+    at = np.stack([x, y], -1)
+    return cKDTree(np.concatenate(things)).query(at, workers=-1)[0], cKDTree(np.concatenate(ways)).query(at, workers=-1)[0]
+
+
 def worn(old, x, y, rock):
     """The roads and the yards of the places, from the lines that the map was made with. The drawing also calls whole fields far from any road by
     that name, and from the air those hid where the ways go."""
@@ -52,13 +73,18 @@ def worn(old, x, y, rock):
     land = np.load(os.environ.get("ARENAS_OUT", "/home/user/w/build") + "/dry_dock/land.npz")
     one = lambda s, seed: vnoise(np.stack([x.ravel(), y.ravel(), 0 * x.ravel()], 1).astype("f4"), s, s, s, seed).reshape(old.shape)
     at = np.stack([x + 14 * one(90, 401), y + 14 * one(90, 402)], -1)
-    roads, side = land["roads"][:, :2] * 2.5, land["roads"][:, 3] > 0
-    far, which = cKDTree(roads).query(at, workers=-1)
-    way = far < np.where(side[which], 45, 75) + 14 * one(60, 403)
+    roads = land["roads"][:, :2] * 2.5
+    # The six roads that lead to the arch or past it are wide, so that the ways are plain from the air. The others are half as wide.
+    ends = np.r_[0, np.nonzero(np.linalg.norm(np.diff(roads, axis=0), axis=1) > 100)[0] + 1, len(roads)]
+    wide = np.concatenate([np.full(b - a, np.hypot(*roads[a:b].T).min() < 3500) for a, b in zip(ends[:-1], ends[1:])])
+    far = np.minimum(cKDTree(roads[wide]).query(at, workers=-1)[0] - 118, cKDTree(roads[~wide]).query(at, workers=-1)[0] - 60)
+    way = far < 14 * one(60, 403)
+    thing, path = camps(x, y, roads)
+    way |= (thing < 62 + 24 * one(70, 404)) | (path < 34 + 10 * one(60, 405))
     yard = cKDTree(land["sites"][:, :2] * 2.5).query(at, workers=-1)[0] + 90 * one(260, 81) + 35 * one(80, 82) < 520
     pad = cKDTree(land["pads"][:, :2] * 2.5).query(at, workers=-1)[0] < 330
     drawn = np.isin(old, OLD["road"])
-    return (way | yard | (drawn & (pad | (far < 150)))) & ~rock
+    return (way | yard | (drawn & (pad | (far < 75)))) & ~rock
 
 
 def lay_out(old, height, foot, look):

@@ -767,6 +767,23 @@ def drifts(run, spots):
     return rise
 
 
+def lying(run, fixed):
+    """The rubble without the pieces that reach out over an edge: their stones hung in the sky."""
+    with np.load(run + "ground.npz") as file:
+        height = file["h"] * GROW
+    step, along, kept = 2 * arena_export.RADIUS / (len(height) - 1) * GROW, np.linspace(-1, 1, 9), []
+    for place in fixed:
+        if place["piece"].startswith("Rubble"):
+            size = np.max(place.get("scale", 1)) * (62 if "Strip" in place["piece"] else 20)
+            spots = np.array(place["at"][:3]) + np.outer(along * size, np.array(place["at"][3:]).reshape(3, 3)[:, 0])
+            row, column = (np.clip((v / step + (len(height) - 1) / 2).round().astype(int), 0, len(height) - 1) for v in (-spots[:, 2], spots[:, 0]))
+            if (spots[:, 1] - height[row, column]).max() > 14:
+                continue
+        kept.append(place)
+    print(len(fixed) - len(kept), "pieces of rubble hung over an edge")
+    return kept
+
+
 def add(name):
     """Changes the giants and dead mechs of a finished pieces.json for Dry Dock's own. Every other map stays as it is."""
     if name != MAP:
@@ -808,6 +825,8 @@ def add(name):
         model(thing.name, {"group": "fixed", **wrecks.describe(thing, GROW)}, meshes)
         names[old], spots[thing.name] = [thing.name], samples(meshes)
     about, old, new = tank_farm()
+    # Two models with one name, and the game clones the first: the shared farm with its gray mech has to go.
+    pieces["models"] = [model for model in pieces["models"] if model["name"] != about["name"]]
     model("DryTankFarm", about, new)
     pieces["models"][-1]["name"] = about["name"]  # the game picks a place by its name
     pieces["models"][-1]["meshes"] += [{"name": m[0], "paint": m[1], "middle": wrecks.middle(m[2])} for m in old]
@@ -818,6 +837,7 @@ def add(name):
             choice = names[place["piece"]]
             seen[place["piece"]] += 1
             place["piece"] = choice[seen[place["piece"]] % len(choice)]
+    pieces["fixed"] = lying(run, pieces["fixed"])
     np.savez_compressed(run + "meshes.npz", **kept)
     with open(run + "pieces.json", "w") as file:
         json.dump(pieces, file, separators=(",", ":"))
