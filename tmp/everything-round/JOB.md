@@ -498,6 +498,31 @@ of section P comes again, without Studio.
      (`Arena` is playing in the SoundGroup Music, silent in the hangar), and the slider Music in the settings turns it down.
 107. **Silent menus:** hover and press ten buttons, open and close shop, settings and awards: no Sound starts (`Sound.Played` under SoundService and the screens).
 
+## R. Dry Dock with the game's code (about 60 minutes), then what section Q has left
+
+Code: this branch with 4bbfb3bd in it. Local files only, no upload, no shared place, no publishing.
+
+**Without Studio, first of all:**
+
+1. `lune run tmp/everything-round/pillar.luau D:\projects\mp-test-place\dry-dock\dry-dock.rbxl ..\dry-dock-2.rbxl` prints `pillar 1` or more.
+2. The two files of the private test game, by section 1 of `tmp-test-game/JOB.md` on `tmp/test-game-2` (322ad430 or newer): `test-hangar.rbxl` from `everything-q-map.rbxl`, `test-drydock.rbxl` from
+   `dry-dock-2.rbxl`. Both sizes. Delete the old two from this morning (you made them). Read back from each file: `Join` in ReplicatedFirst, the arena's Map, and the line of the roof fix. Report these
+   two right away, before any Studio window: Justin publishes them.
+3. `place.luau` of this branch with `dry-dock-2.rbxl` into `dry-dock-test.rbxl`, and with `everything-q-map.rbxl` into a new `everything-q-test.rbxl` with the new countdown.
+
+**In Studio, `dry-dock-test.rbxl`, highest graphics first:**
+
+108. **A whole match on Dry Dock with 15 bots:** the loading screen names Dry Dock and shows its picture. All 32 lifts come up on their places, none into a rock, a hall or a tank. Bots drive, find each
+     other and shoot, and none stands stuck for more than 20 seconds (write down each one's way every 10 seconds). Signs over the ten places. The dome closes. Results, back into the hangar. A second match
+     rolls the ten places anew. `strays.luau` and `loads.luau` once on this file.
+109. **As a player:** drive a small mech, a `huge` and `yardgiant` from three lifts through the arch, the biggest hall, over the salt and up one slope: nobody gets stuck, falls through or hangs in the air.
+     Halls, tanks and small things that only show up in Play stand on the ground. A flyer against the dome and over the cliffs.
+110. **Weak devices:** level 1 from lift 24, camera at (210.5, 175, 1599.7) looking at the arch near (0, 0): the pillar right of the arch is one piece, no sky between foot and head. One picture. Then the
+     iPhone 14 on its side at level 1, one minute of driving. Frame rate for 30 seconds each: level 10 and level 1 in the fight, and beside it The Mechyard the same way.
+
+**Then in `everything-q-test.rbxl`:** 102, 104, the flight of 103 with the boulder at 15557 / 1668, the iPhone and Reduced Motion part of 105, the music part of 106, and whether 86296477342410 (the new
+countdown) loads and is through Roblox's review.
+
 ## Report
 
 After A, after B and after C: what matched, what didn't, each red error with its script and line, what you skipped, and free memory before and in Play. For each thing
