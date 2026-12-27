@@ -7,5 +7,5 @@ As [JOB13.md](JOB13.md), with these differences:
   each, send rays through a small grid of pixels around them with `camera:ViewportPointToRay` and `workspace:Raycast` (the pixel scaled to the real viewport), and write the full name, position and
   size of what they hit to the log, for terrain the position and material. If nothing is hit, list the parts whose position projects within 25 pixels of there and that are between 500 and
   8,000 studs away.
-- **Look for these:** the borders of the ground are frayed, without right-angled steps and without speckle far away. The tank cars in `place` have wheels and frames, and some have left the track. The
+- **Look for these:** the borders of the ground are frayed, without right-angled steps and without speckle far away. `place` now shows the power plant. The
   mechs at the right of `lift16` are painted and stand in sand. In `air` the yards of the places are brown and the roads gray. No dark triangles on rocks.

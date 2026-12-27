@@ -387,7 +387,7 @@ def place_spot(high, steep, was, filled, own, wide, models):
     for _, ex, ey, turned, x, y, site in sorted(found):
         east, north = math.cos(math.radians(turned)), math.sin(math.radians(turned))
         # A player's camera never stands with its nose at a rock.
-        if (np.hypot(*(rocks - (ex, ey)).T) < 62).any():
+        if (np.hypot(*(rocks - (ex, ey)).T) < 74).any():
             continue
         eye, d = scene.ground(ex, ey) + up, math.hypot(x - ex, y - ey)
         share = np.linspace(0, 0.8, 60)
