@@ -399,10 +399,30 @@ file only, the folder out again at the end. Tester kit on, 1920 x 1080.
 82. Every `PACE OFF` line: the rule is new, it measures from the middle of what is left of a mech. Look at the bot at once if a line comes, is it really inside the ground?
 83. `yardgiant` at level 1 in the yard, legs under its feet whole (step 66), and open legs at 500 studs at the highest level.
 
-## P. The one test of everything together (DRAFT, runs only when I say so)
+## P. Arena, hangar, all models and the newest code in one fresh file (about 100 minutes, half of it building)
 
-Starts once the new arena with its maps, the quick crate openings and the sounds are all in. Until then this is only the list of what must not be forgotten. The steps of the maps, the crates and the
-sounds get added when they arrive.
+The dress rehearsal of the save in the shared place: the same steps in the same order, in a local copy. Afterwards the looks 84 to 95. Maps 2 to 8, the quick crate openings and the
+last sounds aren't in yet. They come on top of this file later, so keep it.
+
+Your own window, a local file, script input only. Wait until mouse and keys have been quiet for 3 minutes, unless nobody has used the PC for longer. 20 GB free on C, 17 GB of memory free, at most one other
+Studio window. If the maps' window is open and memory is short, do step 1 and wait for it.
+
+1. **Without Studio.** `git fetch origin tmp/everything-round tmp/arena-place tmp/hangar-place tmp/flying-playtest tmp/cloaks-swap tmp/weak-swap-2`, `git archive` each into a fresh folder. Heads:
+   arena 3f5b17fd or newer, hangar 0ac7e82b, weak swap c25dde98. The map file: `D:\projects\mp-weak-swap-2\base.rbxl`, copied to `everything-p-map.rbxl`, if its arena is still the OLD one around the hangar
+   (`SoloYard.Arena` within 1,000 studs of the hangar's middle). If not, the copy of the game's place that the arena's test drive of tonight started from. Say which one you took and how many models
+   `ServerStorage.PartModels` or `ReplicatedStorage.PartModels` holds.
+2. **In Edit, in the order of the shared place,** each with its seconds and all of its lines, and Studio's memory at the highest point. On a WRONG line: write it down and stop there.
+   - Arena: `ArenaPlace.rbxmx`, `workspace:SetAttribute("MechaArenaCopy", true)`, then `tmp-arena-place/JOB.md` steps 3 to 5, up to `ARENA OK, done`. About 17 minutes.
+   - Hangar: `HangarPlace.rbxmx`, `MechaHangarCopy`, then `MechaHangar` = `build`, then `done`.
+   - Only if they are missing in this file: 54 flying models (`BuildFlyingModels`) and 18 cloaks (`swap.luau`).
+   - Weak swap 2 by its `SWAP.md`: `WEAK ok: 369 of 369 models`, `done.luau`, `PILOT done: 8 of 8 looks`.
+   - `check-ids.luau` (2,697 names now), `loads.luau`, `strays.luau`. Every LOOK line and every line that doesn't load is a finding.
+   - Take the attributes of the jobs away, save as `everything-p-map.rbxl`, take the plugins out of the Plugins folder, close.
+3. `rojo build default.project.json -o ../code.rbxl` in the folder of `tmp/everything-round`, then `lune run tmp/everything-round/place.luau ../everything-p-map.rbxl ../code.rbxl ../everything-p.rbxl`. If lune can't read a map
+   that large, say so and put the code in with the way the arena's drive did it (`clean.luau`).
+   Open `everything-p.rbxl`, highest graphics, pick the device in the emulator before each Play.
+
+**Order of the looks:** PC first (92, 84, 90, 88, 89, 86, 94, 95), then the phones (85, 87, 91, 93). A whole match with bots goes along with 90 and 91.
 
 84. **Far mechs on legs** (finds of section O): `hugegun` (new, `huge` with a cannon and two thrusters) and `yardgiant` at level 1, zoomed out, standing and walking: legs go from the body to the ground
     without gaps, no slits between the boxes of the body. A bot on two legs, one on spider legs and one on four legs at 600 and 1,000 studs, level 1. At the highest level at 500 studs: no dark bar stands
@@ -420,6 +440,12 @@ sounds get added when they arrive.
 91. **Signs over the places of the arena** (once the arena is in): iPhone 14 and Galaxy A06 sideways with three and with six kinds of weapons, and a PC. No sign lies behind the weapons, the score, the
     list of kills or a button, and none within a thumb's width of the crosshair, also while you aim up at a flyer. Turn the view slowly once around: signs go and come without flickering.
 92. **The yard under the new skies** (once the arena is in): first minute after joining and after a match, on the ground and from the hangar's door. Bright, no black shade, stones around the pilot lie on the ground.
+93. **A crate's offers on a small phone** (Galaxy A06 sideways and iPhone 7 upright): shop, CRATES, Rustbox, scroll to the end. GOOD, BETTER and the third name are whole, the green ribbon starts below the name,
+    BEST stands whole in its strip. No purchase window gets opened.
+94. **The arena's last fixes in a fresh build:** from the ground and in the air: loose boulders at most 31 studs high that the biggest mech walks over, no hill behind the stadium that hangs in the air, and the
+    crushed cars as bright as in the arena's pictures. On a sign: also none behind Roblox's own buttons at the top left.
+95. **A mech without legs:** shoot or script all legs off a bot in the arena, and off your own mech. The lowest block that is left lies on the ground, nothing of it is under the ground, and the camera stays above the ground.
+    (The arena's drive saw a bot's PrimaryPart 9 studs under the ground. That alone is fine, because the PrimaryPart is only the middle.)
 
 ## Report
 
