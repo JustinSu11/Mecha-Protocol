@@ -26,6 +26,8 @@ Then stop, **don't save**, keep the window open and report. From step 4 on the p
 
 **Part 3, Dry Dock's place, without a window,** any time while something else runs: `rojo build default.project.json -o code.rbxl` on `tmp/everything` 048e1b7a, then
 `lune run tmp/everything-round/code/map-place.luau <everything-r/dry-dock-3.rbxl> <code.rbxl> "D:/projects/mp-test-place/Dry Dock.rbxl" map` in this folder's branch. It stops if the arena is wrong. Its size in MB.
+**Once more with the newer `map-place.luau`,** which leaves out everything in ServerStorage that no code uses, 140,000 old pieces among them: a match's server has to start fast. Write me its lines
+`taken out` and `has`, the new size, and compare the scripts again.
 Don't publish it: Justin does. The old `test-hangar.rbxl` and `test-drydock.rbxl` aren't needed any more, delete them.
 
 Justin is at the PC: no focus, no mouse, no keys, script input only. If the shared place is already open in a window of theirs, if somebody else is in it, or if less than

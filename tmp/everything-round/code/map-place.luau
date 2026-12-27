@@ -59,6 +59,22 @@ for _, name in { "ArenaPlay", "NewArena" } do
 	end
 end
 
+-- What no code uses only makes the servers of this map start later: the old map copies, the old models and an old dock test. They stay
+-- in the shared place and its versions.
+local USED = { LevelKits = true, MapPieces = true, PilotLooks = true, ScrapyardKit = true }
+local store = map:GetService("ServerStorage")
+local inStore = #store:GetDescendants()
+for _, item in store:GetChildren() do
+	if not USED[item.Name] then
+		print("taken out of ServerStorage:", item.Name, #item:GetDescendants())
+		item:Destroy()
+	end
+end
+print("ServerStorage:", inStore, "before,", #store:GetDescendants(), "now")
+for _, left in store:GetChildren() do
+	print("  has", left.Name, #left:GetDescendants())
+end
+
 -- No switch of a test stays on. The tester kit would give parts away on both sides of a move, so nothing would be measured.
 local world = map:GetService("Workspace")
 for name in world:GetAttributes() do
