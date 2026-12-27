@@ -59,6 +59,13 @@ REPAINT = {"DryMech5Teal": {"ochre": "mark_turquoise", "slate": "bone"}, "DryMec
 # The places with mechs in them, and a strong color for each mech. In the shared places they are gray-green, gray-blue and tan.
 PLACES = {
     "TankFarm": ("tank_farm", "DryTankFarm", 705, ("ochre",)),
+    "PowerPlant": ("power_plant", "DryPowerPlant", 770, ("red",)),
+    "BuildingSite": ("building_site", "DryBuildingSite", 775, ("ochre",)),
+    "Town": ("town", "DryTown", 780, ("orange", "mark_turquoise")),
+    "TrainWreck": ("train_wreck", "DryTrainWreck", 785, ("red",)),
+    "Quarry": ("quarry", "DryQuarry", 790, ("mark_turquoise",)),
+    "ContainerYard": ("container_yard", "DryContainerYard", 795, ("ochre",)),
+    "Antennas": ("antennas", "DryAntennas", 800, ("orange",)),
     "RobotWreck": ("robot_wreck", "DryRobotWreck", 740, ("mark_turquoise", "orange", "ochre", "red", "orange", "bone", "mark_turquoise", "ochre")),
 }
 # The drift: how high it is where it meets the steel and how far it runs out, in studs of the game.
@@ -785,8 +792,10 @@ def lying(run, fixed):
     step, along, kept = 2 * arena_export.RADIUS / (len(height) - 1) * GROW, np.linspace(-1, 1, 9), []
     for place in fixed:
         if place["piece"].startswith("Rubble"):
-            size = np.max(place.get("scale", 1)) * (62 if "Strip" in place["piece"] else 20)
-            spots = np.array(place["at"][:3]) + np.outer(along * size, np.array(place["at"][3:]).reshape(3, 3)[:, 0])
+            size, turned = np.max(place.get("scale", 1)), np.array(place["at"][3:]).reshape(3, 3)
+            # A strip is long, and the other three are round fields.
+            flat = [(a * 62, 0) for a in along] if "Strip" in place["piece"] else [(a * 66, b * 66) for a in along for b in along if a * a + b * b <= 1]
+            spots = np.array(place["at"][:3]) + np.array([turned[:, 0] * a + turned[:, 2] * b for a, b in flat]) * size
             row, column = (np.clip((v / step + (len(height) - 1) / 2).round().astype(int), 0, len(height) - 1) for v in (-spots[:, 2], spots[:, 0]))
             if (spots[:, 1] - height[row, column]).max() > 14:
                 continue

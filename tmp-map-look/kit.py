@@ -622,7 +622,7 @@ def main():
     if MAP == "dry_dock":
         # More haze, so near, middle and far come apart. All skies get this value with the new hangar (draft PR 1253).
         assert "Skies.HAZE = 0.085" in scripts["Skies"]
-        scripts["Skies"] = scripts["Skies"].replace("Skies.HAZE = 0.085", "Skies.HAZE = 0.1")
+        scripts["Skies"] = scripts["Skies"].replace("Skies.HAZE = 0.085", "Skies.HAZE = 0.12")
     scripts |= {"shapes": f"return {{\n{''.join(shapes)}}}\n"}
     scripts |= {file.stem: file.read_text() for file in (RUN / "studio").glob("*.luau")}
     texts = {"list": json.dumps(listed, separators=(",", ":")), "ids": json.dumps(ids, separators=(",", ":"))}

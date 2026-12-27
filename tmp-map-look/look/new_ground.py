@@ -12,6 +12,9 @@ SAND, DRY, SALT, RIM, GRAVEL, ROAD, CLIFF, YARD = range(8)
 # The kinds of arena_export.py that keep their ground: roads, ruts, prints, rock and painted shade.
 OLD = dict(road=(2, 3, 13), rock=(4,), shade=(11, 12))
 CELL = 10
+# The ground of each place, in the order of the sites: antennas, car stacks, town, tank farm, building site, power plant, containers, trains, quarry
+# and robot wreck.
+PLACES = (RIM, YARD, RIM, ROAD, YARD, YARD, ROAD, GRAVEL, GRAVEL, YARD)
 
 
 def spots(shape):
@@ -78,6 +81,10 @@ def worn(old, x, y, rock):
     ends = np.r_[0, np.nonzero(np.linalg.norm(np.diff(roads, axis=0), axis=1) > 100)[0] + 1, len(roads)]
     wide = np.concatenate([np.full(b - a, np.hypot(*roads[a:b].T).min() < 3500) for a, b in zip(ends[:-1], ends[1:])])
     far = np.minimum(cKDTree(roads[wide]).query(at, workers=-1)[0] - 118, cKDTree(roads[~wide]).query(at, workers=-1)[0] - 60)
+    # Four roads ended in the salt around the arch. One now runs through it, and the other two join that.
+    through = [((-100, 1100), (50, -1000)), ((-1250, 450), (-80, 950)), ((1400, -500), (40, -800))]
+    through = np.concatenate([np.linspace(a, b, 200) for a, b in through])
+    far = np.minimum(far, cKDTree(through).query(at, workers=-1)[0] - 95)
     way = far < 14 * one(60, 403)
     thing, path = camps(x, y, roads)
     way |= (thing < 62 + 24 * one(70, 404)) | (path < 34 + 10 * one(60, 405))
@@ -87,9 +94,9 @@ def worn(old, x, y, rock):
     leads = np.concatenate([np.linspace(a, b, max(int(np.linalg.norm(b - a) / 10), 2)) for a, b in zip(pads, ends)])
     way |= cKDTree(leads).query(at, workers=-1)[0] < 62 + 14 * one(60, 406)
     yard = cKDTree(land["sites"][:, :2] * 2.5).query(at, workers=-1)[0] + 90 * one(260, 81) + 35 * one(80, 82) < 520
-    pad = cKDTree(land["pads"][:, :2] * 2.5).query(at, workers=-1)[0] < 330
+    pad = cKDTree(land["pads"][:, :2] * 2.5).query(at, workers=-1)[0] < 235 + 40 * one(110, 407)
     drawn = np.isin(old, OLD["road"])
-    return (way | yard | (drawn & (pad | (far < 75)))) & ~rock, yard & ~rock
+    return (way | yard | pad | (drawn & (far < 75))) & ~rock, yard & ~rock
 
 
 def lay_out(old, height, foot, look):
@@ -119,7 +126,10 @@ def lay_out(old, height, foot, look):
     out = calm_edges(out, rock)
     out[road] = ROAD
     if look.get("yards"):  # a number of its own, which the pictures of the quick tool do not know
-        out[yard] = YARD
+        # From the air the places looked alike. Now a machine hall stands on brown earth, a town on pale dust and a quarry on broken stone.
+        sites = np.load(os.environ.get("ARENAS_OUT", "/home/user/w/build") + "/dry_dock/land.npz")["sites"][:, :2] * 2.5
+        which = np.hypot(x[..., None] - sites[:, 0], y[..., None] - sites[:, 1]).argmin(-1)
+        out[yard] = np.array(PLACES, "u1")[which][yard]
     out[rock] = CLIFF
     return out
 

@@ -218,6 +218,30 @@ def road(k):
     t.h += fine * 0.45 + 0.5 * soft(14, 92)
     for size, seed, share in ((9, 161, 0.10), (3.2, 165, 0.26)):
         t.scatter(size, seed, share, np.mean([col(h) for h in k["rock"]], 0) * 0.5, tall=0.12, shade=0.3, group=60)
+    # Sand that the wind left on it, two pairs of tracks each way with the bars of their treads, and the feet of mechs pressed into it.
+    t.c = lay(t.c, col(k["sand"]) * 0.8, 0.6 * ease(1.1 * soft(70, 95) + 0.35 * fine - 0.1))
+    for a, b, start, sway, seed in ((X, Y, 30, 9, 1), (X, Y, 141, 14, 2), (Y, X, 66, 12, 3), (Y, X, 183, 8, 4)):
+        middle = start + sway * np.sin(2 * np.pi * a / WIDE + seed)
+        kept = ease(0.75 + 0.9 * soft(60, 96 + seed))
+        for side in (-11, 11):
+            off = np.abs((b - middle - side + WIDE / 2) % WIDE - WIDE / 2)
+            rut, rim = np.clip((4.6 - off) / 0.8, 0, 1) * kept, np.clip(1 - np.abs(off - 6.2) / 1.5, 0, 1) * kept
+            bar = np.clip(np.abs(((a / 4 + off * 0.16) % 1) - 0.5) * 6 - 0.9, 0, 1)
+            t.c *= (1 - rut * (0.34 - 0.2 * bar) + 0.2 * rim)[:, None]
+            t.h += rim * 1.2 - rut * (1.9 - 1.0 * bar)
+    dice = np.random.default_rng(97)
+    for n in range(9):
+        x, y, angle = (n % 3 + dice.uniform(0.2, 0.8)) * WIDE / 3, (n // 3 + dice.uniform(0.2, 0.8)) * WIDE / 3, dice.uniform(0, 6.28)
+        u, v = ((X - x + WIDE / 2) % WIDE - WIDE / 2), ((Y - y + WIDE / 2) % WIDE - WIDE / 2)
+        u, v = u * np.cos(angle) + v * np.sin(angle), v * np.cos(angle) - u * np.sin(angle)
+        # A heel and three toes, as wide as the foot of a mech.
+        far = np.hypot(u + 7, v) - 5.5
+        for toe in (-0.7, 0, 0.7):
+            p, q = u * np.cos(toe) + v * np.sin(toe), v * np.cos(toe) - u * np.sin(toe)
+            far = np.minimum(far, np.maximum(np.abs(p - 8) - 7, np.abs(q) - 2.6 + 0.12 * p))
+        foot, rim = np.clip(0.5 - far / 1.2, 0, 1), np.clip(1 - np.abs(far - 1.8) / 1.8, 0, 1)
+        t.c *= (1 - 0.32 * foot + 0.18 * rim)[:, None]
+        t.h += 1.6 * rim - 2.6 * foot
     return t
 
 

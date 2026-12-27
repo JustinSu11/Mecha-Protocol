@@ -8,8 +8,6 @@
 -- Each run ends with a line NEWLOOK OK or NEWLOOK WRONG.
 local AssetService, EncodingService = game:GetService("AssetService"), game:GetService("EncodingService")
 local HERE, SHARED = script.Parent, 125952188173765
--- White all over (FxImages.Glow), so nothing shines.
-local WHITE = "rbxassetid://79931591872664"
 local made: { [string]: { { part: MeshPart, middle: Vector3 } } }, pictures, undo = {}, {}, {}
 local skins: { SurfaceAppearance }, meshes: { EditableMesh } = {}, {}
 -- Points of the view to the side and down, how far a ray goes, squares in one sheet, and studs in one block.
@@ -60,6 +58,18 @@ local function picture(name, size, less: number?): any
 end
 
 -- A mesh part with its middle at the middle of its corners.
+-- White is fully rough. From an uploaded picture some rocks shone like wet clay.
+local function matte()
+	if not pictures.matte then
+		local image = AssetService:CreateEditableImage({ Size = Vector2.new(16, 16) })
+		local all = buffer.create(16 * 16 * 4)
+		buffer.fill(all, 0, 255)
+		image:WritePixelsBuffer(Vector2.zero, Vector2.new(16, 16), all)
+		pictures.matte = image
+	end
+	return Content.fromObject(pictures.matte)
+end
+
 local function shaped(name, size): (MeshPart, Vector3)
 	local from = data(`mesh_{name}`)
 	local corners, faces = buffer.readu32(from, 0), buffer.readu32(from, 4)
@@ -103,7 +113,7 @@ local function shaped(name, size): (MeshPart, Vector3)
 	local skin = Instance.new("SurfaceAppearance")
 	skin.ColorMapContent = picture(`image_{name}`, size)
 	skin.NormalMapContent = picture(`bumps_{name}`, size)
-	skin.RoughnessMap = WHITE
+	skin.RoughnessMapContent = matte()
 	skin.Parent = part
 	return part, middle
 end
@@ -495,7 +505,7 @@ local function sheet(folder, group, grid, plan, light: Vector3)
 	local skin = Instance.new("SurfaceAppearance")
 	skin.ColorMapContent = picture(`tile_{look.tile}`, 1024, group.less)
 	skin.NormalMapContent = picture(`tilebumps_{look.tile}`, 1024, group.less)
-	skin.RoughnessMap = WHITE
+	skin.RoughnessMapContent = matte()
 	skin.AlphaMode = Enum.AlphaMode.TintMask
 	skin.Color = Color3.new(coded(look.color[1] * light.X), coded(look.color[2] * light.Y), coded(look.color[3] * light.Z))
 	skin.Parent = part
@@ -520,7 +530,7 @@ local function cover(plan, light: Vector3): (number, number)
 	local grid = points()
 	raise(grid)
 	soften(grid, 4)
-	soften(grid, 2.5)
+	soften(grid, 8) -- the steps that a slope has in the terrain
 	vote(grid, plan)
 	local groups, list, squares = {}, {}, 0
 	for y = 0, DOWN - 1 do
