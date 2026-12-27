@@ -62,6 +62,8 @@ local NO_CRATE = Vector3.new(16, 11, 12)
 -- On a short screen the camera stands this much farther back and looks down by this angle, in radians. That keeps the
 -- crate above the name of the part.
 local SHORT_BACK, SHORT_DOWN = 1.2, 0.16
+-- On an upright phone it stands this much farther back, or the crate runs over the edges.
+local UPRIGHT_BACK = 1.45
 
 -- How far the crate trembles between two knocks, in studs.
 local TREMBLES = 0.05
@@ -212,7 +214,8 @@ local function run(show: Show): boolean
 	gui.ResetOnSpawn = false
 	local cover = SkipCover.add(gui, Vector2.new(0.5, 1))
 	local heading = SkipCover.plate(cover.button, Vector2.new(0.5, 0), string.upper(show.heading), 24, TOP_PLATE)
-	if camera.ViewportSize.X < camera.ViewportSize.Y then
+	local isUpright = camera.ViewportSize.X < camera.ViewportSize.Y
+	if isUpright then
 		-- Roblox's own buttons reach over the middle of an upright phone, so the heading goes below them.
 		heading.Position += UDim2.fromOffset(0, GuiService.TopbarInset.Height)
 	end
@@ -248,6 +251,8 @@ local function run(show: Show): boolean
 	local away = far + Vector3.yAxis * crateSize.Y * 0.72
 	if isShort then
 		away *= SHORT_BACK
+	elseif isUpright then
+		away *= UPRIGHT_BACK
 	end
 	local view = CFrame.lookAt(middle + away, middle)
 	if isShort then

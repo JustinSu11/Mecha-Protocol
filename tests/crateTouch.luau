@@ -300,6 +300,16 @@ for _, shape in { roblox.Vector2.new(667, 667), roblox.Vector2.new(667, 375), ro
 			during = function()
 				from = from or clock
 				local now = Celebration.clock(times, Celebration.strength(grade), clock - from)
+				if now >= 0.05 and now < times.burst and shape.X < shape.Y then
+					for _, side in { -0.5, 0.5 } do
+						local corner = camera.CFrame:PointToObjectSpace(
+							(prizeTo * CFrame.new(side * size.X, 0, size.Z / 2 - 5)).Position * Vector3.new(1, 0, 1)
+								+ Vector3.yAxis * (1 + size.Y / 2)
+						)
+						local share = math.abs(corner.X / corner.Z) / math.tan(math.rad(35)) * screen.Y / screen.X
+						assert(share < 1, `{id}, {best}: the crate reaches {share} of the way to the edge at {now} s`)
+					end
+				end
 				if now >= times.ends - 0.1 or now < times.burst + 0.05 then
 					return
 				end
