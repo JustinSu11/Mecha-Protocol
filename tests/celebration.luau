@@ -102,10 +102,10 @@ for grade = 1, 12 do
 	-- The name stands next to a bright shape first, and next to the part itself soon after.
 	assert(Celebration.shape(times, times.show) == 1 and Celebration.shape(times, times.show + 0.4) == 0)
 	assert(math.abs(Celebration.rise(times.ends - times.burst) - 1) < 0.02, "the part came to rest")
-	-- 17 studs up for the part, 16 for the view, which starts 4 studs lower. The screen shows about 13 studs above its middle.
+	-- 20 studs up for the part, 19 for the view, which starts 4 studs lower. The screen shows about 13 studs above its middle.
 	for step = 0, 60 do
 		local after = step / 60
-		local ahead = 17 * Celebration.rise(after) + 4 - 16 * Celebration.follow(times, times.burst + after)
+		local ahead = 20 * Celebration.rise(after) + 4 - 19 * Celebration.follow(times, times.burst + after)
 		assert(ahead < 9, "the view keeps up with the part, so it never leaves the top of the screen")
 	end
 	assert(Celebration.dim(grade, times, times.land) == 0, "the hangar is as bright as ever until the crate has landed")
@@ -202,8 +202,9 @@ rb.implementMethod("WorldRoot", "BulkMoveTo", function(_, parts: { any }, poses:
 	assert(#parts == #poses, "each moved part needs its place")
 	for at, part in parts do
 		part.CFrame = poses[at]
-		-- The pad gives way under the crate, so its middle sinks. Its top and everything else stay above the deck, at 20.
-		local lowest = if part.Material == rb.Enum.Material.DiamondPlate then 20 - part.Size.Y / 2 else 19.9
+		-- The pad gives way under the crate, so its middle sinks. Its top stays half a stud above the deck, at 20, or the
+		-- painted circle on the deck covers it, as in a recording. Everything else stays above the deck.
+		local lowest = if part.Material == rb.Enum.Material.DiamondPlate then 20.5 - part.Size.Y / 2 else 19.9
 		assert(poses[at].Position.Y >= lowest, `a {part.Name} sank into the deck`)
 	end
 end)
