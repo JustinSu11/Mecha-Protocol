@@ -417,6 +417,7 @@ Studio window. If the maps' window is open and memory is short, do step 1 and wa
    - Only if they are missing in this file: 54 flying models (`BuildFlyingModels`) and 18 cloaks (`swap.luau`).
    - Weak swap 2 by its `SWAP.md`: `WEAK ok: 369 of 369 models`, `done.luau`, `PILOT done: 8 of 8 looks`.
    - `check-ids.luau` (2,697 names now), `loads.luau`, `strays.luau`. Every LOOK line and every line that doesn't load is a finding.
+   - Write down the file's size in MB after saving: Roblox takes places up to 100 MB, and the shared place gets the same things.
    - Take the attributes of the jobs away, save as `everything-p-map.rbxl`, take the plugins out of the Plugins folder, close.
 3. `rojo build default.project.json -o ../code.rbxl` in the folder of `tmp/everything-round`, then `lune run tmp/everything-round/place.luau ../everything-p-map.rbxl ../code.rbxl ../everything-p.rbxl`. If lune can't read a map
    that large, say so and put the code in with the way the arena's drive did it (`clean.luau`).
