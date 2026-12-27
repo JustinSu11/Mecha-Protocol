@@ -50,18 +50,22 @@ for _, map in Maps.list do
 	end
 end
 
--- A match can only be on a map that has a place, and in its season. A place tells which map it is.
+-- A match can only be on a finished map: The Mechyard, which stands beside the hangar, and those that have a place of
+-- their own by the season they come in. A place tells which map it is.
 do
 	local list = Maps.list :: { any }
 	Maps.list = {
 		{ id = "One", name = "One", season = 1, place = 0 },
 		{ id = "Two", name = "Two", season = 1, place = 22 },
 		{ id = "Three", name = "Three", season = 2, place = 33 },
+		{ id = "Mechyard", name = "The Mechyard", season = 1, place = 0 },
 	} :: any
-	assert(table.concat(Maps.playable(1), " ") == "Two" and table.concat(Maps.playable(2), " ") == "Two Three")
+	assert(table.concat(Maps.playable(1), " ") == "Two Mechyard")
+	assert(table.concat(Maps.playable(2), " ") == "Two Three Mechyard")
 	local at = Maps.at(33)
 	assert(at and at.id == "Three" and Maps.at(44) == nil)
 	assert(Maps.at(0) == nil, "A map without a place is everywhere")
+	assert(Maps.on(33).id == "Three" and Maps.on(44).id == "Mechyard", "The hangar's place has another map beside it")
 	Maps.list = list :: any
 end
 

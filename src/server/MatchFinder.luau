@@ -91,7 +91,7 @@ end
 -- Keeps the squad in the queue, and goes once it has a match.
 local function refresh(squad: number, search: Search)
 	local ticket = search.ticket
-	if not ticket.seen and #playable() > 0 then
+	if not ticket.seen and #playable() > 1 then
 		local seen: { { string } } = {}
 		for index, user in ticket.users do
 			seen[index] = TicketStore.seen(user)
@@ -150,23 +150,19 @@ local function search(players: { Player }): Search
 	}
 end
 
--- The Roblox place of a new match: that of the map its players haven't been on for the longest time. Without a map that
--- has a place, the arena beside the hangar.
+-- The Roblox place of a new match: that of the map its players haven't been on for the longest time. For the map beside
+-- the hangar it is the hangar's.
 local function placeFor(match: MatchMaker.Match): number
-	local ids = playable()
-	if #ids == 0 then
-		return MatchServers.home()
-	end
 	local histories: { { string } } = {}
 	for _, ticket in match.tickets do
 		for _, history in ticket.seen or {} do
 			table.insert(histories, history)
 		end
 	end
-	local map = Maps.get(MapRotation.forMatch(ids, histories, function(count)
+	local map = Maps.get(MapRotation.forMatch(playable(), histories, function(count)
 		return math.random(count)
 	end))
-	return if map then map.place else MatchServers.home()
+	return if map and map.id ~= Maps.HOME then map.place else MatchServers.home()
 end
 
 -- Makes the matches of all servers, if no other server does.

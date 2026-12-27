@@ -309,10 +309,10 @@ The rest is Claude's choice:
 
 *The map*
 
-- Each arena map is a Roblox place of its own, listed in `src/shared/Maps.luau`. A new match gets the map its players haven't been on for the longest time, before anyone moves. Someone who plays alone gets all 8 before one comes back.
+- Each arena map is a Roblox place of its own, listed in `src/shared/Maps.luau`. Only The Mechyard isn't: it stands beside the hangar, so its matches run on servers of the hangar's place. A new match gets the map its players haven't been on for the longest time, before anyone moves. Someone who plays alone gets all 8 before one comes back.
 - The game remembers each player's last 7 maps for a day after their last match, outside their save.
 - Whoever comes late gets the map of the match they join, so for them a map can come back earlier. Getting into a fight fast counts more.
-- While no map has a place yet, all matches run in the arena of the hangar's place. Once some have one, only those are played. If a map's place can't be reached, the match runs on the hangar server, as with every move that fails.
+- A match can only be on a finished map: The Mechyard, and those that have their place. So new maps can come one by one, each in an update of its own. If a map's place can't be reached, the match runs on the hangar server, as with every move that fails.
 - A match runs by the level and bracket of the hangar it was filled from, whatever is set in the map's place. The way back leads to that level's hangar, and FIGHT AGAIN straight to the next map.
 - The loading screen shows the map's name and picture from the moment the squad starts to move.
 
@@ -632,9 +632,9 @@ Slot and lane sizes are starting guesses to check in milestone 1.
 - **What people use has the size of people.** Justin's words on 2026-12-24: "Some of these objects should not be this big compared to a mech". Stairs, doors, railings, windows and cars fit a pilot, and an ordinary tree reaches a mech's knee. The numbers are in [the size table](maps/arena-scale.md).
 - **Only nature and dead giants are bigger than a mech.** Justin on 2026-12-24: "an oil rig and cargoship being larger than the mechs kind of make you question it, if anything, those things should feel like it would be crushed by our mechs". The seven landmarks used to be such things, so all seven were replaced. Real rocks, waves of ice and geysers are the models for the new ones, and a small town or harbor that a mech walked through lies at the foot of each (Claude's choices). Mechs crush those towns like the houses at the wrecks: cabins, tents, pumps and rides are small things too. Rails, fences and light strings stay part of the landmark and aren't solid. The sources are at the top of each file in `models/map/arenas/landmarks/`.
 - **Which map comes.** Every match runs on a server of its own, so the game picks the map its players haven't been on for the longest time. While the same players stay together, all 8 come before one repeats (`src/server/MapRotation.luau`).
-- **Every map is its own place** in the experience, with its ground saved in it. A server would need over two minutes to build that ground. One ground takes about 22 MB, measured with The Mechyard, and a place may have [100 MB](https://create.roblox.com/docs/projects/place-files).
+- **Every map is its own place** in the experience, with its ground saved in it. Only The Mechyard stands beside the hangar. A server would need over two minutes to build that ground. One ground takes about 22 MB, measured with The Mechyard, and a place may have [100 MB](https://create.roblox.com/docs/projects/place-files).
 - **A new map for a season** is a file in `models/map/arenas/specs/`, a landmark in `models/map/arenas/landmarks/`, a set of colors in `looks.py`, and one line in `src/shared/Maps.luau` with the number of the season. [How to make one](../models/map/arenas/README.md).
-- **State:** Justin approved The Mechyard's size on 2026-12-24 and the look of the other seven on 2026-12-25 ("Yeah that works for the maps"). None of the eight is in the published game yet. The seven get uploaded and tried in Studio after The Mechyard.
+- **State:** Justin approved The Mechyard's size on 2026-12-24 and the look of the other seven on 2026-12-25 ("Yeah that works for the maps"). On 2026-12-27 they decided how the maps come out: "Once this map is done we'll get ready for playtesting and we'll launch the other maps in separate updates". That map is Dry Dock. So the playtest has The Mechyard and Dry Dock, and the other six come later, in updates of their own. None of the eight is in the published game yet.
 
 ## First session and bots
 

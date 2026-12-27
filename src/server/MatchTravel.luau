@@ -262,9 +262,8 @@ end
 
 -- For someone whose lift is up in the arena.
 function MatchTravel.landed(player: Player)
-	local map = Maps.at(game.PlaceId)
-	if map then
-		task.spawn(TicketStore.saw, player.UserId, map.id)
+	if MatchServers.isOn() then
+		task.spawn(TicketStore.saw, player.UserId, Maps.on(game.PlaceId).id)
 	end
 	local sentAt = arrived[player]
 	if sentAt then
