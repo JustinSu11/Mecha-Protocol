@@ -1,0 +1,7 @@
+MAPLOOK OK shared build, 20 s
+MAPLOOK OK dry_dock build, 335 s
+NEWLOOK OK on: 1909 pieces of rock, 7607 parts in new colors, 6 s
+MAPLOOK OK dry_dock view hero, 7 s
+NEWLOOK OK ground: 181852 squares in 388 sheets, 16 s
+MAPLOOK OK dry_dock view lift24, 7 s
+NEWLOOK OK ground: 244155 squares in 606 sheets, 20 s
