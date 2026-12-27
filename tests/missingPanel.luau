@@ -48,6 +48,7 @@ local WANTED = 2
 local function open(scrap: number)
 	local bought, earn = 0, function() end
 	local head: any, made: { any } = nil, {}
+	local panel = thing()
 	local remote = {
 		IsA = function()
 			return true
@@ -102,6 +103,9 @@ local function open(scrap: number)
 			scrap = function()
 				return scrap
 			end,
+			panel = function()
+				return panel
+			end,
 			button = function()
 				local new = button()
 				table.insert(made, new)
@@ -147,7 +151,8 @@ local function open(scrap: number)
 	local list = Panel.new(thing(), function(id: string, count: number)
 		owned[id] = count
 	end, function() end)
-	list.arrange({ compact = false, free = { x = 0, y = 0, w = 1280, h = 660 } })
+	local free = { x = 0, y = 0, w = 1280, h = 660 }
+	list.arrange({ compact = false, free = free })
 	list.open()
 	local wheels = {}
 	for _ = 1, WANTED do
@@ -162,6 +167,17 @@ local function open(scrap: number)
 		end,
 		bought = function(): (number, number)
 			return bought, scrap
+		end,
+		-- Opens the part list or the paint panel, or closes them without a name.
+		drawer = function(name: string?)
+			local layout: { [string]: any } = { compact = false, free = free }
+			if name then
+				layout[name] = free
+			end
+			list.arrange(layout)
+		end,
+		isShown = function(): boolean
+			return panel.Visible
 		end,
 		earn = function(more: number)
 			scrap += more
@@ -193,6 +209,18 @@ local rich = open(WANTED * PRICE + 1)
 rich.all.press()
 local bought, left = rich.bought()
 assert(bought == WANTED and left == 1, `GET ALL bought {bought} and left {left} Scrap`)
+
+-- The part list and the paint panel open over the same place. Nothing may lie on top of a part a player wants to click.
+for _, name in { "cards", "paint" } do
+	local list = open(PRICE)
+	assert(list.isShown(), "Nobody sees what a copied build still needs")
+	list.drawer(name)
+	assert(not list.isShown(), `The missing parts lie on top of the {name}`)
+	list.earn(1)
+	assert(not list.isShown(), "More Scrap brings the missing parts back over the part list")
+	list.drawer()
+	assert(list.isShown(), "The missing parts don't come back")
+end
 
 -- One part alone can still be bought when the Scrap doesn't reach for all, and says what is missing when it doesn't reach for one.
 local some = open(PRICE)
