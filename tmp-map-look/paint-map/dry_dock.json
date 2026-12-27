@@ -1,0 +1,77 @@
+{
+ "rock": "#b8685b",
+ "band": "#f0b8a2",
+ "low": "#9c4f4e",
+ "earth": "#cc8a8a",
+ "rubble": "#aa6056",
+ "colors": {
+  "#d2827c": "#b06054",
+  "#be7070": "#96504c",
+  "#dc948c": "#e4a892",
+  "#e0a29e": "#a06767",
+  "#9a6971": "#985f62",
+  "#aa8687": "#b27066"
+ },
+ "ground": {
+  "Sand": {
+   "color": "#985f62",
+   "tile": "calm",
+   "studs": 160
+  },
+  "Ground": {
+   "color": "#91595c",
+   "tile": "calm",
+   "studs": 200
+  },
+  "Mud": {
+   "color": "#76484a",
+   "tile": "rough",
+   "studs": 160
+  },
+  "Salt": {
+   "color": "#a8706e",
+   "tile": "worn",
+   "studs": 160
+  },
+  "Snow": {
+   "color": "#c4a098",
+   "tile": "worn",
+   "studs": 200
+  },
+  "Sandstone": {
+   "color": "#8c5454",
+   "tile": "rough",
+   "studs": 160
+  },
+  "Cobblestone": {
+   "color": "#824c4b",
+   "tile": "rough",
+   "studs": 150
+  },
+  "LeafyGrass": {
+   "color": "#885050",
+   "tile": "rough",
+   "studs": 170
+  },
+  "Rock": {
+   "color": "#b06054",
+   "tile": "cliff",
+   "studs": 240
+  },
+  "Slate": {
+   "color": "#96504c",
+   "tile": "cliff",
+   "studs": 220
+  },
+  "Basalt": {
+   "color": "#a06767",
+   "tile": "worn",
+   "studs": 180
+  },
+  "Limestone": {
+   "color": "#e4a892",
+   "tile": "cliff",
+   "studs": 230
+  }
+ }
+}
