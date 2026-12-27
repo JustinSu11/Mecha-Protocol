@@ -21,7 +21,7 @@ KINDS = {
     "foot": dict(code="#8055ad", rough=0.3),
     "violet": dict(code="#bb87ec", rough=0.3),
     "pink": dict(code="#e5a6f5", rough=0.3),
-    "pale": dict(code="#f1cbff", rough=0.3),
+    "pale": dict(code="#dfbde9", rough=0.3),
     # "bed" is rock of its own color in Roblox too, so it shows no shine.
     "bed": dict(code="#597d72", rough=0.95),
 }
@@ -36,6 +36,20 @@ def mesh(w, kind, points, triangles):
     n = len(all_points)
     all_points.extend(points)
     all_triangles.extend([(n + a, n + b, n + c) for a, b, c in triangles])
+
+
+def striated_face(w, kind, a, b, c, d, phase):
+    """One taper in the plane of a long face. The points inside the face share its edges with the surrounding glass."""
+    # critic/SOURCES.txt, robocraft/rc03.jpg: axial streaks on ice, luma 157 to 142 over 15 px
+    # at y=160 on a 570 x 320 frame. Use the neighboring lilac tint without a second glass layer.
+    middle = 0.48 + 0.28 * math.sin(phase)
+    width = 0.045 + 0.018 * math.cos(phase)
+    low, high = a.lerp(d, 0.08), b.lerp(c, 0.08)
+    left, right = low.lerp(high, middle - width), low.lerp(high, middle + width)
+    tip = low.lerp(high, middle).lerp(d.lerp(c, middle), 0.7 + 0.23 * math.sin(phase * 2))
+    mesh(w, kind, [a, b, c, d, left, right, tip],
+         [(0, 1, 5), (0, 5, 4), (1, 2, 5), (2, 6, 5), (2, 3, 6), (3, 4, 6), (3, 0, 4)])
+    mesh(w, "pink" if kind == "violet" else "violet", [left, right, tip], [(0, 1, 2)])
 
 
 def crystal(w, base, way, long, thick, kinds=LIGHT, cap="chisel", solid=True, snapped=False):
@@ -61,7 +75,9 @@ def crystal(w, base, way, long, thick, kinds=LIGHT, cap="chisel", solid=True, sn
     wide = 1.0 + (step - 0.2) * 0.1
     # The width runs evenly between these places, so each side stays one flat face.
     at_ = lambda t: (t, 0.92 + (wide - 0.92) * t / step)
-    stations = [(0.0, 0.92), at_(0.13), at_(0.27), at_(0.44), (step, wide), (step + 0.006, wide * 0.9)]
+    # Vary growth stages without drawing more random numbers, so the smaller crystals stay in place.
+    offset = 0.04 * math.sin(long + thick) if long > 180 else 0
+    stations = [(0.0, 0.92), at_(0.13 + offset), at_(0.27), at_(0.44 - offset), (step, wide), (step + 0.006, wide * 0.9)]
     if long > 200:
         stations += [(step + 0.09, wide * 0.9), (step + 0.096, wide * 0.82)]
     last = stations[-1][1]
@@ -95,6 +111,9 @@ def crystal(w, base, way, long, thick, kinds=LIGHT, cap="chisel", solid=True, sn
             triangles = [(0, 1, 2)] if (c - d).length < 1e-4 else [(0, 1, 2), (0, 2, 3)]
             if i % 2:  # a face: every other one is a tint lighter
                 kind = kinds[min(4, tone + (i // 2) % 2)]
+                if long > 180 and j == 2 + (i // 2 + int(long)) % 2:
+                    striated_face(w, kind, a, b, c, d, long + i * 1.73)
+                    continue
             else:  # the bright edge, which fades into the dark foot
                 kind = "pale" if tone >= 2 else kinds[tone + 2]
             mesh(w, kind, [a, b, c, d], triangles)

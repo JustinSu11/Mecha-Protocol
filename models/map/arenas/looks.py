@@ -400,6 +400,11 @@ def own_kinds(name):
         return {
             # Patches that stay near the moss, or it looks like camouflage. Only the roads stand out.
             1: ("Ground", mixed(ground, CRUST[name][0], 0.04)),  # also the ragged rim of the dry drifts
+            # Dry fines collect on the two shoulders of the compacted Mud lanes in ways.py. At lift 20
+            # the old Salt (70% road) disappeared into the lane. Keep its edges lighter than the moss.
+            # critic/SOURCES.txt, robocraft/rc08.jpg: path and verge luma 117 and 139 at (206,165)
+            # and (193,165) on a 570 x 320 frame. Keep that dark path but give the dust a teal cast.
+            3: ("Salt", "#82928a"),
             6: ("Basalt", shaded(rock, 1.05)),  # any paler, and the ledges looked like shelves
             # Soil and rubble at the foot of the cliffs, a little darker than the moss.
             9: ("Cobblestone", shaded(mixed(ground, rock, 0.2), 0.94)),
