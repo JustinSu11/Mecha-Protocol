@@ -52,10 +52,10 @@ local function picture(name): string
 	return `rbxassetid://{assert(read("ids")[name], `there is no ID for {name}`)}`
 end
 
-local loaded
--- Everything uploaded, once. Returns the meshes and looks, or what doesn't load or has another size than it should.
 local PILLAR = "dry_dock.BakedNeedlesEye5"
 
+local loaded
+-- Everything uploaded, once. Returns the meshes and looks, or what doesn't load or has another size than it should.
 local function load()
 	if loaded then
 		return loaded, {}
