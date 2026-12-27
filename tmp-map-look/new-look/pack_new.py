@@ -13,7 +13,8 @@ from PIL import Image
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "look"))
-from looks import BASE, hx, lin  # noqa: E402
+from grade import grade  # noqa: E402
+from looks import BASE, enc, hx, lin  # noqa: E402
 from round2 import look2  # noqa: E402
 
 PAGE, GAP, LETTERS = 1024, 4, 190_000
@@ -34,15 +35,19 @@ GROUND = dict(
 )
 # The rocks of the ground, with the color of the look's rock that each has. The picture's own light is about 0.72.
 CLIFFS = dict(Rock=0, Slate=1, Basalt=2, Limestone=2)
-# The terrain under the sheets keeps today's uploaded pictures (their mean, from arenas' Ground*Color.png). Roblox shows color times
-# picture this much lighter than the quick pictures do (12-27, five views).
+# The pictures as Roblox needs them (grade.py), for sunny ground and for rock.
+GRADE = json.loads((HERE / "grade.json").read_text())
+# The terrain under the sheets keeps today's uploaded pictures. The color that the sand needs there comes from the bare terrain of the first try, and
+# the light of a color grows with its square (12-27).
 MEANS = pathlib.Path("/home/user/b/pictures")
 UNDER = dict(Sand="Sand", Ground="Gravel", Mud="Road", Salt="Road", Snow="Crust", Sandstone="Crust")
-SHOWS = np.array([3.4, 1.4, 1.9])
-# The colors of today's rock and sand, which the stones and banks that keep their mesh have.
-TODAY = dict(rock="#d2827c", sand="#8c595f")
-# A part shows its color 1.68 times as light as the quick pictures do (DARKER and LEFT in looks.py of the maps).
-PART = 1 / 1.68
+UNDER_SAND = np.array([0.21, 0.111, 0.12])
+# What today's sand would need as a picture for the look that it has on the terrain: its own material makes it darker.
+TODAY_SAND = np.array([0.127, 0.036, 0.043])
+# The color of today's rock, which the stones that keep their mesh have.
+TODAY = dict(rock="#d2827c")
+# How much light the uploaded picture of rock leaves of a color.
+ROCK_TEXTURE = 0.58
 
 
 def packed(raw):
@@ -69,11 +74,20 @@ def shape(p, n, uv):
     return packed(np.array([len(known), len(faces)], "<u4").tobytes() + known.tobytes() + faces.astype("<u2").tobytes())
 
 
+def graded(picture, which):
+    """In steps of 256 for each channel, because a table is quick."""
+    levels = lin(np.arange(256)[:, None].repeat(3, 1) / 255)
+    table = np.uint8(enc(np.clip(grade(GRADE[which], levels), 0, 1)) * 255 + 0.5)
+    a = np.asarray(picture)
+    return Image.fromarray(np.stack([table[a[..., c], c] for c in range(3)], -1))
+
+
 def pages(job):
     """The planes of a rock on pages of 1,024, the most that an EditableImage can have. Each page is a mesh of its own."""
     name, folder = job
     z = np.load(f"{folder}/{name}.npz")
     both = [Image.open(f"{folder}/{name}{end}.png").convert("RGB") for end in ("", "-normal")]
+    both[0] = graded(both[0], "rock")
     v, n, region = z["v"][z["t"]], z["n"], z["region"]
     uv = z["uv"].astype("f8").copy()
     uv[..., 1] = 1 - uv[..., 1]
@@ -143,8 +157,11 @@ def pages(job):
 
 
 def tile(job):
+    """The cliffs' picture is gray and gets its color from the layers, so it stays as it is."""
     name, folder = job
-    return name, *pair(*(np.asarray(Image.open(f"{folder}/{name}{end}.png").convert("RGB")) for end in ("", "-normal")))
+    color, bumps = (Image.open(f"{folder}/{name}{end}.png").convert("RGB") for end in ("", "-normal"))
+    color = np.asarray(color if name == "cliff" else graded(color, "ground"))
+    return name, *pair(color, np.asarray(bumps)), lin(color / 255).reshape(-1, 3).mean(0)
 
 
 def item(kind, name, children="", source=None, value=None):
@@ -181,22 +198,28 @@ def main(look, rocks, tiles, lists, out):
         cut = ", ".join(f'{{ "{q[0]}", {q[1]} }}' for q in sheets)
         models += f'\t\t{name} = {{ mesh = "{first}", size = {vector(size)}, middle = {vector(middle)}, '
         models += f"names = {{ {parts} }}, pages = {{ {cut} }} }},\n"
-    for name, color, bumps in made:
+    for name, color, bumps, _ in made:
         body += [long(f"tile_{name}", color), long(f"tilebumps_{name}", bumps)]
     pal = [hx(h) for h in k["rock"]]
-    ground = {m: (t, [light] * 3) for m, (t, light) in GROUND.items()}
-    ground |= {m: ("cliff", np.minimum(pal[i] / 0.72, 1)) for m, i in CLIFFS.items()}
-    mean = lambda f: lin(np.asarray(Image.open(f).convert("RGB")) / 255).reshape(-1, 3).mean(0)
+    means = {name: mean for name, _, _, mean in made}
+    ground = {m: (t, np.array([light] * 3)) for m, (t, light) in GROUND.items()}
+    # Closer to each other than on the rocks: the layers of the terrain are cells of 4 studs, and a strong step shows them as blocks.
+    soft = np.mean(pal, 0) + 0.5 * (np.array(pal) - np.mean(pal, 0))
+    ground |= {m: ("cliff", np.minimum(grade(GRADE["rock"], soft[i]) / 0.72, 1)) for m, i in CLIFFS.items()}
+    old = {t: lin(np.asarray(Image.open(MEANS / f"Ground{t}Color.png").convert("RGB")) / 255).reshape(-1, 3).mean(0) for t in ("Sand", "Gravel", "Road", "Crust", "Rock")}
     lines = ""
     for m, (t, c) in ground.items():
-        old = mean(MEANS / f"Ground{UNDER.get(m, 'Rock' if m in CLIFFS else 'Gravel')}Color.png")
-        under = np.minimum(mean(f"{tiles}/{t}.png") * c / (SHOWS * old), 1)
-        lines += f'\t\t{m} = {{ tile = "{t}", color = {three(c)}, under = {three(under)} }},\n'
-    moved = lambda new, old: np.asarray(new) * PART / hx(old)
+        own = means[t] * c
+        # A cliff stands steep and gets less light, on the terrain as well.
+        under = own / means["sand"] * old["Sand"] / old[UNDER.get(m, "Rock" if m in CLIFFS else "Gravel")]
+        under = np.minimum(UNDER_SAND * under**0.5, 1)
+        lines += f'\t\t{m} = {{ tile = "{t}", color = {three(c)}, mean = {three(own)}, under = {three(under)} }},\n'
+    stone = grade(GRADE["rock"], np.mean(pal, 0) * 0.85) / (hx(TODAY["rock"]) * ROCK_TEXTURE)
+    sand = means["sand"] / TODAY_SAND
     plan = "return {\n"
     plan += f"\tstuds = {STUDS},\n"
-    plan += f"\tstone = {three(moved(np.mean(pal, 0) * 0.85, TODAY['rock']))},\n"
-    plan += f"\tsand = {three(moved((hx(k['sand']) + hx(k['sand2'])) / 2, TODAY['sand']))},\n"
+    plan += f"\tstone = {three(stone)},\n"
+    plan += f"\tsand = {three(sand)},\n"
     plan += "\tstones = { Rock = true, Slate = true, Basalt = true, Limestone = true },\n"
     plan += "\tloose = { Sand = true, Ground = true, Mud = true, Salt = true, Cobblestone = true, Sandstone = true },\n"
     plan += f"\tground = {{\n{lines}\t}},\n\tmodels = {{\n{models}\t}},\n}}\n"

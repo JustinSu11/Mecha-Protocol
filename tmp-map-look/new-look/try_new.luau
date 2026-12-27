@@ -5,7 +5,7 @@ local roblox, task = require("@lune/roblox"), require("@lune/task")
 local Vector3, Vector2, CFrame, Color3, Enum = roblox.Vector3, roblox.Vector2, roblox.CFrame, roblox.Color3, roblox.Enum
 
 local pack = roblox.deserializeModel(fs.readFile(process.args[1]))[1]
-local source = string.gsub(pack.Main.Source, "ACROSS, DOWN, FAR, MOST, BLOCK = 640, 360", "ACROSS, DOWN, FAR, MOST, BLOCK = 96, 54")
+local source = string.gsub(pack.Main.Source, "ACROSS, DOWN, FAR, MOST, BLOCK = 800, 450", "ACROSS, DOWN, FAR, MOST, BLOCK = 96, 54")
 local plan = luau.load(pack.Plan.Source, { environment = { Vector3 = Vector3 } })()
 
 local function thing(class, values)
@@ -114,6 +114,10 @@ local assets = {
 				return add()
 			end,
 			AddUV = add,
+			AddColor = function(_, c)
+				assert(c.R >= 0 and c.R <= 1 and c.G == c.G, `color {c}`)
+				return add()
+			end,
 			AddTriangle = function()
 				f += 1
 				faces += 1
@@ -122,6 +126,7 @@ local assets = {
 			end,
 			SetFaceNormals = function() end,
 			SetFaceUVs = function() end,
+			SetFaceColors = function() end,
 			Destroy = function() end,
 		}
 	end,
@@ -182,6 +187,9 @@ workspace.CurrentCamera = {
 }
 workspace.Raycast = function(_, from, way, params)
 	assert(#params.FilterDescendantsInstances == 1)
+	if params.FilterType == Enum.RaycastFilterType.Exclude then
+		return nil
+	end
 	if way.Y >= -1 then
 		return nil
 	end

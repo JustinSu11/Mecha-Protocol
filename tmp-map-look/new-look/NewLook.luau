@@ -13,7 +13,7 @@ local WHITE = "rbxassetid://79931591872664"
 local made: { [string]: { { part: MeshPart, middle: Vector3 } } }, pictures, undo = {}, {}, {}
 local skins: { SurfaceAppearance }, meshes: { EditableMesh } = {}, {}
 -- Points of the view to the side and down, how far a ray goes, squares in one sheet, and studs in one block.
-local ACROSS, DOWN, FAR, MOST, BLOCK = 640, 360, 9000, 4900, 1000
+local ACROSS, DOWN, FAR, MOST, BLOCK = 800, 450, 9000, 4900, 1000
 local RING = {
 	{ 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 }, { 0.7, 0.7 }, { -0.7, 0.7 }, { 0.7, -0.7 }, { -0.7, -0.7 },
 	{ 0.5, 0 }, { -0.5, 0 }, { 0, 0.5 }, { 0, -0.5 },
@@ -182,21 +182,37 @@ local function points(): { { any } }
 	local camera, params = workspace.CurrentCamera, RaycastParams.new()
 	params.FilterType, params.IgnoreWater = Enum.RaycastFilterType.Include, true
 	params.FilterDescendantsInstances = { workspace.Terrain }
+	local others = RaycastParams.new()
+	others.FilterType, others.IgnoreWater = Enum.RaycastFilterType.Exclude, true
+	others.FilterDescendantsInstances = { workspace.Terrain }
 	local view, grid = camera.ViewportSize, table.create(DOWN + 1)
 	for y = 0, DOWN do
 		local row = table.create(ACROSS + 1)
 		for x = 0, ACROSS do
 			local ray = camera:ViewportPointToRay(x / ACROSS * view.X, y / DOWN * view.Y)
 			local hit = workspace:Raycast(ray.Origin, ray.Direction * FAR, params)
-			row[x] = if hit
-				then {
-					at = hit.Position - ray.Direction * math.max(0.3, hit.Distance * 0.0016),
-					far = hit.Distance,
-					normal = hit.Normal,
-					smooth = hit.Normal,
-					name = hit.Material.Name,
-				}
-				else false
+			if not hit then
+				row[x] = false
+				continue
+			end
+			-- The sheet lies about half a stud over the ground, more far away. A look along the ground needs a longer step to the camera for that.
+			local along = math.max(-ray.Direction.Unit:Dot(hit.Normal), 0.04)
+			local lift = math.min((0.4 + hit.Distance * 0.0005) / along, 0.5 + hit.Distance * 0.012)
+			-- What lies on the ground, such as a platform, stays in front of the sheet.
+			local on = workspace:Raycast(ray.Origin, ray.Direction.Unit * hit.Distance, others)
+			if on and hit.Distance - on.Distance < lift * 2 then
+				lift = math.min(lift, math.max((hit.Distance - on.Distance) / 2, 0.02))
+			end
+			row[x] = {
+				at = hit.Position,
+				up = hit.Position - ray.Direction.Unit * lift,
+				far = hit.Distance,
+				normal = hit.Normal,
+				smooth = hit.Normal,
+				name = hit.Material.Name,
+				x = x,
+				y = y,
+			}
 		end
 		grid[y] = row
 		if y % 10 == 0 then
@@ -259,12 +275,42 @@ local function wander(grid, x, y): string
 	return if other and (other.at - p).Magnitude < 20 then other.name else here.name
 end
 
-local function sheet(folder, group, look, studs, light: Vector3)
+-- How dark the picture gets at this corner, so that a light material fades into the dark one beside it instead of ending in a line.
+local function faded(grid, plan, x, y, name): Color3
+	local here, own = grid[y][x], plan.ground[name].mean
+	local across, down = steps(grid, x, y, 7)
+	local sum, count = Vector3.zero, 0
+	for _, way in RING do
+		local row = grid[y + math.round(way[2] * down)]
+		local other = row and row[x + math.round(way[1] * across)]
+		if other and (other.at - here.at).Magnitude < 25 and plan.ground[other.name] then
+			local mean = plan.ground[other.name].mean
+			sum += Vector3.new(
+				math.min(mean[1] / own[1], 1),
+				math.min(mean[2] / own[2], 1),
+				math.min(mean[3] / own[3], 1)
+			)
+			count += 1
+		end
+	end
+	-- At the border half of the neighbors are the other material, so twice the difference reaches its color.
+	local by = if count > 0 then Vector3.one - (Vector3.one - sum / count) * 1.8 else Vector3.one
+	return Color3.new(coded(math.max(by.X, 0.05)), coded(math.max(by.Y, 0.05)), coded(math.max(by.Z, 0.05)))
+end
+
+local function sheet(folder, group, grid, plan, light: Vector3)
+	local look, studs = plan.ground[group.name], plan.studs
 	local mesh = AssetService:CreateEditableMesh()
 	table.insert(meshes, mesh)
-	local middle = group.corners[1][1].at
 	local known: { [any]: { number } } = {}
+	-- Studio draws the mesh around its own zero, so the corners have to lie around the middle of the sheet.
 	local low, high = Vector3.one * math.huge, Vector3.one * -math.huge
+	for _, four in group.corners do
+		for _, it in four do
+			low, high = low:Min(it.up), high:Max(it.up)
+		end
+	end
+	local middle = (low + high) / 2
 	local function corner(it): { number }
 		local ids = known[it]
 		if not ids then
@@ -273,9 +319,13 @@ local function sheet(folder, group, look, studs, light: Vector3)
 				then Vector2.new(p.X, p.Z)
 				elseif group.axis == 1 then Vector2.new(p.Z, -p.Y)
 				else Vector2.new(p.X, -p.Y)
-			ids = { mesh:AddVertex(p - middle), mesh:AddNormal(it.smooth), mesh:AddUV(uv / studs) }
+			ids = {
+				mesh:AddVertex(it.up - middle),
+				mesh:AddNormal(it.smooth),
+				mesh:AddUV(uv / studs),
+				mesh:AddColor(faded(grid, plan, it.x, it.y, group.name), 1),
+			}
 			known[it] = ids
-			low, high = low:Min(p), high:Max(p)
 		end
 		return ids
 	end
@@ -285,6 +335,7 @@ local function sheet(folder, group, look, studs, light: Vector3)
 			local face = mesh:AddTriangle(a[1], b[1], c[1])
 			mesh:SetFaceNormals(face, { a[2], b[2], c[2] })
 			mesh:SetFaceUVs(face, { a[3], b[3], c[3] })
+			mesh:SetFaceColors(face, { a[4], b[4], c[4] })
 		end
 	end
 	local part = AssetService:CreateMeshPartAsync(Content.fromObject(mesh), {
@@ -295,11 +346,12 @@ local function sheet(folder, group, look, studs, light: Vector3)
 	part.Anchored, part.CastShadow = true, false
 	part.CanCollide, part.CanQuery, part.CanTouch = false, false, false
 	part.Material, part.Color = Enum.Material.Plastic, Color3.new(1, 1, 1)
-	part.Position = (low + high) / 2
+	part.Position = middle
 	local skin = Instance.new("SurfaceAppearance")
 	skin.ColorMapContent = picture(`tile_{look.tile}`, 1024)
 	skin.NormalMapContent = picture(`tilebumps_{look.tile}`, 1024)
 	skin.RoughnessMap = WHITE
+	skin.AlphaMode = Enum.AlphaMode.TintMask
 	skin.Color = Color3.new(coded(look.color[1] * light.X), coded(look.color[2] * light.Y), coded(look.color[3] * light.Z))
 	skin.Parent = part
 	part.Parent = folder
@@ -364,7 +416,7 @@ local function cover(plan, light: Vector3): (number, number)
 	local folder = Instance.new("Folder")
 	folder.Name = "NewGround"
 	for _, group in list do
-		sheet(folder, group, plan.ground[group.name], plan.studs, light)
+		sheet(folder, group, grid, plan, light)
 		task.wait()
 	end
 	folder.Parent = workspace

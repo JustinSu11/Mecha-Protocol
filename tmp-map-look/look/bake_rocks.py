@@ -25,6 +25,22 @@ def about(name, tables):
     return size, -99 * size if name.startswith("CliffBlock") else DEEP.get(name, 8) * size
 
 
+def layers(name, low, high, seed):
+    """How far up in the endless layers of rock_paint() a rock stands. Without this, all rocks stood on the same pale foot, and a random
+    row of three equal layers made one band of 130 studs."""
+    rng = np.random.default_rng(seed)
+    ends = np.cumsum(rng.choice([9, 13, 18, 26, 38, 52], 400, p=[0.16, 0.2, 0.22, 0.2, 0.14, 0.08])) - 900.0
+    tone = rng.integers(0, 3, 401)
+    pick, best = np.random.default_rng(sum(map(ord, name))), (1e9, 0)
+    for off in pick.uniform(-600, 6500, 600):
+        t = tone[np.searchsorted(ends, np.arange(low, high, 1.0) + off)]
+        run = np.diff(np.r_[0, np.nonzero(np.diff(t))[0] + 1, len(t)]).max()
+        foot = (t[: max(len(t) // 5, 1)] == 2).mean()
+        miss = foot + 3 * abs((t == 2).mean() - 0.28) + max(run - 45, 0) / 30
+        best = min(best, (miss, off))
+    return best[1]
+
+
 def corners(v, t):
     """The normal of each corner: soft over the rock, hard at its real edges."""
     face = np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]])
@@ -139,8 +155,10 @@ def one(job):
     ones = np.ones(len(p), "f4")
     sand = hx(k["sand"]) * (1 + 0.06 * vnoise(p, 34, 34, 34, 3) + 0.05 * vnoise(p, 5, 5, 5, 4))[:, None]
 
+    up = np.array([0, 0, layers(name, v[:, 2].min(), v[:, 2].max(), k.get("seed", 4))], "f4")
+
     def at(p):
-        return rock_paint(k, p, f, nn, sand.copy(), np.maximum(p[:, 2] - floor, 0), np.zeros(len(p), "f4"), ones)
+        return rock_paint(k, p + up, f, nn, sand.copy(), np.maximum(p[:, 2] - floor, 0), np.zeros(len(p), "f4"), ones)
 
     color, high = at(p)
     step = max(texel, 0.5)
