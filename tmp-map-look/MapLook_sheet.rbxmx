@@ -74,22 +74,31 @@ end
 local function sheet(folder, group)
 	local mesh = AssetService:CreateEditableMesh()
 	local number, middle = 0, group.corners[1][1].at
-	for _, four in group.corners do
-		local ids, normals, uvs = {}, {}, {}
-		for index, corner in four do
-			ids[index] = mesh:AddVertex(corner.at - middle)
-			normals[index] = mesh:AddNormal(corner.smooth or corner.normal)
-			local p, studs = corner.at, group.studs
+	-- Neighboring squares share their corners: with four of its own for each, a sheet had too many normals for Roblox.
+	local known: { [any]: { number } } = {}
+	local function corner(it): { number }
+		local ids = known[it]
+		if not ids then
+			local p = it.at
 			local uv = if group.axis == 2
 				then Vector2.new(p.X, p.Z)
 				elseif group.axis == 1 then Vector2.new(p.Z, -p.Y)
 				else Vector2.new(p.X, -p.Y)
-			uvs[index] = mesh:AddUV(uv / studs)
+			ids = {
+				mesh:AddVertex(p - middle),
+				mesh:AddNormal(it.smooth or it.normal),
+				mesh:AddUV(uv / group.studs),
+			}
+			known[it] = ids
 		end
+		return ids
+	end
+	for _, four in group.corners do
 		for _, three in { { 1, 2, 3 }, { 1, 3, 4 } } do
-			local face = mesh:AddTriangle(ids[three[1]], ids[three[2]], ids[three[3]])
-			mesh:SetFaceNormals(face, { normals[three[1]], normals[three[2]], normals[three[3]] })
-			mesh:SetFaceUVs(face, { uvs[three[1]], uvs[three[2]], uvs[three[3]] })
+			local a, b, c = corner(four[three[1]]), corner(four[three[2]]), corner(four[three[3]])
+			local face = mesh:AddTriangle(a[1], b[1], c[1])
+			mesh:SetFaceNormals(face, { a[2], b[2], c[2] })
+			mesh:SetFaceUVs(face, { a[3], b[3], c[3] })
 			number += 1
 		end
 	end

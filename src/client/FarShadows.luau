@@ -88,7 +88,7 @@ local function lay(patch: Patch, size: Vector3, middle: Vector3, params: Raycast
 	if not patch.part then
 		patch.part, patch.picture = made(folder)
 	end
-	local part = assert(patch.part)
+	local part = assert(patch.part, "a far shadow has no part")
 	part.Size = Vector3.new(wide, long, 0.1)
 	part.CFrame = Footprint.frame(at, up, along)
 	patch.above = math.max((middle - hit.Position).Y - size.Y / 2, 0)
