@@ -22,18 +22,21 @@ CratePrize.WIDE, CratePrize.HIGH = 16, 9
 local STARTS, GROWS = 0.35, 0.3
 -- How far it draws back and slams forward, in studs, and how much longer and brighter the rays are at that moment.
 local PUNCH, FLARE = 3.4, 0.6
--- It leans toward the player and starts turned to the side, in radians, so its shape is easy to read.
-local LEANS, TURNED = 0.16, 0.6
+-- How many more glows light up behind it then.
+local SURGE = 3
+-- It leans toward the player, in radians. It slams into place this far before its broadest side, and slowly turns past it.
+local LEANS, BEFORE = 0.16, 0.25
 -- Phones and players who want less motion get this share of the rays.
 local LIGHT_SHARE = 0.5
 -- The rays: how long, how wide at their end, how bright, and how fast they turn, in radians a second.
-local RAY_LONG, RAY_WIDE, RAY_BRIGHT, RAY_TURNS = 19, 5.5, 0.65, 0.35
+-- Only about the inner half of each can be seen, and the part covers the start of it.
+local RAY_LONG, RAY_WIDE, RAY_BRIGHT, RAY_TURNS = 34, 7, 0.8, 0.35
 local SPARKLE = "rbxasset://textures/particles/sparkles_main.dds"
 local WHITE = Color3.new(1, 1, 1)
 
 export type Prize = { update: (now: number) -> (), destroy: () -> () }
 
--- `from` is the place inside the crate and `to` the place above it, both looking at the player. `room` is how wide the
+-- `from` is the place inside the crate and `to` the place above it, both looking away from the player. `room` is how wide the
 -- screen is there, in studs, and `lightShare` comes from `Celebration.lightShare`.
 function CratePrize.build(
 	id: string,
@@ -57,7 +60,10 @@ function CratePrize.build(
 	block.Parent = model
 	model.PrimaryPart = block
 	local size = model:GetExtentsSize()
-	local fits = math.min(math.min(CratePrize.WIDE, room) / math.max(size.X, size.Z), CratePrize.HIGH / size.Y)
+	-- How far to turn it, so that it looks the widest, and how wide it is then. A long gun shows its side that way, and a
+	-- plate its face.
+	local broadest, wide = math.atan2(size.Z, size.X), Vector2.new(size.X, size.Z).Magnitude
+	local fits = math.min(math.min(CratePrize.WIDE, room) / wide, CratePrize.HIGH / size.Y)
 	-- Its own effects count toward its size, so they come after measuring.
 	local _ = ShowpiecePlayer.dress(block, isLight) or PartAuras.dress(block, isLight)
 	model:ScaleTo(fits)
@@ -94,7 +100,7 @@ function CratePrize.build(
 		beam.FaceCamera = true
 		beam.Segments = 1
 		beam.Width0, beam.Width1 = RAY_WIDE, 0.8
-		beam.Color = ColorSequence.new(color)
+		beam.Color = ColorSequence.new(color, pale)
 		-- Light that only adds up can't be seen in front of the hangar's white walls.
 		beam.LightEmission = 0.5
 		beam.LightInfluence = 0
@@ -164,7 +170,7 @@ function CratePrize.build(
 			place += to:VectorToWorldSpace(Vector3.new(0, 0, PUNCH * Celebration.punch(times, now)))
 			model:ScaleTo(fits * (STARTS + (1 - STARTS) * math.min(since / GROWS, 1)))
 		end
-		local turn = TURNED + (if isStill then 0 else Celebration.spin(times, now))
+		local turn = broadest - BEFORE + (if isStill then 0 else Celebration.spin(times, now))
 		block.CFrame = CFrame.new(place) * to.Rotation * CFrame.Angles(LEANS, 0, 0) * CFrame.Angles(0, turn, 0)
 		middle.Position = place
 
@@ -192,7 +198,14 @@ function CratePrize.build(
 		if now >= times.show and not hasShown then
 			hasShown = true
 			local tint = { color.R * 255, color.G * 255, color.B * 255 }
-			Bursts.show(Celebration.shine(grade, tint), CFrame.new(place) * to.Rotation, 1, nil)
+			-- It looks at the player.
+			Bursts.show(
+				Celebration.shine(grade, tint),
+				CFrame.new(place) * to.Rotation * CFrame.Angles(0, math.pi, 0),
+				1,
+				nil
+			)
+			halo:Emit(SURGE)
 		end
 	end
 	local function destroy()
