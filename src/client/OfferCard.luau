@@ -127,7 +127,6 @@ function OfferCard.create(parent: Instance, order: number): Offer
 	local name = ShopUi.label(face, "", 20, ShopUi.fonts.title)
 	name.TextXAlignment = Enum.TextXAlignment.Center
 	name.TextWrapped = false
-	name.Size = UDim2.fromScale(1, NAME_HIGH)
 	name.ZIndex = 3
 	ShopUi.outline(name)
 
@@ -182,11 +181,11 @@ function OfferCard.create(parent: Instance, order: number): Offer
 	-- How many letters the longest small line has.
 	local longest = 0
 	local rows, isPlated = 1, false
+	local isDeal = false
 	local function fit()
 		local size = TvScale.size(button)
 		name.TextSize = Ui.text(math.max(math.floor(math.min(size.X * 0.15, size.Y * 0.12)), 12))
 		-- A long name gets smaller before it touches the edges, and sooner beside a ribbon, which covers its end.
-		local isDeal = sticker.Visible and sticker.Rotation ~= 0
 		local isBelow = isDeal and OfferFit.isRibbonBelow(size.X, ShopUi.RIBBON)
 		local share = if isDeal and not isBelow then BESIDE_RIBBON else NAME_WIDTH
 		local fitting = math.max(size.X * share / math.max(TextPx.capitals(name.Text, 1), 1), 11)
@@ -217,7 +216,19 @@ function OfferCard.create(parent: Instance, order: number): Offer
 		ribbon.Size = UDim2.new(1, 0, 0, strip)
 		local under = if ribbon.Visible then strip else 0
 		name.Position = UDim2.new(0, 0, NAME_TOP, under)
-		corner.Position = UDim2.new(0, 0, if isBelow then NAME_TOP + NAME_HIGH else 0, under)
+		-- A small card's name needs a higher line than its share.
+		local line = math.max(math.ceil(size.Y * NAME_HIGH), name.TextSize)
+		name.Size = UDim2.new(1, 0, 0, line)
+		local start = if isBelow then math.ceil(size.Y * NAME_TOP) + line else 0
+		corner.Position = UDim2.fromOffset(0, under + start)
+		if isDeal then
+			-- Counted with the strip of the best offer on every card, so the offers of a row get the same tag.
+			if isBelow and not OfferFit.hasRibbonRoom(size.Y * (1 - FOOT) - strip - start, ShopUi.RIBBON) then
+				ShopUi.flatDealTag(sticker)
+			else
+				ShopUi.dealTag(sticker)
+			end
+		end
 	end
 	button:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
 	name:GetPropertyChangedSignal("Text"):Connect(fit)
@@ -297,9 +308,9 @@ function OfferCard.create(parent: Instance, order: number): Offer
 		end,
 		setSticker = function(first: string?, second: string?)
 			sticker.Visible = second ~= nil
-			if second and first == SAVE then
+			isDeal = second ~= nil and first == SAVE
+			if second and isDeal then
 				sticker.Text = `-{second}`
-				ShopUi.dealTag(sticker)
 			elseif second then
 				sticker.Text = `{first or ""} {second}`
 				ShopUi.countTag(sticker)
