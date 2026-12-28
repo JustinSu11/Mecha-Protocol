@@ -65,4 +65,16 @@ for file in sorted((out / "client").rglob("*.luau")):
         first = text.index("\n") + 1 if text.startswith("--!") else 0
         text = text[:first] + head + text[first:]
     file.write_text(text)
+
+
+def patch(file, old, new):
+    text = (out / file).read_text()
+    assert text.count(old) == 1, f"{file} has this {text.count(old)} times: {old}"
+    (out / file).write_text(text.replace(old, new))
+
+
+# The test walks the mech, and nobody can hurt it.
+patch("client/Pilot.luau", "MechDrive.step(mech, direction, seconds, aimed,", "MechDrive.step(mech, _G.FrameLog.way(direction), seconds, _G.FrameLog.way(aimed),")
+head = "function MechHealth.mayHurt(attacker: Model, victim: Model): boolean\n"
+patch("server/MechHealth.luau", head, head + '\tif game:GetService("Players"):GetPlayerByUserId(tonumber(victim.Name) or 0) then\n\t\treturn false\n\tend\n')
 print(count, "places timed")

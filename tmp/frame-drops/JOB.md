@@ -1,20 +1,14 @@
 # What makes the frames drop? One Play in a test copy, about 15 minutes
 
-Never in the shared place, and never while Justin plays. Nothing else may run on the PC. Take the newest local copy that has the hangar, the first arena and the live code (dev 7b81f940), as a new file.
+It plays by itself and prints tables. Never touch the shared place, never publish, upload or save to Roblox.
 
-1. `python tmp/frame-drops/instrument.py <checkout of 7b81f940>/src <new folder>/src`, copy `default.project.json` next to it, and sync that folder into the copy with Rojo. It times every client script by module. The game plays the same.
-2. Play, highest graphics. Run each line below for 40 seconds with `workspace:SetAttribute("FrameLogRun", "<name>")` on the CLIENT. Each prints one table that starts with `FRAMELOG`. Keep all of them.
+**Before you open anything:** no `RobloxPlayerBeta` process is running, and mouse and keyboard were quiet for 3 minutes (GetLastInputInfo). If not, look again every 3 minutes for at most 30 minutes, then stop and say so. If Justin starts to use the PC during the run, close the test and say so.
 
-| Name | What the player does |
-| --- | --- |
-| dock still | on foot in the own dock, camera still |
-| dock turn | the same, camera turning slowly |
-| arena still | in a match with bots, mech stands |
-| arena walk 1 | the mech walks straight ahead the whole time (W held) |
-| arena walk 2 | the same, after `workspace:SetAttribute("FrameLogOff", "GroundCover")` |
-| arena walk 3 | the same, after `FrameLogOff` = `GroundCover,SmallThings` |
-| arena walk 4 | the same, with `FrameLogOff` = `` again |
-| arena fight | near other mechs, shooting |
+1. In a new folder outside the repo, such as `D:/projects/mp-test-place/frame-drops`: `git archive` of `30a0e257` (branch `fix/camera-release-offer-tags`) into `live`, and of `origin/tmp/frame-drops` into `tool`. Don't switch branches in the repo itself.
+2. `python tool/tmp/frame-drops/instrument.py live/src out/src`, copy `live/default.project.json` into `out`, `rojo build out/default.project.json -o code.rbxl`, then `lune run tool/tmp/frame-drops/place.luau D:/projects/mp-test-place/everything-r/test-hangar.rbxl code.rbxl frames.rbxl`. If that map file is gone, take the newest one there that has the hangar and the first arena.
+3. Open `frames.rbxl` in one Studio window (Studio MCP `open_place`), nothing else running. Play, window in front, highest graphics. Leave mouse and keyboard alone, other windows and builds too.
+4. Wait about 2 minutes for `FRAMELOG hangar done, press FIGHT`. Press FIGHT, and don't touch the mech: it walks by itself once the match is on, and nobody can hurt it. If the first fight's guide comes up instead of a match, skip it and press FIGHT again.
+5. Wait for `FRAMELOG all done`, about 4 minutes after the match began.
+6. Stop, close without keeping the file, delete the folder of step 1.
 
-3. If a table's long frames have no module that is much higher than in the others, the time is not in our scripts: look at `came` and `went` (pieces of the map that load and unload), `gpu` and `render`, and take a MicroProfiler dump of 128 frames right after a long one (Ctrl+F6, Ctrl+P, Dump).
-4. Send back all tables, any red error, and nothing else. Close the copy without saving, and delete it and the new folder.
+**Send back:** every line of every `FRAMELOG` table as it is, every red error with its text, and the size of the window. No reading of your own needed. If a script error of the tool stops it, fix it once in the copy and say what you changed.

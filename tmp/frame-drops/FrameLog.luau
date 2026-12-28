@@ -1,10 +1,9 @@
--- Times the client's scripts by module, for a test copy. In Play, on the client:
---   workspace:SetAttribute("FrameLogOff", "GroundCover,SmallThings")  leaves those out from now on
---   workspace:SetAttribute("FrameLogRun", "walk 1")                   measures 40 seconds under that name and prints a table
+-- Times the client's scripts by module, for a test copy, and plays the test by itself: 60 seconds in the hangar, then, once
+-- somebody pressed FIGHT, five runs in the match in which it walks the mech. Each run prints a table that starts with FRAMELOG.
 local RunService = game:GetService("RunService")
 local Stats = game:GetService("Stats")
 local FrameLog = {}
-local LONG, SECONDS, SHOWN = 22, 40, 9
+local LONG, SHOWN = 22, 9
 local frame, off = 0, {}
 local now: { [string]: number } = {}
 local resumed: { [thread]: { at: number, frame: number } } = {}
@@ -119,6 +118,92 @@ local function report(name: string, frames: { Frame })
 	print(table.concat(lines, "\n"))
 end
 
+-- Where the test walks the mech, or nothing while the keys count.
+local walks: Vector3? = nil
+function FrameLog.way(own: Vector3): Vector3
+	return walks or own
+end
+
+local function measure(name: string, seconds: number, without: string)
+	table.clear(off)
+	for _, module in string.split(without, ",") do
+		off[module] = true
+	end
+	-- What was half done when it was switched is over by then.
+	task.wait(3)
+	run = { name = name, ends = os.clock() + seconds, frames = {} }
+	while run do
+		task.wait(0.2)
+	end
+end
+
+-- Walks from corner to corner of a ring around the arena's middle, and on to the next one where something is in the way.
+local function walk(mech: Model, middle: Vector3)
+	local corner, best, since = 0, math.huge, os.clock()
+	while mech.Parent and mech.PrimaryPart do
+		local at = (mech.PrimaryPart :: BasePart).Position
+		local goal = middle + CFrame.Angles(0, math.rad(75 * corner), 0) * Vector3.new(0, 0, 4500)
+		local away = Vector3.new(goal.X - at.X, 0, goal.Z - at.Z)
+		if away.Magnitude < best - 40 then
+			best, since = away.Magnitude, os.clock()
+		elseif away.Magnitude < 300 or os.clock() - since > 3 then
+			corner, best, since = corner + 1, math.huge, os.clock()
+		end
+		walks = away.Unit
+		task.wait(0.2)
+	end
+	walks = nil
+end
+
+local function drive()
+	local player = game:GetService("Players").LocalPlayer
+	while not player.Character or player.PlayerGui:FindFirstChild("Loading") do
+		task.wait(1)
+	end
+	task.wait(25)
+	measure("hangar", 40, "")
+	measure("hangar without YardScreens", 20, "YardScreens")
+	measure("hangar again", 1, "")
+	print("FRAMELOG hangar done, press FIGHT")
+	local mechs = workspace:WaitForChild("Mechs")
+	local mech: Model? = nil
+	while not mech do
+		task.wait(0.5)
+		local own = mechs:FindFirstChild(tostring(player.UserId))
+		local root = own and own:IsA("Model") and own.PrimaryPart
+		if own and root and own:GetAttribute("InMatch") == true and own:GetAttribute("Armed") == true and not root.Anchored then
+			mech = own :: Model
+		end
+	end
+	task.wait(5)
+	local yard = workspace:FindFirstChild("SoloYard")
+	local arena = yard and yard:FindFirstChild("Arena")
+	local marked = arena and arena:GetAttribute("Middle")
+	local own = mech :: Model
+	local middle = if typeof(marked) == "Vector3" then marked else (own.PrimaryPart :: BasePart).Position
+	measure("arena, stands", 20, "")
+	task.spawn(walk, own, middle)
+	local from = (own.PrimaryPart :: BasePart).Position
+	for _, one in {
+		{ "arena, walks", "" },
+		{ "arena, walks without GroundCover", "GroundCover" },
+		{ "arena, walks without GroundCover and SmallThings", "GroundCover,SmallThings" },
+		{ "arena, walks again", "" },
+	} do
+		if not own.Parent or not own.PrimaryPart then
+			print("FRAMELOG the mech is gone")
+			break
+		end
+		from = own.PrimaryPart.Position
+		measure(one[1], 30, one[2])
+		if own.PrimaryPart then
+			print("FRAMELOG that was", math.round((own.PrimaryPart.Position - from).Magnitude), "studs as the crow flies")
+		end
+	end
+	table.clear(off)
+	print("FRAMELOG all done")
+end
+
 if RunService:IsClient() then
 	workspace.DescendantAdded:Connect(function()
 		came += 1
@@ -126,21 +211,9 @@ if RunService:IsClient() then
 	workspace.DescendantRemoving:Connect(function()
 		went += 1
 	end)
-	workspace:GetAttributeChangedSignal("FrameLogOff"):Connect(function()
-		table.clear(off)
-		for _, name in string.split(tostring(workspace:GetAttribute("FrameLogOff") or ""), ",") do
-			off[name] = true
-		end
-	end)
-	workspace:GetAttributeChangedSignal("FrameLogRun"):Connect(function()
-		local name = workspace:GetAttribute("FrameLogRun")
-		if name then
-			run = { name = tostring(name), ends = os.clock() + SECONDS, frames = {} }
-		end
-	end)
 	-- The first step of a frame, so what the last one did is in by now.
 	local last = os.clock()
-	RunService:BindToRenderStep("FrameLog", -1000, function()
+	RunService:BindToRenderStep("FrameLog", 0, function()
 		local at = os.clock()
 		local ms = (at - last) * 1000
 		last = at
@@ -163,5 +236,6 @@ if RunService:IsClient() then
 		now, came, went = {}, 0, 0
 		frame += 1
 	end)
+	task.spawn(drive)
 end
 return FrameLog
