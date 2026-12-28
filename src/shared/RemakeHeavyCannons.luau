@@ -31,7 +31,7 @@ ground.air = {
 }
 ground.lamps = { { at = { 7.5, 0, LAVA }, color = "core", reach = 14, bright = 3, beats = true, to = "Right" } }
 
--- Cataclysm Cannon: green light stands behind the fuel rods, motes rise from them, and the loose blocks of lead around the reactor
+-- Meltdown Cannon: green light stands behind the fuel rods, motes rise from them, and the loose blocks of lead around the reactor
 -- drift along the gun and rock a little.
 local CORE = 5.5
 local doom = scene(

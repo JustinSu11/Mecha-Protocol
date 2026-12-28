@@ -43,6 +43,11 @@ function UiText.colored(text: string, hex: string): string
 	return `<font color="#{hex}">{text}</font>`
 end
 
+-- The letter that stands for a name in a picture's place. A letter can be several bytes, as in a Chinese display name.
+function UiText.initial(name: string): string
+	return string.upper(string.match(name, utf8.charpattern) or "")
+end
+
 -- How much of a goal is done, from 0 to 1, for a bar. A goal of nothing counts as done.
 function UiText.share(done: number, goal: number): number
 	if goal <= 0 then

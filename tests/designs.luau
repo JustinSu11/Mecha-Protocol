@@ -82,9 +82,7 @@ for first, more in Designs.list do
 		assert(Parts.first[id] == first and Parts.jobs[id] == Parts.jobs[first], `{id} lost its type`)
 		local part, original = Parts.list[id], Parts.list[first] :: any
 		for stat, value in part :: any do
-			-- Justin approved a hover pad on 2026-12-22 that joins with its side. Only a design that says so may do that.
-			local isOwnMount = stat == "mount" and number > 1 and more[number - 1].mount == value
-			assert(stat == "name" or isOwnMount or original[stat] == value, `{id} has another {stat} than {first}`)
+			assert(stat == "name" or original[stat] == value, `{id} has another {stat} than {first}`)
 		end
 		for stat in original do
 			assert((part :: any)[stat] ~= nil, `{id} has no {stat}`)

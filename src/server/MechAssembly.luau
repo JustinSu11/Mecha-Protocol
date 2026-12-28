@@ -51,15 +51,21 @@ function MechAssembly.setStats(mech: Model, stats: MechStats.Stats)
 	mech:SetAttribute("TurnRate", stats.turnRate)
 	mech:SetAttribute("Steer", stats.steer)
 	mech:SetAttribute("CanCrouch", stats.crouch)
-	mech:SetAttribute("Push", toVector(stats.push))
+	mech:SetAttribute("PushAhead", stats.push.ahead)
+	mech:SetAttribute("PushBack", stats.push.back)
+	mech:SetAttribute("PushLeft", stats.push.left)
+	mech:SetAttribute("PushRight", stats.push.right)
 	mech:SetAttribute("Spin", stats.spin)
 	mech:SetAttribute("Jump", stats.jump)
 	mech:SetAttribute("Fly", stats.fly)
+	mech:SetAttribute("AirSpeed", stats.airSpeed)
+	mech:SetAttribute("Glides", stats.glides)
 	mech:SetAttribute("Float", stats.float)
 	local skate = stats.skate
 	mech:SetAttribute("SkateSpeed", if skate then skate.speed else 0)
 	mech:SetAttribute("SkateHold", if skate then skate.hold else 0)
 	mech:SetAttribute("SkateClimb", if skate then skate.climb else 0)
+	mech:SetAttribute("Size", stats.size)
 	mech:SetAttribute("Height", stats.height)
 	mech:SetAttribute("HoverGap", stats.hoverGap)
 	mech:SetAttribute("FeetLow", toVector(stats.feetLow))
@@ -406,7 +412,8 @@ function MechAssembly.create(build: BuildRules.Build, ground: CFrame): Model
 	end
 	MechAssembly.join(mech, build, cubes)
 	local low, high = MechLayout.bounds(build, spots)
-	mech:PivotTo(ground * CFrame.new(-(low.x + high.x) / 2, stats.height + 2, -(low.z + high.z) / 2))
+	-- Right on the ground: mechs in docks and on lifts are anchored, so nothing would let them drop the last bit.
+	mech:PivotTo(ground * CFrame.new(-(low.x + high.x) / 2, stats.height, -(low.z + high.z) / 2))
 	return mech
 end
 

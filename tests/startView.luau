@@ -21,15 +21,33 @@ end
 
 local front = StartView.DIRECTIONS // 2
 assert(StartView.pick(function()
-	return 5
+	return 0.6
 end) == 0, "Doesn't start behind the player though every view is just as clear")
 assert(StartView.pick(function(step)
-	return if step == front then 9 elseif step == 0 then 0 else 4
+	return if step == front then 1 elseif step == 0 then 0 else 0.4
 end) == front, "Looks through a gap in the frame though the view from the front is clear")
 assert(StartView.pick(function(step)
-	return if step == 1 then 1 else 0
+	return if step == 1 then 0.1 else 0
 end) == 1, "Doesn't take the only direction that shows the player")
 assert(StartView.pick(function()
 	return 0
 end) == nil, "Picks a direction the player can't be seen from")
+
+-- From straight behind, the menu at the left edge covered the BUILD sign of the desk in the first Studio try on
+-- 2026-12-24. So the view turned by 20 degrees to the desk comes first, unless something stands in the way there.
+local degrees = 360 / StartView.DIRECTIONS
+assert(math.abs(StartView.toDesk(true) * degrees - 20) < 0.01, "Doesn't turn 20 degrees to a desk on the left")
+assert(math.abs(StartView.toDesk(false) * degrees + 20) < 0.01, "Doesn't turn 20 degrees to a desk on the right")
+local desk = StartView.toDesk(true)
+assert(StartView.pick(function()
+	return 1
+end, desk) == desk, "Doesn't turn to the desk though every view is just as clear")
+-- In the second Studio try an arm of the rig stood at the edge of that view, before one of the nine spots around the
+-- player that are looked at. Straight behind was all clear, so it won, and the menu covered the sign again.
+assert(StartView.pick(function(step)
+	return if step == desk then 8 / 9 else 1
+end, desk) == desk, "Doesn't turn to the desk because of an arm at the edge of the view")
+assert(StartView.pick(function(step)
+	return if step == desk then 0.5 else 1
+end, desk) == 0, "Turns to the desk though half of the view is blocked there")
 print("startView: ok")

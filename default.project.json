@@ -2,6 +2,18 @@
   "name": "Mecha-Protocol",
   "tree": {
     "$className": "DataModel",
+    "ReplicatedFirst": {
+      "Join": {
+        "$path": "src/first",
+        "GameConfig": { "$path": "src/shared/GameConfig.luau" },
+        "Loading": { "$path": "src/shared/Loading.luau" },
+        "LoadingWords": { "$path": "src/shared/LoadingWords.luau" },
+        "ScreenColors": { "$path": "src/shared/ScreenColors.luau" },
+        "TextPx": { "$path": "src/shared/TextPx.luau" },
+        "TvFit": { "$path": "src/shared/TvFit.luau" },
+        "UiImages": { "$path": "src/client/UiImages.luau" }
+      }
+    },
     "ReplicatedStorage": {
       "Shared": { "$path": "src/shared" }
     },

@@ -1,5 +1,7 @@
 --!strict
 -- When a gun may fire again. Times are in seconds.
+local Parts = require("./Parts")
+
 local Reload = {}
 
 -- A held trigger reaches the server about 10 times a second. A gun that became ready this recently was only waiting
@@ -25,22 +27,13 @@ end
 -- seconds ago. A gun goes on for `still` seconds after a shot, so they may have sped up first and then slowed down.
 function Reload.turning(speed: number, sinceTurned: number, sinceShot: number, still: number): number
 	local silent = math.clamp(sinceShot - still, 0, sinceTurned)
-	-- Guns of one kind take turns, as in Robocraft, instead of firing all at once. When the trigger goes down, the ready ones
-	-- line up: the `turn`-th of `count` guns of that kind waits this many seconds of a `length` second reload.
-	function Reload.turn(turn: number, count: number, length: number): number
-		return (turn - 1) * length / count
-	end
-
-	-- As in Robocraft, guns of one kind stop adding fire past this many: more of them only spread the same shots out, and
-	-- are spares for the ones that get shot off.
-	Reload.MOST_USEFUL = 4
-
-	-- How many times as long each of `count` guns of one kind reloads, so together they fire no faster than MOST_USEFUL.
-	function Reload.crowd(count: number): number
-		return math.max(1, count / Reload.MOST_USEFUL)
-	end
-
 	return Reload.wind(Reload.wind(speed, true, sinceTurned - silent), false, silent)
+end
+
+-- How much of the time between two shots of a gun is its charge. A missile launcher only locks once, when the trigger goes
+-- down, and that isn't part of it.
+function Reload.charge(gun: Parts.Gun): number
+	return if gun.fly then 0 else gun.charge or 0
 end
 
 -- How long a gun reloads, without its charge. `rate` is from Reload.spin, and 1 for every other gun.
@@ -61,13 +54,16 @@ function Reload.turn(turn: number, count: number, length: number): number
 	return (turn - 1) * length / count
 end
 
--- As in Robocraft, guns of one kind stop adding fire past this many: more of them only spread the same shots out, and
--- are spares for the ones that get shot off.
-Reload.MOST_USEFUL = 4
+-- What share of the fire of a full set `count` guns of one kind have. As in Robocraft, the first gun counts most, each one
+-- up to `full` adds the same again, and past that they only spread the same shots out and are spares for the ones that
+-- get shot off.
+function Reload.share(count: number, gun: Parts.Gun): number
+	return gun.alone + (1 - gun.alone) * math.min((count - 1) / (gun.full - 1), 1)
+end
 
--- How many times as long each of `count` guns of one kind reloads, so together they fire no faster than MOST_USEFUL.
-function Reload.crowd(count: number): number
-	return math.max(1, count / Reload.MOST_USEFUL)
+-- How many times as long each of `count` guns of one kind reloads as one that is alone.
+function Reload.crowd(count: number, gun: Parts.Gun): number
+	return count * gun.alone / Reload.share(count, gun)
 end
 
 return Reload

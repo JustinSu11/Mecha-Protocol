@@ -1,5 +1,5 @@
 -- Building with fingers and leaving again. Tried on a phone in Studio on 2026-12-24: after a drag that ended over a button
--- of the screen, no tap did anything any more. Runs the real src/client/Builder.luau with stand-ins for Roblox and for
+-- of the screen, no tap did anything any more. FIGHT on the builder's bar is tried here too. Runs the real src/client/Builder.luau with stand-ins for Roblox and for
 -- the builder's stage and screen.
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
@@ -42,12 +42,16 @@ local touches = thing({
 	GetFocusedTextBox = function() end,
 })
 local pointer: (string, any, any) -> any = function() end
+local keys: (string, any, any) -> any = function() end
+local queued: boolean? = nil
 local services: { [string]: any } = {
 	UserInputService = touches,
 	ContextActionService = thing({
 		BindActionAtPriority = function(_, name: string, run)
 			if name == "BuilderPointer" then
 				pointer = run
+			elseif name == "BuilderKeys" then
+				keys = run
 			end
 		end,
 	}),
@@ -59,7 +63,9 @@ local services: { [string]: any } = {
 	Players = {
 		LocalPlayer = thing({
 			UserId = 7,
-			GetAttribute = function() end,
+			GetAttribute = function(_, name: string)
+				return if name == "Queued" then queued else nil
+			end,
 			WaitForChild = function() end,
 		}),
 	},
@@ -82,21 +88,41 @@ local stage = thing({
 })
 local calls: any = {}
 local question, answers = "", {}
+local hint = ""
 local screen = thing({
+	hint = function(text: string)
+		hint = text
+	end,
 	covers = function()
 		return false
 	end,
 	asking = function()
 		return false
 	end,
-	confirm = function(text: string, choices: { { text: string } })
+	confirm = function(text: string, choices: { { text: string, run: () -> () } })
 		question, answers = text, {}
 		for _, choice in choices do
-			answers[choice.text] = true
+			answers[choice.text] = choice.run
 		end
 	end,
 })
+-- What the server was asked for, in order: saves and presses of FIGHT.
+local asked: { string } = {}
+local refusal: string? = nil
+-- How often the camera was turned to the pilot and their mech.
+local turned = 0
 local clientModules: { [string]: any } = {
+	StartView = {
+		clear = function()
+			turned += 1
+		end,
+	},
+	FightQueue = {
+		ask = function(join: boolean): (boolean, string?)
+			table.insert(asked, if join then "queue" else "leave")
+			return refusal == nil, refusal
+		end,
+	},
 	BuilderStage = {
 		new = function()
 			return stage
@@ -162,6 +188,8 @@ local shared = named(function(name)
 	return if name == "PadBuild" then PadBuild else (require :: any)(`../src/shared/{name}`)
 end)
 
+-- Whether what the builder starts beside itself runs, and not only the loops of its opening.
+local isSpawning = false
 local cube = { id = "JunkCube", cell = { x = 0, y = 0, z = 0 }, face = 1, turn = 0 }
 local docked: any = { cube }
 local Builder = luau.load(fs.readFile("src/client/Builder.luau"), {
@@ -178,6 +206,9 @@ local Builder = luau.load(fs.readFile("src/client/Builder.luau"), {
 										return true
 									end,
 									InvokeServer = function()
+										if child == "SaveBuild" then
+											table.insert(asked, "save")
+										end
 										return {}, docked, {}
 									end,
 								}
@@ -209,7 +240,11 @@ local Builder = luau.load(fs.readFile("src/client/Builder.luau"), {
 			defer = function(run)
 				run()
 			end,
-			spawn = function() end,
+			spawn = function(run)
+				if isSpawning then
+					run()
+				end
+			end,
 		},
 	},
 })()
@@ -260,9 +295,45 @@ touches.TouchPinch:Fire({}, 1.2, 0, Enum.UserInputState.Change)
 side = { x = 0, y = 0, z = -1 }
 assert(adds(), "no tap works after a pinch without an end")
 
+-- FIGHT works in the builder too (docs/DESIGN.md, "The FIGHT button"), by its button and by Enter. In Studio on 2026-12-24
+-- there was no button, and Enter did nothing. The mech that fights is the one on the screen, so it is saved first.
+isSpawning = true
+calls.fight()
+assert(#asked == 0, "a map without a yard queues players from the builder")
+Builder.showClock("No match starting yet", { isQueued = false })
+calls.fight()
+assert(table.concat(asked, " ") == "save queue", `FIGHT with changes to save asked for: {table.concat(asked, " ")}`)
+assert(string.find(hint, "queued", 1, true), `nobody hears that it worked: {hint}`)
+queued = true
+Builder.showClock("Starts in 0:12", { isQueued = true, clock = "0:12" })
+local enter = { KeyCode = Enum.KeyCode.Return }
+keys("", Enum.UserInputState.Begin, enter)
+keys("", Enum.UserInputState.End, enter)
+assert(table.concat(asked, " ") == "save queue leave", `Enter while queued asked for: {table.concat(asked, " ")}`)
+queued = nil
+refusal = "Take parts off: 2,000 Power at most"
+keys("", Enum.UserInputState.Begin, enter)
+assert(asked[4] == "queue" and hint == refusal, `nobody hears why they can't queue: {hint}`)
+-- Enter in the search box ends the typing and nothing else.
+touches.GetFocusedTextBox = function()
+	return {}
+end
+keys("", Enum.UserInputState.Begin, enter)
+assert(#asked == 4, "Enter in the search box queues the player")
+touches.GetFocusedTextBox = function() end
+isSpawning = false
+side = { x = 0, y = -1, z = 0 }
+assert(adds(), "no tap works after FIGHT")
+
 -- Leaving with a mech that can't be saved says what is missing, and doesn't offer to save it.
 calls.exit()
 assert(string.find(question, "movement part", 1, true), "nobody hears why the mech can't be saved: " .. question)
 assert(not answers["SAVE AND LEAVE"], "saving is offered for a mech that can't be saved")
 assert(answers["KEEP BUILDING"] and answers["LEAVE WITHOUT SAVING"], "a player can't stay or leave")
-print("ok: taps work after every drag, and an unfinished mech says so on the way out")
+
+-- Back in the hangar the view kept the builder's direction, and a new player saw a wall instead of their first new gun (in
+-- Studio on 2026-12-25).
+isSpawning = true
+answers["LEAVE WITHOUT SAVING"]()
+assert(turned == 1, "the camera isn't turned to the pilot and the mech after the builder")
+print("ok: taps work after every drag, FIGHT queues from the builder, and an unfinished mech says so on the way out")

@@ -253,6 +253,53 @@ function Damage.hit(state: State, index: number, amount: number, blast: Blast?):
 	}
 end
 
+-- Like `hit`, but when the part breaks, what is left of the damage goes on into the parts that were joined to it, the
+-- closest to where the hit landed first, and into at most `further` more parts. So a hole grows from the part that was
+-- hit and never jumps a gap.
+function Damage.carry(state: State, index: number, amount: number, further: number, blast: Blast?): Result
+	-- Without one, every part that breaks would search the whole mech again.
+	local shared: Blast = blast or { whole = false }
+	local total = Damage.hit(state, index, amount, shared)
+	local from = state.spots[index].position
+	local broken = { index }
+	local broke = #total.lost > 0
+	for _ = 1, further do
+		local left = amount - total.dealt
+		if not broke or total.exploded or left <= 0 then
+			break
+		end
+		local next, nearest = nil, math.huge
+		for _, gone in broken do
+			for _, other in state.links[gone] do
+				if state.attached[other] then
+					local at = state.spots[other].position
+					local far = (at.x - from.x) ^ 2 + (at.y - from.y) ^ 2 + (at.z - from.z) ^ 2
+					if far < nearest or (far == nearest and next and other < next) then
+						next, nearest = other, far
+					end
+				end
+			end
+		end
+		if not next then
+			break
+		end
+		local result = Damage.hit(state, next, left, shared)
+		broke = #result.lost > 0
+		table.insert(broken, next)
+		table.move(result.lost, 1, #result.lost, #total.lost + 1, total.lost)
+		total.exploded = result.exploded
+		total.dealt += result.dealt
+	end
+	return total
+end
+
+-- Whether a hit like `carry` would make the mech explode, without doing it.
+function Damage.isLethal(state: State, index: number, amount: number, further: number): boolean
+	local copy = table.clone(state)
+	copy.health, copy.attached = table.clone(state.health), table.clone(state.attached)
+	return Damage.carry(copy, index, amount, further).exploded
+end
+
 -- What a railgun shot still carries after a hit that `dealt` of its `amount`: a part that broke lets the rest go on,
 -- and a shield stops the whole shot.
 function Damage.pierces(amount: number, dealt: number, soaked: number): number

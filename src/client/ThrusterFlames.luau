@@ -1,5 +1,5 @@
 --!strict
--- Thrusters burn while their pilot holds the boost key: a flame out of the back of every thruster, on every screen.
+-- Thrusters burn while they push their mech: a flame out of the back of each one that fires, on every screen.
 -- Built from Roblox's own particle pictures, so it needs no uploads. Looks only.
 -- The layers follow the eight in AGENTS.md. Contact is left out on purpose: a thruster is usually far off the ground,
 -- and looking for the ground under every one each frame costs more than it shows.
@@ -214,7 +214,8 @@ function ThrusterFlames.start()
 	Nearby.animate(function(mech)
 		-- A cloak hides the flames from other players.
 		local isHidden = mech:GetAttribute("Cloaked") == true and mech.Name ~= own
-		local pushes = mech:GetAttribute("Thrusting") == true and not isHidden
+		local thrusting = mech:GetAttribute("Thrusting")
+		local pushes = if typeof(thrusting) == "Vector3" and not isHidden then thrusting else Vector3.zero
 		local lifts = mech:GetAttribute("Lifting") == true and not isHidden
 		local root = mech.PrimaryPart
 		for _, block in WorkingParts.of(mech) do
@@ -223,8 +224,8 @@ function ThrusterFlames.start()
 				continue
 			end
 			-- A flyer holds its height without the thrusters that push it along.
-			local isLift = root ~= nil and root.CFrame:VectorToObjectSpace(block.CFrame.LookVector).Y > 0.5
-			local on = if isLift then lifts else pushes
+			local way = if root then root.CFrame:VectorToObjectSpace(block.CFrame.LookVector) else Vector3.zero
+			local on = if way.Y > 0.5 then lifts else way:Dot(pushes) > 0.5
 			local nozzle = flames[block]
 			if nozzle and nozzle.Parent == nil then
 				nozzle = nil

@@ -3,10 +3,14 @@
 local Damage = require("./Damage")
 local Grades = require("./Grades")
 local Flak = require("./Flak")
+local Pace = require("./Pace")
 local Parts = require("./Parts")
 local Passives = require("./Passives")
+local Reload = require("./Reload")
+local Saw = require("./Saw")
 local Sets = require("./Sets")
 local Styles = require("./Styles")
+local UiText = require("./UiText")
 
 local PartInfo = {}
 
@@ -25,10 +29,8 @@ local JOB_NAMES: { [string]: string } = {
 	Fist = "Punching arm",
 }
 
--- Shows at most one decimal, and none on a whole number.
-function PartInfo.number(value: number): string
-	return string.format("%g", math.round(value * 10) / 10)
-end
+-- Shows at most one decimal, and none on a whole number: 48.5, and 1,044 from a thousand up as everywhere else.
+PartInfo.number = UiText.stat
 
 local show = PartInfo.number
 
@@ -51,7 +53,7 @@ function PartInfo.lines(id: string): { string }
 	local part = Parts.list[id]
 	local style = Styles.of(Parts.jobs[id], part.grade)
 	local block = Parts.block[id]
-	local title = if block then `{block} body block` else `{Grades.names[part.grade]}-Grade {KINDS[part.kind]}`
+	local title = if block then `{block} body block` else `{Grades.shown[part.grade]}-Grade {KINDS[part.kind]}`
 	-- The plain style needs no words.
 	local lines = { if style.pays then `{title}, {style.name} style` else title }
 	local set = Sets.of[id]
@@ -73,7 +75,7 @@ function PartInfo.lines(id: string): { string }
 	if style.pays then
 		table.insert(lines, `- {style.pays}`)
 	end
-	table.insert(lines, `Power {part.power}, health {part.health}, weight {show(part.weight)}`)
+	table.insert(lines, `Power {show(part.power)}, health {show(part.health)}, weight {show(part.weight)}`)
 	if part.counts then
 		table.insert(lines, `Counts as {part.counts} parts toward the part limit`)
 	end
@@ -88,10 +90,10 @@ function PartInfo.lines(id: string): { string }
 		table.insert(lines, `Can switch to skating: speed {show(skate.speed)}, {show(skate.hold * 100)}% of the grip`)
 	end
 	if part.jump then
-		table.insert(lines, `Boost jumps up to {show(part.jump)} studs high`)
+		table.insert(lines, `Jumps up to {show(part.jump)} studs high`)
 	end
 	if part.float then
-		table.insert(lines, `Hold boost in the air to hover for {show(part.float)} s`)
+		table.insert(lines, `Hold jump in the air to hover for {show(part.float)} s`)
 	end
 	if part.firm then
 		table.insert(lines, `Pushed around {show(100 - 100 / part.firm)}% less`)
@@ -102,26 +104,35 @@ function PartInfo.lines(id: string): { string }
 	if part.shares then
 		table.insert(lines, "Keeps the mech at full speed until more than half of these legs are lost")
 	end
-	if part.hover then
-		table.insert(lines, "Glides over the ground, so the mech drifts and spins freely")
+	if part.lifts and part.carry then
+		table.insert(lines, `Lifts {show(part.carry)} weight. Hold jump to fly, at {show(part.speed or 0)} speed`)
+		if Parts.jobs[id] == "Wing" then
+			table.insert(lines, "Flies where you look, if wings do half the lifting or more")
+		end
 	end
 	local ability = part.ability
 	if ability then
-		table.insert(
-			lines,
-			if ability.name == "Blink"
-				then `Its ability jumps the mech {show(ability.far)} studs the way it faces`
-				else `Its ability jams the weapons of enemies within {show(ability.far)} studs for {show(
-					ability.lasts or 0
-				)} s`
-		)
+		if ability.name == "Cloak" then
+			table.insert(lines, `Hides the mech for {show(ability.lasts or 0)} s with full weapon energy`)
+			table.insert(lines, "Ends when it attacks or takes damage")
+			table.insert(lines, `Others see it shimmer within {show(ability.far)} studs`)
+		else
+			table.insert(
+				lines,
+				if ability.name == "Blink"
+					then `Its ability jumps the mech {show(ability.far)} studs the way it faces`
+					else `Its ability jams the weapons of enemies within {show(ability.far)} studs for {show(
+						ability.lasts or 0
+					)} s`
+			)
+		end
 		table.insert(lines, `Works again after {show(ability.wait)} s. A mech can carry one ability part`)
 	end
 	local gun = part.gun
 	if gun then
 		local what = if gun.punch then "Punches for" elseif gun.mend then "Repairs a squadmate by" else "Shoots for"
 		-- Machine guns need the second decimal: 0.15 s would read as 0.2.
-		local every = string.format("%g", math.round((gun.cooldown + (gun.charge or 0)) * 100) / 100)
+		local every = string.format("%g", math.round((gun.cooldown + Reload.charge(gun)) * 100) / 100)
 		local each = if gun.pellets then `{gun.pellets} pellets of {show(gun.damage)}` else show(gun.damage)
 		table.insert(lines, `{what} {each} {if gun.mend then "health" else "damage"} every {every} s`)
 		table.insert(lines, `Reaches {show(gun.range)} studs`)
@@ -133,7 +144,10 @@ function PartInfo.lines(id: string): { string }
 		end
 		if gun.flak then
 			table.insert(lines, `Bursts over {show(gun.flak)} studs near a mech that is off the ground`)
-			table.insert(lines, `Deals {show(Flak.GROUND_SHARE * 100)}% to a mech on the ground`)
+			table.insert(
+				lines,
+				`Each burst in a row hits harder, up to {show(Flak.boost(Flak.STACK_MOST))} times as hard`
+			)
 		end
 		if gun.splash then
 			table.insert(lines, `Bursts over {show(gun.splash)} studs, weaker toward the edge`)
@@ -142,17 +156,27 @@ function PartInfo.lines(id: string): { string }
 			table.insert(lines, `Drops from above {show(gun.lob)} s after firing, over cover`)
 		end
 		if gun.charge then
-			table.insert(lines, `Charges for {show(gun.charge)} s before each shot`)
+			table.insert(
+				lines,
+				`{if gun.fly then "Locks" else "Charges"} for {show(gun.charge)} s before {if gun.fly
+					then "it fires"
+					else "each shot"}`
+			)
 		end
 	end
+	if part.cut then
+		-- More blades take turns, so each of them cuts less often.
+		local often = string.format("%.1f", 1 / Saw.every(1))
+		table.insert(lines, `Cuts for {show(part.cut)} damage {often} times a second while it touches an enemy`)
+	end
 	if part.impact then
-		table.insert(lines, `Ramming deals {show(part.impact)} damage for each stud per second of speed`)
+		table.insert(lines, `Ramming deals {show(part.impact / Pace)} damage for each stud per second of speed`)
 	end
 	if part.thrust then
 		table.insert(lines, `Pushes the mech the way it points with {show(part.thrust)} thrust`)
 	end
 	if part.steady then
-		table.insert(lines, `Cuts the spin of a hovering mech by {show(100 - part.steady * 100)}%`)
+		table.insert(lines, `Cuts the spin of a floating or flying mech by {show(100 - part.steady * 100)}%`)
 	end
 	if part.shield then
 		table.insert(lines, `Soaks up {show(part.shield)} damage for the whole mech`)

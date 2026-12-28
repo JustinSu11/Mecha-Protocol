@@ -20,4 +20,6 @@ Guess first what each one is. The answers are under the outlines.
 | 6 | The Caldera | A needle of rock with lava in its cracks | The [lava spine of Mount Pelée](https://www.usgs.gov/media/images/volcanic-spine-mt-pelee) |
 | 7 | Slag Works | A geyser of acid with basins down its sides | [Fly Geyser](https://en.wikipedia.org/wiki/Fly_Geyser) and [Mammoth Hot Springs](https://pubs.usgs.gov/bul/1444/report.pdf) |
 
+Danny's agent [passed all seven](README.md#results) on 2026-12-25 and asked for four small things. Three are done: picture 2 shows the wave from its open end, picture 6 has the needle's tip against the sky (both are also the loading screen's pictures, `LOADING` in `looks.py`), and the geyser throws its water in fans that break into drops, because two people had taken it for a shrine. The fourth, the arch from its narrow side next to the needle, gets checked in the first try in Roblox.
+
 `lune run models` passes for all seven, with at most 12 meshes in one model. The scripts are in `models/map/arenas/landmarks/` on that pull request.

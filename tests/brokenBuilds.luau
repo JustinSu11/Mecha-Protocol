@@ -74,6 +74,7 @@ local IDS = {
 	"JunkLeg",
 	"JunkWheel",
 	"JunkHoverPad",
+	"JunkRotor",
 	"JunkCannon",
 	"JunkFist",
 	"JunkPlate",

@@ -18,6 +18,7 @@ local OfferMotion = require(script.Parent:WaitForChild("OfferMotion"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
+local UiImages = require(script.Parent:WaitForChild("UiImages"))
 
 local StarterCard = {}
 
@@ -257,7 +258,14 @@ function StarterCard.create(panel: ScrollingFrame, order: number, isShown: () ->
 		end
 	end
 	local scrap = add(boxes, share, `{UiText.number(Purchases.STARTER_SCRAP)} SCRAP`)
-	OfferArt.coin(scrap, UDim2.fromScale(0.5, 0.4), 0.45, Enum.SizeConstraint.RelativeYY, ART_LAYER)
+	OfferArt.picture(
+		scrap,
+		UiImages.scrapReward(Purchases.STARTER_SCRAP),
+		UDim2.fromScale(0.5, 0.4),
+		0.76,
+		Enum.SizeConstraint.RelativeXY
+	).ZIndex =
+		ART_LAYER
 	if gun then
 		PartPreview.aim(gun, OfferMotion.swing(0))
 	end

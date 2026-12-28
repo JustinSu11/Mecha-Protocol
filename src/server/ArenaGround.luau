@@ -2,7 +2,11 @@
 -- The arena's ground is smooth terrain. A module's banks are wedges, so it would show plain parts on smooth ground. When a
 -- module comes into the arena, its banks turn into terrain and the wedges disappear. Before the next modules come, the
 -- ground of every slot goes back to how the map has it.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local Arenas = require(ReplicatedStorage.Shared.Arenas)
+
+local ArenaPlan = require(script.Parent.ArenaPlan)
 
 local Ground = {}
 
@@ -18,14 +22,22 @@ local function cell(v: number): number
 	return math.floor(v / CELL)
 end
 
--- Keeps the ground of every slot the first time, while no module has changed it yet.
-function Ground.restore(yard: Model, places: { { x: number, z: number, y: number? } }, slotSize: number)
+-- Keeps the ground of every slot the first time, while no module has changed it yet. Without banks in any of the kit's
+-- `modules` nothing changes the ground, and copying it would be 7 million cells for each slot.
+function Ground.restore(yard: Model, places: { ArenaPlan.Place }, slotSize: number, modules: Instance)
+	local hasBanks = false
+	for _, module in modules:GetChildren() do
+		hasBanks = hasBanks or module:FindFirstChild("ScrapBanks") ~= nil
+	end
+	if not hasBanks then
+		return
+	end
 	local terrain = workspace.Terrain
 	if not saved then
 		local list: { Saved } = {}
 		local half = slotSize / 2 + CELL
 		for _, place in places do
-			local middle = yard:GetPivot() * Vector3.new(place.x, place.y or 0, place.z)
+			local middle = Arenas.frame(yard) * Vector3.new(place.x, place.y or 0, place.z)
 			local low = Vector3int16.new(cell(middle.X - half), cell(middle.Y - BELOW), cell(middle.Z - half))
 			local high = Vector3int16.new(cell(middle.X + half), cell(middle.Y + ABOVE), cell(middle.Z + half))
 			table.insert(list, { corner = low, copy = terrain:CopyRegion(Region3int16.new(low, high)) })

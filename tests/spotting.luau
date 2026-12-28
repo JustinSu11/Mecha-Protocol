@@ -31,8 +31,19 @@ local function enters(from: any, way: any, box: any, size: any): number?
 	return if first <= last then first else nil
 end
 
+-- What the server's own loop runs on, for the test of one of its ticks at the end.
+local players: { any } = {}
+local ticks = 0
+local loop: (() -> ())? = nil
+local services = {
+	PlayerRemoving = { Connect = function() end },
+	GetPlayers = function()
+		return players
+	end,
+}
 local Spotting = luau.load(fs.readFile("src/shared/Spotting.luau"), { environment = { Vector3 = Vector3 } })()
 local CameraFrame = require("../src/shared/CameraFrame")
+local MechSize = require("../src/shared/MechSize")
 local MechHealth = {
 	mechs = function()
 		return mechs
@@ -53,10 +64,27 @@ local Spotters = luau.load(fs.readFile("src/server/Spotters.luau"), {
 	environment = {
 		game = {
 			GetService = function()
-				return { Shared = { CameraFrame = CameraFrame, Spotting = Spotting } }
+				services.Shared = { CameraFrame = CameraFrame, MechSize = MechSize, Spotting = Spotting }
+				return services
 			end,
 		},
 		script = { Parent = { MechHealth = MechHealth } },
+		Instance = {
+			new = function()
+				return { FireClient = function() end }
+			end,
+		},
+		task = {
+			spawn = function(run)
+				loop = run
+			end,
+			wait = function()
+				ticks -= 1
+				if ticks < 0 then
+					error("done")
+				end
+			end,
+		},
 		require = function(module)
 			return module
 		end,
@@ -256,6 +284,21 @@ press(me, giant.PrimaryPart.Position + Vector3.new(150, 140, 0))
 assert(seenBy(me).Giant == "red", "The corner of a huge mech wasn't enough")
 now += 20
 
+-- A mech of 33 cubes is 330 studs, and its pilot's camera zooms out with it, up to what src/shared/CameraFrame.luau
+-- allows for it. A press from the default view, two heights of the mech away, spots like any other.
+do
+	local giantMe = add("Big", 4, Vector3.new(3000, 165, 0), Vector3.new(330, 330, 330))
+	giantMe:SetAttribute("Size", 330)
+	local prey = add("Prey", 5, Vector3.new(3000, 50, -1200))
+	local around = giantMe.PrimaryPart.Position + Vector3.new(0, 165 + 0.17 * 660, 0)
+	local camera = around + Vector3.new(0, math.sin(math.rad(12)), math.cos(math.rad(12))) * 660
+	Spotters.use(giantMe, camera, (prey.PrimaryPart.Position - camera).Unit)
+	assert(seenBy(giantMe).Prey == "red", "A 33-cube mech can't spot from its own camera")
+	table.remove(mechs, table.find(mechs, giantMe) :: number)
+	table.remove(mechs, table.find(mechs, prey) :: number)
+	now += 20
+end
+
 -- Nobody spots from the hangar, from a camera far from their mech, or into another practice arena.
 me:SetAttribute("Armed", nil)
 press(me, body)
@@ -311,4 +354,23 @@ assert(seenBy(loner).Other == "red" and seenBy(other).Loner == nil and seenBy(me
 -- A mech that is gone has no tag.
 other.Parent = nil
 assert(seenBy(loner).Other == nil, "A destroyed mech still has a tag")
+-- A full server: every pilot sees every other mech's tag. Reading a mech's box goes through all of its parts, so a tick
+-- reads each mech's box once, however many pilots see it, and the next tick reads it again.
+table.clear(mechs)
+local reads = 0
+for number = 1, 32 do
+	local mech = add(tostring(number), 1, Vector3.new(number * 100, 50, 0))
+	local box = mech.GetBoundingBox
+	function mech.GetBoundingBox()
+		reads += 1
+		return box()
+	end
+	table.insert(players, { UserId = number, mech = mech, GetAttribute = function() end })
+end
+Spotters.start(function(player: any)
+	return player.mech
+end)
+ticks = 2
+pcall(assert(loop, "The tags have no loop"))
+assert(reads == 2 * 32, `Two ticks read a mech's box {reads} times`)
 print("ok: spotting and tags")

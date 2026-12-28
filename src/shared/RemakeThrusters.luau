@@ -1,6 +1,6 @@
 --!strict
 -- The effects of the thrusters that were remade from the parts guide, in the format of `RemakeScenes`. The numbers are Claude's
--- choices, taken from the approved previews. The flame goes out of the back, and boosting adds the big flame of
+-- choices, taken from the approved previews. The flame goes out of the back, and pushing adds the big flame of
 -- `src/client/ThrusterFlames.luau`.
 local SceneTools = require("./SceneTools")
 local ShowpieceKit = require("./ShowpieceKit")

@@ -82,7 +82,7 @@ local function collect(value: any)
 		end
 	end
 end
-local files = { "ShowpieceScenes", "BlackHoleGun", "DyingStar", "IceWolf", "OtherMirror", "RamClock", "Spellbook" }
+local files = { "ShowpieceScenes", "BlackHoleGun", "DyingStar", "IceWolf", "OtherMirror", "RamClock" }
 for _, file in fs.readDir("src/shared") do
 	local name = string.match(file, "^(Remake%a+)%.luau$") or string.match(file, "^(%a*Scenes)%.luau$")
 	if name then
@@ -326,12 +326,39 @@ local quiet = {
 	end,
 	stop = function() end,
 }
-local Burst = started("CrateBurst", { Bursts = { show = function() end }, GameSounds = quiet })
+local around = {
+	Bursts = { show = function() end },
+	GameSounds = quiet,
+	PlayerSettings = {
+		hasFewerFlashes = function()
+			return false
+		end,
+		flash = function(strength: number)
+			return strength
+		end,
+	},
+}
+local Burst, Light = started("CrateBurst", around), started("CrateLight", around)
 for grade = 1, 12 do
-	local burst = Burst.build(CFrame.new(10, 0, 5), 6, grade, roblox.Color3.new(1, 0.5, 0), 1)
+	local times, orange = Celebration.time(grade), roblox.Color3.new(1, 0.5, 0)
+	local burst = Burst.build(CFrame.new(10, 0, 5), 6, grade, orange, 1, times)
+	local light = Light.build(CFrame.new(10, 0, 5), Vector3.new(12, 9, 8), 6, 12, true, grade, orange, times)
 	check(Celebration.burst(grade, { 255, 128, 0 }, 1), `crate burst {grade}`)
-	play(`crate of grade {grade}`, Celebration.ENDS, function(now)
+	check(Celebration.landing(grade), `crate landing {grade}`)
+	check(Celebration.shine(grade, { 255, 128, 0 }), `crate shine {grade}`)
+	check(Celebration.knock({ 255, 128, 0 }, 0.45), `crate knock {grade}`)
+	play(`crate of grade {grade}`, times.ends, function(now)
 		burst.update(now)
+		light.update(now, 46 * Celebration.height(times, now))
+		for _, name in { "rise", "blown" } do
+			check({ (Celebration :: any)[name](now - times.burst) }, `crate {name} {grade}`)
+		end
+		for _, name in { "follow", "shape", "tone", "tint", "hop", "spin", "punch", "breath" } do
+			check({ (Celebration :: any)[name](times, now) }, `crate {name} {grade}`)
+		end
+		local knocks = Celebration.look(grade).knocks
+		check(Celebration.knocked(times, knocks, now), `crate knocked {grade}`)
+		check({ Celebration.dip(times, knocks, now) }, `crate dip {grade}`)
 	end, function()
 		local parts = {}
 		for _, item in world:GetDescendants() do
@@ -342,6 +369,7 @@ for grade = 1, 12 do
 		return parts
 	end)
 	burst.destroy()
+	light.destroy()
 end
 
 -- The looks: a drawing that arrives and is scrapped, and the cage, flowers and tree of Overgrown.

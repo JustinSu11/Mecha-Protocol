@@ -100,7 +100,8 @@ for _, job in MOUNTED do
 	kinds[job] = true
 end
 for id, job in Parts.jobs do
-	assert(Barrel.isMirrored(id) == (mirrored[id] == true), `Whether {id} has a mirror image`)
+	-- Wings have one too, which tests/rotorsWings.luau checks.
+	assert(Barrel.isMirrored(id) == (mirrored[id] == true or job == "Wing"), `Whether {id} has a mirror image`)
 	if kinds[job] and not mirrored[id] then
 		-- It looks the same upside down, so it hangs as its foot holds it.
 		assert(Barrel.roll(id, CFrame.Angles(0, 0, math.pi)) == 0, `{id} left its foot`)

@@ -5,6 +5,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Achievements = require(ReplicatedStorage.Shared.Achievements)
+local BestStat = require(ReplicatedStorage.Shared.BestStat)
 local AdminActions = require(ReplicatedStorage.Shared.AdminActions)
 local Contracts = require(ReplicatedStorage.Shared.Contracts)
 local Looks = require(ReplicatedStorage.Shared.Looks)
@@ -17,13 +18,16 @@ local FirstSteps = require(ReplicatedStorage.Shared.FirstSteps)
 local Fusing = require(ReplicatedStorage.Shared.Fusing)
 local HeldParts = require(ReplicatedStorage.Shared.HeldParts)
 local Levels = require(ReplicatedStorage.Shared.Levels)
+local Outfit = require(ReplicatedStorage.Shared.Outfit)
 local Overtime = require(ReplicatedStorage.Shared.Overtime)
+local PartGoal = require(ReplicatedStorage.Shared.PartGoal)
 local PartPrices = require(ReplicatedStorage.Shared.PartPrices)
 local Parts = require(ReplicatedStorage.Shared.Parts)
 local PilotRanks = require(ReplicatedStorage.Shared.PilotRanks)
 local Products = require(ReplicatedStorage.Shared.Products)
 local Purchases = require(ReplicatedStorage.Shared.Purchases)
 local SaveRecord = require(ReplicatedStorage.Shared.SaveRecord)
+local Settings = require(ReplicatedStorage.Shared.Settings)
 local Season = require(ReplicatedStorage.Shared.Season)
 local TesterKit = require(ReplicatedStorage.Shared.TesterKit)
 local TimeRewards = require(ReplicatedStorage.Shared.TimeRewards)
@@ -46,6 +50,11 @@ local TRY_AGAIN_AFTER = 4
 -- A server that shuts down only gets 30 seconds for all of it.
 local RELEASE_TRIES = 4
 local RELEASE_AGAIN_AFTER = 3
+-- Someone about to move to another server waits for this.
+local HAND_OVER_TRIES = 3
+local HAND_OVER_AGAIN_AFTER = 1
+-- A server that crashed holds the save for up to five minutes.
+local NOT_LOADED = "Your save couldn't be loaded, so nothing was changed. Please join again in five minutes."
 
 local random = Random.new()
 local saves: { [Player]: SaveRecord.Save } = {}
@@ -58,6 +67,11 @@ local visiting: { [Player]: boolean } = {}
 -- Saves of people who left and that aren't stored yet, by user id. If they come back to this server, they go on with it.
 -- Until then this server tries to store them again.
 local unstored: { [number]: SaveRecord.Save } = {}
+-- Players on their way to another server, whose save isn't theirs to change here: true once it is stored for that
+-- server, false while it is on its way there or back.
+local handed: { [Player]: boolean } = {}
+-- Saves being handed over right now.
+local handing: { [SaveRecord.Save]: boolean } = {}
 -- The visit that joined last, by user id, until its save is handed back.
 local newest: { [number]: Player } = {}
 -- JobId is empty in Studio.
@@ -147,6 +161,10 @@ end
 -- Names the level this server runs, such as Solo, for the tracked events.
 function PlayerData.setPlace(name: string)
 	place = name
+	-- A match's server only knows it once it has read who is coming, and a save can be there before.
+	for player, save in saves do
+		Tracking.setFields(player, TrackingPlan.levelBand(save.level), place)
+	end
 end
 
 local function keyFor(userId: number): string
@@ -256,10 +274,25 @@ local function write(store: DataStore, player: Player, leaving: boolean): (boole
 	return ok and stored, not ok
 end
 
+-- Pays out what someone who leaves still gets, before their save is stored for the last time.
+local lastPay: ((Player) -> ())? = nil
+
+-- Sets what runs right before the save of someone who leaves is stored. It must not wait.
+function PlayerData.beforeLeaving(run: (Player) -> ())
+	lastPay = run
+end
+
 -- Stores the save of someone who leaves and hands it back. Roblox sometimes fails once, and nobody saves it later.
 local function release(store: DataStore, player: Player)
+	if lastPay then
+		local ok, problem = pcall(lastPay, player)
+		if not ok then
+			warn(`Paying {player.UserId}, who leaves, failed: {problem}`)
+		end
+	end
 	-- A newer visit already read the store, so this one must not be kept to write later.
-	if writable[player] and newest[player.UserId] == player then
+	-- A save that is being handed over is kept there already, and there is none here to put over it.
+	if saves[player] and writable[player] and newest[player.UserId] == player then
 		unstored[player.UserId] = saves[player]
 	end
 	for try = 1, RELEASE_TRIES do
@@ -296,7 +329,10 @@ local function writeLeft(store: DataStore, userId: number): boolean
 			if not SaveRecord.isMine(raw, server) then
 				return nil
 			end
-			local record: SaveRecord.Record = { save = save }
+			-- A lock that ran out long ago is free for every other server. It still counts as this server's own, so if the
+			-- answer to a hand-over gets lost and the player stays, their saves go on landing.
+			local lock = if handing[save] then { server = server, time = 0 } else nil
+			local record: SaveRecord.Record = { save = save, lock = lock }
 			return record
 		end)
 	end)
@@ -374,8 +410,51 @@ function PlayerData.orderEmotes(player: Player, ids: { string })
 	end
 end
 
+-- Keeps an outfit that has passed Outfit.read. Returns all of the player's, or nothing if they have no room left.
+function PlayerData.keepOutfit(player: Player, text: string): { string }?
+	local save = saves[player]
+	if not save then
+		return nil
+	end
+	-- Saving the same one again changes nothing, also with no room left.
+	if not table.find(save.outfits, text) then
+		if #save.outfits >= Outfit.MOST_SAVED then
+			return nil
+		end
+		table.insert(save.outfits, text)
+	end
+	return save.outfits
+end
+
+-- Deletes one of the player's outfits. Returns the ones that are left.
+function PlayerData.dropOutfit(player: Player, at: number): { string }
+	local save = saves[player]
+	if save and save.outfits[at] then
+		table.remove(save.outfits, at)
+	end
+	return if save then save.outfits else {}
+end
+
+-- Their device reads its settings from these.
+local function showSettings(player: Player, save: SaveRecord.Save)
+	for _, setting in Settings.list do
+		player:SetAttribute(`Setting{setting.id}`, Settings.get(save.settings, setting.id))
+	end
+end
+
+function PlayerData.saveSettings(player: Player, values: Settings.Values)
+	local save = saves[player]
+	if save then
+		save.settings = values
+		showSettings(player, save)
+	end
+end
+
 -- Shows the player what they have. The HUD and the crate screen read these.
 local function publish(player: Player, save: SaveRecord.Save)
+	-- Everything that gives or takes parts ends up here.
+	PartGoal.settle(save)
+	player:SetAttribute("PartGoal", save.goal)
 	player:SetAttribute("Scrap", save.scrap)
 	player:SetAttribute("XP", save.xp)
 	for id in Crates.list do
@@ -404,6 +483,7 @@ local function publish(player: Player, save: SaveRecord.Save)
 	player:SetAttribute("Clone", save.deaths + 1)
 	player:SetAttribute(Emotes.ORDER, table.concat(save.emotes, ","))
 	showTitle(player, save)
+	showSettings(player, save)
 	-- The shop's Season tab shows the level, the bar to the next one and whether the premium track is open.
 	player:SetAttribute("SeasonNumber", save.season.number)
 	player:SetAttribute("SeasonLevel", Season.level(save.season))
@@ -453,6 +533,14 @@ function PlayerData.countDeath(player: Player)
 		save.deaths += 1
 		publish(player, save)
 		Tracking.event(player, "Died")
+	end
+end
+
+-- Keeps the numbers from a match that are this player's best yet.
+function PlayerData.recordBests(player: Player, mine: BestStat.Stats)
+	local save = saves[player]
+	if save then
+		BestStat.keep(save.feats, mine)
 	end
 end
 
@@ -640,6 +728,7 @@ function PlayerData.fuse(player: Player, target: string, used: { [string]: numbe
 	end
 	save.owned[target] = (save.owned[target] or 0) + 1
 	report(player, save, before, "Fusing", "Fuse")
+	publish(player, save)
 	Tracking.event(player, "PartsFused", 1, Parts.list[target] and `Grade {Parts.list[target].grade}` or nil)
 	return nil
 end
@@ -760,6 +849,16 @@ function PlayerData.markForbidden(player: Player, id: string): boolean
 		return false
 	end
 	save.kingpinMark = if id == "" then nil else id
+	publish(player, save)
+	return true
+end
+
+-- Picks the part the player works toward, or clears it with "". False if Scrap can't buy it.
+function PlayerData.setPartGoal(player: Player, id: string): boolean
+	local save = saves[player]
+	if not save or not PartGoal.pick(save, id) then
+		return false
+	end
 	publish(player, save)
 	return true
 end
@@ -908,7 +1007,8 @@ function PlayerData.useOvertime(player: Player, scrap: number): number
 	return if save then Overtime.use(save.extras, scrap) else 0
 end
 
-function PlayerData.earn(player: Player, scrap: number, xp: number)
+-- `seasonOnly` is XP that counts for the season and not for the account level.
+function PlayerData.earn(player: Player, scrap: number, xp: number, seasonOnly: number?)
 	local save = saves[player]
 	if save then
 		local before = totals(save)
@@ -917,11 +1017,98 @@ function PlayerData.earn(player: Player, scrap: number, xp: number)
 		report(player, save, before, "Gameplay", "Match pay")
 		before = totals(save)
 		Levels.claim(save)
-		Season.earn(save, xp, os.time() // BlackMarket.DAY)
+		Season.earn(save, xp + (seasonOnly or 0), os.time() // BlackMarket.DAY)
 		report(player, save, before, "Gameplay", "Level reward")
 		publish(player, save)
 		giveSteps(player, save)
 	end
+end
+
+-- Stores the save for the next server and takes it away from this one. Call before moving a player to another server
+-- of the game. Returns false, and leaves them playing on as before, if it wasn't surely stored.
+function PlayerData.handOver(player: Player): boolean
+	while handed[player] == false do
+		task.wait(0.1)
+	end
+	if handed[player] then
+		return true
+	end
+	local save, store = saves[player], playerStore
+	-- A save that is marked for a visit as a new player is on its way out already.
+	if
+		not save
+		or not store
+		or not writable[player]
+		or visiting[player]
+		or save.extras[NEW_PLAYER]
+		or not player.Parent
+	then
+		return false
+	end
+	local userId = player.UserId
+	SaveRecord.clamp(save)
+	-- From here on nothing can be earned or bought that the next server wouldn't know of, and no autosave that is still
+	-- under way puts the lock back. Should they leave meanwhile, it is stored like the save of anyone who left.
+	saves[player] = nil
+	handed[player] = false
+	unstored[userId] = save
+	handing[save] = true
+	for try = 1, HAND_OVER_TRIES do
+		writeLeft(store, userId)
+		if unstored[userId] ~= save or try == HAND_OVER_TRIES then
+			break
+		end
+		task.wait(HAND_OVER_AGAIN_AFTER)
+		if isBack(player) then
+			break
+		end
+	end
+	handing[save] = nil
+	local stored = unstored[userId] ~= save
+	if not player.Parent then
+		handed[player] = nil
+		forget(player)
+	elseif stored then
+		handed[player] = true
+		writable[player] = nil
+		player:SetAttribute("SaveFails", nil)
+	else
+		handed[player] = nil
+		unstored[userId] = nil
+		saves[player] = save
+	end
+	return stored
+end
+
+-- For a player whose move failed after their save was handed over: loads it again, so they play on here. Returns
+-- whether they have their save.
+function PlayerData.takeBack(player: Player): boolean
+	while handed[player] == false do
+		task.wait(0.1)
+	end
+	local store = playerStore
+	if not handed[player] or not store then
+		return saves[player] ~= nil
+	end
+	handed[player] = false
+	local save = load(store, player)
+	handed[player] = nil
+	saves[player] = save
+	if not player.Parent then
+		-- As on joining: they left while it was loading, so hand it back.
+		release(store, player)
+		forget(player)
+		saves[player] = nil
+		writable[player] = nil
+		return false
+	end
+	if not save then
+		forget(player)
+		player:Kick(NOT_LOADED)
+		return false
+	end
+	publish(player, save)
+	return true
 end
 
 -- Waits for the save. Returns nothing if the player left first.
@@ -957,8 +1144,7 @@ function PlayerData.start()
 			warn("Studio can't reach saves, so this is a temporary new one")
 		end
 		if not save then
-			-- A server that crashed holds the save for up to five minutes.
-			player:Kick("Your save couldn't be loaded, so nothing was changed. Please join again in five minutes.")
+			player:Kick(NOT_LOADED)
 			return
 		end
 		if not visiting[player] and not RunService:IsStudio() and Admins.isAdmin(player.UserId) then
@@ -966,7 +1152,7 @@ function PlayerData.start()
 			-- attribute decides, and false gives an admin a normal save too.
 			TesterKit.fill(save)
 		end
-		-- Levels added since they last played may have rewards waiting.
+		-- Levels and titles added since they last played may be waiting.
 		Levels.claim(save)
 		Achievements.claim(save)
 		saves[player] = save
@@ -995,7 +1181,10 @@ function PlayerData.start()
 		task.spawn(join, player)
 	end
 	Players.PlayerRemoving:Connect(function(player)
-		local hadSave = saves[player] ~= nil
+		local hadSave = saves[player] ~= nil or handed[player] == true
+		if handed[player] then
+			handed[player] = nil
+		end
 		release(store, player)
 		-- Someone who left while their save loaded still needs their place for when it arrives.
 		if hadSave then

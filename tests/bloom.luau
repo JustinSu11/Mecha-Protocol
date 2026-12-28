@@ -20,13 +20,15 @@ end
 
 local heat, at = Bloom.shot(0, -100, 0), 0
 assert(Bloom.degrees(heat) == 0, "The first shot goes where the crosshair points")
-heat, at = hold(0.6, 0.15, heat, at, 0.15)
-assert(near(Bloom.degrees(heat), 1.5), "Half a top spread after 0.75 seconds of fire")
-heat, at = hold(3, 0.15, heat, at, at + 0.15)
-assert(near(Bloom.degrees(heat), 3), "Never more than 3 degrees, however long the trigger is held")
-assert(near(Bloom.degrees(Bloom.heat(heat, at, at + 0.3)), 3), "A short pause keeps the spread")
-assert(near(Bloom.degrees(Bloom.heat(heat, at, at + 0.55)), 1.5), "Half gone a quarter second after the pause")
-assert(near(Bloom.degrees(Bloom.heat(heat, at, at + 0.8)), 0), "Gone 0.8 seconds after the last shot")
+heat, at = hold(0.4, 0.1, heat, at, 0.1)
+assert(near(Bloom.degrees(heat), 0.75), "Half a top spread after half a second of fire")
+heat, at = hold(3, 0.1, heat, at, at + 0.1)
+assert(near(Bloom.degrees(heat), 1.5), "Never more than 1.5 degrees, however long the trigger is held")
+assert(near(Bloom.degrees(Bloom.heat(heat, at, at + 0.35)), 1.5), "A short pause keeps the spread")
+assert(near(Bloom.degrees(Bloom.heat(heat, at, at + 0.6)), 0.75), "Half gone a quarter second after the pause")
+assert(near(Bloom.degrees(Bloom.heat(heat, at, at + 0.85)), 0), "Gone 0.85 seconds after the last shot")
+-- A Junk machine gun that is alone fires every 0.294 seconds, and that is still one stream.
+assert(0.294 < Bloom.GAP, "A single machine gun never spreads")
 -- Tapping keeps it tight: a shot every half second never builds up.
 local tap, tapAt = 0, -100
 for t = 0, 5, 0.5 do

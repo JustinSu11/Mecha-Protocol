@@ -23,6 +23,29 @@ function Bounds.shareInside(from: { number }, path: { number }, size: { number }
 	return math.max(share, 0)
 end
 
+-- Whether a point is in a round space that stands upright: within `radius` of its middle across, and between `low` and
+-- `high` above the middle.
+function Bounds.inRound(point: { number }, radius: number, low: number, high: number): boolean
+	return point[1] ^ 2 + point[3] ^ 2 <= radius ^ 2 and point[2] >= low and point[2] <= high
+end
+
+-- Like `shareInside`, for a round space. `from` has to be inside.
+function Bounds.shareInRound(from: { number }, path: { number }, radius: number, low: number, high: number): number
+	local share = 1
+	if path[2] ~= 0 then
+		local edge = if path[2] > 0 then high else low
+		share = math.min(share, (edge - from[2]) / path[2])
+	end
+	-- Where the path crosses the round wall, seen from above.
+	local a = path[1] ^ 2 + path[3] ^ 2
+	if a > 0 then
+		local b = from[1] * path[1] + from[3] * path[3]
+		local c = from[1] ^ 2 + from[3] ^ 2 - radius ^ 2
+		share = math.min(share, (math.sqrt(math.max(b ^ 2 - a * c, 0)) - b) / a)
+	end
+	return math.max(share, 0)
+end
+
 -- A vector counted along a turned box's own axes. Roblox's vectors round to about 0.0005 studs this far from the middle
 -- of the map, so this uses plain numbers.
 function Bounds.along(vector: { number }, axes: { { number } }): { number }

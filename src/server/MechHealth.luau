@@ -21,6 +21,9 @@ local WreckNotice = require(script.Parent.WreckNotice)
 
 local MechHealth = {}
 
+-- What a mech's Practice attribute says in the hangar's shared yard.
+MechHealth.YARD = "Yard"
+
 type Entry = {
 	state: Damage.State,
 	blocks: { BasePart },
@@ -37,6 +40,8 @@ type Entry = {
 	wholeHealth: number,
 	-- Whether how it moves is about to be worked out again.
 	restating: boolean,
+	-- Its parts from the outermost to the innermost, once something needed that.
+	outer: { number }?,
 }
 
 -- Seconds that broken parts stay on the ground.
@@ -67,10 +72,11 @@ local tips = Instance.new("RemoteEvent")
 tips.Name = "Tips"
 tips.Parent = ReplicatedStorage
 
--- Pushes the mech away from whoever hit it. `share` is how strong the hit is next to its whole health.
+-- Pushes the mech away from whoever hit it. `share` is how strong the hit is next to its whole health. The target of a new
+-- player's first fight pushes nobody: on 2026-12-25 it knocked one over seconds after they had learned to walk.
 local function push(mech: Model, target: BasePart, attacker: Model, share: number, light: boolean, owner: Player?)
 	local from = attacker.PrimaryPart
-	if not from or share <= 0 then
+	if not from or share <= 0 or attacker:GetAttribute("TargetOf") ~= nil then
 		return
 	end
 	local way = (target.Position - from.Position) * Vector3.new(1, 0, 1)
@@ -82,6 +88,22 @@ local function push(mech: Model, target: BasePart, attacker: Model, share: numbe
 	else
 		MechDrive.tip(mech, way.Unit, share, light)
 	end
+end
+
+-- Whether what `attacker` does may change `victim`: its health, its shield, its weapons or how it stands. Both have to
+-- be in the same practice arena, or both in a match. In the yard only practice targets can be hurt. The attribute `Target`
+-- marks one that is everybody's, and `TargetOf` the target of one player's first fight.
+function MechHealth.mayHurt(attacker: Model, victim: Model): boolean
+	local place = victim:GetAttribute("Practice")
+	if place ~= attacker:GetAttribute("Practice") or not FirstFight.mayTrade(attacker, victim) then
+		return false
+	end
+	if place ~= MechHealth.YARD then
+		return true
+	end
+	return victim:GetAttribute("Target") == true
+		or victim:GetAttribute("TargetOf") ~= nil
+		or attacker:GetAttribute("TargetOf") ~= nil
 end
 
 -- Every mech that can take damage right now.
@@ -99,8 +121,7 @@ function MechHealth.enemiesOf(mech: Model): { Model }
 	for other in entries do
 		local squad = other:GetAttribute("Squad")
 		local isEnemy = other ~= mech and (squad == nil or squad ~= mech:GetAttribute("Squad"))
-		isEnemy = isEnemy and FirstFight.mayTrade(mech, other)
-		if isEnemy and other:GetAttribute("Practice") == mech:GetAttribute("Practice") then
+		if isEnemy and MechHealth.mayHurt(mech, other) then
 			table.insert(enemies, other)
 		end
 	end
@@ -139,6 +160,7 @@ function MechHealth.add(mech: Model, build: BuildRules.Build, exploded: () -> ()
 	}
 	mech:SetAttribute("Power", state.power)
 	mech:SetAttribute("PowerLeft", 1)
+	mech:SetAttribute("Taken", 0)
 	showShield(mech, state)
 	mech.Destroying:Once(function()
 		entries[mech] = nil
@@ -168,6 +190,18 @@ local function breakOff(block: BasePart)
 	block:SetAttribute("Index", nil)
 	block.Parent = workspace
 	Debris:AddItem(block, WRECK_TIME)
+end
+
+-- Runs `change`, which takes blocks off a mech or puts some on. Roblox forgets whose device moves a mech when a block is
+-- welded onto it, and hands it to whoever is near, which can be the enemy (Studio, 2026-12-25). So it gets that back.
+local function keepingOwner(mech: Model, change: () -> ())
+	local root = mech.PrimaryPart
+	local isOwned = root and root:CanSetNetworkOwnership() and not root:GetNetworkOwnershipAuto()
+	local owner = if root and isOwned then root:GetNetworkOwner() else nil
+	change()
+	if root and isOwned then
+		root:SetNetworkOwner(owner)
+	end
 end
 
 -- Breaks parts off. A cube that shares its block with others gets one of its own first.
@@ -275,20 +309,39 @@ local function awaitSecondWind(mech: Model, entry: Entry)
 	end)
 end
 
--- Repairs a mech for `seconds` with at most `scrap`, and returns the Scrap it took. 0 means nothing was repaired.
-function MechHealth.repair(mech: Model, seconds: number, scrap: number): number
+-- Gives a mech up to `health` back, or all of it without a number. Returns how much that was.
+function MechHealth.repair(mech: Model, health: number?): number
 	local entry = entries[mech]
 	if not entry then
 		return 0
 	end
 	local state = entry.state
-	local spent, joined = Repair.step(state, seconds, scrap)
+	local joined, restored = Repair.mend(state, health or math.huge)
 	if #joined > 0 then
-		MechAssembly.restore(mech, state.build, state.spots, entry.blocks, joined)
+		keepingOwner(mech, function()
+			MechAssembly.restore(mech, state.build, state.spots, entry.blocks, joined)
+		end)
 		moveAgain(mech, entry)
-		refresh(mech, state)
 	end
-	return spent
+	refresh(mech, state)
+	return restored
+end
+
+-- A kill repairs the mech that made it completely, however small the destroyed one was. It waits until the shot is
+-- through, because parts that come back would change the mech in the middle of it.
+local function healForKill(killer: Model)
+	task.defer(function()
+		-- It may be gone itself by now, and nothing repairs outside the closing circle.
+		if not entries[killer] or not killer.PrimaryPart or killer:GetAttribute("Outside") == true then
+			return
+		end
+		local given = MechHealth.repair(killer)
+		if given >= 1 then
+			-- The pilot's device says so. The time tells it when to stop.
+			killer:SetAttribute("KillHealed", math.floor(given))
+			killer:SetAttribute("KillHealedAt", workspace:GetServerTimeNow())
+		end
+	end)
 end
 
 -- How much of its health a mech has left, from 0 to 1.
@@ -309,17 +362,18 @@ function MechHealth.mend(target: Instance, amount: number, healer: Model): boole
 	if squad == nil or squad ~= healer:GetAttribute("Squad") then
 		return false
 	end
-	if mech:GetAttribute("Practice") ~= healer:GetAttribute("Practice") then
+	local place = mech:GetAttribute("Practice")
+	-- In the yard nobody changes another player's mech, and that goes for repairs too.
+	if place ~= healer:GetAttribute("Practice") or place == MechHealth.YARD then
 		return false
 	end
-	local state = entry.state
-	local joined, gave = Repair.mend(state, amount)
-	if #joined > 0 then
-		MechAssembly.restore(mech, state.build, state.spots, entry.blocks, joined)
-		moveAgain(mech, entry)
+	-- Nothing repairs outside the closing circle.
+	if mech:GetAttribute("Outside") == true then
+		return false
 	end
-	refresh(mech, state)
-	return gave
+	local restored = MechHealth.repair(mech, amount)
+	Fights.mended(healer, restored)
+	return restored > 0
 end
 
 -- Whether the mech took damage after `time`, as given by os.clock.
@@ -354,7 +408,9 @@ function MechHealth.settle(blast: Blast)
 		local entry = struck.entry
 		showShield(mech, entry.state)
 		if #struck.lost > 0 then
-			breakParts(mech, entry, struck.lost)
+			keepingOwner(mech, function()
+				breakParts(mech, entry, struck.lost)
+			end)
 			if struck.stale then
 				refresh(mech, entry.state)
 			end
@@ -364,39 +420,16 @@ function MechHealth.settle(blast: Blast)
 	table.clear(blast)
 end
 
--- Damages the part that was hit at the spot `at`. The rest is like `hitPart`.
-function MechHealth.hit(
-	target: Instance,
-	at: Vector3,
-	amount: number,
-	attacker: Model,
-	means: Achievements.Means,
-	shove: Shove.Shove?
-): (number, number)
-	local mech = target.Parent
-	local entry = if mech and mech:IsA("Model") then entries[mech] else nil
-	if not mech or not mech:IsA("Model") or not entry or not target:IsA("BasePart") then
-		return 0, 0
-	end
-	local index = MechAssembly.partAt(entry.state.build, target, at)
-	if not index then
-		return 0, 0
-	end
-	return MechHealth.hitPart(mech, index, amount, attacker, means, shove)
-end
-
--- Damages one part, and counts it for the attacker. Anything that isn't a part of a living mech is ignored.
--- `shove` is how hard it pushes the mech. Without one, as in a ram, it pushes as hard as what it dealt.
--- Returns what it dealt, and how much of that the shield took.
--- A blast that hits many parts passes the same `blast` for each, and calls `settle` after the last.
-function MechHealth.hitPart(
+-- What `hitPart` and `wear` share. Without an `attacker` nobody gets anything for it and nothing pushes.
+local function damagePart(
 	mech: Model,
 	index: number,
 	amount: number,
-	attacker: Model,
-	means: Achievements.Means,
+	attacker: Model?,
+	means: Achievements.Means?,
 	shove: Shove.Shove?,
-	blast: Blast?
+	blast: Blast?,
+	carries: number?
 ): (number, number)
 	-- A stray shot from the arena can't hurt a mech in the hangar.
 	if mech:GetAttribute("Armed") ~= true then
@@ -406,17 +439,6 @@ function MechHealth.hitPart(
 	local pilot = tonumber(mech.Name)
 	local owner = if pilot then Players:GetPlayerByUserId(pilot) else nil
 	if owner and owner:GetAttribute("AdminGod") == true then
-		return 0, 0
-	end
-	-- Mechs in a practice arena only fight others in the same one. In a match, neither has this attribute.
-	if mech:GetAttribute("Practice") ~= attacker:GetAttribute("Practice") then
-		return 0, 0
-	end
-	local squad = mech:GetAttribute("Squad")
-	if squad ~= nil and squad == attacker:GetAttribute("Squad") then
-		return 0, 0
-	end
-	if not FirstFight.mayTrade(mech, attacker) then
 		return 0, 0
 	end
 	local entry = entries[mech]
@@ -443,18 +465,28 @@ function MechHealth.hitPart(
 		}
 		pending[mech] = struck
 	end
-	-- Looking through the whole build for a passive is slow, so it is only done again while there is one.
-	if struck.digs then
+	-- Looking through the whole build for a passive is slow, so it is only done again while there is one. Digging in and
+	-- shredding are about weapons.
+	if attacker and struck.digs then
 		struck.digs = MechHealth.hasPassive(mech, "Dig in")
 		if struck.digs then
 			amount *= Passives.digIn(os.clock() - entry.movedAt)
 		end
 	end
-	if os.clock() < (entry.shreddedUntil[index] or 0) then
+	if attacker and os.clock() < (entry.shreddedUntil[index] or 0) then
 		amount *= Passives.SHRED_SHARE
 	end
+	-- The target of a new player's first fight never destroys their mech. It repairs once the shot is through.
+	if
+		attacker
+		and attacker:GetAttribute("TargetOf") ~= nil
+		and Damage.isLethal(state, index, amount, carries or 0)
+	then
+		task.defer(MechHealth.repair, mech, nil)
+		return 0, 0
+	end
 	local before = state.health[index]
-	local result = Damage.hit(state, index, amount, struck.damage)
+	local result = Damage.carry(state, index, amount, carries or 0, struck.damage)
 	-- What is being rebuilt is as it was at the last break: a later hit that breaks nothing doesn't change it.
 	if struck.stale and #result.lost == 0 then
 		local after = state.health[index]
@@ -465,10 +497,17 @@ function MechHealth.hitPart(
 	end
 	if result.dealt > 0 then
 		entry.hitAt = os.clock()
-		-- Counts the hits, so its pilot flinches in the rig. Looks only.
-		local hits = mech:GetAttribute("Hits")
-		mech:SetAttribute("Hits", (if typeof(hits) == "number" then hits else 0) + 1)
-		if not result.exploded then
+		-- The closing circle bites once a second and isn't a hit. The screen says so in its own way.
+		if attacker then
+			-- Counts the hits, so its pilot flinches in the rig. Looks only.
+			local hits = mech:GetAttribute("Hits")
+			mech:SetAttribute("Hits", (if typeof(hits) == "number" then hits else 0) + 1)
+			-- What all hits took so far, as a share of its whole health, so its pilot's screen flashes by how big one was.
+			local taken = mech:GetAttribute("Taken")
+			local share = result.dealt / entry.wholeHealth
+			mech:SetAttribute("Taken", (if typeof(taken) == "number" then taken else 0) + share)
+		end
+		if attacker and not result.exploded then
 			local share = if shove then Shove.share(shove, entry.wholeHealth) else result.dealt / entry.wholeHealth
 			push(mech, target, attacker, share, shove ~= nil and shove.light, owner)
 		end
@@ -476,12 +515,34 @@ function MechHealth.hitPart(
 	if result.shieldBroke and not result.exploded then
 		awaitSecondWind(mech, entry)
 	end
-	Fights.record(attacker, mech, result.dealt, means, if result.exploded then state.power else nil)
+	-- Everybody's practice target pays nothing: no score, kill or anything that comes from them. Its pilot still sees what
+	-- their guns do to it.
+	if attacker and mech:GetAttribute("Target") == true then
+		local practiced = attacker:GetAttribute("Practiced")
+		attacker:SetAttribute("Practiced", (if typeof(practiced) == "number" then practiced else 0) + result.dealt)
+	elseif attacker and means then
+		local from = attacker.PrimaryPart
+		Fights.record(
+			attacker,
+			mech,
+			result.dealt,
+			means,
+			if result.exploded then state.power else nil,
+			#result.lost,
+			if from then (target.Position - from.Position).Magnitude else nil
+		)
+	end
 	table.move(result.lost, 1, #result.lost, #struck.lost + 1, struck.lost)
 	if result.exploded then
 		-- What this blast broke, here and on other mechs, comes off before anything else happens.
 		MechHealth.settle(pending)
 		WreckNotice.send(owner, mech, attacker)
+		if attacker then
+			-- Everybody's practice target pays nothing, and that goes for health too.
+			if mech:GetAttribute("Target") ~= true then
+				healForKill(attacker)
+			end
+		end
 		KillFeed.send(mech, attacker)
 		entries[mech] = nil
 		local explosion = Instance.new("Explosion")
@@ -509,6 +570,98 @@ function MechHealth.hitPart(
 		end
 	end
 	return result.dealt, result.soaked
+end
+
+-- Damages the part that was hit at the spot `at`. The rest is like `hitPart`.
+function MechHealth.hit(
+	target: Instance,
+	at: Vector3,
+	amount: number,
+	attacker: Model,
+	means: Achievements.Means,
+	shove: Shove.Shove?,
+	carries: number?
+): (number, number)
+	local mech = target.Parent
+	local entry = if mech and mech:IsA("Model") then entries[mech] else nil
+	if not mech or not mech:IsA("Model") or not entry or not target:IsA("BasePart") then
+		return 0, 0
+	end
+	local index = MechAssembly.partAt(entry.state.build, target, at)
+	if not index then
+		return 0, 0
+	end
+	return MechHealth.hitPart(mech, index, amount, attacker, means, shove, nil, carries)
+end
+
+-- Damages one part, and counts it for the attacker. Anything that isn't a part of a living mech is ignored.
+-- `shove` is how hard it pushes the mech. Without one, as in a ram, it pushes as hard as what it dealt.
+-- Returns what it dealt, and how much of that the shield took.
+-- A blast that hits many parts passes the same `blast` for each, and calls `settle` after the last.
+-- With `carries`, what is left when the part breaks goes on into up to that many parts joined to it.
+function MechHealth.hitPart(
+	mech: Model,
+	index: number,
+	amount: number,
+	attacker: Model,
+	means: Achievements.Means,
+	shove: Shove.Shove?,
+	blast: Blast?,
+	carries: number?
+): (number, number)
+	if not MechHealth.mayHurt(attacker, mech) then
+		return 0, 0
+	end
+	local squad = mech:GetAttribute("Squad")
+	if squad ~= nil and squad == attacker:GetAttribute("Squad") then
+		return 0, 0
+	end
+	return damagePart(mech, index, amount, attacker, means, shove, blast, carries)
+end
+
+-- The parts of a mech, the farthest from the middle of its build first.
+local function outerParts(state: Damage.State): { number }
+	local x, y, z = 0, 0, 0
+	for _, spot in state.spots do
+		x += spot.position.x / #state.spots
+		y += spot.position.y / #state.spots
+		z += spot.position.z / #state.spots
+	end
+	local function far(index: number): number
+		local at = state.spots[index].position
+		return (at.x - x) ^ 2 + (at.y - y) ^ 2 + (at.z - z) ^ 2
+	end
+	local parts: { number } = {}
+	for index in state.build do
+		table.insert(parts, index)
+	end
+	table.sort(parts, function(a: number, b: number): boolean
+		return far(a) > far(b) or (far(a) == far(b) and a < b)
+	end)
+	return parts
+end
+
+-- Damage that nobody deals, such as from outside the closing circle. It takes `share` of the mech's whole health off
+-- its outermost parts, one after the other, and gives nobody any score.
+function MechHealth.wear(mech: Model, share: number)
+	local entry = entries[mech]
+	if not entry then
+		return
+	end
+	local outer = entry.outer or outerParts(entry.state)
+	entry.outer = outer
+	local left = entry.wholeHealth * share
+	local blast: Blast = {}
+	for _, index in outer do
+		-- An exploded mech is gone.
+		if left <= 0 or entries[mech] ~= entry then
+			break
+		end
+		if entry.state.attached[index] then
+			left -= (damagePart(mech, index, left, nil, nil, nil, blast))
+		end
+	end
+	MechHealth.settle(blast)
 end
 
 task.spawn(function()

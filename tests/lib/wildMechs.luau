@@ -215,12 +215,12 @@ function WildMechs.wildMech(random: Random, size: Size): BuildRules.Build
 		end
 	end
 	if moved == 0 then
-		-- A hover pad goes on any side, so there is always a place for one.
+		-- A rotor goes on top, so there is almost always a place for one.
 		for _, under in holding do
 			for face = 1, 6 do
 				local out = MechLayout.faceOut(face)
 				local cell = { x = under.x + out.x, y = under.y + out.y, z = under.z + out.z }
-				if moved == 0 and put("JunkHoverPad", cell, face, 0) then
+				if moved == 0 and put("JunkRotor", cell, face, 0) then
 					moved = 1
 				end
 			end

@@ -143,8 +143,11 @@ local WITH_TOP = {
 	ForbiddenRepairBeam = true,
 }
 
--- Whether a gun has a second model, its mirror image, for the left of a mech.
+-- Whether a gun or a wing has a second model, its mirror image, for the left of a mech.
 function Barrel.isMirrored(id: string): boolean
+	if Parts.jobs[id] == "Wing" then
+		return true
+	end
 	return HELD_ON_ONE_SIDE[Parts.jobs[id]] == true and (Parts.list[id].grade <= TOP_UP_TO or WITH_TOP[id] == true)
 end
 
@@ -283,8 +286,8 @@ local MORTAR_ARMOR = 1.8
 local MORTAR_SQUEEZE = 1.965
 
 -- How big the model of a drone may be, as a share of its full size: smaller between parts on opposite sides, and next to
--- a mortar that turns. It fits however it is turned, so it keeps that size while it aims. Blocks never overlap, so this
--- never gets below 0.47.
+-- a mortar that turns. It fits however it is turned, so it keeps that size while it aims. A drone has its cells of
+-- 10 studs for itself, so nothing comes closer to its middle than 5 studs, and this never gets below 0.35.
 local function sizeBetween(list: { Wall }): number
 	local size = 1
 	local before, behind = { math.huge, math.huge, math.huge }, { math.huge, math.huge, math.huge }

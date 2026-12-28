@@ -21,6 +21,10 @@ assert(Archive.week(1797206400) == Archive.week(1797206400 - 1) + 1)
 assert(Archive.readName("  Spinner  ") == "Spinner")
 assert(Archive.readName(string.rep("a", 30)) and not Archive.readName(string.rep("a", 31)))
 assert(not Archive.readName("   ") and not Archive.readName(5) and not Archive.readName(nil))
+-- A client can send a name of any length. Reading it must not hold the server up.
+local began = os.clock()
+assert(not Archive.readName("a" .. string.rep(" ", 20000) .. "b"))
+assert(os.clock() - began < 0.5, "Reading a long name took too long")
 
 -- Uploads survive storage, and broken or repeated ones are left out.
 local build = StarterKit.build

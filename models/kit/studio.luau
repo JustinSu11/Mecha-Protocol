@@ -81,8 +81,9 @@ local function upload(name: string, mesh): number
 		end
 	end
 	local colorIds = {}
-	for _, color in mesh.k or {} do
-		table.insert(colorIds, editable:AddColor(Color3.fromHex(color), 1))
+	for i, color in mesh.k or {} do
+		-- Only the meshes of effects say how solid each color is, see models/fx/shield.py.
+		table.insert(colorIds, editable:AddColor(Color3.fromHex(color), if mesh.ka then mesh.ka[i] else 1))
 	end
 	-- Each corner is a point and a normal, three corners to a triangle.
 	for i = 1, #corners, 6 do

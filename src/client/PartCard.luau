@@ -18,6 +18,8 @@ export type Card = {
 	resize: (isSmall: boolean) -> (),
 	-- Builds the 3D window. Only call it for a card that shows.
 	draw: () -> (),
+	-- Whether that window still waits for its meshes.
+	isWaiting: () -> boolean,
 }
 
 -- The name's plate, big and small, and the line of the grade's color under it, which the plate's height includes.
@@ -134,6 +136,9 @@ function PartCard.create(parent: Instance, id: string): Card
 		end,
 		draw = function()
 			PartPreview.part(view, id)
+		end,
+		isWaiting = function()
+			return view:GetAttribute("Loading") == true
 		end,
 	}
 	card.resize(false)

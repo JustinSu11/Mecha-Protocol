@@ -118,7 +118,6 @@ local modules: { [string]: any } = {
 			return true
 		end,
 	},
-	UiSounds = { play = function() end },
 	TvScale = {
 		fit = function() end,
 		size = function()
@@ -131,7 +130,8 @@ local modules: { [string]: any } = {
 			return 1
 		end,
 	},
-	UiImages = { icon = function() end },
+	UiImages = { scrapReward = function() end },
+	PartPreview = { crate = function() end },
 	ShopUi = {
 		tint = function() end,
 		fade = function() end,
@@ -231,13 +231,19 @@ local function load(path: string): any
 			UDim = roblox.UDim,
 			Color3 = roblox.Color3,
 			TweenInfo = { new = function() end },
+			workspace = {
+				WaitForChild = function()
+					return { FindFirstChild = function() end }
+				end,
+			},
+			task = { wait = coroutine.yield },
 		},
 	})()
 end
 local Pad = load("src/client/Pad.luau")
 modules.Pad = Pad
 Pad.start()
-load("src/client/MatchRewardPopup.luau").start()
+coroutine.wrap(load("src/client/MatchRewardPopup.luau").start)()
 
 local function step()
 	heartbeat.fire(1 / 60)

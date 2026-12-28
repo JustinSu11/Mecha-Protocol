@@ -69,6 +69,7 @@ assert(near(Punch.clock(0.2, 0.2), 0.3) and near(Punch.clock(0.1, 0.2), 0.15) an
 
 -- Arms take turns, and more than four add no damage: an arm punches once a second, so two throw 2 punches a second, four
 -- throw 4, and eight still throw 4.
+local fist = assert(Parts.list.JunkFist.gun)
 local function punches(arms: number): number
 	local readyAt: { number } = {}
 	for arm = 1, arms do
@@ -79,7 +80,7 @@ local function punches(arms: number): number
 		local now = 100 + step / 10
 		for arm = 1, arms do
 			if now >= readyAt[arm] and now >= nextPunch then
-				local length = Reload.time(1, nil, 1 / Reload.crowd(arms), false)
+				local length = Reload.time(1, nil, 1 / Reload.crowd(arms, fist), false)
 				readyAt[arm] = Reload.next(readyAt[arm], now, length)
 				nextPunch = Reload.next(nextPunch, now, Reload.turn(2, arms, length))
 				closest = math.min(closest, now - last)
@@ -148,7 +149,7 @@ for _, placed in StarterKit.build do
 	assert(there[place(placed)], `The {placed.id} moved`)
 end
 
--- The build screen counts four arms at full and any more at nothing: 120 damage a second each.
+-- The build screen counts four arms at full and any more at nothing: 150 damage a second each.
 local tower: BuildRules.Build = { { id = "JunkFrame", cell = { x = -1, y = 0, z = 0 }, face = 1, grid = 10 } }
 for level = 1, 26 do
 	tower = BuildEdit.add(tower, "JunkFrame", { cell = { x = -1, y = level * 2, z = 0 }, face = 1 })
@@ -164,7 +165,7 @@ for arms = 1, 6 do
 	)
 	local summary = BuildSummary.of(tower, owned)
 	last = summary.firepower
-	assert(near(last, 120 * math.min(arms, 4), 0.01), `{arms} arms deal {last} damage a second`)
+	assert(near(last, 150 * math.min(arms, 4), 0.01), `{arms} arms deal {last} damage a second`)
 end
 assert(Parts.list.JunkFist.gun and (Parts.list.JunkFist.gun :: Parts.Gun).range == 70, "A Junk arm reaches 70 studs")
 print("ok: punches wind up, land on their target, take turns, and arms hang from the sides of a mech")

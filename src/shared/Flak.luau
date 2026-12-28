@@ -5,8 +5,8 @@ local Flak = {}
 -- A mech counts as off the ground when its lowest point is more than this many studs above whatever is under it.
 -- Higher than a hop on a Spring, lower than a jump on reverse-joint legs.
 Flak.CLEARANCE = 25
--- The share of its damage a shell deals when it hits something without bursting.
-Flak.GROUND_SHARE = 0.3
+-- A shell goes off this close to such a mech, as a share of how far its burst reaches: 5 of 8.5, as in Robocraft.
+Flak.TRIGGER = 5 / 8.5
 
 function Flak.isAirborne(gap: number): boolean
 	return gap > Flak.CLEARANCE
@@ -23,8 +23,9 @@ end
 
 -- Flak that keeps hitting hits harder, as Robocraft's did: each burst that damages a mech within STACK_WINDOW seconds
 -- of the last one adds STACK_STEP to the next, up to STACK_MOST steps. A pause longer than that starts again from one.
-Flak.STACK_STEP = 0.15
-Flak.STACK_MOST = 4
+-- The numbers are from Robocraft's last version, where a shell deals 12,500 and each step adds 6,276.
+Flak.STACK_STEP = 0.5
+Flak.STACK_MOST = 6
 Flak.STACK_WINDOW = 1.5
 
 export type Stack = { count: number, at: number }

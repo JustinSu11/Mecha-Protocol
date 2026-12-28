@@ -396,17 +396,23 @@ function Ui.pickRow(row: Row, picked: boolean)
 	end
 end
 
--- How wide text is on one line, in pixels, or nothing if it can't be measured. This can take a moment.
-function Ui.textWidth(text: string, font: Font, size: number): number?
+-- How much room text takes when it wraps at `wide`, in pixels, or nothing if it can't be measured. This can take a moment.
+function Ui.textRoom(text: string, font: Font, size: number, wide: number): Vector2?
 	local params = Instance.new("GetTextBoundsParams")
 	params.Text = text
 	params.Font = font
 	params.Size = size
-	params.Width = 10000
+	params.Width = wide
 	local ok, bounds = pcall(function()
 		return TextService:GetTextBoundsAsync(params)
 	end)
-	return if ok then math.ceil(bounds.X) else nil
+	return if ok then Vector2.new(math.ceil(bounds.X), math.ceil(bounds.Y)) else nil
+end
+
+-- How wide text is on one line, in pixels, or nothing if it can't be measured. This can take a moment.
+function Ui.textWidth(text: string, font: Font, size: number): number?
+	local room = Ui.textRoom(text, font, size, 10000)
+	return room and room.X
 end
 
 -- Keeps a label as tall as its text, whenever the text or the width changes. AutomaticSize cuts long wrapped text

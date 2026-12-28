@@ -46,13 +46,12 @@ for name, sent in
 do
 	assert(Emotes.readOrder(sent) == nil, `The server took a wheel with {name}`)
 end
--- Plugging into the mech at the rig ends a dance and its music, also without a step. Runs the real
--- src/client/Emotes.luau.
+-- Plugging into the mech at the rig ends a dance, also without a step. Runs the real src/client/Emotes.luau.
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 
 local beat: () -> ()
-local stopped, music = 0, 0
+local stopped = 0
 local options: { any }
 local onPress: (string, unknown) -> ()
 local track = {
@@ -87,12 +86,6 @@ local modules: { [unknown]: any } = {
 	EmoteScreen = {
 		order = function()
 			return Emotes.list
-		end,
-	},
-	GameSounds = {
-		play = function() end,
-		keep = function()
-			music += 1
 		end,
 	},
 	SquadSigns = { stop = function() end },
@@ -185,11 +178,12 @@ for index, emote in Emotes.list do
 	end
 end
 beat()
-assert(stopped == 0 and music == 1, "a pilot who stands doesn't dance")
+assert(stopped == 0, "a pilot who stands doesn't dance")
+-- Justin on 2026-12-25: "No sound unless emote has a sound", and none of them has one.
+assert(not string.find(fs.readFile("src/client/Emotes.luau"), "GameSounds", 1, true), "An emote makes a sound")
 -- At the rig the server holds the body still and no key is down. The buttons for on foot go away.
-root.Anchored, statsLink.canOpen, music = true, false, 0
+root.Anchored, statsLink.canOpen = true, false
 beat()
 beat()
 assert(stopped == 1, "the pilot keeps dancing in the rig")
-assert(music == 0, "the dance music plays on in the mech")
 print("ok: the emotes on the wheel")

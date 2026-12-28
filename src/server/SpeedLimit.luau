@@ -9,9 +9,9 @@ export type Allowance = { flat: number, up: number }
 local LENIENCY = 1.3
 -- The most distance a mech can save up, in seconds of movement.
 local SAVED_SECONDS = 1.5
-local SPARE_STUDS = 20
--- The fastest a mech climbs, in studs per second. Falling is never limited.
-local CLIMB_SPEED = 60
+local SPARE_STUDS = 50
+-- The fastest a mech climbs, in studs per second, as `Flight.MAX_RISE`. Falling is never limited.
+local CLIMB_SPEED = 150
 
 function SpeedLimit.new(): Allowance
 	return { flat = SPARE_STUDS, up = SPARE_STUDS }

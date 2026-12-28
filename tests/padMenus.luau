@@ -3,6 +3,7 @@
 -- The real Pad module runs here against stand-ins for Roblox.
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
+local task = require("@lune/task")
 local roblox = require("@lune/roblox")
 local PadPick = require("../src/shared/PadPick")
 
@@ -214,6 +215,20 @@ assert(turned == 1, "the right bumper doesn't go to the next tab")
 press(Enum.KeyCode.ButtonL1)
 assert(turned == 0, "the left bumper doesn't go to the tab before")
 
+-- A window can say where each of its tabs starts, and it starts at the top left again once it says nothing.
+local start: any = shop.low
+shop.low.Visible = true
+Pad.first(shop.frame, function()
+	return start
+end)
+press(Enum.KeyCode.ButtonR1)
+beat(0.02)
+assert(GuiService.SelectedObject == shop.low, "a tab doesn't start on the button the window named")
+start = nil
+press(Enum.KeyCode.ButtonL1)
+beat(0.02)
+assert(GuiService.SelectedObject == shop.first, "a tab without a named button doesn't start at the top left")
+
 -- On a page inside a window B goes back to the page before, and from there it closes the window.
 local isDeeper = true
 Pad.steps(shop.frame, function()
@@ -299,6 +314,87 @@ assert(GuiService.SelectedObject == upper, "left on the D-pad doesn't go to the 
 assert(upper.NextSelectionDown == lower and lower.NextSelectionUp == upper, "the menu buttons aren't joined")
 press(Enum.KeyCode.ButtonB)
 assert(GuiService.SelectedObject == nil, "B doesn't leave the menu buttons")
+lower.Visible, upper.Visible = false, false
+
+-- The three buttons at the left edge and the menu's grid beside them, as on a PC. The controller starts on the menu's
+-- button, goes up to the shop and down to the settings, and from the open menu B goes back to that button first.
+local function edgeButton(x: number, y: number, wide: number): any
+	local button = make("Button", make("Gui"), x, y)
+	button.AbsoluteSize = Vector2.new(wide, 40)
+	return button
+end
+local shopEdge, menuEdge, settingsEdge = edgeButton(16, 296, 168), edgeButton(16, 340, 168), edgeButton(16, 384, 168)
+local grid = {
+	edgeButton(198, 296, 168),
+	edgeButton(371, 296, 168),
+	edgeButton(198, 340, 168),
+	edgeButton(371, 340, 168),
+	edgeButton(198, 384, 168),
+}
+local isUnfolded = false
+local function unfold(isOpen: boolean)
+	isUnfolded = isOpen
+	for _, button in grid do
+		button.Visible = isOpen
+	end
+end
+unfold(false)
+for _, button in { settingsEdge, shopEdge, table.unpack(grid) } :: { any } do
+	Pad.addMenu(button)
+end
+Pad.addMenu(menuEdge, function()
+	local was = isUnfolded
+	unfold(false)
+	return was
+end)
+-- FIGHT stands at the bottom middle. From the left edge there is nothing further left, so the pick stays: it jumped to
+-- FIGHT, and the next A queued a match.
+local fight = edgeButton(560, 640, 260)
+Pad.addMenu(fight)
+press(Enum.KeyCode.DPadLeft)
+assert(GuiService.SelectedObject == menuEdge, "left on the D-pad doesn't go to the menu's button")
+for _, button in { shopEdge, menuEdge, settingsEdge } do
+	assert(button.NextSelectionLeft == button, "left from the left edge goes somewhere else")
+end
+assert(fight.NextSelectionLeft == settingsEdge, "left from FIGHT doesn't go to the left edge")
+assert(menuEdge.NextSelectionUp == shopEdge, "up from the menu isn't the shop")
+assert(menuEdge.NextSelectionDown == settingsEdge, "down from the menu isn't the settings")
+unfold(true)
+Pad.toMenu(grid[1])
+beat(0.02)
+assert(GuiService.SelectedObject == grid[1], "the open menu doesn't take the controller")
+assert(grid[1].NextSelectionRight == grid[2] and grid[1].NextSelectionDown == grid[3], "the grid isn't joined")
+assert(
+	grid[4].NextSelectionLeft == grid[3] and grid[3].NextSelectionLeft == menuEdge,
+	"left doesn't lead out of the grid"
+)
+assert(menuEdge.NextSelectionRight == grid[3], "right from the menu's button isn't the grid")
+press(Enum.KeyCode.ButtonB)
+assert(not isUnfolded and GuiService.SelectedObject == menuEdge, "B doesn't close the open menu first")
+press(Enum.KeyCode.ButtonB)
+assert(GuiService.SelectedObject == nil, "B doesn't leave the menu's button")
+Pad.toMenu(grid[1])
+assert(GuiService.SelectedObject == nil, "a finger on the menu gives a controller's selection")
+beat(0.02)
+-- In a mech MENU and SETTINGS are gone and leaving is above the shop. There View selects the shop, and the D-pad goes on
+-- from it.
+local leaveEdge, inviteEdge = edgeButton(16, 252, 168), edgeButton(16, 340, 168)
+for _, button in { leaveEdge, inviteEdge } do
+	Pad.addMenu(button)
+end
+menuEdge.Visible, settingsEdge.Visible = false, false
+-- For a moment after a window closes nothing can be selected.
+task.wait(0.3)
+GuiService.SelectedObject = shopEdge
+beat(0.02)
+assert(shopEdge.NextSelectionDown == inviteEdge, "down from the shop goes to a menu that a mech doesn't have")
+assert(shopEdge.NextSelectionUp == leaveEdge, "up from the shop isn't leaving")
+GuiService.SelectedObject = nil
+beat(0.02)
+leaveEdge.Visible, inviteEdge.Visible = false, false
+for _, button in { settingsEdge, shopEdge, menuEdge, fight } do
+	button.Visible = false
+end
 
 -- The builder's screen is only a window while its lists are out. B puts them away, and the triggers build again.
 local builderGui = make("Gui")

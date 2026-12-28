@@ -2,7 +2,6 @@
 -- Where a player can get the parts a copied build needs. The builder lists them.
 local BuildRules = require("./BuildRules")
 local Crates = require("./Crates")
-local Levels = require("./Levels")
 local PartPrices = require("./PartPrices")
 local Parts = require("./Parts")
 local Products = require("./Products")
@@ -58,18 +57,10 @@ function PartSources.short(build: BuildRules.Build, owned: { [string]: number })
 	return shorts
 end
 
--- The ways to get a part, such as "level 4 or 320 Scrap in the shop". `level` is the player's level.
-function PartSources.describe(id: string, level: number): string
-	local ways: { string } = {}
-	for later = level + 1, Levels.HIGHEST do
-		local reward = Levels.reward(later)
-		if reward and reward.id == id then
-			table.insert(ways, `level {later}`)
-			break
-		end
-	end
+-- The ways to get a part, such as "320 Scrap in the shop".
+function PartSources.describe(id: string): string
 	local price = PartPrices.buy(id)
-	table.insert(ways, if price then `{price} Scrap in the shop` else "crates or fusing")
+	local ways = { if price then `{price} Scrap in the shop` else "crates or fusing" }
 	if #Products.offers("Part", id) > 0 then
 		table.insert(ways, "Robux in the shop")
 	end
@@ -77,10 +68,10 @@ function PartSources.describe(id: string, level: number): string
 end
 
 -- One line for each kind of part the player has too few of, such as "2 x Bald Tire: 320 Scrap in the shop".
-function PartSources.missing(build: BuildRules.Build, owned: { [string]: number }, level: number): { string }
+function PartSources.missing(build: BuildRules.Build, owned: { [string]: number }): { string }
 	local lines: { string } = {}
 	for _, short in PartSources.short(build, owned) do
-		table.insert(lines, `{short.count} x {Parts.list[short.id].name}: {PartSources.describe(short.id, level)}`)
+		table.insert(lines, `{short.count} x {Parts.list[short.id].name}: {PartSources.describe(short.id)}`)
 	end
 	table.sort(lines)
 	return lines

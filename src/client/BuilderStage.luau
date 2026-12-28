@@ -9,6 +9,7 @@ local Auras = require(Shared:WaitForChild("Auras"))
 local BuildRules = require(Shared:WaitForChild("BuildRules"))
 local BuilderLayout = require(Shared:WaitForChild("BuilderLayout"))
 local MechLayout = require(Shared:WaitForChild("MechLayout"))
+local MechSize = require(Shared:WaitForChild("MechSize"))
 local Paint = require(Shared:WaitForChild("Paint"))
 local PartBlock = require(Shared:WaitForChild("PartBlock"))
 local PartAuras = require(script.Parent:WaitForChild("PartAuras"))
@@ -18,7 +19,7 @@ local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local BuilderStage = {}
 
 -- High above the map, where nothing else is.
-local ORIGIN = Vector3.new(0, 4000, 0)
+local ORIGIN = Vector3.new(0, 9000, 0)
 -- Phones stop drawing a big mech from as far away as it takes to see all of it. There everything on the stage is this
 -- much smaller and the camera that much closer, which looks the same. Only the stage knows: it gets and gives full studs.
 local SCALE = if UserInputService.TouchEnabled then 1 / 8 else 1
@@ -26,16 +27,20 @@ local BORROWED = Color3.fromRGB(150, 150, 155)
 -- Parts that nothing joins to the rest of the mech.
 local LOOSE = Color3.fromRGB(230, 60, 45)
 local SNAP = Color3.fromRGB(90, 230, 255)
-local FLOOR = 480
+-- What the biggest mech sticks out to each side past the 120 studs that these distances were chosen for.
+local MORE = MechSize.past(MechLayout.MAX_SIZE)
+-- An even number of squares, so a line runs through the middle.
+local FLOOR = 480 + MORE // 10 * 20
 -- A plain bay around the stage hides the sky, so a mech stands out against the same gray whatever the weather is. The
 -- camera never gets as far out as its walls. Roblox cuts a part off at 2,048 studs, so a larger bay has gaps at its edges.
-local BAY, WALL = 2048, 4
+-- On phones the stage is smaller, so the bay can be larger there, and a big mech needs the camera farther out.
+local BAY, WALL = if SCALE < 1 then 8192 else 2048, 4
 local BAY_COLOR = Color3.fromRGB(128, 136, 150)
 -- The floor's lines are this far apart, in studs: one grid cell, the size of a cube.
 local SQUARE = MechLayout.CELL
-local NEAREST, FURTHEST = 60, 520
+local NEAREST, FURTHEST = 60, 520 + 2 * MORE
 -- How far the camera's target may wander from the middle of the grid, in studs.
-local ROAM = 160
+local ROAM = 160 + MORE
 -- How fast the camera flies while it looks through the crosshair, in studs a second.
 local FLY_SPEED = 140
 -- How close to the floor the player's eyes can get, in studs.
@@ -68,11 +73,16 @@ export type Stage = {
 	look: (on: boolean) -> (),
 	center: () -> (),
 	frame: (free: BuilderLayout.Rect) -> (),
+	hold: () -> (),
+	save: () -> View,
+	restore: (view: View) -> (),
 	destroy: () -> (),
 }
 
 -- A placed part on the stage. `tried` is whether it was offered an aura when it was made.
 type Placed = { block: BasePart, tried: boolean, hasAura: boolean }
+-- Where the camera is, to come back to it. `eye` is set while it looks through the crosshair.
+export type View = { yaw: number, pitch: number, distance: number, focus: Vector3, eye: Vector3? }
 
 -- `turn` is which way it was turned when it was made.
 type Shown = {
@@ -264,6 +274,8 @@ function BuilderStage.new(camera: Camera, fromLeft: boolean): Stage
 
 	-- Where the camera is while it looks through the crosshair, measured from the middle of the grid. Missing while it circles the mech.
 	local eye: Vector3? = nil
+	-- Where `aim` last put the camera.
+	local aimed = camera.CFrame
 
 	-- How high the floor is. It lies under the mech, and lower while the player holds a part that goes under it.
 	local function ground(): number
@@ -282,6 +294,7 @@ function BuilderStage.new(camera: Camera, fromLeft: boolean): Stage
 			-- Robocraft's garage: the camera is the builder's own eyes, and it turns where the mouse goes.
 			camera.CFrame = CFrame.new(onStage(at)) * CFrame.Angles(0, yaw, 0) * CFrame.Angles(pitch, 0, 0)
 			camera.Focus = camera.CFrame
+			aimed = camera.CFrame
 			clearFloor()
 			return
 		end
@@ -295,6 +308,7 @@ function BuilderStage.new(camera: Camera, fromLeft: boolean): Stage
 			* CFrame.Angles(0, yaw, 0)
 			* CFrame.Angles(pitch, 0, 0)
 			* CFrame.new(Vector3.new(-frame.right * studs, frame.down * studs, distance) * SCALE)
+		aimed = camera.CFrame
 		clearFloor()
 	end
 
@@ -305,9 +319,12 @@ function BuilderStage.new(camera: Camera, fromLeft: boolean): Stage
 		return math.max(math.max(size.X, size.Y, size.Z) * 1.7 + 50, needed, NEAREST)
 	end
 
-	-- A big mech on a small phone may need more than the usual limit.
+	-- A big mech on a small phone may need more than the usual limit. The camera never goes through the walls of the bay.
 	local function within(wanted: number): number
-		return math.clamp(wanted, NEAREST, math.max(FURTHEST, fitting(seen())))
+		local frame = seen()
+		local furthest = math.max(FURTHEST, fitting(frame))
+		local aside = Vector3.new(frame.right / frame.focal, frame.down / frame.focal, 1).Magnitude
+		return math.clamp(wanted, NEAREST, math.min(furthest, (BAY / 2 - 10 - focus.Magnitude) / aside))
 	end
 
 	local function placeGuides()
@@ -613,6 +630,7 @@ function BuilderStage.new(camera: Camera, fromLeft: boolean): Stage
 			math.clamp(moved.Y, -ROAM, ROAM),
 			math.clamp(moved.Z, -ROAM, ROAM)
 		)
+		distance = within(distance)
 		aim()
 	end
 
@@ -653,6 +671,25 @@ function BuilderStage.new(camera: Camera, fromLeft: boolean): Stage
 		local before = fitting(view)
 		room = free
 		distance = within(distance * fitting(seen()) / before)
+		aim()
+	end
+
+	-- Takes the camera back if anything else moved it. On the way back from a test drive the mech leaves the yard as the
+	-- builder opens, and the view it left behind kept the camera at the dock.
+	function stage.hold()
+		if camera.CameraType ~= Enum.CameraType.Scriptable or camera.CFrame ~= aimed then
+			camera.CameraType = Enum.CameraType.Scriptable
+			aim()
+		end
+	end
+
+	function stage.save(): View
+		return { yaw = yaw, pitch = pitch, distance = distance, focus = focus, eye = eye }
+	end
+
+	function stage.restore(saved: View)
+		yaw, pitch, distance, focus, eye = saved.yaw, saved.pitch, saved.distance, saved.focus, saved.eye
+		follows = false
 		aim()
 	end
 

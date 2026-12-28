@@ -6,11 +6,9 @@ local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local UiText = require(Shared:WaitForChild("UiText"))
-local GameSounds = require(script.Parent:WaitForChild("GameSounds"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local InviteAlert = require(script.Parent:WaitForChild("InviteAlert"))
 local ShopUi = require(script.Parent:WaitForChild("ShopUi"))
-local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
 
 local SquadAlert = {}
 
@@ -36,7 +34,6 @@ function SquadAlert.start()
 	-- The oldest is the one on the card.
 	local invites: { Invite } = {}
 	local isAnswering = false
-	local heard: Invite? = nil
 	local note, noteUntil = "", 0
 
 	local function update()
@@ -54,19 +51,14 @@ function SquadAlert.start()
 			gui:SetAttribute("Bottom", 0)
 			return
 		end
-		-- Below a clan invite, if one is up.
+		-- Below a clan invite, if one is up. On a screen with room for one card, that one makes way. See ClanAlert.
 		local clan = player:WaitForChild("PlayerGui"):FindFirstChild("ClanAlert")
 		local reach = clan and clan:GetAttribute("Bottom")
-		alert.place(if typeof(reach) == "number" then reach else 0)
+		alert.place(if typeof(reach) == "number" and not alert.isAlone() then reach else 0)
 		gui:SetAttribute("Bottom", card.Position.Y.Offset + card.Size.Y.Offset)
 		if not card.Visible then
 			card.Visible = true
 			ShopUi.pop(card)
-		end
-		-- Not again when the card comes back after a window closed.
-		if heard ~= invite then
-			heard = invite
-			GameSounds.play("Invite")
 		end
 		alert.from.Text = if isNoted then note else "Invited you to their squad"
 		alert.from.TextColor3 = if isNoted then ShopUi.colors.short else ShopUi.colors.dim
@@ -93,9 +85,6 @@ function SquadAlert.start()
 			return remote:InvokeServer("answer", invite.id, accept)
 		end)
 		isAnswering = false
-		if accept then
-			UiSounds.result(sent and worked == true)
-		end
 		-- After a yes that worked, the squad's own banner or the ride's countdown takes over.
 		if accept and not (sent and worked) then
 			note = if sent and type(problem) == "string" then problem else "That didn't work. Try again"

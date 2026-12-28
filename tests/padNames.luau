@@ -121,6 +121,7 @@ local function load(path: string): any
 	end
 	return luau.load(fs.readFile(path), { environment = setmetatable(environment, { __index = getfenv() }) })()
 end
+modules.FightButton = { PAD = (roblox :: any).Enum.KeyCode.ButtonR3 }
 modules.KeyNames = load("src/client/KeyNames.luau")
 modules.FirstFight = load("src/shared/FirstFight.luau")
 
@@ -128,18 +129,14 @@ modules.FirstFight = load("src/shared/FirstFight.luau")
 local Guide = load("src/client/Guide.luau")
 local _, crate = Guide.read()
 assert(crate == "Press Triangle to open your free Rustbox", `The crate step says "{crate}"`)
-attributes.Guide = "Repair"
-local _, repair = Guide.read()
-assert(repair == "Stand still and press Square to repair", `The repair step says "{repair}"`)
 attributes.Guide = "Aim"
 -- Firing shows once the crosshair was on the target, which the server's stand-in can't do, so the prompt is asked.
 local fire = modules.FirstFight.prompt("Aim", {
 	input = "Gamepad",
 	isPiloting = true,
 	hasAimed = true,
-	isRepairing = false,
 	hasCrateFailed = false,
-	pad = { open = "Triangle", fire = "R2", repair = "Square" },
+	pad = { open = "Triangle", fire = "R2" },
 })
 assert(fire == "Hold R2 to fire", `The aim step says "{fire}"`)
 

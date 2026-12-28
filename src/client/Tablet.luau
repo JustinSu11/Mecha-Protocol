@@ -13,6 +13,7 @@ local MechLayout = require(Shared:WaitForChild("MechLayout"))
 local PadPick = require(Shared:WaitForChild("PadPick"))
 local PartBlock = require(Shared:WaitForChild("PartBlock"))
 local Parts = require(Shared:WaitForChild("Parts"))
+local ReadyBuilds = require(Shared:WaitForChild("ReadyBuilds"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local Draft = require(script.Parent:WaitForChild("Draft"))
 local CrateScene = require(script.Parent:WaitForChild("CrateScene"))
@@ -22,7 +23,6 @@ local Pad = require(script.Parent:WaitForChild("Pad"))
 local StatsLink = require(script.Parent:WaitForChild("StatsLink"))
 local Track = require(script.Parent:WaitForChild("Track"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
-local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local Tablet = {}
@@ -61,7 +61,7 @@ local TABS_HEIGHT, GAP = Ui.tall(36), 8
 local REFRESH_AFTER = 300
 -- Below this width, in pixels, the open button joins the menu at the left.
 local NARROW = 500
-local MOVEMENT_NAMES = { Leg = "legs", Wheel = "wheels", Track = "tracks", HoverPad = "hover pads" }
+local MOVEMENT_NAMES = { Leg = "legs", Wheel = "wheels", Track = "tracks", Rotor = "rotors", Wing = "wings" }
 
 -- One line in the list, from the leaderboard or the archive. `detail` and `value` are the smaller texts of its row.
 type Item = {
@@ -189,9 +189,7 @@ function Tablet.start()
 		HangarMenu.note(openButton, if KeyNames.onKeys() then OPEN_KEY_NAME else "", Ui.colors.dim)
 	end)
 	local canOpen = false
-	local setWanted = HangarMenu.addEdge(openButton, 5, function()
-		HangarMenu.place(openButton, 5)
-	end)
+	local setWanted = HangarMenu.addEdge(openButton, 5)
 
 	-- Taps that miss a button never reach the builder behind it, because a window takes them.
 	local window = Ui.window(gui, "Leaderboard")
@@ -307,9 +305,6 @@ function Tablet.start()
 			and camera.CameraType ~= Enum.CameraType.Scriptable
 	end
 	local function close()
-		if panel.Visible then
-			UiSounds.play("Close")
-		end
 		panel.Visible = false
 		giveBuilder = nil
 		session += 1
@@ -331,7 +326,11 @@ function Tablet.start()
 		action.Visible = false
 		-- The Stats window belongs to the hangar, so not while the builder is behind this.
 		statsButton.Visible = item ~= nil and item.fromBoard and giveBuilder == nil
-		reportButton.Visible = item ~= nil and item.slot ~= nil and not item.fromBoard and item.owner ~= player.UserId
+		reportButton.Visible = item ~= nil
+			and item.slot ~= nil
+			and not item.fromBoard
+			and item.owner ~= player.UserId
+			and item.owner ~= ReadyBuilds.OWNER
 		reportButton.Text = REPORT
 		Ui.tint(reportButton, "Plain")
 		if not item then
@@ -405,18 +404,22 @@ function Tablet.start()
 		busy = false
 		-- Counted from here, so the server's own copy of the list is older than this and gets read again too.
 		loadedAt = os.clock()
-		if not worked then
-			status.Text = if type(answer) == "string" then UiText.escape(answer) else "Something went wrong."
-			return
-		end
 		local first = ...
+		local entries = if worked then answer else nil
+		-- The two archive lists start with the ready-made builds, also when the archive can't be reached.
+		if first == "browse" then
+			entries = ReadyBuilds.listed(entries)
+		end
 		if type(own) == "string" then
 			you.Text, you.Visible = own, true
 			-- The list starts below it. `showFilter` moves it back up for the next list.
 			local below = top + you.Size.Y.Offset + GAP
 			rows.Position, rows.Size = UDim2.fromOffset(0, below), UDim2.new(0.55, -GAP, 1, -below)
 		end
-		fill(readItems(answer, first == "board"))
+		fill(readItems(entries, first == "board"))
+		if not worked then
+			status.Text = if type(answer) == "string" then UiText.escape(answer) else "Something went wrong."
+		end
 	end
 
 	-- Takes a row away without asking for the whole list again.
@@ -435,7 +438,6 @@ function Tablet.start()
 		busy = true
 		local worked, answer = ask(...)
 		busy = false
-		UiSounds.result(worked)
 		if not worked then
 			say(if type(answer) == "string" then UiText.escape(answer) else failed)
 		elseif tab == "mine" then
@@ -513,7 +515,6 @@ function Tablet.start()
 				close()
 				return
 			end
-			UiSounds.result(build ~= nil)
 			if build and give then
 				close()
 				give(build)
@@ -553,7 +554,6 @@ function Tablet.start()
 		busy = true
 		local worked, answer = ask("report", item.owner, item.slot, item.id)
 		busy = false
-		UiSounds.result(worked)
 		if worked then
 			drop(item)
 			say("Thanks, your report was sent.")
@@ -564,7 +564,6 @@ function Tablet.start()
 	uploadButton.Activated:Connect(function()
 		local name = Archive.readName(nameBox.Text)
 		if not name then
-			UiSounds.play("Failure")
 			say(`Give it a name of 1 to {Archive.NAME_LENGTH} letters first.`)
 			return
 		end
@@ -585,7 +584,6 @@ function Tablet.start()
 	local function open()
 		panel.Visible = true
 		Ui.pop(panel)
-		UiSounds.play("Open")
 		Track.screen("Tablet")
 		openTab("board")
 	end
@@ -613,7 +611,6 @@ function Tablet.start()
 		session += 1
 		panel.Visible = true
 		Ui.pop(panel)
-		UiSounds.play("Open")
 		openTab("copies")
 	end
 

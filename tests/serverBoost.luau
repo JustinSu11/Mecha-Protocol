@@ -1,6 +1,6 @@
 --!strict
 -- Justin approved server-wide Scrap and XP boosts on 2026-12-21. The plan he was shown: twice the match rewards for
--- everyone in the server for 30 minutes, buying again adds 30 minutes, and looted Scrap is never boosted.
+-- everyone in the server for 30 minutes and buying again adds 30 minutes.
 local ServerBoost = require("../src/shared/ServerBoost")
 
 local NOW = 1_000_000
@@ -24,5 +24,12 @@ assert(none.scrap == 1600 and none.xp == 200, "No boost should pay the normal re
 
 assert(ServerBoost.left(NOW + 90.5, NOW) == 90, "Time left should be whole seconds")
 assert(ServerBoost.left(NOW - 3, NOW) == 0, "Time left should never be negative")
+
+-- A boost that came along from another server and one of this server: the player gets the later end, never the sum.
+assert(ServerBoost.later(NOW + 60, NOW + 90) == NOW + 90, "The player's own boost should count when it ends later")
+assert(ServerBoost.later(NOW + 90, NOW + 60) == NOW + 90, "The server's boost should count when it ends later")
+assert(ServerBoost.later(nil, NOW + 60) == NOW + 60, "A boost they brought should count on its own")
+assert(ServerBoost.later(NOW + 60, nil) == NOW + 60, "The server's boost should count on its own")
+assert(ServerBoost.later(nil, nil) == nil and ServerBoost.later("soon", true) == nil, "Only numbers are end times")
 
 print("serverBoost: ok")

@@ -5,6 +5,8 @@ local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
 local EffectColor = require("../src/shared/EffectColor")
 local FxImages = require("../src/shared/FxImages")
+local MechSize = require("../src/shared/MechSize")
+local Settings = require("../src/shared/Settings")
 local ShotFx = require("../src/shared/ShotFx")
 local Vfx = require("../src/shared/Vfx")
 
@@ -109,8 +111,16 @@ local services: { [string]: any } = {
 		end,
 	},
 	GuiService = { ReducedMotionEnabled = false },
+	Players = { LocalPlayer = { UserId = 7 } },
 	ReplicatedStorage = folder({
-		Shared = folder({ Bubble = {}, EffectColor = EffectColor, FxImages = images, ShotFx = ShotFx, Vfx = Vfx }),
+		Shared = folder({
+			Bubble = {},
+			EffectColor = EffectColor,
+			FxImages = images,
+			MechSize = MechSize,
+			ShotFx = ShotFx,
+			Vfx = Vfx,
+		}),
 	}),
 	RunService = {},
 	TweenService = {
@@ -123,6 +133,13 @@ local services: { [string]: any } = {
 local function pair(...)
 	return { ... }
 end
+local hasFewerFlashes = false
+local PlayerSettings = {
+	flash = function(strength)
+		return Settings.flash(strength, hasFewerFlashes)
+	end,
+}
+local camera: any = { CFrame = CFrame.new(0, 0, 100) }
 local Bursts = luau.load(fs.readFile("src/client/Bursts.luau"), {
 	environment = {
 		require = function(module)
@@ -133,8 +150,8 @@ local Bursts = luau.load(fs.readFile("src/client/Bursts.luau"), {
 				return services[name]
 			end,
 		},
-		script = { Parent = folder({ Round = { keep = nothing } }) },
-		workspace = { Terrain = "Terrain", CurrentCamera = { CFrame = CFrame.new(0, 0, 100) } },
+		script = { Parent = folder({ PlayerSettings = PlayerSettings, Round = { keep = nothing } }) },
+		workspace = { Terrain = "Terrain", CurrentCamera = camera },
 		Instance = { new = new },
 		os = {
 			clock = function()
@@ -168,6 +185,29 @@ local Bursts = luau.load(fs.readFile("src/client/Bursts.luau"), {
 		TweenInfo = { new = pair },
 	},
 })()
+
+-- The camera of a 330-stud mech hangs 560 studs farther back, so its pilot sees as far past the mech as any other.
+do
+	local ahead = Vector3.new(0, 0, -1600)
+	assert(not Bursts.seen(ahead), "An effect 1,700 studs from a usual camera shows")
+	-- Guns reach up to 3,000 studs, and a player sees their own hits there, as light as anything beyond 500.
+	local isSeen, isLight = Bursts.seen(Vector3.new(0, 0, -3000), true)
+	assert(isSeen and isLight, "A player's own hit 3,100 studs away doesn't show in its light version")
+	local far = CFrame.new(0, 0, -3000)
+	assert(not Bursts.show(ShotFx.hits.Slug, far, 1), "The hit of another player shows 3,100 studs away")
+	assert(Bursts.show(ShotFx.hits.Slug, far, 1, { always = true }), "A player's own hit doesn't show 3,100 studs away")
+	assert(Bursts.isOwn({ Parent = { Name = "7" } }), "A gun on the player's mech isn't their own")
+	assert(not Bursts.isOwn({ Parent = { Name = "8" } }) and not Bursts.isOwn({}) and not Bursts.isOwn(nil))
+	camera.CameraSubject = {
+		Parent = {
+			GetAttribute = function()
+				return 330
+			end,
+		},
+	}
+	assert(Bursts.seen(ahead), "A giant mech's pilot doesn't see what they hit far ahead")
+	camera.CameraSubject = nil
+end
 
 local function play(effect: Vfx.Effect, scale: number, on: any): { any }
 	table.clear(emitted)
@@ -231,6 +271,27 @@ for _, list in { ShotFx.muzzles, ShotFx.hits } do
 			end
 		end
 	end
+end
+
+-- "Fewer flashes makes flashes softer and never removes them" (docs/DESIGN.md), also for one that was used before.
+local function shine(): { number }
+	local all = {}
+	for _, one in play(ShotFx.hits.Slug, 1, new("Part")) do
+		if one.emitter.LightInfluence == 0 then
+			table.insert(all, one.emitter.Brightness)
+		end
+	end
+	pass(10)
+	table.sort(all)
+	return all
+end
+local usual = shine()
+hasFewerFlashes = true
+local softer = shine()
+hasFewerFlashes = false
+assert(#usual > 0 and #softer == #usual, "Fewer flashes takes some away")
+for at, bright in softer do
+	assert(bright > 0 and bright < usual[at], "Fewer flashes doesn't make a hit softer")
 end
 
 -- A block that broke off left its glowing dent in the air.

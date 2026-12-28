@@ -2,6 +2,7 @@
 -- The last squad with a working mech wins, so it must not be locked in the arena. Roblox and the world are stand-ins.
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
+local localMatches = require("./lib/localMatches")
 
 local function noop() end
 local nothing = setmetatable({}, {
@@ -24,7 +25,7 @@ end
 
 -- A server on which `count` players launch Solo and the first `leaving` of them quit while the lifts ride up.
 -- `bots` squads of bots ride along, and a match needs `needed` squads.
-local function play(count: number, leaving: number, bots: number, needed: number)
+local function play(count: number, leaving: number, bots: number, needed: number, wreckAt: number?)
 	local players: { any } = {}
 	local mechs: { [any]: any } = {}
 	local botList: { [any]: any } = {}
@@ -38,6 +39,7 @@ local function play(count: number, leaving: number, bots: number, needed: number
 		ReplicatedStorage = {
 			Shared = {
 				Achievements = require("../src/shared/Achievements"),
+				BestStat = require("../src/shared/BestStat"),
 				Brackets = require("../src/shared/Brackets"),
 				BuildRules = {},
 				FriendBonus = require("../src/shared/FriendBonus"),
@@ -89,6 +91,9 @@ local function play(count: number, leaving: number, bots: number, needed: number
 	end
 
 	modules.ArenaLaunch = {
+		isInYard = function()
+			return false
+		end,
 		isAboard = function(airlock, mech)
 			return mech.at == airlock
 		end,
@@ -97,6 +102,9 @@ local function play(count: number, leaving: number, bots: number, needed: number
 		end,
 		isSearching = function()
 			return false
+		end,
+		timeLeft = function()
+			return nil
 		end,
 		-- The ride goes on until the test says the lifts are up.
 		launch = function()
@@ -116,6 +124,9 @@ local function play(count: number, leaving: number, bots: number, needed: number
 				table.insert(squads, { airlock = {}, mechs = { mech } })
 			end
 			return squads
+		end,
+		ready = function()
+			return bots
 		end,
 		arrived = function()
 			return bots
@@ -153,6 +164,11 @@ local function play(count: number, leaving: number, bots: number, needed: number
 			end
 		end,
 	})
+	modules.TryDrive = {
+		isOn = function(player: any)
+			return player:GetAttribute("Trying") ~= nil
+		end,
+	}
 	modules.Squads = {
 		of = function(player)
 			return player.UserId
@@ -168,6 +184,7 @@ local function play(count: number, leaving: number, bots: number, needed: number
 		end,
 	}
 	modules.ArenaRotation = nothing
+	modules.ArenaStorm = nothing
 	modules.Funnels = nothing
 	modules.MechHealth = nothing
 	modules.MoveGuard = nothing
@@ -178,12 +195,10 @@ local function play(count: number, leaving: number, bots: number, needed: number
 	}
 	modules.ClanHall = nothing
 	modules.Showcase = nothing
-	modules.Scavenging = {
-		held = function()
-			return 0
+	modules.RandomItemPolicy = {
+		allows = function()
+			return true
 		end,
-		begin = noop,
-		finish = noop,
 	}
 	modules.ServerBoosts = {
 		apply = function(payout)
@@ -195,7 +210,8 @@ local function play(count: number, leaving: number, bots: number, needed: number
 			return 0
 		end,
 	}
-	for _, name in { "BotPlan", "ReadyCheck", "Standings", "MatchClock", "Fights", "MatchPay" } do
+	localMatches(modules)
+	for _, name in { "BotPlan", "ReadyCheck", "Standings", "MatchClock", "Fights", "MatchPay", "Queue" } do
 		modules[name] = load(name)
 	end
 	local Match = load("Match")
@@ -253,8 +269,11 @@ local function play(count: number, leaving: number, bots: number, needed: number
 	end
 	assert(lifting and coroutine.resume(lifting))
 	runUntil("Fight")
-	-- Two seconds into the fight.
-	for _ = 1, 8 do
+	-- Three seconds into the fight. A decided one goes on for 2.5, so the winner sees the last mech explode.
+	for at = 1, 12 do
+		if at == wreckAt then
+			mechs[players[1]] = nil
+		end
 		tick()
 	end
 	return { phase = published:GetAttribute("Phase"), players = players, paid = paid, home = home, state = published }
@@ -267,6 +286,12 @@ assert(match.phase == "End", "The last player was locked in the arena")
 assert(match.state:GetAttribute("Winner") == last.DisplayName and last:GetAttribute("Won") == true, "They didn't win")
 -- A first match reaches level 2, which is 200 XP.
 assert(match.paid[last] == 200 and match.home[last], `Paid {match.paid[last]} XP`)
+
+-- They have won once everyone else is gone, also when one of a rival's last shells gets them a second later.
+match = play(4, 3, 0, 4, 5)
+last = match.players[1]
+assert(match.phase == "End" and match.state:GetAttribute("Winner") == last.DisplayName, "A last shell took their win")
+assert(last:GetAttribute("Won") == true and match.paid[last] == 200, `Paid {match.paid[last]} XP`)
 
 -- With two left there is still a fight.
 assert(play(4, 2, 0, 4).phase == "Fight", "A fight with two left ended")

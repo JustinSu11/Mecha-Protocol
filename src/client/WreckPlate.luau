@@ -4,6 +4,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local AfterDeath = require(script.Parent:WaitForChild("AfterDeath"))
+local FightButton = require(script.Parent:WaitForChild("FightButton"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local HangarPrompts = require(script.Parent:WaitForChild("HangarPrompts"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
@@ -11,13 +12,13 @@ local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local WreckPlate = {}
 
--- Seconds it stays.
+-- Seconds it stays. MatchClock gives the results this much longer when it was the last player's mech.
 local SHOWN_FOR = 4
 -- Below this many pixels of width or height, it is smaller.
 local SMALL, SHORT = 600, 500
--- How far it sits from the bottom, as a share of the screen. The match results need the middle, so it moves down then.
-local HIGH, LOW = 0.24, 0.04
--- To the card with the pay, and to CLIMB IN above it. Both come up at the same moment.
+-- How far it sits from the bottom, as a share of the screen.
+local HIGH = 0.24
+-- To the card with the pay, the FIGHT button, and CLIMB IN above them. They come up at the same moment.
 local GAP = 8
 local DARK_RED, RED = Color3.fromHex("#5d0709"), Color3.fromHex("#c91c28")
 local STRIPE_DARK, STRIPE_RED = Color3.fromHex("#14090a"), Color3.fromHex("#ff5a4d")
@@ -92,6 +93,13 @@ local function build(gui: ScreenGui, name: string, banner: string?): Frame
 	return plate
 end
 
+local current: Frame? = nil
+-- Whether it is up now. The match results wait for that: in a fight alone against bots they are due at the same moment, and
+-- hid it after 0.4 seconds.
+function WreckPlate.isUp(): boolean
+	return current ~= nil and current.Parent ~= nil
+end
+
 function WreckPlate.start()
 	local wrecked = ReplicatedStorage:WaitForChild("Wrecked", math.huge)
 	if not wrecked or not wrecked:IsA("RemoteEvent") then
@@ -102,7 +110,6 @@ function WreckPlate.start()
 	gui.Name = "WreckPlate"
 	gui.ResetOnSpawn = false
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
-	local current: Frame? = nil
 	wrecked.OnClientEvent:Connect(function(name: unknown, banner: unknown)
 		if type(name) ~= "string" then
 			return
@@ -115,9 +122,8 @@ function WreckPlate.start()
 		current = plate
 		local ends = os.clock() + SHOWN_FOR
 		local function place()
-			local usual = (if HangarMenu.showsResults() then LOW else HIGH) * TvScale.size(gui).Y
-			local taken = math.max(AfterDeath.room(), HangarPrompts.room())
-			plate.Position = UDim2.new(0.5, 0, 1, -math.max(usual, taken + GAP))
+			local taken = math.max(AfterDeath.room(), FightButton.room(), HangarPrompts.room())
+			plate.Position = UDim2.new(0.5, 0, 1, -math.max(HIGH * TvScale.size(gui).Y, taken + GAP))
 			plate.Visible = not HangarMenu.isOpen()
 		end
 		place()

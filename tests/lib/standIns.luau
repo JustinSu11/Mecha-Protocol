@@ -55,9 +55,11 @@ function StandIns.server(stubs: { [string]: any }): any
 	local function spawn(run: any, ...: any)
 		resume(coroutine.create(run), ...)
 	end
-	local function sleep(seconds: number?)
-		table.insert(sleepers, { at = world.now + math.max(seconds or 0, 0.03), thread = coroutine.running() })
+	local function sleep(seconds: number?): number
+		local since = world.now
+		table.insert(sleepers, { at = since + math.max(seconds or 0, 0.03), thread = coroutine.running() })
 		coroutine.yield()
+		return world.now - since
 	end
 	local function delay(seconds: number, run: any, ...: any)
 		local args = table.pack(...)
@@ -108,6 +110,9 @@ function StandIns.server(stubs: { [string]: any }): any
 			table.insert(self.sent, table.pack(...))
 		end
 		own.FireAllClients = own.FireClient
+		function own:SetTeleportData(data: any)
+			self.teleportData = StandIns.copy(data)
+		end
 		-- Parent is kept apart, so that putting it somewhere is noticed.
 		return setmetatable({}, {
 			__index = own,
@@ -135,10 +140,16 @@ function StandIns.server(stubs: { [string]: any }): any
 	function Players:GetPlayerByUserId(id: number): any
 		return players[id]
 	end
-	function world.join(userId: number): any
+	-- `data` is what GetJoinData returns, for a player who comes from another server. Its `follows` is the friend they
+	-- joined after.
+	function world.join(userId: number, data: any?): any
 		local attributes: { [string]: any } = {}
 		local player: any = { UserId = userId, Name = `Pilot{userId}`, DisplayName = `Pilot{userId}`, Parent = Players }
 		player.isInstance = true
+		player.FollowUserId = if data then data.follows or 0 else 0
+		function player:GetJoinData(): any
+			return data or {}
+		end
 		function player:GetAttribute(name: string): any
 			return attributes[name]
 		end
@@ -204,6 +215,8 @@ function StandIns.server(stubs: { [string]: any }): any
 			return name
 		end,
 	}
+	-- Attributes of ReplicatedStorage.
+	local shared: { [string]: any } = {}
 	replicated = {
 		Shared = setmetatable({ path = "shared" }, {
 			__index = function(_, name: string)
@@ -213,8 +226,12 @@ function StandIns.server(stubs: { [string]: any }): any
 		FindFirstChild = function(_, name: string)
 			return if name == "LookModels" then looks else world.made[name]
 		end,
-		SetAttribute = nothing,
-		GetAttribute = nothing,
+		SetAttribute = function(_, name: string, value: any)
+			shared[name] = value
+		end,
+		GetAttribute = function(_, name: string): any
+			return shared[name]
+		end,
 	}
 	local services: { [string]: any } = {
 		Players = Players,
@@ -315,6 +332,9 @@ function StandIns.server(stubs: { [string]: any }): any
 			end,
 			date = os.date,
 		},
+		time = function()
+			return world.now
+		end,
 		warn = function(...)
 			local words = {}
 			for index, word in { ... } do
@@ -358,6 +378,8 @@ function StandIns.server(stubs: { [string]: any }): any
 		CFrame = roblox.CFrame,
 		Color3 = roblox.Color3,
 	}
+	-- For tests of several servers, which differ in these.
+	world.game, world.workspace, world.wait = environment.game, environment.workspace, sleep
 	return world
 end
 

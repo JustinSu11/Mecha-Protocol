@@ -25,7 +25,14 @@ for index, row in expected do
 	-- Only free crates, so the rewards never hand out paid-only parts.
 	assert(not reward.crate or not Crates.list[reward.crate].paid)
 end
-assert(MatchRewards.at(11) == nil)
+-- After the 10th, every 5th match gives 500 Scrap, and nothing in between.
+for _, match in { 11, 12, 14, 16, 19, 21 } do
+	assert(MatchRewards.at(match) == nil, `Match {match} gives something`)
+end
+for _, match in { 15, 20, 25, 100 } do
+	local reward = MatchRewards.at(match)
+	assert(reward and reward.matches == match and MatchRewards.describe(reward) == "500 Scrap", `Match {match}`)
+end
 
 local fight = { power = 1000, damage = 1400, kills = {}, won = false }
 local idle = { power = 1000, damage = 0, kills = {}, won = false }
@@ -37,19 +44,25 @@ assert(#MatchRewards.count(daily, day, idle) == 0 and MatchRewards.played(daily,
 
 -- Each reward comes once, at its match, and not before.
 local got: { number } = {}
-for match = 1, 12 do
+for match = 1, 26 do
 	for _, reward in MatchRewards.count(daily, day, fight) do
 		assert(reward.matches == match, `Match {match} gave the reward for {reward.matches}`)
 		table.insert(got, reward.matches)
 	end
 	assert(MatchRewards.played(daily, day) == match)
 end
-assert(table.concat(got, " ") == "1 2 3 4 5 6 7 8 9 10")
-assert(
-	MatchRewards.nextOne(3) == MatchRewards.at(4)
-		and MatchRewards.nextOne(9) == MatchRewards.at(10)
-		and MatchRewards.nextOne(10) == nil
-)
+assert(table.concat(got, " ") == "1 2 3 4 5 6 7 8 9 10 15 20 25", table.concat(got, " "))
+assert(MatchRewards.nextOne(3) == MatchRewards.at(4) and MatchRewards.nextOne(9) == MatchRewards.at(10))
+-- There is always a next one, and it is known ahead.
+for played, match in { [10] = 15, [14] = 15, [15] = 20, [99] = 100 } do
+	local reward = MatchRewards.nextOne(played)
+	assert(reward.matches == match and reward.scrap == 500, `After {played} comes {reward.matches}`)
+end
+-- The day's count runs to 10, and after that to the next reward.
+for played, goal in { [0] = 10, [9] = 10, [10] = 15, [14] = 15, [15] = 20 } do
+	assert(MatchRewards.goal(played) == goal, `After {played} the goal is {MatchRewards.goal(played)}`)
+end
+assert(not MatchRewards.isRowDone(9) and MatchRewards.isRowDone(10) and MatchRewards.isRowDone(23))
 
 -- It shares the day with the contracts and doesn't disturb their progress.
 local shared: Contracts.Daily = { day = 0, progress = {} }

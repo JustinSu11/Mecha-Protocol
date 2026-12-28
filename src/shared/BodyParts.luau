@@ -4,10 +4,11 @@ local Parts = require("./Parts")
 
 local BodyParts = {}
 
--- Everything but legs, wheels and tracks, which stand on the ground. Hover pads float, so they are part of the body too.
+-- Everything but legs, wheels and tracks, which stand on the ground. Rotors and wings hold the mech up
+-- without touching it, so they are part of the body too.
 function BodyParts.has(id: string): boolean
 	local part = Parts.list[id]
-	return part ~= nil and (part.kind ~= "Movement" or part.hover == true)
+	return part ~= nil and (part.kind ~= "Movement" or part.lifts == true)
 end
 
 -- Whether the block itself moves along. If a part has a model of its own, only the model does, and its block stays where it gets

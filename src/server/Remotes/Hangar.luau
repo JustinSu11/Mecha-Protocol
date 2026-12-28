@@ -7,6 +7,7 @@ local BuildRules = require(ReplicatedStorage.Shared.BuildRules)
 local ColorLocks = require(ReplicatedStorage.Shared.ColorLocks)
 local Levels = require(ReplicatedStorage.Shared.Levels)
 local MechLayout = require(ReplicatedStorage.Shared.MechLayout)
+local OldPads = require(ReplicatedStorage.Shared.OldPads)
 local Paint = require(ReplicatedStorage.Shared.Paint)
 local SaveRecord = require(ReplicatedStorage.Shared.SaveRecord)
 local Docks = require(script.Parent.Parent.Docks)
@@ -71,6 +72,12 @@ function Hangar.start()
 		last[player] = now
 		if not Docks.isDocked(player) then
 			return { "Your mech has to be in its dock" }
+		end
+		-- `MechLayout.read` leaves hover pads out of old saves. A client that sends one is refused instead.
+		for _, placed in BuildRules.read(raw) or {} do
+			if OldPads.rotor(placed.id) then
+				return { "That isn't a build" }
+			end
 		end
 		local build = MechLayout.read(raw)
 		if not build then

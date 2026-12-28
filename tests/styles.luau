@@ -4,6 +4,7 @@ local fs = require("@lune/fs")
 local Grades = require("../src/shared/Grades")
 local MechStats = require("../src/shared/MechStats")
 local Parts = require("../src/shared/Parts")
+local Reload = require("../src/shared/Reload")
 local Styles = require("../src/shared/Styles")
 
 -- The roster in the design doc, by the three parts at the end of each row.
@@ -29,7 +30,7 @@ for job in Grades.parts do
 		local parts: { string } = {}
 		for grade, gradeName in Grades.names do
 			if Styles.of(job, grade) == style then
-				table.insert(parts, `{Parts.list[gradeName .. job].name} ({gradeName})`)
+				table.insert(parts, `{Parts.list[gradeName .. job].name} ({Grades.shown[grade]})`)
 			end
 		end
 		local listed = table.concat(parts, ", ")
@@ -54,7 +55,12 @@ for id, part in Parts.list do
 end
 
 local plain, racer = Parts.list.JunkWheel, Parts.list.StreetWheel
-assert(racer.speed == 132 and racer.carry and math.abs(racer.carry - 60 * 1.1 * 0.75) < 1e-6 and racer.health == 248)
+assert(
+	racer.speed == 330
+		and racer.carry
+		and math.abs(racer.carry - 60 * 1.1 * 0.75) < 1e-6
+		and racer.health == math.round(368 * 1.1 * 0.9)
+)
 assert(Parts.list.SalvageWheel.climb == 0.8 and plain.climb == 0.4)
 local fist = Parts.list.RiotFist.gun
 assert(fist and fist.range == 100 and fist.cooldown == 1, "A long fist reaches 100 studs")
@@ -70,7 +76,7 @@ for job, set in Styles.list do
 			continue
 		end
 		local hit = gun.damage / (1 + Grades.STEP * (grade - 1))
-		local rate = hit / (gun.cooldown + (gun.charge or 0))
+		local rate = hit / (gun.cooldown + Reload.charge(gun))
 		local isBetter = hit > base.damage * 1.01 or rate > base.damage / base.cooldown * 1.01 or gun.range > base.range
 		-- A wider burst or a shell that lands sooner counts too.
 		isBetter = isBetter or (gun.splash or 0) > (base.splash or 0) or (gun.lob or 0) < (base.lob or 0)
@@ -81,35 +87,27 @@ for job, set in Styles.list do
 	end
 end
 
--- Machine guns win over time, and cannons hit harder and further. Neither may run away with it.
+-- DESIGN: four machine guns deal 320 damage a second, and four cannons 299 in much harder hits.
 local rivet, shot = Parts.list.JunkMachineGun.gun, Parts.list.JunkCannon.gun
-assert(rivet and shot and rivet.range < shot.range)
-local lead = (rivet.damage / rivet.cooldown) / (shot.damage / shot.cooldown)
-assert(lead > 1 and lead < 1.5, `A machine gun deals {lead} times as much over time as a cannon`)
+assert(rivet and shot)
+local function fourOf(gun: Parts.Gun): number
+	return gun.damage * (gun.pellets or 1) / gun.cooldown / gun.alone
+end
+assert(math.abs(fourOf(rivet) - 320) < 1 and math.abs(fourOf(shot) - 299) < 1)
 
--- A railgun hits harder and further than anything else and reloads the slowest.
+-- A railgun hits harder than anything else that flies straight and reloads the slowest.
 local rail, scatter = Parts.list.JunkRailgun.gun, Parts.list.JunkScattergun.gun
 assert(rail and scatter and scatter.pellets and scatter.spread)
 for id, part in Parts.list do
 	local gun = part.gun
 	if gun and part.grade == 1 and Parts.first[id] ~= "JunkRailgun" then
-		assert(gun.damage < rail.damage and gun.range < rail.range and gun.cooldown < rail.cooldown, id)
+		assert((gun.lob or gun.damage < rail.damage) and gun.cooldown < rail.cooldown, id)
 	end
 end
--- A scattergun beats a machine gun over time when every pellet lands, and reaches less than half as far.
-local burst = scatter.damage * scatter.pellets / scatter.cooldown / (rivet.damage / rivet.cooldown)
-assert(burst > 1.2 and burst < 1.5 and scatter.range < rivet.range / 2, `A scattergun deals {burst} of a machine gun`)
+-- Four scatterguns deal two and a half times what four machine guns do when every pellet lands, and reach a third as far.
+local burst = fourOf(scatter) / fourOf(rivet)
+assert(math.abs(burst - 2.5) < 0.1 and scatter.range < rivet.range / 2, `A scattergun deals {burst} of a machine gun`)
 local choke = Parts.list.StreetScattergun.gun
-assert(choke and choke.spread == 3 and choke.pellets == 8 and choke.range == 650)
+assert(choke and choke.spread == 1.5 and choke.pellets == 8 and choke.range == 975)
 
--- Gliders drift less than plain pads, and a mix is in between.
-local function holdOf(left: string, right: string): number
-	return MechStats.of({
-		{ id = "JunkFrame" },
-		{ id = left, parent = 1, snap = 2 },
-		{ id = right, parent = 1, snap = 3 },
-	}).hold
-end
-local mixed = holdOf("JunkHoverPad", "SalvageHoverPad")
-assert(holdOf("JunkHoverPad", "JunkHoverPad") < mixed and mixed < holdOf("SalvageHoverPad", "SalvageHoverPad"))
 print("ok: four styles for every type, the same ones as in the design doc, and none for free")

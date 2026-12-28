@@ -11,12 +11,14 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Auras = require(Shared:WaitForChild("Auras"))
 local Barrel = require(Shared:WaitForChild("Barrel"))
 local Detail = require(Shared:WaitForChild("Detail"))
+local MechSize = require(Shared:WaitForChild("MechSize"))
 local EffectColor = require(Shared:WaitForChild("EffectColor"))
 local Footprint = require(Shared:WaitForChild("Footprint"))
 local Grades = require(Shared:WaitForChild("Grades"))
 local LightningDragon = require(Shared:WaitForChild("LightningDragon"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local ShotFx = require(Shared:WaitForChild("ShotFx"))
+local Bursts = require(script.Parent:WaitForChild("Bursts"))
 local Missiles = require(script.Parent:WaitForChild("Missiles"))
 local Shells = require(script.Parent:WaitForChild("Shells"))
 local Shields = require(script.Parent:WaitForChild("Shields"))
@@ -35,7 +37,8 @@ local LIGHT_STEP: { [string]: boolean } = { Print = true }
 local LIGHT_CHARGE: { [string]: boolean } = { Scrap = true, Pulse = true }
 -- A charging gun needs this much room below it, and the effect sits a little above the ground. Both in studs.
 local CHARGE_ROOM, CHARGE_LIFT = 8, 0.2
-local FARTHEST_GROUND = 300
+-- From the highest gun of the biggest mech, on a slope.
+local FARTHEST_GROUND = 400
 -- Where the ground next to it is this much higher or lower, in studs, that part of the effect doesn't show.
 local MOST_STEP = 6
 local IMPACT_TIME = 0.8
@@ -44,6 +47,7 @@ local FADE_STEPS = 8
 local STEP_TIME, MOST_STEPS = 2, 24
 -- The ground has to be this close above or below the sole, in studs.
 local STEP_REACH = 20
+-- From how far the hits of others show, in studs. The player's own always do, because guns reach further.
 local FARTHEST_IMPACT = 1500
 -- Seconds until the sound of a hit has certainly finished. It may last longer than the effect.
 local IMPACT_SOUND_TIME = 4
@@ -144,7 +148,12 @@ local function strengthOf(mech: Model): string?
 	local isPhone = UserInputService.PreferredInput == Enum.PreferredInput.Touch
 	local distance = (root.Position - camera.CFrame.Position).Magnitude
 	local wake = wakes[mech]
-	return Detail.wake(distance, isPhone, GuiService.ReducedMotionEnabled, wake and wake.strength)
+	return Detail.wake(
+		MechSize.looksAway(mech, distance),
+		isPhone,
+		GuiService.ReducedMotionEnabled,
+		wake and wake.strength
+	)
 end
 
 -- What a wake hangs on. The block that gets hit stays put while the model on it walks, aims and rolls, and the effect
@@ -376,6 +385,8 @@ local function ring(position: Vector3, normal: Vector3)
 	gui.Face = Enum.NormalId.Front
 	gui.CanvasSize = Vector2.new(400, 400)
 	gui.LightInfluence = 0
+	-- No limit. Whether it is close enough to show was decided before.
+	gui.MaxDistance = 0
 	gui.Parent = part
 	local circle = Instance.new("Frame")
 	circle.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -421,7 +432,8 @@ local function showImpact(folder: Instance, shot: Barrel.Shot)
 	if isMend and (not shot.mends or (typeof(markedAt) == "number" and os.clock() - markedAt < MEND_EVERY)) then
 		return
 	end
-	if (shot.to - camera.CFrame.Position).Magnitude > FARTHEST_IMPACT then
+	local farthest = if Bursts.isOwn(gun) then math.huge else FARTHEST_IMPACT + MechSize.pulledBack(camera)
+	if (shot.to - camera.CFrame.Position).Magnitude > farthest then
 		return
 	end
 	-- The server only sends where the shot ended, so this finds the surface there. A shot into the sky finds nothing.

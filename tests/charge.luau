@@ -36,9 +36,12 @@ for id, part in Parts.list do
 	local gun = part.gun
 	if gun and gun.charge and Parts.jobs[id] ~= "Missile" then
 		charging += if Parts.first[id] == id then 1 else 0
-		assert(Parts.jobs[id] == "Cannon" and gun.charge + gun.cooldown == plain.cooldown, `{id} fires too often`)
+		assert(
+			Parts.jobs[id] == "Cannon" and math.abs(gun.charge + gun.cooldown - plain.cooldown) < 1e-9,
+			`{id} fires too often`
+		)
 		assert(gun.damage > plain.damage and gun.range == plain.range)
 	end
 end
-assert(charging == 3 and Parts.list.ForbiddenCannon.gun and Parts.list.ForbiddenCannon.gun.charge == 1.5)
+assert(charging == 3 and Parts.list.ForbiddenCannon.gun and Parts.list.ForbiddenCannon.gun.charge == 0.9)
 print("ok: full charges, letting go, late messages and the World-Breaker")

@@ -1,4 +1,4 @@
-"""Fire Escape: a garage-built arched spider leg, a long louvred cobalt hood arching over a high knee, polished exhaust pipes
+"""Fast Lane: a garage-built arched spider leg, a long louvred cobalt hood arching over a high knee, polished exhaust pipes
 under it and a crab-plated shin with a twin white stripe, down to one chrome point.
 
 References: crab spider, photo by ToddonFlickr (CC BY); scorpion, photo by alex.ch (CC BY); both on the reference sheet, with

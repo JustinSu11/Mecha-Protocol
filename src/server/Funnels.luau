@@ -22,8 +22,7 @@ local ONBOARDING = TrackingPlan.ONBOARDING
 local FIRST_FIGHT: { [FirstFightSteps.Stage]: string } = {
 	Aim = "Reached practice arena",
 	Break = "Hit the target",
-	Repair = "Destroyed the target",
-	Crate = "Repaired",
+	Crate = "Destroyed the target",
 	Airlock = "Opened the Rustbox",
 }
 
@@ -123,22 +122,23 @@ function Funnels.newRound()
 	table.clear(saidThisRound)
 end
 
--- Call for every player whose squad is ready in an airlock. Safe to call on every tick.
-function Funnels.inAirlock(player: Player)
-	readySince[player] = readySince[player] or os.clock()
+-- Call for every player whose squad is ready in an airlock. Safe to call on every tick. `waited` is for how many seconds
+-- they have been, if they began on another server.
+function Funnels.inAirlock(player: Player, waited: number?)
+	readySince[player] = readySince[player] or os.clock() - (waited or 0)
 	Tracking.step(player, "Match", "In an airlock", round)
 	onboarding(player, "Ready in an airlock")
 	Tracking.visit(player, "Airlock")
 end
 
--- Call when the fighters go up to the arena, with the squad each one launched in.
-function Funnels.launched(squadOf: { [Player]: number })
+-- Call when the fighters go up to the arena, with the squad each one launched in. With `late`, only those just went up.
+function Funnels.launched(squadOf: { [Player]: number }, late: { [Player]: number }?)
 	local withFriend: { [Player]: boolean } = {}
 	local now, players = os.clock(), 0
 	for _ in squadOf do
 		players += 1
 	end
-	for player, squad in squadOf do
+	for player, squad in late or squadOf do
 		Tracking.step(player, "Match", "In an airlock", round)
 		Tracking.step(player, "Match", "Launched", round)
 		Tracking.visit(player, "Match")
@@ -227,7 +227,7 @@ function Funnels.finished(player: Player, match: Achievements.Match?, scrap: num
 	if done == #list then
 		Tracking.step(player, "Daily", "All contracts done", today())
 	end
-	if played > 0 and not MatchRewards.nextOne(played) and ladderDone[player] ~= today() then
+	if played > 0 and MatchRewards.isRowDone(played) and ladderDone[player] ~= today() then
 		ladderDone[player] = today()
 		Tracking.event(player, "MatchRewardsDone")
 	end

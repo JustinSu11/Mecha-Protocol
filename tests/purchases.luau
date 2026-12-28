@@ -171,7 +171,8 @@ Purchases.add(starter, "again", product("Palette", "Wasteland"), DAY)
 assert(starter.scrap == 4800 and starter.extras.PaletteWasteland == 1)
 -- A new slot starts as a copy of the mech they pilot, and changing one leaves the other alone.
 Purchases.add(starter, "slot", product("MechSlot", ""), DAY)
-assert(#starter.builds == 2 and #starter.builds[2] == #starter.builds[1] and starter.builds[2] ~= starter.builds[1])
+-- A bought slot comes on top of the two free ones.
+assert(#starter.builds == 3 and #starter.builds[3] == #starter.builds[1] and starter.builds[3] ~= starter.builds[1])
 
 -- Who can't have random items gets one fixed part for each crate, of the grade in the design doc.
 for id, grade in { Rustbox = 3, Lockbox = 4, Warden = 5, Doomsday = 6, Contraband = 8, Kingpin = 9 } do
@@ -273,6 +274,9 @@ local data = {
 	end,
 	receiverOf = function()
 		return friend
+	end,
+	get = function(player)
+		return player.Parent and {} or nil
 	end,
 	hasPurchase = function(_, purchase: string)
 		return table.find(given, purchase) ~= nil

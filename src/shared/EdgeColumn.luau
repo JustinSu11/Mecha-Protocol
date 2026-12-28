@@ -1,44 +1,46 @@
 --!strict
--- Where the menu buttons go, in pixels. On a screen with room they are one column at the left edge, counted from the top
--- of the screen to the middle of each. On a phone they fold into one hamburger button, and open as a grid beside it.
+-- Where the menu buttons go, in pixels. On foot there are only three at the left edge, one below the other, as Justin asked
+-- on 2026-12-24: the shop, the menu and the settings. The menu opens a grid with everything else beside them. On an
+-- upright phone the menu and the settings are squares with an icon, and the shop keeps its name.
 local EdgeColumn = {}
 
 -- How tall and wide a button of the column is and the gap to the next, as in the Hangar frame. On a touch screen it is as
--- tall as a thumb needs, which callers pass as `tall`. The buttons of a folded menu always are.
+-- tall as a thumb needs, which callers pass as `tall`. A phone's always are.
 EdgeColumn.BUTTON, EdgeColumn.WIDE, EdgeColumn.HEIGHT = 40, 168, 44
 local GAP = 4
--- The least room to the top of the screen, and from the left edge to the column.
+-- The three on foot, from the top. In a mech leaving it is above the shop, and Invite has the menu's place.
+EdgeColumn.LEAVE, EdgeColumn.SHOP, EdgeColumn.MENU, EdgeColumn.SETTINGS = 0, 1, 2, 3
+-- The least room to the top of the screen, and from the left edge to the column, there and on a phone.
 local EDGE = 2
 EdgeColumn.LEFT = 16
--- The rows on foot, from Shop to the Leaderboard, with row 1 in the middle of the screen. In a mech there are three:
--- leaving it, Shop and Invite.
-local FIRST, MIDDLE, LAST, LAST_PILOTING = -3, 1, 5, 2
--- The player steers with the left thumb in this much of the bottom of a phone.
-local THUMB = 96
--- A screen narrower than this is an upright phone.
-local NARROW = 500
--- The grid of a folded menu: how wide a button is, how far the grid stays from the edges, from one row to the next, and
--- the most columns.
-EdgeColumn.WIDTH = 150
-local SIDE, GRID_GAP, GRID_SPACING, MOST_COLUMNS = 10, 5, 45, 3
+local SIDE = 10
+-- The player steers with the left thumb in this much of the bottom of a phone. Others only need a little room there.
+local THUMB, BOTTOM = 96, 10
+-- A screen narrower than this is an upright phone, and a lower one a phone on its side.
+local NARROW, LOW = 500, 500
+-- A phone's rows are this far apart, so four of them fit above the thumb on the smallest one. On an upright phone they
+-- start this far down, below the level.
+local PHONE_SPACING, UPRIGHT_ROW = 46, 54
+-- A button with a name on a phone is wide enough for the shop's and a count of crates with three digits.
+local PHONE_WIDE = 120
+-- The open menu: the gap between two buttons beside each other, how narrow and how wide a phone makes them, and the most
+-- columns there and on a bigger screen, where three make it as high as the column beside it.
+local GRID_GAP, GRID_LEAST, GRID_MOST, PHONE_COLUMNS, COLUMNS = 5, 132, 150, 4, 3
+-- From the column to the menu on a bigger screen. On a phone it is the same as between its buttons.
+local GRID_LEFT = 14
 
 -- The player's level and Scrap sit in the strip at the very top, at the right, where there is room beside the next match.
--- That takes this width, and less on a phone, where all of it is smaller. A phone's screen is this low at most. What
--- else is at the top right starts right below the strip, or a bit lower without the level.
-local LEVEL_NEEDS, PHONE_LEVEL_NEEDS, PHONE_HEIGHT, BELOW_LEVEL, TOP = 900, 640, 500, 2, 10
+-- That takes this width, and less on a phone, where all of it is smaller. What else is at the top
+-- right starts right below the strip, or a bit lower without the level.
+local LEVEL_NEEDS, PHONE_LEVEL_NEEDS, BELOW_LEVEL, TOP = 900, 640, 2, 10
 
-export type Place = { x: number, y: number }
-
--- Whether the buttons fold into one: on an upright phone, and where the whole column doesn't fit. On a touch screen, whose
--- buttons are taller than the design's, it has to end above the thumb.
-function EdgeColumn.folds(width: number, height: number, tall: number?): boolean
-	local button = tall or EdgeColumn.BUTTON
-	local below = if button > EdgeColumn.BUTTON then THUMB else TOP
-	return width < NARROW or height / 2 + (LAST - MIDDLE) * (button + GAP) + button / 2 > height - below
+-- Whether this is a phone's screen.
+function EdgeColumn.isSmall(width: number, height: number): boolean
+	return width < NARROW or height < LOW
 end
 
 function EdgeColumn.hasLevel(width: number, height: number): boolean
-	return width >= if height < PHONE_HEIGHT then PHONE_LEVEL_NEEDS else LEVEL_NEEDS
+	return width >= if height < LOW then PHONE_LEVEL_NEEDS else LEVEL_NEEDS
 end
 
 -- Where the first thing at the top right starts, such as the tip.
@@ -52,48 +54,89 @@ function EdgeColumn.clock(width: number, plate: number, left: number, right: num
 	return math.min(math.max(width / 2, left + plate / 2), math.max(width - right, left + plate) - plate / 2)
 end
 
--- `row` counts down from the middle of the screen. In a mech, row 0 is for leaving it.
-function EdgeColumn.middle(row: number, height: number, isPiloting: boolean, tall: number?): number
+-- The middle of a row in a mech.
+local function middle(row: number, height: number, tall: number?): number
 	local button = tall or EdgeColumn.BUTTON
-	local half, spacing = button / 2, button + GAP
-	if isPiloting then
-		local tight = math.min(spacing, (height - THUMB - button - EDGE) / LAST_PILOTING)
-		return math.min(height / 2 + row * tight, height - THUMB - half - (LAST_PILOTING - row) * tight)
+	local spacing = math.min(button + GAP, (height - THUMB - button - EDGE) / EdgeColumn.MENU)
+	return math.min(height / 2 + row * spacing, height - THUMB - button / 2 - (EdgeColumn.MENU - row) * spacing)
+end
+
+local function isUpright(width: number, height: number): boolean
+	return width < NARROW and width < height
+end
+
+-- The left edge, the middle and the width of a button of the column. Where a phone only has room for an icon it is a
+-- square: in a mech, with the pilot's weapons beside it, and on an upright phone all but the shop, with the cards.
+function EdgeColumn.place(
+	row: number,
+	width: number,
+	height: number,
+	isPiloting: boolean,
+	tall: number?
+): (number, number, number)
+	if EdgeColumn.isSmall(width, height) then
+		if isPiloting then
+			return SIDE, middle(row, height, EdgeColumn.HEIGHT), EdgeColumn.HEIGHT
+		end
+		local isNarrow = isUpright(width, height)
+		local first = (if isNarrow then UPRIGHT_ROW else EDGE) + EdgeColumn.HEIGHT / 2
+		local wide = if isNarrow and row ~= EdgeColumn.SHOP then EdgeColumn.HEIGHT else PHONE_WIDE
+		return SIDE, first + (row - EdgeColumn.SHOP) * PHONE_SPACING, wide
 	end
-	return math.max(height / 2 + (FIRST - MIDDLE) * spacing, EDGE + half) + (row - FIRST) * spacing
+	local spacing = (tall or EdgeColumn.BUTTON) + GAP
+	local y = if isPiloting then middle(row, height, tall) else height / 2 + (row - EdgeColumn.MENU) * spacing
+	return EdgeColumn.LEFT, y, EdgeColumn.WIDE
 end
 
--- The left edge and the middle of the hamburger button, a square as high as the other buttons. It takes the place of
--- the first button that folds into it.
-function EdgeColumn.burger(height: number, isPiloting: boolean): Place
-	return { x = SIDE, y = EdgeColumn.middle(if isPiloting then 1 else FIRST, height, isPiloting, EdgeColumn.HEIGHT) }
+-- How far down the shop's button and the last of the three reach on an upright phone, on foot. The cards at the right
+-- have room beside the squares, so they start below the shop. The lines in the middle are as wide as the screen, so they
+-- start below all three. 0 on other screens, which have room beside them.
+function EdgeColumn.rowEnds(width: number, height: number): number
+	return if isUpright(width, height) then UPRIGHT_ROW + EdgeColumn.HEIGHT else 0
+end
+function EdgeColumn.ends(width: number, height: number): number
+	local row = EdgeColumn.rowEnds(width, height)
+	return if row > 0 then row + (EdgeColumn.SETTINGS - EdgeColumn.SHOP) * PHONE_SPACING else 0
 end
 
--- The top left corner of the ADMIN button when nothing is in its way. On a phone it is beside the hamburger button, and
--- above the grid that opens below it.
-function EdgeColumn.admin(width: number, height: number, tall: number?): Place
-	return if EdgeColumn.folds(width, height, tall)
-		then { x = SIDE + EdgeColumn.HEIGHT + 8, y = EDGE }
-		else { x = 12, y = 12 }
+-- The left edge, the middle and the width of button `at` of the `count` in the open menu. The grid is right of the column,
+-- which stays where it is. It starts beside the shop, and next to squares beside the menu's button.
+function EdgeColumn.grid(
+	at: number,
+	count: number,
+	width: number,
+	height: number,
+	isPiloting: boolean,
+	tall: number?
+): (number, number, number)
+	local isSmall = EdgeColumn.isSmall(width, height)
+	local row = if isSmall and (isPiloting or isUpright(width, height)) then EdgeColumn.MENU else EdgeColumn.SHOP
+	local x, first, beside = EdgeColumn.place(row, width, height, isPiloting, tall)
+	local left = x + beside + if isSmall then GRID_GAP else GRID_LEFT
+	local room = width - left - SIDE + GRID_GAP
+	local least, most = EdgeColumn.WIDE, COLUMNS
+	if isSmall then
+		least, most = GRID_LEAST, PHONE_COLUMNS
+	end
+	local columns = math.clamp(room // (least + GRID_GAP), 1, most)
+	local wide, spacing = EdgeColumn.WIDE, (tall or EdgeColumn.BUTTON) + GAP
+	if isSmall then
+		wide, spacing = math.min(room // columns - GRID_GAP, GRID_MOST), PHONE_SPACING
+	else
+		-- On a low tablet it moves up, to end above the thumb.
+		local button = spacing - GAP
+		local below = if button > EdgeColumn.BUTTON then THUMB else BOTTOM
+		first = math.min(first, height - below - button / 2 - ((count - 1) // columns) * spacing)
+	end
+	return left + (at - 1) % columns * (wide + GRID_GAP), first + (at - 1) // columns * spacing, wide
 end
 
--- The left edge and the middle of button `at` of an open folded menu, counted from 1. On foot the grid is below the
--- hamburger button. In a mech there are only two, beside it, because the button for leaving is above.
-function EdgeColumn.folded(at: number, width: number, height: number, isPiloting: boolean): Place
-	local burger = EdgeColumn.burger(height, isPiloting)
-	local across = EdgeColumn.WIDTH + GRID_GAP
-	local left = if isPiloting then SIDE + EdgeColumn.HEIGHT + GRID_GAP else SIDE
-	local columns = math.clamp((width - left - SIDE + GRID_GAP) // across, 1, MOST_COLUMNS)
-	local down = (at - 1) // columns + (if isPiloting then 0 else 1)
-	return {
-		x = left + (at - 1) % columns * across,
-		y = burger.y + down * GRID_SPACING + (if isPiloting then 0 else 3),
-	}
-end
-
--- The row of a button in a mech, where leaving it comes first.
-function EdgeColumn.pilotRow(slot: number): number
-	return math.max(slot, 1)
+-- The top left corner of the ADMIN button when nothing is in its way. On a phone it is beside the shop's button.
+function EdgeColumn.admin(width: number, height: number): (number, number)
+	if not EdgeColumn.isSmall(width, height) then
+		return 12, 12
+	end
+	return SIDE + PHONE_WIDE + 8, if isUpright(width, height) then UPRIGHT_ROW else EDGE
 end
 
 return EdgeColumn

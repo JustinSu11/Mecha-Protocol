@@ -58,6 +58,9 @@ local mech: any = {
 	Name = "222",
 	PrimaryPart = { CFrame = CFrame.new() },
 	ChildAdded = signal(),
+	GetChildren = function()
+		return {}
+	end,
 	ChildRemoved = signal(),
 	DescendantAdded = signal(),
 	AncestryChanged = signal(),
@@ -95,6 +98,12 @@ local modules: { [string]: any } = {
 	Round = { keep = function() end },
 	BlueprintShow = {},
 	Bursts = {},
+	EffectMeshes = { start = function() end, copy = function() end },
+	Honeycombs = {
+		shatter = function(_, bubble)
+			bubble:Destroy()
+		end,
+	},
 	MechLooks = {
 		-- Asked once for each arrival show.
 		piecesOf = function()

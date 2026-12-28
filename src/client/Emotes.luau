@@ -7,7 +7,6 @@ local RunService = game:GetService("RunService")
 local List = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Emotes"))
 local EmoteFigure = require(script.Parent:WaitForChild("EmoteFigure"))
 local EmoteScreen = require(script.Parent:WaitForChild("EmoteScreen"))
-local GameSounds = require(script.Parent:WaitForChild("GameSounds"))
 local SquadSigns = require(script.Parent:WaitForChild("SquadSigns"))
 local StatsLink = require(script.Parent:WaitForChild("StatsLink"))
 local TouchButtons = require(script.Parent:WaitForChild("TouchButtons"))
@@ -60,9 +59,6 @@ function Emotes.start()
 		track.Priority = Enum.AnimationPriority.Action
 		track.Looped = emote.loops
 		track:Play(FADE)
-		if not emote.loops then
-			GameSounds.play("Emote")
-		end
 		local running: Running = { track = track, humanoid = humanoid }
 		current = running
 		track.Ended:Once(function()
@@ -138,9 +134,6 @@ function Emotes.start()
 			local inRig = humanoid.RootPart ~= nil and humanoid.RootPart.Anchored
 			if moves or inRig or humanoid.Health <= 0 or not humanoid:IsDescendantOf(workspace) then
 				stop()
-			elseif running.track and running.track.Looped then
-				-- The emotes that go on are the dances.
-				GameSounds.keep("Dance", "Dance")
 			end
 		end
 	end)

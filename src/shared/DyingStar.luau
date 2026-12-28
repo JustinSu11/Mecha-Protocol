@@ -1,7 +1,7 @@
 --!strict
 -- How the dying star in the second Forbidden thruster moves, and the colors of its effect. Justin approved the look on 2026-12-22 and
 -- asked for "minimal movement" (docs/models/star-thruster.md): the star and what is drawn off it turn, its cage breathes, and light
--- runs along the spars to the nozzle. models/parts/ForbiddenThruster2.py builds the model. The big flame while the pilot boosts is
+-- runs along the spars to the nozzle. models/parts/ForbiddenThruster2.py builds the model. The big flame while it pushes is
 -- the one of every thruster (src/client/ThrusterFlames.luau).
 local ShowpieceKit = require("./ShowpieceKit")
 

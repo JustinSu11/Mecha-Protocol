@@ -9,12 +9,30 @@ MUZZLE = (0.1, 10, -0.3)
 MESHES = meshes()
 MESHES.pop("Glow", None)
 # How many triangles the model has that every mech carries.
-PLAIN = 9000
+PLAIN = 10500
+
+
+def lean(q):
+    """The game shows one model of this grade, so every shape is built low and clean in a "keep" node: nothing gets reduced,
+    and nothing tears. Lathed pieces get as many sides as their size needs, and a bolt is a hex head on a washer."""
+    full = q.turned
+
+    def turned(ch, a, b, prof, sides=24):
+        r = max(r for _, r in prof)
+        full(ch, a, b, prof, min(sides, 16 if r >= 1.5 else 12 if r >= 0.8 else 8 if r >= 0.4 else 6))
+
+    def bolt(place, x, y, z, r=0.34, channel="Detail"):
+        m = place @ Matrix.Translation((x, y, z))
+        for n, rings in ((6, ((1.3, -0.1), (1.3, 0.65))), (6, ((1, 0.6), (1, 1.1), (0.72, 1.3)))):
+            q.loft(channel, m, [[(math.cos(TAU * i / n) * r * k, math.sin(TAU * i / n) * r * k, h * r) for i in range(n)] for k, h in rings])
+
+    q.turned, q.bolt = turned, bolt
 
 
 def build():
     b = Remake("SalvageSeeker", (8, 20, 8), PAINT, MESHES)
-    p = b.main
+    p = b.node("keep", soft=0)
+    lean(p)
     face_ = lambda o, t, u, e: frame(o, t, u) if Vector(t).cross(Vector(u)).dot(Vector(e)) > 0 else frame(o, -Vector(t), u)
 
     def block(ch, x0, x1, y0, y1, z0, z1, c=0.4):
@@ -25,10 +43,6 @@ def build():
             z1 - z0,
             min(0.18, c / 2),
         )
-
-    def kept(b):
-        """A node the plain game model keeps as it is ("keep..." names): for the numbers and the big new bolts."""
-        return dict((n[0], n[1]) for n in b.nodes).get("keep") or b.node("keep", (0, 0, 0))
 
     def kept_plate(q, f, w, h, th=0.3, cut=0.35, r=0.33, ch="Ivory"):
         """A small adapter plate with four cheap bolt heads, for a kept node."""
@@ -64,13 +78,23 @@ def build():
     def E(a):
         return V(math.cos(a), 0, math.sin(a))
 
-    k = kept(b)
+    k = p
     BX, BZ = 0.1, -0.3
     # ---- the barrel: long and thin, off another gun, held by two bolted flanges
     spun(p, "Hardware", (BX, 0.8, BZ), (BX, 9.3, BZ), [(0, 0.62), (0.3, 0.62), (0.32, 0.42), (1, 0.4)], 16)
-    spun(p, "Primary", (BX, 2.0, BZ), (BX, 3.9, BZ), [(0, 0.66), (0.05, 0.86), (0.95, 0.86), (1, 0.66)], 20)
-    for y in (2.4, 2.95, 3.5):
-        spun(p, "Hardware", (BX, y - 0.12, BZ), (BX, y + 0.12, BZ), [(0, 0.86), (0.3, 0.98), (0.7, 0.98), (1, 0.86)], 20)
+    HY = 4.2
+    # the sleeve: a tube of 12 sides, an orange collar at each end and a spring of 5 closed rings between them
+    spun(p, "Hardware", (BX, 1.9, BZ), (BX, 4.2, BZ), [(0, 0.72), (1, 0.72)], 12)
+    for y0, y1 in ((1.88, 2.38), (3.97, 4.47)):
+        spun(p, "Primary", (BX, y0, BZ), (BX, y1, BZ), [(0, 0.92), (0.2, 1.14), (0.8, 1.14), (1, 0.92)], 12)
+    for i in range(5):
+        y = 2.55 + 0.305 * i
+        tube(p, "Ivory", [(y - 0.1, 0.7), (y - 0.1, 0.92), (y - 0.04, 1.02), (y + 0.04, 1.02), (y + 0.1, 0.92), (y + 0.1, 0.7)], 12, Matrix.Translation((BX, 0, BZ)))
+    # the bracket that carries the yoke: a plate on each side of the front collar, bolted to it and to the yoke
+    for s in (1, -1):
+        f = frame((BX + s * 1.04, HY, BZ), (0, s, 0), Z)
+        p.slab("Ivory", f, [(-0.45, -0.35), (0.45, -0.35), (0.65, 0.3), (0.65, 0.65), (-0.65, 0.65), (-0.65, 0.3)], 0.3, 0.06)
+        p.bolt(f, 0, 0, 0.3, 0.24)
     flange(p, (BX, 1.6, BZ), Y, 0.55, 1.35, 0.5, 8)
     flange(p, (BX, 6.0, BZ), Y, 0.36, 0.9, 0.4, 6)
     spun(
@@ -103,9 +127,9 @@ def build():
         spun(p, "Detail", (x + s * 0.2, HY, HZ), (x + s * 0.5, HY, HZ), [(0, 0.36), (0.6, 0.34), (1, 0.2)], 6)
     block("Accent", BX - 1.9, BX + 1.9, HY - 0.75, HY + 0.75, 0.05, 0.5, 0.12)
     kept_plate(k, frame((BX, HY, 0.5), X, Y), 2.6, 1.3, 0.2, 0.25)
-    braid(
-        p, [(BX - 0.6, HY - 1.5, HZ), (BX - 1.2, HY - 2.8, HZ + 0.7), (BX - 1.0, 1.0, 2.4), (BX - 0.8, -2.2, 1.6)], 0.2, "Ivory", "Hardware"
-    )
+    hose = pipe(p, "Ivory", [(BX - 0.6, HY - 1.5, HZ), (BX - 1.2, HY - 2.8, HZ + 0.7), (BX - 1.0, 1.0, 2.4), (BX - 0.8, -2.2, 1.6)], 0.22, 8, 3)
+    for a, c in ((hose[0], hose[1]), (hose[-1], hose[-2])):
+        spun(p, "Hardware", a, a + (c - a).normalized() * 0.55, [(0, 0.3), (0.2, 0.36), (1, 0.3)], 8)
     # a white beam carries the head back to the machinery
     p.slab("Secondary", frame((BX, -3.0, 0.75), X, Y), box(-0.6, 0, 0.6, 7.6, 0.15), 0.5, 0.1)
     for y in (-0.4, 1.6, 3.6):
@@ -133,18 +157,12 @@ def build():
     # two end frames with a collar round each dart, and two rails
     for y, ch in ((1.35, "Primary"), (-3.15, "Accent")):
         for x, z, *_ in CELLS:
-            tube(
-                p,
-                ch,
-                [(y - 0.3, 0.44), (y - 0.3, 0.72), (y - 0.2, 0.8), (y + 0.2, 0.8), (y + 0.3, 0.72), (y + 0.3, 0.44)],
-                16,
-                Matrix.Translation((x, 0, z)),
-            )
+            tube(p, ch, [(y - 0.3, 0.44), (y - 0.3, 0.7), (y - 0.18, 0.8), (y + 0.18, 0.8), (y + 0.3, 0.7), (y + 0.3, 0.44)], 10, Matrix.Translation((x, 0, z)))
         block(ch, 1.3, 2.75, y - 0.28, y + 0.28, -2.6, 0.9, 0.15)
     block("Ivory", 1.25, 2.6, -3.4, 1.6, 1.25, 1.6, 0.12)
     block("Ivory", 1.0, 1.55, -3.4, 1.6, -3.7, -3.1, 0.1)
     for y in (1.35, -3.15):
-        block("Ivory", 1.2, 1.7, y - 0.25, y + 0.25, -3.7, 1.6, 0.08)
+        block("Ivory", 1.2, 1.7, y - 0.21, y + 0.21, -3.7, 1.55, 0.08)
     # ---- the machinery behind: dark core clad in donors
     block("Hardware", -1.5, 2.0, -9.3, -2.9, -2.9, 1.2)
     f = frame((2.0, -6.4, -0.85), Y, Z)
@@ -183,13 +201,21 @@ def build():
             0.18,
         )
         ratchet(buckles, (0.2, y, 1.78), X, Z, 0.7)
-    braid(p, [(1.0, -8.0, -3.4), (1.8, -5.5, -3.8), (2.0, -3.9, -3.5), (2.1, -3.2, -3.1)], 0.22, "Ivory", "Hardware")
+    hose = pipe(p, "Ivory", [(1.0, -8.0, -3.4), (1.8, -5.5, -3.8), (2.0, -3.9, -3.5), (2.1, -3.2, -3.1)], 0.22, 8, 3)
+    for a, c in ((hose[0], hose[1]), (hose[-1], hose[-2])):
+        spun(p, "Hardware", a, a + (c - a).normalized() * 0.55, [(0, 0.3), (0.2, 0.36), (1, 0.3)], 8)
     p.piston((-0.6, -2.8, -2.2), (BX, 1.5, BZ - 0.8), 0.4, 0.3)
     # ---- the bearing at the mech side
-    lug(p, (-3.6, -5.8, -0.6), (-2.3, -5.8, -0.6), 1.75)
-    flange(p, (-2.35, -5.8, -0.6), X, 1.0, 2.25, 0.5, 8)
+    # the side drum: 16 sides, a grey ring with 8 bolts, a teal cap and one hex nut in the middle
+    DY, DZ = -5.8, -0.6
+    spun(p, "Hardware", (-3.6, DY, DZ), (-2.3, DY, DZ), [(0, 2.05), (0.15, 2.3), (0.85, 2.3), (1, 2.1)], 16)
+    spun(p, "Ivory", (-3.75, DY, DZ), (-3.55, DY, DZ), [(0, 1.82), (0.4, 1.95), (1, 1.95)], 16)
+    ring_face = frame((-3.75, DY, DZ), (0, -1, 0), Z)
+    for i in range(8):
+        a = TAU * (i + 0.5) / 8
+        p.bolt(ring_face, math.cos(a) * 1.55, math.sin(a) * 1.55, 0, 0.24)
+    spun(p, "Accent", (-3.93, DY, DZ), (-3.7, DY, DZ), [(0, 0.82), (0.4, 1.05), (1, 1.05)], 16)
+    spun(p, "Detail", (-4.02, DY, DZ), (-3.9, DY, DZ), [(0, 0.4), (0.4, 0.52), (1, 0.52)], 6)
     adapter(p, face_((-2.05, -5.8, -0.6), Y, Z, (-1, 0, 0)), 4.6, 3.2, 0.35, 0.6, 0.24, (3, 2))
-    for ch, n, s in (("Primary", 24, 3), ("Secondary", 16, 5), ("Accent", 16, 8)):
-        chips(p, n, s, ch, 0.6)
     look(b, **MAT)
     return b

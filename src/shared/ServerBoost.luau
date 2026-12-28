@@ -25,6 +25,14 @@ function ServerBoost.isOn(endsAt: number?, now: number): boolean
 	return endsAt ~= nil and endsAt > now
 end
 
+-- When a boost ends for a player who has two of them: the one of the server they are on, and their own, which came along
+-- from another server. Both come from attributes, so anything but a number counts as none.
+function ServerBoost.later(server: unknown, own: unknown): number?
+	local first = if type(server) == "number" then server else nil
+	local second = if type(own) == "number" then own else nil
+	return if first and second then math.max(first, second) else first or second
+end
+
 -- The seconds a boost has left, never below 0.
 function ServerBoost.left(endsAt: number?, now: number): number
 	return if endsAt then math.max(0, math.floor(endsAt - now)) else 0

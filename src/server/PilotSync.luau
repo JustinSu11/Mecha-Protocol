@@ -44,7 +44,9 @@ local function publish(character: Model, mech: Model?)
 	character:SetAttribute("SyncAim", aim)
 	character:SetAttribute("SyncPunches", mech:GetAttribute("Punches"))
 	character:SetAttribute("SyncHits", mech:GetAttribute("Hits"))
-	character:SetAttribute("SyncThrust", mech:GetAttribute("Thrusting"))
+	-- They only lean into what pushes the mech ahead.
+	local thrusting = mech:GetAttribute("Thrusting")
+	character:SetAttribute("SyncThrust", (typeof(thrusting) == "Vector3" and thrusting.Z < 0) or nil)
 end
 
 -- A dead pilot keeps the last values, which tell devices that the rig killed them.

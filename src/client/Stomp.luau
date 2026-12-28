@@ -1,6 +1,8 @@
 --!strict
 -- What a mech's foot does to the ground when it lands: a cloud of dust and a thud. It never shakes the view.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local MechSize = require(Shared:WaitForChild("MechSize"))
 local GameSounds = require(script.Parent:WaitForChild("GameSounds"))
 
 local Stomp = {}
@@ -95,7 +97,12 @@ end
 -- for a landing.
 function Stomp.land(position: Vector3, force: number, block: BasePart)
 	local camera = workspace.CurrentCamera
-	if not camera or (position - camera.CFrame.Position).Magnitude > FARTHEST then
+	local mech = block.Parent
+	if not camera or not mech then
+		return
+	end
+	-- A giant mech looks nearer than it is, and its own pilot's camera is more than `FARTHEST` behind it.
+	if MechSize.looksAway(mech, (position - camera.CFrame.Position).Magnitude) > FARTHEST then
 		return
 	end
 	local at, puffs = dustAt()

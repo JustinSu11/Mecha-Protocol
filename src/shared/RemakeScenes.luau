@@ -37,7 +37,7 @@ local function flame(
 end
 
 -- Water Heater: its burner roars softly out of the back in one long tongue of flame, violet-blue at the root and orange at the end,
--- with thin sparks in it, and the relief valve steams. Boosting adds the big flame of `src/client/ThrusterFlames.luau`.
+-- with thin sparks in it, and the relief valve steams. Pushing adds the big flame of `src/client/ThrusterFlames.luau`.
 local heater = scene(
 	"JunkThruster",
 	{
@@ -115,78 +115,6 @@ do
 	})
 end
 heater.lamps = { { at = { 0, 0, 10 }, color = "warm", reach = 16, bright = 4, beats = true } }
-
--- Turbo Fan: a column of air and light stands under the wheel, and the snout draws air in. The wheel itself is a mesh marked Fan,
--- which `src/client/Walk.luau` spins.
-local SNOUT = { 7.4, 0.2, -2 }
--- The wheel stands beside the middle of the block.
-local WHEEL = -0.8
-local turbo = scene(
-	"StreetHoverPad",
-	{
-		hot = { 214, 246, 255 },
-		warm = { 120, 214, 250 },
-		core = { 40, 180, 240 },
-		steam = { 196, 214, 226 },
-	},
-	still,
-	function(now)
-		return 0.93 + 0.07 * wave(now, 38)
-	end
-)
-turbo.air = {
-	{
-		name = "Wash",
-		picture = "Puff",
-		color = "warm",
-		clear = 0.86,
-		at = { WHEEL, -3.6, 0 },
-		rate = 7,
-		lasts = { 0.8, 1.1 },
-		size = { 7, 16 },
-		speed = { 11, 14 },
-		spread = 12,
-		to = "Bottom",
-		shines = true,
-		covers = true,
-		light = true,
-	},
-	halo({ WHEEL, -3.8, 0 }, "warm", 13, 0.55),
-	motes({ WHEEL, -3.6, 0 }, "hot", 1.5, { 6, 10 }, 26, "Bottom"),
-	puffs("Mist", { WHEEL, -15, 0 }, "steam", 4, { 5, 10 }, 0.45, { 2, 4 }, 85, "Bottom", { 0, 1, 0 }),
-	halo({ SNOUT[1], SNOUT[2], SNOUT[3] }, "core", 6, 0.6),
-}
-turbo.lines = {
-	-- The cone of air: narrow under the wheel and flared towards the ground.
-	ray({ WHEEL, -3.4, 0 }, { WHEEL, -19, 0 }, "warm", 17, 0.55),
-	ray({ WHEEL, -3.4, 0 }, { WHEEL, -14, 0 }, "hot", 7, 0.62),
-	-- What flows into the snout, from wide to narrow.
-	ray({ SNOUT[1], SNOUT[2], SNOUT[3] }, { SNOUT[1] + 3.4, SNOUT[2], SNOUT[3] - 7.2 }, "warm", 5, 0.55),
-}
--- Three wide, faint bands of air that turn down around the cone.
-local swirls: { ShowpieceKit.Band } = {}
-turbo.bands = swirls
-for i = 0, 2 do
-	local a = i * 2 * math.pi / 3
-	local b = a + 1.7
-	local top, low = 3.4, 7
-	table.insert(swirls, {
-		name = "Swirl",
-		color = "warm",
-		from = { WHEEL + math.cos(a) * top, -4.5, math.sin(a) * top },
-		to = { WHEEL + math.cos(b) * low, -16, math.sin(b) * low },
-		out = { -math.sin(a) * 4, -4, math.cos(a) * 4 },
-		into = { -math.sin(b) * 5, -4, math.cos(b) * 5 },
-		wide = { 2.6, 6.5 },
-		clear = { 0.78, 1 },
-		dots = 1,
-		runs = 0.8,
-		bright = 1,
-		shines = 0.8,
-		light = true,
-	})
-end
-turbo.lamps = { { at = { WHEEL, -5.5, 0 }, color = "core", reach = 14, bright = 3, beats = true, to = "Bottom" } }
 
 -- Skullcracker: the cracks of the boss never cool. Their heat swells and sinks like a breath, and a few sparks creep out.
 local HIT = { 1.3, 0.8, -3.4 }
@@ -302,4 +230,4 @@ for i = 1, 12 do
 	table.insert(beams, ray({ MIDDLE, y * 8, z * 8 }, { MIDDLE, y * 16.5, z * 17 }, "warm", 2.6, 0.25))
 end
 
-return { heater, turbo, skull, flare, disc }
+return { heater, skull, flare, disc }

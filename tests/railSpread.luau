@@ -149,7 +149,8 @@ for _, gap in { 25.1, 500 } do
 	assert(left < -wide and right > wide and down < -wide and up > wide, "The shots land all around the aim")
 end
 
--- A machine gun doesn't care: the first shot is exact in the air, and held fire spreads up to 3 degrees as on the ground.
+-- A machine gun doesn't care: the first shot is exact in the air, and held fire spreads up to 1.5 degrees as on the
+-- ground, the number from Robocraft's last version.
 local function heldFire(gap: number): { { off: number, x: number, y: number } }
 	random = 0
 	return fire("JunkMachineGun", gap, 40, 0.15)
@@ -161,6 +162,6 @@ for index, shot in flying do
 	assert(math.abs(shot.off - standing[index].off) < 0.01, "A machine gun spreads the same in the air")
 	widest = math.max(widest, shot.off)
 end
-assert(widest > 2 and widest <= 3.001, `Held machine gun fire strays {widest} degrees`)
+assert(widest > 1.4 and widest <= 1.501, `Held machine gun fire strays {widest} degrees`)
 
 print("ok: railguns are exact on the ground and stray up to 3 degrees in the air")

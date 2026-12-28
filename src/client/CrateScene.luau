@@ -1,20 +1,25 @@
 --!strict
--- Drops a crate onto a lit pad in the player's dock, where it rattles and bursts open. The server has already decided
--- what is inside, and the light always shows the true grade. The name of the best part appears when the lid opens. The
--- hangar stays visible the whole time, as Justin asked on 2026-12-21.
+-- Opens a crate. A few parts have a film: see CrateFilms. For all others a crate slams onto a lit pad in the player's
+-- dock, knocks from inside and bursts open, and the real part shoots up out of it and slams into place with its name. That
+-- takes 1.4 to 5 seconds, by grade. Justin asked for quick openings with more effects on 2026-12-26, and then for a more
+-- satisfying one. The server has already decided what is inside, and the
+-- light only ever turns to the true grade. The hangar stays visible the whole time then, as Justin asked on 2026-12-21.
 local Players = game:GetService("Players")
 local GuiService = game:GetService("GuiService")
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local AlertLayout = require(Shared:WaitForChild("AlertLayout"))
 local Celebration = require(Shared:WaitForChild("Celebration"))
+local CrateFilms = require(Shared:WaitForChild("CrateFilms"))
 local Crates = require(Shared:WaitForChild("Crates"))
+local FilmPlace = require(Shared:WaitForChild("FilmPlace"))
 local Grades = require(Shared:WaitForChild("Grades"))
 local Parts = require(Shared:WaitForChild("Parts"))
-local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
-local Pad = require(script.Parent:WaitForChild("Pad"))
+local CrateFilm = require(script.Parent:WaitForChild("CrateFilm"))
+local SkipCover = require(script.Parent:WaitForChild("SkipCover"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 
 local CrateScene = {}
@@ -23,37 +28,47 @@ local CrateScene = {}
 local FALL_FROM = 46
 local Aura = require(script.Parent:WaitForChild("CrateAura"))
 local Burst = require(script.Parent:WaitForChild("CrateBurst"))
+local Light = require(script.Parent:WaitForChild("CrateLight"))
 local Cases = require(script.Parent:WaitForChild("CrateModels"))
+local Prize = require(script.Parent:WaitForChild("CratePrize"))
+local PlayerSettings = require(script.Parent:WaitForChild("PlayerSettings"))
+local HangarLight = require(script.Parent:WaitForChild("HangarLight"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
 -- How far below the mech to look for the dock's deck.
 local DECK_BELOW = 20
--- The plates behind the words at the top and bottom edge: how high they are and how far from the edge, in pixels.
-local TOP_PLATE, SKIP_PLATE, EDGE = Ui.pick(44, 32), Ui.pick(34, 28), 12
--- How far the camera moves in while the crate rattles, in studs.
-local PUSH_IN = 1.6
+-- How high the plate with the heading is, in pixels.
+local TOP_PLATE = Ui.pick(44, 32)
+-- How thick the edge of the grade's name is, in pixels.
+local EDGE = Ui.pick(4, 2.5)
+-- How far the camera moves in, a step with each knock, less without a crate, and how far and how fast it drifts closer to the part, in studs.
+local PUSH_IN, PUSH_ALONE, DRIFT, DRIFTS = 4.5, 1.6, 2.2, 1.1
+-- The grade's name comes down from this size and hits when the part does. How long that takes, and how it settles.
+local STAMP, STAMP_FALLS, STAMP_DEEP, STAMP_SETTLES = 2.1, 0.1, 0.9, 0.16
+-- How far the middle of the part ends up above the crate's edge, and how far in front of it, toward the player.
+local PRIZE_UP, PRIZE_FRONT = 25, 5
+-- The camera follows the part up, to this far below it, in studs, and then looks down by only this angle, in radians. So the
+-- part has the upper half of the screen, with room for its name below, and the open crate is out of the picture. In the
+-- recordings the crate still showed behind the plate at the lower edge, cut in half.
+local EYE_UNDER, EYE_UNDER_SHORT, EYE_DOWN = 1.2, 1.9, 0.1
+-- The hangar behind the part gets blurry, as in a photo: how much, from 0 to 1, and how many studs around the part stay sharp.
+-- In a recording a sign, a lamp and a crane stood right behind the gun.
+local BLURS, SHARP = 0.6, 10
+-- The part fills at most this share of the width of an upright phone, and its near end comes this much closer, in studs.
+local PRIZE_FILLS, NEAR_END = 0.9, 2
+-- After this many seconds a lid that flew off is out of sight.
+local GONE = 3
 -- The room the camera keeps when there is no crate on the pad, in studs.
 local NO_CRATE = Vector3.new(16, 11, 12)
 -- On a short screen the camera stands this much farther back and looks down by this angle, in radians. That keeps the
 -- crate above the name of the part.
 local SHORT_BACK, SHORT_DOWN = 1.2, 0.16
+-- On an upright phone it stands this much farther back, or the crate runs over the edges.
+local UPRIGHT_BACK = 1.45
+
+-- How far the crate trembles between two knocks, in studs.
+local TREMBLES = 0.05
 
 local playing = false
-
--- Words on a small plate at the top or bottom edge.
-local function addPlate(parent: Instance, atTop: boolean, words: string, size: number): TextLabel
-	local label = Ui.label(parent, words, size, Ui.fonts.title)
-	label.AnchorPoint = Vector2.new(0.5, if atTop then 0 else 1)
-	label.Position = UDim2.new(0.5, 0, if atTop then 0 else 1, if atTop then EDGE else -EDGE)
-	label.AutomaticSize = Enum.AutomaticSize.X
-	label.Size = UDim2.fromOffset(0, if atTop then TOP_PLATE else SKIP_PLATE)
-	label.BackgroundColor3 = Ui.colors.steel
-	label.BackgroundTransparency = Ui.PANEL_FADE
-	label.TextWrapped = false
-	Ui.pad(label, 16, 0)
-	Ui.corner(label, 2)
-	Ui.stroke(label)
-	return label
-end
 
 -- Big words over the scene, with a soft shadow so they read against anything.
 local function addWords(parent: Instance, height: number, size: number, color: Color3): TextLabel
@@ -68,6 +83,22 @@ local function addWords(parent: Instance, height: number, size: number, color: C
 	label.TextTruncate = Enum.TextTruncate.AtEnd
 	label.Visible = false
 	return label
+end
+
+-- Stamps the name of the grade onto the screen, at `place`. It hits after `STAMP_FALLS` seconds.
+local function stamp(label: TextLabel, scale: UIScale, place: UDim2)
+	label.Position = place
+	local falls = TweenService:Create(
+		scale,
+		TweenInfo.new(STAMP_FALLS, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
+		{ Scale = STAMP_DEEP }
+	)
+	falls.Completed:Once(function()
+		TweenService
+			:Create(scale, TweenInfo.new(STAMP_SETTLES, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 })
+			:Play()
+	end)
+	falls:Play()
 end
 
 local function hide(mech: Model, hidden: boolean)
@@ -93,14 +124,17 @@ type Show = {
 	heading: string,
 	big: string,
 	small: string,
-	from: number,
-	ends: number,
+	times: Celebration.Times,
+	-- The best part inside.
+	prize: string?,
+	-- What plays instead, if it loads.
+	film: CrateFilms.Film?,
 }
 
 -- Plays a show in the dock, and returns when it is over, skipped or interrupted. Returns false without showing anything
 -- if the mech isn't in its dock.
 local function run(show: Show): boolean
-	local id, grade, color = show.crate, show.grade, show.color
+	local id, grade, color, times = show.crate, show.grade, show.color, show.times
 	local player, camera = Players.LocalPlayer, workspace.CurrentCamera
 	local mechs = workspace:FindFirstChild("Mechs")
 	local mech = mechs and mechs:FindFirstChild(tostring(player.UserId))
@@ -115,16 +149,45 @@ local function run(show: Show): boolean
 	if mech:GetAttribute("InMatch") == true then
 		return false
 	end
+	-- Anything that calls the player away ends the show.
+	local function isAway(): boolean
+		return not mech.Parent or mech:GetAttribute("Piloted") == true or humanoid.Health <= 0
+	end
+	-- A phone's thumbstick and jump button would lie over the crate. A seat may have turned them off already.
+	local hadControls = GuiService.TouchControlsEnabled
+	GuiService.TouchControlsEnabled = false
+	local function bringControls()
+		if hadControls then
+			GuiService.TouchControlsEnabled = true
+		end
+	end
+	-- The film plays in the yard, which only the hangar with the giant bays has.
+	local yard = workspace:FindFirstChild("SoloYard")
+	local yardMiddle = yard and yard:GetAttribute("HangarMiddle")
+	if show.film and typeof(yardMiddle) == "Vector3" then
+		playing = true
+		-- This also closes the hangar windows.
+		ProximityPromptService.Enabled = false
+		local played = CrateFilm.play(show.film, FilmPlace.landing(yardMiddle, mech:GetPivot().Position), isAway)
+		ProximityPromptService.Enabled = true
+		playing = false
+		if played then
+			bringControls()
+			return true
+		end
+	end
 	local crate: Model?, lid: Model? = nil, nil
 	if id then
 		crate, lid = Cases.create(id)
 	end
+	-- The light inside shines through these.
+	local cracks: { BasePart } = {}
 	for _, piece in if crate then crate:GetDescendants() else {} do
 		if piece:IsA("BasePart") then
 			piece.Anchored = true
 			piece.CanCollide = false
 			if piece.Name == "Cracks" then
-				piece.Color = color
+				table.insert(cracks, piece)
 			end
 		end
 	end
@@ -149,124 +212,233 @@ local function run(show: Show): boolean
 	gui.DisplayOrder = 10
 	gui.IgnoreGuiInset = true
 	gui.ResetOnSpawn = false
-	local skip = Instance.new("TextButton")
-	skip.Size = UDim2.fromScale(1, 1)
-	skip.BackgroundTransparency = 1
-	skip.Text = ""
-	skip.Parent = gui
-	addPlate(skip, true, string.upper(show.heading), 24)
-	local skipWords = addPlate(skip, false, "TAP ANYWHERE TO SKIP", 15)
-	skipWords.TextColor3 = Ui.colors.dim
-	-- No box around the whole screen while a controller has it selected.
-	local noBox = Instance.new("Frame")
-	noBox.BackgroundTransparency = 1
-	skip.SelectionImageObject = noBox
+	local cover = SkipCover.add(gui, Vector2.new(0.5, 1))
+	local heading = SkipCover.plate(cover.button, Vector2.new(0.5, 0), string.upper(show.heading), 24, TOP_PLATE)
+	local isUpright = camera.ViewportSize.X < camera.ViewportSize.Y
+	if isUpright then
+		-- Roblox's own buttons reach over the middle of an upright phone, so the heading goes below them.
+		heading.Position += UDim2.fromOffset(0, GuiService.TopbarInset.Height)
+	end
 	-- On a short screen the words move up, clear of the plate below them.
 	local isShort = TvScale.at(camera.ViewportSize).Y < AlertLayout.SMALL
-	local wordsAt = if isShort then 0.66 else 0.76
+	local wordsAt = if show.prize then (if isShort then 0.57 else 0.65) elseif isShort then 0.66 else 0.76
 	-- The grade is the big news, and the part's own name stands below it.
-	local gradeName = addWords(skip, wordsAt, 52, color)
+	local gradeName = addWords(cover.button, wordsAt, 52, Color3.new(1, 1, 1))
+	-- White with an edge in a dark shade of the grade's color, as in the approved picture. So it can be read over the light,
+	-- which has the grade's color too.
+	local edge = Instance.new("UIStroke")
+	edge.Color = color:Lerp(Color3.new(), 0.72)
+	edge.Thickness = EDGE
+	edge.Parent = gradeName
 	gradeName.Text = string.upper(show.big)
-	local partName = addWords(skip, wordsAt, 24, Ui.colors.bone)
+	local partName = addWords(cover.button, wordsAt, 24, Ui.colors.bone)
 	partName.Position = UDim2.new(0.5, 0, wordsAt, (Ui.text(52) + Ui.text(24)) / 2)
 	partName.Text = show.small
-	local revealed = false
-	local skipped = false
-	skip.Activated:Connect(function()
-		skipped = true
-	end)
+	-- For one frame a label that just became visible shows without its scale. So the stamp waits above the screen instead.
+	local gradeAt, gradeScale = gradeName.Position, Instance.new("UIScale")
+	if not GuiService.ReducedMotionEnabled then
+		gradeName.Position, gradeName.Visible = UDim2.fromScale(0.5, -1), true
+		gradeScale.Scale = STAMP
+	end
+	gradeScale.Parent = gradeName
+	local stamped, revealed = false, false
 
 	-- This also closes the hangar windows, and keeps the builder and the rig from taking the camera.
 	ProximityPromptService.Enabled = false
+	local before, stoodAt = camera.CFrame, character:GetPivot().Position
 	camera.CameraType = Enum.CameraType.Scriptable
-	local away = front * (crateSize.Magnitude * 1.12) + Vector3.yAxis * crateSize.Y * 0.72 + landed.RightVector * 3.5
+	local far = front * (crateSize.Magnitude * 1.12) + landed.RightVector * 3.5
+	local away = far + Vector3.yAxis * crateSize.Y * 0.72
 	if isShort then
 		away *= SHORT_BACK
+	elseif isUpright then
+		away *= UPRIGHT_BACK
 	end
 	local view = CFrame.lookAt(middle + away, middle)
 	if isShort then
 		view *= CFrame.Angles(-SHORT_DOWN, 0, 0)
+	end
+	local prize = show.prize
+	local mouth = Burst.PAD_HIGH + if crate then crateSize.Y * 0.8 else 0
+	local above = mouth + PRIZE_UP
+	local after = view
+	if prize then
+		local eye = middle
+			+ far
+			+ Vector3.yAxis * (floor.Y + above - (if isShort then EYE_UNDER_SHORT else EYE_UNDER) - middle.Y)
+		after = CFrame.lookAt(eye, Vector3.new(middle.X, eye.Y, middle.Z)) * CFrame.Angles(-EYE_DOWN, 0, 0)
 	end
 	camera.CFrame = view
 	hide(mech, true)
 	local aura = nil
 	if crate and id then
 		crate:PivotTo(landed + Vector3.yAxis * FALL_FROM)
+		-- Its shadow shows that it stands on the deck. Phones can do without.
+		for _, piece in crate:GetDescendants() do
+			if piece:IsA("BasePart") then
+				piece.CastShadow = not TvScale.isPhone()
+			end
+		end
 		crate.Parent = workspace
 		aura = Aura.build(crate, id, true)
 	end
-	local mouth = Burst.PAD_HIGH + if crate then crateSize.Y * 0.8 else 0
-	local burst = Burst.build(deckFrame, mouth, grade, color, Celebration.lightShare(id))
+	local lightShare = Celebration.lightShare(id)
+	local burst = Burst.build(deckFrame, mouth, grade, color, lightShare, times)
+	local seam = Burst.PAD_HIGH + if id then Cases.seam(id) else 0
+	local light = Light.build(deckFrame, crateSize, seam, above, crate ~= nil, grade, color, times)
+	-- In the middle of the picture. The camera stands a little to the side, so that isn't straight in front of the crate.
+	local shownAt = deckFrame.Rotation
+		+ Vector3.new(middle.X, deckFrame.Position.Y + above, middle.Z)
+		+ far.Unit * PRIZE_FRONT
+	local screen = camera.ViewportSize
+	-- The camera still drifts closer, and the part turns, so its near end looks bigger.
+	local nearest = (after.Position - shownAt.Position).Magnitude - DRIFT - NEAR_END
+	local seen = 2 * nearest * math.tan(math.rad(camera.FieldOfView) / 2)
+	local room = seen * screen.X / screen.Y * PRIZE_FILLS
+	local part = if prize
+		then Prize.build(
+			prize,
+			deckFrame * CFrame.new(0, Burst.PAD_HIGH + crateSize.Y * 0.4, 0),
+			shownAt,
+			room,
+			grade,
+			color,
+			lightShare,
+			times
+		)
+		else nil
+	local strength, knocks = Celebration.strength(grade), Celebration.look(grade).knocks
+	local isLoud = strength >= Celebration.LOUD
+	-- On the camera, so only this player's view changes. The hangar has its own lighting.
+	local tone: ColorCorrectionEffect? = nil
+	if isLoud and not GuiService.ReducedMotionEnabled and not PlayerSettings.hasFewerFlashes() then
+		local made = Instance.new("ColorCorrectionEffect")
+		made.Name = "CrateTone"
+		made.Parent = camera
+		tone = made
+	end
+	local blur: DepthOfFieldEffect? = nil
+	if prize then
+		local made = Instance.new("DepthOfFieldEffect")
+		made.Name = "CrateBlur"
+		made.NearIntensity, made.FarIntensity = 0, 0
+		made.FocusDistance = (after.Position - shownAt.Position).Magnitude
+		made.InFocusRadius = SHARP
+		made.Parent = camera
+		blur = made
+	end
 	gui.Parent = player:WaitForChild("PlayerGui")
-	-- A controller's button only skips while the screen is selected.
-	KeyNames.follow(skip, function()
-		local onPad = KeyNames.onPad()
-		local press = if onPad then `PRESS {string.upper(KeyNames.pad(Enum.KeyCode.ButtonA))}` else "TAP ANYWHERE"
-		skipWords.Text = `{press} TO SKIP`
-		if onPad then
-			Pad.keep(skip)
-		elseif GuiService.SelectedObject == skip then
-			GuiService.SelectedObject = nil
-		end
-	end)
+	cover.listen()
 
 	playing = true
 	local started = os.clock()
-	while not skipped and mech.Parent and mech:GetAttribute("Piloted") ~= true and humanoid.Health > 0 do
-		local now = os.clock() - started + show.from
-		if now >= show.ends then
+	while not cover.isSkipped() and not isAway() do
+		local real = os.clock() - started
+		if real >= times.ends then
 			break
 		end
 		local isStill = GuiService.ReducedMotionEnabled
-		local charge = Celebration.charge(now)
-		-- The crate strains against its lid. The view itself never shakes.
-		local rattle = if isStill then 0 else charge * charge
+		local now = if isStill then real else Celebration.clock(times, strength, real)
+		local charge = Celebration.charge(times, now)
+		local since = now - times.burst
+		-- It trembles a little between the knocks. The view itself never shakes.
+		local knocked = Celebration.knocked(times, knocks, now)
+		local trembles = if isStill then 0 else TREMBLES * charge * (1 - Celebration.breath(times, now))
+		local dip = if isStill then 0 else Celebration.dip(times, knocks, now)
+		local fallen = FALL_FROM * Celebration.height(times, now)
+		local hop = if isStill then 0 else Celebration.hop(times, now)
 		if crate and lid and id then
+			local up, tips = if isStill then 0 else knocked.up, if isStill then 0 else knocked.tips
+			-- It tips over the edge it stands on, and never into the pad.
+			up += math.abs(math.sin(tips)) * crateSize.X / 2
 			crate:PivotTo(
 				landed
-					* CFrame.new(
-						math.sin(now * 71) * 0.13 * rattle,
-						FALL_FROM * Celebration.height(now) + math.abs(math.sin(now * 39)) * 0.18 * rattle,
-						0
-					)
-					* CFrame.Angles(math.cos(now * 49) * 0.018 * rattle, 0, math.sin(now * 57) * 0.028 * rattle)
+					* CFrame.new(math.sin(now * 71) * trembles, fallen + hop + up - dip, 0)
+					* CFrame.Angles(tips * 0.4, 0, tips)
 			)
-			lid:PivotTo(crate:GetPivot() * Cases.motion(id, Celebration.lid(now)))
+			-- The lid flies off, up out of sight. With less motion it is just gone.
+			local flown = if isStill then GONE else since
+			local pose = if since < 0
+				then Cases.motion(id, if isStill then 0 else knocked.lid)
+				else Cases.blown(id, Celebration.blown(flown))
+			lid:PivotTo(crate:GetPivot() * pose)
+		end
+		local tint = Color3.new(1, 1, 1):Lerp(color, Celebration.tint(times, now))
+		for _, piece in cracks do
+			piece.Color = tint
 		end
 		if not isStill then
-			camera.CFrame = view * CFrame.new(0, 0, -PUSH_IN * charge)
+			-- It moves in with each knock, on to the part with the burst, and slowly closer to it in the end.
+			local drifted = if now > times.show then DRIFT * (1 - math.exp(-DRIFTS * (now - times.show))) else 0
+			camera.CFrame = (view * CFrame.new(0, 0, -(if crate then PUSH_IN else PUSH_ALONE) * knocked.near)):Lerp(
+				after * CFrame.new(0, 0, -drifted),
+				Celebration.follow(times, now)
+			)
+		else
+			camera.CFrame = if since < 0 then view else after
 		end
+		HangarLight.dim(Celebration.dim(grade, times, now))
 		burst.update(now)
+		light.update(now, fallen)
+		if part then
+			part.update(now)
+		end
+		if blur then
+			blur.FarIntensity = BLURS * Celebration.follow(times, now)
+		end
+		if tone then
+			local flash, rich = Celebration.tone(times, now)
+			tone.Brightness, tone.Saturation, tone.Contrast = flash, rich, rich * 0.3
+		end
 		if aura and crate and lid then
-			local since = now - Celebration.LAND
-			local contact = if since < 0 then 0 else math.max(0.4, 1 - since * 2)
-			local open = math.clamp((now - Celebration.BURST) * 2, 0, 1)
+			local stood = now - times.land
+			local contact = if stood < 0 then 0 else math.max(0.4, 1 - stood * 2)
+			-- Its own sparks go out as well while it holds its breath.
+			local open = if since < 0 then Celebration.breath(times, now) else math.min(since * 2, 1)
 			aura(crate:GetPivot(), if isStill then 0 else now, contact, open, lid:GetPivot())
 		end
-		if now >= Celebration.BURST and not revealed then
+		if not stamped and not isStill and now >= times.show - STAMP_FALLS then
+			stamped = true
+			stamp(gradeName, gradeScale, gradeAt)
+		end
+		if now >= times.show and not revealed then
 			revealed = true
+			gradeName.Position = gradeAt
 			partName.Visible, gradeName.Visible = true, true
-			Ui.pop(gradeName)
+			Ui.pop(partName)
 		end
 		RunService.PreRender:Wait()
 	end
 
+	-- The camera only follows the player again from the next picture on, and goes on from the angle that it finds. So it goes
+	-- back to where it was first, or the player would look another way after each crate. They may have walked meanwhile.
+	camera.CFrame = before + character:GetPivot().Position - stoodAt
+	camera.CameraType = Enum.CameraType.Custom
 	playing = false
 	burst.destroy()
+	light.destroy()
+	HangarLight.dim(0)
+	if part then
+		part.destroy()
+	end
+	if tone then
+		tone:Destroy()
+	end
+	if blur then
+		blur:Destroy()
+	end
 	if crate then
 		crate:Destroy()
 	end
-	if GuiService.SelectedObject == skip then
-		GuiService.SelectedObject = nil
-	end
+	cover.close()
 	gui:Destroy()
 	hide(mech, false)
-	camera.CameraType = Enum.CameraType.Custom
 	ProximityPromptService.Enabled = true
+	bringControls()
 	return true
 end
 
--- Opens a crate. `best` is the ID of the best part inside. Shows nothing if the mech isn't in its dock or the crate ID is
+-- Opens a crate. `best` is the ID of the best part inside. A few have a film. Shows nothing if the mech isn't in its dock or the crate ID is
 -- unknown.
 function CrateScene.play(id: string, best: string)
 	local crate, part = Crates.list[id], Parts.list[best]
@@ -276,10 +448,12 @@ function CrateScene.play(id: string, best: string)
 			grade = part.grade,
 			color = Ui.gradeColor(part.grade),
 			heading = crate.name,
-			big = Grades.names[part.grade],
+			big = Grades.shown[part.grade],
 			small = part.name,
-			from = 0,
-			ends = Crates.OPENING_TIME,
+			times = Celebration.time(part.grade),
+			prize = best,
+			-- A film can't hold still, so whoever asked for less motion gets the short scene.
+			film = if GuiService.ReducedMotionEnabled then nil else CrateFilms.find(id, best),
 		})
 	end
 end
@@ -293,8 +467,7 @@ function CrateScene.thank(what: string, grade: number?): boolean
 		heading = "Purchase complete",
 		big = "Thank you!",
 		small = what,
-		from = Celebration.THANKS_FROM,
-		ends = Celebration.THANKS_END,
+		times = Celebration.thanks,
 	})
 end
 

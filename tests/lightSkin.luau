@@ -76,6 +76,26 @@ for mesh, stays in LightSkin.keep(leg, 2) do
 	assert(stays == (mesh % 5 ~= 0), `Mesh {mesh} of a leg`)
 end
 
+-- The claw of Aftershock, the first arched spider leg of grade 9, is a fine piece. The rest of its foot ends 4.7 studs higher, so
+-- without the claw the mech hangs in the air. The bolts further up still go.
+local claw: { LightSkin.Piece } = {
+	{ volume = 60, neon = false, fine = false, bottom = -15.2 },
+	{ volume = 50, neon = false, fine = true, bottom = -20 },
+	{ volume = 40, neon = false, fine = true, bottom = -12 },
+	{ volume = 30, neon = false, fine = true },
+}
+-- This foot stands on a piece that stays anyway.
+local sole: { LightSkin.Piece } = {
+	{ volume = 60, neon = false, fine = false, bottom = -20 },
+	{ volume = 50, neon = false, fine = true, bottom = -19.9 },
+}
+for level = 1, 2 do
+	local stays = LightSkin.keep(claw, level)
+	assert(stays[1] and stays[2], `A leg lost the claw it stands on at step {level}`)
+	assert(not stays[3] and not stays[4], `A leg kept its bolts at step {level}`)
+	assert(not LightSkin.keep(sole, level)[2], `A foot kept a piece it doesn't stand on at step {level}`)
+end
+
 assert(LightSkin.level(249, 0) == 0 and LightSkin.level(250, 0) == 1)
 assert(LightSkin.level(225, 1) == 1 and LightSkin.level(224, 1) == 0, "A mech at the edge would flicker")
 assert(LightSkin.level(799, 1) == 1 and LightSkin.level(800, 1) == 2 and LightSkin.level(800, 0) == 2)

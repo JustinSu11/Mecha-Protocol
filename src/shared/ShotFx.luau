@@ -666,6 +666,8 @@ local hits: { [string]: (tone: Tone) -> Effect } = {
 					fall = -8,
 					drag = 0.5,
 					clear = 0.25,
+					-- The explosion is heard for more than three seconds, so its smoke stays on phones and from far away.
+					light = true,
 				},
 				lamp(tone, 0.6, 12, 60),
 			},

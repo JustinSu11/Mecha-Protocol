@@ -119,6 +119,9 @@ local data = {
 	receiverOf = function()
 		return nil
 	end,
+	get = function()
+		return player.Parent and save or nil
+	end,
 	hasPurchase = function(_, purchase: string)
 		return table.find(save.receipts, purchase) ~= nil
 	end,

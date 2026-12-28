@@ -5,6 +5,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local BuyText = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("BuyText"))
+local OfferFit = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("OfferFit"))
 local ScreenColors = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("ScreenColors"))
 local TextPx = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("TextPx"))
 local BuyButton = require(script.Parent:WaitForChild("BuyButton"))
@@ -79,8 +80,10 @@ local GLOW, GLOW_FADE = 14, 0.47
 -- Where the picture belongs on the card.
 local VIEW_TOP = 0.2
 OfferCard.VIEW = UDim2.fromScale(0.5, VIEW_TOP)
--- The strip on the best offer, as a share of the card's height.
+-- The strip on the best offer, as a share of the card's height. It is never lower than its letters.
 local BEST = 0.09
+-- Where the name is below that strip, and how high it is, as shares of the card's height.
+local NAME_TOP, NAME_HIGH = 0.02, 0.15
 
 local function box(parent: Instance, name: string): Frame
 	local frame = Instance.new("Frame")
@@ -124,8 +127,7 @@ function OfferCard.create(parent: Instance, order: number): Offer
 	local name = ShopUi.label(face, "", 20, ShopUi.fonts.title)
 	name.TextXAlignment = Enum.TextXAlignment.Center
 	name.TextWrapped = false
-	name.Position = UDim2.fromScale(0, 0.03)
-	name.Size = UDim2.fromScale(1, 0.15)
+	name.Size = UDim2.fromScale(1, NAME_HIGH)
 	name.ZIndex = 3
 	ShopUi.outline(name)
 
@@ -165,13 +167,14 @@ function OfferCard.create(parent: Instance, order: number): Offer
 	local sticker = ShopUi.tag(corner, 0)
 
 	local ribbon = box(face, "Best")
-	ribbon.Size = UDim2.fromScale(1, BEST)
 	ribbon.BackgroundColor3 = BuyButton.GREEN
 	ribbon.ZIndex = 4
 	ribbon.Visible = false
 	local best = BuyButton.letters(ribbon, 14)
 	best.Size = UDim2.fromScale(1, 1)
 	best.Text = "BEST"
+	-- The shop's window draws by ZIndex alone, so the strip would cover its own word.
+	best.ZIndex = ribbon.ZIndex
 
 	-- Every text grows with the card.
 	local cost, currency: BuyText.Currency = "", "Robux"
@@ -183,7 +186,9 @@ function OfferCard.create(parent: Instance, order: number): Offer
 		local size = TvScale.size(button)
 		name.TextSize = Ui.text(math.max(math.floor(math.min(size.X * 0.15, size.Y * 0.12)), 12))
 		-- A long name gets smaller before it touches the edges, and sooner beside a ribbon, which covers its end.
-		local share = if sticker.Visible and sticker.Rotation ~= 0 then BESIDE_RIBBON else NAME_WIDTH
+		local isDeal = sticker.Visible and sticker.Rotation ~= 0
+		local isBelow = isDeal and OfferFit.isRibbonBelow(size.X, ShopUi.RIBBON)
+		local share = if isDeal and not isBelow then BESIDE_RIBBON else NAME_WIDTH
 		local fitting = math.max(size.X * share / math.max(TextPx.capitals(name.Text, 1), 1), 11)
 		name.TextSize = math.min(name.TextSize, Ui.text(fitting, fitting))
 		price.TextSize = Ui.text(math.max(math.floor(math.min(size.Y * FOOT * 0.62, size.X * 0.2)), 14))
@@ -208,9 +213,11 @@ function OfferCard.create(parent: Instance, order: number): Offer
 		-- The picture stands above a plate, never behind it.
 		view.Size = UDim2.new(1, -4, 1 - VIEW_TOP, if isPlated then -math.ceil(high * lines) - 4 else 0)
 		best.TextSize = math.max(math.floor(size.Y * BEST), Ui.text(11))
-		local under = if ribbon.Visible then BEST else 0
-		name.Position = UDim2.fromScale(0, under + 0.02)
-		corner.Position = UDim2.fromScale(0, under)
+		local strip = math.max(math.ceil(size.Y * BEST), best.TextSize)
+		ribbon.Size = UDim2.new(1, 0, 0, strip)
+		local under = if ribbon.Visible then strip else 0
+		name.Position = UDim2.new(0, 0, NAME_TOP, under)
+		corner.Position = UDim2.new(0, 0, if isBelow then NAME_TOP + NAME_HIGH else 0, under)
 	end
 	button:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
 	name:GetPropertyChangedSignal("Text"):Connect(fit)

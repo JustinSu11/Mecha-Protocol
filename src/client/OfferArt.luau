@@ -4,6 +4,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Paint = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Paint"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
+local UiImages = require(script.Parent:WaitForChild("UiImages"))
 
 local OfferArt = {}
 
@@ -117,46 +118,38 @@ function OfferArt.banner(parent: Instance)
 	letters(plate, "WRECKED", UDim2.fromScale(0.5, 0.5), UDim2.fromScale(0.9, 0.7))
 end
 
--- A coin of Scrap. `share` is its size as a share of `constraint`, and `layer` its ZIndex.
-function OfferArt.coin(
+-- A picture from UiImages, in its own colors. `share` is the size of its place as a share of `constraint`. It stays square
+-- in a place that isn't.
+function OfferArt.picture(
 	parent: Instance,
+	image: string?,
 	position: UDim2,
 	share: number,
-	constraint: Enum.SizeConstraint,
-	layer: number
-): Frame
-	local coin = Instance.new("Frame")
-	coin.AnchorPoint = Vector2.new(0.5, 0.5)
-	coin.Position = position
-	coin.Size = UDim2.fromScale(share, share)
-	coin.SizeConstraint = constraint
-	coin.BackgroundColor3 = Ui.colors.scrap
-	Ui.corner(coin, 999)
-	Ui.stroke(coin, INK)
-	coin.ZIndex = layer
-	coin.Parent = parent
-	local hole = Instance.new("Frame")
-	hole.AnchorPoint = Vector2.new(0.5, 0.5)
-	hole.Position = UDim2.fromScale(0.5, 0.5)
-	hole.Size = UDim2.fromScale(0.36, 0.36)
-	hole.BackgroundColor3 = Color3.fromHex("#b8860b")
-	Ui.corner(hole, 999)
-	Ui.stroke(hole, INK)
-	hole.ZIndex = layer
-	hole.Parent = coin
-	return coin
+	constraint: Enum.SizeConstraint
+): ImageLabel
+	local picture = Instance.new("ImageLabel")
+	picture.BackgroundTransparency = 1
+	picture.AnchorPoint = Vector2.new(0.5, 0.5)
+	picture.Position = position
+	picture.Size = UDim2.fromScale(share, share)
+	picture.SizeConstraint = constraint
+	picture.ScaleType = Enum.ScaleType.Fit
+	picture.Image = image or ""
+	picture.Parent = parent
+	return picture
 end
 
--- Scrap times two.
-function OfferArt.overtime(parent: Instance)
-	OfferArt.coin(parent, UDim2.fromScale(0.28, 0.45), 0.34, Enum.SizeConstraint.RelativeXX, 1)
-	letters(parent, "x2", UDim2.fromScale(0.71, 0.45), UDim2.fromScale(0.44, 0.5))
+-- More of something that players earn, such as Scrap and "x2".
+function OfferArt.more(parent: Instance, icon: string, text: string)
+	OfferArt.picture(parent, UiImages.icon(icon), UDim2.fromScale(0.29, 0.45), 0.4, Enum.SizeConstraint.RelativeXX)
+	letters(parent, text, UDim2.fromScale(0.72, 0.45), UDim2.fromScale(0.42, 0.5))
 end
 
 -- An empty place for one more mech.
 function OfferArt.slot(parent: Instance)
-	local place = middle(parent, UDim2.fromScale(0.5, 0.5))
-	place.SizeConstraint = Enum.SizeConstraint.RelativeXX
+	-- A square that also fits a low card, below its name.
+	local place = middle(parent, UDim2.fromScale(0.5, 0.7))
+	Instance.new("UIAspectRatioConstraint").Parent = place
 	place.BackgroundTransparency = 1
 	Ui.corner(place, CORNER)
 	Ui.stroke(place, WHITE, 2)
@@ -182,7 +175,7 @@ function OfferArt.kit(parent: Instance, palettes: { Paint.Pack }, finish: string
 		OfferArt.palette(cell(0.05 + 0.45 * at - 0.22, 0.25), pack)
 	end
 	OfferArt.finish(cell(0.28, 0.68), finish)
-	OfferArt.overtime(cell(0.73, 0.68))
+	OfferArt.more(cell(0.73, 0.68), "Scrap", "x2")
 end
 
 return OfferArt

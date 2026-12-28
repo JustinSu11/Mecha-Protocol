@@ -9,11 +9,16 @@ local ShopUi = require(script.Parent:WaitForChild("ShopUi"))
 local PromptPanel = {}
 
 -- In the pixels of the design's frames, on a PC and on a phone.
-local HEIGHT, KEY = ShopUi.tall(ShopUi.pick(44, 31)), ShopUi.pick(20, 16)
+PromptPanel.HEIGHT = ShopUi.tall(ShopUi.pick(44, 31))
+local KEY = ShopUi.pick(20, 16)
 local SIDES, GAP = ShopUi.pick(14, 10), 8
 
+-- `input` is what Roblox says the prompt is for. It only turns to a controller with the first press, and the other hints
+-- already do when one connects.
 local function keyName(prompt: ProximityPrompt, input: Enum.ProximityPromptInputType): string
-	if input == Enum.ProximityPromptInputType.Touch then
+	if KeyNames.onPad() then
+		return KeyNames.pad(prompt.GamepadKeyCode)
+	elseif input == Enum.ProximityPromptInputType.Touch then
 		return "TAP"
 	elseif input == Enum.ProximityPromptInputType.Gamepad then
 		return KeyNames.pad(prompt.GamepadKeyCode)
@@ -37,13 +42,17 @@ function PromptPanel.create(prompt: ProximityPrompt, input: Enum.ProximityPrompt
 	button.BorderSizePixel = 0
 	button.BackgroundColor3 = ShopUi.colors.steel
 	button.BackgroundTransparency = ShopUi.PANEL_FADE
-	button.Size = UDim2.fromOffset(0, HEIGHT)
+	button.Size = UDim2.fromOffset(0, PromptPanel.HEIGHT)
 	ShopUi.stroke(button)
 	ShopUi.pad(button, SIDES, 0)
 	local row = ShopUi.list(button, GAP, true)
 	row.VerticalAlignment = Enum.VerticalAlignment.Center
 	ShopUi.hug(button, row, Enum.AutomaticSize.X)
-	ShopUi.key(button, keyName(prompt, input), KEY).LayoutOrder = 1
+	local key = ShopUi.key(button, "", KEY)
+	key.LayoutOrder = 1
+	KeyNames.follow(button, function()
+		key.Text = keyName(prompt, input)
+	end)
 	local function words(name: string, size: number, font: Font?): TextLabel
 		local label = ShopUi.label(button, "", size, font)
 		label.Name = name

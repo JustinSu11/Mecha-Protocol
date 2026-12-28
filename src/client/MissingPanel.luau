@@ -14,7 +14,6 @@ local UiText = require(Shared:WaitForChild("UiText"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local RobuxPrices = require(script.Parent:WaitForChild("RobuxPrices"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
-local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
 
 local MissingPanel = {}
 
@@ -64,6 +63,8 @@ function MissingPanel.new(parent: Instance, changed: (id: string, count: number)
 	local ways: { PartSources.Way } = {}
 	local sizes, free = BIG, 0
 	local isOut, busy, isGone = false, false, false
+	-- The part list and the paint panel open over the same place.
+	local isCovered = false
 	local problem: string? = nil
 
 	local function isSold(product: number): boolean
@@ -83,9 +84,6 @@ function MissingPanel.new(parent: Instance, changed: (id: string, count: number)
 			return false
 		end
 		changed(id, have)
-		if action == "buy" then
-			UiSounds.play("Success")
-		end
 		return true
 	end
 
@@ -97,13 +95,23 @@ function MissingPanel.new(parent: Instance, changed: (id: string, count: number)
 		busy, problem = true, nil
 		update()
 		if not work() then
-			UiSounds.play("Failure")
 			problem = "THAT DIDN'T WORK. TRY AGAIN"
 		end
 		busy = false
 		if not isGone then
 			update()
 		end
+	end
+
+	-- Whether the player has this much Scrap. If not, the heading says how much is missing and nothing gets bought, or
+	-- GET ALL would spend the Scrap on some of the parts and stop halfway.
+	local function canPay(cost: number): boolean
+		local lacks = cost - Ui.scrap()
+		if lacks > 0 and not busy then
+			problem = `YOU NEED {UiText.number(lacks)} MORE SCRAP`
+			update()
+		end
+		return lacks <= 0
 	end
 
 	local function get(at: number)
@@ -114,9 +122,11 @@ function MissingPanel.new(parent: Instance, changed: (id: string, count: number)
 		if way.kind == "Crate" then
 			toCrates()
 		elseif way.kind == "Scrap" then
-			run(function()
-				return trade("buy", short.id)
-			end)
+			if canPay(way.price) then
+				run(function()
+					return trade("buy", short.id)
+				end)
+			end
 		else
 			-- Roblox shows its own window now. The part arrives through Purchases below.
 			run(function()
@@ -167,7 +177,7 @@ function MissingPanel.new(parent: Instance, changed: (id: string, count: number)
 	end
 
 	function update()
-		panel.Visible = #shorts > 0
+		panel.Visible = #shorts > 0 and not isCovered
 		if #shorts == 0 then
 			return
 		end
@@ -192,7 +202,7 @@ function MissingPanel.new(parent: Instance, changed: (id: string, count: number)
 				label.Size = UDim2.new(1, -left - sizes.button - 14, 0, label.TextSize)
 			end
 			row.name.Text = string.upper(`{short.count}x {part.name}`)
-			row.grade.Text = string.upper(Grades.names[part.grade])
+			row.grade.Text = string.upper(Grades.shown[part.grade])
 			row.grade.TextColor3 = Ui.gradeText(part.grade)
 			row.button.Size = UDim2.fromOffset(sizes.button, math.min(Ui.tall(34), sizes.row))
 			row.button.TextSize = Ui.text(sizes.text, if sizes == SMALL then sizes.text else nil)
@@ -237,6 +247,9 @@ function MissingPanel.new(parent: Instance, changed: (id: string, count: number)
 		update()
 	end)
 	all.Activated:Connect(function()
+		if not canPay((total())) then
+			return
+		end
 		run(function()
 			-- What is missing now. Each part that arrives changes the list.
 			local wanted: { string } = {}
@@ -259,6 +272,8 @@ function MissingPanel.new(parent: Instance, changed: (id: string, count: number)
 	end)
 	local connections = {
 		player:GetAttributeChangedSignal("Scrap"):Connect(function()
+			-- How much Scrap was missing is out of date now.
+			problem = nil
 			update()
 		end),
 		-- A part bought with Robux arrived.
@@ -287,6 +302,7 @@ function MissingPanel.new(parent: Instance, changed: (id: string, count: number)
 		end,
 		arrange = function(layout: BuilderLayout.Layout)
 			sizes = if layout.compact then SMALL else BIG
+			isCovered = layout.cards ~= nil or layout.paint ~= nil
 			local room = layout.free
 			free = room.h
 			-- Beside the mech's numbers, never on top of them.

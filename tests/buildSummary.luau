@@ -20,9 +20,9 @@ end
 local starter = BuildSummary.of(StarterKit.build, StarterKit.owned)
 assert(starter.ready and #starter.problems == 0)
 assert(starter.power == 40 * 6 + 80 * 2 + 100 and starter.bracket == "Rookie" and starter.parts == 9)
-assert(starter.health == 256 * 6 + 350 * 2 + 200)
-assert(starter.weight == 16 * 6 + 25 * 2 + 25 and starter.carry == 240 and starter.speed == 60)
-assert(math.abs(starter.firepower - 120 / 2.5) < 1e-9 and starter.shield == 0)
+assert(starter.health == 256 * 6 + 590 * 2 + 305)
+assert(starter.weight == 16 * 6 + 25 * 2 + 25 and starter.carry == 240 and starter.speed == 205)
+assert(math.abs(starter.firepower - 224 / 1.5) < 1e-9 and starter.shield == 0)
 -- From the outer side of one leg to the other, from the leg tips 60 below the middle to the top of the cannon 31
 -- above it, and from the front of the front frame to the back of the back one.
 assert(starter.size[1] == 62 and starter.size[2] == 91 and starter.size[3] == 60, table.concat(starter.size, " x "))
@@ -44,7 +44,7 @@ local function without(id: string): BuildRules.Build
 end
 local legless = BuildSummary.of(without("JunkLeg"), StarterKit.owned)
 assert(not legless.ready and not check(legless, "Movement").ok and check(legless, "Weapon").ok)
-assert(check(legless, "Movement").text == "Add legs, wheels, treads or a hover pad")
+assert(check(legless, "Movement").text == "Add legs, wheels, treads, rotors or wings")
 assert(legless.speed == 0)
 
 -- A leg on top of a tower of frames doesn't touch the ground: the bottom frame is lower than the leg.
@@ -75,12 +75,12 @@ assert(math.abs(BuildSummary.of(heavy, {}).firepower - expected / 0.95) < 1e-9, 
 
 -- Too tall: the size check fails and names the limit.
 local tower: BuildRules.Build = { { id = "JunkFrame", cell = { x = -1, y = -1, z = 0 }, face = 1 } }
-for height = 1, 6 do
+for height = 1, 16 do
 	-- Each frame is two cells tall and sits right over the first.
 	table.insert(tower, { id = "JunkFrame", cell = { x = -1, y = 2 * height - 1, z = 0 }, face = 1 })
 end
 local tall = BuildSummary.of(tower, {})
-assert(not check(tall, "Size").ok and check(tall, "Size").text == "20 x 140 x 20 studs, the limit is 120")
+assert(not check(tall, "Size").ok and check(tall, "Size").text == "20 x 340 x 20 studs, the limit is 330")
 
 -- Whatever a player builds, the checks agree with the rules the server uses.
 local plenty: { [string]: number } = {}
@@ -144,4 +144,24 @@ for _ = 1, 3000 do
 	readyOnes += if valid then 1 else 0
 end
 assert(readyOnes > 50, "The random builds were hardly ever valid")
+-- Without the frame it stands on, a leg is loose. It is one thing to fix, named, though the mech without it is fine.
+local function fixes(summary: BuildSummary.Summary): number
+	local count = 0
+	for _, item in summary.checks do
+		count += if item.ok then 0 else 1
+	end
+	return count
+end
+local joined = BuildSummary.of(StarterKit.build, StarterKit.owned)
+BuildSummary.loose(joined, {})
+assert(joined.ready and fixes(joined) == 0, "Nothing is loose")
+BuildSummary.loose(joined, { "JunkLeg" })
+assert(not joined.ready and fixes(joined) == 1, `{fixes(joined)} things to fix with a loose leg`)
+local leg = Parts.list.JunkLeg.name
+assert(check(joined, "Parts").text == `{leg} isn't joined`, check(joined, "Parts").text)
+assert(joined.problems[1] == `{leg} isn't joined. Join it again, or saving takes it off`, joined.problems[1])
+local two = BuildSummary.of(StarterKit.build, StarterKit.owned)
+BuildSummary.loose(two, { "JunkLeg", "JunkCannon", "JunkLeg" })
+assert(fixes(two) == 1 and check(two, "Parts").text == `{leg} and 2 more aren't joined`)
+
 print("ok: the starter mech's numbers, each check and 3000 random builds")

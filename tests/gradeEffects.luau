@@ -89,6 +89,11 @@ local services: { [string]: any } = {
 local surface: any = nil
 local stubs: { [string]: any } = {
 	Barrel = {},
+	Bursts = {
+		isOwn = function(gun)
+			return gun.isOwn == true
+		end,
+	},
 	LightningDragon = {},
 	Missiles = { listen = nothing },
 	Shells = {},
@@ -233,4 +238,13 @@ end
 -- One shot alone shows, too.
 volley("JunkCannon", 1)
 assert(pass(3, "Impact") == 1)
+
+-- Guns reach up to 3,000 studs. A player sees their own hits there, and those of others only up to 1,500.
+for _, isOwn in { true, false } do
+	local far = Vector3.new(0, 0, -2800)
+	surface = { Instance = { Name = "Wall", Parent = { Name = "Map" } }, Position = far, Normal = Vector3.zAxis }
+	local gun = { Name = "JunkCannon", Position = FROM, GetAttribute = nothing, isOwn = isOwn }
+	assert(shots)({ { gun = gun, from = FROM, to = far } })
+	assert(pass(3, "Impact") == if isOwn then 1 else 0, `A hit 2,800 studs away, own: {isOwn}`)
+end
 print("ok: a volley shows at most 12 rings or hits of a gun's own at once")

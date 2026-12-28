@@ -82,7 +82,10 @@ def edges_of(name):
         return name, 0, {}
     objects, _ = module.build().finish()
     if hasattr(module, "light"):
-        # The model that every mech carries.
+        # The model that every mech carries. Some take over the paint that build.py puts on first.
+        for made in objects:
+            made.data.materials.append(bpy.data.materials.new("Paint"))
+            made["channel"] = made["material"] = ""
         objects = module.light(objects)
     points, faces, found = [], [], []
     for made in objects:

@@ -155,6 +155,9 @@ function Spectator.start()
 		if isSeated then
 			place()
 		end
+		-- The match results cover the screen, and these would lie over their buttons.
+		local isFree = player:GetAttribute("ResultsUp") ~= true
+		row.Visible, back.Visible = isFree, isFree
 		if not isSeated and os.clock() - leftAt < STAND_WITHIN then
 			standUp(player)
 		end

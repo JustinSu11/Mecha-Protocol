@@ -11,6 +11,7 @@ local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Auras = require(Shared:WaitForChild("Auras"))
 local Detail = require(Shared:WaitForChild("Detail"))
+local MechSize = require(Shared:WaitForChild("MechSize"))
 local EffectColor = require(Shared:WaitForChild("EffectColor"))
 local Showpieces = require(script.Parent:WaitForChild("Showpieces"))
 local WorkingParts = require(script.Parent:WaitForChild("WorkingParts"))
@@ -303,7 +304,8 @@ local function candidates(mechs: Instance): { Auras.Candidate }
 			end
 			local now = shown[block]
 			local was = if now then (if now.isLight then "Light" else "Full") else nil
-			local strength = Detail.wake(distance, isPhone, GuiService.ReducedMotionEnabled, was)
+			local strength =
+				Detail.wake(MechSize.looksAway(mech, distance), isPhone, GuiService.ReducedMotionEnabled, was)
 			if strength then
 				table.insert(found, {
 					id = block.Name,

@@ -3,6 +3,7 @@
 -- impact is a stat of its own. Pure, so Lune can test it.
 local Grades = require("./Grades")
 local Parts = require("./Parts")
+local Reload = require("./Reload")
 
 local Shove = {}
 
@@ -12,13 +13,13 @@ export type Shove = { force: number, light: boolean }
 -- The guns that can knock a mech over. All others fire too fast for it. A shot shoves with this much health for the
 -- square root of each second its gun reloads. They are set so that a walker falls about equally often against each kind.
 local FORCES: { [string]: number } = {
-	Railgun = 72,
-	Missile = 72,
-	Mortar = 74,
-	Cannon = 67,
-	Launcher = 60,
-	Scattergun = 83,
-	Fist = 73,
+	Railgun = 158,
+	Missile = 119,
+	Mortar = 200,
+	Cannon = 130,
+	Launcher = 84,
+	Scattergun = 195,
+	Fist = 91,
 }
 -- No shot counts for more than this share of a mech's whole health, so a usual walker never falls from a single one.
 local MOST = 0.09
@@ -34,7 +35,7 @@ function Shove.of(id: string): Shove
 	end
 	local strength = 1 + Grades.STEP * (part.grade - 1)
 	return {
-		force = force * strength * math.sqrt(gun.cooldown + (gun.charge or 0)) / (gun.pellets or 1),
+		force = force * strength * math.sqrt(gun.cooldown + Reload.charge(gun)) / (gun.pellets or 1),
 		light = false,
 	}
 end

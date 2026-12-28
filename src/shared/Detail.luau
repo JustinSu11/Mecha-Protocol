@@ -3,7 +3,7 @@
 local Detail = {}
 
 -- Each step covers mechs up to `distance` studs away. `every` is in seconds, and 0 means every frame.
--- A pilot's own mech sits 140 to 320 studs away, so it always gets every frame.
+-- A pilot's own mech sits 140 to 320 studs away, or looks that far when it is bigger, so it always gets every frame.
 local STEPS = {
 	{ distance = 400, every = 0 },
 	{ distance = 800, every = 1 / 20 },

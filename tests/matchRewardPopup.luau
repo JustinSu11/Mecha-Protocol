@@ -58,6 +58,7 @@ end
 local screen = { X = 749, Y = 331 }
 local gui: any, card: any, scale: any, nice: any = nil, nil, nil, nil
 local texts: { any } = {}
+local made: { [string]: any } = {}
 local player, state = holder(), holder()
 local wasOnDeathCard = false
 local modules: { [string]: any } = {
@@ -72,7 +73,6 @@ local modules: { [string]: any } = {
 			return true
 		end,
 	},
-	UiSounds = { play = function() end },
 	-- What a controller does on the card is in tests/matchRewardPad.luau.
 	Pad = { panel = function() end },
 	TvScale = {
@@ -81,7 +81,16 @@ local modules: { [string]: any } = {
 			return screen
 		end,
 	},
-	UiImages = { icon = function() end },
+	UiImages = {
+		scrapReward = function(amount)
+			return `{amount} Scrap`
+		end,
+	},
+	PartPreview = {
+		crate = function(view, id)
+			view.shows = id
+		end,
+	},
 	ShopUi = {
 		tint = function() end,
 		fade = function() end,
@@ -145,6 +154,16 @@ local services: { [string]: any } = {
 		end,
 	},
 }
+local mech: any = nil
+local workspace = {
+	WaitForChild = function()
+		return {
+			FindFirstChild = function()
+				return mech
+			end,
+		}
+	end,
+}
 local Popup = luau.load(luau.compile(fs.readFile("src/client/MatchRewardPopup.luau")), {
 	environment = {
 		game = {
@@ -162,13 +181,14 @@ local Popup = luau.load(luau.compile(fs.readFile("src/client/MatchRewardPopup.lu
 		end,
 		Instance = {
 			new = function(kind)
-				local made = thing(kind)
+				local new = thing(kind)
+				made[kind] = new
 				if kind == "ScreenGui" then
-					gui = made
+					gui = new
 				elseif kind == "UIScale" then
-					scale = made
+					scale = new
 				end
-				return made
+				return new
 			end,
 		},
 		Enum = roblox.Enum,
@@ -177,9 +197,16 @@ local Popup = luau.load(luau.compile(fs.readFile("src/client/MatchRewardPopup.lu
 		UDim = roblox.UDim,
 		Color3 = roblox.Color3,
 		TweenInfo = { new = function() end },
+		workspace = workspace,
+		task = { wait = coroutine.yield },
 	},
 })()
-Popup.start()
+local running = coroutine.create(Popup.start)
+-- The card looks around a few times a second.
+local function look()
+	assert(coroutine.resume(running))
+end
+look()
 
 local function phase(name: string)
 	state:SetAttribute("Phase", name)
@@ -198,8 +225,8 @@ local function fight()
 	player:SetAttribute("EarnedMatchRewards", nil)
 	phase("Fight")
 end
-local function pay()
-	player:SetAttribute("EarnedMatchRewards", "1")
+local function pay(matches: string?)
+	player:SetAttribute("EarnedMatchRewards", matches or "1")
 end
 
 -- Alone against bots, the match ends a moment after the player's mech is destroyed.
@@ -212,6 +239,13 @@ assert(not card.Visible and not Popup.isOpen(), "The card lies over the results 
 phase("Break")
 assert(card.Visible and Popup.isOpen(), "The reward came a moment before the match ended, and its card never did")
 assert(texts[1].Text == "MATCH 1 REWARD!", `It says {texts[1].Text}`)
+-- It shows what it gave: the 1st match gives 300 Scrap and the 2nd a Rustbox.
+local picture, crate = made.ImageLabel, made.ViewportFrame
+assert(picture.Visible and picture.Image == "300 Scrap" and not crate.Visible, "The Scrap has no picture of its own")
+fight()
+pay("2")
+phase("Break")
+assert(crate.Visible and crate.shows == "Rustbox" and not picture.Visible, "A crate has to show its own model")
 nice.Activated.fire()
 assert(not card.Visible and not Popup.isOpen(), "Nice! doesn't close it")
 phase("Countdown")
@@ -235,6 +269,34 @@ wasOnDeathCard = true
 phase("End")
 phase("Break")
 assert(not card.Visible, "The reward gets a second card")
+
+-- In the second Studio try on 2026-12-24 the card stayed open when the player got into the mech. The mouse is locked
+-- there and turns the view, so nobody could press Nice!, and FIGHT stayed hidden behind the card.
+local function climb(isIn: boolean)
+	mech = holder()
+	mech:SetAttribute("Piloted", isIn)
+	look()
+end
+climb(false)
+fight()
+phase("End")
+pay()
+phase("Break")
+assert(card.Visible)
+climb(true)
+assert(not card.Visible and not Popup.isOpen(), "The card stays in front of someone who drives")
+climb(false)
+assert(not card.Visible, "The card comes a second time")
+-- Someone who is in the mech already gets it once they are out.
+fight()
+phase("End")
+climb(true)
+pay()
+phase("Break")
+assert(not card.Visible, "The card comes up in front of someone who drives")
+climb(false)
+assert(card.Visible, "The card never comes for someone who was in the mech")
+nice.Activated.fire()
 
 -- Its edges on an upright phone, a phone on its side and a computer, below Roblox's own bar.
 for _, size in { { X = 389, Y = 704 }, { X = 360, Y = 582 }, { X = 844, Y = 332 }, { X = 1920, Y = 1022 } } do

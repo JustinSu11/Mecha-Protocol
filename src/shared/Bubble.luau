@@ -2,17 +2,12 @@
 -- The shape of the bubble that a shield draws around its mech.
 local Bubble = {}
 
--- The bubble is this much wider than the longest side of its mech.
-local ROOM = 1.2
+-- How much of the way from its middle to its edge a bubble leaves free around the part farthest out.
+local ROOM = 1.05
 
--- A wave on a small bubble grows to at most this share of the bubble's radius.
-local WIDEST = 0.9
--- How far a wave floats over the bubble, in studs.
-local LIFT = 0.5
-
--- How wide the bubble around a mech of this size is, in studs.
-function Bubble.width(size: Vector3): number
-	return math.max(size.X, size.Y, size.Z) * ROOM
+-- How wide the bubble around a mech is, in studs, if its farthest corner is `reach` studs from its middle.
+function Bubble.width(reach: number): number
+	return 2 * reach * ROOM
 end
 
 -- Where a shot from `from` to `to` goes into a bubble. Nothing if it misses the bubble, ends in front of it, or was
@@ -50,14 +45,6 @@ function Bubble.spills(dealt: number, soaked: number): number?
 	local share = if dealt > 0 then soaked / dealt else nil
 	local ripples, reaches = Bubble.shows(share)
 	return if share and ripples and reaches then share else nil
-end
-
--- A flat ring that spreads over a bubble of this radius: how wide it may be at most, and how far above the middle of
--- the bubble its plane is while the ring has the radius `ring`. The plane slides inward as the ring grows, so that the
--- ring's edge stays on the bubble.
-function Bubble.wave(radius: number, ring: number): (number, number)
-	local wide = math.min(ring, radius * WIDEST)
-	return wide, math.sqrt((radius + LIFT) ^ 2 - wide * wide)
 end
 
 return Bubble

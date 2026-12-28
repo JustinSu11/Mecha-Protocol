@@ -1,6 +1,6 @@
 -- Opening the parts window doesn't freeze the game, however many parts the player owns: the 3D pictures are built a few
 -- each frame, and no more of them once the window closes or shows something else. Only the cards in view and one screen
--- further get theirs. On 2026-12-24, with all 536 kinds of part on the way at once, cards in view stayed empty for 20
+-- further get theirs, and the further ones only once those in view have their meshes. On 2026-12-24, with all 536 kinds of part on the way at once, cards in view stayed empty for 20
 -- seconds. The real InventoryScreen and CardPictures run here against stand-ins for Roblox.
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
@@ -10,6 +10,9 @@ local Parts = require("../src/shared/Parts")
 
 -- The builder's list builds eight a frame. More than a dozen in one frame is a hitch a player sees.
 local FEW = 12
+-- The cards themselves cost time too: making every one at once stopped the builder for 331 ms on 2026-12-24. The window
+-- opens with a screen full, and then a few come each frame.
+local MOST_CARDS, MOST_AT_FIRST = 20, 40
 
 local function thing(fields: any?): any
 	local values: any = fields or {}
@@ -66,6 +69,8 @@ end
 local built: { string } = {}
 local isBuilt: { [string]: boolean } = {}
 local cards: { [string]: any } = {}
+-- Whether the meshes of the pictures are still on their way.
+local isSlow = false
 local PartCard = {
 	paint = function() end,
 	create = function(_, id: string)
@@ -76,6 +81,9 @@ local PartCard = {
 			resize = function() end,
 			isBuilt = function()
 				return isBuilt[id] == true
+			end,
+			isWaiting = function()
+				return isSlow and isBuilt[id] == true
 			end,
 			draw = function()
 				if not isBuilt[id] then
@@ -260,27 +268,40 @@ environment = setmetatable({
 			coroutine.yield()
 		end,
 		spawn = function(run, ...)
-			assert(coroutine.resume(coroutine.create(run), ...))
+			local thread = coroutine.create(run)
+			assert(coroutine.resume(thread, ...))
+			return thread
 		end,
 	},
 }, { __index = getfenv() })
 modules.CardPictures = load("CardPictures")
+modules.CardFill = load("CardFill")
 local InventoryScreen = load("InventoryScreen")
 assert(coroutine.resume(coroutine.create(InventoryScreen.start)))
 
+local function countCards(): number
+	local count = 0
+	for _ in cards do
+		count += 1
+	end
+	return count
+end
 -- Runs one frame and says how many pictures it built.
 local function step(): number
-	local before = #built
+	local before, made = #built, countCards()
 	frame()
+	made = countCards() - made
+	assert(made <= MOST_CARDS, `{made} cards are made in one frame`)
 	return #built - before
 end
 -- Runs until nothing more gets built.
 local function finish()
-	local count = step()
-	while count > 0 do
+	local before
+	repeat
+		before = countCards()
+		local count = step()
 		assert(count <= FEW, "too many pictures are built in one frame")
-		count = step()
-	end
+	until count == 0 and countCards() == before
 end
 
 local layout = InventoryLayout.of(SIZE.X, SIZE.Y, true)
@@ -299,9 +320,22 @@ local function checkInView(lines: number, what: string)
 	end
 end
 
+-- While the pictures in view still load, the next screen's don't compete with them for the download.
+isSlow = true
+assert(countCards() == 0, "a closed window makes cards")
 toggle.fire("Activated")
-assert(#built > 0 and #built <= FEW, `opening the window builds {#built} pictures at once`)
+assert(countCards() <= MOST_AT_FIRST, `opening the window makes {countCards()} cards at once`)
+assert(countCards() >= math.min(screenful, 25), `the window opens with only {countCards()} cards`)
+assert(#built <= FEW, `opening the window builds {#built} pictures at once`)
+assert(step() <= FEW and #built > 0, "the pictures don't come right after the window opens")
+for _ = 1, 10 do
+	assert(step() <= FEW, "too many pictures are built in one frame")
+end
+checkInView(0, "while its meshes are on the way")
+assert(#built <= screenful, `{#built} pictures are on the way while {screenful} cards are in view`)
+isSlow = false
 finish()
+assert(#built > screenful, "the next screen never gets its pictures")
 checkInView(0, "after opening")
 -- Those a player can't see yet don't hold up the ones in view.
 assert(#built <= 2 * screenful, `{#built} pictures are on the way for {screenful} cards in view`)
@@ -356,6 +390,23 @@ for id in cards do
 	assert(isBuilt[id], `{id} never gets its picture`)
 end
 assert(#built > 500, `only {#built} of {all} parts are listed`)
+
+-- Whoever looks at one kind before all the cards are there and goes back sees the first parts of the list, not that kind.
+-- So this is a window that was never open before.
+shelf = nil
+table.clear(cards)
+assert(coroutine.resume(coroutine.create(InventoryScreen.start)))
+toggle.fire("Activated")
+assert(pickKind)("Weapon")
+assert(pickKind)(nil)
+local places: { [number]: string } = {}
+for id, card in cards do
+	if card.button.Visible == true then
+		local at = card.button.LayoutOrder
+		assert(not places[at], `{id} and {places[at]} are both card {at}`)
+		places[at] = id
+	end
+end
 
 -- The builder's list has the same cards, so it builds them the same way.
 assert(

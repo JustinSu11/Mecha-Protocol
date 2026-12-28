@@ -65,7 +65,7 @@ Sets.list = {
 		-- Pink-red flames that sway like torn cloth in the wind.
 		name = "Red Banner",
 		grade = 7,
-		kinds = { "HoverPad", "SpiderLeg", "Launcher", "Scattergun", "ArchSpiderLeg", "Shield" },
+		kinds = { "SpiderLeg", "Launcher", "Scattergun", "ArchSpiderLeg", "Shield", "Rotor" },
 		color = { 255, 79, 160 },
 		spark = { 255, 208, 228 },
 		body = { puff = "Fire", rate = 11, lasts = 1.1, from = 4.6, to = 2.4, rise = 14, fall = 0, shine = 0.9, clear = 0.35, tall = 0.4, spin = 25 },
@@ -76,7 +76,7 @@ Sets.list = {
 		-- Slow indigo flames and smoke with amber sparks blinking in it.
 		name = "Night Raid",
 		grade = 7,
-		kinds = { "Blink", "Emp", "SkateLeg", "ReverseLeg", "Seeker", "HoverStabilizer", "Blade" },
+		kinds = { "Blink", "Emp", "SkateLeg", "ReverseLeg", "Seeker", "HoverStabilizer", "Blade", "Cloak", "Wing" },
 		color = { 90, 92, 255 },
 		spark = { 255, 192, 64 },
 		body = { puff = "Fire", rate = 8, lasts = 1.3, from = 4.5, to = 1, rise = 7, fall = 0, shine = 0.5, clear = 0.4 },
@@ -98,7 +98,7 @@ Sets.list = {
 		-- Teal crystal dust and slowly circling pebbles.
 		name = "Living Mountain",
 		grade = 8,
-		kinds = { "QuadLeg", "Railgun", "RepairBeam", "Shield", "ArchSpiderLeg", "Blade", "ReverseLeg" },
+		kinds = { "QuadLeg", "Railgun", "RepairBeam", "Shield", "ArchSpiderLeg", "Blade", "ReverseLeg", "Wing" },
 		color = { 60, 220, 190 },
 		spark = { 190, 255, 240 },
 		body = { puff = "Fire", rate = 11, lasts = 1.4, from = 5, to = 1.5, rise = 7, fall = 0, shine = 0.8, clear = 0.45 },
@@ -109,7 +109,7 @@ Sets.list = {
 		-- Blue fire that flickers in bursts, with lightning jumping through it.
 		name = "Thunderhead",
 		grade = 8,
-		kinds = { "Drone", "Emp", "MachineGun", "Missile", "Flak", "HoverPad", "Mortar" },
+		kinds = { "Drone", "Emp", "MachineGun", "Missile", "Flak", "Mortar" },
 		color = { 74, 141, 255 },
 		spark = { 230, 242, 255 },
 		body = { puff = "Fire", rate = 12, lasts = 0.4, from = 5, to = 1, rise = 9, fall = 0, shine = 0.6, clear = 0.35 },
@@ -132,7 +132,7 @@ Sets.list = {
 		-- Slow golden light and bronze sparks.
 		name = "Titan",
 		grade = 8,
-		kinds = { "Leg", "Fist" },
+		kinds = { "Leg", "Fist", "Rotor" },
 		color = { 240, 185, 60 },
 		spark = { 255, 240, 180 },
 		body = { puff = "Fire", rate = 7, lasts = 1.9, from = 5, to = 3, rise = 4, fall = 0, shine = 0.8, clear = 0.5 },
@@ -143,7 +143,7 @@ Sets.list = {
 		-- Cold blue flames that barely rise, over white fog that sinks, with snow.
 		name = "Glacier",
 		grade = 8,
-		kinds = { "Track", "RamPlate", "SkateLeg", "Blink", "Seeker" },
+		kinds = { "Track", "RamPlate", "SkateLeg", "Blink", "Seeker", "Cloak" },
 		color = { 110, 165, 235 },
 		spark = { 255, 255, 255 },
 		body = { puff = "Fire", rate = 7, lasts = 1.8, from = 4.5, to = 2, rise = 2, fall = 0, shine = 0.4, clear = 0.45 },
@@ -177,7 +177,7 @@ Sets.list = {
 		-- Rain and wind whipping around in a circle.
 		name = "Hurricane",
 		grade = 9,
-		kinds = { "Railgun", "HoverPad", "HoverStabilizer", "Shield", "Scattergun", "Mortar", "Blink" },
+		kinds = { "Railgun", "HoverStabilizer", "Shield", "Scattergun", "Mortar", "Blink", "Rotor" },
 		color = { 95, 230, 255 },
 		spark = { 225, 250, 255 },
 		body = { puff = "Fire", rate = 18, lasts = 0.45, from = 5.5, to = 1.1, rise = 25, fall = 0, shine = 0.9, clear = 0.35, spin = 360 },
@@ -188,7 +188,7 @@ Sets.list = {
 		-- Pink and yellow fire twisting like a tornado.
 		name = "Firestorm",
 		grade = 9,
-		kinds = { "MachineGun", "Launcher", "RepairBeam", "Emp", "Flak", "Thruster", "Wheel" },
+		kinds = { "MachineGun", "Launcher", "RepairBeam", "Emp", "Flak", "Thruster", "Wheel", "Cloak" },
 		color = { 255, 70, 120 },
 		spark = { 255, 230, 80 },
 		body = { puff = "Fire", rate = 18, lasts = 0.7, from = 5, to = 2, rise = 26, fall = 0, shine = 0.9, clear = 0.3, spin = 420 },
@@ -199,7 +199,7 @@ Sets.list = {
 		-- Sick yellow-green flames that twist, with gas and buzzing specks.
 		name = "Doomsday",
 		grade = 9,
-		kinds = { "SpiderLeg", "Seeker", "Missile", "Drone", "Cannon" },
+		kinds = { "SpiderLeg", "Seeker", "Missile", "Drone", "Cannon", "Wing" },
 		color = { 180, 220, 40 },
 		spark = { 240, 255, 150 },
 		body = { puff = "Fire", rate = 9, lasts = 1.2, from = 4.8, to = 1.5, rise = 9, fall = 0, shine = 0.5, clear = 0.4, spin = 30 },
@@ -232,7 +232,7 @@ Sets.list = {
 		-- Honey amber light with bone dust.
 		name = "Fossil",
 		grade = 10,
-		kinds = { "SkateLeg", "Leg", "ReverseLeg", "Shield", "Scattergun" },
+		kinds = { "SkateLeg", "Leg", "ReverseLeg", "Shield", "Scattergun", "Rotor" },
 		color = { 210, 130, 20 },
 		spark = { 255, 230, 170 },
 		body = { puff = "Fire", rate = 14, lasts = 1.8, from = 6, to = 3, rise = 4, fall = 0, shine = 0.8, clear = 0.45 },
@@ -243,7 +243,7 @@ Sets.list = {
 		-- Low flames of dying embers, with grey ash falling around them.
 		name = "Ashfall",
 		grade = 10,
-		kinds = { "Launcher", "MachineGun", "HoverPad", "Mortar", "Flak", "Railgun", "Drone" },
+		kinds = { "Launcher", "MachineGun", "Mortar", "Flak", "Railgun", "Drone", "Wing" },
 		color = { 255, 145, 95 },
 		spark = { 170, 162, 155 },
 		body = { puff = "Fire", rate = 14, lasts = 1.5, from = 5.5, to = 1.5, rise = 5, fall = 0, shine = 0.4, clear = 0.4 },
@@ -254,7 +254,7 @@ Sets.list = {
 		-- Tall ghost-green flames with a dark trail.
 		name = "Reaper",
 		grade = 10,
-		kinds = { "Blade", "Seeker", "SpiderLeg", "Missile", "ArchSpiderLeg" },
+		kinds = { "Blade", "Seeker", "SpiderLeg", "Missile", "ArchSpiderLeg", "Cloak" },
 		color = { 70, 230, 120 },
 		spark = { 210, 255, 215 },
 		body = { puff = "Fire", rate = 15, lasts = 1.5, from = 5.5, to = 1, rise = 13, fall = 0, shine = 0.6, clear = 0.4, tall = 1 },
@@ -265,7 +265,7 @@ Sets.list = {
 		-- Blue flame with gold sparks.
 		name = "Heaven's Gate",
 		grade = 11,
-		kinds = { "QuadLeg", "Railgun", "Shield", "Blink", "HoverPad" },
+		kinds = { "QuadLeg", "Railgun", "Shield", "Blink" },
 		color = { 80, 190, 255 },
 		spark = { 255, 215, 120 },
 		body = { puff = "Fire", rate = 26, lasts = 1, from = 7, to = 1.5, rise = 24, fall = 0, shine = 0.9, clear = 0.3 },
@@ -276,7 +276,7 @@ Sets.list = {
 		-- White feathers of light that drift down.
 		name = "Seraph",
 		grade = 11,
-		kinds = { "SpiderLeg", "Missile", "Drone", "ReverseLeg", "Thruster" },
+		kinds = { "SpiderLeg", "Missile", "Drone", "ReverseLeg", "Thruster", "Wing" },
 		color = { 255, 240, 210 },
 		spark = { 255, 255, 255 },
 		body = { puff = "Fire", rate = 16, lasts = 1.7, from = 5, to = 2, rise = 6, fall = 0, shine = 0.9, clear = 0.5 },
@@ -287,7 +287,7 @@ Sets.list = {
 		-- Golden rays that swell and shrink.
 		name = "Sunrise",
 		grade = 11,
-		kinds = { "Launcher", "Wheel", "Mortar", "Flak", "ArchSpiderLeg" },
+		kinds = { "Launcher", "Wheel", "Mortar", "Flak", "ArchSpiderLeg", "Cloak", "Rotor" },
 		color = { 255, 200, 0 },
 		spark = { 255, 245, 180 },
 		body = { puff = "Fire", rate = 18, lasts = 1.4, from = 8, to = 5, rise = 5, fall = 0, shine = 1, clear = 0.5 },
@@ -322,7 +322,7 @@ Sets.list = {
 		-- Violet light pulled inward around pure black.
 		name = "Event Horizon",
 		grade = 12,
-		kinds = { "Railgun", "HoverPad", "ArchSpiderLeg", "Launcher", "ReverseLeg" },
+		kinds = { "Railgun", "ArchSpiderLeg", "Launcher", "ReverseLeg" },
 		color = { 175, 120, 255 },
 		spark = { 230, 210, 255 },
 		body = { puff = "Fire", rate = 20, lasts = 1, from = 7, to = 0.3, rise = 8, fall = 14, shine = 0.8, clear = 0.35, spin = 200 },
@@ -333,7 +333,7 @@ Sets.list = {
 		-- Pale green ghost fire and black smoke.
 		name = "Nightmare",
 		grade = 12,
-		kinds = { "QuadLeg", "Drone", "RepairBeam", "MachineGun", "SpiderLeg", "HoverStabilizer" },
+		kinds = { "QuadLeg", "Drone", "RepairBeam", "MachineGun", "SpiderLeg", "HoverStabilizer", "Rotor" },
 		color = { 160, 240, 110 },
 		spark = { 240, 255, 225 },
 		body = { puff = "Fire", rate = 26, lasts = 0.9, from = 6, to = 1, rise = 20, fall = 0, shine = 0.5, clear = 0.35 },
@@ -367,7 +367,7 @@ Sets.list = {
 		-- Magenta and cyan copies that glitch in and out.
 		name = "Forbidden Knowledge",
 		grade = 12,
-		kinds = { "Blade", "Blink", "SkateLeg", "Shield", "Leg" },
+		kinds = { "Blade", "Blink", "SkateLeg", "Shield", "Leg", "Cloak", "Wing" },
 		color = { 255, 70, 230 },
 		spark = { 120, 255, 230 },
 		body = { puff = "Fire", rate = 40, lasts = 0.4, from = 7, to = 7, rise = 0, fall = 0, shine = 0.9, clear = 0.4 },

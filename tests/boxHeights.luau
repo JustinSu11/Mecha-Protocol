@@ -197,10 +197,14 @@ end
 -- Every other box uses these too. AutomaticSize stays for labels that are as wide as their own words.
 for _, file in fs.readDir("src/client") do
 	local code = fs.readFile(`src/client/{file}`)
-	for _, made in { 'Instance%.new%("Frame"%)', 'Instance%.new%("TextButton"%)', "%w+%.panel%(" } do
+	for _, made in { 'Instance%.new%("Frame"%)', 'Instance%.new%("TextButton"%)', "%w+%.panel%(", "frame%(", "clear%(" } do
 		for name in string.gmatch(code, `local ([%w_]+)[^\n=]* = {made}`) do
 			assert(not string.find(code, `%f[%w_]{name}%.AutomaticSize =`), `{file}: {name} needs Ui.hug instead`)
 		end
+	end
+	-- A list scrolls in real pixels: in Studio at a TV's size, 100 of CanvasPosition moved it by 100 of them.
+	for line in string.gmatch(code, "CanvasPosition = [^\n]*") do
+		assert(not string.find(line, "/ TvScale", 1, true), `{file} scrolls too little on a TV: {line}`)
 	end
 end
 print("ok: boxes are as big as what is in them on every screen")

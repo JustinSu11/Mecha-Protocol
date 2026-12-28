@@ -42,6 +42,7 @@ local modules: { [string]: any } = {
 	BuildRules = BuildRules,
 	BuilderLayout = require("../src/shared/BuilderLayout"),
 	MechLayout = MechLayout,
+	MechSize = require("../src/shared/MechSize"),
 	Paint = require("../src/shared/Paint"),
 	PartBlock = PartBlock,
 	PartAuras = PartAuras,
@@ -215,6 +216,26 @@ for edit = 1, 600 do
 	fresh.destroy()
 end
 kept.destroy()
+
+-- After BACK TO BUILD on 2026-12-24 the camera stayed at the dock behind the open builder: the view around the mech that
+-- had just left the yard took the camera, held it and let it go again, all after the builder had opened. The builder
+-- shows its mech again on the next frame, whoever had the camera.
+local view = open()
+show(view, { { id = "JunkCube", cell = { x = 0, y = 0, z = 0 }, face = 1 } }, plenty)
+view.hold()
+local before = camera.CFrame
+assert(camera.CameraType == roblox.Enum.CameraType.Scriptable, "Roblox's own camera runs in the builder")
+for _, taken in { "Scriptable", "Custom", "Track" } do
+	camera.CameraType, camera.CFrame = (roblox.Enum.CameraType :: any)[taken], CFrame.new(5000, 40, 0)
+	view.hold()
+	assert(camera.CFrame:FuzzyEq(before, 0.01), "The builder is open and the camera stays at the dock")
+	assert(camera.CameraType == roblox.Enum.CameraType.Scriptable, "Roblox's own camera runs in the builder")
+end
+view.destroy()
+assert(
+	string.find(fs.readFile("src/client/Builder.luau"), '"BuilderFly", [^\n]+\n\t\tstage%.hold%(%)'),
+	"The builder doesn't look after its camera every frame"
+)
 
 -- On a mech of 400 parts, placing or removing one part costs at least 10 times less than making them all.
 local big: BuildRules.Build = { { id = "JunkFrame", cell = { x = -1, y = -1, z = 0 }, face = 1 } }

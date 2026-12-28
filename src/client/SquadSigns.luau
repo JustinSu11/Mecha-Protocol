@@ -11,12 +11,11 @@ local RunService = game:GetService("RunService")
 local Emotes = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Emotes"))
 local ScreenFit = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("ScreenFit"))
 local SignPlace = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("SignPlace"))
-local GameSounds = require(script.Parent:WaitForChild("GameSounds"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local Pad = require(script.Parent:WaitForChild("Pad"))
 local PlayerMenu = require(script.Parent:WaitForChild("PlayerMenu"))
 local Tablet = require(script.Parent:WaitForChild("Tablet"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
-local UiSounds = require(script.Parent:WaitForChild("UiSounds"))
 local Wheel = require(script.Parent:WaitForChild("Wheel"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
@@ -34,8 +33,6 @@ local FAR = 160
 local NOTE_TIME = 4
 -- As long as SquadRides.WAIT on the server, only for the case that the clocks differ.
 local LONGEST_WAIT = 10
--- Seconds between two radio calls of a pilot with an arm up.
-local CALL_EVERY = 8
 local FAILED = "That didn't work. Try again"
 
 local note: (text: string) -> () = function() end
@@ -56,7 +53,6 @@ end
 function SquadSigns.look()
 	task.spawn(function()
 		local worked, problem = ask("look")
-		UiSounds.result(worked == true)
 		if not worked then
 			note(problem or FAILED)
 		end
@@ -266,6 +262,7 @@ local function makeBar(playerGui: Instance): (name: string?, ends: number?, mess
 	detail.TextTruncate = Enum.TextTruncate.AtEnd
 	local stay = Ui.button(bar, "Stay")
 	stay:AddTag(Ui.CONTROL)
+	Pad.addMenu(stay)
 	stay.AnchorPoint = Vector2.new(1, 0.5)
 	gui.Parent = playerGui
 
@@ -378,8 +375,6 @@ function SquadSigns.start()
 		end
 	end
 	Players.PlayerRemoving:Connect(clear)
-	-- When each pilot with an arm up was last heard on the radio.
-	local calls = setmetatable({} :: { [Player]: number }, { __mode = "k" })
 	-- This runs after the avatar's own animations, so the arm wins over them.
 	RunService.PreSimulation:Connect(function()
 		local camera = workspace.CurrentCamera
@@ -402,11 +397,6 @@ function SquadSigns.start()
 			if not isLooking or not character or not head or type(have) ~= "number" or type(places) ~= "number" then
 				clear(other)
 				continue
-			end
-			local called = calls[other]
-			if not called or os.clock() - called >= CALL_EVERY then
-				calls[other] = os.clock()
-				GameSounds.play("SquadUp", head.Position)
 			end
 			bend(character, "RightUpperArm", "RightShoulder", CFrame.Angles(0, 0, Emotes.RAISE))
 			bend(character, "RightLowerArm", "RightElbow", CFrame.identity)

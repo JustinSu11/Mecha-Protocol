@@ -1,8 +1,9 @@
 """SiegeEmp: three coils of thick iron bar, clamped by four heavy brackets on a thick column under a flat armored cap."""
 
-from kit.kit import inset
+from kit.kit import along, inset
 from kit.remake import *  # noqa: F403
 from kit.tier_siege import *  # noqa: F403
+from parts.RiotEmp import low, turns
 
 GRADE = "Siege"
 PAINTS = dict(PAINT)
@@ -13,21 +14,40 @@ MESHES = {
     "Hardware": [("*", ("Hardware", "Void"))],
     "Detail": [("*", ("Detail", "Ivory"))],
 }
-PLAIN = 9500
-# the three coils: outer radius, bottom, top, turns of bar
-COILS = ((6.35, -4.6, -2.7, 32), (5.4, -1.2, .6, 28), (4.45, 2.1, 3.75, 22))
+PLAIN = 10500
+# the three coils: outer radius, bottom, top, loops of bar on each side
+COILS = ((6.35, -4.6, -2.7, 6), (5.4, -1.2, .6, 6), (4.45, 2.1, 3.75, 5))
 
 
 def rivet(q, at, out, r=.36, ch="Accent"):
     """The tier's huge domed rivet without its washer: half the triangles, so the light model keeps the domes."""
     at, n = Vector(at), Vector(out).normalized()
-    spun(q, ch, at - n * .03, at + n * r * .95, [(0, r * 1.1), (.55, r * .9), (1, r * .3)], 8)
+    f = along(at - n * .03, at + n)
+    bm = q.mesh[ch]
+    low_, high = [[bm.verts.new(f @ Vector((math.cos(math.tau * i / 6) * r * k, math.sin(math.tau * i / 6) * r * k, h))) for i in range(6)] for k, h in ((1.1, 0), (.8, r * .65))]
+    top = bm.verts.new(f @ Vector((0, 0, r * .98)))
+    for i in range(6):
+        bm.faces.new((low_[i], low_[(i + 1) % 6], high[(i + 1) % 6], high[i]))
+        bm.faces.new((high[i], high[(i + 1) % 6], top))
+
+
+def band(q, z, r, w, th, n, turn=0.0):
+    """The tier's keyed band around the axis, with plain domes on its blocks."""
+    spun(q, "Secondary", (0, 0, z - w / 2), (0, 0, z + w / 2), [(0, r - th), (0, r - .16), (.16 / w, r), (1 - .16 / w, r), (1, r - .16), (1, r - th), (0, r - th)], 16)
+    wide, high = min(math.tau * r / n * .42, 1.25), w * 1.12
+    for i in range(n):
+        a = math.tau * i / n + turn
+        e = Vector((math.cos(a), math.sin(a), 0))
+        f = face(e * (r - .12) + Vector((0, 0, z)), Vector(Z).cross(e), Z, e)
+        x, y = wide / 2, high / 2
+        q.slab("Accent", f, [(-x, -y), (-x * .36, -y * .6), (x * .36, -y * .6), (x, -y), (x, y), (x * .36, y * .6), (-x * .36, y * .6), (-x, y)], .42, .08)
 
 
 def build():
     b = Remake("SiegeEmp", (14, 14, 14), PAINTS, MESHES)
-    p = b.main
-    p.bevel = 0
+    # Everything is built low and clean and kept exactly as it is, so that nothing gets torn by taking triangles away.
+    p = b.node("keep", soft=0)
+    low(p)
     b.shine = dict(LOOK)
 
     def at(a, r, z):
@@ -37,31 +57,26 @@ def build():
         return face(at(a, r, z), (-math.sin(a), math.cos(a), 0), (0, 0, 1), (math.cos(a), math.sin(a), 0))
 
     # the core: a thick iron column with keyed bands in the gaps
-    spun(p, "Primary", (0, 0, -5.6), (0, 0, 5.4), [(0, 2.3), (1, 2.1)], 18)
+    spun(p, "Primary", (0, 0, -5.6), (0, 0, 5.4), [(0, 2.3), (1, 2.1)], 14)
     for z in (-1.8, 1.45, 4.5):
-        keyring(p, (0, 0, z), Z, 2.75, .55, .7, 6, "Secondary", math.pi / 4, 24)
+        band(p, z, 2.75, .55, .7, 6, math.pi / 4)
 
     # windings of thick bar around a dark former
-    for R, z0, z1, turns in COILS:
+    for R, z0, z1, loops in COILS:
         spun(p, "Hardware", (0, 0, z0 + .3), (0, 0, z1 - .3), [(0, R - 1.75), (0, R - .4), (1, R - .4), (1, R - 1.75), (0, R - 1.75)], 24)
-        loop = ((R - 1.9, z0 + .5), (R - .5, z0), (R, z0 + .5), (R, z1 - .5), (R - .5, z1), (R - 1.9, z1 - .5))
-        w = TAU * R / turns * .29
-        for i in range(turns):
-            t = TAU * (i + .5) / turns
-            if min(abs(math.remainder(t - k * math.pi / 2, TAU)) for k in range(4)) * R < 1.05:
-                continue
-            pts = [at(t + TAU / turns * .5 * (k / 6 - .5), r, z) for k, (r, z) in enumerate(loop + loop[:1])]
-            pipe(p, "Secondary", pts, w, 5, 1)
+        # on each side from block to block
+        edge_ = math.asin(1.22 / R)
+        for q in range(4):
+            a = q * math.pi / 2
+            turns(p, "Secondary", (z0 + z1) / 2, R - 1.9, R, (z1 - z0) / 2, .65 if R > 5 else .6, a + edge_, a + math.pi / 2 - edge_, loops, inner=False)
         # feed arms from the core to the coil
         for k in range(4):
             a = k * math.pi / 2 + math.pi / 4
             p.slab("Primary", frame(at(a, 1.8, (z0 + z1) / 2 - .35), at(a, 1, 0), at(a + math.pi / 2, 1, 0)), box(0, -.45, R - 3.4, .45, .1), .7, .12)
 
-    kept = b.node("keep_rivets", soft=0)  # the rivets on the clamp faces survive in the light model
-
     # four upright brackets: a heavy clamp around each coil, a ribbed insulator in every gap
-    for k in range(4):
-        a = k * math.pi / 2
+    for q in range(4):
+        a = q * math.pi / 2
         u, side = at(a, 1, 0), at(a + math.pi / 2, 1, 0)
         for n, (R, z0, z1, _) in enumerate(COILS):
             f = frame(side * .9, u, Z)  # a side view of the clamp, grows toward -side
@@ -73,19 +88,18 @@ def build():
             p.slab("Accent", g @ Matrix.Translation((0, 0, .28)), box(-1.15, -.15, 1.15, .15), .1, .03)
             for x in (-.6, .6):
                 for y in (-h * .58, h * .58):
-                    rivet(kept, g @ V(x, y, .3), u, .29)
-            scars(p, g @ Matrix.Translation((0, h * .2, 0)), 1, .3, .2, .3, 3 + k * 3 + n)
+                    rivet(p, g @ V(x, y, .3), u, .29)
             top = frame(at(a, R - 1.0, z1 + .3), u, side)
             p.slab("Secondary", top, box(-.75, -.75, .75, .75, .3), .25, .08)
             rivet(p, at(a, R - 1.0, z1 + .55), Z, .3)
         # insulators: foot to coil, coil to coil, coil to cap
         for r, lo, hi in ((5.1, -5.6, -4.9), (4.3, -2.3, -1.55), (3.35, 1.0, 1.75), (2.8, 4.1, 5.4)):
             prof = [(0, .55), (.2, .8), (.4, .48), (.6, .8), (.8, .48), (1, .55)]
-            spun(p, "Hardware", at(a, r, lo - .2), at(a, r, hi + .2), prof, 10)
+            spun(p, "Hardware", at(a, r, lo - .2), at(a, r, hi + .2), prof, 8)
 
     # the blunt cap
     spun(p, "Primary", (0, 0, 5.1), (0, 0, 6.15), [(0, 2.7), (.3, 3.5), (.8, 3.5), (1, 3.2)], 16)
-    keyring(p, (0, 0, 5.65), Z, 3.75, .55, .5, 8, "Secondary", 0, 24)
+    band(p, 5.65, 3.75, .55, .5, 8)
     f = frame((0, 0, 6.1), X, Y)
     p.slab("Secondary", f, poly(8, 2.9, TAU / 16), .55, .18)
     p.slab("Hardware", f @ Matrix.Translation((0, 0, .5)), poly(8, 1.9, TAU / 16), .12, .03)
@@ -107,10 +121,28 @@ def build():
         g = out(a - math.pi / 4, -6.55, 6.38)
         p.slab("Accent", g, box(-3.2, -.14, 3.2, .14), .12, .04)
 
-    # cables from the foot up to each coil, between the brackets
-    for (R, z0, _, _), deg in zip(COILS, (22, 135, 248)):
+    # cables: a red plug in a socket that you see whole, and a light grey hose into it
+    def socket(a, r, half, plug, top=-5.05):
+        """A socket that stands on the lowest step of the foot (-6.25) with a red plug in it."""
+        p.slab("Primary", frame(at(a, r, -6.25), at(a, 1, 0), at(a + math.pi / 2, 1, 0)), box(-half, -half, half, half, .2), top + 6.25, .12)
+        spun(p, "Accent", at(a, r, top), at(a, r, top + .45), [(0, plug), (.8, plug), (1, plug - .12)], 10)
+
+    # the short lead at the front: from socket to socket outside the winding, high over the big rivet on the corner
+    for deg in (31, 59):
+        socket(math.radians(deg), 6.8, .5, .42)
+    lead = [(31, 6.8, -4.8), (31.3, 6.9, -4.15), (34, 6.95, -3.7), (39, 6.98, -3.45), (45, 6.98, -3.38), (51, 6.98, -3.45), (56, 6.95, -3.7), (58.7, 6.9, -4.15), (59, 6.8, -4.8)]
+    pipe(p, "Detail", [at(math.radians(d), r, z) for d, r, z in lead], .27, 6, 1)
+    # the long hoses: their sockets stand outside the lowest winding, the hose rises from the plug in one curve
+    for n, deg in ((1, 152), (2, 240)):
+        R, z0 = COILS[n][:2]
         a = math.radians(deg)
-        p.slab("Primary", frame(at(a, 5.3, -5.6), at(a, 1, 0), at(a + math.pi / 2, 1, 0)), box(-.6, -.6, .6, .6, .25), .5, .14)
-        high = [at(a, 5.3, -5.2), at(a + .12, min(6.3, R + .9), (z0 - 5) / 2 - .2), at(a + .2, R - .5, z0 - .1)]
-        braid(p, high, .27, "Accent")
+        socket(a, 6.85, .55, .45)
+        end = at(a, R - .6, z0 - .4)
+        if n == 1:
+            way = [(6.85, -4.8), (6.88, -3.9), (6.87, -3.1), (6.72, -2.45), (6.35, -1.95), (5.75, -1.7), (R - .6, z0 - .4)]
+        else:
+            way = [(6.85, -4.8), (6.88, -3.6), (6.75, -2.6), (6.35, -1.8), (6.0, -.8), (5.85, .2), (5.6, .95), (4.9, 1.5), (R - .6, z0 - .4)]
+        pipe(p, "Detail", [at(a, r, z) for r, z in way], .27, 6, 2)
+        p.slab("Primary", frame(end - V(0, 0, .05), at(a, 1, 0), at(a + math.pi / 2, 1, 0)), box(-.55, -.55, .65, .55, .2), .5, .1)
+        spun(p, "Accent", end - V(0, 0, .45), end + V(0, 0, .05), [(0, .45), (1, .45)], 8)
     return b

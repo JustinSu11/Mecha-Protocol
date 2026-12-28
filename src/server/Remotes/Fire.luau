@@ -88,8 +88,8 @@ function Fire.start(mechOf: (Player) -> Model?)
 		if typeof(target) ~= "Vector3" or not (target.Magnitude < FARTHEST) then
 			return
 		end
-		-- It only tells one press from the next. Not a number is the one number that differs from itself.
-		if type(press) ~= "number" or press ~= press then
+		-- It only tells one press from the next. Written this way around, so not a number fails too.
+		if type(press) ~= "number" or not (math.abs(press) < math.huge) then
 			return
 		end
 		local mech = mechOf(player)

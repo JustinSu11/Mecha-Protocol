@@ -122,8 +122,15 @@ local cleared = 0
 local modules: { [string]: any } = {
 	CameraBoom = require("../src/shared/CameraBoom"),
 	CameraFrame = require("../src/shared/CameraFrame"),
+	MechSize = require("../src/shared/MechSize"),
+	Overhead = { away = {}, update = function() end, clear = function() end },
 	MouseAim = require("../src/shared/MouseAim"),
 	LiftView = { ground = {} },
+	PlayerSettings = {
+		lookSpeed = function()
+			return 1
+		end,
+	},
 	MouseLock = {
 		isHeld = function()
 			return false

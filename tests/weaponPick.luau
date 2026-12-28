@@ -17,12 +17,16 @@ assert(WeaponPick.step(kinds, "Flak", 1) == "MachineGun", "The D-pad goes round 
 assert(WeaponPick.step(kinds, "MachineGun", -1) == "Flak", "and back to the last")
 assert(WeaponPick.step(kinds, "MachineGun", 1) == "Cannon", "one step at a time")
 
--- What bots pick from, with the ranges in DESIGN: a cannon reaches 2,000 studs, a machine gun 1,200 and flak 2,500.
+-- What bots pick from, with the ranges in DESIGN: a cannon and a machine gun reach 2,260 studs, a scattergun 750, a mortar 2,850 and flak
+-- 3,000.
 local function suited(ids: { string }, distance: number, isStill: boolean, isAirborne: boolean): string
 	return table.concat(WeaponPick.suited(ids, distance, isStill, isAirborne), " ")
 end
 assert(suited(build, 500, false, false) == "MachineGun Cannon", "Close up, every gun that reaches, but no flak")
-assert(suited(build, 1500, false, false) == "Cannon", "At 1,500 studs, only the cannon of those")
+assert(
+	suited({ "JunkScattergun", "JunkCannon" }, 1500, false, false) == "Cannon",
+	"A scattergun doesn't reach 1,500 studs"
+)
 assert(suited(build, 2400, false, false) == "Flak", "At 2,400, only flak reaches")
 assert(suited(build, 9000, false, false) == "", "Nothing shoots at what is out of reach")
 assert(suited(build, 500, false, true) == "Flak", "Flak answers a mech in the air")
@@ -30,7 +34,8 @@ assert(suited(build, 500, false, true) == "Flak", "Flak answers a mech in the ai
 local artillery = { "JunkMortar", "JunkMachineGun", "JunkMissile" }
 assert(suited(artillery, 800, true, false) == "Mortar MachineGun Missile")
 assert(suited(artillery, 800, false, false) == "MachineGun Missile", "A mortar walks behind a mech that moves")
-assert(suited(artillery, 2400, false, false) == "Mortar", "unless nothing else reaches")
+assert(suited(artillery, 2400, false, false) == "Missile", "At 2,400 studs the machine gun is out")
+assert(suited({ "JunkMortar", "JunkMachineGun" }, 2400, false, false) == "Mortar", "unless nothing else reaches")
 -- An arm only punches what it can reach, which `PunchReach` decides.
 assert(suited({ "JunkFist", "JunkCannon" }, 40, false, false) == "Cannon")
 
@@ -78,7 +83,7 @@ assert(start == 640 - 260, "and five on a common one")
 
 -- At the top, as on a phone. Screens are measured below Roblox's own bar, which is 58 high. The scores are 300 wide in the
 -- middle and end 42 down, or 464 wide on a big screen. The match lines at the left end at 160 and 80. In the practice
--- arena there are no scores, the line is in the middle, and Leave and the hamburger button are at the left edge.
+-- arena there are no scores, the line is in the middle, and Leave, the shop and the hamburger button are at the left edge.
 local EdgeColumn = require("../src/shared/EdgeColumn")
 local TouchLayout = require("../src/shared/TouchLayout")
 local function atTop(count: number, width: number, height: number, isMatch: boolean, names: { string })
@@ -105,12 +110,14 @@ local function atTop(count: number, width: number, height: number, isMatch: bool
 		then { right = 160, top = 6, bottom = 80 }
 		else { right = width / 2 + 75, top = 6, bottom = 40 }
 	local half = EdgeColumn.HEIGHT / 2
-	local middle = EdgeColumn.middle(0, height, true)
+	local _, middle = EdgeColumn.place(EdgeColumn.LEAVE, width, height, true)
 	local leave = if isMatch then none else { right = 160, top = middle - half, bottom = middle + half }
 	if not isMatch then
 		table.insert(buttons, { left = 10, right = 160, top = leave.top, bottom = leave.bottom })
-		local burger = EdgeColumn.burger(height, true)
-		table.insert(buttons, { left = 10, right = 54, top = burger.y - half, bottom = burger.y + half })
+		for _, row in { EdgeColumn.SHOP, EdgeColumn.MENU } do
+			local x, y, wide = EdgeColumn.place(row, width, height, true)
+			table.insert(buttons, { left = x, right = x + wide, top = y - half, bottom = y + half })
+		end
 	end
 	local x, y, each = WeaponPick.atTop(count, {
 		width = width,
@@ -132,7 +139,7 @@ local function atTop(count: number, width: number, height: number, isMatch: bool
 	local isClear = bottom <= crosshair - 66 or x >= width / 2 + 66 or right <= width / 2 - 66
 	return x, y, each, isClear
 end
-local USUAL, WITH_ABILITY = { "Fire", "Boost", "Repair", "Spot" }, { "Fire", "Boost", "Repair", "Spot", "Ability" }
+local USUAL, WITH_ABILITY = { "Fire", "Spot" }, { "Fire", "Spot", "Ability" }
 for _, screen in { { 706, 281 }, { 686, 281 }, { 667, 317 }, { 750, 324 }, { 932, 372 }, { 402, 720 }, { 1180, 762 } } do
 	for count = 2, most do
 		for _, names in { USUAL, WITH_ABILITY } do
@@ -162,6 +169,28 @@ for _, screen in { { 706, 281 }, { 686, 281 }, { 667, 317 }, { 750, 324 } } do
 		end
 	end
 end
+-- In the yard on an upright phone the level row and FIGHT covered the weapons. The row goes below both. A plate that
+-- starts further down, as below the bar of a test drive, leaves the row at the top.
+local level, fight = { right = 392, top = 10, bottom = 48 }, { right = 346, top = 56, bottom = 113 }
+local away = { right = 0, top = 0, bottom = 0 }
+local function inYard(pieces: { WeaponPick.Piece }): number
+	local scores, first = WeaponPick.together(pieces)
+	local _, y = WeaponPick.atTop(3, {
+		width = 402,
+		crosshair = 379,
+		lines = away,
+		scores = scores,
+		first = first,
+		leave = away,
+		buttons = {},
+	})
+	return y
+end
+assert(inYard({ fight, level, away }) >= 113, "FIGHT covers the weapons on an upright phone")
+assert(inYard({ away, level, away }) >= 48, "The level row covers the weapons on an upright phone")
+assert(inYard({ away, away, { right = 346, top = 142, bottom = 199 } }) + 63 < 74, "The weapons left the top")
+local tablet = inYard({ { right = 392, top = -44, bottom = 7 } })
+assert(tablet >= 7 and tablet < 16, "A tablet's level row touches the weapons, or pushes them away")
 -- Twelve kinds on a 684 wide window covered the Scrap (HANDOFF D92). They start below the match lines.
 local x, y = atTop(most, 684, 443, true, {})
 assert(x < 160 and y == 80, "Twelve kinds start below the match lines")
@@ -335,3 +364,48 @@ second.Parent = mech
 assert(row() == "Cannon MachineGun", `A repaired cannon takes its old place, not {row()}`)
 assert(fire() == "MachineGun", "A repair doesn't take the machine gun away from a pilot who is firing it")
 print("ok: weapon kinds keep their order and keys")
+
+-- A missile launcher locks on for 2.5 seconds once, and then keeps firing for as long as the trigger is held, as in
+-- "Balance from Robocraft" in docs/DESIGN.md.
+local missiles = table.clone(load("src/shared/StarterKit").build)
+table.insert(missiles, { id = "JunkMissile", parent = 4, cell = { x = -3, y = 2, z = 0 }, face = 3 })
+local launcher = MechAssembly.create(missiles, CFrame.identity)
+launcher:SetAttribute("Armed", true)
+launcher:SetAttribute("Weapon", "Missile")
+for _, block in launcher:GetChildren() do
+	if block:IsA("BasePart") then
+		block.Position = block.CFrame.Position
+	end
+end
+-- Holds the trigger for so many seconds, and returns when it fired, in seconds from the start.
+local function hold(seconds: number): { number }
+	press += 1
+	local from, times = now, {}
+	for _ = 0, seconds * 10 do
+		launcher:SetAttribute("EnergyLeft", nil)
+		launcher:SetAttribute("EnergySpentAt", nil)
+		if #Weapons.fire(launcher, Vector3.new(0, 50, -1000), press) > 0 then
+			table.insert(times, now - from)
+		end
+		now += 0.1
+	end
+	return times
+end
+now += 10
+local volleys = hold(6)
+assert(#volleys >= 3, `A held trigger fires {#volleys} times in 6 seconds`)
+assert(math.abs(volleys[1] - 2.5) < 0.11, `The first missile leaves after {volleys[1]} seconds, not 2.5`)
+for index = 2, #volleys do
+	local wait = volleys[index] - volleys[index - 1]
+	assert(wait < 2.4, `The launcher locked on again, for {wait} seconds`)
+end
+now += 10
+assert(math.abs(hold(4)[1] - 2.5) < 0.11, "Letting go gives the lock up")
+-- The prompt of a new player's first fight has SKIP below it, and on phones that lay over the weapons (2026-12-25).
+local hidden = { right = 0, top = 0, bottom = 0 }
+local prompt, skip = { right = 250, top = 10, bottom = 32 }, { right = 290, top = 37, bottom = 81 }
+local both = WeaponPick.both(prompt, skip)
+assert(both.right == 290 and both.top == 10 and both.bottom == 81, "SKIP isn't part of what the weapons keep clear of")
+assert(WeaponPick.both(prompt, hidden) == prompt and WeaponPick.both(hidden, skip) == skip, "A hidden piece takes room")
+
+print("ok: a missile launcher locks on once")

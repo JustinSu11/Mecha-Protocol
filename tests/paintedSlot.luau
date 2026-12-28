@@ -9,6 +9,7 @@ local Levels = require("../src/shared/Levels")
 local MechLayout = require("../src/shared/MechLayout")
 local Parts = require("../src/shared/Parts")
 local SaveRecord = require("../src/shared/SaveRecord")
+local StarterKit = require("../src/shared/StarterKit")
 
 -- Centers in studs recorded from the original builds before migration.
 local centers = {
@@ -27,7 +28,11 @@ for visit = 1, 2 do
 	local status, record = SaveRecord.open(raw, "test", visit * 1000)
 	assert(status == "ok" and record, "Could not load the painted mech")
 	local save = record.save
-	assert(save.selected == 2 and #save.builds == 2, "Lost a slot or switched the selected mech")
+	-- Every player has two free mechs, and bought slots come on top. This save is from before that, so it gets one starter
+	-- mech more after its own two, and only once.
+	assert(save.selected == 2 and #save.builds == 3, "Lost a slot, got a wrong number or switched the selected mech")
+	local gift = table.remove(save.builds) :: BuildRules.Build
+	assert(serde.encode("json", gift) == serde.encode("json", StarterKit.build), "The free mech isn't the starter")
 	for slot, build in save.builds do
 		assert(#build == 9)
 		local spots = MechLayout.place(build)
@@ -58,6 +63,7 @@ for visit = 1, 2 do
 		)
 		save.builds[slot] = read
 	end
+	table.insert(save.builds, gift)
 	raw = serde.decode("json", serde.encode("json", { save = save }))
 end
 print("ok: both version 18 slots keep their shape and paint on load and rejoin")

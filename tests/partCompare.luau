@@ -25,7 +25,7 @@ end
 
 local mine = railgun(100, 1, 1500, 100)
 local got = said(railgun(410, 0, 2600, 160), mine)
-assert(got == "better +360 Damage a second; better +1100 Range; worse +60 Power", got)
+assert(got == "better +360 Damage a second; better +1,100 Range; worse +60 Power", got)
 -- A shot that hits three times as hard but comes a fifth as often is worse, as it is in a fight.
 got = said(railgun(300, 9, 1500, 100), mine)
 assert(got == "worse -20 Damage a second", got)
@@ -34,6 +34,6 @@ local text = PartCompare.text("Lamp Post", PartCompare.changes(railgun(410, 0, 2
 assert(text, "Nothing to show")
 local plain = string.gsub(text, "<[^>]*>", "")
 -- The words say which is which, not only the color.
-assert(plain == "vs your Lamp Post:\nBetter: +360 Damage a second, +1100 Range\nWorse: +60 Power", plain)
+assert(plain == "vs your Lamp Post:\nBetter: +360 Damage a second, +1,100 Range\nWorse: +60 Power", plain)
 assert(PartCompare.text("Lamp Post", PartCompare.changes(mine, mine), "00ff00", "ff0000") == nil)
 print("ok: a part is compared with the same kind on the player's mech")

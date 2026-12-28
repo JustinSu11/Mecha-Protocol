@@ -1,9 +1,11 @@
 --!strict
 -- How steep the ground a mech climbs is, and how much that slows it down.
+local Pace = require("./Pace")
+
 local Climb = {}
 
 -- The slope is an average over about this many studs, so one step up doesn't count as a hill.
-local SMOOTH_OVER = 30
+local SMOOTH_OVER = 30 * Pace
 
 -- The slope after the ground rose by `rise` while the mech moved `travel` studs across. 1 is 45 degrees uphill,
 -- 0 is flat or downhill.

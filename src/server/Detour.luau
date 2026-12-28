@@ -24,7 +24,8 @@ export type Detour = {
 -- How far ahead a bot looks for something in its way, and the room it wants on each side, in studs.
 local LOOK, ROOM = 200, 5
 -- It never backs out farther than this many studs in one go. A bot once backed 2,000 studs along the edge of the arena.
-local MOST = 300
+-- Where it comes to a stop counts, and that takes a mech about this many seconds.
+local MOST, STOPS_IN = 300, 0.4
 -- It backs out while something stands closer than this many studs beside it, measured from its side.
 local BESIDE = 30
 -- It can't back out any farther when it doesn't get this many studs in this many seconds.
@@ -84,7 +85,8 @@ end
 -- Whether it has to back out more, because something stands right beside it on the way along the obstacle. It stops when
 -- it can't get any farther, for example with something behind it, and tries to squeeze along after all.
 local function backsOut(detour: Detour, mech: Model, root: BasePart, backed: number, now: number): boolean
-	if not detour.backs or backed >= MOST then
+	local stopsAt = backed + root.AssemblyLinearVelocity:Dot(detour.out) * STOPS_IN
+	if not detour.backs or stopsAt >= MOST then
 		return false
 	end
 	local size = mech:GetExtentsSize()

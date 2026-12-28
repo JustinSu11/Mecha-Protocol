@@ -1,6 +1,6 @@
 --!strict
 -- The Daily window: a new player's first steps until they are done, today's rewards for matches and for time played, and
--- today's three contracts, each on a tab, in the shop's look. Built to the frames in docs/screens/daily/. Code draws the plates and icons until their images are uploaded.
+-- today's three contracts, each on a tab, in the shop's look. Built to the frames in docs/screens/daily/.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -14,11 +14,13 @@ local TimeRewards = require(Shared:WaitForChild("TimeRewards"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
+local OfferArt = require(script.Parent:WaitForChild("OfferArt"))
 local Pad = require(script.Parent:WaitForChild("Pad"))
 local ShopUi = require(script.Parent:WaitForChild("ShopUi"))
 
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
+local UiImages = require(script.Parent:WaitForChild("UiImages"))
 local ContractScreen = {}
 
 local REFRESH_EVERY = 0.2
@@ -117,24 +119,13 @@ local function icon(parent: Instance, reward: Step): GuiObject
 		PartPreview.crate(view, reward.crate)
 		return view
 	end
-	local shape = Instance.new("Frame")
-	shape.AnchorPoint = Vector2.new(0.5, 0.5)
-	shape.Position = UDim2.fromScale(0.5, ICON_Y)
-	shape.Size = UDim2.fromScale(0.5, 0.5)
-	shape.SizeConstraint = Enum.SizeConstraint.RelativeXX
-	shape.Parent = parent
-	ShopUi.stroke(shape)
-	shape.BackgroundColor3 = colors.scrap
-	ShopUi.corner(shape, 999)
-	local hole = Instance.new("Frame")
-	hole.AnchorPoint = Vector2.new(0.5, 0.5)
-	hole.Position = UDim2.fromScale(0.5, 0.5)
-	hole.Size = UDim2.fromScale(0.36, 0.36)
-	hole.BackgroundColor3 = Color3.fromHex("#b8860b")
-	ShopUi.corner(hole, 999)
-	ShopUi.stroke(hole, nil, 2)
-	hole.Parent = shape
-	return shape
+	return OfferArt.picture(
+		parent,
+		UiImages.scrapReward(reward.scrap or 0),
+		UDim2.fromScale(0.5, ICON_Y),
+		0.72,
+		Enum.SizeConstraint.RelativeXX
+	)
 end
 
 type Card = {
@@ -248,6 +239,8 @@ type Words = {
 	tag: (left: number) -> string,
 	away: (left: number) -> string,
 	rule: string,
+	-- What still comes once every card is earned, if anything does.
+	after: ((count: number) -> Step)?,
 	-- Shows the fights toward the week's Warden Crate too.
 	hasWeek: boolean,
 }
@@ -386,11 +379,13 @@ local function rewardRow(scroll: ScrollingFrame, page: Frame, words: Words): Rew
 		progress.frame.Size = UDim2.fromOffset(barWidth, if small then 12 else 18)
 	end
 	local function refresh(count: number)
-		local nextOne = nextStep(words.steps, count)
+		local nextOne = nextStep(words.steps, count) or (if words.after then words.after(count) else nil)
+		-- The count runs to the last card, and past it to what comes next.
+		local toward = math.max(last.at, if nextOne then nextOne.at else 0)
 		played.Text = tostring(count)
-		playedWords.Text = `/ {last.at} {words.unit} today`
+		playedWords.Text = `/ {toward} {words.unit} today`
 		playedWords.Position = UDim2.fromOffset(played.TextBounds.X / TvScale.now() + 8, playedWords.Position.Y.Offset)
-		progress.set(UiText.share(math.min(count, last.at), last.at), colors.meter)
+		progress.set(UiText.share(math.min(count, toward), toward), colors.meter)
 		for _, item in cards do
 			local isEarned = count >= item.reward.at
 			local isNext = nextOne == item.reward
@@ -462,8 +457,11 @@ local function stepsPage(scroll: ScrollingFrame, page: Frame): Page
 		gives.AnchorPoint = Vector2.new(0, 1)
 		gives.Position = UDim2.fromScale(0, 1)
 		gives.Size = UDim2.new(1, 0, 0, 20)
-		gives.TextColor3 = if step.crate then Color3.new(1, 1, 1) else colors.scrap
+		gives.TextColor3 = Color3.new(1, 1, 1)
 		shrink(gives)
+		if step.scrap then
+			ShopUi.writePrice(gives, gives.Text)
+		end
 		local nextTag = pill(card, "NEXT", colors.on, colors.ink, 13)
 		nextTag.AnchorPoint = Vector2.new(1, 0)
 		nextTag.Position = UDim2.fromScale(1, 0)
@@ -510,6 +508,11 @@ local function stepsPage(scroll: ScrollingFrame, page: Frame): Page
 			end
 			local count, following = FirstSteps.progress(isDone)
 			done.Text = tostring(count)
+			local state = ReplicatedStorage:FindFirstChild("MatchState")
+			local hasYard = state ~= nil and state:GetAttribute("HasYard") == true
+			for _, step in FirstSteps.list do
+				cards[step.id].how.Text = if hasYard then step.yardHow or step.how else step.how
+			end
 			for id, item in cards do
 				local isNext = following ~= nil and following.id == id
 				item.tick.Visible, item.nextTag.Visible = isDone(id), isNext
@@ -534,7 +537,11 @@ local MATCH_WORDS: Words = {
 	away = function(left)
 		return `after <b><font color="#ffffff">{left} more {if left == 1 then "match" else "matches"}</font></b>`
 	end,
-	rule = "Only matches where you deal damage count. Rewards arrive on their own.",
+	rule = "Only matches where you deal damage count. After the 10th, every 5th gives 500 Scrap.",
+	after = function(count)
+		local reward = MatchRewards.nextOne(count)
+		return { at = reward.matches, scrap = reward.scrap }
+	end,
 	hasWeek = true,
 }
 for _, reward in MatchRewards.list do
@@ -780,8 +787,8 @@ function ContractScreen.start()
 			layOut()
 			pick(MATCHES)
 		end
-		local most = MATCH_WORDS.steps[#MATCH_WORDS.steps].at
-		HangarMenu.note(menu.toggle, `{math.min(today("MatchesToday"), most)}/{most}`, colors.bone)
+		local played = today("MatchesToday")
+		HangarMenu.note(menu.toggle, `{played}/{MatchRewards.goal(played)}`, colors.bone)
 		if not menu.isShown() then
 			return
 		end

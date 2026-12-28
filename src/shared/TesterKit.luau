@@ -18,14 +18,17 @@ local TesterKit = {}
 TesterKit.EACH_PART = 40
 TesterKit.EACH_CRATE = 50
 TesterKit.SCRAP = 10000000
+-- The level of the last title and border.
+TesterKit.LEVEL = 120
 
 -- Tops a save up to everything, and never takes anything away.
 function TesterKit.fill(save: SaveRecord.Save)
 	for _, item in Achievements.list do
 		save.feats[item.feat] = math.max(save.feats[item.feat] or 0, item.goal)
 	end
-	save.xp = math.max(save.xp, Levels.xpFor(Levels.HIGHEST))
-	-- Rewards first, so the counts below are exactly the kit's and not a few more.
+	save.xp = math.max(save.xp, Levels.xpFor(TesterKit.LEVEL))
+	-- Marked as paid, so the crate counts below are exactly the kit's and not many more. Claiming still gives the titles.
+	save.level = math.max(save.level, Levels.at(save.xp))
 	Levels.claim(save)
 	Achievements.claim(save)
 	for id in Parts.list do

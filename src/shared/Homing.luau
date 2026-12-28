@@ -31,9 +31,14 @@ function Homing.launch(from: Vector3, to: Vector3, range: number, speed: number,
 	}
 end
 
--- Where the missile wants to go. When the part it chases broke off, it goes for the middle of the mech.
+-- Where the missile wants to go. When the part it chases broke off, it goes for the middle of the mech. It loses a mech
+-- that cloaks, for good, and flies on straight.
 local function goal(flight: Flight): Vector3?
 	local block, mech = flight.block, flight.mech
+	if mech and mech:GetAttribute("Cloaked") == true then
+		flight.block, flight.mech = nil, nil
+		return nil
+	end
 	if block and mech and block.Parent == mech and mech.Parent then
 		return if flight.spot then block.CFrame * flight.spot else block.Position
 	end

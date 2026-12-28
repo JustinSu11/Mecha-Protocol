@@ -157,6 +157,11 @@ loaded = {
 		end,
 	},
 	["src/client/PartPreview"] = { part = nothing },
+	["src/client/HangarMenu"] = {
+		isOpen = function()
+			return false
+		end,
+	},
 	["src/client/TouchButtons"] = {
 		boxes = function()
 			return {}

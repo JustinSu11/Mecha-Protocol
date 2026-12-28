@@ -25,7 +25,9 @@ function KeyNames.pad(code: Enum.KeyCode): string
 		return arrow
 	end
 	local name = UserInputService:GetStringForKeyCode(code)
-	return (string.gsub(if name ~= "" then name else code.Name, "^Button", ""))
+	local short = string.gsub(if name ~= "" then name else code.Name, "^Button", "")
+	-- An Xbox calls that button View.
+	return if short == "Select" then "View" else short
 end
 
 -- Calls `show` now and each time the player switches input, until `item` is destroyed.

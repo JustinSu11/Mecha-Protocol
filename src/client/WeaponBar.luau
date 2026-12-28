@@ -13,6 +13,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local TextPx = require(Shared:WaitForChild("TextPx"))
 local WeaponPick = require(Shared:WaitForChild("WeaponPick"))
 local Carried = require(script.Parent:WaitForChild("Carried"))
+local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local KeptTouch = require(script.Parent:WaitForChild("KeptTouch"))
 local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
@@ -186,6 +187,10 @@ function WeaponBar.start()
 			return
 		end
 		ContextActionService:BindAction("PickWeapon", function(_, state, input)
+			-- Over an open window the numbers are the window's, such as the shop's tabs.
+			if HangarMenu.isOpen() then
+				return Enum.ContextActionResult.Pass
+			end
 			if state == Enum.UserInputState.Begin then
 				local at = table.find(KEYS, input.KeyCode)
 				if at and table.find(kinds, all[at]) then
@@ -195,6 +200,10 @@ function WeaponBar.start()
 			return Enum.ContextActionResult.Sink
 		end, false, table.unpack(KEYS))
 		ContextActionService:BindAction("NextWeapon", function(_, state, input)
+			-- And the D-pad moves between the window's buttons.
+			if HangarMenu.isOpen() then
+				return Enum.ContextActionResult.Pass
+			end
 			if state == Enum.UserInputState.Begin then
 				local step = if input.KeyCode == Enum.KeyCode.DPadLeft then -1 else 1
 				local mech = current
@@ -235,12 +244,20 @@ function WeaponBar.start()
 		row.AnchorPoint = Vector2.new(0, if small then 0 else 1)
 		if small then
 			local screen = TvScale.size(gui)
+			-- In the yard, FIGHT is where a fight has the scores, and an upright phone has the level above it.
+			local scores, first = WeaponPick.together({
+				piece("MatchHud", "SquadScores"),
+				piece("MatchHud", "LevelAndScrap"),
+				piece("MatchHud", "Fight"),
+			})
 			local left, top, each = WeaponPick.atTop(#kinds, {
 				width = screen.X,
 				-- It is in the middle of the whole screen, which starts above this one.
 				crosshair = (screen.Y - TvScale.at(GuiService:GetGuiInset()).Y) / 2,
-				lines = piece("MatchHud", "MatchPlate"),
-				scores = piece("MatchHud", "SquadScores"),
+				-- The prompt of a first fight has SKIP below it.
+				lines = WeaponPick.both(piece("MatchHud", "MatchPlate"), piece("MatchHud", "Skip")),
+				scores = scores,
+				first = first,
 				leave = piece("LeaveMech", "Leave"),
 				buttons = TouchButtons.boxes(gui.AbsolutePosition),
 			})

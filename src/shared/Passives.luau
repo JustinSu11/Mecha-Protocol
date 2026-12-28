@@ -2,6 +2,7 @@
 -- Small effects that some parts have on their own. A mech with several copies still gets each effect once.
 -- The server decides when one triggers.
 local BuildRules = require("./BuildRules")
+local Pace = require("./Pace")
 local Parts = require("./Parts")
 local Styles = require("./Styles")
 
@@ -13,7 +14,7 @@ export type Passive = { name: string, text: string }
 -- Starting values. Times are in seconds and speeds in studs per second.
 Passives.CLOAK_TIME = 2
 local CLOAK_AGAIN = 20
-local BRACE_SPEED = 20
+local BRACE_SPEED = 20 * Pace
 local BRACE_SHARE = 0.8
 local OVERPRESSURE_AFTER = 5
 local OVERPRESSURE_SHARE = 1.15
@@ -28,7 +29,7 @@ Passives.CRUSH_SHARE = 1.1
 Passives.CRUMPLE_SHARE = 0.9
 local RAMJET_SHARE = 1.1
 -- How much faster than it can walk a mech has to move before its thrusters must be pushing it.
-local RAMJET_MARGIN = 3
+local RAMJET_MARGIN = 3 * Pace
 local DIG_IN_AFTER = 2
 local DIG_IN_SHARE = 0.9
 Passives.SHRED_TIME = 3
@@ -51,7 +52,7 @@ Passives.list = {
 		name = "Second wind",
 		text = "a broken shield comes back at 25% strength after 10 seconds, even under fire, once per match",
 	},
-	{ name = "Spring", text = "boosting makes the mech hop about 15 studs, even without thrusters" },
+	{ name = "Spring", text = "the jump key makes the mech hop about 15 studs, even without thrusters" },
 	{ name = "Dig in", text = "10% less damage taken after standing still for 2 seconds" },
 	{ name = "Crush", text = "the mech's collisions deal 10% more damage" },
 	{ name = "Balance", text = "the mech turns 10% faster" },
@@ -99,7 +100,7 @@ function Passives.brace(forward: number): number
 end
 
 -- The share of collision damage a mech with Ramjet deals. Both are flat speeds: how fast it moves, and how fast its
--- movement parts can carry it. The server can't see the boost key, but only thrusters get a mech past its own speed.
+-- movement parts can carry it. Only thrusters get a mech past its own speed.
 function Passives.ramjet(speed: number, own: number): number
 	return if speed > own + RAMJET_MARGIN then RAMJET_SHARE else 1
 end

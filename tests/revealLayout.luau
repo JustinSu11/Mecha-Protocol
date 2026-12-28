@@ -44,6 +44,15 @@ do
 	end
 end
 
+-- Every kind of part of one crate shows without scrolling, one main part and three smaller ones. In Studio on 2026-12-27 the third
+-- line was cut in half on an iPhone 14 held sideways.
+for _, screen in { { 605, 279 }, { 685, 338 }, { 715, 322 }, { 844, 332 }, { 667, 375 }, { 402, 874 } } do
+	for kinds = 1, 4 do
+		local list = RevealLayout.of(screen[1], screen[2], kinds).list
+		assert(list.h == RevealLayout.ROW * (kinds + 1), `{screen[1]} x {screen[2]}: {kinds} kinds get {list.h} pixels`)
+	end
+end
+
 -- On a PC the best part stays in the middle of the screen.
 local pc = RevealLayout.of(1280, 720, 10)
 assert(math.abs(pc.pads[1].x + pc.pads[1].w / 2 - 640) <= 1, "in the middle on a PC")

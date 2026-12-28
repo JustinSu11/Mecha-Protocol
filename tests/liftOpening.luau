@@ -12,6 +12,14 @@ roblox.implementMethod("Model", "GetBoundingBox", function(model: any)
 	return model:FindFirstChildWhichIsA("BasePart").CFrame, Vector3.zero
 end)
 
+local pivots: { [any]: any } = {}
+roblox.implementMethod("Model", "GetPivot", function(model: any)
+	return pivots[model]
+end)
+roblox.implementMethod("Model", "PivotTo", function(model: any, to: any)
+	pivots[model] = to
+end)
+
 type Hole = { frame: any, size: any }
 local holes: { Hole } = {}
 local kept: any = nil
@@ -95,11 +103,27 @@ local overEdge = strew("Girder", Vector3.new(90, 2, 0), SHEET)
 local beside = strew("Tire", Vector3.new(130, 2, 0), SHEET)
 local above = strew("Barrel", Vector3.new(0, 400, 0), SHEET)
 
+-- The new arena has a steel frame on each place it marks for a lift. This lift comes up 200 studs beside the first one, as 7 of
+-- 9 did in Studio on 2026-12-25, and the frame lay across its platform.
+local landmarks = add(yard:FindFirstChild("Arena"), "Landmarks", "Folder")
+local function stand(name: string, at: any): any
+	local item = add(landmarks, name)
+	item:PivotTo(at)
+	return item
+end
+local besideLift = site * CFrame.new(200, 0, 0) * CFrame.Angles(0, 0.3, 0)
+local farAway = CFrame.new(1700, 20, -500)
+local otherFrame, itsFrame = stand("LiftFrame2", farAway), stand("LiftFrame1", besideLift)
+local rock = stand("Rock3", site)
+
 local lifts = Lifts.take(yard)
 assert(#lifts == 1, "The lift was not taken off the map")
 Lifts.place(yard, lifts[1], site)
 assert(not inOpening.Parent and not overEdge.Parent, "Scrap hangs in the air over the opening of a lift")
 assert(beside.Parent == dressing and above.Parent == dressing, "A lift takes scrap away that isn't in its way")
+
+assert(itsFrame:GetPivot() == site, "The frame beside a lift lies across its platform")
+assert(otherFrame:GetPivot() == farAway, "A lift takes more than one frame")
 
 -- A floor 192 studs down with a mech on it has to come up through here.
 local WAY_HALF, WAY_LOW = 74, -190
@@ -162,5 +186,15 @@ end
 
 Lifts.remove(lifts[1])
 assert(inOpening.Parent == dressing and overEdge.Parent == dressing, "The scrap doesn't come back when the lift goes")
+assert(itsFrame:GetPivot() == besideLift, "The frame doesn't go back to its place when the lift goes")
+assert(rock:GetPivot() == site, "A lift takes a rock along")
 
-print("ok: a lift's opening is free, and its shaft stands clear of the ground")
+-- Two lifts never get the same frame, also when both are closest to it.
+local second = table.clone(lifts[1])
+second.scrap = {}
+Lifts.place(yard, lifts[1], site)
+Lifts.place(yard, second, site * CFrame.new(400, 0, 0))
+assert(itsFrame:GetPivot() == site, "A second lift takes the frame of the first one")
+assert(otherFrame:GetPivot() == site * CFrame.new(400, 0, 0), "A second lift gets no frame")
+
+print("ok: a lift's opening is free, its frame lies around it, and its shaft stands clear of the ground")

@@ -37,7 +37,7 @@ for _, tv in { { 1920, 1080 }, { 1280, 720 } } do
 	-- A screen may start at the very top or below the top bar.
 	for _, height in { whole, whole - INSET / scale } do
 		local name = `a {tv[2]}p TV, {math.floor(height)} high`
-		assert(not EdgeColumn.folds(width, height), `{name}: the menu buttons fold like a phone's`)
+		assert(not EdgeColumn.isSmall(width, height), `{name}: the menu buttons are a phone's`)
 		assert(EdgeColumn.hasLevel(width, height), `{name}: there is no room for the level`)
 
 		for _, drawer in { "none", "Parts", "Stats" } do

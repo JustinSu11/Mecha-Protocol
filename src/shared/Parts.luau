@@ -33,7 +33,8 @@ export type Shape =
 	| "Hub"
 export type Kind = "Structure" | "Movement" | "Weapon" | "Utility"
 -- Damage for each shot, seconds between shots, and range in studs. A `punch` only swings when a mech is in range.
--- With a `charge`, the trigger has to be held on a target for that many seconds before each shot.
+-- With a `charge`, the trigger has to be held on a target for that many seconds before each shot. A missile launcher
+-- (`fly`) does it once and then fires for as long as the trigger stays held.
 -- With `pellets`, every shot is that many hits of `damage` each, up to `spread` degrees off the aim.
 -- With a `splash`, a shot also damages every part within that many studs of where it lands.
 -- With `flak`, it bursts over that many studs as soon as it comes that close to a mech that is off the ground.
@@ -41,6 +42,8 @@ export type Kind = "Structure" | "Movement" | "Weapon" | "Utility"
 -- With `fly`, the shot is a missile that takes time to get there, at that many studs a second, and chases its mech.
 -- With `mend`, it harms nothing: `damage` is the health it gives back to the squadmate it hits.
 -- With a `lob`, it comes down on the aimed spot from above, that many seconds after it was fired.
+-- `energy` is what one shot takes from the mech's pool of 100. A set of `full` guns of one kind fires as fast as that kind
+-- ever does, and `alone` is the share of that pace that a single one reaches.
 export type Gun = {
 	damage: number,
 	cooldown: number,
@@ -55,12 +58,18 @@ export type Gun = {
 	seek: number?,
 	fly: number?,
 	mend: boolean?,
+	energy: number,
+	alone: number,
+	full: number,
 	-- Railguns only: how many more parts a shot goes through after it breaks one, with the damage it has left.
 	pierce: number?,
+	-- Into how many more parts, joined to the one it broke, the damage goes on that is left after a hit. Lost without it.
+	carries: number?,
 }
 -- What a part does when its pilot presses the ability key. `wait` is the seconds until it works again, and `far` how
--- many studs it reaches: the jump of a blink, or the radius of an EMP. `lasts` is how long an EMP jams weapons.
-export type Ability = { name: "Blink" | "Emp", wait: number, far: number, lasts: number? }
+-- many studs it reaches: the jump of a blink, or the radius of an EMP. `lasts` is how long an EMP jams weapons. A cloak
+-- hides its mech for `lasts` seconds with full weapon energy, and `far` is from how close others see it shimmer.
+export type Ability = { name: "Blink" | "Emp" | "Cloak", wait: number, far: number, lasts: number? }
 -- How a leg with wheels in its foot moves while it skates. The numbers mean the same as the ones it has for walking.
 export type Skate = { speed: number, hold: number, climb: number }
 export type Part = {
@@ -77,12 +86,12 @@ export type Part = {
 	-- Parts made for hitting: damage per stud per second of a collision, and the share of it they take themselves.
 	impact: number?,
 	recoil: number?,
+	-- Blades only: damage each time it cuts, for as long as it touches an enemy. See `Saw`.
+	cut: number?,
 	gun: Gun?,
 	ability: Ability?,
 	-- Thrusters only: how hard it pushes in the direction it faces.
 	thrust: number?,
-	-- Glides instead of gripping the ground, so the mech can spin freely.
-	hover: boolean?,
 	-- Movement parts only: the share of its speed it keeps on a 45 degree slope. All of it without one.
 	climb: number?,
 	-- Legs only: how high it jumps with the jump key, in studs, and for how many seconds it then hovers.
@@ -96,8 +105,10 @@ export type Part = {
 	heavy: boolean?,
 	-- Movement parts only: as long as half of these are left, they also carry what the lost ones did.
 	shares: boolean?,
-	-- Hover pads only: how well a mech on these holds its course, where 1 is as well as on legs.
+	-- Rotors and wings only: how well a mech on these holds its course, where 1 is as well as on legs.
 	hold: number?,
+	-- Rotors and wings only: lifts as much weight as it carries, so the mech flies.
+	lifts: boolean?,
 	-- Shaped chassis pieces only, like Robocraft's: which shape it has. Only its mount and its snaps hold other parts.
 	shape: Shape?,
 	-- The share of a spin that is left with this part on. Only one counts.
@@ -310,7 +321,7 @@ local list: { [string]: Part } = {
 		kind = "Structure",
 		grade = 1,
 		power = 10,
-		health = 58,
+		health = 54,
 		weight = 2,
 		size = { 4, 20, 4 },
 		mount = "Bottom",
@@ -322,7 +333,7 @@ local list: { [string]: Part } = {
 		kind = "Structure",
 		grade = 1,
 		power = 15,
-		health = 87,
+		health = 81,
 		weight = 3,
 		size = { 4, 30, 4 },
 		mount = "Bottom",
@@ -334,7 +345,7 @@ local list: { [string]: Part } = {
 		kind = "Structure",
 		grade = 1,
 		power = 25,
-		health = 145,
+		health = 135,
 		weight = 5,
 		size = { 4, 50, 4 },
 		mount = "Bottom",
@@ -346,7 +357,7 @@ local list: { [string]: Part } = {
 		kind = "Structure",
 		grade = 1,
 		power = 5,
-		health = 29,
+		health = 27,
 		weight = 1,
 		size = { 10, 10, 10 },
 		mount = "Bottom",
@@ -358,7 +369,7 @@ local list: { [string]: Part } = {
 		kind = "Structure",
 		grade = 1,
 		power = 5,
-		health = 29,
+		health = 27,
 		weight = 1,
 		size = { 10, 10, 10 },
 		mount = "Bottom",
@@ -370,7 +381,7 @@ local list: { [string]: Part } = {
 		kind = "Structure",
 		grade = 1,
 		power = 60,
-		health = 500,
+		health = 549,
 		weight = 35,
 		size = { 24, 16, 8 },
 		impact = 3,
@@ -383,10 +394,10 @@ local list: { [string]: Part } = {
 		kind = "Movement",
 		grade = 1,
 		power = 80,
-		health = 350,
+		health = 590,
 		weight = 25,
 		size = { 12, 50, 16 },
-		speed = 60,
+		speed = 205,
 		carry = 120,
 		climb = 0.7,
 		jump = 20,
@@ -398,11 +409,11 @@ local list: { [string]: Part } = {
 		kind = "Movement",
 		grade = 1,
 		power = 70,
-		health = 200,
+		health = 576,
 		weight = 15,
 		-- Reaches out from the side of the mech. See `LegSkin.SHAPES` for its joints.
 		size = { 30, 40, 12 },
-		speed = 55,
+		speed = 248,
 		carry = 80,
 		jump = 15,
 		shares = true,
@@ -415,10 +426,10 @@ local list: { [string]: Part } = {
 		kind = "Movement",
 		grade = 1,
 		power = 70,
-		health = 200,
+		health = 576,
 		weight = 15,
 		size = { 30, 40, 12 },
-		speed = 55,
+		speed = 248,
 		carry = 80,
 		jump = 15,
 		shares = true,
@@ -430,10 +441,10 @@ local list: { [string]: Part } = {
 		kind = "Movement",
 		grade = 1,
 		power = 80,
-		health = 250,
+		health = 341,
 		weight = 20,
 		size = { 12, 50, 20 },
-		speed = 65,
+		speed = 220,
 		carry = 90,
 		climb = 0.7,
 		jump = 35,
@@ -445,10 +456,10 @@ local list: { [string]: Part } = {
 		kind = "Movement",
 		grade = 1,
 		power = 100,
-		health = 450,
+		health = 738,
 		weight = 35,
 		size = { 40, 43, 18 },
-		speed = 50,
+		speed = 173,
 		carry = 160,
 		climb = 0.8,
 		jump = 18,
@@ -463,13 +474,13 @@ local list: { [string]: Part } = {
 		kind = "Movement",
 		grade = 1,
 		power = 90,
-		health = 280,
+		health = 664,
 		weight = 25,
 		size = { 12, 50, 16 },
-		speed = 45,
+		speed = 113,
 		carry = 100,
 		climb = 0.7,
-		skate = { speed = 100, hold = 0.5, climb = 0.3 },
+		skate = { speed = 250, hold = 0.5, climb = 0.3 },
 		jump = 12,
 		mount = "Top",
 		snaps = {},
@@ -479,10 +490,10 @@ local list: { [string]: Part } = {
 		kind = "Movement",
 		grade = 1,
 		power = 60,
-		health = 250,
+		health = 368,
 		weight = 15,
 		size = { 10, 24, 24 },
-		speed = 110,
+		speed = 275,
 		carry = 60,
 		climb = 0.4,
 		mount = "Top",
@@ -493,10 +504,10 @@ local list: { [string]: Part } = {
 		kind = "Movement",
 		grade = 1,
 		power = 100,
-		health = 600,
+		health = 808,
 		weight = 45,
 		size = { 14, 20, 48 },
-		speed = 45,
+		speed = 220,
 		carry = 200,
 		climb = 0.8,
 		firm = 1.25,
@@ -504,19 +515,35 @@ local list: { [string]: Part } = {
 		mount = "Top",
 		snaps = {},
 	},
-	JunkHoverPad = {
-		name = "Leaf Blower",
+	-- Rotors and wings, as in Robocraft. Justin decided on 2026-12-24 that they come in. The numbers are Claude's choice.
+	JunkRotor = {
+		name = "Weed Whacker",
 		kind = "Movement",
 		grade = 1,
-		power = 80,
-		health = 150,
-		weight = 10,
-		size = { 20, 8, 20 },
-		speed = 95,
-		carry = 50,
-		hover = true,
+		power = 160,
+		health = 580,
+		weight = 20,
+		size = { 60, 20, 60 },
+		speed = 220,
+		carry = 150,
+		lifts = true,
 		hold = 0.4,
-		mount = "Top",
+		mount = "Bottom",
+		snaps = {},
+	},
+	JunkWing = {
+		name = "Car Door",
+		kind = "Movement",
+		grade = 1,
+		power = 100,
+		health = 215,
+		weight = 10,
+		size = { 60, 10, 30 },
+		speed = 288,
+		carry = 125,
+		lifts = true,
+		hold = 0.4,
+		mount = "Left",
 		snaps = {},
 	},
 	JunkCannon = {
@@ -524,10 +551,10 @@ local list: { [string]: Part } = {
 		kind = "Weapon",
 		grade = 1,
 		power = 100,
-		health = 200,
+		health = 305,
 		weight = 25,
 		size = { 12, 12, 36 },
-		gun = { damage = 120, cooldown = 2.5, range = 2000 },
+		gun = { damage = 224, cooldown = 1.5, range = 2260, carries = math.huge, energy = 17.8, alone = 0.5, full = 4 },
 		mount = "Left",
 		snaps = {},
 	},
@@ -536,11 +563,11 @@ local list: { [string]: Part } = {
 		kind = "Weapon",
 		grade = 1,
 		power = 80,
-		health = 250,
+		health = 244,
 		weight = 15,
 		size = { 4, 12, 44 },
-		impact = 5,
 		recoil = 0.1,
+		cut = 22,
 		mount = "Back",
 		snaps = {},
 	},
@@ -549,11 +576,20 @@ local list: { [string]: Part } = {
 		kind = "Weapon",
 		grade = 1,
 		power = 80,
-		health = 350,
+		health = 590,
 		weight = 30,
 		-- A whole arm, as tall as a leg is long. It hangs from its shoulder on the side of the mech, see `MechLayout.goesOn`.
 		size = { 24, 76, 30 },
-		gun = { damage = 120, cooldown = 1, range = 70, punch = true },
+		gun = {
+			damage = 150,
+			cooldown = 1,
+			range = 70,
+			punch = true,
+			carries = 4,
+			energy = 4.9,
+			alone = 0.25,
+			full = 4,
+		},
 		mount = "Left",
 		snaps = {},
 	},
@@ -562,10 +598,18 @@ local list: { [string]: Part } = {
 		kind = "Weapon",
 		grade = 1,
 		power = 90,
-		health = 180,
+		health = 274,
 		weight = 15,
 		size = { 8, 8, 28 },
-		gun = { damage = 9, cooldown = 0.15, range = 1200 },
+		gun = {
+			damage = 32,
+			cooldown = 0.294,
+			range = 2260,
+			carries = math.huge,
+			energy = 1.47,
+			alone = 0.34,
+			full = 4,
+		},
 		mount = "Left",
 		snaps = {},
 	},
@@ -574,10 +618,19 @@ local list: { [string]: Part } = {
 		kind = "Weapon",
 		grade = 1,
 		power = 110,
-		health = 180,
+		health = 335,
 		weight = 30,
 		size = { 10, 10, 48 },
-		gun = { damage = 300, cooldown = 6, range = 3500, pierce = 2 },
+		gun = {
+			damage = 360,
+			cooldown = 2.2,
+			range = 2260,
+			pierce = 2,
+			carries = math.huge,
+			energy = 36.2,
+			alone = 0.7,
+			full = 2,
+		},
 		mount = "Left",
 		snaps = {},
 	},
@@ -586,10 +639,20 @@ local list: { [string]: Part } = {
 		kind = "Weapon",
 		grade = 1,
 		power = 90,
-		health = 200,
+		health = 274,
 		weight = 20,
 		size = { 12, 10, 24 },
-		gun = { damage = 12, cooldown = 1.2, range = 500, pellets = 8, spread = 6 },
+		gun = {
+			damage = 51,
+			cooldown = 0.87,
+			range = 750,
+			pellets = 8,
+			spread = 3,
+			carries = math.huge,
+			energy = 14.3,
+			alone = 0.58,
+			full = 4,
+		},
 		mount = "Left",
 		snaps = {},
 	},
@@ -598,10 +661,19 @@ local list: { [string]: Part } = {
 		kind = "Weapon",
 		grade = 1,
 		power = 100,
-		health = 200,
+		health = 305,
 		weight = 25,
 		size = { 14, 14, 28 },
-		gun = { damage = 50, cooldown = 2, range = 1500, splash = 30 },
+		gun = {
+			damage = 78,
+			cooldown = 0.36,
+			range = 3000,
+			splash = 44,
+			carries = math.huge,
+			energy = 4.35,
+			alone = 0.35,
+			full = 4,
+		},
 		mount = "Left",
 		snaps = {},
 	},
@@ -610,10 +682,20 @@ local list: { [string]: Part } = {
 		kind = "Weapon",
 		grade = 1,
 		power = 110,
-		health = 220,
+		health = 335,
 		weight = 35,
 		size = { 16, 20, 20 },
-		gun = { damage = 160, cooldown = 5, range = 2500, splash = 50, lob = 2 },
+		gun = {
+			damage = 422,
+			cooldown = 1.15,
+			range = 2850,
+			splash = 80,
+			lob = 2,
+			carries = math.huge,
+			energy = 23.9,
+			alone = 0.77,
+			full = 2,
+		},
 		mount = "Bottom",
 		snaps = {},
 	},
@@ -622,10 +704,19 @@ local list: { [string]: Part } = {
 		kind = "Weapon",
 		grade = 1,
 		power = 90,
-		health = 180,
+		health = 274,
 		weight = 20,
 		size = { 12, 14, 30 },
-		gun = { damage = 25, cooldown = 0.6, range = 2500, flak = 60 },
+		gun = {
+			damage = 24,
+			cooldown = 0.222,
+			range = 3000,
+			flak = 85,
+			carries = math.huge,
+			energy = 2.77,
+			alone = 0.58,
+			full = 4,
+		},
 		mount = "Left",
 		snaps = {},
 	},
@@ -634,10 +725,21 @@ local list: { [string]: Part } = {
 		kind = "Weapon",
 		grade = 1,
 		power = 100,
-		health = 180,
+		health = 305,
 		weight = 25,
 		size = { 16, 14, 24 },
-		gun = { damage = 140, cooldown = 2.5, range = 2200, charge = 1.5, seek = 12, fly = 700 },
+		gun = {
+			damage = 93,
+			cooldown = 0.556,
+			range = 3000,
+			charge = 2.5,
+			seek = 12,
+			fly = 700,
+			carries = math.huge,
+			energy = 8.67,
+			alone = 0.5,
+			full = 4,
+		},
 		mount = "Left",
 		snaps = {},
 	},
@@ -646,10 +748,19 @@ local list: { [string]: Part } = {
 		kind = "Weapon",
 		grade = 1,
 		power = 80,
-		health = 160,
+		health = 244,
 		weight = 12,
 		size = { 8, 8, 20 },
-		gun = { damage = 6, cooldown = 0.2, range = 900, seek = 8 },
+		gun = {
+			damage = 15,
+			cooldown = 0.25,
+			range = 1500,
+			seek = 8,
+			carries = math.huge,
+			energy = 1.2,
+			alone = 0.3,
+			full = 4,
+		},
 		mount = "Left",
 		snaps = {},
 	},
@@ -658,10 +769,18 @@ local list: { [string]: Part } = {
 		kind = "Weapon",
 		grade = 1,
 		power = 90,
-		health = 120,
+		health = 183,
 		weight = 10,
 		size = { 12, 12, 12 },
-		gun = { damage = 8, cooldown = 0.2, range = 1000 },
+		gun = {
+			damage = 21,
+			cooldown = 0.294,
+			range = 1880,
+			carries = math.huge,
+			energy = 1.47,
+			alone = 0.34,
+			full = 4,
+		},
 		gap = 14,
 		mount = "Bottom",
 		snaps = {},
@@ -671,10 +790,10 @@ local list: { [string]: Part } = {
 		kind = "Utility",
 		grade = 1,
 		power = 80,
-		health = 160,
+		health = 244,
 		weight = 15,
 		size = { 8, 8, 20 },
-		gun = { damage = 8, cooldown = 0.2, range = 600, mend = true },
+		gun = { damage = 13, cooldown = 0.147, range = 1000, mend = true, energy = 0.89, alone = 0.34, full = 4 },
 		mount = "Left",
 		snaps = {},
 	},
@@ -683,10 +802,10 @@ local list: { [string]: Part } = {
 		kind = "Utility",
 		grade = 1,
 		power = 90,
-		health = 180,
+		health = 226,
 		weight = 20,
 		size = { 14, 14, 14 },
-		ability = { name = "Blink", wait = 12, far = 150 },
+		ability = { name = "Blink", wait = 26, far = 150 },
 		mount = "Bottom",
 		snaps = {},
 	},
@@ -695,10 +814,23 @@ local list: { [string]: Part } = {
 		kind = "Utility",
 		grade = 1,
 		power = 100,
-		health = 180,
+		health = 251,
 		weight = 25,
 		size = { 14, 14, 14 },
-		ability = { name = "Emp", wait = 25, far = 200, lasts = 3 },
+		ability = { name = "Emp", wait = 16, far = 200, lasts = 3 },
+		mount = "Bottom",
+		snaps = {},
+	},
+	JunkCloak = {
+		name = "Shower Curtain",
+		kind = "Utility",
+		grade = 1,
+		power = 110,
+		health = 180,
+		weight = 20,
+		size = { 14, 14, 14 },
+		-- How long and how soon again are from Robocraft's Ghost, in its last version.
+		ability = { name = "Cloak", wait = 10, far = 200, lasts = 15.5 },
 		mount = "Bottom",
 		snaps = {},
 	},
@@ -707,7 +839,7 @@ local list: { [string]: Part } = {
 		kind = "Utility",
 		grade = 1,
 		power = 60,
-		health = 150,
+		health = 119,
 		weight = 10,
 		size = { 12, 12, 20 },
 		thrust = 5000,
@@ -731,7 +863,7 @@ local list: { [string]: Part } = {
 		kind = "Utility",
 		grade = 1,
 		power = 100,
-		health = 200,
+		health = 251,
 		weight = 20,
 		size = { 14, 14, 14 },
 		shield = 300,
@@ -761,6 +893,7 @@ local function improve(junk: Part, grade: number, name: string, style: Styles.St
 	part.speed = if junk.speed then math.round(junk.speed * (times.speed or 1)) else nil
 	part.carry = strong(junk.carry, "carry")
 	part.impact = sets.impact or strong(junk.impact, "impact")
+	part.cut = strong(junk.cut, "cut")
 	part.thrust = strong(junk.thrust, "thrust")
 	part.shield = strong(junk.shield, "shield")
 	part.climb = sets.climb or junk.climb
@@ -776,25 +909,34 @@ local function improve(junk: Part, grade: number, name: string, style: Styles.St
 	part.hold = sets.hold or junk.hold
 	part.steady = sets.steady or junk.steady
 	if junk.ability then
-		-- A higher grade reaches further. How often it works and how long it lasts only change with the style.
+		-- A higher grade reaches further, or hides the mech for longer. Everything else only changes with the style.
 		local ability = table.clone(junk.ability)
-		ability.far = math.round(ability.far * strength * (times.far or 1))
+		local isCloak = ability.name == "Cloak"
+		ability.far = math.round(ability.far * (if isCloak then 1 else strength) * (times.far or 1))
 		ability.wait *= times.wait or 1
-		ability.lasts = if ability.lasts then ability.lasts * (times.lasts or 1) else nil
+		ability.lasts = if ability.lasts
+			then ability.lasts * (if isCloak then strength else 1) * (times.lasts or 1)
+			else nil
 		part.ability = ability
 	end
 	if junk.gun then
 		local gun = table.clone(junk.gun)
 		gun.damage *= strength * (times.damage or 1)
 		gun.range = math.round(gun.range * (times.range or 1))
-		-- A gun that charges fires as often as one that doesn't, because the charge is part of its reload.
+		-- A gun that charges fires as often as one that doesn't, because the charge is part of its reload. A missile
+		-- launcher only locks once, when the trigger goes down.
 		gun.charge = sets.charge or junk.gun.charge
 		gun.spread = sets.spread or gun.spread
 		gun.splash = sets.splash or gun.splash
 		gun.lob = sets.lob or gun.lob
 		gun.flak = sets.flak or gun.flak
 		gun.seek = sets.seek or gun.seek
-		gun.cooldown = gun.cooldown * (times.cooldown or 1) + (junk.gun.charge or 0) - (gun.charge or 0)
+		-- A style that fires faster or slower uses as much energy a second as the plain one.
+		gun.energy *= times.cooldown or 1
+		gun.cooldown *= times.cooldown or 1
+		if not gun.fly then
+			gun.cooldown += (junk.gun.charge or 0) - (gun.charge or 0)
+		end
 		part.gun = gun
 	end
 	return part
@@ -845,7 +987,6 @@ for id, more in Designs.list do
 		local again = `{id}{index + 1}`
 		local part = table.clone(base)
 		part.name = design.name
-		part.mount = design.mount or part.mount
 		list[again] = part
 		jobs[again] = jobs[id]
 		first[again] = id

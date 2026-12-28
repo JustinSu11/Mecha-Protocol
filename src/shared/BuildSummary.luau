@@ -8,11 +8,13 @@ local MechStats = require("./MechStats")
 local Parts = require("./Parts")
 local Passives = require("./Passives")
 local Reload = require("./Reload")
+local Saw = require("./Saw")
 
 local BuildSummary = {}
 
 export type Check = { name: string, ok: boolean, text: string }
--- Firepower is the damage per second of every gun and fist firing at once. Size is width, height and length.
+-- Firepower is the damage per second of every gun and fist firing at once, with every blade touching an enemy. Size is
+-- width, height and length.
 export type Summary = {
 	power: number,
 	bracket: string,
@@ -47,6 +49,24 @@ function BuildSummary.main(build: BuildRules.Build, kind: Parts.Kind): string?
 	return best
 end
 
+-- Marks a summary as not ready because of parts that nothing joins to the rest, by their IDs. The summary itself is of
+-- the mech without them, so no other check would count them or say which they are.
+function BuildSummary.loose(summary: Summary, ids: { string })
+	if #ids == 0 then
+		return
+	end
+	local name = Parts.list[ids[1]].name
+	local words = if #ids == 1 then `{name} isn't joined` else `{name} and {#ids - 1} more aren't joined`
+	for _, check in summary.checks do
+		if check.name == "Parts" then
+			check.ok, check.text = false, words
+		end
+	end
+	summary.ready = false
+	local them = if #ids == 1 then "it" else "them"
+	table.insert(summary.problems, 1, `{words}. Join {them} again, or saving takes {them} off`)
+end
+
 -- Only call this with a build whose parts are all joined, as every build in the builder does.
 -- `known` and `worked` are its spots and numbers, when the caller has them already.
 function BuildSummary.of(
@@ -63,14 +83,16 @@ function BuildSummary.of(
 	local kinds: { [string]: number } = {}
 	local used: { [string]: number } = {}
 	local abilities = 0
-	-- Past Reload.MOST_USEFUL guns of one kind, more only spread the same shots out.
+	-- More guns of one kind add less and less, see Reload.share.
 	local guns: { [string]: number } = {}
+	local blades = 0
 	for _, placed in build do
 		local job = Parts.jobs[placed.id]
 		local gun = Parts.list[placed.id].gun
 		if job and gun then
 			guns[job] = (guns[job] or 0) + 1
 		end
+		blades += if Parts.list[placed.id].cut then 1 else 0
 	end
 	for _, placed in build do
 		local part = Parts.list[placed.id]
@@ -81,13 +103,16 @@ function BuildSummary.of(
 		shield = math.max(shield, part.shield or 0)
 		local gun = part.gun
 		if gun and not gun.mend then
-			local crowd = Reload.crowd(guns[Parts.jobs[placed.id]] or 1)
+			local crowd = Reload.crowd(guns[Parts.jobs[placed.id]] or 1, gun)
 			firepower += gun.damage * (gun.pellets or 1) / (Reload.time(
 				gun.cooldown,
-				gun.charge,
+				Reload.charge(gun),
 				1 / crowd,
 				overclocked
-			) + (gun.charge or 0))
+			) + Reload.charge(gun))
+		end
+		if part.cut then
+			firepower += part.cut / Saw.every(blades)
 		end
 	end
 	local short = 0
@@ -105,7 +130,7 @@ function BuildSummary.of(
 			name = "Movement",
 			ok = moves and grounded,
 			text = if not moves
-				then "Add legs, wheels, treads or a hover pad"
+				then "Add legs, wheels, treads, rotors or wings"
 				elseif grounded then "Reaches the ground"
 				else "No movement part reaches the ground",
 		},

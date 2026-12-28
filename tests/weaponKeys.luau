@@ -41,6 +41,8 @@ end
 
 -- A mech with 400 parts, and how often its children were listed.
 local listed = 0
+-- Whether a window such as the shop is up over the mech.
+local isWindowOpen = false
 local children: { any } = {}
 local attributes: { [string]: any } = { Armed = true }
 local changed: { [string]: any } = {}
@@ -193,6 +195,11 @@ loaded = {
 		end,
 	},
 	["src/client/PartPreview"] = { part = nothing },
+	["src/client/HangarMenu"] = {
+		isOpen = function()
+			return isWindowOpen
+		end,
+	},
 	["src/client/TouchButtons"] = {
 		boxes = function()
 			return {}
@@ -298,6 +305,16 @@ for at = 1, 9 do
 end
 assert(badges[10].Visible and badges[10].Text == "0", "The tenth kind shows no 0 key")
 assert(not badges[11].Visible, "The eleventh kind shows a key that no key matches")
+
+-- With a window open over the mech, its number keys and the D-pad are the window's: the shop's tabs are 1 to 6.
+isWindowOpen = true
+for name, key in { PickWeapon = Enum.KeyCode.Two, NextWeapon = Enum.KeyCode.DPadRight } do
+	asked = nil
+	local result = bound[name].run(name, Enum.UserInputState.Begin, { KeyCode = key })
+	assert(result == Enum.ContextActionResult.Pass, `{key.Name} doesn't reach the open window`)
+	assert(asked == nil, `{key.Name} switched weapons behind the open window`)
+end
+isWindowOpen = false
 
 -- The server hears the pick, and then the pilot picks the last kind.
 attributes.Weapon = "Drone"

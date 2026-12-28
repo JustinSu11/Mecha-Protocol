@@ -33,6 +33,9 @@ local info = thing()
 local back: () -> () = function() end
 local revealed: { { string } } = {}
 local later: { () -> () } = {}
+local tabs: { [string]: (item: string?) -> () } = {}
+-- What the row with the buy button says, under the part's numbers.
+local said: string? = nil
 -- Each question the server hasn't answered yet.
 local asked: { { action: string, id: string, run: thread } } = {}
 
@@ -52,7 +55,7 @@ local Ui = {
 		return { view = thing(), paint = function() end, turn = function() end }
 	end,
 	card = function(_, order: number)
-		return if order == 2 then info else thing(), thing()
+		return if order == 14 then info else thing(), thing()
 	end,
 	stat = function()
 		return { frame = thing(), name = thing(), value = thing(), bar = { set = function() end } }
@@ -111,12 +114,27 @@ local stubs: { [string]: any } = {
 				end,
 			}
 		end,
-		addTab = nothing,
+		addTab = function(_, name: string, open)
+			tabs[name] = open
+		end,
 		open = nothing,
 	},
 	Pad = {
 		onBack = function(_, run)
 			back = run
+		end,
+	},
+	PartSheet = {
+		head = function()
+			return { frame = thing(), bars = thing(), show = nothing }
+		end,
+		row = function()
+			return {
+				frame = thing(),
+				show = function(_, words: string?)
+					said = words
+				end,
+			}
 		end,
 	},
 	-- No mech in the dock, so nothing to compare with.
@@ -128,7 +146,6 @@ local stubs: { [string]: any } = {
 		end,
 	},
 	RobuxPrices = { get = function() end },
-	UiSounds = { play = nothing },
 	TvScale = {
 		size = function()
 			return { X = 1000, Y = 800 }
@@ -178,8 +195,8 @@ local screen = luau.load(fs.readFile("src/client/StoreScreen.luau"), {
 			return stubs[name] or (require :: any)(`../src/shared/{name}`)
 		end,
 		task = {
-			spawn = function(run)
-				run()
+			spawn = function(run, ...)
+				run(...)
 			end,
 			wait = function()
 				coroutine.yield()
@@ -261,5 +278,15 @@ does(back)
 does(cards[2].button.press)
 answer(true, 1, 0)
 assert(#revealed == 1 and revealed[1][1] == first, "The bought part was never shown")
-assert(string.find(info.Text, "You have 0", 1, true) and not string.find(info.Text, "Bought"), "B shows A's purchase")
+assert(string.find(info.Text, "You have 0", 1, true) and said == nil, "B shows A's purchase")
+
+-- A part's page opens from anywhere by its id, as from the goal in the hangar.
+answer(true, 1, 0)
+does(back)
+does(function()
+	tabs.Parts("SalvageCannon")
+end)
+assert(#asked == 1 and asked[1].action == "look" and asked[1].id == "SalvageCannon", "The part's page didn't open")
+answer(true, 4, 0)
+assert(string.find(info.Text, "You have 4", 1, true))
 print("ok: each part's page shows its own count, also with late answers")

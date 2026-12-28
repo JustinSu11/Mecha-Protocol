@@ -2,15 +2,22 @@
 -- What a player's save looks like, and the rules for opening one safely. Only the server opens saves.
 local BuildRules = require("./BuildRules")
 local MechLayout = require("./MechLayout")
+local OldPads = require("./OldPads")
 local OldParts = require("./OldParts")
 local OldPlates = require("./OldPlates")
+local Outfit = require("./Outfit")
+local PartGoal = require("./PartGoal")
 local Contracts = require("./Contracts")
 local Crates = require("./Crates")
 local Paint = require("./Paint")
 local Season = require("./Season")
+local Settings = require("./Settings")
 local StarterKit = require("./StarterKit")
 
 local SaveRecord = {}
+
+-- In `extras`, marks a save that was given its second free mech, so it never gets another one.
+SaveRecord.SECOND_MECH = "SecondMech"
 
 -- `selected` is the build the player pilots.
 export type Save = {
@@ -41,6 +48,9 @@ export type Save = {
 	kingpinDry: number,
 	-- The Forbidden part they are chasing with Kingpin Crates, if they marked one. See the climb in Crates.
 	kingpinMark: string?,
+	-- The part they work toward, and how many copies they had when they picked it. See PartGoal.
+	goal: string?,
+	goalHad: number?,
 	-- How far they are with today's contracts. See Contracts.
 	daily: Contracts.Daily,
 	-- Whether they finished or skipped their first fight, so neither it nor its free Rustbox comes back.
@@ -53,6 +63,11 @@ export type Save = {
 	gifting: { [string]: number },
 	-- The order of their emote wheel, as ids. Empty until they change it. See Emotes.sorted.
 	emotes: { string },
+	-- What they changed in the settings. See Settings.
+	settings: Settings.Values,
+	-- What their pilot wears instead of their Roblox avatar, and the outfits they saved, as text. See Outfit.
+	outfit: string?,
+	outfits: { string },
 }
 -- What the player bought from the Black Market on `day`, counted in days since 1970 UTC.
 export type Market = { day: number, bought: { [string]: number } }
@@ -72,6 +87,7 @@ export type Record = { save: Save, lock: Lock? }
 -- Version 19 added the color of the effects to paint and schemes. `Paint.read` adds it to older ones.
 -- kingpinMark has no version of its own: it is optional, and servers from before it open the save and ignore it. A higher
 -- number would make them refuse the save, so nobody could go back to an older version of the game.
+-- goal, goalHad, settings, outfit and outfits are optional in the same way.
 local VERSION = 19
 -- Roblox only sends a purchase again until it was confirmed, so old ones can go.
 SaveRecord.MOST_RECEIPTS = 100
@@ -88,7 +104,7 @@ local function fresh(): Save
 	return {
 		version = VERSION,
 		owned = table.clone(StarterKit.owned),
-		builds = { StarterKit.build },
+		builds = { StarterKit.build, table.clone(StarterKit.build) },
 		selected = 1,
 		scrap = 0,
 		xp = 0,
@@ -105,10 +121,12 @@ local function fresh(): Save
 		kingpinDry = 0,
 		daily = { day = 0, progress = {} },
 		firstFightDone = false,
-		extras = {},
+		extras = { [SaveRecord.SECOND_MECH] = 1 },
 		season = Season.fresh(),
 		gifting = {},
 		emotes = {},
+		settings = {},
+		outfits = {},
 	}
 end
 
@@ -261,8 +279,9 @@ local function readSave(raw: unknown): Save?
 		return nil
 	end
 	-- Only a wish, so a bad one is dropped and the save still opens. Older saves have none.
-	local mark = data.kingpinMark
-	local kingpinMark = if type(mark) == "string" and Crates.canMark(mark) then mark else nil
+	local marked = data.kingpinMark
+	local mark = if type(marked) == "string" then OldPads.rotor(marked) or marked else nil
+	local kingpinMark = if mark and Crates.canMark(mark) then mark else nil
 	local daily: Contracts.Daily? = if version < 15 then { day = 0, progress = {} } else readDaily(data.daily)
 	if not daily then
 		return nil
@@ -299,7 +318,24 @@ local function readSave(raw: unknown): Save?
 		if BuildRules.FREE[id] or OldPlates.frame(id) or OldPlates.bigBlock(id) or OldParts.has(id) then
 			owned[id] = nil
 		end
+		-- Hover pads are rotors now. With the pads gone from the save, opening it again adds nothing.
+		local rotor = OldPads.rotor(id)
+		if rotor then
+			owned[rotor] = (owned[rotor] or 0) + (owned[id] or 0)
+			owned[id] = nil
+		end
 	end
+	-- Only a wish too. A wish for a pad is one for its rotor, counted from the rotors they have now, or the pads that
+	-- became rotors would end it. A bad count starts over at what they own now too.
+	local wish = data.goal
+	local rotorWish = if type(wish) == "string" then OldPads.rotor(wish) else nil
+	local picked = rotorWish or wish
+	local goal = if type(picked) == "string" and PartGoal.canPick(picked) then picked else nil
+	local had = data.goalHad
+	local goalHad = if not goal
+		then nil
+		elseif not rotorWish and type(had) == "number" and isCount(had) then had
+		else owned[goal] or 0
 	local save: Save = {
 		version = VERSION,
 		owned = owned,
@@ -319,12 +355,18 @@ local function readSave(raw: unknown): Save?
 		receipts = receipts,
 		kingpinDry = kingpinDry,
 		kingpinMark = kingpinMark,
+		goal = goal,
+		goalHad = goalHad,
 		daily = daily,
 		firstFightDone = firstFightDone,
 		extras = extras,
 		season = season,
 		gifting = gifting,
 		emotes = emotes,
+		-- Only comfort, so what is bad or missing is left out and the save still opens.
+		settings = Settings.read(data.settings),
+		outfit = if Outfit.read(data.outfit) then data.outfit :: string else nil,
+		outfits = Outfit.readSaved(data.outfits),
 	}
 	for _, stored in builds :: { [unknown]: unknown } do
 		local build = MechLayout.read(stored)
@@ -333,7 +375,19 @@ local function readSave(raw: unknown): Save?
 		end
 		table.insert(save.builds, build)
 	end
-	return if save.builds[selected] then save else nil
+	if not save.builds[selected] then
+		return nil
+	end
+	-- Every player has two mechs for free, and a bought slot comes on top. A save from before that gets one more.
+	if not extras[SaveRecord.SECOND_MECH] then
+		extras[SaveRecord.SECOND_MECH] = 1
+		table.insert(save.builds, table.clone(StarterKit.build))
+		-- Someone who sold or fused a starter part gets it back, or the free mech couldn't fight.
+		for id, count in StarterKit.owned do
+			save.owned[id] = math.max(save.owned[id] or 0, count)
+		end
+	end
+	return save
 end
 
 -- Opens what was stored for `server`. "busy" means another server still has it, so try again soon.

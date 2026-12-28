@@ -4,6 +4,7 @@
 local BuildRules = require("./BuildRules")
 local Parts = require("./Parts")
 local SaveRecord = require("./SaveRecord")
+local UiText = require("./UiText")
 
 local PilotStats = {}
 
@@ -60,6 +61,12 @@ end
 -- The share of fights won, as a whole percentage. A pilot without a fight has none.
 function PilotStats.winRate(sheet: Sheet): number
 	return if sheet.fights > 0 then math.round(sheet.wins / sheet.fights * 100) else 0
+end
+
+-- Under the number of wins, such as "50% of 1,000 fights".
+function PilotStats.winText(sheet: Sheet): string
+	local fights = if sheet.fights == 1 then "fight" else "fights"
+	return `{PilotStats.winRate(sheet)}% of {UiText.number(sheet.fights)} {fights}`
 end
 
 -- Mechs destroyed for each death, such as "3.9". A pilot who never died counts as having died once, as most games do.

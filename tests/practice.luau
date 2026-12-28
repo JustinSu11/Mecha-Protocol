@@ -25,6 +25,8 @@ local Practice = luau.load(fs.readFile("src/server/Practice.luau"), {
 local function holder(name: string, child: any): any
 	return {
 		Name = name,
+		-- No yard on this map.
+		GetAttribute = function() end,
 		FindFirstChild = function(_, wanted: string)
 			return if child.Name == wanted then child else nil
 		end,
@@ -49,6 +51,10 @@ local mech = {}
 function mech.GetAttribute()
 	return "Practice02"
 end
+
+-- Without a yard, a player is put into the nearest practice arena.
+local place, name = Practice.nearest(Vector3.zero)
+assert(name == "Practice02" and place.CFrame == frame and place.Size == size)
 
 -- How far a point is from the middle along an axis of the arena, without Roblox's rounding.
 local function along(point, axis): number

@@ -2,7 +2,6 @@
 local Achievements = require("../src/shared/Achievements")
 local BuildEdit = require("../src/shared/BuildEdit")
 local ColorLocks = require("../src/shared/ColorLocks")
-local Levels = require("../src/shared/Levels")
 local Paint = require("../src/shared/Paint")
 local StarterKit = require("../src/shared/StarterKit")
 
@@ -11,7 +10,7 @@ local extras: { [string]: number } = {}
 for _, pack in Paint.packs do
 	extras[`Palette{pack.id}`] = 1
 end
-local everything: ColorLocks.Progress = { level = Levels.HIGHEST, feats = {}, extras = extras }
+local everything: ColorLocks.Progress = { level = 20, feats = {}, extras = extras }
 for _, item in Achievements.list do
 	everything.feats[item.feat] = math.max(everything.feats[item.feat] or 0, item.goal)
 end
@@ -22,7 +21,8 @@ for color, entry in Paint.palette do
 	local starter = color <= 16
 	assert(ColorLocks.isOpen(color, new) == starter and ColorLocks.isOpen(color, everything), entry.name)
 	assert((ColorLocks.describe(color) == nil) == starter, `{entry.name} doesn't say how to get it`)
-	assert(not entry.level or entry.level <= Levels.HIGHEST)
+	-- Levels 5, 12 and 20 unlock colors, as docs/DESIGN.md says.
+	assert(not entry.level or entry.level == 5 or entry.level == 12 or entry.level == 20, entry.name)
 	assert(not entry.achievement or Achievements.get(entry.achievement), `{entry.name} needs a missing achievement`)
 	if entry.level then
 		byLevel = color

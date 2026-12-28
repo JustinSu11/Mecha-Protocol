@@ -40,6 +40,10 @@ end
 local roll = 0
 local ticks: { (number) -> () } = {}
 local function none() end
+-- What the ground is part of: no mech.
+local GROUND = {
+	FindFirstAncestorWhichIsA = function() end,
+}
 local environment: { [string]: any } = {
 	typeof = function(value): string
 		return if type(value) == "userdata" then "Vector3" else type(value)
@@ -59,7 +63,7 @@ local environment: { [string]: any } = {
 				}
 			end
 			local at = highest(from.Z, from.Z, from.Y, from.Y + way.Y)
-			return if at then { Position = Vector3.new(from.X, at, from.Z) } else nil
+			return if at then { Position = Vector3.new(from.X, at, from.Z), Instance = GROUND } else nil
 		end,
 		Blockcast = function(_, start, size, way)
 			local half = (math.abs(start.RightVector.Z) * size.X + math.abs(start.LookVector.Z) * size.Z) / 2
@@ -72,7 +76,9 @@ local environment: { [string]: any } = {
 				return if hanging and isHit then { Distance = hanging.low - from.Y } else nil
 			end
 			local at = highest(from.Z - half, from.Z + half, from.Y, from.Y + way.Y)
-			return if at then { Position = Vector3.new(from.X, at, from.Z), Distance = from.Y - at } else nil
+			return if at
+				then { Position = Vector3.new(from.X, at, from.Z), Distance = from.Y - at, Instance = GROUND }
+				else nil
 		end,
 	},
 	RaycastParams = {
@@ -111,12 +117,16 @@ end
 
 local Flight = require("../src/shared/Flight")
 local modules: { [string]: any } = {
-	["./Boost"] = require("../src/shared/Boost"),
 	["./Climb"] = require("../src/shared/Climb"),
 	["./Flight"] = Flight,
+	["./Pace"] = require("../src/shared/Pace"),
 	["./Parts"] = require("../src/shared/Parts"),
 	["./Steering"] = require("../src/shared/Steering"),
-	["./Tipping"] = load("src/shared/Tipping.luau", {}),
+	["./Tipping"] = load("src/shared/Tipping.luau", {
+		require = function()
+			return require("../src/shared/Pace")
+		end,
+	}),
 }
 local MechDrive = load("src/shared/MechDrive.luau", {
 	require = function(name)
@@ -129,6 +139,7 @@ local services: { [string]: any } = {
 			Aim = require("../src/shared/Aim"),
 			Flight = Flight,
 			MechDrive = MechDrive,
+			Pace = require("../src/shared/Pace"),
 			Parts = require("../src/shared/Parts"),
 			WeaponPick = {},
 		},
@@ -159,17 +170,18 @@ local siblings: { [string]: any } = {
 		start = none,
 	},
 	Dome = { model = none },
+	-- No closing circle here.
+	ArenaStorm = {
+		way = none,
+		holds = function()
+			return true
+		end,
+	},
 	Remotes = { Fire = {} },
 	MechHealth = {
 		hitSince = none,
 		condition = function()
 			return 1
-		end,
-	},
-	Scavenging = {
-		nearest = none,
-		held = function()
-			return 0
 		end,
 	},
 	Weapons = { release = none },
@@ -209,6 +221,7 @@ end
 -- server changed whether it shows flames.
 local function newMech(): any
 	local move, face = thing("LinearVelocity"), thing("AlignOrientation")
+	move.VectorVelocity = Vector3.zero
 	face.CFrame = CFrame.lookAlong(Vector3.zero, -Vector3.zAxis)
 	face.MaxAngularVelocity = 0
 	local position = Vector3.new(0, stats.height + 1, 0)
@@ -227,6 +240,7 @@ local function newMech(): any
 	local attributes: { [string]: any } = {
 		Height = stats.height,
 		HoverGap = 0,
+		AirSpeed = 0,
 		FeetLow = Vector3.new(-10, -stats.height, -10),
 		FeetHigh = Vector3.new(10, 0, 10),
 		BodyLow = Vector3.new(-10, -10, -10),
@@ -236,7 +250,10 @@ local function newMech(): any
 		Steer = stats.steer,
 		Balance = 1,
 		Climb = 1,
-		Push = Vector3.zero,
+		PushAhead = 0,
+		PushBack = 0,
+		PushLeft = 0,
+		PushRight = 0,
 		Hold = stats.hold,
 		Heft = stats.heft,
 		Fly = stats.fly,
@@ -321,7 +338,7 @@ local function fight(height: number, walks: boolean?): any
 	local mech, enemy = newMech(), newMech()
 	enemy.PrimaryPart.Position = Vector3.new(0, stats.height, -100000)
 	roll = height
-	Bots.add(mech, { miss = 0, reaction = math.huge, repairsBelow = 0 }, function()
+	Bots.add(mech, { miss = 0, reaction = math.huge }, function()
 		return { mech, enemy }
 	end, false, walks)
 	return mech
@@ -332,14 +349,14 @@ local function retire(mech)
 	mech.Parent, mech.PrimaryPart = nil, nil
 end
 
--- The last one flies fast and rises slowly, like a bot under a single rotor (88 and 29 studs a second). It has to rise on the
--- spot before higher ground, or it flies into it.
-for index, height in { 0, 0.5, 1, 0 } do
+-- The last two fly fast and rise slowly, like a bot under a single rotor (220 and 73 studs a second), and one as fast as
+-- the fastest wheels (275). They have to rise on the spot before higher ground, or they fly into it.
+for index, height in { 0, 0.5, 1, 0, 0 } do
 	-- It takes off, and then stays 90 to 150 studs over the ground, with its flames on.
 	local mech = fight(height)
-	if index == 4 then
-		mech:SetAttribute("Fly", 29)
-		mech:SetAttribute("Speed", 88)
+	if index >= 4 then
+		mech:SetAttribute("Fly", 73)
+		mech:SetAttribute("Speed", if index == 4 then 220 else 275)
 	end
 	run(mech, 6)
 	for _ = 1, 10 / FRAME do
@@ -383,7 +400,7 @@ for index, height in { 0, 0.5, 1, 0 } do
 		return 0
 	end
 	-- With too many thrusters shot off it comes down, puts its flames out and walks on.
-	mech:SetAttribute("Fly", 12)
+	mech:SetAttribute("Fly", 30)
 	run(mech, 20)
 	assert(feet(mech) < 2, `Without lift it is still {feet(mech) // 1} studs up`)
 	assert(mech:GetAttribute("Lifting") == nil and mech.told == 2, "A bot on the ground shows flames")
@@ -430,8 +447,8 @@ assert(walker.told == 0)
 retire(walker)
 
 -- DESIGN, "Movement and controls": quadruped legs hover for 4 seconds while the jump key is held, and only thrusters that lift the mech
--- replace that. "With a lift under 20 the mech is too heavy to fly." So a thruster that is too weak takes nothing away.
-for _, lift in { 0, 10, 19 } do
+-- replace that. "With a lift under 50 the mech is too heavy to fly." So a thruster that is too weak takes nothing away.
+for _, lift in { 0, 25, 49 } do
 	local hovering = newMech()
 	hovering:SetAttribute("Fly", lift)
 	hovering:SetAttribute("Float", 4)
@@ -439,7 +456,7 @@ for _, lift in { 0, 10, 19 } do
 	local start = feet(hovering)
 	local function hold(seconds: number)
 		for _ = 1, math.round(seconds / FRAME) do
-			MechDrive.step(hovering, Vector3.zero, FRAME, false, nil, false, true, false)
+			MechDrive.step(hovering, Vector3.zero, FRAME, nil, true, false)
 			physics(hovering)
 		end
 	end

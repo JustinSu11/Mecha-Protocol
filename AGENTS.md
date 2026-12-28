@@ -38,6 +38,7 @@ Read [docs/DESIGN.md](docs/DESIGN.md) before building or changing a game feature
 | `src/server/` | `ServerScriptService.Server` | Game rules, saving, rewards, purchases |
 | `src/server/Remotes/` | `ServerScriptService.Server.Remotes` | The only place that receives client input |
 | `src/client/` | `StarterPlayerScripts.Client` | Input, camera, UI code, effects |
+| `src/first/` | `ReplicatedFirst.Join` | The loading screen for joining the game. It runs before the rest has arrived, so it only uses the modules that `default.project.json` copies next to it |
 | `src/shared/` | `ReplicatedStorage.Shared` | Constants, types and pure functions. Clients can read all of it, so no secrets |
 | `tests/` | not synced | Tests that run in Lune |
 | `sounds/` | not synced | `sounds/game/` has the list of every sound the game needs and takes the new files. The rest is old and gets replaced: the recordings and the script that mixes them into the interface sounds, and the files to upload. |

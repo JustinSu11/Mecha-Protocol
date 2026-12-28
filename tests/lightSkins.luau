@@ -3,6 +3,7 @@
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
+local LegSkin = require("../src/shared/LegSkin")
 local LightSkin = require("../src/shared/LightSkin")
 local Parts = require("../src/shared/Parts")
 
@@ -54,6 +55,22 @@ for at = 1, BLOCKS do
 	local block = addBlock(at % 4 == 0)
 	first = first or (if at % 4 == 0 then block else nil)
 end
+-- A spider leg that stands on a claw among its fine pieces.
+local leg = addBlock(true)
+leg.Name = "JunkArchSpiderLeg"
+local fine = Instance.new("Folder")
+fine.Name = "Detail"
+fine.Parent = leg.Skin
+local function foot(name: string, bottom: number, parent: any)
+	local piece, weld = Instance.new("Part"), Instance.new("Weld")
+	piece.Name, piece.Size = name, Vector3.new(4, 10, 4)
+	weld.Name, weld.C0 = "Hold", CFrame.new(12, bottom + 5, 0)
+	weld.Parent = piece
+	piece.Parent = parent
+end
+foot("Body_Primary.Foot", -15.2, leg.Skin)
+foot("Body_Detail.Foot", -20, fine)
+foot("Body_Detail.Shin", -21, fine)
 local function piecesOf(block: any): number
 	return #block.Skin:GetChildren()
 end
@@ -63,6 +80,7 @@ local now, looks = 0, 0
 local waits: { number } = {}
 local late: any = nil
 local shared = {
+	LegSkin = LegSkin,
 	LightSkin = LightSkin,
 	Parts = {
 		list = setmetatable({}, {
@@ -136,4 +154,6 @@ assert(waits[2] == 0, "It spreads the work over frames")
 assert(waits[ROUNDS] > 0, "It never finishes, so it takes time from every frame")
 assert(piecesOf(first) < PIECES, "A distant part kept all its pieces")
 assert(piecesOf(late) == piecesOf(first), "A part that came later kept all its pieces")
+assert(fine:FindFirstChild("Body_Detail.Foot"), "A distant leg hangs in the air without the claw it stands on")
+assert(not fine:FindFirstChild("Body_Detail.Shin"), "A distant leg kept its bolts")
 print("ok: simplifying distant mechs comes to an end, and then costs nothing")
