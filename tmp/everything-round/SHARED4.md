@@ -1,6 +1,6 @@
 # The small update after the first live playtest (2026-12-28)
 
-Two bugs of the playtest, both the same cause (PR 1526): after TEST or TRY IT the world went on loading around the old mech in the hangar. So a mech hung over an open lift shaft at the
+Two bugs of the playtest, both the same cause (PR 1526, in dev as `86598070`, which `code/CodeSwap.rbxm` here holds): after TEST or TRY IT the world went on loading around the old mech in the hangar. So a mech hung over an open lift shaft at the
 start of a match, and a flyer froze far out in the yard. **Never publish, never restore a version.** Start only when I say that the PC is free.
 
 **Part 1, the freeze on the old code, 5 minutes.** Shared place, one window, Play, nothing saved. Press TEST with a flyer (by script input), fly it through the middle to the far side of the yard, more than
