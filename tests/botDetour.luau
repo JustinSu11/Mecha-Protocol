@@ -409,6 +409,23 @@ for _ = 1, 40 / FRAME do
 end
 assert(farthest > 100, "The bot never backed out of the dead end")
 assert(farthest < 400, `The bot backed {farthest // 1} studs in one go`)
+-- It can still end up far behind the place where it began to back out, for example after a blast or down a slope. On
+-- 2026-12-28 its look ahead got longer than Roblox allows then, and all the bots stood still for three seconds.
+do
+	walls = {}
+	local lost = newMech("strafe", Vector3.zero, Vector3.new(0, 0, -1))
+	local Detour, toward = siblings.Detour, Vector3.new(0, 0, -1)
+	local first = Detour.start(lost, lost.PrimaryPart, toward, 1, 0)
+	local second = Detour.start(lost, lost.PrimaryPart, toward, -1, 0, first)
+	local third = Detour.start(lost, lost.PrimaryPart, toward, 1, 0, second)
+	assert(third.backs, "The bot doesn't back out after both ways around failed")
+	for _, gone in { 800, 900, 3000 } do
+		lost.PrimaryPart.Position = Vector3.new(0, lost.PrimaryPart.Position.Y, gone)
+		local _, _, isClear = Detour.step(third, lost, lost.PrimaryPart, toward, 5000, 1)
+		assert(isClear, `The way is open {gone} studs behind the obstacle, and the bot doesn't see that`)
+	end
+	lost.Parent, lost.PrimaryPart = nil, nil
+end
 
 -- The new arena's ridges are up to 2,000 studs long, and no bot sees where one ends. It measures the arena first, and
 -- then goes straight to the closer end instead of feeling its way along the rock. The way is about 1,800 studs.
