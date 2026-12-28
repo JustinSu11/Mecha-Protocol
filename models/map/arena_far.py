@@ -736,7 +736,7 @@ def build(source, fixed, sheets, out, colors=COLORS, landmark=None, trees=None, 
     share = 10 * wrecks.MOST // wanted / 10
     if landmark:
         share = min(share, 1)
-    groves = sum("tint" in place and not place["piece"].startswith("Stadium") for place in fixed)
+    groves = sum("tint" in place and not place["piece"].startswith(("Stadium", "LiftBank")) for place in fixed)
     pieces = {}
     for group, makes in kinds:
         for key, make in makes.items():

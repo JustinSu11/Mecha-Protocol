@@ -5311,9 +5311,10 @@ def triangles(thing):
     return [k[:3] for k in keys], [k[3:6] for k in keys], [k[6:8] for k in keys], list_
 
 
-def pieces(wreck, grow):
+def pieces(wreck, grow, join=False):
     """The meshes of a wreck, as (name, paint, places, normals, uvs, triangles), `grow` times as large. A paint with too
-    many triangles gets several, and so does one that is too long for a part."""
+    many triangles gets several, and so does one that is too long for a part. With `join`, small parts of a long one that fit
+    into one mesh become one."""
     for paint, things in wreck.objects().items():
         places, normals, uvs, list_ = [], [], [], []
         for thing in things:
@@ -5325,6 +5326,8 @@ def pieces(wreck, grow):
             parts = [half for part in parts for half in halves(places, part)]
         if max(sides(places, list_)) <= LONGEST:  # no more meshes than it needs
             parts = shared_out(places, list_, math.ceil(len(list_) / MOST))
+        elif join:
+            parts = joined(places, parts)
         for k, mine in enumerate(parts):
             used = {i: m for m, i in enumerate(dict.fromkeys(i for three in mine for i in three))}
             pick = lambda values: [values[i] for i in used]
@@ -5336,6 +5339,19 @@ def sides(places, part):
     """How long the box around some triangles is along each axis."""
     used = {i for three in part for i in three}
     return [max(places[i][k] for i in used) - min(places[i][k] for i in used) for k in range(3)]
+
+
+def joined(places, parts):
+    """The same parts in fewer meshes: the smallest go into others as long as the mesh isn't too long or too large."""
+    done = []
+    for part in sorted(parts, key=len, reverse=True):
+        for k, other in enumerate(done):
+            if len(other) + len(part) <= MOST and max(sides(places, other + part)) <= LONGEST:
+                done[k] = other + part
+                break
+        else:
+            done.append(part)
+    return done
 
 
 def shared_out(places, part, count):

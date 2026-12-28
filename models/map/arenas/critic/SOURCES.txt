@@ -1,0 +1,125 @@
+mw5-00.jpg	MechWarrior 5: Mercenaries	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/784080/ss_fc28a3cfc03fcde4f58f94f65dfeecfd302ccb04.1920x1080.jpg
+mw5-01.jpg	MechWarrior 5: Mercenaries	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/784080/ss_087e39da0e8bc229aa7c24845dffab8c803e4df6.1920x1080.jpg
+mw5-02.jpg	MechWarrior 5: Mercenaries	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/784080/ss_43dabfd854a8072b93de8bb516ea3119d3154b22.1920x1080.jpg
+mw5-03.jpg	MechWarrior 5: Mercenaries	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/784080/ss_c3fdc0a19ef8cc710352190d83b9d8858d47553b.1920x1080.jpg
+mw5-04.jpg	MechWarrior 5: Mercenaries	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/784080/ss_b08c959c139342246c742504129dbfdfdd38dc04.1920x1080.jpg
+mw5-05.jpg	MechWarrior 5: Mercenaries	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/784080/ss_7ad09dce9856d392cf52fbac4602826566e66e85.1920x1080.jpg
+mw5-06.jpg	MechWarrior 5: Mercenaries	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/784080/ss_c2ec7c5db1bdc7406ed62b60c7a67569cfbb688d.1920x1080.jpg
+mw5-07.jpg	MechWarrior 5: Mercenaries	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/784080/ss_4d98ff9ec909e4864aa306cf1762a8a3fc92ffff.1920x1080.jpg
+mw5-08.jpg	MechWarrior 5: Mercenaries	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/784080/ss_641f037d1b0c213d00f8bde4915e39d0d790d62d.1920x1080.jpg
+mw5-09.jpg	MechWarrior 5: Mercenaries	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/784080/ss_a7ba0e8ec230ae81160bdc393d175be0bf0d2bd8.1920x1080.jpg
+mw5-10.jpg	MechWarrior 5: Mercenaries	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/784080/ss_d96a359aba1223091a00e98595f2892dd7fa276d.1920x1080.jpg
+mw5-11.jpg	MechWarrior 5: Mercenaries	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/784080/ss_884ff57bf4a0bca9e14f29343df2d1e1b154da8b.1920x1080.jpg
+ac6-00.jpg	ARMORED CORE VI FIRES OF RUBICON	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1888160/ss_549f55589c10866bc31243d277324e31ad155b29.1920x1080.jpg
+ac6-01.jpg	ARMORED CORE VI FIRES OF RUBICON	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1888160/ss_dcd98899647b45246cfb296aa5a3b40b2ae87e9e.1920x1080.jpg
+ac6-02.jpg	ARMORED CORE VI FIRES OF RUBICON	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1888160/ss_c92110c39a9c64376af5e8da31a0e6ffa9747334.1920x1080.jpg
+ac6-03.jpg	ARMORED CORE VI FIRES OF RUBICON	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1888160/ss_6648f7e39998ae173b2271c6a325d4295e6db785.1920x1080.jpg
+ac6-04.jpg	ARMORED CORE VI FIRES OF RUBICON	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1888160/ss_f441df5b6d02d0cbc2635f29ec502d93058e025c.1920x1080.jpg
+ac6-05.jpg	ARMORED CORE VI FIRES OF RUBICON	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1888160/ss_88767c4785d5b7e839a5434e988a8aee1836e1ad.1920x1080.jpg
+ac6-06.jpg	ARMORED CORE VI FIRES OF RUBICON	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1888160/ss_15c13c66ab68af7fc733afb0bd0bd3358e6e842f.1920x1080.jpg
+ac6-07.jpg	ARMORED CORE VI FIRES OF RUBICON	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1888160/ss_ef41adedb3c5c5977b60ae255440c4bdcc9b6f52.1920x1080.jpg
+ac6-08.jpg	ARMORED CORE VI FIRES OF RUBICON	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1888160/ss_3302cd480fbba54627e226877d1d99f3ea323ff5.1920x1080.jpg
+ac6-09.jpg	ARMORED CORE VI FIRES OF RUBICON	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1888160/ss_c8e974d1e0460034c4dce3b96605b3e2a6ed29db.1920x1080.jpg
+ac6-10.jpg	ARMORED CORE VI FIRES OF RUBICON	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1888160/ss_560147479a040f97fcb507733f8fb85499d13e13.1920x1080.jpg
+bl3-00.jpg	Borderlands 3	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/397540/ss_9868ee40f39749a4c8222502cf86525ee32c1bef.1920x1080.jpg
+bl3-01.jpg	Borderlands 3	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/397540/ss_f2053d688ec55f2269c47b24313539938bef9064.1920x1080.jpg
+bl3-02.jpg	Borderlands 3	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/397540/ss_624638e46ed590d4bb1835558a5ab0981f7baadd.1920x1080.jpg
+bl3-03.jpg	Borderlands 3	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/397540/ss_3531d9f91265d94fc06f6587eba1ca49f2c423d1.1920x1080.jpg
+bl3-04.jpg	Borderlands 3	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/397540/ss_6f1836277ffe8733503a9446d51b8c7eb3d20d5f.1920x1080.jpg
+bl3-05.jpg	Borderlands 3	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/397540/ss_bd8b719de92cfc9e65cd96d5da74426918964291.1920x1080.jpg
+bl3-06.jpg	Borderlands 3	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/397540/ss_f983c0c1cc566b8ca21a6c45e6f044b57aff0f0f.1920x1080.jpg
+bl3-07.jpg	Borderlands 3	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/397540/ss_bb22ac18c1db1a87d779db0c3fb480eb1ce79f0e.1920x1080.jpg
+wrf-00.jpg	War Robots: Frontiers	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1491000/75d705fe33cf5d35f9a1371b3784d44dd3ba23ba/ss_75d705fe33cf5d35f9a1371b3784d44dd3ba23ba.1920x1080.jpg
+wrf-01.jpg	War Robots: Frontiers	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1491000/78a5b0e7a697708fa8e097d123c7b4a939ac8bfe/ss_78a5b0e7a697708fa8e097d123c7b4a939ac8bfe.1920x1080.jpg
+wrf-02.jpg	War Robots: Frontiers	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1491000/2675dedafcc2696af0f9f09c90b62142c5b18c99/ss_2675dedafcc2696af0f9f09c90b62142c5b18c99.1920x1080.jpg
+wrf-03.jpg	War Robots: Frontiers	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1491000/7b286788cf775de14a6e478604b7b677bb91b706/ss_7b286788cf775de14a6e478604b7b677bb91b706.1920x1080.jpg
+wrf-04.jpg	War Robots: Frontiers	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1491000/4bf9804181dca16e11cc443f923f574bd0c74ae1/ss_4bf9804181dca16e11cc443f923f574bd0c74ae1.1920x1080.jpg
+wrf-05.jpg	War Robots: Frontiers	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1491000/63036a5e50f5a3f7b1316005c4af7aad8db934e5/ss_63036a5e50f5a3f7b1316005c4af7aad8db934e5.1920x1080.jpg
+wrf-06.jpg	War Robots: Frontiers	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1491000/980793eac9b1d18993e79a430abfaa61785682b4/ss_980793eac9b1d18993e79a430abfaa61785682b4.1920x1080.jpg
+mb-00.jpg	Mecha BREAK	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2452280/b3916444413e069ba5d39042347a1eb9941e1ea5/ss_b3916444413e069ba5d39042347a1eb9941e1ea5.1920x1080.jpg
+mb-01.jpg	Mecha BREAK	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2452280/518e1d0db596060df4853b37f39cd9da3a2e4c3e/ss_518e1d0db596060df4853b37f39cd9da3a2e4c3e.1920x1080.jpg
+mb-02.jpg	Mecha BREAK	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2452280/52c6646c16965801c93ef6b38e96caa2eb9be321/ss_52c6646c16965801c93ef6b38e96caa2eb9be321.1920x1080.jpg
+mb-03.jpg	Mecha BREAK	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2452280/89508f08200165fb32dd0994fe13c37e07d775d1/ss_89508f08200165fb32dd0994fe13c37e07d775d1.1920x1080.jpg
+mb-04.jpg	Mecha BREAK	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2452280/a8512b1be081cee4222bf9e67cb34e5d8f33bb90/ss_a8512b1be081cee4222bf9e67cb34e5d8f33bb90.1920x1080.jpg
+cx-00.jpg	Crossout Remastered	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/386180/8dc95163edc782e7fce450f3648744f3071c7a22/ss_8dc95163edc782e7fce450f3648744f3071c7a22.1920x1080.jpg
+cx-01.jpg	Crossout Remastered	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/386180/14f103555840c26a0d432585916416420138089d/ss_14f103555840c26a0d432585916416420138089d.1920x1080.jpg
+cx-02.jpg	Crossout Remastered	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/386180/399fdf202d23702657b245dddd509def2a33ce95/ss_399fdf202d23702657b245dddd509def2a33ce95.1920x1080.jpg
+cx-03.jpg	Crossout Remastered	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/386180/0681bdf366a845943c7cc2099bb837c87d7863c7/ss_0681bdf366a845943c7cc2099bb837c87d7863c7.1920x1080.jpg
+cx-04.jpg	Crossout Remastered	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/386180/47812d1d4a21e6b7155adea5e1509378f88d1f11/ss_47812d1d4a21e6b7155adea5e1509378f88d1f11.1920x1080.jpg
+cx-05.jpg	Crossout Remastered	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/386180/94aed5371f1f439eca3b53370bdbf45f0b7fefbb/ss_94aed5371f1f439eca3b53370bdbf45f0b7fefbb.1920x1080.jpg
+cx-06.jpg	Crossout Remastered	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/386180/fb0fa9bd4481d9ce2e3d9d309bd5ad778a1ca2d5/ss_fb0fa9bd4481d9ce2e3d9d309bd5ad778a1ca2d5.1920x1080.jpg
+cx-07.jpg	Crossout Remastered	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/386180/b0a94f9056a1caf629539816c2cf82fc8c6cd7bd/ss_b0a94f9056a1caf629539816c2cf82fc8c6cd7bd.1920x1080.jpg
+cx-08.jpg	Crossout Remastered	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/386180/b0e17a4103bd810ef452c2c02fb85d33566b4d08/ss_b0e17a4103bd810ef452c2c02fb85d33566b4d08.1920x1080.jpg
+cx-09.jpg	Crossout Remastered	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/386180/e407f2e6768c370afb1c105b2852003fabfb80ff/ss_e407f2e6768c370afb1c105b2852003fabfb80ff.1920x1080.jpg
+rage-00.jpg	RAGE 2	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/548570/ss_9d50fbd7a5d8d9ed26818d2cba9d49c776f75d86.1920x1080.jpg
+rage-01.jpg	RAGE 2	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/548570/ss_97a617a66863191842c1d8ec71dd3947fd14f6fb.1920x1080.jpg
+rage-02.jpg	RAGE 2	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/548570/ss_238ceb1aabbf1a1a3f1c448f2096aa6b4e1fa1d9.1920x1080.jpg
+rage-03.jpg	RAGE 2	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/548570/ss_675353d141f9fc5706d25198720dfb70654ad8f0.1920x1080.jpg
+rage-04.jpg	RAGE 2	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/548570/ss_ab8a3e7ddbca647bbc6cd86c901472ae00be583c.1920x1080.jpg
+rage-05.jpg	RAGE 2	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/548570/ss_69b7804e145cd2fb8ff5760dfac434e4926e0856.1920x1080.jpg
+rage-06.jpg	RAGE 2	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/548570/ss_f68d6c96de5e8d8e4458e41c7cc678c40854c9f6.1920x1080.jpg
+rage-07.jpg	RAGE 2	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/548570/ss_67d9dfd2bbf64a0e1ffe71f381b3242a7897b119.1920x1080.jpg
+rage-08.jpg	RAGE 2	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/548570/ss_26c49f1bf6f94d6a646fe1963da7ca030de5b141.1920x1080.jpg
+rage-09.jpg	RAGE 2	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/548570/ss_33b4717b5b21ca6634f72837c53077f0fec3698d.1920x1080.jpg
+rage-10.jpg	RAGE 2	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/548570/ss_74bfa9f1c8064d0e63a7d2b5f03158ec819add76.1920x1080.jpg
+rage-11.jpg	RAGE 2	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/548570/ss_d40f93f0f8322cecbae72462ec0c54e3fe1b6a71.1920x1080.jpg
+mm-00.jpg	Mad Max	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/234140/ss_b8abff49c2bb74a12ca6659d991df6d8bd8ce9e1.1920x1080.jpg
+mm-01.jpg	Mad Max	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/234140/ss_4695195fc9ac64c6b8d1e88607e31de7824ba81b.1920x1080.jpg
+mm-02.jpg	Mad Max	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/234140/ss_5bdfbd80ed9e413c544fb3cfb5531c40dc2b42dc.1920x1080.jpg
+mm-03.jpg	Mad Max	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/234140/ss_94c69f2b292e09efbd209567005606f16dce22e4.1920x1080.jpg
+mm-04.jpg	Mad Max	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/234140/ss_f4e9e5f0320e7af367427444870c6a764fad12d8.1920x1080.jpg
+mm-05.jpg	Mad Max	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/234140/ss_17a7cc27c3299d351a90658b18a494fd97ded015.1920x1080.jpg
+mwc-00.jpg	MechWarrior 5: Clans	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2000890/ss_ba0a0564ae7df7d460eb6eaad778d32fbeeef2be.1920x1080.jpg
+mwc-01.jpg	MechWarrior 5: Clans	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2000890/ss_880373694130eb0b8f2ec7c38a47a78d85d502b3.1920x1080.jpg
+mwc-02.jpg	MechWarrior 5: Clans	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2000890/ss_726522cce644cc927387b8b6a76aa2706b703b26.1920x1080.jpg
+mwc-03.jpg	MechWarrior 5: Clans	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2000890/ss_9cf3ded4bd5ae90230645d8493091582ffd09819.1920x1080.jpg
+mwc-04.jpg	MechWarrior 5: Clans	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2000890/ss_812da18d25bac7ede3d1cc9619a7a633184803ab.1920x1080.jpg
+mwc-05.jpg	MechWarrior 5: Clans	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2000890/ss_48265b005c7b9837a17a1d87ad35e053aa5d87f6.1920x1080.jpg
+mwc-06.jpg	MechWarrior 5: Clans	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2000890/ss_5208525d53790b72b30d76caa99a410fc489cebc.1920x1080.jpg
+mwc-07.jpg	MechWarrior 5: Clans	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2000890/ss_a22be3b48abf047b7672ce397cbc58d6d7fb886f.1920x1080.jpg
+mwc-08.jpg	MechWarrior 5: Clans	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2000890/ss_301d2aa11e346fb8d43cb379a539adedcf54ea0e.1920x1080.jpg
+sl-00.jpg	SAND LAND	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1979440/ss_c0961370a5d776c2f07a0734e04ab3ca538c5378.1920x1080.jpg
+sl-01.jpg	SAND LAND	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1979440/ss_c6ddd4da18250d8d73aefaa80d30e8dc9abc5445.1920x1080.jpg
+sl-02.jpg	SAND LAND	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1979440/ss_d628348cf2449d219d7a828d70fcd7ab012daacf.1920x1080.jpg
+sl-03.jpg	SAND LAND	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1979440/ss_cfe2e4e89b5cab9a0a1a2e71a096aa9673862550.1920x1080.jpg
+sl-04.jpg	SAND LAND	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1979440/ss_22d0b45a31ae18a3979e4dd106ece157c7067e34.1920x1080.jpg
+sl-05.jpg	SAND LAND	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1979440/ss_270c063c26f7b8d14b64e147355741d471bd12eb.1920x1080.jpg
+sl-06.jpg	SAND LAND	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1979440/ss_5c53e3cab9e9b162de5bbf9a6a8fe50b4eb8c07d.1920x1080.jpg
+sl-07.jpg	SAND LAND	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1979440/ss_199c55bc55e3b5bf6078fa9863c6c784880cce89.1920x1080.jpg
+sl-08.jpg	SAND LAND	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1979440/ss_ba3497ae5ad565084818fc132039f17585cbe40e.1920x1080.jpg
+sl-09.jpg	SAND LAND	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1979440/ss_0bb7aa3c20c11ffec016f80510c4fc9c45195cb8.1920x1080.jpg
+sl-10.jpg	SAND LAND	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1979440/ss_eba4945c5256985a08d168b0c46fadfce26461a1.1920x1080.jpg
+sl-11.jpg	SAND LAND	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1979440/ss_919b05e594d52c8d96f983f0b169f94bc4785481.1920x1080.jpg
+wot-00.jpg	World of Tanks	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1407200/8a371be6ae7e48420a780a28e7de15ce5a4c5b6e/ss_8a371be6ae7e48420a780a28e7de15ce5a4c5b6e.1920x1080.jpg
+wot-01.jpg	World of Tanks	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1407200/1005e417dce3450be51f49d4dbddba5d84547bab/ss_1005e417dce3450be51f49d4dbddba5d84547bab.1920x1080.jpg
+wot-02.jpg	World of Tanks	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1407200/7c98888f8d86121065667decfc705d239dd5aaec/ss_7c98888f8d86121065667decfc705d239dd5aaec.1920x1080.jpg
+wot-03.jpg	World of Tanks	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1407200/ss_27af5d7b29e17d5c19fdaec7cd3f9d782721f534.1920x1080.jpg
+wot-04.jpg	World of Tanks	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1407200/ss_5bae1da1ab55798544b507084566e6111f5afa83.1920x1080.jpg
+wot-05.jpg	World of Tanks	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1407200/ss_576b3fdaf75c5cf3971c42b1d90f5decba9abaa5.1920x1080.jpg
+wot-06.jpg	World of Tanks	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1407200/ss_395cf5ca01d4ef118d1b2e507d57ea609d9957e5.1920x1080.jpg
+wot-07.jpg	World of Tanks	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1407200/ss_7d5f662c04ea3bbf2dc4618ecdf761c3bca88081.1920x1080.jpg
+wot-08.jpg	World of Tanks	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1407200/ss_8e0c2271e7a887e8448df5ecdb3e106e45214b52.1920x1080.jpg
+wot-09.jpg	World of Tanks	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1407200/ss_6c0053268e7f60b2171c658af6c9b5621ac4a998.1920x1080.jpg
+wot-10.jpg	World of Tanks	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1407200/ss_2804274de424d304fcfde492f77887132d1359c0.1920x1080.jpg
+wot-11.jpg	World of Tanks	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1407200/ss_aff0650fae6d5297281d4f95b02d27f2d0b77533.1920x1080.jpg
+wf-00.jpg	Wreckfest 2	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1203190/ss_ce3738885cd14022b95fc2c4a51fe174bf21dd4c.1920x1080.jpg
+wf-01.jpg	Wreckfest 2	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1203190/1da48fd1d48eb3f070fda064f23ec9a2cc5ec22d/ss_1da48fd1d48eb3f070fda064f23ec9a2cc5ec22d.1920x1080.jpg
+wf-02.jpg	Wreckfest 2	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1203190/c7ea9a720dd4d690da9ccf8efea403670f668ab7/ss_c7ea9a720dd4d690da9ccf8efea403670f668ab7.1920x1080.jpg
+wf-03.jpg	Wreckfest 2	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1203190/287cb2717d045670d9f6883ec21060fd6008eea5/ss_287cb2717d045670d9f6883ec21060fd6008eea5.1920x1080.jpg
+wf-04.jpg	Wreckfest 2	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1203190/dcd12e869c5d4f055fa66a8c1b63586695e8eb60/ss_dcd12e869c5d4f055fa66a8c1b63586695e8eb60.1920x1080.jpg
+wf-05.jpg	Wreckfest 2	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1203190/ss_fc099dc0ba11ce1cbcecdbe9c6f9045f4ed94f83.1920x1080.jpg
+wf-06.jpg	Wreckfest 2	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1203190/ss_97ea9b0b5a6adf3436b31d389cd18d3a647ee4bf.1920x1080.jpg
+wf-07.jpg	Wreckfest 2	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1203190/ss_a254ff32e5cbdf97fbc9f693ef3914f30ac17b83.1920x1080.jpg
+wf-08.jpg	Wreckfest 2	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1203190/ss_88d50ff2093ddea1c5fb65e6bb010a6d4f0967a9.1920x1080.jpg
+robocraft/rc00.jpg	Robocraft	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/301520/ss_bb5b383f92f6f5f850bada4b5d93ad5b73b9bc36.1920x1080.jpg
+robocraft/rc01.jpg	Robocraft	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/301520/ss_ba7a072aaf537ff0fa6046e15ae9cf53e32efc3b.1920x1080.jpg
+robocraft/rc02.jpg	Robocraft	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/301520/ss_6a26dd763af3fcddba2c02fc762fa144d988becb.1920x1080.jpg
+robocraft/rc03.jpg	Robocraft	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/301520/ss_8eeb7f289c6a11c20b1bafa72481073f64d6ab71.1920x1080.jpg
+robocraft/rc04.jpg	Robocraft	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/301520/ss_277e5e35db62e7be308134ad164b7842a780a87d.1920x1080.jpg
+robocraft/rc05.jpg	Robocraft	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/301520/ss_faee958b552eb7ab3e1ea620b3c27258fd862bef.1920x1080.jpg
+robocraft/rc06.jpg	Robocraft	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/301520/ss_e05c980645b50b5a7902d3003056aefe73bf4d84.1920x1080.jpg
+robocraft/rc07.jpg	Robocraft	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/301520/ss_f932eb12c877c5283ceeac901ea59f7c8d016055.1920x1080.jpg
+robocraft/rc08.jpg	Robocraft	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/301520/ss_61051fcd4a0008cdc3541ec13a71a8c549770502.1920x1080.jpg
+robocraft/rc09.jpg	Robocraft	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/301520/ss_c65b9c19084d8cdaa019d4a89edf890dd9aae18d.1920x1080.jpg
+robocraft/rc10.jpg	Robocraft	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/301520/ss_ee7d020f51ae910c81f30691167203ca4f858b50.1920x1080.jpg
+robocraft/rc11.jpg	Robocraft	https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/301520/ss_5470d6b6b49c70cae7d921dbc3e35c04b0fdf6ad.1920x1080.jpg

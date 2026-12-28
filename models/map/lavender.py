@@ -38,6 +38,10 @@ def sow(kind, slope, yards, noise, main, deep, earth, rock):
     # A torn outline: tongues of soil reach into the earth and small islands lie off the field.
     away = ndimage.distance_transform_edt(~ground) - ndimage.distance_transform_edt(ground)
     ground = can & (away * CELL + noise(shape, 90, 71) * 55 + noise(shape, 32, 72) * 24 < 0)
+    spots, count = ndimage.label(ground)
+    sizes = np.bincount(spots.ravel(), minlength=count + 1)
+    sizes[0] = 0
+    ground = sizes[spots] >= SMALLEST // 4  # no small islands: from a lift they were violet puddles
     out = kind.copy()
     out[meadow] = earth
     out[ground & (meadow | (kind == earth))] = main
@@ -54,35 +58,41 @@ def sow(kind, slope, yards, noise, main, deep, earth, rock):
     return out
 
 
-def beds(kind, main, lifts, landmark=(0.0, -20.0), most=1500):
-    """Where the patches of flowering lavender stand: close together in the middle of a field and smaller and further apart
-    toward its edge. Near a lift or the landmark (600 studs of the drawn map) they stand close, further off wider apart and
-    larger. `lifts` are (x, y, degrees it looks to). Gives (x, y, turn, size, which of three patches)."""
+def beds(kind, main, lifts, sites=(), landmark=(0.0, -20.0), most=1500):
+    """Where the patches of flowering lavender stand: end to end in long planted rows, as on the plateau of Valensole, with
+    smaller ones toward the edge of a field. Near a lift or the landmark (600 studs of the drawn map) every patch of a row
+    stands, further off every other one and larger. None stands in the places (`sites`), so their things stand free. `lifts`
+    are (x, y, degrees it looks to). Gives (x, y, turn, size, which of three patches)."""
     field = kind == main
     inside = ndimage.distance_transform_edt(field) * CELL
-    cells = np.argwhere(inside > 8)
     random = np.random.default_rng(33)
-    cells = cells[random.permutation(len(cells))]
-    x, y = (cells[:, 1] + 0.5) * CELL - RADIUS, (cells[:, 0] + 0.5) * CELL - RADIUS
+    along, across, turned = 38.0, 34.0, 0.45
+    reach = int(RADIUS * 1.42 / across)
+    i, j = (
+        v.ravel()
+        for v in np.meshgrid(
+            np.arange(-int(RADIUS * 1.42 / along), int(RADIUS * 1.42 / along) + 1), np.arange(-reach, reach + 1)
+        )
+    )
+    x = i * along * np.cos(turned) - j * across * np.sin(turned)
+    y = i * along * np.sin(turned) + j * across * np.cos(turned)
+    on = (np.abs(x) < RADIUS - CELL) & (np.abs(y) < RADIUS - CELL)
+    i, x, y = i[on], x[on], y[on]
+    deepness = inside[((y + RADIUS) // CELL).astype(int), ((x + RADIUS) // CELL).astype(int)]
     near = np.hypot(x - landmark[0], y - landmark[1])
     for a, b, way in lifts:
         off = np.abs((np.degrees(np.arctan2(y - b, x - a)) - way + 180) % 360 - 180)
         near = np.minimum(near, np.where(off < 50, np.hypot(x - a, y - b), 1e9))
-    order = np.argsort(near // 150, kind="stable")
-    taken, out = {}, []
-    for i in order:
-        deep = min(1.0, inside[cells[i][0], cells[i][1]] / 60)  # 0 at the edge of a field, 1 in its middle
-        close = near[i] < 600
-        apart = (29.0 if close else 50.0) * (1.35 - 0.35 * deep)
-        size = (1.0 if close else 1.35) * (0.65 + 0.35 * deep) * float(random.uniform(0.85, 1.12))
-        key = (int(x[i] // 70), int(y[i] // 70))
-        others = (p for dx in (-1, 0, 1) for dy in (-1, 0, 1) for p in taken.get((key[0] + dx, key[1] + dy), ()))
-        if any((x[i] - a) ** 2 + (y[i] - b) ** 2 < apart**2 for a, b in others):
-            continue
-        if any(max(abs(x[i] - a), abs(y[i] - b)) < 125 for a, b, _ in lifts):
-            continue
-        taken.setdefault(key, []).append((x[i], y[i]))
-        out.append((float(x[i]), float(y[i]), float(random.uniform(0, 6.28)), size, int(random.integers(3))))
-        if len(out) == most:
-            break
+    free = (deepness > 12) & ((near < 600) | (i % 2 == 0))
+    for a, b, *_ in sites:
+        free &= np.hypot(x - a, y - b) > 320
+    for a, b, _ in lifts:
+        free &= np.maximum(np.abs(x - a), np.abs(y - b)) >= 125
+    out = []
+    for n in np.flatnonzero(free)[np.argsort(near[free] // 150, kind="stable")][:most]:
+        deep = min(1.0, deepness[n] / 60)
+        size = (1.0 if near[n] < 600 else 1.3) * (0.7 + 0.3 * deep) * float(random.uniform(0.9, 1.08))
+        out.append(
+            (float(x[n]), float(y[n]), turned + float(random.uniform(-0.04, 0.04)), size, int(random.integers(3)))
+        )
     return out

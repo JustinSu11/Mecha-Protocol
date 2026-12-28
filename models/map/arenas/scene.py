@@ -3,7 +3,7 @@ The ground is the one that Roblox builds: its colors, its pictures in the folder
 Views: air, hero, lifts (or lift3-17 for two of the 32), loading, play, scale. `find` lists camera candidates for hero and play without rendering."""
 
 import folders
-import sys, os, re, copy, math, json, fcntl, time, importlib, importlib.util, multiprocessing, warnings
+import sys, os, re, copy, math, json, time, importlib, importlib.util, multiprocessing, warnings
 
 warnings.simplefilter("ignore")
 import numpy as np, bpy
@@ -540,8 +540,12 @@ def terrain(eyes):
     cut = (cut > 40) & seen & (np.hypot(middle, middle[:, None]) < 3090)
     print(f"{MAP}: {cut.sum()} pieces of cliff", flush=True)
     first = 0
-    with multiprocessing.get_context("fork").Pool(3) as pool:
-        made = pool.map(cliff, [(r * wide, c * wide) for r, c in np.argwhere(cut)])
+    corners = [(r * wide, c * wide) for r, c in np.argwhere(cut)]
+    if "fork" in multiprocessing.get_all_start_methods():
+        with multiprocessing.get_context("fork").Pool(3) as pool:
+            made = pool.map(cliff, corners)
+    else:  # Windows
+        made = [cliff(corner) for corner in corners]
     corners, triangles = [], []
     for points, faces in made:
         corners.append(points / W.GROW - (R, R, 0))
@@ -1646,8 +1650,11 @@ def set_haze(far):
 
 
 def main():
-    lock = open(folders.OUT / f".lock{sum(map(ord, MAP)) % 2}", "w")
-    fcntl.flock(lock, fcntl.LOCK_EX)
+    if os.name == "posix":  # two at a time, or the memory runs out
+        import fcntl
+
+        lock = open(folders.OUT / f".lock{sum(map(ord, MAP)) % 2}", "w")
+        fcntl.flock(lock, fcntl.LOCK_EX)
     t0 = time.time()
     # Blender updates the whole scene after each step of a mech, which takes minutes once the ground is there.
     for paint in (PAINTS[MAP], *OTHERS):
