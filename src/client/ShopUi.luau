@@ -811,6 +811,12 @@ function ShopUi.dealTag(label: TextLabel)
 	label.TextColor3 = ShopUi.colors.sellInk
 end
 
+-- The same deal as a flat green tag, for a card too low for the ribbon.
+function ShopUi.flatDealTag(label: TextLabel)
+	ShopUi.countTag(label)
+	ShopUi.dealPlate(label)
+end
+
 -- A plain plate in the green that sells, for the words of a deal, and a white one for words that sell nothing.
 function ShopUi.dealPlate(label: TextLabel)
 	label.BackgroundColor3, label.TextColor3 = ShopUi.colors.sell, ShopUi.colors.sellInk

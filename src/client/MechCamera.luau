@@ -28,8 +28,13 @@ local HOME_WAIT = 6
 -- How much room the camera keeps to a wall. A sphere cast misses what the sphere touches where it starts, so it stops
 -- SPARE before the wall, or the next one from there would go right through it.
 local WALL_GAP, SPARE = 4, 0.5
+-- A clear line can come back a hair shorter than it was asked for, because a Vector3 rounds its numbers. A wall always takes
+-- off at least SPARE.
+local ROUNDING = 0.1
 -- Roblox throws an error for a sphere cast of more than 1,024 studs.
 local LONGEST_CAST = 1000
+-- How close to the player's zoom a smooth way there ends, in studs.
+local GLIDE_END = 0.5
 -- How many seconds ahead it looks for walls.
 local LOOK_AHEAD = { 0.15, 0.3, 0.45, 0.6 }
 
@@ -148,6 +153,8 @@ local function guard()
 	local subject: BasePart? = nil
 	-- How far out the player zoomed, and how far out the camera was in the last frame.
 	local wanted, length = 0, 0
+	-- Whether the zoom was held and is still on its way to where the player has it now.
+	local gliding = false
 	-- How far out it may go. That is less than the player zoomed when the roof is away, because the view would leave the
 	-- hangar over its walls.
 	local reach = 0
@@ -216,6 +223,7 @@ local function guard()
 		if isNew then
 			-- The first frame starts as high as there is room.
 			subject, wanted, length, lift, top = root, distance, distance, math.huge, reaches
+			gliding = false
 		end
 		top = CameraBoom.settle(top, reaches, step)
 		-- Right after it starts to follow a mech, the camera can still be far away.
@@ -235,7 +243,7 @@ local function guard()
 		local over = clearLength(middle, rise, params)
 		local lifts: { CameraBoom.Ahead } = {}
 		-- Roblox checks for walls from the mech's middle, so that line decides whether its camera can have snapped in.
-		local blocked = clearLength(middle, way * wanted, params) < wanted
+		local blocked = clearLength(middle, way * wanted, params) < wanted - ROUNDING
 		-- Where the mech will be soon, as far as it can drive before it reaches a wall itself.
 		local velocity = root.AssemblyLinearVelocity
 		local speed = velocity.Magnitude
@@ -246,7 +254,7 @@ local function guard()
 				local later = middle + velocity.Unit * math.min(speed * time, road)
 				local room = clearLength(later, rise, params)
 				local free = clearLength(later + Vector3.yAxis * math.min(room, lift), line, params)
-				blocked = blocked or free < reach
+				blocked = blocked or free < reach - ROUNDING
 				table.insert(lifts, { time = time, clear = room })
 				table.insert(ahead, { time = time, clear = free })
 			end
@@ -254,11 +262,21 @@ local function guard()
 		lift = CameraBoom.next(lift, rise.Y, over, lifts, step)
 		local pivot = middle + Vector3.yAxis * lift
 		local clear = clearLength(pivot, line, params)
-		blocked = blocked or clear < reach
+		blocked = blocked or clear < reach - ROUNDING
 		-- On a lift, the ground closes again below the camera and Roblox's camera snaps in, though the shaft is clear.
 		local held = blocked or next(LiftView.ground) ~= nil
-		wanted = math.min(CameraBoom.zoom(wanted, distance, nearest, held), farthest)
-		length = CameraBoom.next(length, math.min(reach, wanted), clear, ahead, step)
+		local zoom = math.min(CameraBoom.zoom(wanted, distance, nearest, held), farthest)
+		-- A player can zoom in while it is held. Afterwards the camera goes there smoothly instead of in one jump, and
+		-- straight from where it is.
+		gliding = held or (gliding and wanted - zoom > GLIDE_END)
+		if gliding and zoom < wanted then
+			wanted = CameraBoom.settle(wanted, zoom, step)
+			length = math.min(length, CameraBoom.settle(length, zoom, step))
+			length = CameraBoom.next(length, math.min(reach, math.max(length, zoom)), clear, ahead, step)
+		else
+			wanted = zoom
+			length = CameraBoom.next(length, math.min(reach, wanted), clear, ahead, step)
+		end
 		camera.CFrame += pivot + way * length - camera.CFrame.Position
 		last, shown = camera.CFrame, camera.CFrame
 	end)

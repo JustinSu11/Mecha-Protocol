@@ -57,4 +57,10 @@ function OfferFit.isRibbonBelow(card: number, ribbon: number): boolean
 	return card < RIBBONS * ribbon
 end
 
+-- Whether a ribbon below the name ends above the price. `room` is how high the picture is from there down. On a Galaxy A06
+-- that was turned on its side, the ribbon reached the price of a card of 64 by 90.
+function OfferFit.hasRibbonRoom(room: number, ribbon: number): boolean
+	return room >= ribbon
+end
+
 return OfferFit

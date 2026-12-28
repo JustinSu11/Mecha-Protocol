@@ -132,4 +132,65 @@ for _, try in { { 12, false }, { 40, false }, { 0, false }, { 12, true }, { 0, t
 		end
 	end
 end
-print("ok: the camera stays below a low roof")
+
+-- The view never jumps when what held the zoom is gone. Danny's agent fed these distances on 2026-12-27: the player
+-- zoomed in behind a wall, and once it was clear the camera moved 55.5 studs in one frame and dropped 30.6 in the next.
+-- 10 studs a frame at 60 frames a second is the most that tests/cameraBoom.luau lets pass for scrap.
+ROOF = 100000
+local function look(zoom: number, tilt: number): any
+	clock += 1 / 60
+	camera.CFrame = CFrame.fromOrientation(-tilt, 0, 0) * CFrame.new(0, 0, zoom)
+	frame(1 / 60)
+	return camera.CFrame.Position
+end
+for _, degrees in { 0, 12 } do
+	local tilt = math.rad(degrees)
+	hasWall = false
+	for _ = 1, 600 do
+		look(320, tilt)
+	end
+	hasWall = true
+	local at: any
+	for _ = 1, 120 do
+		at = look(140, tilt)
+	end
+	hasWall = false
+	local start = at
+	for count = 1, 180 do
+		local now = look(140, tilt)
+		local moved = (now - at).Magnitude
+		assert(moved < 10, `The view jumped {moved} studs in frame {count} after the wall, {degrees} degrees down`)
+		assert(now.Z <= start.Z + 1, `The view swung out to {now.Z} before it came in`)
+		at = now
+	end
+	-- It ends where a player who zoomed in without a wall is.
+	for _ = 1, 600 do
+		look(140, tilt)
+	end
+	local there = look(140, tilt)
+	assert((at - there).Magnitude < 2, `After 3 seconds the camera is still {(at - there).Magnitude} studs off`)
+	assert(math.abs(there.Z - 140 * math.cos(tilt)) < 1, `The zoom ends at {there.Z} and not at 140`)
+end
+-- The ground over a lift closes while Roblox's camera is snapped in for a frame.
+do
+	for _ = 1, 600 do
+		look(200, 0)
+	end
+	local ground = modules.LiftView.ground
+	ground[root] = true
+	local at = look(200, 0)
+	for count, zoom in { 113.6, 1.1, 79, 1.1, 200, 200 } do
+		if count == 4 then
+			ground[root] = nil
+		end
+		local now = look(zoom, 0)
+		assert((now - at).Magnitude < 10, `The view jumped {(now - at).Magnitude} studs at the end of the lift`)
+		at = now
+	end
+end
+-- Zooming in with nothing in the way is never delayed.
+for _ = 1, 600 do
+	look(320, 0)
+end
+assert(math.abs(look(200, 0).Z - 200) < 0.1, "Zooming in lags behind the player")
+print("ok: the camera stays below a low roof, and doesn't jump when a wall clears")
