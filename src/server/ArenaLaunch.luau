@@ -390,25 +390,34 @@ function Launch.launch(yard: Model, squads: { Squad }, sweep: () -> ())
 				tallest = math.max(tallest, passenger.model:GetExtentsSize().Y)
 			end
 			trip.walls = BlastWalls.build(lifts[index].model, places[index], lifts[index].half, tallest)
+			for _, rider in squads[index].riders do
+				if rider.player then
+					Lifts.keep(lifts[index], rider.player)
+				end
+			end
 		end
 		if not isInYard then
 			for index, trip in trips do
 				dig(index, trip)
 			end
 		end
-		-- How many players' devices still load the ground around their lift.
+		-- How many times players' devices still load the ground around their lift.
 		local loading = 0
-		for index, trip in trips do
-			for j, passenger in trip.passengers do
-				passenger.root.Anchored = true
-				local player = squads[index].riders[j].player
-				if player and workspace.StreamingEnabled then
+		local function load(index: number)
+			for _, rider in squads[index].riders do
+				if rider.player and workspace.StreamingEnabled then
 					loading += 1
-					streamAround(player, places[index].Position, function()
+					streamAround(rider.player, places[index].Position, function()
 						loading -= 1
 					end)
 				end
 			end
+		end
+		for index, trip in trips do
+			for _, passenger in trip.passengers do
+				passenger.root.Anchored = true
+			end
+			load(index)
 		end
 		if isInYard then
 			-- Justin chose this on 2026-12-24: nothing opens in the hangar. The players get a loading screen, and when it goes
@@ -432,6 +441,8 @@ function Launch.launch(yard: Model, squads: { Squad }, sweep: () -> ())
 						passenger.model.Parent = mechs
 					end
 				end
+				-- Once more, because a device can drop what it loaded before its mech was there.
+				load(index)
 				waited += task.wait(ARRIVE / #trips)
 			end
 			while waited < LOAD_LEAST or (loading > 0 and waited < LOAD_MOST) do
@@ -566,15 +577,17 @@ function Launch.join(yard: Model, riders: { Rider }, others: { Model }, show: (s
 		end
 		show("Loading")
 		local loading = 0
-		for _, rider in riders do
-			local player = rider.player
-			if player and workspace.StreamingEnabled then
-				loading += 1
-				streamAround(player, home(platform).Position, function()
-					loading -= 1
-				end)
+		local function load()
+			for _, rider in riders do
+				if rider.player and workspace.StreamingEnabled then
+					loading += 1
+					streamAround(rider.player, home(platform).Position, function()
+						loading -= 1
+					end)
+				end
 			end
 		end
+		load()
 		task.wait(COVER)
 		if resets ~= mine then
 			return
@@ -592,6 +605,12 @@ function Launch.join(yard: Model, riders: { Rider }, others: { Model }, show: (s
 				passenger.model.Parent = mechs
 			end
 		end
+		for _, rider in riders do
+			if rider.player then
+				Lifts.keep(lift, rider.player)
+			end
+		end
+		load()
 		local waited = 0
 		while waited < LOAD_LEAST or (loading > 0 and waited < LOAD_MOST) do
 			waited += task.wait()

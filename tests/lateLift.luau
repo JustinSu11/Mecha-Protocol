@@ -171,6 +171,9 @@ local function open(): any
 		remove = function(lift)
 			lift.hole = nil
 		end,
+		keep = function(lift, player)
+			lift.keeper = player
+		end,
 	}
 	modules.ReadyCheck = load("ReadyCheck")
 	modules.SpawnPlan = load("SpawnPlan")
@@ -429,8 +432,10 @@ end
 -- A device that never loads the ground doesn't hold the squad for more than 8 seconds.
 do
 	local world = open()
+	local asked = 0
 	local slow = {
 		RequestStreamAroundAsync = function()
+			asked += 1
 			coroutine.yield()
 		end,
 	}
@@ -441,6 +446,13 @@ do
 	end
 	local waited = world.now - began
 	assert(waited >= 8 and waited <= 10, `Waited {waited} seconds`)
+	-- Once before the mech moves and once when it is there. And the lift comes whatever the device leaves out.
+	assert(asked == 2, `The arena was asked for {asked} times`)
+	local isKept = false
+	for _, lift in world.lifts do
+		isKept = isKept or lift.keeper == slow
+	end
+	assert(isKept, "The device of a late player can leave out the lift under them")
 	world.finish(job)
 end
 

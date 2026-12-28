@@ -201,6 +201,7 @@ modules.Lifts = {
 	end,
 	remove = noop,
 	place = noop,
+	keep = noop,
 }
 modules.BotSquads = setmetatable({
 	list = function()

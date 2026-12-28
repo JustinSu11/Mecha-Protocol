@@ -252,8 +252,7 @@ loseMech()
 assert(spots == once, "One wreck moves the player's world twice")
 
 -- A match that starts during a test drive swaps their mech and seats them in the new one at once. Roblox tells that the old
--- one is gone only after that, and the world then loaded around the hangar while the mech was in the arena. Danny hung over an
--- empty lift shaft like that on 2026-12-28.
+-- one is gone only after that, and the world then loaded around the hangar while the mech was in the arena.
 humanoid.Health = 100
 Docks.dock(player)
 assert(Docks.board(player), "The player didn't get into the mech for the test drive")

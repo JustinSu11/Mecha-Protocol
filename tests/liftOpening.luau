@@ -20,6 +20,20 @@ roblox.implementMethod("Model", "PivotTo", function(model: any, to: any)
 	pivots[model] = to
 end)
 
+-- The players on whose devices a model stays, however far away it is.
+local keepers: { [any]: { any } } = {}
+roblox.implementMethod("Model", "AddPersistentPlayer", function(model: any, player: any)
+	assert(model.ModelStreamingMode == roblox.Enum.ModelStreamingMode.PersistentPerPlayer, "Roblox ignores this player")
+	keepers[model] = keepers[model] or {}
+	table.insert(keepers[model], player)
+end)
+roblox.implementMethod("Model", "GetPersistentPlayers", function(model: any)
+	return table.clone(keepers[model] or {})
+end)
+roblox.implementMethod("Model", "RemovePersistentPlayer", function(model: any, player: any)
+	table.remove(keepers[model], table.find(keepers[model], player))
+end)
+
 type Hole = { frame: any, size: any }
 local holes: { Hole } = {}
 local kept: any = nil
@@ -184,7 +198,13 @@ for _, hole in holes do
 	end
 end
 
+-- Two riders have it on their devices until it goes, or they would keep every lift they ever rode on.
+local rider, other = roblox.Instance.new("Player"), roblox.Instance.new("Player")
+Lifts.keep(lifts[1], rider)
+Lifts.keep(lifts[1], other)
+assert(#lifts[1].model:GetPersistentPlayers() == 2, "A rider's device can leave out the lift")
 Lifts.remove(lifts[1])
+assert(#lifts[1].model:GetPersistentPlayers() == 0, "A lift that is gone stays with its riders")
 assert(inOpening.Parent == dressing and overEdge.Parent == dressing, "The scrap doesn't come back when the lift goes")
 assert(itsFrame:GetPivot() == besideLift, "The frame doesn't go back to its place when the lift goes")
 assert(rock:GetPivot() == site, "A lift takes a rock along")

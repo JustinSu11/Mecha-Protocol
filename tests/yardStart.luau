@@ -138,6 +138,8 @@ local function world(count: number, needed: number?)
 		cantBoard = {},
 		slow = {},
 		asked = {},
+		-- Whether that player's mech was there already when it was asked for the last time.
+		askedThere = {},
 		placed = 0,
 		ready = 0,
 		boards = 0,
@@ -262,10 +264,14 @@ local function world(count: number, needed: number?)
 			return lifts
 		end,
 		remove = function(lift)
+			lift.keepers = {}
 			if lift.hole then
 				lift.hole = nil
 				made.placed -= 1
 			end
+		end,
+		keep = function(lift, player)
+			lift.keepers[player] = true
 		end,
 		place = function(_, lift, site)
 			made.placed += 1
@@ -405,6 +411,9 @@ local function world(count: number, needed: number?)
 			-- This player's device takes `made.slow[index]` seconds to load a place, and Roblox gives up after `most`.
 			RequestStreamAroundAsync = function(_, at, most)
 				made.asked[index] = at
+				local own = mechs[players[index]]
+				local away = if own then own.frame.Position - at else Vector3.one * math.huge
+				made.askedThere[index] = math.max(math.abs(away.X), math.abs(away.Z)) < 180
 				for _ = FRAME, math.min(made.slow[index] or 0, most), FRAME do
 					coroutine.yield()
 				end
@@ -765,6 +774,12 @@ for index, mech in riders do
 		(w.asked[index + (if index > 2 then 1 else 0)] - lift.CFrame.Position).Magnitude < 1,
 		"The wrong place loads"
 	)
+end
+-- On 2026-12-28 Danny hung over the open shaft for whole matches: his device had the hole, but not the platform.
+for index, player in { 1, 2, 4, 5 } do
+	local lift = w.lifts[if index > 3 then 3 else index]
+	assert(lift.keepers[w.players[player]], `The device of player {player} can leave out the lift under them`)
+	assert(w.askedThere[player], `The arena doesn't load again once the mech of player {player} is there`)
 end
 for index, bot in w.bots do
 	standsOn(bot, w.lifts[3 + index].platform, `Bot {index}`)
