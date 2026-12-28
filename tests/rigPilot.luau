@@ -251,6 +251,28 @@ local once = spots
 loseMech()
 assert(spots == once, "One wreck moves the player's world twice")
 
+-- A match that starts during a test drive swaps their mech and seats them in the new one at once. Roblox tells that the old
+-- one is gone only after that, and the world then loaded around the hangar while the mech was in the arena. Danny hung over an
+-- empty lift shaft like that on 2026-12-28.
+humanoid.Health = 100
+Docks.dock(player)
+assert(Docks.board(player), "The player didn't get into the mech for the test drive")
+local tellOldIsGone = left[#left]
+Docks.dock(player)
+assert(Docks.board(player), "The player didn't get into the mech for the match")
+isInWorld = false
+tellOldIsGone()
+isInWorld = true
+assert(
+	player.ReplicationFocus == root,
+	"The world loads around the mech of the test drive, not around the one in the match"
+)
+assert(humanoid.Health == 100, "The pilot died with the mech of the test drive")
+-- The start of the fight hands them their mech once more, which puts the world around it whatever happened before.
+player.ReplicationFocus = nil
+Docks.handOver(player, Docks.piloted(player))
+assert(player.ReplicationFocus == root, "The fight starts with the world loading around another place")
+
 -- Someone who quits takes their mech along. That is no death.
 humanoid.Health = 100
 wake({

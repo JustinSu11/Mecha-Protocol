@@ -176,9 +176,12 @@ local function stand(player: Player, bay: Bay, instead: BuildRules.Build?)
 	-- Roblox takes the blocks of a mech away when it falls out of the world. No hit did that, but the mech is just as
 	-- lost, and its pilot would stay plugged in to nothing.
 	-- It comes twice for a mech that explodes: for the mech and for this block.
+	-- Roblox tells it a moment late. After a test drive the player can be in their next mech by then, and the world would load
+	-- around this one, in the hangar, for the whole match: no lift under them, and nobody else in sight.
 	local isLost = false
 	root.AncestryChanged:Connect(function()
-		if bays[player] == bay and bay.piloting and not isLost and not root:IsDescendantOf(workspace) then
+		local isTheirs = bays[player] == bay and bay.piloting and bay.mech == mech
+		if isTheirs and not isLost and not root:IsDescendantOf(workspace) then
 			isLost = true
 			-- They look at the wreck until they wake up, and their dock loads meanwhile.
 			WreckSpot.hold(player, root.Position)
@@ -290,6 +293,8 @@ function Docks.handOver(player: Player, mech: Model)
 	-- Otherwise it turns back to the way it faced before.
 	face.CFrame = root.CFrame.Rotation
 	root:SetNetworkOwner(player)
+	-- The world loads around the mech, and not around where the player was before.
+	player.ReplicationFocus = root
 	MoveGuard.watch(mech)
 end
 
@@ -332,7 +337,6 @@ function Docks.board(player: Player): boolean
 	if player.Character then
 		Docks.setInRig(player.Character, true)
 	end
-	player.ReplicationFocus = root
 	Docks.handOver(player, mech)
 	mech:SetAttribute("Piloted", true)
 	return true
