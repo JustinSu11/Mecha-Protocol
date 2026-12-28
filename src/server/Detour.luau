@@ -23,6 +23,8 @@ export type Detour = {
 
 -- How far ahead a bot looks for something in its way, and the room it wants on each side, in studs.
 local LOOK, ROOM = 200, 5
+-- Roblox throws an error for a shape cast of more than 1,024 studs, and then none of the bots move.
+local LONGEST_CAST = 1000
 -- It never backs out farther than this many studs in one go. A bot once backed 2,000 studs along the edge of the arena.
 -- Where it comes to a stop counts, and that takes a mech about this many seconds.
 local MOST, STOPS_IN = 300, 0.4
@@ -62,7 +64,8 @@ function Detour.isClear(
 	local tall = math.max(height - MechDrive.STEP - 1, 1)
 	local size = Vector3.new(mech:GetExtentsSize().X + ROOM * 2, tall, 1)
 	local from = CFrame.lookAlong(root.Position - Vector3.yAxis * tall / 2, toward)
-	return workspace:Blockcast(from, size, toward * math.min(distance, LOOK + (further or 0)), params) == nil
+	local reach = math.min(distance, LOOK + (further or 0), LONGEST_CAST)
+	return workspace:Blockcast(from, size, toward * reach, params) == nil
 end
 
 -- `side` is 1 or -1, for the two ways around. `failed` is the try before, if that one gave up.
