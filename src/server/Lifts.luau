@@ -110,8 +110,6 @@ function Lifts.take(yard: Model): { Lift }
 			fillHole(ground, frame, half)
 		end
 		model.Parent = nil
-		-- See `keep`.
-		model.ModelStreamingMode = Enum.ModelStreamingMode.PersistentPerPlayer
 		table.insert(lifts, {
 			model = model,
 			platform = platform,
@@ -215,18 +213,7 @@ function Lifts.place(yard: Model, lift: Lift, site: CFrame)
 	lift.model.Parent = points
 end
 
--- Keeps a lift on a rider's device until it goes. The arena is 16,200 studs from the hangar, and after such a jump Roblox can
--- leave out what is there for good. Danny hung over the open shaft for whole matches on 2026-12-28, without a platform.
-function Lifts.keep(lift: Lift, rider: Player)
-	lift.model:AddPersistentPlayer(rider)
-end
-
 function Lifts.remove(lift: Lift)
-	for _, rider in lift.model:GetPersistentPlayers() do
-		if rider:IsA("Player") then
-			lift.model:RemovePersistentPlayer(rider)
-		end
-	end
 	lift.model.Parent = nil
 	local hole = lift.hole
 	if hole then
