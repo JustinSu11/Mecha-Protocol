@@ -2,6 +2,8 @@
 
 Everything that builds the seven maps after The Mechyard. The first arena's own scripts lie one folder up, and these use its wrecks, its small things, its cover rocks, its stadium and its export. What the maps are for and which rules they follow is in [the design doc](../../../docs/DESIGN.md#the-maps).
 
+How a round of changes goes, with the pictures in Roblox and the critic, is in [the workflow](../../../docs/maps/arena-workflow.md).
+
 Results go into `build/arenas/<map>/`, or into the folder in `ARENAS_OUT`. Each step reads what the one before it wrote. It needs Python with `bpy`, `numpy`, `scipy`, `numba`, `scikit-image`, `pillow` and `zstandard`.
 
 | Step | Command | What it does | Time |
@@ -20,6 +22,8 @@ Results go into `build/arenas/<map>/`, or into the folder in `ARENAS_OUT`. Each 
 Steps 8 and 9 need the pictures of the wrecks and the stadium in the folder `tex` beside the maps: `python3 ../wreck_textures.py <tex>`, `python3 ../stadium_textures.py <tex>/crowd.png`, and for step 9 a picture of any arena as `screen.png`. Step 8 also needs those of the ground and the lifts in the folder `pictures`: `python3 ../ground_textures.py <pictures>` and `python3 ../lift_plate.py <pictures>/LiftPlate.png`.
 
 The same script always gives the same map.
+
+**Dry Dock as it is in the game** has a newer look on top of these steps: real sand and rock textures, and rocks of its own. The scripts for that, for the upload and for its place file are in [tmp-dry-dock](https://github.com/JustinSu11/Mecha-Protocol/blob/bd6dc91f/tmp-dry-dock) on the branch `maps/dry-dock-8`, together with the tools in `tmp-map-look` that they use. They move here when the next map uses them, too. Until then, don't delete that branch.
 
 ## A new map
 

@@ -121,7 +121,71 @@ def carpets(name):
                 ],
             )
         )
-    return made + (lavender() if name == "fairground" else [])
+    return made + (lavender() if name == "fairground" else chalk_flowers() if name == "watch_hill" else [])
+
+
+def chalk_flowers():
+    """Three patches of long grass in flower for the meadows of Watch Hill, about as wide as the lavender: poppies, ox-eye
+    daisies and yellow flowers as on the South Downs, each patch mostly of one kind, dense in clumps and ragged at the edge.
+    A head is a shallow cup, 4 to 6 game studs over the ground."""
+    made = []
+    reds, whites, yellows = "#d8432c", "#f2ecdc", "#efc52f"
+    for k, color in enumerate((reds, whites, yellows)):
+        pick = random.Random(970 + k)
+        small = 1 / MEADOW_GROWN
+        blades, heads, hearts = bmesh.new(), bmesh.new(), bmesh.new()
+        clumps = []
+        while len(clumps) < 9:
+            far, way = 20 * pick.random() ** 0.65, pick.uniform(0, math.tau)
+            x, y = far * math.cos(way), far * math.sin(way) * 0.75
+            if all((x - a) ** 2 + (y - b) ** 2 > 30 for a, b in clumps):
+                clumps.append((x, y))
+        for x, y in clumps:
+            for _ in range(16):
+                ox, oy = pick.gauss(0, 1.5), pick.gauss(0, 1.5)
+                tip = (x + ox * 1.7, y + oy * 1.7, pick.uniform(0.9, 2.1))
+                needle(blades, (x + ox, y + oy, -2.0), tip, 0.3)
+            for _ in range(11):
+                ox, oy = pick.gauss(0, 2.2), pick.gauss(0, 2.2)
+                top = Vector((x + ox, y + oy, pick.uniform(1.5, 2.4)))
+                needle(blades, (top.x, top.y, -2.0), (top.x, top.y, top.z), 0.14)
+                wide, turned = pick.uniform(0.6, 1.0), pick.uniform(0, math.tau)
+                under = heads.verts.new(top + Vector((0, 0, -0.25)))
+                ring = [
+                    heads.verts.new(
+                        top
+                        + Vector((math.cos(turned + i * math.tau / 6), math.sin(turned + i * math.tau / 6), 0))
+                        * wide
+                        * (1.0 if i % 2 else 0.72)
+                        + Vector((0, 0, pick.uniform(0.0, 0.3)))
+                    )
+                    for i in range(6)
+                ]
+                middle = heads.verts.new(top + Vector((0, 0, 0.12)))
+                for i in range(6):
+                    heads.faces.new((ring[(i + 1) % 6], ring[i], under))
+                    heads.faces.new((ring[i], ring[(i + 1) % 6], middle))
+                button = [
+                    hearts.verts.new(top + Vector((math.cos(a) * wide * 0.3, math.sin(a) * wide * 0.3, 0.14)))
+                    for a in (0, 2.09, 4.19)
+                ]
+                tip = hearts.verts.new(top + Vector((0, 0, 0.42)))
+                for i in range(3):
+                    hearts.faces.new((button[i], button[(i + 1) % 3], tip))
+        for ball in (blades, heads, hearts):
+            bmesh.ops.scale(ball, verts=ball.verts, vec=(small, small, small))
+        title = f"Meadow{4 + k}"
+        made.append(
+            (
+                title,
+                [
+                    (rocks.finished(f"{title}_grass", blades), "Fabric", "#63a032"),
+                    (rocks.finished(f"{title}_petals", heads), "Fabric", color),
+                    (rocks.finished(f"{title}_hearts", hearts), "Fabric", "#c9961f" if k == 1 else "#4a3a22"),
+                ],
+            )
+        )
+    return made
 
 
 def needle(ball, foot, top, wide):
@@ -159,49 +223,74 @@ def head(ball, pick, foot, long, wide, bend):
 MEADOW_GROWN = 2.6
 
 
+def bush(ball, pick, x, y, wide, long, high):
+    """A low dome of leaves with a lumpy top. Its skirt goes deep, so it neither floats nor drowns where the ground rolls."""
+    turned = pick.uniform(0, math.tau)
+    rings = []
+    for far, z in ((0.85, -2.5), (1.0, high * 0.45), (0.62, high * 0.85)):
+        ring = []
+        for i in range(7):
+            a = math.tau * i / 7
+            lump = pick.uniform(0.82, 1.18)
+            u, v = math.cos(a) * wide * far * lump, math.sin(a) * long * far * lump
+            at = (x + u * math.cos(turned) - v * math.sin(turned), y + u * math.sin(turned) + v * math.cos(turned))
+            ring.append(ball.verts.new((*at, z * pick.uniform(0.88, 1.12))))
+        rings.append(ring)
+    top = ball.verts.new((x, y, high))
+    for low, up in zip(rings, rings[1:]):
+        for i in range(7):
+            ball.faces.new((low[i], low[(i + 1) % 7], up[(i + 1) % 7], up[i]))
+    for i in range(7):
+        ball.faces.new((rings[-1][i], rings[-1][(i + 1) % 7], top))
+
+
 def lavender():
-    """Three patches of lavender in flower, about 40 studs of the plan wide (100 in the game): clumps of thin stalks with a
-    slim head on each and fine gray-green leaves at their foot, 4 to 10 game studs high, dense in the middle and ragged at
-    the edge. The stalks go deep, so that no head floats where the ground dips. pieces.py gives a name that starts with
-    Meadow to the meadows around the camera too (GroundCover.luau)."""
+    """Three patches of lavender in flower, about 40 studs of the plan long (100 in the game), as in the fields of Valensole:
+    three planted rows of low gray-green cushions with many thin stems, 6 to 10 studs high in the game. Laid end to end
+    (lavender.py) they make long rows. pieces.py gives a name that starts with Meadow to the meadows around the camera too
+    (GroundCover.luau)."""
     made = []
     for k in range(3):
         pick = random.Random(940 + k)
         small = 1 / MEADOW_GROWN
         leaves, dark, pale = bmesh.new(), bmesh.new(), bmesh.new()
-        spots = []
-        while len(spots) < 18:
-            far, way = 21 * pick.random() ** 0.7, pick.uniform(0, math.tau)
-            x, y = far * math.cos(way), far * math.sin(way) * 0.8
-            if all((x - a) ** 2 + (y - b) ** 2 > 14 for a, b in spots):
-                spots.append((x, y))
-        for number, (x, y) in enumerate(spots):
-            edge = math.hypot(x, y) / 21
-            size = pick.uniform(0.7, 1.4) * (1.1 - 0.35 * edge)
-            flower = dark if number % 3 else pale
-            for i in range(12):
-                way, out = i * 2.4 + pick.uniform(-0.3, 0.3), math.sqrt((i + 0.5) / 12)
-                ox, oy = math.cos(way) * out, math.sin(way) * out
-                high = size * (3.3 - 0.9 * out**2) * pick.uniform(0.82, 1.15)
-                top = (x + ox * 1.8 * size, y + oy * 1.8 * size, high)
-                needle(leaves, (x + ox * 0.4, y + oy * 0.4, -2.0), top, 0.13)
-                neck = (top[0], top[1], top[2] - 0.15)
-                head(flower, pick, neck, size * pick.uniform(1.2, 1.7), 0.42 * size, (ox * 0.45, oy * 0.45))
-            for i in range(8):
-                way = i * math.tau / 8 + pick.uniform(-0.3, 0.3)
-                far = size * pick.uniform(1.0, 2.1)
-                tip = (x + math.cos(way) * far, y + math.sin(way) * far, size * pick.uniform(0.6, 1.3))
-                needle(leaves, (x, y, -0.8), tip, 0.28)
+        number = 0
+        for row in (-11.0, 0.0, 11.0):
+            for step in range(8):
+                x = -18.4 + step * 5.25 + pick.uniform(-0.8, 0.8)
+                y = row + pick.uniform(-0.6, 0.6)
+                size = pick.uniform(0.8, 1.15)
+                number += 1
+                flower = dark if number % 3 else pale
+                # From a lift a row is one violet cushion: the heads stand so close that only the foot shows leaves.
+                bush(leaves, pick, x, y, 2.7 * size, 2.1 * size, 0.8 * size)
+                bush(flower, pick, x, y, 2.4 * size, 1.8 * size, 1.9 * size)
+                for i in range(30):
+                    way, out = i * 2.4 + pick.uniform(-0.3, 0.3), math.sqrt((i + 0.5) / 30)
+                    ox, oy = math.cos(way) * out, math.sin(way) * out
+                    foot = (x + ox * 2.1 * size, y + oy * 1.6 * size, (1.3 - 0.8 * out**2) * size)
+                    up = size * pick.uniform(2.8, 3.5) * (1.05 - 0.3 * out**2)
+                    needle(flower, foot, (foot[0] + ox * 0.9 * size, foot[1] + oy * 0.8 * size, up), 0.32 * size)
+                for i in range(7):  # leaf tips that stick out of the cushion, so its outline is soft
+                    way = i * math.tau / 7 + pick.uniform(-0.3, 0.3)
+                    tip = (
+                        x + math.cos(way) * 3.6 * size,
+                        y + math.sin(way) * 2.9 * size,
+                        size * pick.uniform(0.4, 1.3),
+                    )
+                    needle(leaves, (x + math.cos(way) * 1.8, y + math.sin(way) * 1.4, -0.4), tip, 0.4)
         for ball in (leaves, dark, pale):
             bmesh.ops.scale(ball, verts=ball.verts, vec=(small, small, small))
         title = f"Meadow{4 + k}"
+        dome = rocks.finished(f"{title}_leaves", leaves)
+        dome.data.set_sharp_from_angle(angle=math.radians(65))  # soft cushions, not cut stones
         made.append(
             (
                 title,
                 [
-                    (rocks.finished(f"{title}_leaves", leaves), "Fabric", "#8b9478"),
-                    (rocks.finished(f"{title}_violet", dark), "Fabric", "#806ab4"),
-                    (rocks.finished(f"{title}_lilac", pale), "Fabric", "#a795d2"),
+                    (dome, "Fabric", "#8b9478"),
+                    (rocks.finished(f"{title}_violet", dark), "Fabric", "#8069a8"),
+                    (rocks.finished(f"{title}_lilac", pale), "Fabric", "#a28fc2"),
                 ],
             )
         )

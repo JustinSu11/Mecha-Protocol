@@ -22,13 +22,21 @@ import arena_export
 import arena_far
 import arena_places
 import camps
+import dry_wrecks
+import dry_dock_own
+import edges
 import flora
+import giants
+import lift_rocks
 import litter
 import low_gaps
+import pack
 import plants
+import rills
 import small
 import stadium
 import tracks
+import ways
 import wrecks
 from looks import GROUND, LOOKS, MEADOW, PLANTS, hexed, mixed, usual
 from props import FALLS, made
@@ -65,12 +73,17 @@ def stones(name):
     for kind, words in getattr(import_module(name), "KINDS", {}).items():
         if words is None:  # the map's second ground
             made[kind] = (kinds[arena_export.SECOND][0], code(kinds[arena_export.SECOND][1]))
-        elif kind in ("rock", "bed"):  # rock of another color than the map's, and darker beds in it
+        elif kind in ("rock", "bed") or (name, kind) == (
+            "dry_dock",
+            "top",
+        ):  # rock of another color than the map's, and darker beds in it
             made[kind] = ("Rock", hexed(words["code"], "Rock"))
         elif words.get("glow", 0) > 1:  # what shines on its own is made of Neon, which shows its color as it is
             made[kind] = ("Neon", words["code"])
         else:
-            made[kind] = ("Snow" if kind == "snow" else "Plastic", hexed(words["code"], kind.title()))
+            # Tried side by side in Roblox on 2026-12-27: ice and crystals of Glass mirror the sky, of Plastic they look like toys.
+            stuff = "Snow" if kind == "snow" else "Glass" if name in ("glacier", "crevasse") else "Plastic"
+            made[kind] = (stuff, hexed(words["code"], kind.title()))
     return made
 
 
@@ -117,8 +130,19 @@ def seat(ground, thing, x, y):
     return min(float(ground.at(*spot)) for spot in around) - 0.03 * (high - low)[2] - (low + high)[2] / 2
 
 
+def recolored(name):
+    """Gives the kinds of ground the colors that looks.py has now, so a new color doesn't need pack.py."""
+    with open(folders.run(name) + "looks.json") as file:
+        look = json.load(file)
+    look["kinds"] = pack.looks(name)["kinds"]
+    with open(folders.run(name) + "looks.json", "w") as file:
+        json.dump(look, file, indent=1)
+
+
 def main(name):
     run, look, stone = folders.run(name), usual(name), stones(name)
+    recolored(name)
+    giants.stand_in()
     bpy.ops.wm.read_factory_settings(use_empty=True)
     names = {key: make().name for key, make in wrecks.FIXED.items()}
     listed, count, kept = [], {}, {}
@@ -126,7 +150,13 @@ def main(name):
     def painted(meshes):
         unknown = {m[1] for m in meshes} - {*wrecks.PAINT, "stone", "any"}
         assert not unknown, f"no paint is called {unknown}"
-        return [{"name": m[0], "paint": m[1], "middle": wrecks.middle(m[2])} for m in meshes]
+        listed = [{"name": m[0], "paint": m[1], "middle": wrecks.middle(m[2])} for m in meshes]
+        # What lies on roofs and trucks here is snow, which in the paint of old plaster looked like sand.
+        if name == "glacier":
+            for mesh in listed:
+                if mesh["paint"] == "chalk":
+                    mesh |= {"paint": None, "material": "Snow", "color": hexed("#eef3f7", "Snow")}
+        return listed
 
     def add(about, meshes, size):
         listed.append(about)
@@ -140,7 +170,7 @@ def main(name):
         *((key, "tree", tree) for key, tree in trees(name).items()),
     ]:
         names[key] = thing.name
-        meshes = list(wrecks.pieces(thing, GROW))
+        meshes = list(wrecks.pieces(thing, GROW, join=True))
         if group == "tree":
             about = {"group": group, **wrecks.describe(thing, GROW), "material": "Wood"}
             colors = flora.tints(thing.kind)
@@ -157,14 +187,24 @@ def main(name):
                 )
             add(about, meshes, "medium")
             continue
-        # A landmark is two models in the same place: the stone, with everything that is solid, and what people built on it.
-        nature, built = [m for m in meshes if m[1] in stone], [m for m in meshes if m[1] not in stone]
+        # A landmark is two models in the same place: the stone, with everything that is solid, and what people built on it. The crust
+        # around a lake of lava is a third, because it's wider than one mesh may be and a model has at most 12.
+        shore = [m for m in meshes if m[1] == "crust"]
+        nature = [m for m in meshes if m[1] in stone and m[1] != "crust"]
+        built = [m for m in meshes if m[1] not in stone]
         about = {"group": group, **wrecks.describe(thing, GROW), "material": "Concrete"}
         about["meshes"] = [
             {"name": m[0], "middle": wrecks.middle(m[2])} | dict(zip(("material", "color"), stone[m[1]]))
             for m in nature
         ]
         add(about, nature, "large")
+        if shore:
+            about = {"group": group, "name": thing.name + "Shore", "material": "Concrete", "solid": [], "scrap": []}
+            about["meshes"] = [
+                {"name": m[0], "middle": wrecks.middle(m[2])} | dict(zip(("material", "color"), stone[m[1]]))
+                for m in shore
+            ]
+            add(about, shore, "large")
         about = {"group": group, "name": thing.name + "Camp", "material": "Metal", "solid": [], "scrap": []}
         about["meshes"] = painted(built)
         add(about, built, "large")
@@ -234,7 +274,7 @@ def main(name):
     both = []
     for path in ("fixed.json", "open.json"):  # what dress.py and open_ground.py put down
         with open(run + path) as file:
-            both.append(json.load(file))
+            both.append(giants.settled(run, json.load(file)))
     walls = np.array([thing["at"][:2] for thing in sum(both, []) if thing.get("piece", "").startswith("Face")])
     for placed in both:
         for thing in placed:
@@ -266,7 +306,12 @@ def main(name):
                 place["tint"] = flora.grove(x, y) % len(flora.tints(LOOKS[name]["trees"])) + 1
             fixed.append(place)
             if thing["piece"] == name:
-                fixed.append({**place, "piece": place["piece"] + "Camp"})
+                own_models = {m["name"] for m in listed}
+                fixed += [
+                    {**place, "piece": place["piece"] + part}
+                    for part in ("Shore", "Camp")
+                    if place["piece"] + part in own_models
+                ]
     known = (
         {m["name"] for m in listed}
         | set(names.values())
@@ -312,8 +357,8 @@ def main(name):
             separators=(",", ":"),
         )
     # The ground comes last: in the shade at the foot of all of this, it's darker.
-    with open(run + "prints.json") as file:
-        prints = json.load(file)
+    # No footprints of mechs: in every round the critics of three maps took their rows of dark spots for oil (2026-12-27). The ways
+    # with their ruts (ways.py) show where everybody walks.
 
     def box_of(box):
         x, y, z, *turn = wrecks.frame(box["frame"])
@@ -325,8 +370,15 @@ def main(name):
     stand += [{"name": rock.name, "group": "rock", "solid": []} for rock in wrecks.boulders()]
     still += [place for place in fixed if place["piece"].startswith("Boulder")]
     with open(run + "stand.json", "w") as file:
-        json.dump({**prints, "models": stand, "fixed": still}, file)
+        json.dump({"models": stand, "fixed": still}, file)
     arena_export.main(run + "land.npz", run + "studio", run + "looks.json", run + "stand.json")
+    giants.add(name)
+    dry_dock_own.add(name)
+    ways.add(name)
+    rills.add(name)
+    edges.add(name)
+    lift_rocks.add(name)
+    dry_wrecks.add(name)
     told = ", ".join(f"{k}: {a} meshes, {b} triangles" for k, (a, b) in count.items())
     print(name, len(fixed), "things,", len(blocks), "blocks in low gaps,", told)
 

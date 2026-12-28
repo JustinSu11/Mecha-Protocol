@@ -40,6 +40,7 @@ def shapes():
 def main(out, pictures):
     made = list(shapes())
     names = {name for name, *_ in made}
+    uploaded = set(json.loads((folders.HERE.parents[1] / "assets.json").read_text()))
     folder = pathlib.Path(pictures)
     folder.mkdir(parents=True, exist_ok=True)
     for map_ in LOOKS:
@@ -48,6 +49,8 @@ def main(out, pictures):
         # The plants are the first arena's, only in other colors.
         own = [model for model in listed["models"] if model["group"] != "plant"]
         needed = {mesh["name"] for model in own for mesh in model["meshes"]}
+        # What a map's own version of a place shares with the first arena's is uploaded already (dry_wrecks.py).
+        needed -= {mesh["name"] for model in own if model["group"] == "module" for mesh in model["meshes"]} & uploaded
         needed |= {f"{map_}.{far['name']}" for far in listed["far"]}
         assert needed <= names, f"nobody made {needed - names} for {map_}"
         for name, picture in (("FarWrecks", "far_wrecks"), ("FarGroundColor", "far_ground")):

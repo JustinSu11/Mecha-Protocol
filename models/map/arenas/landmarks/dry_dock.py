@@ -14,9 +14,11 @@ from small import *
 
 # Rose red rock like the cliffs of the map, as in the approved picture, in soft layers of a slightly darker rose. The salt of
 # the lost sea lies around it. Broken beds and fallen blocks as at Delicate Arch and in Arches National Park, Utah.
-KINDS = {"rock": dict(code="#f29496"), "bed": dict(code="#d67e83")}
+KINDS = {"rock": dict(code="#ffb1a0"), "bed": dict(code="#f99b8e"), "top": dict(code="#ffd1c5")}
 # The darker beds, as (height, half as thick): the same on both legs, the span and the needle. The lowest one is the foot.
-BEDS = ((-60, 90), (62, 6), (96, 3), (132, 9), (176, 4), (222, 8), (268, 5), (312, 6))
+BEDS = ((-60, 90), (56, 4), (86, 12), (142, 3), (163, 6), (228, 15), (264, 3), (318, 8))
+# Under these beds soft rock has weathered out, so the bed stands out as a ledge: (its underside, how deep the notch cuts).
+LEDGES = ((74, 5.5), (157, 3.5), (213, 6.0), (310, 4.5))
 def wavy(noise, x, y):
     """How far the beds rise or sink at a place, so none is ruler straight."""
     return (noise.rough(x / 130, y / 130, x * 0, 2) - 0.5) * 22 + (noise.rough(x / 40, y / 40, x * 0, 2) - 0.5) * 9 + x * 0.02
@@ -38,10 +40,14 @@ def arch(w):
     for middle, half in BEDS[1:]:
         out = np.maximum(out, np.clip((half - np.abs(height - middle)) / 3 + 0.5, 0, 1))
     r.d += (0.7 - out * 2.0).astype(np.float32)  # hardly a step: the layers lie inside the outline
+    for under, deep in LEDGES:  # sharp at the bed above, running out into the rock below
+        share = (under - height) / 17
+        r.d += (np.clip(1 - share, 0, 1) * (share > 0) * deep * (0.5 + r.noise.rough(r.x / 70, r.y / 70, r.z / 200, 2))).astype(np.float32)
     # No thin shelf or spike is left to stick out: the rock is shaved down and grown back.
     r.d = nd.gaussian_filter(nd.minimum_filter(nd.maximum_filter(r.d, 5), 5), 0.7)
-    r.veins(95, 0.035, 15, 0.22)  # upright cracks that wander and end
-    r.wear(((90, 7.0), (34, 4.5), (13, 1.6)))
+    r.veins(95, 0.04, 22, 0.22)  # upright cracks that wander and end
+    r.veins(44, 0.05, 6, 0.4)  # and short ones that break up the large flat faces
+    r.wear(((90, 7.0), (34, 4.5), (13, 2.4)))
     bedded(w, r)
     fallen(w)
 
@@ -71,7 +77,11 @@ def bedded(w, r, most=44000):
     bed = np.zeros(len(faces), bool)
     for middle, half in BEDS:
         bed |= np.abs(height - middle) < half
-    for kind, chosen in (("rock", ~bed), ("bed", bed)):
+    corner = flat[faces]
+    normal = np.cross(corner[:, 1] - corner[:, 0], corner[:, 2] - corner[:, 0])
+    # What looks up is pale, as the dust and the bleached crust on top of the fins at Delicate Arch.
+    top = normal[:, 2] > 0.62 * np.linalg.norm(normal, axis=1)
+    for kind, chosen in (("rock", ~bed & ~top), ("bed", bed & ~top), ("top", top)):
         used, local = np.unique(faces[chosen], return_inverse=True)
         near = cKDTree(v).query(back[used])[1]
         w.stones.setdefault(kind, []).append((back[used], local.reshape(-1, 3), dark[near], edge[near], np.zeros(len(used))))
@@ -88,7 +98,7 @@ def fallen(w):
         for n in range(16):
             way = math.tau * n / 16 + pick.uniform(-0.2, 0.2)
             far = pick.uniform(1.0, 1.45)
-            size = pick.uniform(17, 25) if n % 5 == heap else pick.uniform(6, 13)
+            size = pick.uniform(24, 36) if n % 5 == heap else pick.uniform(7, 16)
             spots.append((fx + math.cos(way) * out_x * far, fy + math.sin(way) * out_y * far, size))
         low, high = np.min(spots, 0)[:2] - 50, np.max(spots, 0)[:2] + 50
         grounds = [w.ground_at(float(x), float(y)) for x, y, _ in spots]
