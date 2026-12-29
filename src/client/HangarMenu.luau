@@ -167,6 +167,7 @@ local SHORT_NAMES: { [string]: string } = {
 	LEADERBOARD = "Leaderboard",
 	SETTINGS = "Settings",
 	MENU = "Menu",
+	FEEDBACK = "Feedback",
 	ADMIN = "Admin",
 	["LEAVE MECH (X)"] = "Leave (X)",
 }
