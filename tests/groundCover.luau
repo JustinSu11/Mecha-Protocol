@@ -189,3 +189,28 @@ do
 	assert(stony > squares * 0.2 and stony < squares * 0.5, `Most of the ground has no loose stones: {stony / squares}`)
 	assert(alike > squares * 0.7, `Stones lie in drifts, not in every other square: {alike / squares}`)
 end
+
+-- Justin on 2026-12-28: "Im having a lot of frame drops periodically and at no specific part". Patches came up in bursts. Now a
+-- frame puts up only a few, but still enough that the ground ahead of the fastest part, wings with 288 studs a second
+-- (docs/DESIGN.md), is ready at 60 frames a second. PCs show patches up to 1,200 studs away, so a mech that crosses into the next
+-- square needs a row of 15 squares.
+do
+	local rows, needed = 0, 0
+	for x = -40, 39 do
+		for z = -40, 24 do
+			rows += 1
+			for across = 0, 14 do
+				for level = -Cover.CLUMP - 2, Cover.MEADOW do
+					local cell: any = Vector3.new(x, level, z + across)
+					local patch = Cover.patch(cell)
+					local grows = if patch then Cover.fits(patch, "earth") else nil
+					if patch and (grows or Cover.isStony(cell) and (grows ~= nil or Cover.litter(patch, "earth"))) then
+						needed += 1
+					end
+				end
+			end
+		end
+	end
+	local perSecond = needed / rows * 288 / Cover.CELL
+	assert(Cover.AT_ONCE * 60 >= perSecond, `The ground ahead of a fast mech needs {perSecond} patches a second`)
+end

@@ -16,8 +16,9 @@ local GroundCover = {}
 local NEAR, PHONE_NEAR, STAYS = 1200, 650, 170
 -- The carpet of a meadow and the litter on open ground end here, and phones have none.
 local MEADOW_NEAR = 1000
--- How many squares one frame may look at. Each costs up to six rays, and one look at what stands around it.
-local LOOKS = 10
+-- How many squares one frame may look at, and for how many seconds. Each costs up to ten rays, and one look at what stands
+-- around it. How many patches one frame puts up or takes away is `Rules.AT_ONCE`.
+local LOOKS, LOOK_TIME = 10, 0.001
 -- The ground is looked for this far above and below the camera.
 local ABOVE, BELOW = 1200, 4000
 -- Steeper ground than this keeps no loose stones, as the upward part of its normal.
@@ -257,6 +258,8 @@ function GroundCover.start()
 
 	-- What was put into each square. False is a square that stays empty.
 	local known: { [Vector3]: Model | boolean } = {}
+	-- The squares whose patch is out of reach and still has to go.
+	local gone: { Vector3 } = {}
 	-- The squares within reach, the nearest first, as steps from the camera's own.
 	local steps: { Vector3 } = {}
 	local reach, next = 0, 1
@@ -313,22 +316,33 @@ function GroundCover.start()
 				end
 			end
 			table.clear(known)
+			table.clear(gone)
 		end
 		local here = Rules.cell(position)
 		if here ~= last then
 			last, next = here, 1
+			table.clear(gone)
 			for cell, model in known do
 				local reached = if cell.Y > 0 then MEADOW_NEAR else near
 				if (flat(cell) - here).Magnitude * Rules.CELL > reached + STAYS then
 					if typeof(model) == "Instance" then
-						model:Destroy()
+						table.insert(gone, cell)
+					else
+						known[cell] = nil
 					end
-					known[cell] = nil
 				end
 			end
 		end
-		local left = LOOKS
-		while left > 0 and next <= #steps do
+		for _ = 1, math.min(Rules.AT_ONCE, #gone) do
+			local cell = table.remove(gone) :: Vector3
+			local model = known[cell]
+			if typeof(model) == "Instance" then
+				model:Destroy()
+			end
+			known[cell] = nil
+		end
+		local left, builds, stop = LOOKS, Rules.AT_ONCE, os.clock() + LOOK_TIME
+		while left > 0 and builds > 0 and next <= #steps and os.clock() < stop do
 			local cell = here + steps[next]
 			next += 1
 			if known[cell] == nil then
@@ -339,6 +353,7 @@ function GroundCover.start()
 					then build(cell, position.Y, plants, stones, meadow, litter, params, places, solid)
 					else false
 				if typeof(made) == "Instance" then
+					builds -= 1
 					made.Parent = folder
 				end
 				if made ~= nil then

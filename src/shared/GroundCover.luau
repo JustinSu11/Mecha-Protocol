@@ -13,6 +13,9 @@ GroundCover.MEADOW = 4
 -- Plants stand in patches, or they look sown: where a patch of plants is, its square has this many groups more, close around
 -- the first. Their squares are counted downward, Y is -1 and -2. Phones have only the first of them.
 GroundCover.CLUMP = 2
+-- How many patches one frame puts up, and how many it takes away. Up to ten at once, each time a walking mech came into the next
+-- square, made a quarter of all frames late (measured in Studio, 2026-12-29).
+GroundCover.AT_ONCE = 2
 
 -- `at` is measured from the corner of the square. `pick` and `kind` go from 0 to 1: which piece it is, and whether it grows.
 export type Patch = {
