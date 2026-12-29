@@ -77,4 +77,9 @@ def patch(file, old, new):
 patch("client/Pilot.luau", "MechDrive.step(mech, direction, seconds, aimed,", "MechDrive.step(mech, _G.FrameLog.way(direction), seconds, _G.FrameLog.way(aimed),")
 head = "function MechHealth.mayHurt(attacker: Model, victim: Model): boolean\n"
 patch("server/MechHealth.luau", head, head + '\tif game:GetService("Players"):GetPlayerByUserId(tonumber(victim.Name) or 0) then\n\t\treturn false\n\tend\n')
+cover = out / "client/GroundCover.luau"
+text = cover.read_text()
+assert text.count("Rules.AT_ONCE") == 3 and text.count("os.clock() + LOOK_TIME") == 1
+text = text.replace("Rules.AT_ONCE", "_G.FrameLog.atOnce(Rules.AT_ONCE)").replace("os.clock() + LOOK_TIME", "os.clock() + _G.FrameLog.lookTime(LOOK_TIME)")
+cover.write_text(text)
 print(count, "places timed")

@@ -1,5 +1,5 @@
--- Times the client's scripts by module, for a test copy, and plays the test by itself: 60 seconds in the hangar, then, once
--- somebody pressed FIGHT, five runs in the match in which it walks the mech. Each run prints a table that starts with FRAMELOG.
+-- Times the client's scripts by module, for a test copy, and plays the test by itself once somebody pressed
+-- FIGHT: it walks the mech with the old and the new GroundCover in turns. Each run prints a table that starts with FRAMELOG.
 local RunService = game:GetService("RunService")
 local Stats = game:GetService("Stats")
 local FrameLog = {}
@@ -155,16 +155,22 @@ local function walk(mech: Model, middle: Vector3)
 	walks = nil
 end
 
+-- With `old`, GroundCover works as it did until 2026-12-28.
+FrameLog.old = false
+function FrameLog.atOnce(new: number): number
+	return if FrameLog.old then math.huge else new
+end
+function FrameLog.lookTime(new: number): number
+	return if FrameLog.old then 1 else new
+end
+
 local function drive()
 	local player = game:GetService("Players").LocalPlayer
-	while not player.Character or player.PlayerGui:FindFirstChild("Loading") do
+	while not player.Character do
 		task.wait(1)
 	end
 	task.wait(25)
-	measure("hangar", 40, "")
-	measure("hangar without YardScreens", 20, "YardScreens")
-	measure("hangar again", 1, "")
-	print("FRAMELOG hangar done, press FIGHT")
+	print("FRAMELOG ready, press FIGHT")
 	local mechs = workspace:WaitForChild("Mechs")
 	local mech: Model? = nil
 	while not mech do
@@ -181,24 +187,26 @@ local function drive()
 	local marked = arena and arena:GetAttribute("Middle")
 	local own = mech :: Model
 	local middle = if typeof(marked) == "Vector3" then marked else (own.PrimaryPart :: BasePart).Position
-	measure("arena, stands", 20, "")
+	measure("stands (baseline)", 15, "")
 	task.spawn(walk, own, middle)
-	local from = (own.PrimaryPart :: BasePart).Position
-	for _, one in {
-		{ "arena, walks", "" },
-		{ "arena, walks without GroundCover", "GroundCover" },
-		{ "arena, walks without GroundCover and SmallThings", "GroundCover,SmallThings" },
-		{ "arena, walks again", "" },
-	} do
+	local walked, last = 0, (own.PrimaryPart :: BasePart).Position
+	RunService.Heartbeat:Connect(function()
+		local root = own.PrimaryPart
+		if root then
+			walked += (root.Position - last).Magnitude
+			last = root.Position
+		end
+	end)
+	for index, how in { "new", "old", "old", "new", "new", "old", "off" } do
 		if not own.Parent or not own.PrimaryPart then
 			print("FRAMELOG the mech is gone")
 			break
 		end
-		from = own.PrimaryPart.Position
-		measure(one[1], 30, one[2])
-		if own.PrimaryPart then
-			print("FRAMELOG that was", math.round((own.PrimaryPart.Position - from).Magnitude), "studs as the crow flies")
-		end
+		FrameLog.old = how == "old"
+		local from = walked
+		measure(`{index}. walks, GroundCover {how}`, 25, if how == "off" then "GroundCover" else "")
+		local cover = workspace:FindFirstChild("GroundCover")
+		print("FRAMELOG walked", math.round(walked - from), "studs,", if cover then #cover:GetChildren() else 0, "patches stand")
 	end
 	table.clear(off)
 	print("FRAMELOG all done")
