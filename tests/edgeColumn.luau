@@ -52,9 +52,9 @@ local function check(count: number, width: number, height: number, isPiloting: b
 end
 
 -- Justin asked on 2026-12-24 for three buttons on every screen: the shop, under it the menu with everything else, and
--- under that the settings. That leaves nine in the menu, ten with ADMIN, and Invite in a mech. 280 high is the Galaxy A06
+-- under that the settings. That leaves ten in the menu since FEEDBACK on 2026-12-28, eleven with ADMIN, and Invite in a mech. 280 high is the Galaxy A06
 -- on its side, the smallest screen measured in Studio, and 640 the narrowest phone.
-for _, count in { 9, 10 } do
+for _, count in { 10, 11 } do
 	for height = 280, 480, 2 do
 		for width = 640, 1000, 20 do
 			check(count, width, height, false, TOUCH)
@@ -112,11 +112,11 @@ for row, middle in { [SHOP] = 316, [MENU] = 360, [SETTINGS] = 404 } do
 	local x, y, wide = EdgeColumn.place(row, 1280, 720, false)
 	assert(x == 16 and y == middle and wide == 168, `row {row} is in the wrong place on a PC`)
 end
--- The nine buttons of the open menu are three rows there, level with the three buttons. In two columns they reached down
+-- The first nine buttons of the open menu are three rows there, level with the three buttons. In two columns they reached down
 -- to CLIMB IN and FIGHT on a PC and a TV.
 for _, screen in { { 1280, 720 }, { 1180, 820 }, { 820, 1180 }, { 1109, 590 } } do
 	for at = 1, 9 do
-		local _, y = EdgeColumn.grid(at, 9, screen[1], screen[2], false)
+		local _, y = EdgeColumn.grid(at, 10, screen[1], screen[2], false)
 		local _, beside = EdgeColumn.place(SHOP + (at - 1) // 3, screen[1], screen[2], false)
 		assert(y == beside, `Button {at} of the menu isn't level with the column on a screen {screen[1]} wide`)
 	end
