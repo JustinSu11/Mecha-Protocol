@@ -1,0 +1,320 @@
+Second round. Zero = the loading screen is gone. TEN lines come from FirstTen; HEAD lines come from a small extra logger in the local copy (not in run A).
+
+== Run A, PC, only clicks ==
+21:46:06.475Z TEN screen gone 2.4 s after the client started
+21:46:06.475Z TEN  0.0 s stage=nil target 0.0% at - in sight away=0 own=0/0 target=0/0
+21:46:07.111Z TEN FIRST in the mech at 0.6 s
+21:46:07.111Z TEN  0.6 s stage=nil target 0.0% at - in sight away=0 own=9/9 target=0/0
+21:46:07.366Z TEN FIRST guns work at 0.9 s
+21:46:07.467Z TEN FIRST target over 10% of the screen and in sight at 1.0 s
+21:46:07.638Z TEN  1.2 s stage=Aim target 12.5% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+21:46:08.142Z TEN  1.7 s stage=Aim target 12.5% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+21:46:08.482Z TEN starts to click at 2.0 s
+21:46:08.656Z TEN  2.2 s stage=Break target 12.5% at 0.50,0.51 in sight away=319 own=9/9 target=9/9
+21:46:09.158Z TEN  2.7 s stage=Break target 13.8% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+21:46:09.672Z TEN  3.2 s stage=Break target 14.3% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+21:46:10.189Z TEN  3.7 s stage=Break target 13.0% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+21:46:10.433Z TEN FIRST target part lost at 4.0 s
+21:46:10.696Z TEN  4.2 s stage=Break target 12.6% at 0.50,0.51 HIDDEN away=320 own=9/9 target=8/9
+21:46:11.209Z TEN  4.7 s stage=Break target 13.9% at 0.50,0.52 in sight away=320 own=9/9 target=8/9
+21:46:11.714Z TEN  5.2 s stage=Break target 13.5% at 0.50,0.51 in sight away=320 own=9/9 target=8/9
+21:46:12.220Z TEN  5.7 s stage=Break target 12.8% at 0.50,0.51 in sight away=320 own=9/9 target=8/9
+21:46:12.318Z TEN FIRST target destroyed at 5.8 s
+21:46:12.733Z TEN  6.3 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:46:13.248Z TEN  6.8 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:46:13.755Z TEN  7.3 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:46:14.264Z TEN  7.8 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:46:14.780Z TEN  8.3 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:46:15.296Z TEN  8.8 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:46:15.797Z TEN  9.3 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:46:16.314Z TEN  9.8 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:46:16.827Z TEN 10.4 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:46:17.343Z TEN 10.9 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:46:17.854Z TEN 11.4 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:46:18.368Z TEN 11.9 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:46:18.880Z TEN 12.4 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:46:19.385Z TEN 12.9 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:46:19.888Z TEN 13.4 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:46:20.389Z TEN 13.9 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:46:20.895Z TEN 14.4 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:46:21.411Z TEN 14.9 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:46:21.922Z TEN 15.4 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:46:22.425Z TEN 16.0 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:46:22.941Z TEN 16.5 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:46:23.459Z TEN 17.0 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:46:23.974Z TEN 17.5 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:46:24.492Z TEN 18.0 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:46:24.992Z TEN 18.5 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:46:25.508Z TEN 19.0 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:46:26.027Z TEN 19.6 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:46:26.541Z TEN 20.1 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:46:27.058Z TEN 20.6 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:46:27.576Z TEN 21.1 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:46:28.091Z TEN 21.6 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:46:28.591Z TEN 22.1 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:46:29.108Z TEN 22.6 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:46:29.607Z TEN 23.1 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:46:30.108Z TEN 23.6 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:46:30.608Z TEN 24.1 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:46:31.124Z TEN 24.6 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:46:31.641Z TEN 25.2 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:46:32.141Z TEN 25.7 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:46:32.658Z TEN 26.2 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:46:33.174Z TEN 26.7 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:46:33.691Z TEN 27.2 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:46:34.191Z TEN 27.7 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:46:34.691Z TEN 28.2 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:46:35.207Z TEN 28.7 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:46:35.708Z TEN 29.2 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:46:36.225Z TEN 29.8 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:46:36.741Z TEN 30.3 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:46:37.258Z TEN 30.8 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:46:37.773Z TEN 31.3 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:46:38.291Z TEN 31.8 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:46:38.790Z TEN 32.3 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:46:39.308Z TEN 32.8 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:46:39.825Z TEN 33.3 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:46:40.325Z TEN 33.9 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:46:40.841Z TEN 34.4 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:46:41.341Z TEN 34.9 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:46:41.858Z TEN 35.4 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:46:42.375Z TEN 35.9 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:46:42.891Z TEN 36.4 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:46:43.408Z TEN 36.9 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:46:43.924Z TEN 37.4 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:46:44.424Z TEN 37.9 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:46:44.942Z TEN 38.5 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:46:47.728Z TEN done
+
+== Run B1, PC, only clicks ==
+21:47:04.922Z TEN screen gone 2.8 s after the client started
+21:47:04.922Z TEN  0.0 s stage=nil target 0.0% at - in sight away=0 own=0/0 target=0/0
+21:47:04.945Z HEAD loading=false heading=[] SHOP=false INVITE=false
+21:47:05.029Z TEN FIRST in the mech at 0.1 s
+21:47:05.030Z TEN FIRST guns work at 0.1 s
+21:47:05.225Z HEAD loading=false heading=[PUT YOUR CROSSHAIR ON THE RED MECH / Hold Left Alt to use the mouse] SHOP=false INVITE=false
+21:47:05.273Z TEN FIRST target over 10% of the screen and in sight at 0.4 s
+21:47:05.425Z TEN  0.5 s stage=Aim target 12.8% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+21:47:05.433Z HEAD loading=false heading=[HOLD THE LEFT MOUSE BUTTON TO FIRE / Hold Left Alt to use the mouse] SHOP=false INVITE=false
+21:47:05.969Z TEN  1.0 s stage=Aim target 12.6% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+21:47:06.492Z TEN  1.6 s stage=Aim target 12.5% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+21:47:06.937Z TEN starts to click at 2.0 s
+21:47:06.995Z TEN  2.1 s stage=Aim target 13.2% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+21:47:07.388Z HEAD loading=false heading=[SHOOT ITS PARTS OFF UNTIL IT EXPLODES / Hold Left Alt to use the mouse] SHOP=false INVITE=false
+21:47:07.503Z TEN  2.6 s stage=Break target 13.6% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+21:47:08.016Z TEN  3.1 s stage=Break target 14.2% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+21:47:08.519Z TEN  3.6 s stage=Break target 13.2% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+21:47:08.573Z TEN FIRST target part lost at 3.7 s
+21:47:09.023Z TEN  4.1 s stage=Break target 13.5% at 0.50,0.51 HIDDEN away=320 own=9/9 target=8/9
+21:47:09.526Z TEN  4.6 s stage=Break target 14.3% at 0.50,0.51 in sight away=320 own=9/9 target=8/9
+21:47:10.030Z TEN  5.1 s stage=Break target 12.8% at 0.50,0.51 in sight away=320 own=9/9 target=8/9
+21:47:10.355Z TEN FIRST target destroyed at 5.4 s
+21:47:10.357Z HEAD loading=false heading=[SHOOT ITS PARTS OFF UNTIL IT EXPLODES / Hold Left Alt to use the mouse] SHOP=true INVITE=true
+21:47:10.544Z TEN  5.6 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:47:10.551Z HEAD loading=false heading=[PRESS X TO OPEN YOUR FREE RUSTBOX / Hold Left Alt to use the mouse] SHOP=true INVITE=true
+21:47:11.046Z TEN  6.1 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:47:11.549Z TEN  6.6 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:47:12.065Z TEN  7.1 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:47:12.568Z TEN  7.6 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:47:13.082Z TEN  8.2 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:47:15.857Z TEN 10.9 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+
+== Run B2, PC, only clicks ==
+21:47:32.768Z TEN screen gone 2.3 s after the client started
+21:47:32.768Z TEN  0.0 s stage=nil target 0.0% at - in sight away=0 own=0/0 target=0/0
+21:47:32.790Z HEAD loading=false heading=[The ground around you is still loading.] SHOP=false INVITE=false
+21:47:33.388Z TEN FIRST in the mech at 0.6 s
+21:47:33.388Z TEN  0.6 s stage=nil target 0.0% at - in sight away=0 own=9/9 target=0/0
+21:47:33.450Z HEAD loading=false heading=[] SHOP=true INVITE=true
+21:47:33.545Z TEN FIRST guns work at 0.8 s
+21:47:33.555Z HEAD loading=false heading=[] SHOP=false INVITE=false
+21:47:33.617Z TEN FIRST target over 10% of the screen and in sight at 0.8 s
+21:47:33.632Z HEAD loading=false heading=[HOLD THE LEFT MOUSE BUTTON TO FIRE / Hold Left Alt to use the mouse] SHOP=false INVITE=false
+21:47:33.922Z TEN  1.2 s stage=Aim target 12.5% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+21:47:34.425Z TEN  1.7 s stage=Aim target 12.5% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+21:47:34.794Z TEN starts to click at 2.0 s
+21:47:34.940Z TEN  2.2 s stage=Break target 12.5% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+21:47:34.942Z HEAD loading=false heading=[SHOOT ITS PARTS OFF UNTIL IT EXPLODES / Hold Left Alt to use the mouse] SHOP=false INVITE=false
+21:47:35.457Z TEN  2.7 s stage=Break target 13.5% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+21:47:35.973Z TEN  3.2 s stage=Break target 13.9% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+21:47:36.427Z TEN FIRST target part lost at 3.7 s
+21:47:36.479Z TEN  3.7 s stage=Break target 12.7% at 0.50,0.51 HIDDEN away=320 own=9/9 target=8/9
+21:47:36.992Z TEN  4.2 s stage=Break target 13.6% at 0.50,0.51 HIDDEN away=320 own=9/9 target=8/9
+21:47:37.499Z TEN  4.7 s stage=Break target 13.9% at 0.50,0.51 in sight away=320 own=9/9 target=8/9
+21:47:38.000Z TEN  5.2 s stage=Break target 12.9% at 0.50,0.51 in sight away=320 own=9/9 target=8/9
+21:47:38.070Z TEN FIRST target destroyed at 5.3 s
+21:47:38.072Z HEAD loading=false heading=[SHOOT ITS PARTS OFF UNTIL IT EXPLODES / Hold Left Alt to use the mouse] SHOP=true INVITE=true
+21:47:38.105Z HEAD loading=false heading=[PRESS X TO OPEN YOUR FREE RUSTBOX / Hold Left Alt to use the mouse] SHOP=true INVITE=true
+21:47:38.507Z TEN  5.7 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:47:39.016Z TEN  6.2 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:47:39.522Z TEN  6.8 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:47:40.034Z TEN  7.3 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:47:40.539Z TEN  7.8 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+21:47:43.476Z TEN 10.7 s stage=Crate target 0.0% at - in sight away=0 own=9/9 target=0/9
+
+== Run C, iPhone 7 sideways, start 1 ==
+21:48:19.711Z TEN screen gone 2.0 s after the client started
+21:48:19.711Z TEN  0.0 s stage=nil target 0.0% at - in sight away=0 own=9/9 target=0/0
+21:48:20.427Z HEAD loading=false heading=[] SHOP=true INVITE=false
+21:48:20.473Z TEN  0.8 s stage=nil target 0.0% at - in sight away=0 own=9/9 target=0/0
+21:48:20.555Z TEN FIRST in the mech at 0.8 s
+21:48:20.555Z TEN FIRST guns work at 0.8 s
+21:48:20.583Z HEAD loading=false heading=[] SHOP=false INVITE=false
+21:48:20.597Z TEN FIRST target over 10% of the screen and in sight at 0.9 s
+21:48:20.682Z HEAD loading=false heading=[AIM AT THE RED MECH] SHOP=false INVITE=false
+21:48:20.915Z HEAD loading=false heading=[HOLD THE FIRE BUTTON] SHOP=false INVITE=false
+21:48:21.008Z TEN  1.3 s stage=Aim target 13.2% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+21:48:21.525Z TEN  1.8 s stage=Aim target 12.7% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+21:48:22.174Z TEN  2.5 s stage=Aim target 12.5% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+21:48:24.794Z TEN done
+
+== Run C, iPhone 7 sideways, start 2 ==
+21:49:03.050Z TEN screen gone 2.0 s after the client started
+21:49:03.050Z TEN  0.0 s stage=nil target 0.0% at - in sight away=0 own=0/0 target=0/0
+21:49:03.762Z HEAD loading=false heading=[] SHOP=false INVITE=false
+21:49:03.804Z TEN  0.8 s stage=nil target 0.0% at - in sight away=0 own=0/0 target=0/0
+21:49:03.868Z TEN FIRST in the mech at 0.8 s
+21:49:03.962Z TEN FIRST guns work at 0.9 s
+21:49:03.962Z TEN FIRST target over 10% of the screen and in sight at 0.9 s
+21:49:04.055Z HEAD loading=false heading=[] SHOP=true INVITE=false
+21:49:04.169Z HEAD loading=false heading=[] SHOP=false INVITE=false
+21:49:04.284Z HEAD loading=false heading=[HOLD THE FIRE BUTTON] SHOP=false INVITE=false
+21:49:04.357Z TEN  1.3 s stage=Aim target 13.3% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+21:49:04.874Z TEN  1.8 s stage=Aim target 12.6% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+21:49:05.381Z TEN  2.3 s stage=Aim target 12.5% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+21:49:05.883Z TEN  2.8 s stage=Aim target 12.7% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+21:49:06.056Z TEN done
+
+== Run C, iPhone 7 sideways, start 3 ==
+21:49:27.219Z TEN screen gone 2.6 s after the client started
+21:49:27.219Z TEN  0.0 s stage=nil target 0.0% at - in sight away=0 own=9/9 target=0/0
+21:49:27.419Z HEAD loading=false heading=[] SHOP=true INVITE=false
+21:49:27.534Z TEN FIRST in the mech at 0.3 s
+21:49:27.534Z TEN FIRST guns work at 0.3 s
+21:49:27.565Z HEAD loading=false heading=[] SHOP=false INVITE=false
+21:49:27.577Z TEN FIRST target over 10% of the screen and in sight at 0.4 s
+21:49:27.733Z HEAD loading=false heading=[AIM AT THE RED MECH] SHOP=false INVITE=false
+21:49:27.776Z TEN  0.6 s stage=Aim target 14.0% at 0.50,0.50 in sight away=320 own=9/9 target=9/9
+21:49:27.950Z HEAD loading=false heading=[HOLD THE FIRE BUTTON] SHOP=false INVITE=false
+21:49:28.290Z TEN  1.1 s stage=Aim target 12.8% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+21:49:28.790Z TEN  1.6 s stage=Aim target 12.6% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+21:49:29.294Z TEN  2.1 s stage=Aim target 12.6% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+21:49:29.797Z TEN  2.6 s stage=Aim target 12.5% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+21:49:30.229Z TEN done
+21:49:51.454Z HEAD loading=true heading=[] SHOP=true INVITE=false
+
+== Run C, iPhone 7 sideways, start 4 ==
+21:49:51.530Z TEN screen gone 2.7 s after the client started
+21:49:51.530Z TEN FIRST in the mech at 0.0 s
+21:49:51.530Z TEN FIRST guns work at 0.0 s
+21:49:51.530Z TEN  0.0 s stage=nil target 0.0% at - in sight away=0 own=9/9 target=0/0
+21:49:51.557Z HEAD loading=false heading=[] SHOP=true INVITE=false
+21:49:51.705Z HEAD loading=false heading=[] SHOP=false INVITE=false
+21:49:51.791Z HEAD loading=false heading=[AIM AT THE RED MECH] SHOP=false INVITE=false
+21:49:52.067Z TEN  0.5 s stage=Aim target 0.0% at -3.83,-4.16 in sight away=319 own=9/9 target=9/9
+21:49:52.573Z TEN  1.0 s stage=Aim target 0.0% at -3.77,-4.06 in sight away=319 own=9/9 target=9/9
+21:49:53.077Z TEN  1.5 s stage=Aim target 0.0% at -3.86,-4.21 in sight away=319 own=9/9 target=9/9
+21:49:53.587Z TEN  2.1 s stage=Aim target 0.0% at -3.92,-4.31 in sight away=319 own=9/9 target=9/9
+21:49:54.103Z TEN  2.6 s stage=Aim target 0.0% at -3.90,-4.27 in sight away=319 own=9/9 target=9/9
+21:49:54.541Z TEN done
+21:50:34.558Z HEAD loading=true heading=[] SHOP=true INVITE=false
+
+== Run C, iPhone 7 sideways, start 5 ==
+21:50:34.602Z TEN screen gone 2.9 s after the client started
+21:50:34.603Z TEN  0.0 s stage=nil target 0.0% at - in sight away=0 own=9/9 target=0/0
+21:50:34.626Z HEAD loading=false heading=[] SHOP=true INVITE=false
+21:50:34.660Z TEN FIRST in the mech at 0.1 s
+21:50:34.661Z TEN FIRST guns work at 0.1 s
+21:50:34.716Z HEAD loading=false heading=[] SHOP=false INVITE=false
+21:50:34.727Z TEN FIRST target over 10% of the screen and in sight at 0.1 s
+21:50:34.844Z HEAD loading=false heading=[HOLD THE FIRE BUTTON] SHOP=false INVITE=false
+21:50:35.176Z TEN  0.6 s stage=Aim target 13.0% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+21:50:35.696Z TEN  1.1 s stage=Aim target 12.6% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+21:50:36.224Z TEN  1.6 s stage=Aim target 12.5% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+21:50:36.729Z TEN  2.1 s stage=Aim target 12.8% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+21:50:37.230Z TEN  2.6 s stage=Aim target 12.6% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+21:50:37.608Z TEN done
+21:51:00.865Z HEAD loading=true heading=[] SHOP=true INVITE=false
+
+== Run C, iPhone 7 sideways, start 6 ==
+21:51:00.886Z TEN screen gone 3.3 s after the client started
+21:51:00.886Z TEN  0.0 s stage=nil target 0.0% at - in sight away=0 own=9/9 target=0/0
+21:51:00.919Z HEAD loading=false heading=[] SHOP=true INVITE=false
+21:51:00.966Z TEN FIRST in the mech at 0.1 s
+21:51:00.966Z TEN FIRST guns work at 0.1 s
+21:51:01.007Z TEN FIRST target over 10% of the screen and in sight at 0.1 s
+21:51:01.085Z HEAD loading=false heading=[HOLD THE FIRE BUTTON] SHOP=false INVITE=false
+21:51:01.431Z TEN  0.5 s stage=Aim target 13.1% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+21:51:01.957Z TEN  1.1 s stage=Aim target 12.6% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+21:51:02.470Z TEN  1.6 s stage=Aim target 12.5% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+21:51:02.971Z TEN  2.1 s stage=Aim target 12.7% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+21:51:03.478Z TEN  2.6 s stage=Aim target 12.6% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+21:51:03.898Z TEN done
+21:51:25.995Z HEAD loading=true heading=[] SHOP=true INVITE=false
+
+== Run C, iPhone 7 sideways, start 7 ==
+21:51:26.103Z TEN screen gone 3.1 s after the client started
+21:51:26.103Z TEN FIRST in the mech at 0.0 s
+21:51:26.103Z TEN  0.0 s stage=nil target 0.0% at - in sight away=0 own=9/9 target=0/0
+21:51:26.142Z HEAD loading=false heading=[] SHOP=true INVITE=false
+21:51:26.234Z TEN FIRST guns work at 0.1 s
+21:51:26.275Z HEAD loading=false heading=[] SHOP=false INVITE=false
+21:51:26.397Z TEN FIRST target over 10% of the screen and in sight at 0.3 s
+21:51:26.428Z HEAD loading=false heading=[AIM AT THE RED MECH] SHOP=false INVITE=false
+21:51:26.612Z TEN  0.5 s stage=Aim target 12.5% at 0.50,0.49 in sight away=319 own=9/9 target=9/9
+21:51:27.147Z TEN  1.0 s stage=Aim target 12.5% at 0.50,0.49 in sight away=319 own=9/9 target=9/9
+21:51:27.652Z TEN  1.5 s stage=Aim target 12.4% at 0.50,0.49 in sight away=319 own=9/9 target=9/9
+21:51:28.174Z TEN  2.1 s stage=Aim target 12.7% at 0.50,0.49 in sight away=319 own=9/9 target=9/9
+21:51:28.681Z TEN  2.6 s stage=Aim target 12.7% at 0.50,0.49 in sight away=319 own=9/9 target=9/9
+21:51:29.112Z TEN done
+
+== Run C, iPhone 7 sideways, start 8 ==
+21:51:50.606Z TEN screen gone 2.7 s after the client started
+21:51:50.606Z TEN  0.0 s stage=nil target 0.0% at - in sight away=0 own=0/0 target=0/0
+21:51:50.655Z HEAD loading=false heading=[] SHOP=false INVITE=false
+21:51:50.701Z TEN FIRST in the mech at 0.1 s
+21:51:50.807Z TEN FIRST guns work at 0.2 s
+21:51:50.807Z TEN FIRST target over 10% of the screen and in sight at 0.2 s
+21:51:50.838Z HEAD loading=false heading=[] SHOP=true INVITE=false
+21:51:50.906Z HEAD loading=false heading=[] SHOP=false INVITE=false
+21:51:51.083Z HEAD loading=false heading=[HOLD THE FIRE BUTTON] SHOP=false INVITE=false
+21:51:51.159Z TEN  0.6 s stage=Aim target 13.1% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+21:51:51.678Z TEN  1.1 s stage=Aim target 12.6% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+21:51:52.183Z TEN  1.6 s stage=Aim target 12.5% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+21:51:52.690Z TEN  2.1 s stage=Aim target 12.6% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+21:51:53.198Z TEN  2.6 s stage=Aim target 12.6% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+21:51:53.613Z TEN done
+21:52:14.876Z HEAD loading=true heading=[] SHOP=true INVITE=false
+
+== Run C, iPhone 7 sideways, start 9 ==
+21:52:14.932Z TEN screen gone 2.7 s after the client started
+21:52:14.932Z TEN FIRST in the mech at 0.0 s
+21:52:14.932Z TEN FIRST guns work at 0.0 s
+21:52:14.932Z TEN  0.0 s stage=nil target 0.0% at - in sight away=0 own=9/9 target=0/0
+21:52:14.955Z HEAD loading=false heading=[] SHOP=true INVITE=false
+21:52:15.182Z HEAD loading=false heading=[AIM AT THE RED MECH] SHOP=false INVITE=false
+21:52:15.290Z TEN FIRST target over 10% of the screen and in sight at 0.4 s
+21:52:15.390Z HEAD loading=false heading=[HOLD THE FIRE BUTTON] SHOP=false INVITE=false
+21:52:15.456Z TEN  0.5 s stage=Aim target 13.0% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+21:52:16.016Z TEN  1.1 s stage=Aim target 13.0% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+21:52:16.561Z TEN  1.6 s stage=Aim target 12.7% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+21:52:17.062Z TEN  2.1 s stage=Aim target 13.0% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+21:52:17.564Z TEN  2.6 s stage=Aim target 13.0% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+21:52:17.945Z TEN done
+
+== Run C, iPhone 7 sideways, start 10 ==
+21:52:39.345Z TEN screen gone 2.6 s after the client started
+21:52:39.345Z TEN  0.0 s stage=nil target 0.0% at - in sight away=0 own=0/0 target=0/0
+21:52:39.552Z HEAD loading=false heading=[] SHOP=false INVITE=false
+21:52:39.660Z HEAD loading=false heading=[] SHOP=true INVITE=false
+21:52:39.722Z TEN FIRST in the mech at 0.4 s
+21:52:39.722Z TEN FIRST guns work at 0.4 s
+21:52:39.753Z TEN FIRST target over 10% of the screen and in sight at 0.4 s
+21:52:39.931Z TEN  0.6 s stage=Aim target 15.2% at 0.50,0.49 in sight away=320 own=9/9 target=9/9
+21:52:39.946Z HEAD loading=false heading=[] SHOP=false INVITE=false
+21:52:40.069Z HEAD loading=false heading=[HOLD THE FIRE BUTTON] SHOP=false INVITE=false
+21:52:40.431Z TEN  1.1 s stage=Aim target 13.0% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+21:52:40.962Z TEN  1.6 s stage=Aim target 12.6% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+21:52:41.512Z TEN  2.2 s stage=Aim target 12.5% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+21:52:42.018Z TEN  2.7 s stage=Aim target 12.5% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+21:52:42.361Z TEN done
