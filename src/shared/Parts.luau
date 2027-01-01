@@ -869,7 +869,7 @@ local list: { [string]: Part } = {
 		health = 251,
 		weight = 20,
 		size = { 14, 14, 14 },
-		shield = 300,
+		shield = 600,
 		mount = "Bottom",
 		snaps = {},
 	},
