@@ -127,6 +127,8 @@ local PLATE_SIDE, NAME_TOP, DETAIL_TOP, PRICE_TOP = pick(8, 5), pick(4, 2), pick
 local PRICE_TALL, PRICE_LIP = pick(34, 25), pick(4, 3)
 -- The nut in front of a price, as a share of its letters, how far they are behind it, and the gap after an old price.
 local COIN_SHARE, COIN_GAP, OLD_GAP = 1.14, 5, 6
+-- The red line through an old price: how steep it is, in degrees, and how far it sticks out at both ends.
+local SLASH_TILT, SLASH_OUT = -20, 0
 -- How much lower than the line beside it the smaller old price starts, so both stand on one line.
 local OLD_DROP = 1
 -- The player's Scrap in a heading: its letters, the nut, and the room at each side. Without the nut it says "SCRAP ",
@@ -1159,6 +1161,31 @@ function ShopUi.grade(item: Item, grade: number, muted: boolean?)
 	item.name.TextColor3 = if muted then ShopUi.colors.dim else ShopUi.colors.bone
 end
 
+-- Crosses out the number in a label with a red line, or takes the line off again. The letters' own black edge swallows the
+-- thin line of <s>, and an old price without one reads as a second price.
+local function cross(label: TextLabel, price: number?)
+	local slash = label:FindFirstChild("Slash")
+	if not price then
+		if slash then
+			slash:Destroy()
+		end
+		return
+	end
+	local line = if slash and slash:IsA("Frame") then slash else Instance.new("Frame")
+	line.Name = "Slash"
+	line.BackgroundColor3 = ShopUi.colors.bad
+	line.BorderSizePixel = 0
+	line.Rotation = SLASH_TILT
+	local isRight = label.TextXAlignment == Enum.TextXAlignment.Right
+	local side = if isRight then 1 else 0
+	line.AnchorPoint = Vector2.new(side, 0.5)
+	line.Position = UDim2.new(side, if isRight then SLASH_OUT else -SLASH_OUT, 0.5, 0)
+	local wide = TextPx.number(UiText.number(price), label.TextSize / TextPx.LINE)
+	line.Size = UDim2.fromOffset(wide + 2 * SLASH_OUT, 2)
+	line.ZIndex = label.ZIndex + 1
+	line.Parent = label
+end
+
 -- Writes a price, such as "14,400 SCRAP", with a nut instead of the word, and one in Robux in white with Roblox's own
 -- icon. A crate can have both, with the Scrap first. `old` is the price it had before a deal. A price the player can't
 -- pay yet turns red and gets a lock, for who can't see the red. Anything that is no price stays as it is written.
@@ -1180,7 +1207,8 @@ function ShopUi.writePrice(label: TextLabel, text: string, canPay: boolean?, old
 		crossed.TextWrapped = false
 		crossed.TextSize = math.floor(label.TextSize * 0.93)
 		crossed.TextColor3 = ShopUi.colors.dim
-		crossed.Text = `<s>{UiText.number(old)}</s>`
+		crossed.Text = UiText.number(old)
+		cross(crossed, old)
 		left = TextPx.number(UiText.number(old), letters * 0.93) + OLD_GAP
 	elseif was then
 		was:Destroy()
@@ -1280,7 +1308,8 @@ function ShopUi.setPrice(item: Item, text: string, canPay: boolean?, old: number
 	)
 	local was = item.button:FindFirstChild("Was")
 	if was and was:IsA("TextLabel") then
-		was.Text = if old then `<s>{UiText.number(old)}</s>` else ""
+		was.Text = if old then UiText.number(old) else ""
+		cross(was, old)
 	end
 end
 

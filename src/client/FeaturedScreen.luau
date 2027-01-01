@@ -279,7 +279,7 @@ function FeaturedScreen.start()
 			heroLine.TextColor3 = if short > 0 then Ui.colors.short else lineColor
 			heroPrice.TextColor3 = Ui.colors.head
 			-- The old price is smaller than the one on the button, so it isn't read as the price.
-			local was = `<font size="{Ui.text(OLD_TEXT, OLD_TEXT)}"><s>{UiText.number(deal.normal)}</s></font>`
+			local was = `<font size="{Ui.text(OLD_TEXT, OLD_TEXT)}">WAS <s>{UiText.number(deal.normal)}</s></font>`
 			heroPrice.Text =
 				`{UiText.colored(was, Ui.colors.dim:ToHex())}   YOU SAVE {UiText.number(deal.normal - deal.price)}`
 			setHero(`Buy for {UiText.number(deal.price)} SCRAP`, BUY_WIDTH)
