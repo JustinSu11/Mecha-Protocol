@@ -215,6 +215,10 @@ function PartInfo.lines(id: string): { string }
 	end
 	if part.shield then
 		table.insert(lines, `Soaks up {show(part.shield)} damage for the whole mech`)
+		table.insert(
+			lines,
+			`Each extra shield adds {show(Damage.EXTRA_SHIELD_SHARE * 100)}% of its own, up to {Damage.EXTRA_SHIELDS} extra`
+		)
 		table.insert(lines, `Refills after {show(Damage.SHIELD_WAIT)} s without damage`)
 	end
 	if part.gap then

@@ -106,7 +106,17 @@ local shielded: BuildRules.Build = {
 	{ id = "ForbiddenShield", parent = 1, snap = 2 },
 }
 state = Damage.new(shielded)
-assert(near(state.shield, 300 * 1.55), "Only the strongest shield counts")
+-- DESIGN: the strongest shield counts in full, and each of the next 8 adds 25% of its own.
+assert(near(state.shield, 300 * 1.55 + 75), "A weaker shield adds a quarter of its own")
+local many: BuildRules.Build = { shielded[1] }
+for count = 1, 12 do
+	table.insert(many, { id = "JunkShield", parent = 1, snap = 1 })
+	local wanted = 300 + 75 * math.min(count - 1, 8)
+	assert(near(Damage.shieldOf(many), wanted), `{count} shields soak up {Damage.shieldOf(many)}, not {wanted}`)
+end
+local fewer = Damage.new({ shielded[1], shielded[4], shielded[2] })
+fewer.attached[2] = false
+assert(near(Damage.fullShield(fewer), 300), "A shield that broke off still counts")
 state = Damage.new({ shielded[1], shielded[2], shielded[3] })
 result = Damage.hit(state, 3, 250)
 assert(result.dealt == 250 and state.shield == 50 and state.health[3] == 305 and not result.shieldBroke)
