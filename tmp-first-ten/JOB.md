@@ -33,5 +33,4 @@ Answer:
 
 ## Report
 Commit the pictures (`tmp-first-ten/pictures-2/`) and lines (`tmp-first-ten/lines-2.txt`) on a new branch `tmp/first-10-pictures-2` and push only that. Then device view back to default,
-close your own window without saving anywhere shared, delete the worktree and the files you made this time, and delete `batch-test.rbxl` with its folder
-`old-2027-01-01`, which you made for this job and nobody else needs. Delete nothing else.
+close your own window without saving anywhere shared, and delete the worktree and the files you made this time. Leave `batch-test.rbxl` where it is. Delete nothing else.
