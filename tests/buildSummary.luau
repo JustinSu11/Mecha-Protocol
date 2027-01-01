@@ -59,6 +59,9 @@ assert(not floating.ready and check(floating, "Movement").text == "No movement p
 local unarmed = BuildEdit.add(without("JunkCannon"), "JunkShield", { cell = { x = 0, y = 3, z = 0 }, face = 1 })
 local borrowed = BuildSummary.of(unarmed, StarterKit.owned)
 assert(not borrowed.ready and borrowed.shield == 300 and borrowed.firepower == 0)
+-- The garage adds shields up as a fight does: a second Junk one adds a quarter of its 300.
+local double = BuildEdit.add(unarmed, "JunkShield", { cell = { x = 1, y = 3, z = 0 }, face = 1 })
+assert(BuildSummary.of(double, StarterKit.owned).shield == 375, "A second shield doesn't show in the garage")
 assert(check(borrowed, "Weapon").text == "Add a weapon" and check(borrowed, "Owned").text == "1 part you don't own")
 
 -- A fist counts toward firepower, and the World-Breaker's charge counts toward its reload.

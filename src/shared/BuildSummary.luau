@@ -3,6 +3,7 @@
 -- The server decides with BuildRules and MechLayout. This only puts their answers side by side.
 local Brackets = require("./Brackets")
 local BuildRules = require("./BuildRules")
+local Damage = require("./Damage")
 local MechLayout = require("./MechLayout")
 local MechStats = require("./MechStats")
 local Parts = require("./Parts")
@@ -78,7 +79,7 @@ function BuildSummary.of(
 	local spots = known or MechLayout.place(build)
 	local low, high = MechLayout.bounds(build, spots)
 	local stats = worked or MechStats.of(build, nil, spots)
-	local health, firepower, shield = 0, 0, 0
+	local health, firepower = 0, 0
 	local overclocked = Passives.count(build, "Overclock") > 0
 	local kinds: { [string]: number } = {}
 	local used: { [string]: number } = {}
@@ -100,7 +101,6 @@ function BuildSummary.of(
 		kinds[part.kind] = (kinds[part.kind] or 0) + 1
 		used[placed.id] = (used[placed.id] or 0) + 1
 		health += part.health
-		shield = math.max(shield, part.shield or 0)
 		local gun = part.gun
 		if gun and not gun.mend then
 			local crowd = Reload.crowd(guns[Parts.jobs[placed.id]] or 1, gun)
@@ -170,7 +170,7 @@ function BuildSummary.of(
 		speed = stats.speed,
 		turnRate = stats.turnRate,
 		firepower = firepower,
-		shield = shield,
+		shield = Damage.shieldOf(build),
 		size = size,
 		checks = checks,
 		problems = problems,
