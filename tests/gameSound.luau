@@ -7,6 +7,7 @@ local roblox = require("@lune/roblox")
 local GameSound = require("../src/shared/GameSound")
 local Parts = require("../src/shared/Parts")
 local SoundFiles = require("../src/shared/SoundFiles")
+local SoundStacks = require("../src/shared/SoundStacks")
 local Vector3 = roblox.Vector3
 
 local list = GameSound.list
@@ -19,8 +20,16 @@ for name, files in SoundFiles :: { [string]: { { number } } } do
 		assert((file[1] == 0) == (files[1][1] == 0), `Only some files of {name} are uploaded`)
 	end
 end
+-- A stack is several recordings at once, and each of them dies away by itself, so a loop can't be one.
+for name, layers in SoundStacks do
+	assert(list[name] and not list[name].loops and #layers > 1, `{name} isn't a stack`)
+	for _, layer in layers do
+		assert(layer.asset > 0 and layer.volume > 0 and layer.volume <= 1.5, `{name} has a wrong volume`)
+		assert(layer.speed and layer.speed > 0 and layer.hold and layer.fade and layer.fade > 0, name)
+	end
+end
 for name, sound in list do
-	assert((SoundFiles :: any)[name], `{name} has no file`)
+	assert(((SoundFiles :: any)[name] ~= nil) ~= (SoundStacks[name] ~= nil), `{name} needs files or a stack`)
 	assert(#sound.takes > 0 and sound.most > 0)
 	assert(not sound.loops or #sound.takes == 1, `{name} is a loop, which has one recording`)
 	assert(
@@ -230,10 +239,15 @@ local function client(rules: any): any
 		},
 		SoundService = make("SoundService"),
 		TweenService = {
-			Create = function(_, sound, _, goal)
+			Create = function(_, sound, info, goal)
 				local tween = make("Tween")
+				tween.Completed = {
+					Once = function(_, run)
+						tween.complete = run
+					end,
+				}
 				function tween.Play()
-					sound.FadesTo = goal.Volume
+					sound.FadesTo, sound.fade, sound.fadeInfo = goal.Volume, tween, info
 				end
 				return tween
 			end,
@@ -254,8 +268,16 @@ local function client(rules: any): any
 			end,
 			workspace = { CurrentCamera = camera, Terrain = {} },
 			Instance = { new = make },
-			TweenInfo = { new = function() end },
-			Enum = { RollOffMode = { InverseTapered = 1 } },
+			TweenInfo = {
+				new = function(seconds, _, _, _, _, delay)
+					return { seconds = seconds, delay = delay }
+				end,
+			},
+			Enum = {
+				RollOffMode = { InverseTapered = 1 },
+				EasingStyle = { Exponential = 1 },
+				EasingDirection = { Out = 1 },
+			},
 			Random = {
 				new = function()
 					return {
@@ -338,7 +360,8 @@ for name, sound in list do
 	copy.takes = {}
 	for index, take in sound.takes do
 		number += 1
-		copy.takes[index] = { asset = number, volume = take.volume }
+		copy.takes[index] = table.clone(take)
+		copy.takes[index].asset = number
 		volumes[`rbxassetid://{number}`] = take.volume
 	end
 	full.list[name] = copy
@@ -364,6 +387,38 @@ local first = heard[1].id
 wait(0.15)
 fire({ gun = rivet })
 assert(heard[1].id ~= first, "The same recording twice in a row")
+-- A flak gun's shot is a stack: all of its recordings play at once, from one place, and higher or lower together.
+local flak = list.Flak.takes
+local flakGun = gun("JunkFlak")
+assert(fire({ gun = flakGun }) == #flak, "A part of the flak gun's shot is missing")
+local shot = table.clone(heard)
+for index, each in shot do
+	local take, sound = flak[index], each.sound
+	assert(each.name == "Flak" and isPlain(each) and sound.Parent == shot[1].sound.Parent and each.at == near)
+	assert(
+		math.abs(sound.PlaybackSpeed / assert(take.speed) - shot[1].sound.PlaybackSpeed / assert(flak[1].speed)) < 1e-6
+	)
+	assert(sound.FadesTo == 0 and sound.fadeInfo.delay == take.hold and sound.fadeInfo.seconds > assert(take.fade))
+end
+-- Its voice is free once all of them have died away, and then plays them again. The end of an old fade doesn't end them.
+local function shoots(): any
+	fire({ gun = flakGun })
+	return heard[1].sound
+end
+for _ = 2, list.Flak.most do
+	assert(shoots() ~= shot[1].sound, "A shot cuts off the one before it")
+end
+local oldFades = {}
+for index, each in shot do
+	oldFades[index] = each.sound.fade
+	each.sound.fade.complete()
+	assert(not each.sound.Playing, "A silent recording goes on")
+end
+assert(shoots() == shot[1].sound, "The free voice isn't used")
+for index, each in shot do
+	oldFades[index].complete()
+	assert(each.sound.Playing, "An old fade ends the next shot")
+end
 -- Out of hearing, nothing plays.
 assert(fire({ gun = gun("JunkScattergun", Vector3.new(3000, 0, 0)) }) == 0)
 assert(fire({ gun = gun("JunkMachineGun", Vector3.new(3000, 0, 0)) }) == 1)
