@@ -237,6 +237,56 @@ assert(
 	"The builder doesn't look after its camera every frame"
 )
 
+-- Opening the builder with a copied build on 2027-01-01 showed only sky, until H. The player stands at their dock, far
+-- from the stage, and the builder asks the stage to look through the crosshair before it has taken the camera. This is
+-- the order in which it opens on a computer: the top strip arranges once, then the camera is held and everything is
+-- arranged, and then the numbers come out for the copied build.
+local BAY_MIDDLE = Vector3.new(0, 9000, 0)
+local function inBay(): boolean
+	local out = (camera.CFrame.Position - BAY_MIDDLE):Abs()
+	return math.max(out.X, out.Y, out.Z) < 1024
+end
+local copy: BuildRules.Build = {
+	{ id = "JunkFrame", cell = { x = -1, y = -1, z = 0 }, face = 1 },
+	{ id = "JunkCube", cell = { x = 0, y = 1, z = 0 }, face = 1 },
+}
+local whole = { x = 236, y = 66, w = 808, h = 560 }
+local beside = { x = 236, y = 66, w = 800, h = 560 }
+camera.CameraType, camera.CFrame = (roblox.Enum.CameraType :: any).Custom, CFrame.new(1500, 40, -900)
+local copied = open()
+copied.look(true)
+copied.frame(whole)
+copied.hold()
+copied.look(true)
+copied.frame(whole)
+show(copied, copy, {})
+copied.look(false)
+copied.frame(beside)
+assert(inBay(), "A copied build opens with the camera outside the builder, which shows only sky")
+local from, to = MechLayout.bounds(copy, MechLayout.place(copy))
+local middle = BAY_MIDDLE + Vector3.new(from.x + to.x, from.y + to.y, from.z + to.z) / 2
+local on = camera:WorldToScreenPoint(middle)
+assert(
+	on.Z > 0 and on.X > 0 and on.X < 1280 and on.Y > 0 and on.Y < 720,
+	"A copied build opens with its mech out of sight"
+)
+copied.destroy()
+
+-- The same error from the same place: a player flies far out, looks away from the mech and opens the part list.
+local away = open()
+show(away, copy, plenty)
+away.center()
+away.look(true)
+for _ = 1, 30 do
+	away.fly(0, 0, 1, 1)
+end
+away.look(false)
+away.frame(beside)
+assert(inBay(), "Opening the part list far from the mech puts the camera outside the builder")
+away.center()
+assert(camera.CFrame.Position.Magnitude > 0 and inBay(), "H doesn't bring the mech back")
+away.destroy()
+
 -- On a mech of 400 parts, placing or removing one part costs at least 10 times less than making them all.
 local big: BuildRules.Build = { { id = "JunkFrame", cell = { x = -1, y = -1, z = 0 }, face = 1 } }
 for y = 1, 8 do

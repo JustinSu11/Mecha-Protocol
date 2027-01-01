@@ -324,7 +324,9 @@ function BuilderStage.new(camera: Camera, fromLeft: boolean): Stage
 		local frame = seen()
 		local furthest = math.max(FURTHEST, fitting(frame))
 		local aside = Vector3.new(frame.right / frame.focal, frame.down / frame.focal, 1).Magnitude
-		return math.clamp(wanted, NEAREST, math.min(furthest, (BAY / 2 - 10 - focus.Magnitude) / aside))
+		local limit = math.min(furthest, (BAY / 2 - 10 - focus.Magnitude) / aside)
+		-- A player who flew far out and then opened the part list looks at a point near the walls. The view stays then.
+		return if limit < NEAREST then distance else math.clamp(wanted, NEAREST, limit)
 	end
 
 	local function placeGuides()
@@ -640,6 +642,8 @@ function BuilderStage.new(camera: Camera, fromLeft: boolean): Stage
 			return
 		end
 		if on then
+			-- The eyes start where the camera is, so it has to be on the stage. The builder asks before it has taken it.
+			stage.hold()
 			-- From here the player steers, so a growing mech doesn't pull the camera back.
 			follows = false
 			eye = (camera.CFrame.Position - ORIGIN) / SCALE

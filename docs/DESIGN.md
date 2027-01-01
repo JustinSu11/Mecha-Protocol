@@ -427,7 +427,7 @@ The older design is the [shop in Robocraft's look](https://claude.ai/artifact/WS
 | Buying | A thick, glossy green plate with the price as its biggest text. It grows under the pointer and drops onto its edge when pressed. Its words are white with a black stroke since 2027-01-01. Without enough Scrap it is grey with a red price. The Shop button in the hangar and the tags of a deal, such as "-30%", are the same green, and nothing else is |
 | Offers, such as crates for Robux | The whole card is the button: a big picture of what you get, a name, and the price on a green foot. A green star says what a bundle really saves, and the one that saves most says BEST. Justin approved [both](screens/shop-robocraft/buy-buttons.jpg) on 2026-12-21. Since 2026-12-24 the card is a straight one like all the others. The sun rays came back on 2027-01-01 with the look Justin picked |
 | The main action that costs nothing | White with dark text, such as Save, Fuse, Claim and Collect |
-| Leaving, danger and what you can't afford | Red. A price you can't pay also gets a lock, and a check in the builder a ✓ or a ✕, for who can't tell the colors apart (Claude's choice) |
+| Leaving, danger and what you can't afford | Red. A price you can't pay also gets a lock, and a check in the builder a ✓ or a ×, for who can't tell the colors apart (Claude's choice) |
 | Picked tabs, chips and rows | White with dark text, or a thick white edge around a card or a row |
 | Headings, timers, counts and bars | White. A warning is pale yellow and always says what is wrong (Claude's choice) |
 | Every other button | Lighter grey with a darker bottom edge |
@@ -447,7 +447,7 @@ The older design is the [shop in Robocraft's look](https://claude.ai/artifact/WS
 - Either way the screens stay one family: one set of colors, fonts and pieces, in the design and in the game.
 - **A box that grows with what is in it uses `Ui.hug`,** never `AutomaticSize`. On a scaled screen, such as 1080p or a TV, Roblox counts the scale twice for such a box, so it came out up to 1.7 times too tall in Studio on 2026-12-24. [Roblox knows the bug](https://devforum.roblox.com/t/uiscale-1-automaticsize-textwrapped-causes-text-boxes-to-have-an-incorrect-size/3075341). `tests/boxHeights.luau` checks it.
 - Buttons say what they do in plain words. Short lines of text carry the story, such as a clone number, never a wall of it.
-- Everything has to work on a phone, upright and on its side. Two things move on an upright phone (Claude's choice, after the Studio test of 2026-12-24): the shop's tabs get a line of their own under its name, so nearly all of them show, and the Power bar sits above the thumbstick and Jump, which lay over its words.
+- Everything has to work on a phone, upright and on its side. Two things move on an upright phone (Claude's choice, after the Studio test of 2026-12-24): the shop's tabs get a line of their own under its name, so nearly all of them show (on a phone too small for the name beside the Scrap, the name stands over it, in the shop and in Daily, which is Claude's choice), and the Power bar sits above the thumbstick and Jump, which lay over its words.
 
 #### The shop's look
 

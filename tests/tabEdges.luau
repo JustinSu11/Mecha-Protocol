@@ -260,6 +260,9 @@ for _, try in { { 1280, 720, 20 }, { 750, 380, 20 }, { 402, 760, 10 }, { 360, 70
 	assert(fitted == right - left, `the tabs of Daily are fitted into {fitted} of {right - left}`)
 end
 
+-- The shop's name and heading, as `shopTabs` last built them.
+local heading: { name: any, bar: any }
+
 -- Puts the shop's tabs in the heading of a phone, beside Roblox's own buttons at the left. Returns the row.
 local function shopTabs(width: number, height: number, taken: number): any
 	screen, onPhone = roblox.Vector2.new(width, height), true
@@ -292,6 +295,7 @@ local function shopTabs(width: number, height: number, taken: number): any
 		}),
 	})
 	Shop.addTab(menu, "Featured", function() end)
+	heading = { name = menu.window.title, bar = header }
 	return header:FindFirstChild("Tabs")
 end
 
@@ -331,6 +335,63 @@ for _, width in { 667, 715, 750, 874 } do
 	-- The close button is 44 wide with 8 on each side of it.
 	assert(right <= width - 8 - 44 - 8 - scrapWide, `the tabs end at {right}, on the Scrap ({width} wide)`)
 end
+
+-- At 320x568 the Scrap covered most of the word SHOP in Studio on 2027-01-01, and at 360 wide with 10,000,000 Scrap.
+-- The word stays, because it is the way to what players buy: beside the Scrap, or over it where there is no room.
+-- Roblox's buttons take more of the top on some phones than others. On a phone the heading is 50 tall, the name's line
+-- 24 and the Scrap's panel 24. The stand-in's Daily is 60 wide.
+local function clear(name: any, scrap: any, wide: number, width: number, amount: number): boolean
+	assert(name.Visible ~= false, `the name is gone ({width} wide, {amount} Scrap)`)
+	if name.TextYAlignment == roblox.Enum.TextYAlignment.Top then
+		local top = 25 + scrap.Position.Y.Offset - 12
+		assert(top >= 24 and top + 24 <= 50, `the Scrap runs from {top} and covers the name over it ({width} wide)`)
+		return true
+	end
+	local covered = name.Position.X.Offset + wide - (width + scrap.Position.X.Offset - scrapWide)
+	assert(covered <= 0, `the Scrap covers {covered} pixels of the name ({width} wide, {amount} Scrap)`)
+	return false
+end
+
+local function shopName(width: number, taken: number, amount: number): boolean
+	scrapWide = RealUi.scrapWidth(amount)
+	shopTabs(width, 568, taken)
+	return clear(heading.name, heading.bar:FindFirstChildOfClass("Frame"), 40, width, amount)
+end
+
+local function dailyName(width: number, taken: number, amount: number): boolean
+	screen, onPhone = roblox.Vector2.new(width, 568), true
+	scrapWide = RealUi.scrapWidth(amount)
+	local header = thing({}, "Frame")
+	local title = thing({ Position = roblox.UDim2.fromOffset(taken, 0) })
+	local menu = thing({
+		window = thing({ body = thing({}, "Frame"), header = header, title = title }),
+		close = thing({ Position = roblox.UDim2.new(1, -8, 0.5, -1), Size = roblox.UDim2.fromOffset(44, 36) }),
+	})
+	local Daily = load("ContractScreen", {
+		ShopUi = ShopUi,
+		TvScale = TvScale,
+		HangarMenu = thing({
+			create = function()
+				return menu
+			end,
+		}),
+	})
+	local _, problem = pcall(Daily.start)
+	assert(problem == STOP, problem)
+	return clear(title, header:FindFirstChildOfClass("Frame"), 60, width, amount)
+end
+
+for _, width in { 320, 360, 402 } do
+	for _, taken in { 104, 140, 172 } do
+		for _, amount in { 0, 50_000, 10_000_000 } do
+			shopName(width, taken, amount)
+			dailyName(width, taken, amount)
+		end
+	end
+end
+-- One line where there is room for one.
+assert(not shopName(402, 104, 50_000), "SHOP stands over the Scrap on a phone with room beside it")
+assert(not dailyName(402, 104, 50_000), "DAILY stands over the Scrap on a phone with room beside it")
 
 -- The head of the Season page: the season's name stands above the XP bar. On a phone on its side the bar cut off the "y"
 -- of "Mechyard" in Studio on 2026-12-24. A PC, a phone on its side and an upright one.
