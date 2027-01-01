@@ -1,0 +1,122 @@
+Round 4, 360x640 upright unless it says sideways (640x360). Commit 5f39e5e6. Positions are AbsolutePosition and AbsoluteSize in pixels.
+
+== A: one line for each change, FIGHT looked at every frame (starts 1 and 2; later starts are B, C/D and the two sideways extras)
+23:10:36.227 R4 1.81 frame 1 fightFrames 0 loading=true guide=nil FIGHT=false LEAVE=false [none] text="" shown=""
+23:10:37.637 R4 3.22 frame 5 fightFrames 0 loading=false guide=nil FIGHT=false LEAVE=false [none] text="" shown=""
+23:10:37.744 R4 3.33 frame 7 fightFrames 0 loading=false guide=nil FIGHT=false LEAVE=true [10,259 44x44] text="LEAVE" shown=""
+23:10:37.950 R4 3.53 frame 11 fightFrames 0 loading=false guide=Aim FIGHT=false LEAVE=true [10,259 44x44] text="LEAVE" shown=""
+23:10:52.483 R4 18.07 frame 804 fightFrames 0 loading=false guide=Break FIGHT=false LEAVE=true [10,259 44x44] text="LEAVE" shown=""
+23:12:43.837 R4 129.42 frame 7485 fightFrames 0 loading=false guide=Crate FIGHT=false LEAVE=true [10,259 168x44] text="LEAVE" shown="LEAVE"
+23:13:04.198 R4 149.78 frame 8707 fightFrames 0 loading=false guide=Crate FIGHT=false LEAVE=false [none] text="" shown=""
+23:13:22.634 R4 1.69 frame 1 fightFrames 0 loading=true guide=nil FIGHT=false LEAVE=false [none] text="" shown=""
+23:13:24.414 R4 3.47 frame 3 fightFrames 0 loading=false guide=nil FIGHT=false LEAVE=false [none] text="" shown=""
+23:13:24.501 R4 3.55 frame 4 fightFrames 0 loading=false guide=nil FIGHT=false LEAVE=true [10,259 44x44] text="LEAVE" shown=""
+23:13:24.660 R4 3.71 frame 8 fightFrames 0 loading=false guide=Aim FIGHT=false LEAVE=true [10,259 44x44] text="LEAVE" shown=""
+23:13:26.100 R4 5.15 frame 37 fightFrames 0 loading=false guide=Break FIGHT=false LEAVE=true [10,259 44x44] text="LEAVE" shown=""
+23:14:13.686 R4 52.74 frame 2824 fightFrames 0 loading=false guide=Crate FIGHT=false LEAVE=true [10,259 168x44] text="LEAVE" shown="LEAVE"
+23:14:14.863 R4 53.91 frame 2895 fightFrames 0 loading=false guide=Crate FIGHT=false LEAVE=false [none] text="" shown=""
+23:14:36.015 R4 1.92 frame 1 fightFrames 0 loading=true guide=nil FIGHT=false LEAVE=false [none] text="" shown=""
+23:14:36.891 R4 2.80 frame 2 fightFrames 1 loading=true guide=nil FIGHT=true LEAVE=false [none] text="" shown=""
+23:14:37.071 R4 2.98 frame 4 fightFrames 3 loading=false guide=nil FIGHT=true LEAVE=false [none] text="" shown=""
+23:15:00.082 R4 25.99 frame 1288 fightFrames 1287 loading=false guide=nil FIGHT=true LEAVE=true [10,259 44x44] text="LEAVE" shown=""
+23:15:04.077 R4 29.99 frame 1528 fightFrames 1527 loading=false guide=nil FIGHT=true LEAVE=false [none] text="" shown=""
+23:15:06.114 R4 32.02 frame 1648 fightFrames 1647 loading=false guide=nil FIGHT=true LEAVE=true [10,46 168x44] text="LEAVE" shown="LEAVE"
+23:15:43.314 R4 1.23 frame 1 fightFrames 0 loading=true guide=nil FIGHT=false LEAVE=false [none] text="" shown=""
+23:15:44.421 R4 2.33 frame 2 fightFrames 1 loading=true guide=nil FIGHT=true LEAVE=false [none] text="" shown=""
+23:15:44.477 R4 2.39 frame 3 fightFrames 2 loading=false guide=nil FIGHT=true LEAVE=false [none] text="" shown=""
+23:15:59.279 R4 17.19 frame 776 fightFrames 774 loading=false guide=nil FIGHT=false LEAVE=false [none] text="" shown=""
+23:16:36.777 R4 54.69 frame 3025 fightFrames 775 loading=false guide=nil FIGHT=true LEAVE=false [none] text="" shown=""
+23:16:47.813 R4 65.72 frame 3685 fightFrames 1434 loading=false guide=nil FIGHT=false LEAVE=false [none] text="" shown=""
+23:17:03.722 R4 81.63 frame 4639 fightFrames 1435 loading=false guide=nil FIGHT=true LEAVE=false [none] text="" shown=""
+23:17:20.736 R4 98.65 frame 5658 fightFrames 2453 loading=false guide=nil FIGHT=false LEAVE=false [none] text="" shown=""
+23:17:48.920 R4 126.83 frame 7349 fightFrames 2454 loading=false guide=nil FIGHT=true LEAVE=false [none] text="" shown=""
+23:17:52.354 R4 130.27 frame 7554 fightFrames 2658 loading=false guide=nil FIGHT=false LEAVE=false [none] text="" shown=""
+23:36:02.539 R4 1.89 frame 1 fightFrames 0 loading=true guide=nil FIGHT=false LEAVE=false [none] text="" shown=""
+23:36:03.379 R4 2.73 frame 2 fightFrames 0 loading=false guide=nil FIGHT=false LEAVE=false [none] text="" shown=""
+23:36:03.499 R4 2.85 frame 4 fightFrames 0 loading=false guide=Aim FIGHT=false LEAVE=true [10,45 168x44] text="LEAVE" shown="LEAVE"
+23:36:04.104 R4 3.46 frame 14 fightFrames 0 loading=false guide=Aim FIGHT=false LEAVE=true [10,46 168x44] text="LEAVE" shown="LEAVE"
+23:37:15.205 R4 1.56 frame 1 fightFrames 0 loading=true guide=nil FIGHT=false LEAVE=false [none] text="" shown=""
+23:37:16.330 R4 2.68 frame 3 fightFrames 0 loading=false guide=nil FIGHT=false LEAVE=false [none] text="" shown=""
+23:37:16.568 R4 2.92 frame 4 fightFrames 0 loading=false guide=Aim FIGHT=false LEAVE=true [10,45 168x44] text="LEAVE" shown="LEAVE"
+23:37:16.691 R4 3.04 frame 6 fightFrames 0 loading=false guide=Aim FIGHT=false LEAVE=true [10,46 168x44] text="LEAVE" shown="LEAVE"
+
+== A start 1: hits on the red mech while FIRE was held 20 s more
+R4HIT 0.0 hits 2 power 0.92 parts 8 guide Break own energy 71.33 aim 0, 0, 2406.2412109375
+R4HIT 0.3 hits 2 power 0.92 parts 8 guide Break own energy 82.20 aim 0, -0.0000152587890625, 2406.047607421875
+R4HIT 1.8 hits 2 power 0.92 parts 8 guide Break own energy 79.74 aim 0, 0.0000152587890625, 2406.201904296875
+R4HIT 3.4 hits 2 power 0.92 parts 8 guide Break own energy 77.10 aim 0, 0, 2406.172607421875
+R4HIT 5.0 hits 2 power 0.92 parts 8 guide Break own energy 74.47 aim 0, 0, 2406.22509765625
+R4HIT 6.3 hits 2 power 0.92 parts 8 guide Break own energy 71.17 aim 0, 0.0000152587890625, 2406.890869140625
+R4HIT 7.9 hits 2 power 0.92 parts 8 guide Break own energy 69.03 aim 0, -0.0000152587890625, 2406.178466796875
+R4HIT 9.4 hits 2 power 0.92 parts 8 guide Break own energy 65.73 aim 0, 0, 2406.153564453125
+R4HIT 11.0 hits 2 power 0.92 parts 8 guide Break own energy 63.10 aim 0, 0, 2406.192626953125
+R4HIT 12.6 hits 2 power 0.92 parts 8 guide Break own energy 60.81 aim 0, 0, 2406.171875
+R4HIT 13.9 hits 2 power 0.92 parts 8 guide Break own energy 57.16 aim 0, 0, 2406.217041015625
+R4HIT 15.4 hits 2 power 0.92 parts 8 guide Break own energy 54.87 aim 0, 0, 2406.2158203125
+R4HIT 17.0 hits 2 power 0.92 parts 8 guide Break own energy 52.39 aim 0, 0, 2406.20751953125
+R4HIT 18.3 hits 2 power 0.92 parts 8 guide Break own energy 49.26 aim 0, 0, 2406.227783203125
+R4HIT 19.9 hits 2 power 0.92 parts 8 guide Break own energy 46.96 aim 0, 0.0000152587890625, 2406.265625
+R4HIT 56.1 target gone aim -5.820766091346741e-11, 55.751651763916016, 2611.99755859375
+
+== A start 2 (from the test script): 0.1 s hit 1, 1.8 s hit 2 and 8 of 9 parts left, then no hit until 30.0 s. Finger moved 3 px up, one more shot: exploded after 0.1 s. FIGHT frames 0 of 2823
+
+== C: numbers after A was pressed on LOCKED (upright twice, then sideways)
+R4C pressed A on |LOCKED|Buy more slots in the shop|GO TO THE SHOP
+R4C 0.12 s selected "|LOCKED|Buy more slots in the shop|GO TO THE SHOP" in Inventory card 12.5, 256 size 164, 300 list 6, 74 size 347, 482 canvas 0, 126 | top edge 182.0 below list top, bottom edge 0.0 past list bottom
+Yours for good|LOADING PRICE|BEST" in Extras card 8, 346 size 151, 214 list 0, 88 size 359, 474 canvas 0, 196.155029 | top edge 258.0 below list top, bottom edge -2.0 past list bottom
+Yours for good| 79|BEST" in Extras card 8, 342 size 153, 217 list 0, 88 size 359, 474 canvas 0, 206.155029 | top edge 254.0 below list top, bottom edge -3.0 past list bottom
+Yours for good| 79|BEST" in Extras card 8, 342 size 153, 217 list 0, 88 size 359, 474 canvas 0, 206.155029 | top edge 254.0 below list top, bottom edge -3.0 past list bottom
+Yours for good| 79|BEST" in Extras card 8, 342 size 153, 217 list 0, 88 size 359, 474 canvas 0, 206.155029 | top edge 254.0 below list top, bottom edge -3.0 past list bottom
+R4C pressed A on |LOCKED|Buy more slots in the shop|GO TO THE SHOP
+R4C 0.11 s selected "|LOCKED|Buy more slots in the shop|GO TO THE SHOP" in Inventory card 12.5, 256 size 164, 300 list 6, 74 size 347, 482 canvas 0, 125.920044 | top edge 182.0 below list top, bottom edge 0.0 past list bottom
+Yours for good| 79|BEST" in Extras card 8, 342 size 153, 217 list 0, 88 size 359, 474 canvas 0, 206.276352 | top edge 254.0 below list top, bottom edge -3.0 past list bottom
+Yours for good| 79|BEST" in Extras card 8, 342 size 153, 217 list 0, 88 size 359, 474 canvas 0, 206.276352 | top edge 254.0 below list top, bottom edge -3.0 past list bottom
+Yours for good| 79|BEST" in Extras card 8, 342 size 153, 217 list 0, 88 size 359, 474 canvas 0, 206.276352 | top edge 254.0 below list top, bottom edge -3.0 past list bottom
+Yours for good| 79|BEST" in Extras card 8, 342 size 153, 217 list 0, 88 size 359, 474 canvas 0, 206.276352 | top edge 254.0 below list top, bottom edge -3.0 past list bottom
+R4C pressed A on |LOCKED|Buy more slots in the shop|GO TO THE SHOP
+R4C 0.11 s selected "|LOCKED|Buy more slots in the shop|GO TO THE SHOP" in Inventory card 426, 30 size 201, 244 list 6, 28 size 627, 248 canvas 0, 0 | top edge 2.0 below list top, bottom edge -2.0 past list bottom
+Yours for good| 79|BEST" in Extras card 492, 48 size 116, 164 list 0, 42 size 639, 240 canvas 0, 0 | top edge 6.0 below list top, bottom edge -70.0 past list bottom
+Yours for good| 79|BEST" in Extras card 500, 48 size 118, 167 list 0, 42 size 639, 240 canvas 0, 0 | top edge 6.0 below list top, bottom edge -67.0 past list bottom
+Yours for good| 79|BEST" in Extras card 500, 48 size 118, 167 list 0, 42 size 639, 240 canvas 0, 0 | top edge 6.0 below list top, bottom edge -67.0 past list bottom
+Yours for good| 79|BEST" in Extras card 500, 48 size 118, 167 list 0, 42 size 639, 240 canvas 0, 0 | top edge 6.0 below list top, bottom edge -67.0 past list bottom
+R4D after Return +0.05: selected |MILITARY|x50|WARDEN CRATE|Usually | list1 canvas 36.0 of 576, 524 high;
+R4D after Return +0.35: selected OPEN 1|OPEN 1 | list1 canvas 0.0 of 5040, 186 high;
+R4D after Return +0.6: selected OPEN 1|OPEN 1 | list1 canvas 0.0 of 5040, 186 high;
+R4D at Thumbstick2: selected OPEN 1|OPEN 1 | list1 canvas 0.0 of 5040, 186 high;
+R4D after Return +0.05: selected |JUNK|x50|RUSTBOX|Usually Junk|1,6 | list1 canvas 36.0 of 576, 524 high;
+R4D after Return +0.35: selected OPEN 1|OPEN 1 | list1 canvas 0.0 of 4952, 186 high;
+R4D after Return +0.6: selected OPEN 1|OPEN 1 | list1 canvas 0.0 of 4952, 186 high;
+
+== D: Warden, Rustbox with B (the first B is the trial run). The right stick was replaced by moving the list in code
+R4D start: selected OPEN 1|OPEN 1 | list1 canvas 0.0 of 5040, 186 high;
+R4D at ButtonB: selected |MILITARY|x50|WARDEN CRATE|Usually | list1 canvas 0.0 of 576, 524 high;
+R4D after ButtonB +0.05: selected |MILITARY|x50|WARDEN CRATE|Usually | list1 canvas 36.0 of 576, 524 high;
+R4D after ButtonB +0.35: selected |MILITARY|x50|WARDEN CRATE|Usually | list1 canvas 36.0 of 576, 524 high;
+R4D after ButtonB +0.6: selected |MILITARY|x50|WARDEN CRATE|Usually | list1 canvas 36.0 of 576, 524 high;
+R4D at Return: selected |MILITARY|x50|WARDEN CRATE|Usually | list1 canvas 36.0 of 576, 524 high;
+R4D after Return +0.05: selected |MILITARY|x50|WARDEN CRATE|Usually | list1 canvas 36.0 of 576, 524 high;
+R4D after Return +0.35: selected OPEN 1|OPEN 1 | list1 canvas 0.0 of 5040, 186 high;
+R4D after Return +0.6: selected OPEN 1|OPEN 1 | list1 canvas 0.0 of 5040, 186 high;
+R4D at Thumbstick2: selected OPEN 1|OPEN 1 | list1 canvas 0.0 of 5040, 186 high;
+R4D after Thumbstick2 +0.05: selected OPEN 1|OPEN 1 | list1 canvas 0.0 of 5040, 186 high;
+R4D after Thumbstick2 +0.35: selected OPEN 1|OPEN 1 | list1 canvas 0.0 of 5040, 186 high;
+R4D after Thumbstick2 +0.6: selected OPEN 1|OPEN 1 | list1 canvas 0.0 of 5040, 186 high;
+R4D odds scrolled from 0 to 861.7138671875
+R4D at ButtonB: selected |MILITARY|x50|WARDEN CRATE|Usually | list1 canvas 0.0 of 576, 524 high;
+R4D after ButtonB +0.05: selected |MILITARY|x50|WARDEN CRATE|Usually | list1 canvas 36.0 of 576, 524 high;
+R4D after ButtonB +0.35: selected |MILITARY|x50|WARDEN CRATE|Usually | list1 canvas 36.0 of 576, 524 high;
+R4D after ButtonB +0.6: selected |MILITARY|x50|WARDEN CRATE|Usually | list1 canvas 36.0 of 576, 524 high;
+R4D at Return: selected |JUNK|x50|RUSTBOX|Usually Junk|1,6 | list1 canvas 36.0 of 576, 524 high;
+R4D after Return +0.05: selected |JUNK|x50|RUSTBOX|Usually Junk|1,6 | list1 canvas 36.0 of 576, 524 high;
+R4D after Return +0.35: selected OPEN 1|OPEN 1 | list1 canvas 0.0 of 4952, 186 high;
+R4D after Return +0.6: selected OPEN 1|OPEN 1 | list1 canvas 0.0 of 4952, 186 high;
+R4D odds scrolled to 865.9015502929688
+R4D at ButtonB: selected |JUNK|x50|RUSTBOX|Usually Junk|1,6 | list1 canvas 0.0 of 576, 524 high;
+R4D after ButtonB +0.05: selected |JUNK|x50|RUSTBOX|Usually Junk|1,6 | list1 canvas 36.0 of 576, 524 high;
+R4D after ButtonB +0.35: selected |Junk|x50|Rustbox|Usually Junk|1,6 | list1 canvas 36.0 of 576, 524 high;
+R4D after ButtonB +0.6: selected |JUNK|x50|RUSTBOX|Usually Junk|1,6 | list1 canvas 36.0 of 576, 524 high;
+D with the mouse: Warden selected again, canvas 36 before and after
+
+== Extra, sideways: the first try is not valid, it was not checked that shots were fired
+R4X sideways 639, 340 look -0, -0.20791170001029968, -0.9781476259231567 guide Aim after 30.1 s FIRE, FIGHT frames 0 ; 0.0 s hits nil power 1.00 parts 9
+R4X sideways sent 400,200 landed 400, 122, 0 taken false ; FIRE at 543.300049, 44 touch landed 585.300048828125, 86, 0 taken true ; 0.0 s hits nil power 1.00 parts 9 ; 639, 340 look -0, -0.20791170001029968, -0.9781476259231567 guide Aim after 25.0 s FIRE, own energy 37.7
