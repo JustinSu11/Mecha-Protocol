@@ -86,7 +86,7 @@ The target is about 32 players per server. Trio has 33 so that every squad can b
 - **Teaming up in Solo:** Solo has no squads, so the two ride to Duo together after a countdown of 10 seconds, and either can stay. Justin approved this on 2026-12-21. The ride needs Duo's place. Until it exists, Squad up is grey in Solo.
 - **Squads that aren't full** can fight too. Score and pay are personal, and everyone in the winning squad gets the win bonus, even if their own mech was destroyed. **Pay comes the moment a mech is destroyed**, with everything else the match counts for, so nobody has to wait for the end. The win bonus follows at the end, for those who are still in the game. Justin approved this on 2026-12-22.
 - **Teaming in solo:** only one player can win, and only damage you deal scores, so two players who refuse to fight each other fall behind if time runs out.
-- **Arena:** a wide scrapyard in the center of the ring with a new layout every match. Squads rise into it at random places all over the arena, evenly spaced from each other. Measure first contact with actual mechs during playtests. See [The arena](#the-arena).
+- **Arena:** a wide scrapyard outside the hangar with a new layout every match. Squads rise into it at random places all over the arena, evenly spaced from each other. Measure first contact with actual mechs during playtests. See [The arena](#the-arena).
 
 ### The hangar ring
 
@@ -161,7 +161,7 @@ Justin approved both on 2026-12-24: "TEST in the builder: one press and you driv
 | Phase  | Length | What happens |
 | ------ | ------ | ------------ |
 | Break  | No clock while nobody is queued, then 20 seconds at most | Everyone is free in the hangar and the yard. Pressing FIGHT queues a player for the next match |
-| Launch | 15 seconds | Starts once the arena has found places for the lifts. While only those places are missing, the screen says "Preparing the arena" instead of a clock at 0:00 (Claude's choice). Everyone who goes gets a loading screen, and then every squad is lifted into the arena at a random place at the same moment |
+| Launch | Up to 15 seconds | The fight starts as soon as the lifts are up, about 9 to 14 seconds in. Starts once the arena has found places for the lifts. While only those places are missing, the screen says "Preparing the arena" instead of a clock at 0:00 (Claude's choice). Everyone who goes gets a loading screen, and then every squad is lifted into the arena at a random place at the same moment |
 | Fight  | Up to 6 minutes | Nobody can go back to the hangar until they are destroyed or the match ends. In the last two minutes [the arena closes in](#the-arena-closes-in). Once one squad is left, it goes on for 2.5 seconds, so the winner sees the last mech explode. They have won by then, whatever happens to them (Claude's choice) |
 | End    | 10 seconds at most | Survivors return to the hangar and get paid, the win is paid, and the next break starts |
 
@@ -220,7 +220,7 @@ Justin's words, 2026-12-18: "Thrusters should let a mech fly but there should be
 - A forcefield closes the arena from the top of the hangar ring's wall all the way over. Mechs and shots don't get through, and the sky shows through it.
 - Claude's choices: it is about 3,560 studs high in the middle, so mechs can fly over the tallest hills and wrecks. The panels are almost invisible, and thin glowing ribs show where they are. It has the color of the airlock windows. Where a shot hits it, a thin ring spreads from 4 to 24 studs wide and fades.
 - The airlock windows frost over while the arena changes between matches, so nobody watches it empty and fill up. They clear once the new arena stands and has arrived on the player's own device, which can take up to 3 seconds longer on a slow connection.
-- The server makes it when it starts, so every level has it. It also puts a mech back if a cheating player gets past it, or sinks more than 420 studs under the arena's floor, where nobody could hit it. From down there a mech goes back to where it last stood on the ground, so one that fell through a hole in the map isn't lost either (Claude's choices).
+- The server makes it when it starts, so every level has it. It also puts a mech back if a cheating player gets past it, or sinks more than 480 studs under the arena's floor, where nobody could hit it. From down there a mech goes back to where it last stood on the ground, so one that fell through a hole in the map isn't lost either (Claude's choices).
 
 **Where the lifts come up**
 
@@ -348,7 +348,7 @@ Justin approved this on 2026-12-24: "In the last two minutes the safe ground shr
 - **Outside:** a mech loses 2% of its whole health a second, in a bite once a second. Its shield takes it first, then the parts farthest out, one after the other. Nobody gets a kill or damage score for it, and nothing repairs out there. What counts is the middle of the mech over the ground, so flying doesn't help. An admin's god mode still protects.
 - **Bots** that are outside walk back in before they fight on.
 - **The edge in the world:** a pale yellow see-through wall that players see and shoot through, with a yellow line with black stripes on the ground. The wall is 600 studs high and follows the hills in steps, like a fence on a hillside. In a large circle only the stretch of the line by the camera is drawn, about 5,800 studs of it, and by the camera it lies on every slope and cliff (Claude's choice). Up close the wall and its posts are almost clear, and so is all of it between the camera and your own mech. In the smallest circle, which is around the whole view, the wall is still thin, and the posts and the line on the ground show it. So it never colors the view (Claude's choice, after two tries in Studio). Those in the match and those who watch it see it. The hangar stands inside the arena, so nobody else does.
-- **What a pilot reads** ([picture](screens/ten/closing.jpg), [outside](screens/ten/outside.jpg)): while the circle stands still, "The arena closes in 0:10" and how far the edge is, under the squads' scores. Outside, a red plate says to get back in and how far, with an arrow to the nearest safe ground, and that health drains and nothing repairs. The edges of the screen turn red, steady with fewer flashes on. The repair button says OFF. On a small screen the plate moves aside or down, clear of the weapons, the lines and the crosshair. Where that isn't enough it leaves out the triangle (Claude's choice).
+- **What a pilot reads** ([picture](screens/ten/closing.jpg), [outside](screens/ten/outside.jpg)): while the circle stands still, "The arena closes in 0:10" and how far the edge is, under the squads' scores. Outside, a red plate says to get back in and how far, with an arrow to the nearest safe ground, and that health drains and nothing repairs. The edges of the screen turn red, steady with fewer flashes on. On a small screen the plate moves aside or down, clear of the weapons, the lines and the crosshair. Where that isn't enough it leaves out the triangle (Claude's choice).
 
 ### HUD
 
@@ -408,7 +408,7 @@ During a fight, two pills above the plate show the player's squad's score and th
 - **A card in the shop** has its grade's color with sun rays behind the item, and a plate in a darker shade of it below. The price stands on the card itself, on a green plate. One that is too high stays dark with a red price and a lock.
 - **Featured leads with the most valuable deal the player can pay.** Before, the biggest discount won, which was often a Junk part.
 - **The world behind the shop is blurred,** so the items stand out.
-- **A part says what it does in three lines of at most nine words:** what it does, its strength in green with a plus and its weakness in red with a minus. Justin found the descriptions "way too long" on 2026-12-31. Everything else is behind ALL NUMBERS on its page. `tests/shopWords.luau` counts the words.
+- **A part says what it does in three lines of at most nine words:** what it does, its strength in green with a plus and its weakness in red with a minus. Justin found the descriptions "way too long" on 2026-12-31. Everything else is behind MORE INFO on its page. `tests/shopWords.luau` counts the words.
 
 **Two offers show in the hangar, never both at once.** Justin sent [a video](https://www.tiktok.com/@luxite7/video/7724511912565755167) on 2026-12-31 that says to put offers where players already look, and right after something happened. It gives no numbers, so the times are Claude's guesses to test.
 
@@ -467,7 +467,7 @@ The older design is the [shop in Robocraft's look](https://claude.ai/artifact/WS
 | Something new is marked | A red dot on a tab that has new items, and a NEW tag on the item |
 | Feedback | Every purchase ends on a reveal of what you got: parts rise on lit hexagon pads with the hangar behind them, as in Robocraft. The player's own pilot is out of sight meanwhile, because a dark part was hard to see in front of it (Claude's choice). A crate shows its three best parts and lists the rest. The best part stands in front and is the biggest, and between parts of the same grade that is the crate's main part (Claude's choice). After opening several crates at once, the button to go on says how many it opens. Before that, every Robux purchase is thanked for: the pad in the player's dock bursts with light, sized to a part's grade. A purchase without a grade gets the smallest show, in gold. In the builder, in a match and for a new clan only a few words appear at the top (Claude's choice) |
 
-Justin approved the filled offer and the filter row on 2026-12-21, and asked for a way to show every part. Claude's choices, not Justin's: that the grades take turns there, and which offers sit on Featured. A tag such as "-30%" is a diagonal ribbon in the corner, as in the design. On a card too narrow for both, such as a crate's three offers, it starts below the name instead of covering it (Claude's choice, after Danny's agent found it on a Galaxy A06 on 2026-12-26). Bundle discounts show as `[X]%` until Justin sets them.
+Justin approved the filled offer and the filter row on 2026-12-21, and asked for a way to show every part. Claude's choices, not Justin's: that the grades take turns there, and which offers sit on Featured. A tag such as "-30%" is a diagonal ribbon in the corner, as in the design. On a card too narrow for both, such as a crate's three offers, it starts below the name instead of covering it (Claude's choice, after Danny's agent found it on a Galaxy A06 on 2026-12-26).
 
 #### The sounds of the screens
 
@@ -523,7 +523,6 @@ Sources: the Robocraft wiki on [maps](https://robocraft.fandom.com/wiki/Map) and
 - **Room to hide.** Each site has cover for a mech of normal size and for the biggest: rocks, stone arches to walk under, dead mechs, or hills of crushed cars and containers, whose pieces are small. On average they hide 59% of a normal mech and 35% of the biggest from a mech outside of the site.
 - **No dead ends and nothing closed off.** Every space a mech can enter has at least two ways out.
 - **No low gaps.** Between 5 and 80 studs under something solid, a small mech gets wedged: on 2026-12-25 a plane hung under the fallen giant for 50 seconds. Such a gap is filled with solid blocks, or it is at least 80 studs high. `wrecks.py` and `arena_places.py check` stop with an error if one is left.
-- **It marks its own Scrap spots.** The server spreads the same total amount of Scrap every match, with more on the four sites closest to the middle.
 - **It is built from solid, anchored models,** not piles of loose parts. Only mechs and the pieces that break off them move.
 - **No stain, letter, container or house shows twice side by side** (Claude's choice, after the first pictures from Roblox). Sheets of steel each show another piece of their texture, and a heap of cars has real depth instead of a print on a flat wall.
 - Its colors are few and strong on dull rust: bone, ochre, dark red, teal, sage and slate. The names and numbers painted on them are our own.
@@ -733,7 +732,7 @@ Bots are mechs driven by the server. They fill matches so that new players don't
 - **The [weekly leaderboard](#leaderboard-tablet) leaves bots out.** It is this game's competitive ranking, and Fortnite keeps bots out of its competitive playlists. Score from damaging or destroying bots stays out of a player's weekly score. This part is Claude's reading.
 - Farming stays small, because a kill pays by the target's Power and bots drive small mechs. A strong mech gets as little as a quarter for one.
 
-**In the code so far:** bots fill matches with a name, a squad and one of twelve painted builds in `src/server/BotBuilds.luau`. They walk up to enemies, circle and shoot them or close in to fight up close, with the settings above. Under 60% of its Power, a bot counts an enemy that is weak as nearer than it is, so it looks for a kill that repairs it. Each one has a pilot with a clone number in the rig of a free dock, who moves and dies with the mech. A player who joins gets that dock first. The pilot leaves 5 seconds after dying or when the match ends, where a player would wake up as a new clone. Claude chose these details. During the break, squads of bots show up one after another: the mech stands in its dock for a few seconds, walks to the nearest free airlock and waits there. They leave the airlock in front of a player's dock free while there is another one. If a player drives toward their airlock, they come out and walk to another one. If the two would meet in the door, that squad leaves the game and another one comes out of the docks. At the launch, the ones the match doesn't need leave, and the ones still on their way are put in their airlock. The HUD counts the waiting players and the bots that would go up with them.
+**In the code so far:** bots fill matches with a name, a squad and one of eleven painted builds in `src/server/BotBuilds.luau`, plus two stronger ones after a player's first matches. They walk up to enemies, circle and shoot them or close in to fight up close, with the settings above. Under 60% of its Power, a bot counts an enemy that is weak as nearer than it is, so it looks for a kill that repairs it. Each one has a pilot with a clone number in the rig of a free dock, who moves and dies with the mech. A player who joins gets that dock first. The pilot leaves 5 seconds after dying or when the match ends, where a player would wake up as a new clone. Claude chose these details. During the break, squads of bots show up one after another: the mech stands in its dock for a few seconds, walks to the nearest free airlock and waits there. They leave the airlock in front of a player's dock free while there is another one. If a player drives toward their airlock, they come out and walk to another one. If the two would meet in the door, that squad leaves the game and another one comes out of the docks. At the launch, the ones the match doesn't need leave, and the ones still on their way are put in their airlock. The HUD counts the waiting players and the bots that would go up with them.
 
 The first fight is in the code too. Claude chose these details:
 
@@ -771,7 +770,7 @@ Pilots on foot in the hangar can wave, point, cheer, laugh, dance in three ways,
 **Pilots change clothes the way they do in Brookhaven.** Justin asked on 2026-12-24 whether the big role-play games sell outfits for Robux from inside the game, and on 2026-12-25 decided: "However brookhaven does it". So OUTFIT in the hangar's menu opens an editor for the pilot, after [Brookhaven's](https://brookhaven.fandom.com/wiki/Avatar_Editor) ([its makers' guide](https://www.brookhavenrp.com/guides/avatar), both read on 2026-12-25), in the look of our own screens. The [frames](screens/README.md#pilot-outfits) went to him the same day, he asked to see it in Roblox first, and after the pictures from Studio he said to put it in.
 
 - **Anything on Roblox's Marketplace can be worn for free in this game.** Pick Body, Clothes, Accessories or Animations, search by name or type an item's number, and press a card to put it on. The cards start with the best sellers, and a search with its best match (Claude's choice). Everyone in the server sees it.
-- **The list at the left shows what the pilot wears.** Each line has an X to take it off and, if the player doesn't own the thing, its price. BUY ALL opens Roblox's own window for everything they wear and don't own. Bought things are theirs in every Roblox game. RESET goes back to their Roblox avatar.
+- **The list at the left shows what the pilot wears.** Each line has an X to take it off and, if the player doesn't own the thing, its price. BUY ALL opens Roblox's own window for everything they wear and don't own, up to the 20 things Roblox's window takes at once. Bought things are theirs in every Roblox game. RESET goes back to their Roblox avatar.
 - **SAVED keeps up to 20 outfits,** gives a code that lets a friend wear the same one, and can save the outfit to the player's Roblox avatar. Roblox asks them first, and only things they own go there.
 - **What the game earns:** 40% of each sale inside the game, 30 days later. The maker of the thing gets 30% and Roblox the rest ([fees](https://create.roblox.com/docs/marketplace/marketplace-fees-and-commissions), read on 2026-12-25). Not seen yet: a player [reported in 2024](https://devforum.roblox.com/t/the-bulk-purchase-api-does-not-provide-a-commission-for-avatar-item-sales/3221668) that this kind of window paid the game nothing, and Roblox's answer only says that the owner earns nothing from their own purchases. The first real sale has to show it.
 - Outfits are only for show and change nothing in a fight.
@@ -807,10 +806,10 @@ The builder is free-form, with no body template. **Mechs are built from cubes on
 
 | Part type | What it does                                 | Examples                            |
 | --------- | -------------------------------------------- | ----------------------------------- |
-| Structure | Body and armor; adds HP and weight           | Cube, frame, ram plate              |
+| Structure | Body and armor; adds HP and weight           | Cube, frame, rod                    |
 | Movement | Moves the mech. Comes ready-made, so there is nothing to assemble | Leg, reverse-joint leg, quadruped leg, roller-skating leg, spider leg in two shapes, wheel, track, rotor, wing |
 | Weapon    | Deals damage on purpose                      | Cannon, blade, fist, drone          |
-| Utility | Everything else | Thruster, hover stabilizer, shield, power core |
+| Utility | Everything else | Ram plate, thruster, hover stabilizer, shield, repair beam, blink, EMP, cloak |
 
 **No CPU, beams, hinges, ball joints, arms or tails.** Justin removed the CPU on 2026-12-22, because Robocraft has none and ours had no purpose any more. Beams and hinges went the same day, because Robocraft's bodies are blocks alone, and arms and tails with them, because the arms couldn't hit anything. Ball joints followed when Justin chose that every gun aims all the way around by itself. What this means for the rest is Claude's choice:
 
@@ -818,7 +817,7 @@ The builder is free-form, with no body template. **Mechs are built from cubes on
 - If a mech in the builder is in several pieces, the one with the most Power counts, as in a fight. The others are loose.
 - Older builds keep their shape: a CPU becomes a frame, and the other five become cubes in the cells they filled, with their paint. The spare copies are gone, and nobody gets anything for them, because the game isn't public yet.
 - The bonuses they carried moved: Overclock and Balance to hover stabilizers, Follow-through to thrusters.
-- The models stay stored, so a part can come back, such as an arm that hits.
+- The models stay stored, so a part can come back. Arms that hit did, as [punching arms](#combat-and-damage).
 
 **The three checks**
 
@@ -996,7 +995,7 @@ On a computer the mouse steers the camera while no list is out, so SAVE and EXIT
 **The screen**
 
 - It follows [its frames](screens/README.md#the-other-screens-robocraft-look), in Robocraft's look.
-- **Parts** are put away until PARTS or Q brings them out: a column with the kinds of parts, a search box, and a card for each part the player owns, filled with its grade's color, with how many copies are left. The free blocks come first. A row above the cards picks their kind (medium, heavy, light or compact), as in [its frame](screens/robocraft/builder-blocks.jpg), and a block in hand changes along. The picked part shows its picture, numbers and passive in plain words.
+- **Parts** are put away until PARTS or Q brings them out: a column with the kinds of parts, [the filters](#filters), and a card for each part the player owns, filled with its grade's color, with how many copies are left. The free blocks come first. A row above the cards picks their kind (medium, heavy, light or compact), as in [its frame](screens/robocraft/builder-blocks.jpg), and a block in hand changes along. The picked part shows its picture, its numbers and what sets it apart. MORE INFO opens the rest (Claude's choice).
 - **Quick slots** along the bottom hold the last nine parts picked.
 - **The mech** on the right: a small panel says READY or NOT READY with its main numbers. Clicking it opens all of them: five checks (movement, weapon, size, parts and owned copies) and the mech's health, shield, weight, how much its movement parts carry, speed, turning and firepower. The weight turns red when it is more than they carry, because the mech is slower then (Claude's choice). Everything updates with each change, and a failed check says exactly what is missing.
 - **The bar** along the top: build, parts, paint, mirror, undo, how much Power the mech uses out of its bracket's limit, the time left in the match, exit and save. Remove, rotate, redo, center and archive have smaller buttons next to it. The match's other lines stay hidden while building.
@@ -1012,7 +1011,7 @@ Movement parts come ready-made. A player snaps on a whole leg or wheel, and it a
 | --- | --- | --- |
 | Legs | All-round: carry a lot, step over low scrap, can kick | Slower than wheels and spider legs |
 | Reverse-joint legs | Jump the highest, a little faster than legs | Less health, carry less |
-| Quadruped legs | Hard to push around, carry a lot, hover for a few seconds after a jump | The slowest, and heavy |
+| Quadruped legs | Hard to push around, carry a lot, hover for a few seconds after a jump | Slow, and heavy |
 | Roller-skating legs | Walk with full grip or skate almost as fast as wheels | Slow on foot, drift and climb badly on wheels |
 | Spider legs | Fast, climb steep heaps, keep their speed until half of them are lost | Carry less |
 | Wheels | Fastest on flat ground | Slow on heaps and rough scrap |
@@ -1064,7 +1063,7 @@ These rules are Claude's choices, to tune in playtests. The game has no recoil a
 
 Justin's breakdown says what they are for. The numbers below are Claude's choices, to tune in playtests.
 
-- **Reverse-joint legs** stand under the mech like plain legs, with a knee that points backward. The jump key makes the mech jump about 35 studs high without any thrusters, more than twice as high as a Spring. A thruster on the back turns that into a leap.
+- **Reverse-joint legs** stand under the mech like plain legs, with a knee that points backward. The jump key makes the mech jump about 35 studs high without any thrusters, higher than a Spring. A thruster on the back turns that into a leap.
 - **Quadruped legs** go on the sides like spider legs, but a short thigh goes up to a high knee, and from there one long blade slants down and out to one sharp point. Justin approved this shape on 2026-12-22 ([the row](references/mech-look/README.md)), and later that day asked for a pointed foot like the spider legs' instead of the broad one. The jump key makes the mech jump about 18 studs. Holding it then keeps it in the air for 4 seconds, where it can still steer and shoot. It gets that time back by landing. Pressing the key again in the air continues the hover, and doesn't make the mech jump by itself when it lands.
 - A push moves a mech on quadruped legs 20% less. Guns have no recoil in this game, so that is what "steady" means here.
 - **Roller-skating legs** stand under the mech like plain legs and have wheels in their feet. The F key, ButtonB on a gamepad or a Skate button on phones switches between walking and skating. On foot the mech is slow, at 113 studs a second, but has full grip and stands firm. Skating takes it to 250, with half the grip, so it drifts through turns, brakes late and is easier to push. Skating up a steep heap leaves 30% of its speed, and walking 70%.
@@ -1134,7 +1133,7 @@ Justin chose on 2026-12-21 to use Robocraft's keys exactly ([Robocraft's Manual 
 | Jump | Space | A | Roblox's own Jump button | Legs jump, quadruped legs hover after the jump, thrusters that push up, rotors and wings lift the mech |
 | Sink | Shift | Left stick click | A Sink button, on a mech in the air or on legs without skates | A mech in the air goes down, and legs crouch |
 
-- **Every leg jumps,** as Robocraft's mech legs do: plain legs about 20 studs, spider legs 15, skating legs 12, on top of the reverse-joint legs' 35 and quadruped legs' 18. Mixed with wheels the jump gets lower, and tracks still stop it. A Spring now only matters to a mech without jumping legs. The heights are Claude's choice.
+- **Every leg jumps,** as Robocraft's mech legs do: plain legs about 20 studs, spider legs 15, skating legs 12, on top of the reverse-joint legs' 35 and quadruped legs' 18. Mixed with wheels the jump gets lower, and tracks still stop it. One Spring lifts the whole mech's jump to about 24 studs, however heavy it is. Until 2027-01-01 it was 15, less than plain legs jump, so Springer legs gave up health for nothing. 24 stays below the 25 studs where flak counts a mech as in the air. The heights are Claude's choice.
 - **Legs crouch,** as Robocraft's mech legs do: while a mech on nothing but legs holds the sink key, its body drops 35% of its height in 0.3 seconds and it walks at half speed, so less of it shows over cover. Its knees bend so the feet stay on the ground, every player sees it, and its legs stop colliding until it stands up. The numbers are Claude's choice, to tune in playtests.
 - The phone's Sink button takes the Skate button's place. On the ground, a mech that has it never has skating legs. In the air nothing skates, so the Skate button makes way until the mech lands.
 - Legs don't crouch in the air. A mech that sink has landed crouches while the key stays held, and stands up when it is let go.
@@ -1199,7 +1198,7 @@ How ours work. Everything below is Claude's choice, to tune in playtests:
 - Speed comes from the number of working movement parts against total weight. Turn rate comes from how far apart they sit.
 - **Every mech is 2.5 times as fast as it was until 2026-12-24.** Justin chose an arena 2.5 times as wide that day, so that a drive through it takes as long as before. In studs a second, before weight: legs 205, quadruped legs 173, spider legs 248, reverse-joint legs 220, tracks 220, rotors 220, wings 288, wheels 275, roller-skating legs 113 on foot and 250 on wheels. Everything that belongs to driving grows with it: how hard a mech starts and brakes, how fast it rides up a slope, thrusters, and the limits the server checks. So it still starts, stops and leans in the same time. What stays as it was: jumps, falls, turning, the ranges of weapons and the speed of shots. One number in the code holds the factor, `Pace` (Claude's choice). Mechs in the hangar without a pilot drive as slowly as before.
 - Players can mix types. The mech moves at the speed of its slowest type. Types can differ in height, so the builder says when a leg, wheel or track hangs more than 2 studs above the ground. The mech can still leave the dock. That note is Claude's choice.
-- Climbing slows a mech down. Starting values for the speed left on a 45 degree slope: wheels 40%, legs, reverse-joint legs and roller-skating legs on foot 70%, tracks and quadruped legs 80%. Spider legs lose nothing. A mix climbs like its worst type, unless it has a spider leg.
+- Climbing slows a mech down. Starting values for the speed left on a 45 degree slope: wheels 40%, legs, reverse-joint legs and roller-skating legs on foot 70%, tracks and quadruped legs 80%. Spider legs lose nothing. A mix climbs like its worst type, unless it has a part with Grip, such as a Climber spider leg.
 - Losing a movement part in a fight lowers speed. Losing all of them leaves the mech stuck but still able to shoot.
 - The server's speed check doesn't put a pilot back for what a mech can't help (Claude's choice). After its speed drops it may still go as fast as before while it brakes, and in the air for up to 4 seconds, or for as long as it falls (Claude's choice: a fall from the highest it can fly takes over 9). A mech that can't drive may still be shoved by one next to it, slide down a steep side, and creep at 4 studs a second, so a knock never pins it.
 - **Every gun aims all the way around.** Justin chose this on 2026-12-22, over 90 degrees to each side and over keeping ball joints, after seeing what Robocraft did: lasers on top of a robot turned a full circle ([Laser Gun](https://robocraft.gamepedia.com/Laser_Gun)), and so did [plasma launchers](https://robocraft.fandom.com/wiki/Plasma_Launcher), while lasers mounted on the front only turned about 45 degrees to each side ([players on Steam](https://steamcommunity.com/app/301520/discussions/0/622954747292796597)). Ours don't make that difference. Past 45 degrees, a gun doesn't fire while any of its barrel would be inside another part of its own mech, so where a gun sits still matters. A mortar does fire then, because its shells leave upward (Claude's choice). Drones lose what set them apart, being the only gun that covers every side. Whether they need something else instead is open until a playtest.
@@ -1210,7 +1209,7 @@ How ours work. Everything below is Claude's choice, to tune in playtests:
 
 Justin said on 2026-12-18 that the game should feel like Robocraft, and to use it as the reference for tuning movement and animation instead of asking about each value. Robocraft's legs can strafe and jump and are more agile than its tracks, and since its physics update of February 2019 "heavy robots feel heavier, lighter robots are much more nimble" ([Freejam](https://robocraftgame.com/devblog/major-agility-update-14-02-2018), [Robocraft wiki](https://robocraft.fandom.com/wiki/Mech_Legs)). Neither page gives numbers for how its legs animate, so every value here and under "How legs walk" is Claude's choice, to tune in playtests. The animation and the looks are our own.
 
-- **A mech answers at once.** The starter mech gets to full speed in 0.4 seconds and stops as fast. Before, it took 0.75.
+- **A mech answers at once.** The starter mech gets to full speed in about half a second and stops as fast. Before, it took 0.75.
 - **Weight shows.** Each mech has a heft: its weight against what its legs, wheels and the like can carry. The starter mech has 1. More weight on the same legs raises it, up to 1.5, and legs to spare lower it, down to 0.85. A mech with a heft of 1.5 takes 2.25 times as long as the starter to get to the same speed, and one with 0.85 about three quarters as long. Losing a leg in a fight makes a mech feel heavier.
 - **The body rides on the legs like a load on springs.** It tips back when the mech starts, nods forward when it stops and rocks when something shoves it. The starter mech's body tips about 4 degrees on a full start or stop, and no body ever leans more than 8. With more heft, the body sways further and bounces slower and deeper. Only the models move, as with every step: never the camera or the shapes that take hits.
 - **Steps are quick.** See below.
@@ -1287,7 +1286,7 @@ Damage is per part: each part has its own HP, and a destroyed part breaks off al
   - **Cutting does the work, not the charge.** A blade that hits at speed also does damage by the collision formula below, but no more than any other part: ram plates are for ramming. The speed that counts is the speed of the blade where it hits, so one far out on a spinning mech hits harder. The blade takes only 10% of that damage itself, and nothing from cutting. Until 2026-12-24 its impact rating was 5, from when blades couldn't cut. Eight blades at full speed then took about 900 off a bot in the first half second, a third of a starter mech, and it was gone before any cutting began.
   - **Each hit takes HP off a part,** and the part only breaks off when its HP runs out.
 - Collisions damage both parts: the struck part takes the full hit and the striking part takes a share of it.
-- **Arms punch.** Justin approved this on 2026-12-22: punching arms, so someone can build a gorilla mech, in place of the small fists. Each fist is now a whole arm with a shoulder, an elbow and a huge hand. The names, prices, odds and stats of the fists stay. The details below are Claude's choices, except where they say otherwise.
+- **Arms punch.** Justin approved this on 2026-12-22: punching arms, so someone can build a gorilla mech, in place of the small fists. Each fist is now a whole arm with a shoulder, an elbow and a huge hand. The names, prices, odds and stats of the fists stay, and the game calls the part a Fist everywhere. The details below are Claude's choices, except where they say otherwise.
   - **The numbers:** the fire button throws punches when an enemy is within 70 studs of the arm's shoulder and within its aim, so it never swings at thin air. The crosshair doesn't have to be on the enemy, because up close it passes over most mechs. The fist goes for the part under the crosshair, or else for the enemy part closest to it. A pilot who looks to the side or back throws no punch at a mech in front. A squadmate only gets a punch with the crosshair on them, and a cloaked mech isn't given away. The crosshair shows its red cross until a punch would start. A Junk-Grade punch deals 150 damage, once a second, nearly as much as five bullets of a machine gun. Four arms deal 1.9 times as much as four machine guns, because they have to get so close. That is still far less than in Robocraft, where a full set of blades dealt nearly five times as much as a full set of lasers (Claude's arithmetic from [its last numbers](#balance-from-robocraft)). The number comes from simulated duels on 2026-12-25 between a mech with four arms and mechs with guns that cost as much Power: with 107 it won about a third of them on open ground, and with 128 not quite half, most of them from a cloak. In Studio with 128 it won 14 of 32 with the best pilot: all 8 that began cloaked, and one of 16 from 700 studs or more. Those were at the speeds before 2026-12-25. At 2.5 times the speed a mech gets out of an arm's reach that much sooner, so a punch deals 150 since then. An arm has 590 health since that day, as much as a Junk leg, which is as big and costs as much. With the 244 of a gun, the two arms in front were gone for two thirds of a fight. Whoever is small and gets caught by all four arms doesn't last: of 13 small mechs with a third to half of its Power, 6 in 10 blew up within 5 seconds of the first punch. An arm only aims 45 degrees to each side, because the full circle is for guns.
   - **A punch goes deeper than one part.** When it breaks the part it hits, the damage it has left goes on into the parts that were joined to it, the closest first, and into at most four more. A Junk-Grade punch breaks four medium cubes and dents a fifth, where it used to break one and lose the rest. It never jumps a gap, a shield soaks up its share first, and the hit that makes a mech explode stops there. Justin asked on 2026-12-24 how Robocraft made melee work, and there a hit also hurts the parts joined to the one it lands on ([Wikipedia](https://en.wikipedia.org/wiki/Robocraft)). The limit of four is Claude's choice, to tune in playtests. The damage of [guns](#balance-from-robocraft) carries on too, without a limit.
   - **You can see it coming:** the arm pulls back first, and the punch lands 0.3 seconds later on the enemy that is in reach by then. It can miss a mech that got away. An arm that is shot off or switched off by an EMP meanwhile hits nothing.
@@ -1306,9 +1305,9 @@ Justin asked on 2026-12-21 for animation on the parts that sat still, and for hi
 - **Cannons, machine guns, flak guns, missile launchers, seekers and repair beams have a mirrored model for the left of a mech** (Claude's choice). They are held on one side only, so there they hung upside down too. The mirror image stands upright, is still held by its foot and still shows its best side, and numbers on it read the right way. All of tiers 1 to 6 have one, and ten from tier 7 up: the cannon and the machine gun of Warlord, the missile launchers of Extinction and God, the seekers of Warlord, Colossus, Meltdown and Extinction, and the repair beams of Colossus and Calamity. The others look the same upside down. On the roof all of them stay on their foot. A gun on the left or right side that points straight up or down also gets the half turn on the left, so with the mirror on the two are mirror images however they are turned (Claude's choice).
 - **Wings have a mirrored model for the left of a mech too,** in all 12 grades, so both stand upright with their leading edges ahead and their thick ends at the body, and their effects mirror each other (Claude's choice). Without that model, the left wing shows the right one, upright with its leading edge ahead, so its thick end points out.
 - **A gun turns with the aim and never flips over** (Claude's choice). On the roof, a cannon and the others that stay on their foot turn around that foot, all the way to behind the mech. A gun that points straight up or down until it aims turns around the mech's own up. Only the model turns this way. Without this, a gun on the roof lay down in one frame when the aim passed the side of the mech, and stood on its head behind it.
-- **A gun kicks back when it fires.** Its model slides back along its barrel and its muzzle tips up, then it springs back into place as it turns. A heavy shot such as a Junk-Grade Rebar Rifle's (270 damage) slides it back 15% of its length and tips it up about 5 degrees. Lighter shots kick less, but always at least 3% of the length, and no gun kicks further than 15%. All pellets of a scattergun count as one shot. Fists punch instead, and repair beams don't kick.
-- **A heavy shot rocks its own mech back,** 1.5 degrees for a 270-damage shot.
-- **A mech that a shot hits rocks away from it,** 2.5 degrees for a 270-damage hit. Lighter hits rock it less, a mech with more heft rocks less, and nothing rocks further than 4 degrees. Repair beams don't rock anyone.
+- **A gun kicks back when it fires.** Its model slides back along its barrel and its muzzle tips up, then it springs back into place as it turns. A heavy shot such as a Junk-Grade Rebar Rifle's (360 damage) slides it back 15% of its length and tips it up about 5 degrees. Lighter shots kick less, but always at least 3% of the length, and no gun kicks further than 15%. All pellets of a scattergun count as one shot. Fists punch instead, and repair beams don't kick.
+- **A heavy shot rocks its own mech back,** 1.5 degrees for a 360-damage shot.
+- **A mech that a shot hits rocks away from it,** 2.5 degrees for a 360-damage hit. Lighter hits rock it less, a mech with more heft rocks less, and nothing rocks further than 4 degrees. Repair beams don't rock anyone.
 - **An exploding mech blows apart into its parts,** like a robot in Robocraft. Every part it still has, and every part the final hit broke off, flies away from its middle and up, at up to 45 studs a second outward and 55 up, tumbling, and lies on the ground for 6 seconds like a part that broke off. The blast and the pilot's death in the rig stay as they are.
 
 **Balance: soft counters**
@@ -1379,7 +1378,7 @@ The numbers are from Robocraft's last balance patch, Community Balance Patch 11.
 - **Damage carries on.** When a hit breaks a part, what is left goes on into the parts joined to it, the closest first, until it is used up. It never jumps a gap, a shield soaks up its share first, and the hit that makes a mech explode stops there. Until 2026-12-24 it was lost, so a cannon wasted most of its damage on cubes.
 - **A burst counts once for each mech.** The part nearest to where it lands takes the damage, a quarter of it at the edge of the burst, and the rest carries on. Until 2026-12-24 a burst hurt every part it reached, so mortars and launchers destroyed the biggest mechs in seconds.
 - **No Robocraft number:** it had no cannon, so ours stands on its smaller railgun. Fists and drones are Claude's choice too, and a drone stays at two thirds of a machine gun. A blade's damage is less than Robocraft's, [see above](#combat-and-damage).
-- **What Justin decided before stays:** no build limit, repairs that cost Scrap and need the mech to stand still, a mech that explodes when 75% of its Power is gone, shields that refill, the grades, and the limit for paid parts. Missiles, flak and mortars cost a Robocraft robot 100 to 290 of its 2,000 build points. Ours cost about as much Power as any gun, so they pay with energy instead.
+- **What Justin decided before stays:** no build limit, a mech that explodes when 75% of its Power is gone, shields that refill, the grades, and the limit for paid parts. Missiles, flak and mortars cost a Robocraft robot 100 to 290 of its 2,000 build points. Ours cost about as much Power as any gun, so they pay with energy instead.
 
 How long four Junk-Grade guns need to blow a mech up when every shot hits, calculated with the game's damage code and not played. In a fight some shots miss, so it takes longer:
 
@@ -1482,6 +1481,7 @@ When two mechs charge each other, each part counts as both striker and struck. E
 A shield part soaks up damage for the whole mech until it breaks. After that, hits reach the parts again.
 
 - A Junk-Grade shield takes 300 damage, and higher grades take more. Only the strongest shield on a mech counts, so ten of them are no better than one.
+- **A higher-grade shield always soaks up more than a lower one.** On 2027-01-01 Justin learned that the Calamity shield took less than the Riot and Meltdown ones, and said: "we cannot allow inconsistencies like this." So a shield takes 300 damage at Junk-Grade and 15 more with each grade, up to 465. Its style changes only its weight, the health of the part itself and its passive (Claude's choice). Before, a style could make the shield 30% stronger or 20% weaker.
 - **It refills by itself, a broken one too.** Justin decided this on 2026-12-24: "shields should regenerate". After 10 seconds without damage it starts to grow, and 5 seconds later it is full. Any damage to the mech, to the shield or to a part, stops it and starts the 10 seconds again. The mech can move and shoot meanwhile. That a broken shield refills the same way is Claude's reading. The numbers are Claude's choice, to tune in playtests, from Robocraft: its robots repaired themselves [after 10 seconds without damage](https://en.wikipedia.org/wiki/Robocraft), and its electroplates got their shield back [after 15](https://www.moddb.com/games/robocraft/news/warning-game-changer-inside), which is when ours is full. Halo Infinite waits [about 5](https://support.halowaypoint.com/hc/en-us/articles/24284987877524-Shields-in-Halo-Infinite).
 - **It needs its part.** A mech that lost its shield part has nothing to refill until a repair brings the part back. Repairs themselves never fill a shield.
 - **Second wind works under fire.** A broken shield with this passive comes back 10 seconds after it broke even while the mech keeps getting hit, once per match.
@@ -1539,14 +1539,14 @@ Justin heard two versions of four sounds on 2026-12-22 and picked: "I like roblo
 | Rewards | A crate that lands, rattles and opens in four strengths, each part that shows up, fusing, rewards |
 | The arena | Music, and metal that groans somewhere far away |
 
-- **A weapon sounds like what it shoots.** Justin on 2026-12-24: "Some of our weapons are actual bullets, where some of our weapons are energy and plasma. Their names should be pretty obvious as to which is which and their weapon sounds should sound like that too." By names he meant "the part name like cannon vs railgun", so the kind of weapon decides and not the name of a single gun. Railguns and repair beams are energy, and their shots and hits sound electric. Every other gun shoots bullets, shells, darts or rockets. That sorting is Claude's reading. Armored Core 6 sorts its guns into [kinetic, energy and explosive](https://www.gamerevolution.com/guides/944868-armored-core-6-damage-types-kinetic-energy-explosive) the same way. Of the new sounds, only the cannon and its two hits are in the game.
+- **A weapon sounds like what it shoots.** Justin on 2026-12-24: "Some of our weapons are actual bullets, where some of our weapons are energy and plasma. Their names should be pretty obvious as to which is which and their weapon sounds should sound like that too." By names he meant "the part name like cannon vs railgun", so the kind of weapon decides and not the name of a single gun. Railguns and repair beams are energy, and their shots and hits sound electric. Every other gun shoots bullets, shells, darts or rockets. That sorting is Claude's reading. Armored Core 6 sorts its guns into [kinetic, energy and explosive](https://www.gamerevolution.com/guides/944868-armored-core-6-damage-types-kinetic-energy-explosive) the same way.
 - **You hear any gun that could hit you.** A gun's sound carries a quarter farther than the longest shot of its kind, counted from a camera 320 studs behind the mech it hits. The camera is only farther away behind a mech bigger than 12 cubes, and its pilot hears everything as if it hung at 320 studs, so your own guns are always at full volume. A bullet's hit is heard up to 1,000 studs away.
 - **A fight is a distant rumble in the hangar.** Only the distance to the camera counts, so pilots at the rigs hear a match that others play, mostly about 20 dB quieter than up close. That is Claude's choice.
 - **A harder hit is louder.** On one mech, hits closer together than 0.08 seconds are heard as one, unless the next one is harder. So four machine guns don't become one long rattle.
 - **A mech's machine guns sound like one fast gun.** When four of them fired 27 times a second, Justin heard "a weird echo that sounds generated" on the page with the new sounds. So a mech's machine guns are heard at most every 0.06 seconds, a little louder for the shots in between. With the [balance from Robocraft](#balance-from-robocraft), four fire 10 times a second, so each shot is heard. The end of a burst isn't a sound of its own, because it came after a gap ("Sounds like you just spaced the ending further out"). Each file carries its own quiet echo, so the last shot just fades out.
 - **A cannon's shell sounds like what it lands on.** Justin on 2026-12-24: "depends on what it hits, if it hits metal than B if it hits terrain then A". So steel rings with falling debris, on a mech as well as on a wreck or a wall, and the ground gives a short, tight blast. Terrain and every part of rock, earth or concrete count as ground, and all else on the map as metal. That is Claude's reading. Other bullets stay silent where they hit no mech. A shot that does damage is always heard, also when the part it hit has already broken off.
 - **Your own mech sounds like every other one.** Justin on 2026-12-25: "When the player gets hit it should sound the same as when other mechs get hit", and the same for a lost part. So there is no extra sound for either.
-- **You hear when the squad spots an enemy,** as in Robocraft. Only the pilot hears it, and it stays silent until Justin has picked the sound.
+- **You hear when the squad spots an enemy,** as in Robocraft. Only the pilot hears it.
 - **What you hear is what you see.** A hit that shows on the shield sounds like the shield, and a cloaked mech gives away neither its engine nor its landing.
 - **The thrusters light and burn as one sound.** Justin on 2026-12-25: "make sure the transition between the burn and light is smooth". The burn rises over 0.6 seconds while the lighting dies away.
 - **Rotors and wings have two sounds.** Justin on 2026-12-25 on the two versions: "A sounds like in-place hovering whereas B sounds like accelerating". A plays on the spot, B at full speed, and in between one rises as the other falls.
@@ -1729,23 +1729,25 @@ Some parts have a passive: a small effect that works on its own. For example, a 
 - **A passive has to make sense for its part.** Armor protects, movement parts help the mech move, and weapons change how they hit.
 - **A part has one passive at most,** and most parts have none.
 - A passive works only while a part that has it is still attached.
+- **A passive that only changes its own gun is on each copy of that gun,** together with its weakness, such as Direct hit and Splinters below. It gives the other guns nothing (Claude's choice).
 - The builder and the store show what each passive does, and the builder says when a second copy adds nothing.
 - The server decides when a passive triggers.
 
-Built so far: Cloak, Brace, Anchor, Grip, Overpressure, Second wind, Spring, Dig in, Crush, Balance, Crumple zone, Ramjet, Spin-up, Shred, Overclock and Follow-through. That is all of them. Ramjet counts while a mech moves faster than its own movement parts can carry it, because the server doesn't trust a client about its thrusters. Dig in counts the time since the mech last moved faster than 3 studs a second, and being pushed counts as moving. Overpressure counts the time since the mech fired any weapon, and only one shot gets the bonus, from a gun that has the passive. Second wind only brings a shield back if a part with it is still attached. Only one style of a type has its passive, as the roster below says.
+Built so far: Cloak, Brace, Anchor, Grip, Overpressure, Second wind, Spring, Dig in, Crush, Balance, Crumple zone, Ramjet, Spin-up, Shred, Overclock, Follow-through, Direct hit and Splinters. That is all of them. Ramjet counts while a mech moves faster than its own movement parts can carry it, because the server doesn't trust a client about its thrusters. Dig in counts the time since the mech last moved faster than 3 studs a second, and being pushed counts as moving. Overpressure counts the time since the mech fired any weapon, and only one shot gets the bonus, from a gun that has the passive. Second wind only brings a shield back if a part with it is still attached. Only one style of a type has its passive, as the roster below says.
 
 ### The part roster
 
 Justin's words, 2026-12-18: "there should be different ones, like there are a bunch of movement types and each type should have a bunch of different models that provide something different like different passives or stat tradeoff".
 
-**Every type comes in four styles.** A racing wheel is fast and weak, and a hauler wheel is slow and carries more. The 12 parts of a type are no longer the same part getting stronger: each has its own model, its own grade and one of the four styles. Justin approved the roster on 2026-12-18 ("Sounds good"). The numbers, the styles and their names are Claude's choices, to tune in playtests. **All of it is in the code,** stats and passives. The models in four styles come next.
+**Every type comes in four styles.** A racing wheel is fast and weak, and a hauler wheel is slow, light and tough. The 12 parts of a type are no longer the same part getting stronger: each has its own model, its own grade and one of the four styles. Justin approved the roster on 2026-12-18 ("Sounds good"). The numbers, the styles and their names are Claude's choices, to tune in playtests. **All of it is in the code,** stats and passives. The models in four styles come next.
 
 - **Every part has its own name.** Justin's words, 2026-12-18: "names change for each rarity, no parts should have the same name". So the three parts of a style have three names, and all parts are named differently, 439 so far. The check fails if two names match, even if only capitals or spaces differ. Style names such as Racer are labels, and more than one type can use them.
-- **No style is simply worse.** Each beats the plain one at something. A weapon that fires faster with weaker hits deals a little more damage over time. Four plain machine guns deal 320 damage a second, and four plain cannons 299 in much harder hits.
+- **Higher grades always do their job better.** Justin learned on 2027-01-01 that many parts were weaker than ones of a lower grade, and said: "we cannot allow inconsistencies like this" and "Any inconsistencies in the game needs to be corrected". So the main number of a part grows by 5% of the Junk part with every grade, whatever its style: damage or repair a second, cut, collision damage, carry, thrust, shield, how far a blink or an EMP reaches, and how long a cloak lasts. A stabilizer leaves 25% of a spin in every grade. Styles trade range, speed, weight, health, timing and passives instead, so those can still be lower on a higher grade. This replaces the style trades of 2026-12-18 that changed a main number. Which number is the main one, and what each style trades now, is Claude's choice.
+- **No style is simply worse.** Each beats the plain one at something. A weapon that fires faster deals the same damage over time in weaker hits, and the part is tougher. Four plain machine guns deal 320 damage a second, and four plain cannons 299 in much harder hits.
 - **No style is simply better.** Whatever it gains, it pays for with something else. Parts of one type and grade have the same Power whatever their style. The plain style is the middle.
 - **Every style comes in three grades:** one from grade 1 to 4, one from 5 to 8 and one from 9 to 12. So every style can be earned by playing, and none needs Robux. Every Junk-Grade part is the plain one a new player starts with or buys first.
 - **Later updates fill the gaps,** such as a racing wheel in a grade that has none.
-- **The table lists the first design of each part.** The [other designs](#several-designs-in-each-grade) have the same style and stats, and `src/shared/Designs.luau` lists them.
+- **The table lists the first design of each part.** The [other designs](#several-designs-in-each-grade) have the same style and stats, apart from the passives of launchers, and `src/shared/Designs.luau` lists them.
 - **Styles of one type have the same size and fit in the same place,** so swapping one never breaks a build. Weight and speed can differ.
 - **You can see the style from across the arena.** The shape shows it, not only the stats. The three parts of one style share that idea, each in the look of its own grade.
 - **The builder, the store and the inventory show the style,** what it gains and what it costs.
@@ -1755,44 +1757,44 @@ Justin's words, 2026-12-18: "there should be different ones, like there are a bu
 | Type | Style | Gains | Pays with | Shows it with | Parts |
 | --- | --- | --- | --- | --- | --- |
 | Legs | Walker | Nothing special | Nothing | Even proportions | Patchwork Leg (Junk), Marching Leg (Military), Pilgrim of God (God) |
-| Legs | Sprinter | 25% faster | Carries 25% less, 15% less health | Thin shin, bent back, light foot | Stomper (Riot), Conqueror Leg (Warlord), Worldstrider (Calamity) |
-| Legs | Hauler | Carries 35% more, 15% more health | 20% slower | Thick thigh, double pistons, wide foot | Jack Stand (Salvage), Titan Leg (Colossus), Tyrant Leg (Extinction) |
-| Legs | Springer | **Spring:** the jump key makes the mech hop about 15 studs, even without thrusters | 15% less health | Big coil or piston at the ankle | Lift Leg (Street), Pile Driver (Siege), Quake Leg (Meltdown) |
+| Legs | Sprinter | 25% faster | 30% less health | Thin shin, bent back, light foot | Stomper (Riot), Conqueror Leg (Warlord), Worldstrider (Calamity) |
+| Legs | Hauler | 40% lighter, 35% more health | 20% slower | Thick thigh, double pistons, wide foot | Jack Stand (Salvage), Titan Leg (Colossus), Tyrant Leg (Extinction) |
+| Legs | Springer | **Spring:** the jump key makes the mech jump about 24 studs, even without thrusters | 15% less health | Big coil or piston at the ankle | Lift Leg (Street), Pile Driver (Siege), Quake Leg (Meltdown) |
 | Reverse-joint legs | Hopper | Nothing special | Nothing | Bare spring or piston behind the shin | Pogo Stick (Junk), Trench Hopper (Siege), Angel's Leap (God) |
-| Reverse-joint legs | Leaper | Jumps 40% higher | Carries 20% less | Two long springs, light foot | Barricade Jumper (Riot), Canyon Leaper (Colossus), Gravity's End (Calamity) |
+| Reverse-joint legs | Leaper | Jumps 40% higher | 20% less health | Two long springs, light foot | Barricade Jumper (Riot), Canyon Leaper (Colossus), Gravity's End (Calamity) |
 | Reverse-joint legs | Strider | 20% faster | 15% less health | Thin shin, narrow foot with two toes | Curb Hopper (Street), Recon Strider (Military), Raptor Leg (Extinction) |
-| Reverse-joint legs | Packer | Carries 25% more | 15% slower | Double piston at the knee, wide foot | Car Jack (Salvage), Raider's Haul (Warlord), Tremor Talon (Meltdown) |
+| Reverse-joint legs | Packer | 40% lighter, 25% more health | 15% slower | Double piston at the knee, wide foot | Car Jack (Salvage), Raider's Haul (Warlord), Tremor Talon (Meltdown) |
 | Quadruped legs | Stander | Nothing special | Nothing | Each of the twelve has [its own design](models/quadlegs.md) | Sawhorse (Junk), Siege Tower (Siege), Fifth Horseman (Calamity) |
-| Quadruped legs | Hauler | Carries 30% more | 15% slower | The same | Scaffold Leg (Salvage), War Elephant (Warlord), Mammoth Leg (Extinction) |
+| Quadruped legs | Hauler | 40% lighter, 25% more health | 15% slower | The same | Scaffold Leg (Salvage), War Elephant (Warlord), Mammoth Leg (Extinction) |
 | Quadruped legs | Floater | Hovers twice as long | 15% less health | The same | Fire Hydrant (Street), Hanging Mountain (Colossus), Floating Temple (God) |
 | Quadruped legs | Bulwark | Pushed around 40% less instead of 20% | 15% slower | The same | Roadblock (Riot), Blast Wall (Military), Tectonic Leg (Meltdown) |
 | Spider legs | Climber | **Grip:** no speed loss on steep heaps | Nothing | Each of the twelve has [its own design](models/spiderlegs.md) | Rebar Crawler (Junk), Warband Crawler (Warlord), Seraph Crawler (God) |
 | Spider legs | Skitterer | 20% faster | 25% less health | The same | Alley Crawler (Street), Recon Crawler (Military), Last Swarm (Extinction) |
-| Spider legs | Carrier | Carries 30% more | 15% slower | The same | Picket Crawler (Riot), Goliath Crawler (Colossus), Nightmare Crawler (Calamity) |
+| Spider legs | Carrier | 40% lighter, 30% more health | 15% slower | The same | Picket Crawler (Riot), Goliath Crawler (Colossus), Nightmare Crawler (Calamity) |
 | Spider legs | Digger | **Dig in:** 10% less damage taken after standing still for 2 seconds | 10% slower | The same | Hull Crawler (Salvage), Trench Crawler (Siege), Plague Crawler (Meltdown) |
 | Arched spider legs | Climber | **Grip:** no speed loss on steep heaps | Nothing | Each of the twelve has [its own design](models/spiderlegs.md) | Coat Hanger (Junk), War Spider (Warlord), First Ray (God) |
 | Arched spider legs | Skitterer | 20% faster | 25% less health | The same | Fast Lane (Street), Field Tripod (Military), Grave Strider (Extinction) |
-| Arched spider legs | Carrier | Carries 30% more | 15% slower | The same | Riot Hook (Riot), Crag Walker (Colossus), Light's End (Calamity) |
+| Arched spider legs | Carrier | 40% lighter, 30% more health | 15% slower | The same | Riot Hook (Riot), Crag Walker (Colossus), Light's End (Calamity) |
 | Arched spider legs | Digger | **Dig in:** 10% less damage taken after standing still for 2 seconds | 10% slower | The same | Crowbar (Salvage), Siege Ladder (Siege), Richter Stilt (Meltdown) |
 | Roller-skating legs | Skater | Nothing special | Nothing | Two plain wheels in a frame | Shopping Cart (Junk), Blitz Skate (Warlord), Winged Sandal (God) |
 | Roller-skating legs | Racer | Skates 20% faster | 15% less health | One slim row of tall wheels, vents on the calf | Pursuit Skate (Riot), Rapid Response (Military), Forbidden Speed (Calamity) |
-| Roller-skating legs | Hauler | Carries 30% more | 15% slower | Wide deck on four fat wheels | Longboard (Street), Boulder Runner (Colossus), Fossil Fuel (Extinction) |
-| Roller-skating legs | Carver | Drifts about half as much while skating | Carries 15% less | Edged wheels and a brake blade at the heel | Inline Skate (Salvage), Breach Runner (Siege), Fault Skater (Meltdown) |
+| Roller-skating legs | Hauler | 40% lighter, 25% more health | 15% slower | Wide deck on four fat wheels | Longboard (Street), Boulder Runner (Colossus), Fossil Fuel (Extinction) |
+| Roller-skating legs | Carver | Drifts about half as much while skating | 15% less health | Edged wheels and a brake blade at the heel | Inline Skate (Salvage), Breach Runner (Siege), Fault Skater (Meltdown) |
 | Wheels | Roller | Nothing special | Nothing | Plain tire and rim | Bald Tire (Junk), Convoy Wheel (Military), Sun Disc (God) |
-| Wheels | Racer | 20% faster | Carries 25% less, 10% less health | Smooth, narrow, open rim | Racing Slick (Street), War Chariot (Warlord), Comet Wheel (Extinction) |
-| Wheels | Hauler | Carries 40% more | 20% slower | Double tire, heavy hub | Armored Wheel (Riot), Juggernaut Wheel (Siege), Ruin Roller (Meltdown) |
+| Wheels | Racer | 20% faster | 25% less health | Smooth, narrow, open rim | Racing Slick (Street), War Chariot (Warlord), Comet Wheel (Extinction) |
+| Wheels | Hauler | 40% lighter, 40% more health | 20% slower | Double tire, heavy hub | Armored Wheel (Riot), Juggernaut Wheel (Siege), Ruin Roller (Meltdown) |
 | Wheels | Off-roader | Keeps 80% of its speed on a steep slope instead of 40% | 10% slower | Deep tread, visible suspension | Patched Tire (Salvage), Millstone (Colossus), Wheel of Endings (Calamity) |
 | Tracks | Anchor | **Anchor:** pushed around 30% less | Nothing | Wide plates with spikes | Dozer Tread (Junk), Tank Tread (Military), Pilgrimage (God) |
-| Tracks | Runner | 30% faster | Carries 25% less, 15% less health | Open sides, big drive wheel | Tractor Tread (Salvage), Warpath (Warlord), Extinction March (Extinction) |
+| Tracks | Runner | 30% faster | 30% less health | Open sides, big drive wheel | Tractor Tread (Salvage), Warpath (Warlord), Extinction March (Extinction) |
 | Tracks | Fortress | 30% more health | 20% slower | Armored skirts over the wheels | Paver Tread (Street), Fortress Tread (Siege), Scorched Path (Calamity) |
 | Tracks | Crusher | **Crush:** the mech's collisions deal 10% more damage | 15% less health | Toothed roller in front | Crowd Roller (Riot), Glacier Tread (Colossus), Earthgrinder (Meltdown) |
 | Rotors | Rotor | Nothing special | Nothing | One ring of blades on a mast | Weed Whacker (Junk), Battle Standard (Warlord), Amber Gyre (Extinction) |
 | Rotors | Racer | 20% faster | 30% less health | Swept, narrow blades | Box Fan (Salvage), Atlas Rotor (Colossus), Cyclone Blades (Meltdown) |
-| Rotors | Lifter | Carries 40% more | 20% slower | Two stacked rings of blades | Crowd Chopper (Riot), Sky Crane (Siege), Widowmaker (Calamity) |
+| Rotors | Lifter | 50% lighter, 20% more health | 20% slower | Two stacked rings of blades | Crowd Chopper (Riot), Sky Crane (Siege), Widowmaker (Calamity) |
 | Rotors | Armored | 30% more health | 20% slower | A guard ring around the blades | Whirlybird (Street), Airlift (Military), Halo of Dawn (God) |
 | Wings | Wing | Nothing special | Nothing | A plain straight wing | Car Door (Junk), Stone Condor (Colossus), Cinder Wing (Extinction) |
 | Wings | Swift | 20% faster | 30% less health | A thin wing swept back | Riot Kite (Riot), Strike Wing (Military), Glory Wing (God) |
-| Wings | Lifter | Carries 40% more | 20% slower | A double deck | Cardboard Glider (Street), Siege Glider (Siege), Last Siren (Meltdown) |
+| Wings | Lifter | 50% lighter, 30% more health | 20% slower | A double deck | Cardboard Glider (Street), Siege Glider (Siege), Last Siren (Meltdown) |
 | Wings | Sturdy | 50% more health | 20% slower | A thick, armored leading edge | Ironing Board (Salvage), Night Talon (Warlord), Impossible Angle (Calamity) |
 
 **Weapons**
@@ -1800,57 +1802,57 @@ Justin's words, 2026-12-18: "there should be different ones, like there are a bu
 | Type | Style | Gains | Pays with | Shows it with | Parts |
 | --- | --- | --- | --- | --- | --- |
 | Cannons | Cannon | Nothing special | Nothing | Barrel, body, mount | Scrapshot (Junk), Groundbreaker (Colossus), Meltdown Cannon (Meltdown) |
-| Cannons | Longshot | 40% more range. **Overpressure:** the first shot after 5 seconds without firing deals 15% more damage | 10% less damage | Very long barrel, sight on top | Riot Act (Riot), Longbow (Military), Dinosaur Killer (Extinction) |
-| Cannons | Quickloader | Reloads 40% faster | 35% less damage | Short barrel, drum or magazine | Second Shot (Salvage), Warcry (Warlord), Wrath (God) |
-| Cannons | Charger | 20% more damage | Charges for 0.9 seconds before each shot, where everyone sees it. It fires as often as a plain cannon | Coils or open segments around the barrel | Block Party (Street), Wallbreaker (Siege), World-Breaker (Calamity) |
+| Cannons | Longshot | 40% more range. **Overpressure:** the first shot after 5 seconds without firing deals 15% more damage | 25% less health | Very long barrel, sight on top | Riot Act (Riot), Longbow (Military), Dinosaur Killer (Extinction) |
+| Cannons | Quickloader | Reloads 40% faster, 20% more health | Each hit is 40% weaker | Short barrel, drum or magazine | Second Shot (Salvage), Warcry (Warlord), Wrath (God) |
+| Cannons | Charger | 30% more range, 30% more health | Charges for 0.9 seconds before each shot, where everyone sees it. It fires as often as a plain cannon | Coils or open segments around the barrel | Block Party (Street), Wallbreaker (Siege), World-Breaker (Calamity) |
 | Machine guns | Gunner | Nothing special | Nothing | One barrel, belt feed | Rivet Gun (Junk), Thunderhead (Colossus), Firestorm (Meltdown) |
-| Machine guns | Long barrel | 40% more range | 15% less damage | Long cooled barrel, sight | Crowd Control (Riot), Field Gun (Military), Ash Rain (Extinction) |
+| Machine guns | Long barrel | 40% more range | 25% less health | Long cooled barrel, sight | Crowd Control (Riot), Field Gun (Military), Ash Rain (Extinction) |
 | Machine guns | Rotary | **Spin-up:** fires up to 25% faster after 2 seconds on the trigger | Starts 20% slower | Several barrels that turn faster as it spins up | Rush Hour (Street), Hailstorm (Siege), Endless Scream (Calamity) |
 | Machine guns | Slugger | Each shot deals 3 times the damage | Fires at a third of the rate, 20% less range | Thick short barrel, big shells | Nail Gun (Salvage), War Drum (Warlord), Thousand Prayers (God) |
 | Railguns | Railgun | Nothing special | Nothing | Two long rails with a gap between them | Rebar Rifle (Junk), Decree (Warlord), Null Lance (Calamity) |
-| Railguns | Heavy rail | 30% more damage | Reloads 40% slower | Thick rails, big capacitor block at the back | Girder Gun (Salvage), Spine of the Mountain (Colossus), Last Light (Extinction) |
-| Railguns | Repeater | Reloads 40% faster | 35% less damage | Short rails, a row of capacitors along the side | Lamp Post (Street), Overwatch (Military), Judgment Bolt (God) |
-| Railguns | Long rail | 30% more range | 15% less damage | Very long thin rails, scope on top | Curfew (Riot), Horizon Breach (Siege), Stormline (Meltdown) |
+| Railguns | Heavy rail | 40% more damage | Reloads 40% slower | Thick rails, big capacitor block at the back | Girder Gun (Salvage), Spine of the Mountain (Colossus), Last Light (Extinction) |
+| Railguns | Repeater | Reloads 40% faster, 20% more health | Each hit is 40% weaker | Short rails, a row of capacitors along the side | Lamp Post (Street), Overwatch (Military), Judgment Bolt (God) |
+| Railguns | Long rail | 30% more range | 25% less health | Very long thin rails, scope on top | Curfew (Riot), Horizon Breach (Siege), Stormline (Meltdown) |
 | Scatterguns | Scattergun | Nothing special | Nothing | Wide short barrel | Bucket of Bolts (Junk), Grapeshot (Siege), Bone Rain (Extinction) |
-| Scatterguns | Choke | Half the spread, 30% more range | 15% less damage | Barrel narrows toward the muzzle | Street Sweeper (Street), Trench Broom (Military), Zero Hour (Calamity) |
-| Scatterguns | Auto | Reloads 40% faster | 35% less damage | Drum magazine under the barrel | Dispersal Order (Riot), Rabble Rouser (Warlord), Shrapnel Storm (Meltdown) |
-| Scatterguns | Blunderbuss | 30% more damage | 30% less range | Flared bell muzzle | Hail Mary (Salvage), Rockslide (Colossus), Thunderclap (God) |
+| Scatterguns | Choke | Half the spread, 30% more range | 30% less health | Barrel narrows toward the muzzle | Street Sweeper (Street), Trench Broom (Military), Zero Hour (Calamity) |
+| Scatterguns | Auto | Reloads 40% faster, 20% more health | Each hit is 40% weaker | Drum magazine under the barrel | Dispersal Order (Riot), Rabble Rouser (Warlord), Shrapnel Storm (Meltdown) |
+| Scatterguns | Blunderbuss | 40% more damage, 30% more health | Reloads 40% slower, 30% less range | Flared bell muzzle | Hail Mary (Salvage), Rockslide (Colossus), Thunderclap (God) |
 | Splash launchers | Launcher | Nothing special | Nothing | Fat tube, round shells in a rack | Paint Can (Junk), Warlord's Welcome (Warlord), Singularity Seed (Calamity) |
-| Splash launchers | Wide burst | The burst reaches 66 studs instead of 44 | 20% less damage | Very wide muzzle, bulging shells | Party Popper (Street), Powder Keg (Siege), Firebloom (Meltdown) |
-| Splash launchers | Rapid | Reloads 40% faster | 35% less damage | Revolving cylinder | Popcorn Maker (Salvage), Eruptor (Colossus), Chorus of Suns (God) |
-| Splash launchers | Long tube | 40% more range | 10% less damage | Long tube with a sight | Tear Gasser (Riot), Grenadier (Military), Ashfall (Extinction) |
+| Splash launchers | Wide burst | The burst reaches 66 studs instead of 44 | 25% less range, 20% less health | Very wide muzzle, bulging shells | Party Popper (Street), Powder Keg (Siege), Firebloom (Meltdown) |
+| Splash launchers | Rapid | Reloads 40% faster, 20% more health | Each hit is 40% weaker | Revolving cylinder | Popcorn Maker (Salvage), Eruptor (Colossus), Chorus of Suns (God) |
+| Splash launchers | Long tube | 40% more range | 25% less health | Long tube with a sight | Tear Gasser (Riot), Grenadier (Military), Ashfall (Extinction) |
 | Mortars | Mortar | Nothing special | Nothing | Short tube that points up, base plate | Stovepipe (Junk), Skyfall (Colossus), Sky Burial (Extinction) |
-| Mortars | Siege mortar | 30% more damage | Reloads 40% slower | Huge bore, heavy base | Checkpoint (Riot), Howitzer (Military), Hammer of Heaven (God) |
-| Mortars | Quick fuse | Lands after 1.2 seconds instead of 2 | 20% less damage | Slim tube, fins on the shells | Fence Hopper (Street), Wall Hopper (Siege), Hailfire (Meltdown) |
-| Mortars | Carpet | The burst reaches 120 studs instead of 80 | 20% less damage | Several tubes side by side | Trash Chute (Salvage), Tribute (Warlord), Rain of Ruin (Calamity) |
+| Mortars | Siege mortar | 40% more damage | Reloads 40% slower | Huge bore, heavy base | Checkpoint (Riot), Howitzer (Military), Hammer of Heaven (God) |
+| Mortars | Quick fuse | Lands after 1.2 seconds instead of 2 | 25% less range | Slim tube, fins on the shells | Fence Hopper (Street), Wall Hopper (Siege), Hailfire (Meltdown) |
+| Mortars | Carpet | The burst reaches 120 studs instead of 80 | 25% less range, 20% less health | Several tubes side by side | Trash Chute (Salvage), Tribute (Warlord), Rain of Ruin (Calamity) |
 | Flak | Flak | Nothing special | Nothing | Twin barrels that point up, shell rack | Bottle Rocket (Junk), Cloudbreaker (Colossus), Lightkeeper (God) |
-| Flak | Airburst | The burst reaches 128 studs instead of 85 | 20% less damage | Fat shells, wide muzzle brake | Fireworks Stand (Salvage), Vulture's Bane (Warlord), Icarus (Calamity) |
-| Flak | Pom-pom | Reloads 35% faster | 30% less damage | Four short barrels | Flare Gun (Riot), Arrow Storm (Siege), Meteor Shower (Meltdown) |
-| Flak | High angle | 30% more range | 10% less damage | Long thin barrels, ring sight | Pigeon Chaser (Street), Skywatch (Military), Empty Sky (Extinction) |
+| Flak | Airburst | The burst reaches 128 studs instead of 85 | 25% less range, 20% less health | Fat shells, wide muzzle brake | Fireworks Stand (Salvage), Vulture's Bane (Warlord), Icarus (Calamity) |
+| Flak | Pom-pom | Reloads 35% faster, 20% more health | Each hit is 35% weaker | Four short barrels | Flare Gun (Riot), Arrow Storm (Siege), Meteor Shower (Meltdown) |
+| Flak | High angle | 30% more range | 25% less health | Long thin barrels, ring sight | Pigeon Chaser (Street), Skywatch (Military), Empty Sky (Extinction) |
 | Missiles | Missile | Nothing special | Nothing | Box of launch tubes | Roman Candle (Junk), Ballista (Siege), Inevitable (Calamity) |
-| Missiles | Wide lock | Turns onto a mech up to 20 degrees off the aim instead of 12 | 15% less damage | Wide sensor dish on top | Kettle (Riot), Bloodhound (Military), No Escape (Extinction) |
-| Missiles | Fast lock | Locks in 1.3 seconds instead of 2.5 | 15% less damage | Small tubes, a row of sensor eyes | Jumper Cable (Salvage), Stormchaser (Colossus), Seraph's Arrow (God) |
-| Missiles | Warhead | 30% more damage | Reloads 25% slower | Two big tubes instead of many | Wrong Turn (Street), Ultimatum (Warlord), Doomsayer (Meltdown) |
+| Missiles | Wide lock | Turns onto a mech up to 20 degrees off the aim instead of 12 | 20% less range | Wide sensor dish on top | Kettle (Riot), Bloodhound (Military), No Escape (Extinction) |
+| Missiles | Fast lock | Locks in 1.3 seconds instead of 2.5 | 25% less health | Small tubes, a row of sensor eyes | Jumper Cable (Salvage), Stormchaser (Colossus), Seraph's Arrow (God) |
+| Missiles | Warhead | 30% more damage | Reloads 30% slower | Two big tubes instead of many | Wrong Turn (Street), Ultimatum (Warlord), Doomsayer (Meltdown) |
 | Seekers | Seeker | Nothing special | Nothing | Small gun with one sensor eye beside the barrel | Mosquito (Junk), Bounty Hunter (Warlord), Fate (Calamity) |
-| Seekers | Wide eye | Turns onto a mech up to 14 degrees off the aim instead of 8 | 15% less damage | Big round lens | Nosy Neighbor (Street), Falconer (Siege), Plague of Locusts (Meltdown) |
-| Seekers | Swarm | Fires twice as often | 45% less damage | Honeycomb of small muzzles | Hornet Nest (Riot), Wolfpack (Military), Carrion Swarm (Extinction) |
-| Seekers | Long leash | 40% more range | 10% less damage | Long barrel, antenna | Stray Dog (Salvage), Long Shadow (Colossus), Fathom (God) |
+| Seekers | Wide eye | Turns onto a mech up to 14 degrees off the aim instead of 8 | 20% less range | Big round lens | Nosy Neighbor (Street), Falconer (Siege), Plague of Locusts (Meltdown) |
+| Seekers | Swarm | Fires twice as often, 20% more health | Each hit is 50% weaker | Honeycomb of small muzzles | Hornet Nest (Riot), Wolfpack (Military), Carrion Swarm (Extinction) |
+| Seekers | Long leash | 40% more range | 25% less health | Long barrel, antenna | Stray Dog (Salvage), Long Shadow (Colossus), Fathom (God) |
 | Drones | Drone | Nothing special | Nothing | Small gun pod under one rotor | Toy Chopper (Junk), War Hawk (Warlord), Familiar (Calamity) |
-| Drones | Gunship | 35% more damage | 30% less health | Two barrels, stub wings | Ceiling Fan (Salvage), Thunderbird (Colossus), Guardian Angel (God) |
-| Drones | Lookout | 40% more range | 15% less damage | Long barrel under a big lens | Pigeon (Street), Kestrel (Siege), Evil Eye (Meltdown) |
-| Drones | Buzzer | Fires twice as often, for 20% more damage over time | Each hit is 40% weaker, 20% less health | Ring of small muzzles around the hull | News Chopper (Riot), Wingman (Military), Last Witness (Extinction) |
+| Drones | Gunship | 35% more damage, 30% more health | Reloads 35% slower, 20% less range | Two barrels, stub wings | Ceiling Fan (Salvage), Thunderbird (Colossus), Guardian Angel (God) |
+| Drones | Lookout | 40% more range | 30% less health | Long barrel under a big lens | Pigeon (Street), Kestrel (Siege), Evil Eye (Meltdown) |
+| Drones | Buzzer | Fires twice as often, 20% more health | Each hit is 50% weaker | Ring of small muzzles around the hull | News Chopper (Riot), Wingman (Military), Last Witness (Extinction) |
 | Repair beams | Repair beam | Nothing special | Nothing | Emitter with a coil and a nozzle, no barrel | Duct Tape (Junk), Heart of the Mountain (Colossus), Last Rites (Extinction) |
-| Repair beams | Long beam | 50% more range | Repairs 15% less | Long focusing rod | Extension Cord (Salvage), Lifeline (Warlord), Phoenix Thread (Meltdown) |
-| Repair beams | Surge | Repairs 30% more | 30% less range | Thick coil, wide nozzle | Body Shop (Street), Blacksmith (Siege), Lazarus (Calamity) |
-| Repair beams | Pulse | Repairs 10% more | In one pulse a second, so it misses a squadmate who moves out of the aim | Round tank that fills and empties | First Responder (Riot), Field Medic (Military), Aqua Vitae (God) |
+| Repair beams | Long beam | 50% more range | 30% less health | Long focusing rod | Extension Cord (Salvage), Lifeline (Warlord), Phoenix Thread (Meltdown) |
+| Repair beams | Surge | 50% more health | 30% less range | Thick coil, wide nozzle | Body Shop (Street), Blacksmith (Siege), Lazarus (Calamity) |
+| Repair beams | Pulse | 20% more range | In one pulse a second, so it misses a squadmate who moves out of the aim | Round tank that fills and empties | First Responder (Riot), Field Medic (Military), Aqua Vitae (God) |
 | Blades | Blade | Nothing special | Nothing | One clean edge | Sawmill (Junk), Headhunter (Warlord), Reality Cutter (Calamity) |
-| Blades | Cleaver | 25% more damage | 60% heavier | Broad, thick back | Chop Shop (Street), Mountain Cleaver (Colossus), Divine Verdict (God) |
-| Blades | Razor | 40% lighter | 15% less damage | Thin, with cutouts | Crowd Cutter (Riot), Bayonet (Military), Last Harvest (Extinction) |
-| Blades | Shredder | **Shred:** a part it hits takes 10% more damage from everything for 3 seconds | 15% less damage | Teeth or a saw chain | Table Saw (Salvage), Gate Cutter (Siege), Faultcutter (Meltdown) |
+| Blades | Cleaver | 40% more health | 60% heavier | Broad, thick back | Chop Shop (Street), Mountain Cleaver (Colossus), Divine Verdict (God) |
+| Blades | Razor | 40% lighter | 20% less health | Thin, with cutouts | Crowd Cutter (Riot), Bayonet (Military), Last Harvest (Extinction) |
+| Blades | Shredder | **Shred:** a part it hits takes 10% more damage from everything for 3 seconds | 20% less health | Teeth or a saw chain | Table Saw (Salvage), Gate Cutter (Siege), Faultcutter (Meltdown) |
 | Fists | Fist | Nothing special | Nothing | An arm with a broad fist | Engine Block (Junk), Titan Fist (Colossus), Final Blow (Calamity) |
-| Fists | Hammer | 70% more damage | Punches every 1.8 seconds instead of every second | Huge striking face | Cinder Block (Salvage), Demolition Ball (Siege), Earthshaker (Meltdown) |
-| Fists | Jab | Punches every 0.6 seconds | 35% less damage | Slim, with a fast piston | Knuckle Duster (Street), Warlord's Fist (Warlord), Smite (God) |
-| Fists | Long reach | Reaches 100 studs instead of 70 | 25% less damage | The hand slides out on a rod | Hard Hat (Riot), Battering Fist (Military), Impact Event (Extinction) |
+| Fists | Hammer | 80% more damage | Punches every 1.8 seconds instead of every second | Huge striking face | Cinder Block (Salvage), Demolition Ball (Siege), Earthshaker (Meltdown) |
+| Fists | Jab | Punches every 0.6 seconds, 20% more health | Each hit is 40% weaker | Slim, with a fast piston | Knuckle Duster (Street), Warlord's Fist (Warlord), Smite (God) |
+| Fists | Long reach | Reaches 100 studs instead of 70 | 30% less health | The hand slides out on a rod | Hard Hat (Riot), Battering Fist (Military), Impact Event (Extinction) |
 
 **Structure**
 
@@ -1878,39 +1880,39 @@ The body blocks are listed once, as medium. The other kinds have the numbers in 
 | Rod elbows | Rod elbow | Nothing special | Nothing | A bar that bends from its bottom to its back | Scrap Rod Elbow (Junk) |
 | Rod hubs | Rod hub | Nothing special | Nothing | A joint with an arm to every side | Scrap Rod Hub (Junk) |
 | Frames | Frame | Nothing special | Nothing | Plain machine block, two cells each way | Big Cube (Junk) |
-| Ram plates | Plow | Nothing special | Nothing | Plain wedge | Snowplow (Junk), Avalanche (Colossus), Judgment (God) |
-| Ram plates | Spiked | 25% more collision damage | 25% less health | Spikes or teeth | Crowd Breaker (Riot), Skullcracker (Warlord), Meteor Plow (Extinction) |
-| Ram plates | Crumple | **Crumple zone:** 10% less collision damage taken | 40% heavier | Deep solid wedge | Road Grader (Street), Gate Crusher (Siege), Landslide (Meltdown) |
-| Ram plates | Braced | **Brace:** 20% less collision damage taken while charging forward | 10% less collision damage dealt | Big shock absorbers behind it | Bull Bar (Salvage), Mine Plow (Military), Continent Splitter (Calamity) |
 
 **Utility**
 
 | Type | Style | Gains | Pays with | Shows it with | Parts |
 | --- | --- | --- | --- | --- | --- |
+| Ram plates | Plow | Nothing special | Nothing | Plain wedge | Snowplow (Junk), Avalanche (Colossus), Judgment (God) |
+| Ram plates | Spiked | 40% lighter | 25% less health | Spikes or teeth | Crowd Breaker (Riot), Skullcracker (Warlord), Meteor Plow (Extinction) |
+| Ram plates | Crumple | **Crumple zone:** 10% less collision damage taken | 40% heavier | Deep solid wedge | Road Grader (Street), Gate Crusher (Siege), Landslide (Meltdown) |
+| Ram plates | Braced | **Brace:** 20% less collision damage taken while charging forward | 15% less health | Big shock absorbers behind it | Bull Bar (Salvage), Mine Plow (Military), Continent Splitter (Calamity) |
 | Blinks | Blink | Nothing special | Nothing | Ring of coils around an empty middle | Fuse Box (Junk), Ambush (Warlord), Vanishing Point (Extinction) |
-| Blinks | Long jump | Jumps 40% further | Takes 30% longer to work again | Tall stack of coils | Slingshot (Salvage), Seven-League Boot (Colossus), Rift Jumper (Meltdown) |
-| Blinks | Quick charge | Works again 30% sooner | Jumps 25% less far | Small coil, big cooling fins | Shortcut (Street), Quickstep (Military), Elsewhere (Calamity) |
+| Blinks | Sturdy | 50% more health | 40% heavier | Tall stack of coils | Slingshot (Salvage), Seven-League Boot (Colossus), Rift Jumper (Meltdown) |
+| Blinks | Quick charge | Works again 30% sooner | 30% less health | Small coil, big cooling fins | Shortcut (Street), Quickstep (Military), Elsewhere (Calamity) |
 | Blinks | Cloaked | **Cloak:** invisible for 2 seconds after a part breaks off, at most once every 20 seconds | 50% heavier | Coils inside a thick cage | Breach Step (Riot), Sally Port (Siege), Pillar of Light (God) |
 | EMPs | EMP | Nothing special | Nothing | Dome with a spike on top | Car Battery (Junk), Thunderstone (Colossus), Hush (God) |
-| EMPs | Wide pulse | Reaches 40% further | Jams for 25% less time | Wide flat dish | Blackout (Street), Jammer (Military), Dead Air (Extinction) |
+| EMPs | Light | 40% lighter | 20% less health | Wide flat dish | Blackout (Street), Jammer (Military), Dead Air (Extinction) |
 | EMPs | Long jam | Jams for 40% longer | Takes 30% longer to work again | Tall coil tower | Fridge Magnet (Salvage), Silencer (Warlord), Heat Death (Calamity) |
-| EMPs | Fast cycle | Works again 20% sooner | Reaches 20% less far | Small dome, capacitors around it | Stun Baton (Riot), Bell Ringer (Siege), Solar Flare (Meltdown) |
+| EMPs | Fast cycle | Works again 20% sooner | 25% less health | Small dome, capacitors around it | Stun Baton (Riot), Bell Ringer (Siege), Solar Flare (Meltdown) |
 | Cloaks | Cloak | Nothing special | Nothing | A folded shroud over a round projector | Shower Curtain (Junk), Fog of War (Siege), Never Was (Calamity) |
-| Cloaks | Long cloak | Hides the mech for 30% longer | Takes 50% longer to work again | Tall rolls of fabric | Dust Sheet (Salvage), Whiteout (Colossus), Hollow Shroud (Extinction) |
-| Cloaks | Quick cloak | Works again 40% sooner | Hides the mech for 20% less time | Small projector, cooling fins | Tinted Glass (Street), Cloak and Dagger (Warlord), Fata Morgana (Meltdown) |
+| Cloaks | Sturdy | 50% more health | 40% heavier | Tall rolls of fabric | Dust Sheet (Salvage), Whiteout (Colossus), Hollow Shroud (Extinction) |
+| Cloaks | Quick cloak | Works again 40% sooner | 35% less health | Small projector, cooling fins | Tinted Glass (Street), Cloak and Dagger (Warlord), Fata Morgana (Meltdown) |
 | Cloaks | Deep cloak | Shimmers only within half the distance | 50% heavier | Projector inside closed shutters | Smoke Screen (Riot), Camo Net (Military), Total Eclipse (God) |
 | Thrusters | Thruster | Nothing special | Nothing | One nozzle | Water Heater (Junk), Warhorse (Warlord), Starburner (Calamity) |
-| Thrusters | Burner | 30% more thrust | 40% less health | Wide nozzle, open fuel lines | Nitro Bottle (Street), Afterburner (Military), Eruption (Meltdown) |
-| Thrusters | Rocket fist | **Follow-through:** all punches deal 10% more damage | 15% less thrust | Slim, no casing | Welding Tank (Salvage), Volcano Vent (Colossus), Wings of Light (God) |
-| Thrusters | Ramjet | **Ramjet:** collisions deal 10% more damage while its thrusters make the mech faster than its movement parts | 15% less thrust | Intake in front, long body | Sprint Burner (Riot), Siege Rocket (Siege), Falling Star (Extinction) |
+| Thrusters | Burner | 40% lighter | 30% less health | Wide nozzle, open fuel lines | Nitro Bottle (Street), Afterburner (Military), Eruption (Meltdown) |
+| Thrusters | Rocket fist | **Follow-through:** all punches deal 10% more damage | 20% less health | Slim, no casing | Welding Tank (Salvage), Volcano Vent (Colossus), Wings of Light (God) |
+| Thrusters | Ramjet | **Ramjet:** collisions deal 10% more damage while its thrusters make the mech faster than its movement parts | 20% less health | Intake in front, long body | Sprint Burner (Riot), Siege Rocket (Siege), Falling Star (Extinction) |
 | Hover stabilizers | Stabilizer | Leaves 25% of a spin | Nothing | One spinning drum | Washing Drum (Junk), Counterweight (Siege), Divine Balance (God) |
-| Hover stabilizers | Strong | Leaves 10% of a spin | 60% heavier | Two heavy rings | Disc Brake (Street), Gyroscope (Military), Still Point (Extinction) |
-| Hover stabilizers | Overclocked | **Overclock:** all weapons reload 5% faster | Leaves 35% of a spin | Thin open ring | Steady Hand (Riot), War Compass (Warlord), Dead Center (Calamity) |
-| Hover stabilizers | Balanced | **Balance:** the mech turns 10% faster | Leaves half of a spin | Ring that hangs loose in its frame | Flywheel (Salvage), Keystone (Colossus), Eye of the Storm (Meltdown) |
+| Hover stabilizers | Sturdy | 50% more health | 60% heavier | Two heavy rings | Disc Brake (Street), Gyroscope (Military), Still Point (Extinction) |
+| Hover stabilizers | Overclocked | **Overclock:** all weapons reload 5% faster | 20% less health | Thin open ring | Steady Hand (Riot), War Compass (Warlord), Dead Center (Calamity) |
+| Hover stabilizers | Balanced | **Balance:** the mech turns 10% faster | 15% less health | Ring that hangs loose in its frame | Flywheel (Salvage), Keystone (Colossus), Eye of the Storm (Meltdown) |
 | Shields | Shield | Nothing special | Nothing | Emitter on a base | Microwave (Junk), Mountain Heart (Colossus), Sanctuary (God) |
-| Shields | Big | 30% stronger | 60% heavier | Large dish | Riot Screen (Riot), Rampart (Siege), Stormwall (Meltdown) |
-| Shields | Light | 40% lighter | 20% weaker | Small open emitter | Satellite Dish (Salvage), Radar Dome (Military), Untouchable (Calamity) |
-| Shields | Second wind | **Second wind:** a broken shield comes back once per match at 25% strength, 10 seconds after it broke, even under fire | 15% weaker | Two emitters, one folded away | Subwoofer (Street), Warlord's Ward (Warlord), Amber Shell (Extinction) |
+| Shields | Big | 30% more health | 60% heavier | Large dish | Riot Screen (Riot), Rampart (Siege), Stormwall (Meltdown) |
+| Shields | Light | 40% lighter | 20% less health | Small open emitter | Satellite Dish (Salvage), Radar Dome (Military), Untouchable (Calamity) |
+| Shields | Second wind | **Second wind:** a broken shield comes back once per match at 25% strength, 10 seconds after it broke, even under fire | 15% less health | Two emitters, one folded away | Subwoofer (Street), Warlord's Ward (Warlord), Amber Shell (Extinction) |
 
 ### Part grades
 
@@ -2025,7 +2027,16 @@ Justin asked for this on 2026-12-22: "Design the parts with their vfx so I can s
 Justin asked for more designs on 2026-12-22 and chose several for each rarity over finishing other types first. So mechs vary more, and two players with parts of the same rarity can own different-looking ones. It costs that any single design drops less often. The rest of this list is Claude's choice.
 
 - **The goal is three designs** for each type in each grade. The first is the part the game has now, such as Groundbreaker. The others come one by one, as their models are finished.
-- **Only the look differs.** All designs of a part share the grade, style, stats, Power and price, so nobody has to pay or grind for a stronger one. Each has its own name, model and theme, and is as different from the others as the parts of two grades are. The part's text says which others have the same stats.
+- **Only the look differs, except for launchers.** All designs of a part share the grade, style, stats, Power and price, so nobody has to pay or grind for a stronger one. Each has its own name, model and theme, and is as different from the others as the parts of two grades are. The part's text says which others have the same stats.
+- **Launchers each fire in their own way.** Justin's words, 2026-12-28: "parts that share the same stats and only differ by look such as the calamity tier launchers should have a passive effect that differentiates them and the stats should be adjusted accordingly". He has not seen these two or their numbers yet: both are Claude's choice, from a simulation of one mech against one on flat ground, and not played. Launchers go first, and the other types follow if he likes it. The same in every grade:
+
+  | Design | In Calamity | Passive | Gains | Pays with |
+  | --- | --- | --- | --- | --- |
+  | First | Singularity Seed | None | Nothing | Nothing |
+  | Second | Green Jaws | Direct hit | 40% more damage to the mech it lands on | Reloads 40% slower, and its burst is a third as wide |
+  | Third | Splinter Sun | Splinters | A hit also damages the 3 nearest parts within 30 studs, for 8% of its damage each | The hit itself is 10% weaker |
+
+  References: the Jet Fuel Homebrew and Cluster Charges overclocks in [Deep Rock Galactic](https://deeprockgalactic.wiki.gg/wiki/Template:Overclock_table_gunner), and the [Direct Hit](https://wiki.teamfortress.com/wiki/Direct_Hit) in Team Fortress 2.
 - **From grade 7 up, each design belongs to a [named set](references/effects/sets.md)** and has its effect. The designs of one part are in different sets, so a set has at most one of each type. With three designs of everything, a set has about 20 types, enough for a whole mech in one effect. The part's text names its set, and the builder's search finds parts by it.
 - **Crates:** the chance of each grade doesn't change, and neither does the chance of a type, such as a cannon. The designs of a type share its chance evenly. The odds page lists each design with its own chance.
 - **Other ways to get one:** the shop sells each design, with its own card, for the same Scrap. The player picks the design when fusing, and parts of any design can go in. The Black Market can offer any design, but never two of one part on one day. Achievements and the season pass give the first design. In grades 7 to 10 each design needs a Robux product of its own, and says COMING SOON until it has one.
@@ -2116,6 +2127,11 @@ These are our own starting numbers, to adjust after the load test. Roblox gives 
 - Any 10 parts of the same grade work, and the player chooses which part of the next grade they get. The choice is always the normal version, never a paid-only one.
 - It is never random, because Roblox treats random fusing as a paid random item when paid parts go in.
 - **Where it lives:** Justin asked for fusing to be part of the inventory. The hangar's INVENTORY button opens a window with tabs. PARTS lists every part the player owns with the best grade first, how many are spare, and what a tapped part does. FUSE is the fusing page. A third tab, MECHS, [switches between saved mechs](#small-items). A tapped part with a spare copy has a button that opens FUSE on its grade. Justin chose on 2026-12-18 that the inventory is its own window in the hangar, not the builder's part list. The PARTS tab follows its [Robocraft-look frame](screens/README.md#the-other-screens-robocraft-look) since 2026-12-21: the kinds in a column at the left, cards filled with the grade's color and how many the player owns, and the picked part at the right with its numbers. Its panel can also sell a spare one, for the same Scrap as the shop. FUSE shows the parts going in, an arrow and the part that comes out above the lists. The canvas draws three slots; the game keeps the ten parts the rules need, so one picture with "4/10" stands for them (Claude's choice).
+- <a id="filters"></a>**Filters:** Justin asked for them on 2026-12-28, because he had to scroll all the way down to reach a part, and approved them for the PARTS tab and the builder on 2027-01-01. He added: "make sure you are using ui/ux principles it seems like we're trying to put a lot of content at once". A row over the cards has a search box and GRADE, and TYPE once a kind of part is picked. Each opens one page of choices in the cards' place, with only what the player owns. CLEAR shows up while a filter is on. They follow [their frames](screens/README.md#filters). The details are Claude's choices:
+  - **One question at a time, with at most 12 types to pick from.** TYPE waits for a kind, because all types at once would be over 30 ([Hick's law](https://lawsofux.com/index.md)).
+  - **What can wait is a press away** ([progressive disclosure](https://nngroup.com/articles/progressive-disclosure/)): the long facts of a part are behind MORE INFO, and the builder's kinds of block only show in STRUCTURE while no filter is on.
+  - **The hangar is darker behind the lists,** so the cards stand out.
+  - With a controller, B closes the choices first and the window after that.
 - It can't flood the game with rare parts. A free player doing 5 fights a day who fuses every crate part gets about 15 parts of grade 7 a year instead of about 6, and a Calamity part would take them decades. Parts bought with Scrap can be fused too, on purpose, and ten Siege-Grade parts make one Warlord-Grade part. Price Siege-Grade parts high enough that this stays a long grind.
 
 ## Loot boxes and store
@@ -2149,7 +2165,7 @@ Each crate holds one main part, rolled from the table, and three smaller parts o
 | 11 God | | | | 0.15% |
 | 12 Calamity | | | | 0.05% |
 
-**Grade 7 and up is very rare in free crates,** because that is where parts start to look transcendent. Seeing one in the arena should turn heads. Only about 1 in 100 free crates holds one.
+**Grade 7 and up is very rare in free crates,** because that is where parts start to look transcendent. Seeing one in the arena should turn heads. Fewer than 1 in 100 of the free crates a player earns hold one.
 
 **How players earn them**
 
@@ -2169,7 +2185,7 @@ Each crate holds one main part, rolled from the table, and three smaller parts o
 | Warden Crate | About 12 fights: 19,200 |
 | Doomsday Crate | Never sold for Scrap |
 
-- **Doomsday Crates can't be bought with Scrap at any price.** They come from hard achievements, a top 3 place on a weekly leaderboard, and Robux. Justin asked on 2026-12-21 for the Doomsday, Contraband and Kingpin Crates to be bought with Robux. Like the paid crates, the Doomsday Crate doesn't show a Robux price to players where paid random items are restricted. Its Robux price is under [Crate prices in Robux](#crate-prices-in-robux).
+- **Doomsday Crates can't be bought with Scrap at any price.** They come from hard achievements, a top 3 place on a weekly leaderboard, every 50th [level](#levels), and Robux. Justin asked on 2026-12-21 for the Doomsday, Contraband and Kingpin Crates to be bought with Robux. Like the paid crates, the Doomsday Crate doesn't show a Robux price to players where paid random items are restricted. Its Robux price is under [Crate prices in Robux](#crate-prices-in-robux).
 - **Buying one keeps its page open.** The page goes to the top, says it was bought and has the button to open it. If it can't be bought, the reason shows right above the buy button (Claude's choice). The page never asks the player to buy another one.
 - **There is no limit on how many a player can buy. The price is the limit.** At 5 fights a day, one Warden Crate costs 2 to 3 days of Scrap and ten cost 3 to 4 weeks, so buying a lot of them takes a fortune that a player saved up.
 - **Ten Warden Crates opened at once always hold a Siege part or better.** Justin approved it on 2026-12-23. If the first nine main parts are all below Siege and the tenth would be too, the tenth is a Siege part of the picked kind. The chances of Warlord and Colossus don't change. Fewer than ten promise nothing, and no other crate does this. The Warden Crate's page says so.
@@ -2187,7 +2203,7 @@ There is no Doomsday guarantee for free crates since 2026-12-21: it counted the 
 - **Pictures of a crate come from its model.** Where the screen needs an image, it is a render of the model, not a separate drawing. Scrap isn't a crate and keeps its icon.
 - Claude's choices, not Justin's: that a better crate looks more valuable, and that the opening shows the model.
 
-**Choosing a type:** before opening a crate, the player picks weapon, movement or utility, and the main part is of that type. Ram plates count as utility, because only they were left of the structure parts that crates give (Claude's choice). Every kind of part within the type is just as likely, and so is every [design](#several-designs-in-each-grade) of that kind.
+**Choosing a type:** before opening a crate, the player picks weapon, movement or utility, and the main part is of that type. Ram plates are utility here, in the shop and in the builder (Claude's choice, since 2027-01-01 everywhere). Every kind of part within the type is just as likely, and so is every [design](#several-designs-in-each-grade) of that kind.
 
 **What free players can expect from crates,** from a simulation of 4,000 players for each row. It leaves out achievements, daily contracts, levels, the Scrap store and crates bought with Scrap:
 
@@ -2263,7 +2279,7 @@ Players can buy a permanent account upgrade for Robux that lets them reroll up t
 
 **Server alerts**
 
-When a player gets something good, a card slides in at the top in the middle for everyone in that server who is in the hangar or a practice arena. It has a small picture of the part, the grade's name in big letters, then the part's name, then who got it and how, such as "Dana pulled it from a Doomsday Crate · 0.25% chance · all servers" or "Dana made it from 10 parts". Justin asked for this on 2026-12-25: "No sound, just a notification near the top somewhere with an attention-grabbing rarity related border".
+When a player gets something good, a card slides in at the top in the middle for everyone in that server who is in the hangar or a practice arena. It has a small picture of the part, the grade's name in big letters, then the part's name, then who got it and how, such as "Dana pulled it from a Doomsday Crate · 0.05% chance · all servers" or "Dana made it from 10 parts". Justin asked for this on 2026-12-25: "No sound, just a notification near the top somewhere with an attention-grabbing rarity related border".
 
 | How they got it | Grades that trigger an alert |
 | --- | --- |
@@ -2306,7 +2322,7 @@ Justin asked on 2026-12-21 for crates that feel cheap to buy but add up, and lef
 
 - **One crate is an impulse buy; the best part is a long chase.** A Kingpin Crate costs about 75 cents, while a Calamity part takes 205.7 crates on average: about 9,240 Robux in bundles of 10 and about 12,140 one crate at a time. The guarantee caps it at 13,470 in bundles of 10 and 17,700 one at a time. A God part costs about 1,100 in bundles of 10. These are for any Calamity or God part of the chosen type. A marked part is only certain from crate 281.
 - **The references, read on 2026-12-21:** Murder Mystery 2 sells a key for 100 Robux and a Knife Box gives a Godly 0.2% of the time ([odds](https://rblxguide.com/games/murder-mystery-2/crates/knife-box-2)), so a Godly bought only with keys costs 31,000 to 50,000 Robux. The same box also opens for coins earned in play. RIVALS sells a case for 249 Robux with each Legendary at about 3% ([odds](https://www.u7buy.com/blog/roblox-rivals-skin-cases-guide/)), so a chosen Legendary costs about 8,500. Genshin Impact raises the odds after a long unlucky streak ([pity](https://library.keqingmains.com/evidence/general-mechanics/gacha)). That such a guarantee keeps players from quitting is Claude's assumption.
-- **Bundles are 15 to 24% cheaper for each crate,** as Toilet Tower Defense sells 149 / 379 / 1,129 and Blade Ball 10 spins for 300.
+- **Bundles are 11 to 24% cheaper for each crate,** as Toilet Tower Defense sells 149 / 379 / 1,129 and Blade Ball 10 spins for 300.
 - Contraband is the worse way to chase the top grades (a Calamity part costs about 30,000 Robux), so players who chase them move up to Kingpin.
 - The four free crates keep their odds. Buying them with Robux only skips the grind, so they stay cheaper than either paid crate.
 - Every crate and bundle also has a gift version at the same price.
@@ -2339,7 +2355,7 @@ Justin asked on 2026-12-21 for crates that feel cheap to buy but add up, and lef
 
 **Scrap buys grades 1 to 6. Grades 7 to 10 cost Robux.** A player who wants one specific part of grade 7 to 10 pays Robux for it. For grades 8 to 10 the price follows the crate odds, so a part with a 16% chance costs about 6 crates.
 
-**A part that would cost more than 799 Robux is never sold on its own.** Justin said so on 2026-12-19, about a Calamity part at about 3,000 Robux: "If thats the case than it should only be available from crates". How Claude applies it, at a suggested 149 Robux for a Kingpin Crate:
+**A part that would cost more than 799 Robux is never sold on its own.** Justin said so on 2026-12-19, about a Calamity part at about 3,000 Robux: "If thats the case than it should only be available from crates". How Claude applies it, at 59 Robux for a Kingpin Crate and 449 for ten:
 
 - A Calamity part costs about 9,240 Robux from Kingpin Crates in bundles of 10 and a God part about 1,100, so both grades only come from crates. If Kingpin prices or odds change so that a God part costs under 799, this needs another look.
 - Fusing still reaches both, because it isn't a sale.
@@ -2482,7 +2498,7 @@ Justin decided on 2026-12-21 that the words over a pilot's head are titles, earn
 - A player owns every title they earned and wears one at a time. They pick it, or the game shows the rarest one they have.
 - "Top of the Heap" comes from the [weekly leaderboard](#leaderboard-tablet) and lasts while the player holds it.
 - Every 10th account level up to 120 gives one (Justin, 2026-12-24). The names are Claude's choice: Junkyard Dog (level 10), Salvager (20), Street Brawler (30), Riot Starter (40), Drill Sergeant (50), Siege Breaker (60), Warlord (70), Colossus Rider (80), Meltdown Survivor (90), Extinction Proof (100), Scrap God (110) and Walking Calamity (120). The one shown by default follows how long each takes (Claude's choice).
-- Season 1's titles, Claude's names after the mechyard theme: free track Yard Hand (level 8), Crane Jockey (24) and Mechyard Regular (48); premium track Hot Welder (5), Chrome Polisher (20), Foreman (45) and Yard Boss (50).
+- Season 1's titles, Claude's names after the mechyard theme: free track Yard Hand (level 8), Crane Jockey (24) and Mechyard Regular (48); premium track Hot Welder (5), Chrome Polisher (20), Foreman (45) and Yard Master (50, called Yard Boss until 2027-01-01, like an award).
 - The Titles button in Inventory opens the menu to pick one. It lists every title with how to earn it, the player's own first, and their pilot stands beside it. Where the button is, is Claude's choice.
 
 ### Pilot ranks
@@ -2768,7 +2784,7 @@ The board pays each player once a week, even if they rejoin or switch servers. T
 Justin asked on 2026-12-21 for a statistics page, and for a way to inspect other players' statistics and see their current mech build. He approved [the design of the screens](screens/README.md#player-statistics) the same day. The details below are Claude's choice.
 
 - **The Stats window:** a STATS button beside LEADERBOARD opens it on foot in the hangar. "My stats" shows the player's own page, and "Players here" lists everyone in the server. A pilot's page has their totals at the right, their mech's numbers and parts at the left, and the mech itself between them, which turns when dragged.
-- **From the leaderboard:** each row has a SEE STATS button that opens that player's page.
+- **From the leaderboard:** picking a row shows a SEE STATS button that opens that player's page.
 - **From a pilot in the hangar:** Justin asked on 2026-12-21 for a button to interact with a nearby pilot, with a wheel of things to do such as invite, inspect and report. He asked for the wheel to sit on the pilot, and approved its look the same day. T, or a tap on a phone, opens it within 12 studs. It holds: invite to squad, see stats, add friend, invite to clan (only for a clan's Leader and Officers, on a pilot without a clan) and block. There is no Report: Roblox only takes reports through its own menu, and Justin decided on 2026-12-21 to leave it out then. The key, the distance and the list are Claude's choices.
 
 - **What it shows:** level, fights, wins, mechs destroyed (by guns, ramming, blades and fists, and how many had at least twice the pilot's Power), deaths, K/D and damage dealt. These are the totals that [achievements](#parts-and-progression) already count, so everyone starts with their real history, and nothing new is saved.
@@ -2797,7 +2813,7 @@ Players can turn these down or up. The server keeps them in the save, so they fo
 **Justin, 2026-12-21:** "you can pay to start like a clan or something in the game and clan members would get a tag for the clan. So there will be clans with clan tags and then the cosmetics would be titles." He chose a tag, a roster and a weekly clan board, without clan wars. The rest below is Claude's choice, told to Justin on 2026-12-21, taken from Blade Ball (400 Robux, invite only), Mini War (499 Robux, 20 to 50 pilots, clan board) and Pet Simulator 99 (clan ticket, leader and officers invite and kick).
 
 - **Starting a clan costs 399 Robux,** once, for the leader. Joining is free. The purchase is kept until the leader picks a name and tag that are free, so it is never lost.
-- **Name and tag:** the name is 3 to 20 letters, digits and spaces. The tag is 2 to 4 letters or digits, in capitals, and no two clans share one. Roblox's text filter checks both.
+- **Name and tag:** the name is 3 to 20 letters, digits, spaces, dashes, dots and apostrophes. The tag is 2 to 4 letters or digits, in capitals, and no two clans share one. Roblox's text filter checks both.
 - **Over the pilot:** members wear `[TAG]` in front of their name over the pilot's head, under their [title](#titles).
 - **Roles:** one leader, up to 3 officers, and members, at most 30 pilots in all. The leader and officers invite players who are in the same server, and the player accepts from a popup within 2 minutes. The leader removes anyone, officers only members. The leader names officers, hands the clan to another pilot (and becomes an officer), or closes the clan. A leader can only leave by handing it over, unless they are its last pilot.
 - **Weekly clan board:** each member's [weekly leaderboard](#leaderboard-tablet) score also counts for their clan, on the Top clans tab of the clan window. It resets with the player board. Bots don't add to it. The roster shows what each pilot scored for the clan this week. Points stay with the clan when a pilot leaves.

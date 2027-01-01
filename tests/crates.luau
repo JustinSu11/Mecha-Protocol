@@ -33,7 +33,7 @@ local SMALLER = { RamPlate = true, Thruster = true, HoverStabilizer = true }
 local kinds = {
 	Weapon = { Weapon = true },
 	Movement = { Movement = true },
-	Utility = { Utility = true, Structure = true },
+	Utility = { Utility = true },
 }
 for id, crate in Crates.list do
 	local lowest = 12

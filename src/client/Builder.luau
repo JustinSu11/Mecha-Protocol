@@ -268,7 +268,7 @@ local function open(
 	local tool: BuilderUi.Tool = "Build"
 	local picked: string? = nil
 	local turn = 0
-	local search = ""
+	local filter: Inventory.Filter = {}
 	-- The kind of body block the part list shows.
 	local block = Chassis.KINDS[1].name
 	-- Where the mouse is, or where the last tap was. A phone has no pointer between taps.
@@ -508,7 +508,8 @@ local function open(
 			TvScale.size(gui).Y + strip,
 			drawer,
 			tool == "Paint",
-			tab == nil or tab == "Structure",
+			-- The kinds of body block come up once the player looks for blocks, and make way for a filter.
+			tab == "Structure" and not (filter.search or filter.type or filter.grade),
 			KeyNames.onPad(),
 			left,
 			right,
@@ -576,7 +577,7 @@ local function open(
 		local stats = MechStats.of(whole, nil, wholeSpots)
 		local hangs = MechLayout.hanging(whole, wholeSpots)
 		if hangs then
-			table.insert(notes, `Uneven legs: one hangs {math.ceil(hangs)} studs above the ground`)
+			table.insert(notes, `Uneven: a leg, wheel or track hangs {math.ceil(hangs)} studs above the ground`)
 		end
 		for _, line in { describeThrust(stats) or "", describeJump(stats) or "", describeBalance(stats) or "" } do
 			if line ~= "" then
@@ -586,7 +587,11 @@ local function open(
 		for _, line in Passives.describe(whole) do
 			table.insert(notes, line)
 		end
-		local entries = Inventory.entries(owned, build, tab, search, block)
+		local entries = Inventory.entries(owned, build, tab, filter, block)
+		local all: { string } = {}
+		for _, entry in Inventory.entries(owned, build, tab, nil, block) do
+			table.insert(all, entry.id)
+		end
 		local first = FirstBuild.part(entries)
 		suggested = if first then first.id else nil
 		local summary = BuildSummary.of(whole, owned, wholeSpots, stats)
@@ -609,6 +614,7 @@ local function open(
 			kind = tab,
 			block = block,
 			entries = entries,
+			choices = Inventory.choices(all, tab, filter),
 			slots = slots,
 			left = left,
 			summary = summary,
@@ -1101,6 +1107,10 @@ local function open(
 		end,
 		pick = pick,
 		tab = function(kind: Parts.Kind?)
+			-- A type belongs to one kind.
+			if tab ~= kind then
+				screen.dropType()
+			end
 			tab = kind
 			arrange()
 			refresh()
@@ -1115,8 +1125,12 @@ local function open(
 			end
 			refresh()
 		end,
-		search = function(text: string)
-			search = text
+		redraw = function()
+			refresh()
+		end,
+		filter = function(wanted: Inventory.Filter)
+			filter = wanted
+			arrange()
 			refresh()
 		end,
 		drawer = function(wanted: BuilderLayout.Drawer)

@@ -104,12 +104,9 @@ function BuildSummary.of(
 		local gun = part.gun
 		if gun and not gun.mend then
 			local crowd = Reload.crowd(guns[Parts.jobs[placed.id]] or 1, gun)
-			firepower += gun.damage * (gun.pellets or 1) / (Reload.time(
-				gun.cooldown,
-				Reload.charge(gun),
-				1 / crowd,
-				overclocked
-			) + Reload.charge(gun))
+			firepower += Parts.shotDamage(gun) / (Reload.time(gun.cooldown, Reload.charge(gun), 1 / crowd, overclocked) + Reload.charge(
+				gun
+			))
 		end
 		if part.cut then
 			firepower += part.cut / Saw.every(blades)
@@ -130,7 +127,7 @@ function BuildSummary.of(
 			name = "Movement",
 			ok = moves and grounded,
 			text = if not moves
-				then "Add legs, wheels, treads, rotors or wings"
+				then "Add legs, wheels, tracks, rotors or wings"
 				elseif grounded then "Reaches the ground"
 				else "No movement part reaches the ground",
 		},

@@ -346,10 +346,10 @@ local function bodyOf(skin: Model, root: BasePart, size: Vector3): MeshPart?
 end
 
 -- Moving blocks are what slows a big fight down, and a mech can have hundreds of body parts. So the biggest mesh of a
--- body part is also the block that gets hit, and the rest hangs right on it. If no mesh fills the block, it stays hidden.
+-- body part or a ram plate is also the block that gets hit, and the rest hangs right on it. If no mesh fills the block, it stays hidden.
 local function fused(id: string, size: Vector3, frame: CFrame, coat: Paint.Coat?, finish: number?): BasePart?
 	local template = templateOf(id)
-	if Parts.list[id].kind ~= "Structure" or not template then
+	if (Parts.list[id].kind ~= "Structure" and Parts.jobs[id] ~= "RamPlate") or not template then
 		return nil
 	end
 	-- A showpiece keeps its whole skin, because its full model has to fit over it.

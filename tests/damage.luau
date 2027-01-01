@@ -106,7 +106,7 @@ local shielded: BuildRules.Build = {
 	{ id = "ForbiddenShield", parent = 1, snap = 2 },
 }
 state = Damage.new(shielded)
-assert(near(state.shield, 300 * 1.55 * 0.8), "Only the strongest shield counts")
+assert(near(state.shield, 300 * 1.55), "Only the strongest shield counts")
 state = Damage.new({ shielded[1], shielded[2], shielded[3] })
 result = Damage.hit(state, 3, 250)
 assert(result.dealt == 250 and state.shield == 50 and state.health[3] == 305 and not result.shieldBroke)

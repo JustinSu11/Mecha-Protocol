@@ -1,6 +1,7 @@
 --!strict
 -- What a part does, in a few short lines for the builder.
 local Damage = require("./Damage")
+local Designs = require("./Designs")
 local Grades = require("./Grades")
 local Flak = require("./Flak")
 local Pace = require("./Pace")
@@ -26,7 +27,6 @@ local JOB_NAMES: { [string]: string } = {
 	Emp = "EMP",
 	ArchSpiderLeg = "Spider leg",
 	QuadLeg = "Four-legged leg",
-	Fist = "Punching arm",
 }
 
 -- Shows at most one decimal, and none on a whole number: 48.5, and 1,044 from a thousand up as everywhere else.
@@ -49,6 +49,14 @@ function PartInfo.short(id: string): string
 			end)
 end
 
+-- What the part lists filter by. Every shape and weight of body block is one type there, and so is every rod.
+function PartInfo.type(id: string): string
+	return if Parts.block[id]
+		then "Body block"
+		elseif string.find(Parts.jobs[id], "Rod", 1, true) then "Rod"
+		else PartInfo.short(id)
+end
+
 function PartInfo.lines(id: string): { string }
 	local part = Parts.list[id]
 	local style = Styles.of(Parts.jobs[id], part.grade)
@@ -67,7 +75,13 @@ function PartInfo.lines(id: string): { string }
 		end
 	end
 	if #others > 0 then
-		table.insert(lines, `Same stats as {table.concat(others, " and ")}, only the look differs`)
+		local names = table.concat(others, " and ")
+		table.insert(
+			lines,
+			if Designs.twists[Parts.jobs[id]]
+				then `Same stats as {names}, apart from their passives`
+				else `Same stats as {names}, only the look differs`
+		)
 	end
 	if style.gains then
 		table.insert(lines, `+ {style.gains}`)
@@ -170,7 +184,12 @@ function PartInfo.lines(id: string): { string }
 		table.insert(lines, `Cuts for {show(part.cut)} damage {often} times a second while it touches an enemy`)
 	end
 	if part.impact then
-		table.insert(lines, `Ramming deals {show(part.impact / Pace)} damage for each stud per second of speed`)
+		table.insert(
+			lines,
+			`Ramming deals {show(part.impact / Pace)} damage for each stud per second above {show(
+				Damage.SAFE_SPEED * Pace
+			)}`
+		)
 	end
 	if part.thrust then
 		table.insert(lines, `Pushes the mech the way it points with {show(part.thrust)} thrust`)
@@ -270,7 +289,6 @@ local SHORTER: { [string]: string } = {
 	["Charges for 0.9 seconds before each shot, where everyone sees it. It fires as often as a plain cannon"] = "Enemies see it charge",
 	["Turns onto a mech up to 20 degrees off the aim instead of 12"] = "Locks on from further off your aim",
 	["Turns onto a mech up to 14 degrees off the aim instead of 8"] = "Shots bend further toward the target",
-	["Fires twice as often, for 20% more damage over time"] = "Fires twice as often",
 	["In one pulse a second, so it misses a squadmate who moves out of the aim"] = "Repairs in pulses, one a second",
 	["Fires at a third of the rate, 20% less range"] = "Fires 3 times slower, 20% less range",
 }
@@ -290,7 +308,7 @@ function PartInfo.brief(id: string): (string, string?, string?)
 	local good = if passive then passive.brief or passive.text elseif style.gains then short(style.gains) else nil
 	return does(id),
 		if good then string.upper(string.sub(good, 1, 1)) .. string.sub(good, 2) else nil,
-		if style.pays then short(style.pays) else nil
+		if passive and passive.costs then passive.costs elseif style.pays then short(style.pays) else nil
 end
 
 return PartInfo

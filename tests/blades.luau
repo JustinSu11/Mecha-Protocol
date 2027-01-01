@@ -341,7 +341,7 @@ mech({ { id = "SalvageBlade", at = ZERO } })
 mech({ { id = "JunkCube", at = TOUCHING } })
 pass(0.5)
 assert(shredded == #hits and shredded > 0, "Shred didn't mark the part")
-assert(near(hits[1].damage, 22 * 1.05 * 0.85, 1e-6), `A Table Saw cuts for {hits[1].damage}`)
+assert(near(hits[1].damage, 22 * 1.05, 1e-6), `A Table Saw cuts for {hits[1].damage}`)
 
 -- The garage counts blades as firepower: 30 damage, 4.48 times a second.
 local summary = BuildSummary.of({ { id = "JunkFrame" }, { id = "JunkBlade", parent = 1, snap = 1 } }, {})

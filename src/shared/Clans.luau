@@ -48,7 +48,7 @@ export type Invite = { clan: string, name: string, tag: string, from: string, si
 -- The server's answer to "info". Without a clan, `pilots` is empty.
 export type Info = { clan: Clan?, pilots: { Pilot }, score: number, invites: { Invite } }
 
-Clans.NAME_RULE = `Names are {Clans.NAME_LENGTH.min} to {Clans.NAME_LENGTH.max} letters, digits and spaces`
+Clans.NAME_RULE = `Names are {Clans.NAME_LENGTH.min} to {Clans.NAME_LENGTH.max} letters, digits, spaces and - . '`
 Clans.TAG_RULE = `Tags are {Clans.TAG_LENGTH.min} to {Clans.TAG_LENGTH.max} letters or digits`
 
 -- The tag in capitals, or nothing if it isn't 2 to 4 letters and digits.

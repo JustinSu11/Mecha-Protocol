@@ -69,7 +69,7 @@ Bug checks are paused, so don't start a playtest for this. When the next update 
 
 1. Open every tab of the shop. Each item has sun rays behind it, every light letter has an even black stroke, and the hangar behind is blurred. The blur goes away when the shop closes.
 2. Point at a card and press a buy button. The price keeps its color while the plate flips.
-3. Open a part's page. It has three short lines at most, and ALL NUMBERS shows the rest.
+3. Open a part's page. It has three short lines at most, and MORE INFO shows the rest.
 4. Finish two fights on an account without the starter pack. Its gold card shows in the hangar, opens the pack's page, and its X hides it.
 5. Save a part, then earn enough Scrap for it. The card says READY and opens the part's page.
 6. Scroll the Parts tab on the weakest phone you have. Tell us if it got slower, because each card has more strokes now.

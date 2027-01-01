@@ -50,20 +50,22 @@ has("JunkShield", "Refills after 10 s without damage")
 has("JunkHoverStabilizer", "Cuts the spin of a floating or flying mech by 75%")
 has("JunkThruster", "Pushes the mech the way it points with 5,000 thrust")
 has("JunkBlade", "Cuts for 22 damage 4.5 times a second while it touches an enemy")
+-- Below a closing speed of 20 a bump is free, and driving counts 1/2.5 of its speed, so that is 50 studs a second.
+has("JunkRamPlate", "Ramming deals 1.2 damage for each stud per second above 50")
 has("JunkTrack", "Anchor: pushed around 30% less")
 has("JunkTrack", "Pushed around 20% less")
 has("JunkTrack", "Too heavy to jump. Only thrusters lift it")
 has("JunkSpiderLeg", "Keeps the mech at full speed until more than half of these legs are lost")
 has("StreetWheel", "Street-Grade movement part, Racer style")
 has("StreetWheel", "+ 20% faster")
-has("StreetWheel", "- Carries 25% less, 10% less health")
+has("StreetWheel", "- 25% less health")
 has("MilitaryLeg", "Military-Grade movement part")
 has("StreetLeg", "Street-Grade movement part, Springer style")
 has("StreetLeg", "- 15% less health")
 -- The World-Breaker's reload includes its charge.
 has("ForbiddenCannon", "Calamity-Grade weapon, Charger style")
 has("ForbiddenCannon", "Charges for 0.9 s before each shot")
-has("ForbiddenCannon", "Shoots for 416.6 damage every 1.5 s")
+has("ForbiddenCannon", "Shoots for 347.2 damage every 1.5 s")
 
 -- The second line of the design's cards: only what the part is, because the strip above it already names the grade.
 for id, name in

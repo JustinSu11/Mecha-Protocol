@@ -2,15 +2,17 @@
 -- Small effects that some parts have on their own. A mech with several copies still gets each effect once.
 -- The server decides when one triggers.
 local BuildRules = require("./BuildRules")
+local Designs = require("./Designs")
 local Pace = require("./Pace")
 local Parts = require("./Parts")
 local Styles = require("./Styles")
 
 local Passives = {}
 
--- Styles.luau says which parts have which one.
--- `brief` is for a part's page, where `text` is too long.
-export type Passive = { name: string, text: string, brief: string? }
+-- Styles.luau says which parts have which one, and Designs.luau which second and third designs. `isOwn` is for one that
+-- only changes the gun it is on, so each copy of that gun has it. `brief` is for a part's page, where `text` is too long,
+-- and `costs` is what that page says the part pays for it.
+export type Passive = { name: string, text: string, brief: string?, costs: string?, isOwn: boolean? }
 
 -- Starting values. Times are in seconds and speeds in studs per second.
 Passives.CLOAK_TIME = 2
@@ -23,8 +25,9 @@ local OVERPRESSURE_SHARE = 1.15
 Passives.ANCHOR_HOLD = 1 / 0.7
 Passives.SECOND_WIND_AFTER = 10
 Passives.SECOND_WIND_SHARE = 0.25
--- How fast a hop starts, in studs per second. At Roblox's usual gravity it goes about 15 studs up.
-Passives.SPRING_JUMP = 77
+-- How fast a hop starts, in studs per second. At Roblox's usual gravity it goes about 24 studs up: higher
+-- than plain legs, and still too low to be a target for flak.
+Passives.SPRING_JUMP = 97
 Passives.BALANCE_TURN = 1.1
 Passives.CRUSH_SHARE = 1.1
 Passives.CRUMPLE_SHARE = 0.9
@@ -62,8 +65,8 @@ Passives.list = {
 	},
 	{
 		name = "Spring",
-		text = "the jump key makes the mech hop about 15 studs, even without thrusters",
-		brief = "Hops 15 studs high, even without thrusters",
+		text = "the jump key makes the mech jump about 24 studs, even without thrusters",
+		brief = "Jumps 24 studs high, even without thrusters",
 	},
 	{
 		name = "Dig in",
@@ -90,12 +93,29 @@ Passives.list = {
 	},
 	{ name = "Overclock", text = "all weapons reload 5% faster" },
 	{ name = "Follow-through", text = "all punches deal 10% more damage" },
+	{
+		name = "Direct hit",
+		text = "deals 40% more damage to the mech it lands on, but reloads 40% slower and its burst is a third as wide",
+		brief = "40% more damage to the mech it hits",
+		costs = "Reloads 40% slower, its burst is smaller",
+		isOwn = true,
+	},
+	{
+		name = "Splinters",
+		text = "a hit throws splinters into 3 more parts nearby for 8% of its damage each, but the hit itself is 10% weaker",
+		brief = "Splinters hit 3 more parts nearby",
+		costs = "The hit itself is 10% weaker",
+		isOwn = true,
+	},
 } :: { Passive }
 
 local byPart: { [string]: Passive } = {}
 for id, part in Parts.list do
+	local twists = Designs.twists[Parts.jobs[id]]
+	local twist = twists and twists[(table.find(Parts.designs[Parts.first[id]], id) or 1) - 1]
+	local wanted = if twist then twist.passive else Styles.of(Parts.jobs[id], part.grade).passive
 	for _, passive in Passives.list do
-		if passive.name == Styles.of(Parts.jobs[id], part.grade).passive then
+		if passive.name == wanted then
 			byPart[id] = passive
 		end
 	end
@@ -149,7 +169,7 @@ function Passives.describe(build: BuildRules.Build): { string }
 	for _, passive in Passives.list do
 		local count = Passives.count(build, passive.name)
 		if count > 0 then
-			local extra = if count > 1 then ". More copies add nothing" else ""
+			local extra = if count > 1 and not passive.isOwn then ". More copies add nothing" else ""
 			table.insert(lines, `{passive.name}: {passive.text}{extra}`)
 		end
 	end

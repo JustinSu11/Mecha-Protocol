@@ -271,7 +271,7 @@ assert(string.find(info.Text, "You have 5", 1, true))
 does(back)
 does(cards[1].button.press)
 answer(true, 0, 0)
--- The first button on the page is ALL NUMBERS, under the part's short text.
+-- The first button on the page is MORE INFO, under the part's short text.
 local buy = buttons[2]
 does(buy.press)
 assert(#asked == 1 and asked[1].action == "buy", "The BUY button asked nothing")

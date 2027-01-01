@@ -15,8 +15,8 @@ assert(cloak and cloak.name == "Cloak" and cloak.lasts == 15.5 and cloak.wait ==
 assert(Ability.LABELS.Cloak == "Cloak" and Ability.of({ "JunkFrame", "JunkCloak" }) == cloak)
 for id, expected in
 	{
-		SalvageCloak = { lasts = 15.5 * 1.05 * 1.3, wait = 15, far = 200 },
-		StreetCloak = { lasts = 15.5 * 1.1 * 0.8, wait = 6, far = 200 },
+		SalvageCloak = { lasts = 15.5 * 1.05, wait = 10, far = 200 },
+		StreetCloak = { lasts = 15.5 * 1.1, wait = 6, far = 200 },
 		RiotCloak = { lasts = 15.5 * 1.15, wait = 10, far = 100 },
 		ForbiddenCloak = { lasts = 15.5 * 1.55, wait = 10, far = 200 },
 	}
@@ -38,10 +38,10 @@ for id, part in Parts.list do
 	assert(not ability or ability.name ~= "Emp" or (ability.lasts or 0) * 4 < ability.wait, `{id} jams too often`)
 	assert(not ability or part.kind == "Utility", `{id} isn't a utility part`)
 end
--- A higher grade reaches further, and a style changes how often it works: 5% for the grade, and 40% for a long jump.
+-- A higher grade reaches further, and a style changes how often it works: 5% for the grade. No style changes how far it reaches.
 local long, quick = Parts.list.SalvageBlink.ability, Parts.list.StreetBlink.ability
-assert(long and math.abs(long.far - 220.5) <= 0.5 and math.abs(long.wait - 33.8) < 1e-9)
-assert(quick and math.abs(quick.wait - 18.2) < 1e-9 and quick.far < blink.far)
+assert(long and math.abs(long.far - 157.5) <= 0.5 and long.wait == 26)
+assert(quick and math.abs(quick.wait - 18.2) < 1e-9 and quick.far == 165)
 
 assert(Ability.of({ "JunkFrame", "JunkLeg" }) == nil and Ability.of({ "JunkFrame", "JunkEmp", "JunkLeg" }) == emp)
 assert(Ability.isOver(nil, 5) and Ability.isOver(5, 5) and not Ability.isOver(5.1, 5))
