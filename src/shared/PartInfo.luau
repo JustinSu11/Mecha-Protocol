@@ -49,6 +49,14 @@ function PartInfo.short(id: string): string
 			end)
 end
 
+-- What the part lists filter by. Every shape and weight of body block is one type there, and so is every rod.
+function PartInfo.type(id: string): string
+	return if Parts.block[id]
+		then "Body block"
+		elseif string.find(Parts.jobs[id], "Rod", 1, true) then "Rod"
+		else PartInfo.short(id)
+end
+
 function PartInfo.lines(id: string): { string }
 	local part = Parts.list[id]
 	local style = Styles.of(Parts.jobs[id], part.grade)

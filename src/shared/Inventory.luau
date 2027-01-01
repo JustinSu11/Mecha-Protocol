@@ -3,6 +3,7 @@
 local BuildRules = require("./BuildRules")
 local Chassis = require("./Chassis")
 local Grades = require("./Grades")
+local PartInfo = require("./PartInfo")
 local Parts = require("./Parts")
 local Sets = require("./Sets")
 
@@ -16,13 +17,52 @@ Inventory.SLOTS = 9
 -- `left` is how many copies aren't on the mech yet.
 export type Entry = { id: string, left: number }
 
+-- What a part list is cut down to, next to its kind. `type` is a name from `PartInfo.type`.
+export type Filter = { search: string?, type: string?, grade: number? }
+-- How many of the parts each choice would leave, with the other filters as they are. `types` has every type of the kind
+-- that the player has parts of, by kind.
+export type Choices = { types: { [Parts.Kind]: { [string]: number } }, grades: { [number]: number } }
+
+-- Every word of the search has to be somewhere in what is written about the part, in any order.
 local function matches(id: string, search: string): boolean
 	local part = Parts.list[id]
 	local set = Sets.of[id]
 	local text = string.lower(
-		`{part.name} {Parts.jobs[id]} {Grades.shown[part.grade]} {part.kind} {if set then set.name else ""}`
+		`{part.name} {Parts.jobs[id]} {PartInfo.type(id)} {Grades.shown[part.grade]} {part.kind} `
+			.. (if set then set.name else "")
 	)
-	return string.find(text, string.lower(search), 1, true) ~= nil
+	for word in string.gmatch(string.lower(search), "%S+") do
+		if not string.find(text, word, 1, true) then
+			return false
+		end
+	end
+	return true
+end
+
+local function passes(id: string, filter: Filter): boolean
+	return (not filter.type or PartInfo.type(id) == filter.type)
+		and (not filter.grade or Parts.list[id].grade == filter.grade)
+		and (not filter.search or matches(id, filter.search))
+end
+
+-- What the filters offer for the parts in `ids`, which are all the parts of the list before any filter.
+function Inventory.choices(ids: { string }, kind: Parts.Kind?, filter: Filter): Choices
+	local types: { [Parts.Kind]: { [string]: number } } = {}
+	local grades: { [number]: number } = {}
+	for _, id in ids do
+		local part = Parts.list[id]
+		if kind and part.kind ~= kind then
+			continue
+		end
+		local name = PartInfo.type(id)
+		local found = types[part.kind] or {}
+		types[part.kind] = found
+		found[name] = (found[name] or 0) + if passes(id, { search = filter.search, grade = filter.grade }) then 1 else 0
+		if passes(id, { search = filter.search, type = filter.type }) then
+			grades[part.grade] = (grades[part.grade] or 0) + 1
+		end
+	end
+	return { types = types, grades = grades }
 end
 
 -- The free pieces of a body, in the order players reach for them: the cube, its shapes, the rods, then the big block.
@@ -64,7 +104,8 @@ function Inventory.entries(
 	build: BuildRules.Build,
 	kind: Parts.Kind?,
 	search: string?,
-	block: string?
+	block: string?,
+	filter: Filter?
 ): { Entry }
 	local used: { [string]: number } = {}
 	for _, placed in build do
@@ -80,7 +121,7 @@ function Inventory.entries(
 		local part = Parts.list[id]
 		if part and count > 0 and (not kind or part.kind == kind) then
 			local isShown = not block or not Parts.block[id] or Parts.block[id] == block
-			if isShown and (not search or search == "" or matches(id, search)) then
+			if isShown and (not search or matches(id, search)) and (not filter or passes(id, filter)) then
 				table.insert(entries, { id = id, left = math.max(0, BuildRules.have(owned, id) - (used[id] or 0)) })
 			end
 		end
@@ -111,12 +152,12 @@ function Inventory.entries(
 	return entries
 end
 
--- Every part a player owns, for the inventory window: best grade first, then by name. `kind` keeps one type.
-function Inventory.stock(owned: { [string]: number }, kind: Parts.Kind?): { string }
+-- Every part a player owns, for the inventory window: best grade first, then by name. `kind` keeps one kind.
+function Inventory.stock(owned: { [string]: number }, kind: Parts.Kind?, filter: Filter?): { string }
 	local ids: { string } = {}
 	for id, count in owned do
 		local part = Parts.list[id]
-		if part and count > 0 and (not kind or part.kind == kind) then
+		if part and count > 0 and (not kind or part.kind == kind) and (not filter or passes(id, filter)) then
 			table.insert(ids, id)
 		end
 	end

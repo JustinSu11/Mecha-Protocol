@@ -23,6 +23,7 @@ local UiText = require(Shared:WaitForChild("UiText"))
 local BlockRow = require(script.Parent:WaitForChild("BlockRow"))
 local CardFill = require(script.Parent:WaitForChild("CardFill"))
 local CardPictures = require(script.Parent:WaitForChild("CardPictures"))
+local FilterBar = require(script.Parent:WaitForChild("FilterBar"))
 local KindColumn = require(script.Parent:WaitForChild("KindColumn"))
 local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
 local Pad = require(script.Parent:WaitForChild("Pad"))
@@ -58,7 +59,7 @@ export type Calls = {
 	paintStart: () -> GuiButton?,
 	pick: (id: string) -> (),
 	tab: (kind: Parts.Kind?) -> (),
-	search: (text: string) -> (),
+	filter: (filter: Inventory.Filter) -> (),
 	-- A kind of body block, such as "Heavy".
 	block: (name: string) -> (),
 	drawer: (drawer: BuilderLayout.Drawer) -> (),
@@ -75,6 +76,7 @@ export type View = {
 	kind: Parts.Kind?,
 	block: string,
 	entries: { Inventory.Entry },
+	choices: Inventory.Choices,
 	slots: { string },
 	left: { [string]: number },
 	summary: BuildSummary.Summary,
@@ -87,6 +89,8 @@ export type Screen = {
 	-- Where the paint panel goes.
 	paint: Frame,
 	arrange: (layout: BuilderLayout.Layout) -> (),
+	-- Takes the filter for a type off.
+	dropType: () -> (),
 	render: (view: View) -> (),
 	hint: (text: string, isWarning: boolean) -> (),
 	-- A new player's tip, and the part it means. Without a tip it goes away.
@@ -117,12 +121,11 @@ type Fit = {
 	title: number,
 	inset: number,
 	gap: number,
-	search: number,
 }
 local BIG: Fit =
-	{ strip = 20, line = 20, name = 80, value = 52, bar = 8, text = 13, title = 24, inset = 10, gap = 7, search = 14 }
+	{ strip = 20, line = 20, name = 80, value = 52, bar = 8, text = 13, title = 24, inset = 10, gap = 7 }
 local SMALL: Fit =
-	{ strip = 17, line = 17, name = 54, value = 40, bar = 6, text = 11, title = 15, inset = 6, gap = 3, search = 11 }
+	{ strip = 17, line = 17, name = 54, value = 40, bar = 6, text = 11, title = 15, inset = 6, gap = 3 }
 -- The tools on the bar, on a computer and on a phone: their letters, the room at each side of a name and between two.
 type Bar = { text: number, side: number, save: number, gap: number, title: number, power: number, meter: number }
 local BIG_BAR: Bar = { text = 15, side = 12, save = 16, gap = 8, title = 24, power = 13, meter = 7 }
@@ -552,22 +555,9 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 
 	-- The parts.
 	local kinds = KindColumn.create(root, calls.tab)
-	local search = Instance.new("TextBox")
-	search.BackgroundColor3 = Ui.colors.steel
-	search.BackgroundTransparency = Ui.PANEL_FADE
-	search.BorderSizePixel = 0
-	search.FontFace = Ui.fonts.body
-	search.TextColor3 = Ui.colors.bone
-	search.PlaceholderText = "Search parts"
-	search.PlaceholderColor3 = Ui.colors.dim
-	search.Text = ""
-	search.ClearTextOnFocus = false
-	search.TextXAlignment = Enum.TextXAlignment.Left
-	Ui.stroke(search)
-	Ui.pad(search, 10, 0)
-	search.Parent = root
-	search:GetPropertyChangedSignal("Text"):Connect(function()
-		calls.search(search.Text)
+	local filters: FilterBar.Bar
+	filters = FilterBar.create(root, function()
+		calls.filter(filters.filter())
 	end)
 	local blocks = BlockRow.create(root, calls.block)
 	local cardList = Instance.new("ScrollingFrame")
@@ -903,6 +893,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 	local screen = {} :: Screen
 	screen.root = root
 	screen.paint = paint
+	screen.dropType = filters.dropType
 
 	-- The picked part's panel is as tall as what is in it, up to the room it has.
 	local function fitDetail()
@@ -1030,7 +1021,6 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 		place(clock, layout.clock)
 		placeFight()
 		placePower()
-		search.TextSize = Ui.text(fit.search, if compact then fit.search else nil)
 		crosshair.Position = UDim2.new(0.5, 0, 0.5, strip / 2)
 		crosshair.Visible = layout.look
 		place(summaryButton, layout.chip)
@@ -1058,8 +1048,13 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 		end
 		place(kinds.frame, layout.kinds)
 		kinds.resize(compact)
-		place(search, layout.search)
-		local row = layout.blocks
+		local row, list = layout.blocks, layout.cards
+		-- The choices of a filter open over the cards and the kinds of block.
+		local over = if list and row then { x = list.x, y = row.y, w = list.w, h = list.y + list.h - row.y } else list
+		filters.place(layout.search, over, compact)
+		if filters.isOpen() then
+			row, list = nil, nil
+		end
 		place(blocks.frame, row)
 		if row then
 			blocks.resize(compact, row.w, row.h, layout.blockColumns)
@@ -1070,7 +1065,6 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 		for _, slot in slots do
 			slot.button.Size = UDim2.fromOffset(layout.slot, layout.slot)
 		end
-		local list = layout.cards
 		place(cardList, if list then { x = list.x - 2, y = list.y - 2, w = list.w + 4, h = list.h + 4 } else nil)
 		cardGrid.CellSize = TvScale.cell(layout.card.w, layout.card.h)
 		cardGrid.CellPadding = UDim2.fromOffset(layout.gap, layout.gap)
@@ -1247,8 +1241,9 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 		kinds.pick(view.kind)
 		blocks.pick(view.block)
 		isEmpty = #view.entries == 0
-		empty.Text = if search.Text ~= ""
-			then "No part of yours matches that."
+		filters.show(view.kind, view.choices)
+		empty.Text = if filters.isOn()
+			then "None of your parts match. Press CLEAR to see them all."
 			else "Nothing here yet. Fights, crates and the shop give parts."
 		entries = view.entries
 		shownPick = picked
@@ -1329,7 +1324,8 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 				more.frame,
 				summaryButton,
 				kinds.frame,
-				search,
+				filters.frame,
+				filters.pages,
 				blocks.frame,
 				cardList,
 				detail,
@@ -1385,8 +1381,18 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 			local layout = shownLayout
 			return layout ~= nil and layout.look == false
 		end,
-		calls.build,
 		function()
+			-- B leaves the choices of a filter first.
+			if filters.isOpen() then
+				filters.open(nil)
+			else
+				calls.build()
+			end
+		end,
+		function()
+			if filters.isOpen() then
+				return filters.first()
+			end
 			local layout = shownLayout
 			if layout and layout.paint then
 				return calls.paintStart()

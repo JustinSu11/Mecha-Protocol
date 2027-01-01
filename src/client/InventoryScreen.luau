@@ -17,6 +17,7 @@ local StatBars = require(Shared:WaitForChild("StatBars"))
 local TextPx = require(Shared:WaitForChild("TextPx"))
 local CardFill = require(script.Parent:WaitForChild("CardFill"))
 local CardPictures = require(script.Parent:WaitForChild("CardPictures"))
+local FilterBar = require(script.Parent:WaitForChild("FilterBar"))
 local GameSounds = require(script.Parent:WaitForChild("GameSounds"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local KindColumn = require(script.Parent:WaitForChild("KindColumn"))
@@ -186,6 +187,10 @@ function InventoryScreen.start()
 	local pickKind: (Parts.Kind?) -> ()
 	local kinds = KindColumn.create(list, function(wanted: Parts.Kind?)
 		pickKind(wanted)
+	end)
+	local refreshList: () -> ()
+	local filters = FilterBar.create(list, function()
+		refreshList()
 	end)
 	local shelf = Instance.new("ScrollingFrame")
 	shelf.Selectable = false
@@ -453,6 +458,7 @@ function InventoryScreen.start()
 		kinds.frame.Position = UDim2.fromOffset(layout.kinds.x, layout.kinds.y)
 		kinds.frame.Size = UDim2.fromOffset(layout.kinds.w, layout.kinds.h)
 		kinds.resize(layout.small)
+		filters.place(layout.filters, layout.cards, layout.small)
 		shelf.Position = UDim2.fromOffset(layout.cards.x - 2, layout.cards.y - 2)
 		shelf.Size = UDim2.fromOffset(layout.cards.w + 4, layout.cards.h + 4)
 		empty.Position = UDim2.fromOffset(layout.cards.x, layout.cards.y)
@@ -567,7 +573,6 @@ function InventoryScreen.start()
 
 	-- The parts in the list, in its order.
 	local ids: { string } = {}
-	local refreshList: () -> ()
 	-- Returns whether the card had to be made.
 	local function showCard(id: string, at: number): boolean
 		local old = cards[id]
@@ -595,7 +600,9 @@ function InventoryScreen.start()
 	end)
 
 	refreshList = function()
-		ids = Inventory.stock(owned, kind)
+		ids = Inventory.stock(owned, kind, filters.filter())
+		filters.show(kind, Inventory.choices(Inventory.stock(owned), kind, filters.filter()))
+		shelf.Visible = not filters.isOpen()
 		if picked and not table.find(ids, picked) then
 			picked = nil
 		end
@@ -610,9 +617,10 @@ function InventoryScreen.start()
 		if pick then
 			refreshAbout(pick)
 		end
-		empty.Visible = #ids == 0
+		empty.Visible = #ids == 0 and not filters.isOpen()
 		empty.Text = if loadFailed
 			then "Your parts didn't load. Close this and try again."
+			elseif filters.isOn() then "None of your parts match. Press CLEAR to see them all."
 			elseif kind and countParts() > 0 then "You own no parts of this type"
 			else "Loading your parts..."
 		if menu.isShown() then
@@ -699,6 +707,8 @@ function InventoryScreen.start()
 	end
 	pickKind = function(wanted: Parts.Kind?)
 		kind, message = wanted, ""
+		-- A type belongs to one kind.
+		filters.dropType()
 		shelf.CanvasPosition = Vector2.zero
 		refreshList()
 	end

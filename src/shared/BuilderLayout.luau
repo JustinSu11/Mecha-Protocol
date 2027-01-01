@@ -27,6 +27,7 @@ export type Layout = {
 	more: Rect?,
 	moreColumns: number,
 	kinds: Rect?,
+	-- The search box and the filters, over the cards.
 	search: Rect?,
 	-- The four kinds of body block, in `blockColumns` columns.
 	blocks: Rect?,
@@ -272,12 +273,9 @@ local function sideways(
 		layout.kinds = { x = edge, y = top, w = side, h = deep }
 		local listAt, detailAt = edge + side + 6, width - edge - numbers
 		local list = { x = listAt, y = top, w = detailAt - GAP - listAt, h = deep }
-		-- The search box needs room to spare for two lines of cards.
-		if deep >= (if hasBlocks then 260 else 240) then
-			layout.search = { x = listAt, y = top, w = list.w, h = 28 }
-			list.y += 33
-			list.h -= 33
-		end
+		layout.search = { x = listAt, y = top, w = list.w, h = 36 }
+		list.y += 41
+		list.h -= 41
 		if hasBlocks then
 			addBlocks(layout, list, BuilderLayout.BLOCKS, 44, 5)
 		end
@@ -379,8 +377,10 @@ local function upright(
 		local deep = detail.y - GAP - top
 		layout.kinds = { x = edge, y = top, w = 100, h = deep }
 		local from = edge + 106
-		local list = { x = from, y = top + 49, w = width - edge - from, h = deep - 49 }
-		layout.search = { x = from, y = top, w = list.w, h = 44 }
+		-- The filters have a line of their own below the search box, as in the parts window.
+		local filters = 2 * 36 + 5
+		local list = { x = from, y = top + filters + 5, w = width - edge - from, h = deep - filters - 5 }
+		layout.search = { x = from, y = top, w = list.w, h = filters }
 		if hasBlocks then
 			-- Four beside each other are too narrow here.
 			addBlocks(layout, list, 2, 93, 5)
