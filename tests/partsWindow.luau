@@ -127,8 +127,29 @@ local KindColumn = {
 	end,
 }
 local backs: () -> () = function() end
+local stepsBack: (() -> boolean)? = nil
+-- No filter is on here. tests/inventory.luau has what each one keeps.
+local filters = {
+	place = function() end,
+	show = function() end,
+	dropType = function() end,
+	filter = function()
+		return {}
+	end,
+	isOpen = function()
+		return false
+	end,
+	isOn = function()
+		return false
+	end,
+	close = function()
+		return false
+	end,
+}
 local Pad = {
-	steps = function() end,
+	steps = function(_, back)
+		stepsBack = back
+	end,
 	onBack = function(_, run)
 		backs = run
 	end,
@@ -169,6 +190,11 @@ local modules: { [string]: any } = {
 			end
 		end,
 	}),
+	FilterBar = {
+		create = function()
+			return filters
+		end,
+	},
 	HangarMenu = HangarMenu,
 	KindColumn = KindColumn,
 	Pad = Pad,
@@ -279,6 +305,7 @@ modules.CardPictures = load("CardPictures")
 modules.CardFill = load("CardFill")
 local InventoryScreen = load("InventoryScreen")
 assert(coroutine.resume(coroutine.create(InventoryScreen.start)))
+assert(stepsBack == filters.close, "B doesn't close the filter's choices before the window")
 
 local function countCards(): number
 	local count = 0
@@ -397,6 +424,7 @@ assert(#built > 500, `only {#built} of {all} parts are listed`)
 shelf = nil
 table.clear(cards)
 assert(coroutine.resume(coroutine.create(InventoryScreen.start)))
+assert(stepsBack == filters.close, "B doesn't close the filter's choices before the window")
 toggle.fire("Activated")
 assert(pickKind)("Weapon")
 assert(pickKind)(nil)
