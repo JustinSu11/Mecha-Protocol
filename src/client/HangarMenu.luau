@@ -452,10 +452,7 @@ local function arrange()
 	end
 	local shown: { Edge } = {}
 	-- In a new player's first fight, nothing on the screen competes with the mech in front of them.
-	local player = Players.LocalPlayer
-	local lesson = player:GetAttribute("Guide")
-	local isFighting = (lesson == "Walk" or lesson == "Aim" or lesson == "Break")
-		and player:GetAttribute("GuideOnFoot") ~= true
+	local isFighting = Players.LocalPlayer:GetAttribute("InFirstFight") == true
 	for _, edge in edges do
 		local isOn = edge.isWanted and not isCovered and not isFighting
 		if edge.row then
@@ -553,9 +550,7 @@ local function makeFold(): Fold
 		task.defer(arrange)
 	end)
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(arrange)
-	for _, name in { "Guide", "GuideOnFoot" } do
-		Players.LocalPlayer:GetAttributeChangedSignal(name):Connect(arrange)
-	end
+	Players.LocalPlayer:GetAttributeChangedSignal("InFirstFight"):Connect(arrange)
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 	return { gui = gui, burger = burger, dot = dot, key = key, back = back }
 end

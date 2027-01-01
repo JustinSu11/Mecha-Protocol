@@ -446,6 +446,26 @@ local function newSave(): any
 	}
 end
 
+-- Until the target explodes, no other button asks for attention, unless the player leaves their mech.
+do
+	local watched = play(newSave(), true)
+	local function isQuiet(): boolean
+		return watched.player:GetAttribute("InFirstFight") == true
+	end
+	assert(isQuiet(), "SHOP shows for a moment while the player still loads")
+	watched.player.Character = "body 1"
+	assert(watched.tick() and isQuiet())
+	watched.docked = true
+	assert(watched.tick() and not isQuiet(), "A player who left their mech gets no SHOP")
+	watched = play(newSave())
+	watched.destroyTarget()
+	assert(isQuiet() and watched.tick() and not isQuiet(), "SHOP stays away after the explosion")
+	watched = play(newSave())
+	watched.skip()
+	assert(not watched.tick() and not isQuiet(), "SHOP stays away after skipping")
+	assert(play({ firstFightDone = true, crates = {} }).player:GetAttribute("InFirstFight") == nil)
+end
+
 -- A whole first fight.
 local world = play(newSave())
 assert(world.boards == 1 and world.guide() == "Walk", "A new player starts in their mech")

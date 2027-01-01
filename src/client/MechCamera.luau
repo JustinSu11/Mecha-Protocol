@@ -47,6 +47,24 @@ local nearest, farthest = CameraFrame.range(0)
 local guarding = false
 -- Which way the camera has to look until a moment on the clock.
 local heading, holdUntil = Vector3.zAxis, 0
+-- Whether the camera is `Track` for that. On a touch screen, Roblox's own camera goes back to the way it looked itself a frame
+-- ago, so once this let go, it turned back to wherever that was. As `Track` it is the same camera without that. StartView
+-- does this too.
+local isHolding = false
+
+local function hold(camera: Camera)
+	if camera.CameraType == Enum.CameraType.Custom then
+		camera.CameraType = Enum.CameraType.Track
+	end
+	isHolding = true
+end
+
+local function letGo(camera: Camera)
+	if isHolding and camera.CameraType == Enum.CameraType.Track then
+		camera.CameraType = Enum.CameraType.Custom
+	end
+	isHolding = false
+end
 
 -- Mechs and characters don't count as walls.
 local function wallParams(): RaycastParams
@@ -166,6 +184,9 @@ local function guard()
 	RunService:BindToRenderStep("MechCameraWalls", Enum.RenderPriority.Camera.Value + 1, function(step: number)
 		local camera, root = workspace.CurrentCamera, followed
 		if not camera or not root then
+			if camera then
+				letGo(camera)
+			end
 			subject, view, shown = nil, nil, nil
 			Overhead.clear()
 			return
@@ -194,10 +215,12 @@ local function guard()
 		-- Roblox's camera can snap all the way into the mech. It still looks the right way then.
 		local way = if distance < 1 then -camera.CFrame.LookVector else offset.Unit
 		if os.clock() < holdUntil then
+			hold(camera)
 			way = -heading
 			camera.CFrame = CFrame.lookAlong(camera.CFrame.Position, heading)
 			view = nil
 		else
+			letGo(camera)
 			-- A new mech starts from where Roblox's camera has it.
 			if subject ~= root then
 				shown = nil

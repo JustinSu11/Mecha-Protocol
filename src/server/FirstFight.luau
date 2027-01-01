@@ -202,6 +202,7 @@ local function step(yard: Model, player: Player, visit: Visit): boolean
 	if character and character == visit.seated and Docks.isDocked(player) then
 		visit.isFree = true
 	end
+	player:SetAttribute("InFirstFight", if Steps.isFight(stage) and not visit.isFree then true else nil)
 	if Steps.isFight(stage) and not visit.isFree and Docks.isDocked(player) and Docks.board(player) then
 		visit.seated = character
 		if moveOut(player, visit) then
@@ -247,6 +248,8 @@ local function run(yard: Model, player: Player)
 	if not save or save.firstFightDone then
 		return
 	end
+	-- From the start, so the buttons it hides never show for a moment.
+	player:SetAttribute("InFirstFight", true)
 	local home = Docks.homeOf(player)
 	while not home and player.Parent do
 		task.wait(TICK)
@@ -272,6 +275,7 @@ local function run(yard: Model, player: Player)
 	end
 	visits[player] = nil
 	show(player, nil, nil)
+	player:SetAttribute("InFirstFight", nil)
 	if visit.target then
 		visit.target:Destroy()
 	end
