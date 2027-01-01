@@ -453,16 +453,16 @@ function StoreScreen.start()
 		end
 		picked = nil
 		refresh()
-		-- The list is long again from the next frame on.
+		-- Roblox scrolls to a selected card by where it was last drawn, so the list gets its place back after that. It is
+		-- long enough for that again from the next frame on.
+		local card = cards[table.find(ids, left) or 0]
+		if card then
+			Pad.select(card.button)
+		end
 		panel.CanvasPosition = leftAt
 		task.delay(0, function()
-			if picked then
-				return
-			end
-			panel.CanvasPosition = leftAt
-			local card = cards[table.find(ids, left) or 0]
-			if GuiService.SelectedObject and card and card.button.Visible then
-				GuiService.SelectedObject = card.button
+			if not picked then
+				panel.CanvasPosition = leftAt
 			end
 		end)
 	end)

@@ -1,7 +1,6 @@
 --!strict
 -- The shop's Crates tab: a card for every crate, and a page for each with its odds, where it is opened and bought.
 -- The server decides what is inside.
-local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -767,12 +766,7 @@ function CrateScreen.start()
 	end)
 	-- A keyboard's or a controller's selection goes to the button that matters most on the page: open, or else buy.
 	local function selectFirst()
-		if GuiService.SelectedObject then
-			GuiService.SelectedObject = if openButton.Visible
-				then openButton
-				elseif buyButton.Visible then buyButton
-				else robuxButton
-		end
+		Pad.select(if openButton.Visible then openButton elseif buyButton.Visible then buyButton else robuxButton)
 	end
 	for order, id in ORDER do
 		local crate = Crates.list[id]

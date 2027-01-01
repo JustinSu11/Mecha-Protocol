@@ -176,6 +176,13 @@ local modules: { [string]: any } = {
 			return false
 		end,
 	},
+	-- Selecting a button any other way leaves a controller on the one nearest to the crate's card: see padMenus.
+	Pad = {
+		onBack = nothing,
+		select = function(what)
+			selected = if selected then what else nil
+		end,
+	},
 }
 local services: { [string]: any } = {
 	Players = { LocalPlayer = player },
@@ -190,14 +197,6 @@ local services: { [string]: any } = {
 				else remote
 		end,
 	},
-	GuiService = setmetatable({}, {
-		__index = function()
-			return selected
-		end,
-		__newindex = function(_, _, value)
-			selected = value
-		end,
-	}),
 }
 local screen = luau.load(luau.compile(fs.readFile("src/client/CrateScreen.luau")), {
 	debugName = "CrateScreen",

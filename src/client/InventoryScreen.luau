@@ -422,8 +422,11 @@ function InventoryScreen.start()
 				continue
 			end
 			row.stripe.BackgroundColor3 = fromColor
-			local last = if (owned[id] or 0) - (used[id] or 0) == 1 then ", next is your last one" else ""
-			Ui.fillRow(row, Parts.list[id].name, `{used[id] or 0} of {have} added{last}`, "+1")
+			local added = used[id] or 0
+			-- With a copy on a saved mech, the spare ones run out before the last one.
+			local canAdd = added < have
+			local last = if canAdd and (owned[id] or 0) - added == 1 then ", next is your last one" else ""
+			Ui.fillRow(row, Parts.list[id].name, `{added} of {have} added{last}`, if canAdd then "+1" else "")
 		end
 		sourceTitle.Visible = not full
 		sourceTitle.Text = if available > 0 then "YOUR SPARE PARTS" else string.upper(`No spare {from}-Grade parts`)

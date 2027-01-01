@@ -41,6 +41,7 @@ local said: string? = nil
 local scrap = 0
 local beats, shorts = 0, 0
 local panel = thing()
+local landed: any = nil
 -- Each question the server hasn't answered yet.
 local asked: { { action: string, id: string, run: thread } } = {}
 
@@ -128,6 +129,11 @@ local stubs: { [string]: any } = {
 	Pad = {
 		onBack = function(_, run)
 			back = run
+		end,
+		-- Roblox scrolls down to a selected card by where it was drawn last, when the list was at its top.
+		select = function(button)
+			landed = button
+			panel.CanvasPosition = { X = 0, Y = panel.CanvasPosition.Y + 2380 }
 		end,
 	},
 	Track = {
@@ -384,4 +390,5 @@ does(back)
 panel.CanvasPosition = { X = 0, Y = 0 }
 does(nextFrame[1])
 assert(panel.CanvasPosition.Y == 2400, "BACK lost the player's place in the list")
+assert(landed == cards[2].button, "With a controller BACK doesn't go to the card of the part that was open")
 print("ok: each part's page shows its own count, also with late answers")

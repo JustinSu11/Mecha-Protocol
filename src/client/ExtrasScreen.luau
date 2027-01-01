@@ -6,7 +6,6 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local RunService = game:GetService("RunService")
-local GuiService = game:GetService("GuiService")
 local LimitedStock = require(Shared:WaitForChild("LimitedStock"))
 local Looks = require(Shared:WaitForChild("Looks"))
 local MotionSteps = require(Shared:WaitForChild("MotionSteps"))
@@ -22,7 +21,6 @@ local TextPx = require(Shared:WaitForChild("TextPx"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local Builder = require(script.Parent:WaitForChild("Builder"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
-local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
 local LookPage = require(script.Parent:WaitForChild("LookPage"))
 local LookStage = require(script.Parent:WaitForChild("LookStage"))
 local MechLooks = require(script.Parent:WaitForChild("MechLooks"))
@@ -737,12 +735,11 @@ function ExtrasScreen.start()
 				+ slot.button.AbsoluteSize.Y
 				- panel.AbsolutePosition.Y
 				- panel.AbsoluteSize.Y
+			-- Selecting comes first: Roblox scrolls to a selected card by where it was last drawn.
+			Pad.select(slot.button)
 			if below > 0 then
 				-- A list scrolls in real pixels, also where a TV draws the screens bigger.
 				panel.CanvasPosition = Vector2.new(0, below + CHIP_GAP * TvScale.now())
-			end
-			if KeyNames.onPad() then
-				GuiService.SelectedObject = slot.button
 			end
 		end)
 	end

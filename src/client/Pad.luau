@@ -195,6 +195,15 @@ function Pad.panel(frame: GuiObject, isOpen: () -> boolean, back: () -> (), firs
 	})
 end
 
+-- Moves the selection of a controller or a keyboard to the button a page starts on. A screen calls it when it changes the
+-- page, or a controller gets the button nearest to the one that just went away.
+function Pad.select(button: GuiObject)
+	if (GuiService.SelectedObject or KeyNames.onPad()) and isShown(button) then
+		settleUntil = 0
+		choose(button)
+	end
+end
+
 -- Selects the one button of a scene that is no window, and keeps it when a window closes behind it.
 function Pad.keep(button: GuiButton)
 	kept = button
