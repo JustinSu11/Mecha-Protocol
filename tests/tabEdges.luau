@@ -337,29 +337,27 @@ for _, width in { 667, 715, 750, 874 } do
 end
 
 -- At 320x568 the Scrap covered most of the word SHOP in Studio on 2027-01-01, and at 360 wide with 10,000,000 Scrap.
--- The word shows only where it ends before the Scrap. Roblox's buttons take more of the top on some phones than others.
+-- The word stays, because it is the way to what players buy: beside the Scrap, or over it where there is no room.
+-- Roblox's buttons take more of the top on some phones than others. On a phone the heading is 50 tall, the name's line
+-- 24 and the Scrap's panel 24. The stand-in's Daily is 60 wide.
+local function clear(name: any, scrap: any, wide: number, width: number, amount: number): boolean
+	assert(name.Visible ~= false, `the name is gone ({width} wide, {amount} Scrap)`)
+	if name.TextYAlignment == roblox.Enum.TextYAlignment.Top then
+		local top = 25 + scrap.Position.Y.Offset - 12
+		assert(top >= 24 and top + 24 <= 50, `the Scrap runs from {top} and covers the name over it ({width} wide)`)
+		return true
+	end
+	local covered = name.Position.X.Offset + wide - (width + scrap.Position.X.Offset - scrapWide)
+	assert(covered <= 0, `the Scrap covers {covered} pixels of the name ({width} wide, {amount} Scrap)`)
+	return false
+end
+
 local function shopName(width: number, taken: number, amount: number): boolean
 	scrapWide = RealUi.scrapWidth(amount)
 	shopTabs(width, 568, taken)
-	local name, scrap = heading.name, heading.bar:FindFirstChildOfClass("Frame")
-	if name.Visible then
-		local ends = name.Position.X.Offset + name.Size.X.Offset
-		local starts = width + scrap.Position.X.Offset - scrapWide
-		assert(ends <= starts, `the Scrap covers {ends - starts} pixels of SHOP ({width} wide, {amount} Scrap)`)
-	end
-	return name.Visible
+	return clear(heading.name, heading.bar:FindFirstChildOfClass("Frame"), 40, width, amount)
 end
-for _, width in { 320, 360, 402 } do
-	for _, taken in { 104, 140, 172 } do
-		for _, amount in { 0, 50_000, 10_000_000 } do
-			shopName(width, taken, amount)
-		end
-	end
-end
-assert(shopName(320, 104, 0), "SHOP is gone from a small phone that has room for it")
-assert(shopName(402, 104, 50_000), "SHOP is gone from a phone that has room for it")
 
--- Daily has the same heading, and its name was covered the same way.
 local function dailyName(width: number, taken: number, amount: number): boolean
 	screen, onPhone = roblox.Vector2.new(width, 568), true
 	scrapWide = RealUi.scrapWidth(amount)
@@ -380,22 +378,20 @@ local function dailyName(width: number, taken: number, amount: number): boolean
 	})
 	local _, problem = pcall(Daily.start)
 	assert(problem == STOP, problem)
-	local scrap = header:FindFirstChildOfClass("Frame")
-	if title.Visible then
-		-- The stand-in's name is 60 wide.
-		local covered = taken + 60 - (width + scrap.Position.X.Offset - scrapWide)
-		assert(covered <= 0, `the Scrap covers {covered} pixels of DAILY ({width} wide, {amount} Scrap)`)
-	end
-	return title.Visible
+	return clear(title, header:FindFirstChildOfClass("Frame"), 60, width, amount)
 end
+
 for _, width in { 320, 360, 402 } do
 	for _, taken in { 104, 140, 172 } do
 		for _, amount in { 0, 50_000, 10_000_000 } do
+			shopName(width, taken, amount)
 			dailyName(width, taken, amount)
 		end
 	end
 end
-assert(dailyName(402, 104, 50_000), "DAILY is gone from a phone that has room for it")
+-- One line where there is room for one.
+assert(not shopName(402, 104, 50_000), "SHOP stands over the Scrap on a phone with room beside it")
+assert(not dailyName(402, 104, 50_000), "DAILY stands over the Scrap on a phone with room beside it")
 
 -- The head of the Season page: the season's name stands above the XP bar. On a phone on its side the bar cut off the "y"
 -- of "Mechyard" in Studio on 2026-12-24. A PC, a phone on its side and an upright one.

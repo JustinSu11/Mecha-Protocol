@@ -447,7 +447,7 @@ The older design is the [shop in Robocraft's look](https://claude.ai/artifact/WS
 - Either way the screens stay one family: one set of colors, fonts and pieces, in the design and in the game.
 - **A box that grows with what is in it uses `Ui.hug`,** never `AutomaticSize`. On a scaled screen, such as 1080p or a TV, Roblox counts the scale twice for such a box, so it came out up to 1.7 times too tall in Studio on 2026-12-24. [Roblox knows the bug](https://devforum.roblox.com/t/uiscale-1-automaticsize-textwrapped-causes-text-boxes-to-have-an-incorrect-size/3075341). `tests/boxHeights.luau` checks it.
 - Buttons say what they do in plain words. Short lines of text carry the story, such as a clone number, never a wall of it.
-- Everything has to work on a phone, upright and on its side. Two things move on an upright phone (Claude's choice, after the Studio test of 2026-12-24): the shop's tabs get a line of their own under its name, so nearly all of them show (a phone too small for the name beside the Scrap leaves the name out, in the shop and in Daily, which is Claude's choice), and the Power bar sits above the thumbstick and Jump, which lay over its words.
+- Everything has to work on a phone, upright and on its side. Two things move on an upright phone (Claude's choice, after the Studio test of 2026-12-24): the shop's tabs get a line of their own under its name, so nearly all of them show (on a phone too small for the name beside the Scrap, the name stands over it, in the shop and in Daily, which is Claude's choice), and the Power bar sits above the thumbstick and Jump, which lay over its words.
 
 #### The shop's look
 

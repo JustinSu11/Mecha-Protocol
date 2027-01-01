@@ -38,6 +38,8 @@ local FOOT_GAP, FADE = 6, 0.06
 local LEAST_TEXT = ShopUi.text(11)
 -- The room between the things in the heading, and how tall the Scrap's panel is there.
 local HEAD_GAP, SCRAP_HEIGHT = 8, ShopUi.pick(30, 24)
+-- How much lower the Scrap sits where the name stands over it.
+local STACKED_SCRAP = 12
 -- The strip with the week's Warden Crate, in the color of its best grade.
 local WEEK_WIDTH, WARDEN_COLOR = 480, Color3.fromHex("#c77dff")
 -- The room at the sides of a page, and on an upright phone. There the rule under the cards takes two lines.
@@ -610,12 +612,13 @@ function ContractScreen.start()
 		subtitle.Position = UDim2.fromOffset(title.Position.X.Offset + titleWidth + HEAD_GAP, 0)
 		local at = close.Position
 		local right = at.X.Offset - close.Size.X.Offset - HEAD_GAP
-		scrap.Position = UDim2.new(at.X.Scale, right, at.Y.Scale, at.Y.Offset)
-		-- On a small phone the Scrap would cover the name.
+		-- A small phone has no room for the name beside the Scrap, so there the name stands over it, as in the shop.
 		local held = player:GetAttribute("Scrap")
 		local most = ShopUi.scrapWidth(if typeof(held) == "number" then held else 0)
 		local starts = TvScale.size(menu.window.frame).X + right - most
-		title.Visible = title.Position.X.Offset + titleWidth + HEAD_GAP <= starts
+		local isStacked = title.Position.X.Offset + titleWidth + HEAD_GAP > starts
+		title.TextYAlignment = if isStacked then Enum.TextYAlignment.Top else Enum.TextYAlignment.Center
+		scrap.Position = UDim2.new(at.X.Scale, right, at.Y.Scale, at.Y.Offset + if isStacked then STACKED_SCRAP else 0)
 	end
 	title:GetPropertyChangedSignal("Position"):Connect(placeHead)
 	close:GetPropertyChangedSignal("Position"):Connect(placeHead)
