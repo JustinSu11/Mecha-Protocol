@@ -451,8 +451,12 @@ local function arrange()
 		nameButton(button, wide > EdgeColumn.HEIGHT)
 	end
 	local shown: { Edge } = {}
+	-- In a new player's first fight, nothing on the screen competes with the mech in front of them.
+	local lesson = Players.LocalPlayer:GetAttribute("Guide")
+	local isFighting = (lesson == "Walk" or lesson == "Aim" or lesson == "Break")
+		and workspace:GetAttribute("OldStart") ~= true
 	for _, edge in edges do
-		local isOn = edge.isWanted and not isCovered
+		local isOn = edge.isWanted and not isCovered and not isFighting
 		if edge.row then
 			edge.button.Visible = isOn
 			place(edge.button, edge.row)
@@ -548,6 +552,7 @@ local function makeFold(): Fold
 		task.defer(arrange)
 	end)
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(arrange)
+	Players.LocalPlayer:GetAttributeChangedSignal("Guide"):Connect(arrange)
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 	return { gui = gui, burger = burger, dot = dot, key = key, back = back }
 end

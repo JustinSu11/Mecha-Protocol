@@ -26,6 +26,8 @@ type Visit = {
 	target: Model?,
 	-- The practice arena with the target in it. Nothing in the yard, which has no walls to lead around.
 	zone: ClearSpot.Place?,
+	-- The ground under the target.
+	ground: Vector3?,
 	isDestroyed: boolean,
 	-- How many Rustboxes they had right after getting the free one.
 	rustboxes: number,
@@ -38,6 +40,8 @@ type Visit = {
 local TICK = 0.2
 -- Oxide Red, Soot and Bone. The prompt calls the target the red mech, and the first color is the one of its blocks.
 local RED = { 5, 3, 1 }
+-- How far in front of the target a new player starts, in studs. Farther away it is a dot, and nothing says what to do.
+local START_AWAY = 320
 
 local visits: { [Player]: Visit } = {}
 
@@ -57,7 +61,26 @@ local function addTarget(player: Player, visit: Visit, home: Vector3)
 		local own = Docks.piloted(player)
 		return if own and own:GetAttribute("Practice") == arena then { own } else {}
 	end, true)
-	visit.target, visit.zone = mech, if arena ~= MechHealth.YARD then zone else nil
+	visit.target, visit.zone, visit.ground = mech, if arena ~= MechHealth.YARD then zone else nil, spot
+end
+
+-- In a hangar with a yard, the player's mech starts right in front of the target, where its weapons work. It stays in its
+-- dock if something is in the way there.
+local function moveOut(player: Player, visit: Visit)
+	local mech, home, ground = Docks.piloted(player), Docks.homeOf(player), visit.ground
+	if not mech or not home or not ground or visit.zone or workspace:GetAttribute("OldStart") == true then
+		return
+	end
+	local way = Vector3.new(home.X - ground.X, 0, home.Z - ground.Z).Unit
+	local away = workspace:GetAttribute("StartAway")
+	local facing = CFrame.lookAt(ground + way * (if type(away) == "number" then away else START_AWAY), ground)
+	local _, size = mech:GetBoundingBox()
+	local wide = math.max(size.X, size.Z)
+	local free = ClearSpot.free(facing, Vector3.new(wide, size.Y, wide))
+	if free then
+		mech:PivotTo(facing.Rotation + free + Vector3.yAxis * (mech:GetPivot().Position.Y - home.Y))
+		Docks.handOver(player, mech)
+	end
 end
 
 -- A hangar with a yard has no airlocks: its places have no door, and players press FIGHT from anywhere.
@@ -163,6 +186,7 @@ local function step(yard: Model, player: Player, visit: Visit): boolean
 	end
 	if Steps.isFight(stage) and not visit.isFree and Docks.isDocked(player) and Docks.board(player) then
 		visit.seated = character
+		moveOut(player, visit)
 	end
 	mech = Docks.piloted(player)
 	if mech and visit.zone and player:GetAttribute("Ready") == true then
@@ -210,8 +234,16 @@ local function run(yard: Model, player: Player)
 	if not home or not player.Parent then
 		return
 	end
-	local visit: Visit =
-		{ stage = "Walk", target = nil, zone = nil, isDestroyed = false, rustboxes = 0, seated = nil, isFree = false }
+	local visit: Visit = {
+		stage = "Walk",
+		target = nil,
+		zone = nil,
+		ground = nil,
+		isDestroyed = false,
+		rustboxes = 0,
+		seated = nil,
+		isFree = false,
+	}
 	visits[player] = visit
 	addTarget(player, visit, home)
 	while player.Parent and visits[player] == visit and step(yard, player, visit) do
