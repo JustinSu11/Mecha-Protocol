@@ -107,19 +107,19 @@ local shielded: BuildRules.Build = {
 }
 state = Damage.new(shielded)
 -- DESIGN: the strongest shield counts in full, and each of the next 4 adds 25% of its own.
-assert(near(state.shield, 300 * 1.55 + 75), "A weaker shield adds a quarter of its own")
+assert(near(state.shield, 600 * 1.55 + 150), "A weaker shield adds a quarter of its own")
 local many: BuildRules.Build = { shielded[1] }
 for count = 1, 12 do
 	table.insert(many, { id = "JunkShield", parent = 1, snap = 1 })
-	local wanted = 300 + 75 * math.min(count - 1, 4)
+	local wanted = 600 + 150 * math.min(count - 1, 4)
 	assert(near(Damage.shieldOf(many), wanted), `{count} shields soak up {Damage.shieldOf(many)}, not {wanted}`)
 end
 local fewer = Damage.new({ shielded[1], shielded[4], shielded[2] })
 fewer.attached[2] = false
-assert(near(Damage.fullShield(fewer), 300), "A shield that broke off still counts")
+assert(near(Damage.fullShield(fewer), 600), "A shield that broke off still counts")
 state = Damage.new({ shielded[1], shielded[2], shielded[3] })
-result = Damage.hit(state, 3, 250)
-assert(result.dealt == 250 and state.shield == 50 and state.health[3] == 305 and not result.shieldBroke)
+result = Damage.hit(state, 3, 550)
+assert(result.dealt == 550 and state.shield == 50 and state.health[3] == 305 and not result.shieldBroke)
 assert(not Damage.restoreShield(state), "A shield that holds can't be restored")
 result = Damage.hit(state, 3, 80)
 assert(result.dealt == 80 and result.shieldBroke and state.shield == 0 and state.health[3] == 275)
@@ -163,23 +163,23 @@ assert(Damage.restoreShield(state), "The last fight used up the second wind")
 
 -- A shield refills by itself: it starts after 10 seconds without damage and is full 5 seconds later, broken or not.
 state = Damage.new({ shielded[1], shielded[2], shielded[3] })
-Damage.hit(state, 3, 100)
-assert(not Damage.refillShield(state, 9.9, 1) and state.shield == 200, "It refilled within 10 seconds of a hit")
-assert(Damage.refillShield(state, 10, 1) and near(state.shield, 260), "A fifth of the whole shield comes back a second")
-assert(Damage.refillShield(state, 11, 1) and state.shield == 300 and not Damage.refillShield(state, 12, 1))
-assert(Damage.hit(state, 3, 350).shieldBroke and state.shield == 0)
+Damage.hit(state, 3, 200)
+assert(not Damage.refillShield(state, 9.9, 1) and state.shield == 400, "It refilled within 10 seconds of a hit")
+assert(Damage.refillShield(state, 10, 1) and near(state.shield, 520), "A fifth of the whole shield comes back a second")
+assert(Damage.refillShield(state, 11, 1) and state.shield == 600 and not Damage.refillShield(state, 12, 1))
+assert(Damage.hit(state, 3, 650).shieldBroke and state.shield == 0)
 for second = 1, 5 do
 	assert(
-		Damage.refillShield(state, 9 + second, 1) and near(state.shield, 60 * second),
+		Damage.refillShield(state, 9 + second, 1) and near(state.shield, 120 * second),
 		"A broken shield stayed broken"
 	)
 end
-assert(Damage.hit(state, 3, 300).shieldBroke and state.health[3] == 255, "The refilled shield soaks up damage again")
+assert(Damage.hit(state, 3, 600).shieldBroke and state.health[3] == 255, "The refilled shield soaks up damage again")
 -- Repairs never fill it, and without a shield part nothing comes back until a repair brings the part back.
 Damage.hit(state, 2, 1000)
 assert(not state.attached[2] and not Damage.refillShield(state, 60, 1) and state.shield == 0)
 state.attached[2] = true
-assert(Damage.refillShield(state, 60, 1) and near(state.shield, 60), "A repaired shield part doesn't refill")
+assert(Damage.refillShield(state, 60, 1) and near(state.shield, 120), "A repaired shield part doesn't refill")
 assert(not Damage.refillShield(Damage.new(StarterKit.build), 60, 1), "A mech without a shield grew one")
 
 -- Random fights: the attached parts always form one piece, and a fight ends in exactly one explosion.
@@ -336,8 +336,8 @@ assert(near(state.health[1], Parts.list.JunkFrame.health - 36), "The body takes 
 
 -- A shield soaks up its share first, and only what it lets through goes on.
 state = Damage.new({ shielded[1], shielded[2], shielded[3] })
-result = Damage.carry(state, 2, 300, 4)
-assert(result.soaked == 300 and result.shieldBroke and #result.lost == 0, "A punch got past a shield that held")
+result = Damage.carry(state, 2, 600, 4)
+assert(result.soaked == 600 and result.shieldBroke and #result.lost == 0, "A punch got past a shield that held")
 result = Damage.carry(state, 2, Parts.list.JunkShield.health + 50, 4)
 assert(
 	result.lost[1] == 2

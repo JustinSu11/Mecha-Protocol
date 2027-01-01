@@ -338,8 +338,8 @@ end
 assert(MechHealth.hitPart(mech, target.index, 5, shooter, "Shot") == 0, "A lost part takes no more damage")
 
 -- The HUD fills the shield's bar next to what the shield can take when full. Without the stronger of two shields that is
--- what the weaker one takes. A Junk shield takes 300, and the Forbidden one 55% more for its
--- grade. Together they take 540, because the weaker one adds a quarter of its own.
+-- what the weaker one takes. A Junk shield takes 600, and the Forbidden one 55% more for its
+-- grade. Together they take 1,080, because the weaker one adds a quarter of its own.
 local BuildEdit = load("src/shared/BuildEdit")
 local twice = load("src/shared/StarterKit").build
 for id, at in
@@ -354,16 +354,19 @@ local double = MechAssembly.create(twice, CFrame.new())
 double:SetAttribute("Armed", true)
 double.Parent = world
 MechHealth.add(double, twice, nothing)
-assert(double:GetAttribute("Shield") == 540 and double:GetAttribute("ShieldFull") == 540)
-MechHealth.hitPart(double, 1, 540, shooter, "Shot")
-assert(double:GetAttribute("Shield") == 0 and double:GetAttribute("ShieldFull") == 540, "A broken shield is no smaller")
+assert(double:GetAttribute("Shield") == 1080 and double:GetAttribute("ShieldFull") == 1080)
+MechHealth.hitPart(double, 1, 1080, shooter, "Shot")
+assert(
+	double:GetAttribute("Shield") == 0 and double:GetAttribute("ShieldFull") == 1080,
+	"A broken shield is no smaller"
+)
 for index, placed in twice do
 	if placed.id == "ForbiddenShield" then
 		MechHealth.hitPart(double, index, 1000, shooter, "Shot")
 	end
 end
 assert(
-	double.Parent and double:GetAttribute("ShieldFull") == 300,
+	double.Parent and double:GetAttribute("ShieldFull") == 600,
 	"The bar still counts the shield part that broke off"
 )
 double.Parent = nil
@@ -718,15 +721,15 @@ MechHealth.add(guarded, covering, nothing)
 local function shieldLeft(): number
 	return guarded:GetAttribute("Shield")
 end
-assert(shieldLeft() == 300)
-MechHealth.hitPart(guarded, 1, 300, shooter, "Shot")
+assert(shieldLeft() == 600)
+MechHealth.hitPart(guarded, 1, 600, shooter, "Shot")
 assert(shieldLeft() == 0, "The shield broke")
 pass(9)
 MechHealth.hitPart(guarded, 1, 1, shooter, "Shot")
 pass(9.8)
 assert(shieldLeft() == 0, "A hit starts the 10 seconds again")
 pass(2.7)
-assert(shieldLeft() > 100 and shieldLeft() < 200, `Half full after 12.5 seconds, not {shieldLeft()} of 300`)
+assert(shieldLeft() > 200 and shieldLeft() < 400, `Half full after 12.5 seconds, not {shieldLeft()} of 600`)
 MechHealth.hitPart(guarded, 1, 50, shooter, "Shot")
 local after = shieldLeft()
 -- A hit that breaks nothing, also one on the shield, still counts for the red flash, and a bigger one counts for more.
@@ -744,7 +747,7 @@ end
 pass(9.8)
 assert(shieldLeft() == after, "A hit stops the refill")
 pass(5.5)
-assert(shieldLeft() == 300, "The shield is full again")
+assert(shieldLeft() == 600, "The shield is full again")
 remove(guarded)
 
 -- Damage that nobody deals, as outside the closing circle: it takes exactly its share of the whole health, the shield
@@ -761,7 +764,7 @@ for _, placed in covering do
 	whole += Parts.list[placed.id].health
 end
 MechHealth.wear(drained, 0.02)
-assert(math.abs(drained:GetAttribute("Shield") - math.ceil(300 - whole * 0.02)) <= 1, "2% comes off the shield first")
+assert(math.abs(drained:GetAttribute("Shield") - math.ceil(600 - whole * 0.02)) <= 1, "2% comes off the shield first")
 assert(MechHealth.condition(drained) == 1, "No part is hurt while the shield holds")
 local seconds = 1
 while not exploded and seconds < 200 do
