@@ -417,6 +417,12 @@ local function nameButton(button: TextButton, isNamed: boolean)
 	end
 end
 
+-- Makes an edge button this wide. A square one only shows its icon.
+function HangarMenu.sizeEdge(button: TextButton, wide: number)
+	button.Size = UDim2.fromOffset(wide, HangarMenu.tall())
+	nameButton(button, wide > EdgeColumn.HEIGHT)
+end
+
 -- Puts a controller's button at the right of a wide button, or beside it, as next to a square one.
 local function placeKey(key: TextLabel, isBeside: boolean)
 	key.AnchorPoint = Vector2.new(if isBeside then 0 else 1, 0.5)

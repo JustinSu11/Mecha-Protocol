@@ -92,6 +92,7 @@ local function plugIn(device: string)
 			edgeButton = function()
 				return item({})
 			end,
+			sizeEdge = nothing,
 			isOpen = function()
 				return isWindowOpen
 			end,

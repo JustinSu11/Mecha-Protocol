@@ -22,9 +22,13 @@ local function check(count: number, width: number, height: number, isPiloting: b
 		table.insert(boxes, { name = name, x = x, y = y, wide = wide })
 	end
 	if isPiloting then
-		-- Leaving the mech always keeps its name.
 		local x, y = EdgeColumn.place(LEAVE, width, height, true, tall)
-		table.insert(boxes, { name = "Leave", x = x, y = y, wide = 168 })
+		local wide = EdgeColumn.leaveWide(width, height, false)
+		table.insert(boxes, { name = "Leave", x = x, y = y, wide = wide })
+		-- The arcs of the weapon energy reach 38 to each side of the crosshair on a phone, and the percent beside them,
+		-- 44 wide, is at the left where FIRE takes the right. On 2027-01-01 Leave covered both on an upright phone, and
+		-- the mech that a new player aims at.
+		assert(x + wide <= width / 2 - 38 - 6 - 44, `Leave reaches into the crosshair {label}`)
 	end
 	-- On a big screen a pilot has no menu, but Invite in its place.
 	for at = 1, if isPiloting and not EdgeColumn.isSmall(width, height) then 0 else count do
@@ -76,6 +80,9 @@ for _, count in { 10, 11 } do
 		end
 	end
 end
+-- It keeps its name where there is room, and while a prompt says to tap it.
+assert(EdgeColumn.leaveWide(667, 317, false) > 100 and EdgeColumn.leaveWide(1920, 1022, false) > 100)
+assert(EdgeColumn.leaveWide(360, 582, true) > 100, "Nobody finds the button that the prompt names")
 for _, screen in
 	{ { 360, 582 }, { 402, 816 }, { 667, 317 }, { 786, 332 }, { 768, 1024 }, { 1280, 662 }, { 1920, 1022 } }
 do
