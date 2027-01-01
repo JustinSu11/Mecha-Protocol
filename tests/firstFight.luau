@@ -42,6 +42,10 @@ local view: Steps.View = { input = "Keys", isPiloting = true, hasAimed = false, 
 assert(Steps.prompt("Aim", view) == "Put your crosshair on the red mech")
 view.hasAimed = true
 assert(Steps.prompt("Aim", view) == "Hold the left mouse button to fire")
+-- "Hold fire" means don't shoot, so a phone names the button.
+view.input = "Touch"
+assert(string.find(string.lower(Steps.prompt("Aim", view)), "fire button", 1, true), Steps.prompt("Aim", view))
+view.input = "Keys"
 -- One press opens the free Rustbox. Only if that fails they hear where to open it themselves.
 assert(Steps.prompt("Crate", view) == "Press X to open your free Rustbox")
 view.isPiloting = false
