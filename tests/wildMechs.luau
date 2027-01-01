@@ -110,7 +110,7 @@ for number, build in mechs do
 
 	-- A fight: hits from all sides, with shields refilling and repairs in between, until it explodes.
 	local whole = Damage.wholeHealth(state)
-	-- DESIGN.md: the strongest shield counts in full and each of the next 8 adds a quarter of its own.
+	-- DESIGN.md: the strongest shield counts in full and each of the next 4 adds a quarter of its own.
 	local shields: { number } = {}
 	for _, placed in build do
 		table.insert(shields, Parts.list[placed.id].shield or 0)
@@ -119,7 +119,7 @@ for number, build in mechs do
 		return a > b
 	end)
 	local most = shields[1] + 1e-6
-	for index = 2, math.min(#shields, 9) do
+	for index = 2, math.min(#shields, 5) do
 		most += shields[index] / 4
 	end
 	local function fine()

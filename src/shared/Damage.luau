@@ -35,7 +35,7 @@ Damage.SHIELD_WAIT = 10
 Damage.SHIELD_REFILL = 5
 -- Shields after the strongest one add this share of theirs, and only this many of them do.
 Damage.EXTRA_SHIELD_SHARE = 0.25
-Damage.EXTRA_SHIELDS = 8
+Damage.EXTRA_SHIELDS = 4
 -- Closing speeds below this are free bumps, in studs per second.
 Damage.SAFE_SPEED = 20
 local SAFE_SPEED = Damage.SAFE_SPEED
