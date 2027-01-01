@@ -43,6 +43,9 @@ local RED = { 5, 3, 1 }
 -- How far in front of the target a new player starts, in studs. From farther away it is a dot, and closer its legs hide
 -- behind their own mech.
 local START_AWAY = 320
+-- How far above the target's middle their crosshair starts, in studs. From there even a shot that lands 15 studs lower hits
+-- its body, and not the gap between its legs.
+local AIM_ABOVE = 5
 -- The target explodes with this share of its Power left, or less. Any other mech fights on until `Damage.EXPLODES_AT`. Whoever
 -- only holds the trigger shoots its middle out, and the gun that is left drops out of their crosshair.
 local WRECKED = 1 / 3
@@ -71,8 +74,8 @@ end
 -- In a hangar with a yard, puts the player's mech right in front of the target, where its weapons work. So the first thing
 -- a new player sees is what to shoot. Returns false if something is in the way there, and the mech stays in its dock.
 local function moveOut(player: Player, visit: Visit): boolean
-	local mech, home, ground = Docks.piloted(player), Docks.homeOf(player), visit.ground
-	if not mech or not home or not ground or visit.zone then
+	local mech, home, ground, target = Docks.piloted(player), Docks.homeOf(player), visit.ground, visit.target
+	if not mech or not home or not ground or not target or visit.zone then
 		return false
 	end
 	local way = Vector3.new(home.X - ground.X, 0, home.Z - ground.Z).Unit
@@ -84,6 +87,7 @@ local function moveOut(player: Player, visit: Visit): boolean
 		return false
 	end
 	mech:PivotTo(facing.Rotation + free + Vector3.yAxis * (mech:GetPivot().Position.Y - home.Y))
+	mech:SetAttribute("LookAt", target:GetPivot().Position + Vector3.yAxis * AIM_ABOVE)
 	Docks.handOver(player, mech)
 	return true
 end

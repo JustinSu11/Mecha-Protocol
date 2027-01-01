@@ -636,6 +636,9 @@ local flatly = Vector3.new(between.X, 0, between.Z)
 assert(math.abs(flatly.Magnitude - 320) < 1, `The target is {flatly.Magnitude} studs away`)
 assert(world.mech.facing:Dot(flatly.Unit) > 0.999, "The player looks past the target")
 assert(world.guide() == nil, `It says {world.guide()} before the weapons are on`)
+-- `tests/firstView.luau` shoots from a crosshair at this height.
+local above = world.mech:GetAttribute("LookAt") - target:GetPivot().Position
+assert(above == Vector3.new(0, 5, 0), `The crosshair starts {above} from the middle of the target`)
 world.mech:SetAttribute("Practice", "Yard")
 assert(world.tick() and world.guide() == "Aim" and world.boards == 1)
 -- With something in the way they start in their dock, and the marker leads them out.
