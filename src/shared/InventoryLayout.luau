@@ -11,6 +11,8 @@ export type Layout = {
 	small: boolean,
 	upright: boolean,
 	kinds: Rect,
+	-- The search box and the filters, over the cards.
+	filters: Rect,
 	cards: Rect,
 	-- The most room the picked part may take. Missing while an upright phone has nothing picked.
 	detail: Rect?,
@@ -30,6 +32,9 @@ InventoryLayout.BAR = 8
 -- The share of an upright phone that the picked part takes.
 local SHEET = 0.46
 
+-- The line of filters is this high. Where it is narrower than `NARROW_BAR`, as on an upright phone, it has two lines.
+local LINE, SMALL_LINE, NARROW_BAR = 38, 36, 400
+
 function InventoryLayout.of(width: number, height: number, hasPick: boolean): Layout
 	local small = height < SHORT or width < NARROW
 	local upright = width < NARROW and height > width
@@ -46,12 +51,19 @@ function InventoryLayout.of(width: number, height: number, hasPick: boolean): La
 		detail = { x = fit.edge, y = height - fit.edge - sheet, w = width - 2 * fit.edge, h = sheet }
 		cards.h -= sheet + fit.gap
 	end
+	local column = cards.h
+	local line = if small then SMALL_LINE else LINE
+	local filters =
+		{ x = cards.x, y = cards.y, w = cards.w, h = if cards.w < NARROW_BAR then 2 * line + fit.gap else line }
+	cards.y += filters.h + fit.gap
+	cards.h -= filters.h + fit.gap
 	local room = cards.w - InventoryLayout.BAR
 	local columns = GridFit.columns(room, fit.wide, fit.gap)
 	return {
 		small = small,
 		upright = upright,
-		kinds = { x = fit.edge, y = fit.edge, w = fit.kinds, h = cards.h },
+		kinds = { x = fit.edge, y = fit.edge, w = fit.kinds, h = column },
+		filters = filters,
 		cards = cards,
 		detail = detail,
 		columns = columns,

@@ -99,6 +99,8 @@ ShopUi.TABS_HEIGHT = 46
 ShopUi.CONTROL = Ui.CONTROL
 -- How see-through a panel is, so the world stays visible behind it.
 ShopUi.PANEL_FADE = 0.12
+-- How much of the hangar shows behind a list of parts.
+ShopUi.BACK_FADE = 0.4
 -- A tab's height, the room at each side of its name, and the gap to the next.
 local TAB_HEIGHT, TAB_ROOM, TAB_GAP = Ui.tall(34), pick(13, 9), pick(4, 3)
 -- The letters of a tab, and of the key beside its name. The room around a row of tabs.

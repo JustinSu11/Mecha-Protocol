@@ -26,7 +26,7 @@ do
 	for _, hasPick in { true, false } do
 		local layout = InventoryLayout.of(width, height, hasPick)
 		local name = `{screen[1]} x {screen[2]}`
-		local shown = { layout.kinds, layout.cards }
+		local shown = { layout.kinds, layout.filters, layout.cards }
 		if layout.detail then
 			table.insert(shown, layout.detail)
 		end

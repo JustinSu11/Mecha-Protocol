@@ -772,3 +772,12 @@ A lesson has a heading with the next free number and these lines:
 - **From:** Justin, 2026-12-26
 - **Check:** `tests/celebration.luau`
 - **Repeats:** 0
+
+### L87. One thing at a time on a screen
+
+- **Meant:** Justin liked the filters, but the screen showed every type, grade, count and fact at once and looked cluttered. A screen should show what the player needs for the next step and keep the rest a press away.
+- **Sure:** my reading
+- **Do:** Before drawing a screen, write down its one main job. Show only what that needs, ask one question at a time with about 12 choices at most, and put the rest behind a button. Name the principle behind each choice, and give the critic clutter as a check of its own.
+- **From:** Justin, 2027-01-01
+- **Check:** by eye: a critic who didn't make the screen says if it is calm. `tests/inventory.luau` keeps the types at 12 or fewer
+- **Repeats:** 0
