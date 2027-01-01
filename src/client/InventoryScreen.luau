@@ -524,7 +524,7 @@ function InventoryScreen.start()
 			end
 		end
 		local have, spare = owned[id] or 0, spares[id] or 0
-		local lines = PartInfo.lines(id)
+		local lines = { Ui.brief(id) }
 		local price = PartPrices.sell(id)
 		if price then
 			table.insert(lines, `A spare one sells for {UiText.number(price)} Scrap`)

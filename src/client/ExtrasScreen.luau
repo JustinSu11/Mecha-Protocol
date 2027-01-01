@@ -284,7 +284,6 @@ function ExtrasScreen.start()
 		return robux ~= nil
 	end
 
-	local starterTitle = Ui.section(panel, "Starter pack: once for each pilot", 1)
 	local starterRow, starter = StarterCard.create(panel, 2, isAt(STARTER))
 	starter.button.Activated:Connect(function()
 		ask("StarterPack", "")
@@ -589,8 +588,6 @@ function ExtrasScreen.start()
 			note.Text = NOTES[at] or ""
 			-- On an upright phone the tabs need the whole width.
 			note.Visible = home and NOTES[at] ~= nil and TvScale.size(menu.window.body).X >= NOTE_FROM
-			-- In a low list the card says it itself, so its price stays in view.
-			starterTitle.Visible = isStarter and not OfferFit.isLow(panel.AbsoluteWindowSize.Y / TvScale.now())
 			starterRow.Visible = isStarter
 			packRow.Visible = home and at == "Packs"
 			smallRow.Visible = home and at == "Small items"

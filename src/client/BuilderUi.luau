@@ -615,6 +615,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 	detailText.LayoutOrder = 20
 	detailText.Size = UDim2.new(1, 0, 0, 20)
 	detailText.TextColor3 = Ui.colors.dim
+	detailText.RichText = true
 	detailText.TextYAlignment = Enum.TextYAlignment.Top
 	Ui.fitText(detailText)
 
@@ -1212,7 +1213,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 					stat.bar.set(shown.share, STAT_COLORS[shown.name] or colors.meter)
 				end
 			end
-			local about = PartInfo.lines(picked)
+			local about = { Ui.brief(picked) }
 			table.insert(
 				about,
 				1,
@@ -1228,9 +1229,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 				.. "</font>"
 			local name = UiText.colored(`<b>{UiText.escape(string.upper(part.name))}</b>`, rankColor)
 			local lines = { name }
-			for _, line in PartInfo.lines(picked) do
-				table.insert(lines, UiText.escape(line))
-			end
+			table.insert(lines, Ui.brief(picked))
 			pickedText.Text = table.concat(lines, "\n")
 		end
 		local notes: { string } = {}

@@ -137,6 +137,9 @@ local shelf: any = nil
 local SIZE = roblox.Vector2.new(844, 280)
 local modules: { [string]: any } = {
 	ShopUi = thing({
+		brief = function()
+			return "What the part does"
+		end,
 		pick = function(pc)
 			return pc
 		end,

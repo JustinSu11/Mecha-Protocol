@@ -23,6 +23,8 @@ local function signal(): any
 	}
 end
 
+-- What a new label has in Roblox. The stroke around letters reads these.
+local LETTERS: { [string]: any } = { TextColor3 = roblox.Color3.new(1, 1, 1), TextTransparency = 0, TextSize = 14 }
 -- A stand-in for anything on the screen: every field and method is there, it knows its children, and it says when a
 -- field changes.
 local function thing(class: string?, fields: { [string]: any }?): any
@@ -60,7 +62,7 @@ local function thing(class: string?, fields: { [string]: any }?): any
 		elseif key == "Changed" then
 			return changed("Changed")
 		elseif values[key] == nil then
-			values[key] = thing()
+			values[key] = LETTERS[key] or thing()
 		end
 		return values[key]
 	end

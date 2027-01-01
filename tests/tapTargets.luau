@@ -12,6 +12,8 @@ assert(TouchSize.button(36, true) == 44, "a button on a phone is too small to hi
 assert(TouchSize.button(84, true) == 84, "a big button shrank")
 assert(TouchSize.button(36, false) == 36, "a PC lost the design's size")
 
+-- What a new label has in Roblox. The stroke around letters reads these.
+local LETTERS: { [string]: any } = { TextColor3 = roblox.Color3.new(1, 1, 1), TextTransparency = 0, TextSize = 14 }
 -- A stand-in for anything on the screen: every field and method is there.
 local function thing(fields: { [string]: any }?): any
 	local values: { [string]: any } = fields or {}
@@ -22,7 +24,7 @@ local function thing(fields: { [string]: any }?): any
 			return function() end
 		end
 		if values[key] == nil then
-			values[key] = thing()
+			values[key] = LETTERS[key] or thing()
 		end
 		return values[key]
 	end

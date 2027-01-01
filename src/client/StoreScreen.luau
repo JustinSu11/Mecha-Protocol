@@ -93,6 +93,12 @@ function StoreScreen.start()
 	for at = 1, StatBars.MOST do
 		stats[at] = Ui.stat(head.bars, at)
 	end
+	-- Every number, one press away.
+	local more = Ui.button(panel, "", 14)
+	local isOpen = false
+	more.Activated:Connect(function()
+		isOpen = not isOpen
+	end)
 	-- Under the bars: how the part compares with the one on the player's mech.
 	local versus, versusCard = Ui.card(panel, 15)
 	-- The mech in the player's dock, or nothing until the server has sent it.
@@ -167,6 +173,7 @@ function StoreScreen.start()
 			lines[1] = UiText.colored(lines[1], hex)
 			table.insert(lines, `<b>You have {have}</b> ({spare} spare)`)
 			info.Text = table.concat(lines, "\n")
+			more.Text = `{if isOpen then "HIDE" else "ALL"} NUMBERS {if isOpen then "▲" else "▼"}`
 			local cost = price(id)
 			if cost then
 				Ui.tintBuy(buyButton, PartPrices.buy(id))
@@ -209,7 +216,7 @@ function StoreScreen.start()
 		local isHome = id == nil
 		menu.close.Text = if isHome then "CLOSE" else "BACK"
 		menu.split(not isHome)
-		infoCard.Visible = not isHome
+		infoCard.Visible, more.Visible = not isHome and isOpen, not isHome
 		sellButton.Visible = id ~= nil and spare > 0 and PartPrices.sell(id) ~= nil
 		filters.Visible, cardGrid.Visible, gradeGrid.Visible = isHome, isHome, isHome and isChoosing
 		fitChip(gradeButton, `{if grade then Grades.shown[grade] else "Grade"} {if isChoosing then "▲" else "▼"}`)
