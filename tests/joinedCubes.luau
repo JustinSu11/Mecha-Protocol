@@ -83,6 +83,8 @@ local function pass(seconds: number)
 	end
 end
 
+-- The players in the server, by user ID.
+local players: { [number]: any } = {}
 local world = Instance.new("Model")
 -- Where a shot lands, and the blocks near it. A test says what they are.
 local shot: any = nil
@@ -133,7 +135,11 @@ local services: { [string]: any } = {
 	},
 	PhysicsService = { RegisterCollisionGroup = nothing, CollisionGroupSetCollidable = nothing },
 	Debris = { AddItem = nothing },
-	Players = { GetPlayerByUserId = nothing },
+	Players = {
+		GetPlayerByUserId = function(_, id)
+			return players[id]
+		end,
+	},
 	RunService = {},
 }
 function load(path: string): any
@@ -361,6 +367,45 @@ assert(
 	"The bar still counts the shield part that broke off"
 )
 double.Parent = nil
+
+-- DESIGN, "Good parts protect from bots": a bot deals 3% less to a player's mech for each grade above Junk, so 33% less to
+-- Calamity parts. Nothing changes between players or for a bot that gets hit.
+local Parts = load("src/shared/Parts")
+local Damage = load("src/shared/Damage")
+local top = table.clone(load("src/shared/StarterKit").build)
+for index, placed in top do
+	local better = "Forbidden" .. Parts.jobs[placed.id]
+	if Parts.list[better] and not Parts.block[placed.id] then
+		top[index] = table.clone(placed)
+		top[index].id = better
+	end
+end
+players[7] = {
+	GetAttribute = nothing,
+}
+for _, case in
+	{
+		{ victim = "7", attacker = "Bot", takes = 67 },
+		{ victim = "7", attacker = "8", takes = 100 },
+		{ victim = "Bot", attacker = "8", takes = 100 },
+		{ victim = "Bot", attacker = "Bot", takes = 100 },
+	}
+do
+	local victim = MechAssembly.create(top, CFrame.new())
+	victim.Name = case.victim
+	victim:SetAttribute("Armed", true)
+	victim.Parent = world
+	MechHealth.add(victim, top, nothing)
+	local attacker = Instance.new("Model")
+	attacker.Name = case.attacker
+	local dealt = MechHealth.hitPart(victim, 1, 100, attacker, "Shot")
+	local taken = victim:GetAttribute("Taken") * Damage.wholeHealth(Damage.new(top))
+	assert(math.abs(taken - case.takes) < 1e-3, `{case.attacker} took {taken} of {case.victim}, not {case.takes}`)
+	-- A part that holds stops a railgun shot, so the shot has to know that all of it went into the part.
+	assert(math.abs(dealt - 100) < 1e-6, `The shot has {100 - dealt} damage left`)
+	victim.Parent = nil
+end
+players[7] = nil
 
 -- A repaired cube shares a block again, so a repaired mech costs no more to move than a new one.
 local fixed = spawnMech()

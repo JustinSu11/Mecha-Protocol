@@ -128,6 +128,16 @@ result = Damage.hit(state, 3, 10)
 assert(result.dealt == 10 and result.soaked == 0)
 assert(not Damage.hit(state, 3, 10).shieldBroke, "A shield broke twice")
 
+-- DESIGN, "Good parts protect from bots": 3% less for each grade above Junk, by the Power of the parts. Blocks don't count.
+assert(Damage.botShare(StarterKit.build) == 1, "Junk parts protect from nothing")
+assert(near(Damage.botShare({ shielded[1], shielded[4] }), 0.67), "A body block counts as a Junk part")
+local junk, top = Parts.list.JunkShield.power, Parts.list.ForbiddenShield.power
+assert(
+	near(Damage.botShare(shielded), 1 - 0.33 * top / (top + junk + Parts.list.JunkCannon.power)),
+	"Parts count by Power"
+)
+assert(Damage.botShare({ shielded[1] }) == 1)
+
 -- With Second wind, it comes back once at a quarter of its strength, and only while a shield part is attached.
 assert(not Damage.restoreShield(state), "A shield without Second wind came back")
 local windy: BuildRules.Build = { shielded[1], { id = "StreetShield", parent = 1, snap = 1 }, shielded[3] }

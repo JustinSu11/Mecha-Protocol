@@ -36,6 +36,8 @@ Damage.SHIELD_REFILL = 5
 -- Shields after the strongest one add this share of theirs, and only this many of them do.
 Damage.EXTRA_SHIELD_SHARE = 0.25
 Damage.EXTRA_SHIELDS = 4
+-- A bot deals this much less to a player's mech for each grade its parts are above Junk.
+Damage.BOT_STEP = 0.03
 -- Closing speeds below this are free bumps, in studs per second.
 Damage.SAFE_SPEED = 20
 local SAFE_SPEED = Damage.SAFE_SPEED
@@ -85,6 +87,20 @@ end
 -- What the mech's shield can take when it is full, with the shield parts that are still on.
 function Damage.fullShield(state: State): number
 	return Damage.shieldOf(state.build, state.attached)
+end
+
+-- The share of a bot's damage that a player's mech takes: less for better parts, so they pay off against bots while fights
+-- between players stay the same. Parts count by their Power. Body blocks come in one grade only, so they don't count.
+function Damage.botShare(build: BuildRules.Build): number
+	local above, power = 0, 0
+	for _, placed in build do
+		local part = Parts.list[placed.id]
+		if not Parts.block[placed.id] then
+			above += (part.grade - 1) * part.power
+			power += part.power
+		end
+	end
+	return if power > 0 then 1 - Damage.BOT_STEP * above / power else 1
 end
 
 -- How much health all its parts have together when none is hurt.
