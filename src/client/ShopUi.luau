@@ -127,8 +127,8 @@ local PLATE_SIDE, NAME_TOP, DETAIL_TOP, PRICE_TOP = pick(8, 5), pick(4, 2), pick
 local PRICE_TALL, PRICE_LIP = pick(34, 25), pick(4, 3)
 -- The nut in front of a price, as a share of its letters, how far they are behind it, and the gap after an old price.
 local COIN_SHARE, COIN_GAP, OLD_GAP = 1.14, 5, 6
--- The red line through an old price: how steep it is, in degrees, and how far it sticks out at both ends.
-local SLASH_TILT, SLASH_OUT = -20, 0
+-- The red line through an old price: how steep it is, in degrees, and how thick.
+local SLASH_TILT, SLASH_THICK = -20, pick(2, 1)
 -- How much lower than the line beside it the smaller old price starts, so both stand on one line.
 local OLD_DROP = 1
 -- The player's Scrap in a heading: its letters, the nut, and the room at each side. Without the nut it says "SCRAP ",
@@ -1179,9 +1179,9 @@ local function cross(label: TextLabel, price: number?)
 	local isRight = label.TextXAlignment == Enum.TextXAlignment.Right
 	local side = if isRight then 1 else 0
 	line.AnchorPoint = Vector2.new(side, 0.5)
-	line.Position = UDim2.new(side, if isRight then SLASH_OUT else -SLASH_OUT, 0.5, 0)
+	line.Position = UDim2.fromScale(side, 0.5)
 	local wide = TextPx.number(UiText.number(price), label.TextSize / TextPx.LINE)
-	line.Size = UDim2.fromOffset(wide + 2 * SLASH_OUT, 2)
+	line.Size = UDim2.fromOffset(wide, SLASH_THICK)
 	line.ZIndex = label.ZIndex + 1
 	line.Parent = label
 end
