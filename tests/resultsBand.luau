@@ -469,7 +469,7 @@ player.Character = nil
 -- As full as it gets: the big number with its note and three small ones, and Scrap with the part they save for.
 state.earned.best = { id = "damage", value = 2140, note = "Most in the match" }
 state.earned.stats = { damage = 2140, kills = 1, parts = 6, survived = 192 }
-state.goal, state.bank = "SiegeMissile", 21640
+state.goal, state.bank = "RiotMissile", 21640
 nextResults()
 assert(find("2,140") and find("Parts shot off") and find("21,640"), "The results aren't full")
 for _, high in { 264, 300, 332 } do

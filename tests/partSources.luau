@@ -13,14 +13,20 @@ for id, part in Parts.list do
 	end
 	local text = PartSources.describe(id)
 	local sold = string.find(text, "Scrap", 1, true) ~= nil
-	assert(sold == (part.grade <= 6), `{id} says "{text}"`)
+	assert(sold == (part.grade <= 4), `{id} says "{text}"`)
 end
 
--- A part with a Robux product says so. This product is only for this test.
-assert(not string.find(PartSources.describe("ExtinctionCannon"), "Robux", 1, true))
-Products.list[901] = { kind = "Part", id = "ExtinctionCannon", count = 1 }
+-- Every part that costs Robux can be bought: one product each, and none for a part that Scrap buys or only crates give.
+for id, part in Parts.list do
+	if not BuildRules.FREE[id] then
+		local offers = #Products.offers("Part", id)
+		assert(offers == (if part.grade >= 5 and part.grade <= 10 then 1 else 0), `{id} has {offers} Robux products`)
+	end
+end
+
+-- A part with a Robux product says so, and one without doesn't.
+assert(not string.find(PartSources.describe("ForbiddenCannon"), "Robux", 1, true))
 assert(PartSources.describe("ExtinctionCannon") == "crates or fusing or Robux in the shop")
-Products.list[901] = nil
 
 -- Only the copies past what the player owns are missing.
 assert(#PartSources.missing(StarterKit.build, StarterKit.owned) == 0)
@@ -37,13 +43,12 @@ assert(cheap.kind == "Scrap" and cheap.price == 320)
 -- Kingpin has 0.25% for a Forbidden part, and Contraband 0.1%.
 local rare = PartSources.way("ForbiddenCannon", never)
 assert(rare.kind == "Crate" and rare.crate == "Kingpin")
-Products.list[901] = { kind = "Part", id = "ExtinctionCannon", count = 1 }
+local extinction = Products.offers("Part", "ExtinctionCannon")[1].product
 assert(PartSources.way("ExtinctionCannon", never).kind == "Crate", "a product without a price can't be bought")
 local sold = PartSources.way("ExtinctionCannon", function(product)
-	return product == 901
+	return product == extinction
 end)
-assert(sold.kind == "Robux" and sold.product == 901)
-Products.list[901] = nil
+assert(sold.kind == "Robux" and sold.product == extinction)
 local shorts = PartSources.short(StarterKit.build, oneLeg)
 assert(#shorts == 1 and shorts[1].id == "JunkLeg" and shorts[1].count == 1)
 -- A copied build only speaks of gray parts when some are missing.

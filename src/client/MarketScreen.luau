@@ -123,7 +123,7 @@ function MarketScreen.start()
 				lines[at] = UiText.escape(line)
 			end
 			lines[1] = UiText.colored(lines[1], hex)
-			about = `\n{Ui.headline(part.name, hex)}\n` .. table.concat(lines, "\n")
+			about = `\n{Ui.headline(part.name, hex)}\n{Ui.brief(id)}`
 			local cost = if offer then `{UiText.number(offer.price)} SCRAP` else `{UiText.number(robux or 0)} ROBUX`
 			Ui.tintBuy(buyButton, offer and offer.price)
 			buyButton.Text = `BUY {string.upper(part.name)} FOR {cost}`
@@ -153,11 +153,11 @@ function MarketScreen.start()
 				card.tag.Visible = false
 				Ui.grade(card, 7, true)
 				card.name.Text = "Locked"
-				card.detail.Text = "Grade 7 to 10"
+				card.detail.Text = "Grade 5 to 10"
 				Ui.setPrice(card, UiText.colored("COMING SOON", Ui.colors.dim:ToHex()))
 			end
 		end
-		premiumTitle.Text = if isOpen then "For Robux: grades 7 to 10" else "For Robux, grades 7 to 10: coming soon"
+		premiumTitle.Text = if isOpen then "For Robux: grades 5 to 10" else "For Robux, grades 5 to 10: coming soon"
 		HangarMenu.markNew(MarketScreen.TAB, stock ~= seen)
 		menu.update(true, true)
 	end

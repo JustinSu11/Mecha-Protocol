@@ -30,8 +30,14 @@ for name, back in backs do
 	reads(`Scrap on a {name}`, list.scrap, back, SMALL)
 	reads(`a price that is too high on a {name}`, list.short, back, SMALL)
 end
+-- Since 2027-01-01 light letters have a black stroke around them (Justin's wish), and then the stroke is what they have
+-- to stand out from, and the stroke from the button.
 for name, look in looks do
-	reads(`the text of a {name} button`, look.text, look.color, SMALL)
+	if TextColor.contrast(look.text, look.color) >= SMALL then
+		continue
+	end
+	reads(`the text of a {name} button on its stroke`, look.text, list.stroke, SMALL)
+	reads(`the stroke on a {name} button`, list.stroke, look.color, SMALL)
 end
 for name, back in { squad = list.mine, others = list.others } do
 	reads(`a name in the results of the {name}`, list.bone, back, SMALL)
@@ -48,8 +54,15 @@ end
 
 -- Green stays rare: only the shared pieces that sell something use it. A screen gets it by asking them for a buy button
 -- or a deal tag. The old orange, which stood for ten things at once, is gone. Ui.luau is only the base of ShopUi.
-local SELLS =
-	{ ["ShopUi.luau"] = true, ["BuyButton.luau"] = true, ["OfferCard.luau"] = true, ["HangarMenu.luau"] = true }
+-- The hangar's two offers, the starter pack and a saved part the player can pay, have a buy button of their own.
+local SELLS = {
+	["ShopUi.luau"] = true,
+	["BuyButton.luau"] = true,
+	["OfferCard.luau"] = true,
+	["HangarMenu.luau"] = true,
+	["StarterOffer.luau"] = true,
+	["HangarHead.luau"] = true,
+}
 for _, file in fs.readDir("src/client") do
 	if string.sub(file, -5) ~= ".luau" or file == "Ui.luau" then
 		continue

@@ -248,7 +248,7 @@ function CrateScreen.start()
 	local pickCards: { [string]: PartCard.Card } = {}
 	local crateTitle = Ui.section(panel, "Crates", 310)
 	-- All six crates side by side on a PC.
-	local crateGrid = Ui.cards(panel, 311, not TvScale.isPhone(), Ui.pick(170, 150))
+	local crateGrid = Ui.cards(panel, 311, not TvScale.isPhone(), Ui.pick(330, 150), Ui.pick(0.41, 0.45))
 
 	-- Why a try to buy failed, right above the button that was pressed.
 	local failText = Ui.label(panel, "", 15, Ui.fonts.strong)
@@ -496,7 +496,7 @@ function CrateScreen.start()
 		menu.close.Text = if isHome then "CLOSE" else "BACK"
 		crateTitle.Visible = isHome
 		crateTitle.Text = if total > 0
-			then "Crates"
+			then "Crates: pick one to see what is inside"
 			else "Crates: none to open yet. Earn them with daily match rewards."
 		local isNew
 		isNew, seen = Crates.dot(total, seen, menu.isShown())
@@ -515,6 +515,7 @@ function CrateScreen.start()
 		kindRow.Visible = not isHome
 		-- On a page the words stand on its one panel.
 		bare(infoBox, isPage)
+		infoBox.Visible = not isHome
 		offerRow.Visible = false
 		local note = if bought and isPage and bought.id == id then bought else nil
 		failText.Visible = note ~= nil and not note.worked

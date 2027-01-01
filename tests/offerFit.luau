@@ -42,9 +42,9 @@ local _, a06 = OfferFit.wide({ width = 620, height = 182 })
 assert(18 + a06 <= 182 and OfferFit.isLow(182), `the card ends {18 + a06 - 182} pixels below the list`)
 assert(not OfferFit.isLow(560), "a PC has no heading above the starter pack")
 
--- On a PC they stay upright, 230 pixels wide.
+-- On a PC they stay upright, 312 pixels wide: with the pictures on sun rays, three of them fill the page.
 local _, one, tall = OfferFit.cards({ width = 1100, height = 560 }, 3, true)
-assert(one == 230 and tall > one * 1.4, `{one} by {tall} on a PC`)
+assert(one == 312 and tall > one * 1.4, `{one} by {tall} on a PC`)
 -- On a phone held upright they break into rows and stay inside the list.
 local across, narrow = OfferFit.cards({ width = 330, height = 600 }, 3, true)
 assert(across == 2 and across * (narrow + OfferFit.GAP) <= 330, `{across} cards of {narrow} on an upright phone`)

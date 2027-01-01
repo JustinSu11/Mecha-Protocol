@@ -12,6 +12,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local BuyText = require(Shared:WaitForChild("BuyText"))
 local Grades = require(Shared:WaitForChild("Grades"))
 local GridFit = require(Shared:WaitForChild("GridFit"))
+local PartInfo = require(Shared:WaitForChild("PartInfo"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local ScreenColors = require(Shared:WaitForChild("ScreenColors"))
 local TextColor = require(Shared:WaitForChild("TextColor"))
@@ -70,6 +71,7 @@ ShopUi.colors = {
 	mine = Color3.fromHex(HEX.mine),
 	others = Color3.fromHex(HEX.others),
 	shield = Ui.colors.shield,
+	stroke = Color3.fromHex(HEX.stroke),
 }
 
 local function face(font: Enum.Font, weight: Enum.FontWeight): Font
@@ -116,11 +118,13 @@ local CORNER, ROUND = 2, 900
 -- A card: how wide at least, the gap between two, and the most on a line of a phone.
 local ITEM_WIDTH, ITEM_GAP, PHONE_COLUMNS = pick(220, 150), pick(10, 5), 4
 -- Its strip with the grade, and its plate with the name, a line and the price. The picture takes what is left.
-local ITEM_STRIP, ITEM_PLATE = pick(20, 17), pick(80, 62)
+local ITEM_STRIP, ITEM_PLATE = pick(22, 20), pick(96, 74)
 -- How tall the picture is in a list, as a share of the card's width.
 local ITEM_ART = pick(0.81, 0.45)
 -- The room at the sides of the plate, and from its top to the name, the second line and the price.
-local PLATE_SIDE, NAME_TOP, DETAIL_TOP, PRICE_TOP = pick(8, 5), pick(5, 3), pick(29, 20), pick(53, 39)
+local PLATE_SIDE, NAME_TOP, DETAIL_TOP, PRICE_TOP = pick(8, 5), pick(4, 2), pick(29, 22), pick(55, 44)
+-- The button with the price at a card's foot: how high it is, and its lower edge.
+local PRICE_TALL, PRICE_LIP = pick(34, 25), pick(4, 3)
 -- The nut in front of a price, as a share of its letters, how far they are behind it, and the gap after an old price.
 local COIN_SHARE, COIN_GAP, OLD_GAP = 1.14, 5, 6
 -- The player's Scrap in a heading: its letters, the nut, and the room at each side. Without the nut it says "SCRAP ",
@@ -128,11 +132,9 @@ local COIN_SHARE, COIN_GAP, OLD_GAP = 1.14, 5, 6
 local SCRAP_TEXT, SCRAP_ICON, SCRAP_SIDE, SCRAP_WORD = pick(17, 14), pick(19, 14), pick(10, 6), 3.11
 -- How long the shine takes to cross a card of the top grades, in seconds.
 local SHINE_TIME = 2.8
--- A card's picture: dark at the top, turning into the grade's color, with a light of that color behind the model.
--- Each list is by tier, from 0 to 3: how much of the color the bottom has, and how see-through the light is.
-local ART_TOP, ART_BOTTOM = Color3.fromHex(HEX.art), Color3.fromHex(HEX.steel)
-local ART_COLOR = { 0.47, 0.6, 0.73, 0.87 }
-local SPOT_FADE = { 0.8, 0.67, 0.47, 0.33 }
+-- A card's picture: how see-through the light behind the model and its rays are, how big the rays are as a share of its
+-- width, and how much of the grade's color the plate below it has.
+local SPOT_FADE, RAYS_FADE, RAYS_SIZE, PLATE_COLOR = 0.25, 0.78, 2, 0.42
 -- The smallest and biggest that light gets, and how many seconds it takes from one to the other.
 local SWELL_FROM, SWELL_TO, SWELL_TIME = 0.92, 1.12, 1.6
 -- From grade 7, how far the grade's color glows into the picture and out of the card, in pixels.
@@ -145,7 +147,7 @@ local VIEW_GROW = 0.24
 local STAND_TURN, DRAG_TURN = 0.6, 0.01
 
 -- The thin line around raised pieces, such as buttons.
-local RAISED_LINE = Color3.fromHex(HEX.raised)
+local RAISED_LINE = Color3.fromHex(HEX.stroke)
 
 ShopUi.gradeColor = Ui.gradeColor
 ShopUi.list = Ui.list
@@ -177,7 +179,7 @@ end
 
 -- The thin line around everything.
 function ShopUi.stroke(item: GuiObject, color: Color3?, thickness: number?): UIStroke
-	return Ui.stroke(item, color or ShopUi.colors.line, thickness)
+	return Ui.stroke(item, color or ShopUi.colors.stroke, thickness or 2)
 end
 
 -- Room inside the edges. A button's bottom edge can't reach through that room, so it goes.
@@ -271,6 +273,19 @@ function ShopUi.headline(name: string, hex: string?): string
 	return if hex then UiText.colored(raised, hex) else raised
 end
 
+-- What a part does, as rich text: one line, then its strength with a plus and its weakness with a minus.
+function ShopUi.brief(id: string): string
+	local does, good, bad = PartInfo.brief(id)
+	local lines = { `<b>{UiText.escape(does)}</b>` }
+	if good then
+		table.insert(lines, UiText.colored(`+ {UiText.escape(good)}`, "8df0a0"))
+	end
+	if bad then
+		table.insert(lines, UiText.colored(`– {UiText.escape(bad)}`, string.sub(HEX.short, 2)))
+	end
+	return table.concat(lines, "\n")
+end
+
 -- A white plate with the name of a key on it, as wide as the name and at least a square.
 function ShopUi.key(parent: Instance, text: string, height: number): TextLabel
 	local key = Ui.label(parent, text, 13, ShopUi.fonts.number)
@@ -303,7 +318,7 @@ function ShopUi.tint(button: TextButton, look: Look)
 	-- Only a quiet button has a line around it.
 	local line = button:FindFirstChild("Line")
 	if line and line:IsA("UIStroke") then
-		line.Enabled = look == "Plain"
+		line.Enabled = true
 	end
 end
 
@@ -341,6 +356,7 @@ function ShopUi.button(parent: Instance, text: string, order: number?): TextButt
 	button.Text = text
 	button.LayoutOrder = order or 0
 	capitals(button)
+	Ui.letters(button)
 	ShopUi.corner(button, CORNER)
 	ShopUi.stroke(button, RAISED_LINE).Name = "Line"
 	HoverFlip.add(button)
@@ -372,7 +388,8 @@ function ShopUi.bar(parent: Instance, color: Color3): Bar
 	bar.frame.BackgroundColor3 = ShopUi.colors.well
 	local stroke = bar.frame:FindFirstChildOfClass("UIStroke")
 	if stroke then
-		stroke.Color = ShopUi.colors.line
+		stroke.Color = ShopUi.colors.stroke
+		stroke.Thickness = 2
 	end
 	return bar
 end
@@ -406,7 +423,8 @@ function ShopUi.row(parent: Instance, order: number, valueWidth: number?): Row
 	ShopUi.corner(row.button, CORNER)
 	local stroke = row.button:FindFirstChildOfClass("UIStroke")
 	if stroke then
-		stroke.Color = ShopUi.colors.line
+		stroke.Color = ShopUi.colors.stroke
+		stroke.Thickness = 2
 	end
 	row.title.FontFace = ShopUi.fonts.title
 	row.title.TextColor3 = ShopUi.colors.bone
@@ -423,8 +441,8 @@ function ShopUi.pickRow(row: Row, picked: boolean)
 	row.button.BackgroundColor3 = if picked then ShopUi.colors.picked else ShopUi.colors.plate
 	local stroke = row.button:FindFirstChildOfClass("UIStroke")
 	if stroke then
-		stroke.Color = if picked then ShopUi.colors.head else ShopUi.colors.line
-		stroke.Thickness = if picked then 2 else 1
+		stroke.Color = if picked then ShopUi.colors.head else ShopUi.colors.stroke
+		stroke.Thickness = if picked then 3 else 2
 	end
 end
 
@@ -432,7 +450,7 @@ end
 function ShopUi.tape(parent: Instance, height: number): Frame
 	local tape = Instance.new("Frame")
 	tape.Size = UDim2.new(1, 0, 0, height)
-	tape.BackgroundColor3 = ShopUi.colors.line
+	tape.BackgroundColor3 = ShopUi.colors.stroke
 	tape.BorderSizePixel = 0
 	tape.Parent = parent
 	return tape
@@ -683,7 +701,7 @@ end
 
 -- A grid of shop cards that is as tall as its cards. As many fit on a line as the width allows, and at least two.
 -- With `isEven`, it uses fewer columns if that fills every line.
-function ShopUi.cards(parent: Instance, order: number, isEven: boolean?, least: number?): Frame
+function ShopUi.cards(parent: Instance, order: number, isEven: boolean?, least: number?, art: number?): Frame
 	local grid = Instance.new("Frame")
 	grid.Size = UDim2.new(1, 0, 0, ITEM_STRIP + ITEM_PLATE)
 	grid.BackgroundTransparency = 1
@@ -706,7 +724,7 @@ function ShopUi.cards(parent: Instance, order: number, isEven: boolean?, least: 
 			columns = if count > 0 then GridFit.even(count, columns) else columns
 		end
 		ShopUi.fill(grid, layout, columns, ITEM_GAP, function(wide)
-			return ITEM_STRIP + math.floor(wide * ITEM_ART) + ITEM_PLATE
+			return ITEM_STRIP + math.floor(wide * (art or ITEM_ART)) + ITEM_PLATE
 		end)
 	end
 	grid:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
@@ -728,7 +746,7 @@ end
 
 -- The ribbon across a card's corner for a deal: the size of its square, its letters, and how far the middle of its
 -- words is from the picture's top and right edge.
-local RIBBON, RIBBON_TEXT, RIBBON_AT = pick(56, 44), pick(13, 11), pick(21.5, 17)
+local RIBBON, RIBBON_TEXT, RIBBON_AT = pick(74, 52), pick(18, 13), pick(28.4, 20)
 ShopUi.RIBBON = RIBBON
 -- Where on the square's diagonal the ribbon's shadow and the ribbon start, and where it ends, as shares.
 local RIBBON_SHADOW, RIBBON_FROM, RIBBON_TO = 0.477, 0.503, 0.73
@@ -753,16 +771,16 @@ function ShopUi.tag(parent: Instance, top: number): TextLabel
 		ColorSequenceKeypoint.new(0, Color3.new()),
 		ColorSequenceKeypoint.new(RIBBON_FROM - 0.001, Color3.new()),
 		ColorSequenceKeypoint.new(RIBBON_FROM, ShopUi.colors.sell),
-		ColorSequenceKeypoint.new(1, ShopUi.colors.sell),
+		ColorSequenceKeypoint.new(RIBBON_TO, ShopUi.colors.sell),
+		ColorSequenceKeypoint.new(RIBBON_TO + 0.001, Color3.new()),
+		ColorSequenceKeypoint.new(1, Color3.new()),
 	})
 	cut.Transparency = NumberSequence.new({
 		NumberSequenceKeypoint.new(0, 1),
 		NumberSequenceKeypoint.new(RIBBON_SHADOW, 1),
-		NumberSequenceKeypoint.new(RIBBON_SHADOW + 0.001, 0.5),
-		NumberSequenceKeypoint.new(RIBBON_FROM - 0.001, 0.5),
-		NumberSequenceKeypoint.new(RIBBON_FROM, 0),
-		NumberSequenceKeypoint.new(RIBBON_TO, 0),
-		NumberSequenceKeypoint.new(RIBBON_TO + 0.001, 1),
+		NumberSequenceKeypoint.new(RIBBON_SHADOW + 0.001, 0),
+		NumberSequenceKeypoint.new(RIBBON_TO + 0.026, 0),
+		NumberSequenceKeypoint.new(RIBBON_TO + 0.027, 1),
 		NumberSequenceKeypoint.new(1, 1),
 	})
 	cut.Parent = band
@@ -810,7 +828,7 @@ function ShopUi.dealTag(label: TextLabel)
 	label.Position = UDim2.new(1, -RIBBON_AT, 0, tagTop(label) + RIBBON_AT)
 	label.Size = UDim2.fromOffset(RIBBON, ShopUi.text(RIBBON_TEXT, RIBBON_TEXT))
 	label.BackgroundTransparency = 1
-	label.TextColor3 = ShopUi.colors.sellInk
+	label.TextColor3 = ShopUi.colors.head
 end
 
 -- The same deal as a flat green tag, for a card too low for the ribbon.
@@ -821,7 +839,7 @@ end
 
 -- A plain plate in the green that sells, for the words of a deal, and a white one for words that sell nothing.
 function ShopUi.dealPlate(label: TextLabel)
-	label.BackgroundColor3, label.TextColor3 = ShopUi.colors.sell, ShopUi.colors.sellInk
+	label.BackgroundColor3, label.TextColor3 = ShopUi.colors.sell, ShopUi.colors.head
 end
 
 function ShopUi.countPlate(label: TextLabel)
@@ -870,20 +888,32 @@ function ShopUi.art(art: Frame)
 	edge.Size = UDim2.new(1, -2, 1, -2)
 	edge.BackgroundTransparency = 1
 	edge.ZIndex = 4
-	ShopUi.stroke(edge)
+	ShopUi.stroke(edge, nil, 1)
 	edge.Parent = art
 end
 
 -- Colors a picture made with `art` in `color`, louder for a higher `tier` (see `tier`). From grade 7 it also glows.
 function ShopUi.paintArt(art: Frame, color: Color3, tier: number)
-	local step = tier + 1
 	art.BackgroundTransparency = 0
-	ShopUi.fade(art, ART_TOP, ART_BOTTOM:Lerp(color, ART_COLOR[step]))
+	-- The whole picture in the grade's color, light in its middle, with rays behind the model.
+	ShopUi.fade(art, color:Lerp(Color3.new(1, 1, 1), 0.12), color:Lerp(Color3.new(), 0.45))
+	if not art:FindFirstChild("Rays") then
+		local rays = Instance.new("ImageLabel")
+		rays.Name = "Rays"
+		rays.BackgroundTransparency = 1
+		rays.AnchorPoint = Vector2.new(0.5, 0.5)
+		rays.Position = UDim2.fromScale(0.5, 0.5)
+		rays.Size = UDim2.fromScale(RAYS_SIZE, RAYS_SIZE)
+		rays.SizeConstraint = Enum.SizeConstraint.RelativeXX
+		rays.Image = UiImages.icon("OfferRays") or ""
+		rays.ImageTransparency = RAYS_FADE
+		rays.Parent = art
+	end
 	ShopUi.glow(art, if tier >= 2 then color else nil, GLOW_IN, true)
 	local spot = art:FindFirstChild("Spot")
 	if spot and spot:IsA("Frame") then
-		spot.BackgroundColor3 = color
-		spot.BackgroundTransparency = SPOT_FADE[step]
+		spot.BackgroundColor3 = color:Lerp(Color3.new(1, 1, 1), 0.6)
+		spot.BackgroundTransparency = SPOT_FADE
 	end
 	local edge = art:FindFirstChild("Edge")
 	local stroke = edge and edge:FindFirstChildOfClass("UIStroke")
@@ -981,11 +1011,11 @@ function ShopUi.item(parent: Instance, order: number): Item
 	HoverFlip.add(button, ITEM_PLATE)
 	local strip = ShopUi.label(button, "", 13, ShopUi.fonts.title)
 	strip.Name = "Grade"
-	strip.TextSize = ShopUi.text(13, 11)
+	strip.TextSize = ShopUi.text(13, 13)
 	strip.Size = UDim2.new(1, 0, 0, ITEM_STRIP)
 	strip.BackgroundTransparency = 0
 	strip.BackgroundColor3 = ShopUi.colors.line
-	strip.TextColor3 = ShopUi.colors.ink
+	strip.TextColor3 = ShopUi.colors.on
 	strip.TextWrapped = false
 	capitals(strip)
 	Ui.pad(strip, 7, 0)
@@ -1013,6 +1043,17 @@ function ShopUi.item(parent: Instance, order: number): Item
 		local grow = if part and not isWeapon and typeof(shows) == "string" then PartPreview.grow(shows, most) else most
 		view.Size = UDim2.fromScale(grow, grow)
 	end)
+	-- Black lines between the strip, the picture and the plate.
+	for _, seamAt in { UDim2.fromOffset(0, ITEM_STRIP - 2), UDim2.new(0, 0, 1, -ITEM_PLATE) } do
+		local seam = Instance.new("Frame")
+		seam.Name = "Seam"
+		seam.Position = seamAt
+		seam.Size = UDim2.new(1, 0, 0, 2)
+		seam.BackgroundColor3 = ShopUi.colors.stroke
+		seam.BorderSizePixel = 0
+		seam.ZIndex = 4
+		seam.Parent = button
+	end
 	local corner = ShopUi.tag(button, ITEM_STRIP)
 	local function line(top: number, letters: number, phone: number, font: Font): TextLabel
 		local label = ShopUi.label(button, "", letters, font)
@@ -1023,13 +1064,37 @@ function ShopUi.item(parent: Instance, order: number): Item
 		label.TextTruncate = Enum.TextTruncate.AtEnd
 		return label
 	end
-	local name = line(NAME_TOP, 15, 11, ShopUi.fonts.title)
+	local name = line(NAME_TOP, 15, 13, ShopUi.fonts.title)
 	capitals(name)
-	local detail = line(DETAIL_TOP, 13, 11, ShopUi.fonts.body)
-	detail.TextColor3 = ShopUi.colors.dim
+	local detail = line(DETAIL_TOP, 14, 14, ShopUi.fonts.strong)
+	detail.TextColor3 = ShopUi.colors.bone
 	local price = line(PRICE_TOP, 14, 11, ShopUi.fonts.number)
 	price.TextColor3 = ShopUi.colors.scrap
 	price.RichText = true
+	price.Name = "Price"
+	-- The price stands on a button of its own, green while the player can pay it.
+	local plate = Instance.new("Frame")
+	plate.Name = "PricePlate"
+	plate.Position = UDim2.new(0, PLATE_SIDE, 1, PRICE_TOP - ITEM_PLATE)
+	plate.Size = UDim2.new(1, -2 * PLATE_SIDE, 0, PRICE_TALL)
+	plate.BorderSizePixel = 0
+	plate.Visible = false
+	ShopUi.corner(plate, CORNER)
+	ShopUi.stroke(plate)
+	local top = Instance.new("Frame")
+	top.Name = "Top"
+	top.Size = UDim2.new(1, 0, 1, -PRICE_LIP)
+	top.BorderSizePixel = 0
+	ShopUi.corner(top, CORNER)
+	top.Parent = plate
+	plate.Parent = button
+	price.AnchorPoint = Vector2.new(0.5, 0.5)
+	price.ZIndex = 2
+	local was = line(DETAIL_TOP, 15, 15, ShopUi.fonts.number)
+	was.Name = "Was"
+	was.RichText = true
+	was.TextXAlignment = Enum.TextXAlignment.Right
+	was.TextColor3 = ShopUi.colors.bone
 	button.Parent = parent
 	return { button = button, stripe = stripe, view = view, tag = corner, name = name, detail = detail, price = price }
 end
@@ -1040,10 +1105,14 @@ function ShopUi.grade(item: Item, grade: number, muted: boolean?)
 	local tier = if muted then 0 else ShopUi.tier(grade)
 	local art = item.stripe
 	ShopUi.paintArt(art, color, tier)
+	-- The plate with the words has the grade's color too, dark enough for white letters.
+	item.button.BackgroundColor3 = ShopUi.colors.steel:Lerp(color, PLATE_COLOR)
+	item.button.BackgroundTransparency = 0
 	-- From grade 7, the edge of the card glows in its color.
 	local edge = item.button:FindFirstChildOfClass("UIStroke")
 	if edge then
-		edge.Color = if tier >= 2 then color else ShopUi.colors.line
+		edge.Color = ShopUi.colors.stroke
+		edge.Thickness = 3
 		item.button:SetAttribute("Edge", edge.Color)
 	end
 	ShopUi.glow(item.button, if tier >= 2 then color else nil, GLOW_OUT, false, GLOW_FADE)
@@ -1146,7 +1215,66 @@ function ShopUi.writePrice(label: TextLabel, text: string, canPay: boolean?, old
 end
 
 function ShopUi.setPrice(item: Item, text: string, canPay: boolean?, old: number?)
-	ShopUi.writePrice(item.price, text, canPay, old)
+	local label = item.price
+	label.TextSize = ShopUi.text(18, 13)
+	-- A crate for Scrap or Robux has a button for each, so the one the player can pay stays green.
+	local first, second = string.match(text, "^(.-</font></font>)  (.+)$")
+	local robux = item.button:FindFirstChild("RobuxPlate")
+	local isSplit = first ~= nil and second ~= nil
+	if isSplit and not robux then
+		local made = Instance.new("TextLabel")
+		made.Name = "RobuxPlate"
+		made.BorderSizePixel = 0
+		made.RichText = true
+		made.FontFace = ShopUi.fonts.number
+		made.TextSize = label.TextSize
+		made.TextColor3 = ShopUi.colors.head
+		made.BackgroundColor3 = ShopUi.colors.sell
+		made.Position = UDim2.new(0.5, 4, 1, PRICE_TOP - ITEM_PLATE)
+		made.Size = UDim2.new(0.5, -4 - PLATE_SIDE, 0, PRICE_TALL - PRICE_LIP)
+		ShopUi.corner(made, CORNER)
+		ShopUi.stroke(made)
+		Ui.letters(made)
+		made.Parent = item.button
+		robux = made
+	end
+	if robux and robux:IsA("TextLabel") then
+		robux.Visible = isSplit
+		robux.Text = second or ""
+	end
+	ShopUi.writePrice(label, if isSplit then `{string.match(first or "", "[%d,]+ ") or ""}SCRAP` else text, canPay)
+	local isPrice = BuyText.read(text) ~= nil
+	local plate = item.button:FindFirstChild("PricePlate")
+	local top = plate and plate:FindFirstChild("Top")
+	if plate and plate:IsA("Frame") and top and top:IsA("Frame") then
+		plate.Visible = isPrice
+		plate.Size =
+			UDim2.new(if isSplit then 0.5 else 1, if isSplit then -4 - PLATE_SIDE else -2 * PLATE_SIDE, 0, PRICE_TALL)
+		local look = if canPay == false then ScreenColors.looks.Off else ScreenColors.looks.Hot
+		top.BackgroundColor3 = Color3.fromHex(look.color)
+		plate.BackgroundColor3 = if canPay == false then ShopUi.colors.steel else Color3.fromHex(look.lip)
+	end
+	label:SetAttribute(HoverFlip.STAYS, isPrice)
+	if isPrice and canPay ~= false then
+		label.TextColor3 = ShopUi.colors.head
+	end
+	-- The price stays in the middle of its button, with the nut beside it.
+	label.TextTruncate = if isPrice then Enum.TextTruncate.None else Enum.TextTruncate.AtEnd
+	label.AutomaticSize = if isPrice then Enum.AutomaticSize.X else Enum.AutomaticSize.None
+	label.AnchorPoint = if isPrice then Vector2.new(0.5, 0.5) else Vector2.new(0, 0.5)
+	label.Size = if isPrice
+		then UDim2.fromOffset(0, label.TextSize)
+		else UDim2.new(1, -2 * PLATE_SIDE, 0, label.TextSize)
+	label.Position = UDim2.new(
+		if isSplit then 0.25 elseif isPrice then 0.5 else 0,
+		if isPrice then 0 else PLATE_SIDE,
+		1,
+		PRICE_TOP - ITEM_PLATE + (PRICE_TALL - PRICE_LIP) // 2
+	)
+	local was = item.button:FindFirstChild("Was")
+	if was and was:IsA("TextLabel") then
+		was.Text = if old then `<s>{UiText.number(old)}</s>` else ""
+	end
 end
 
 -- Kept so screens built for Ui still work. The shop's tags sit on the picture, so nothing moves.
@@ -1160,8 +1288,8 @@ function ShopUi.pickItem(item: Item, picked: boolean)
 		edge.Color = if picked
 			then ShopUi.colors.head
 			elseif typeof(normal) == "Color3" then normal
-			else ShopUi.colors.line
-		edge.Thickness = if picked then 2 else 1
+			else ShopUi.colors.stroke
+		edge.Thickness = 3
 	end
 end
 
@@ -1175,7 +1303,8 @@ function ShopUi.stat(parent: Instance, order: number): Stat
 	stat.bar.frame.BackgroundColor3 = ShopUi.colors.well
 	local stroke = stat.bar.frame:FindFirstChildOfClass("UIStroke")
 	if stroke then
-		stroke.Color = ShopUi.colors.line
+		stroke.Color = ShopUi.colors.stroke
+		stroke.Thickness = 2
 	end
 	return stat
 end
