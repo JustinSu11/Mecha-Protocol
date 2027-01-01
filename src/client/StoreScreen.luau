@@ -19,6 +19,7 @@ local StatBars = require(Shared:WaitForChild("StatBars"))
 local StoreList = require(Shared:WaitForChild("StoreList"))
 local TextPx = require(Shared:WaitForChild("TextPx"))
 local UiText = require(Shared:WaitForChild("UiText"))
+local BuyButton = require(script.Parent:WaitForChild("BuyButton"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local LookPage = require(script.Parent:WaitForChild("LookPage"))
 local Pad = require(script.Parent:WaitForChild("Pad"))
@@ -63,7 +64,16 @@ end
 
 -- What a part says while it has no price.
 local function unsold(id: string): string
-	return if Parts.list[id].grade > Products.HIGHEST_PART_GRADE then "ONLY FROM CRATES" else "COMING SOON"
+	if Parts.list[id].grade > Products.HIGHEST_PART_GRADE then
+		return "ONLY FROM CRATES"
+	end
+	local offer = Products.offers("Part", id)[1]
+	return RobuxPrices.without(offer and offer.product)
+end
+
+-- How much Scrap the player is short of for a part. 0 for one they can pay, or that isn't sold for Scrap.
+local function lacks(id: string): number
+	return math.max((PartPrices.buy(id) or 0) - Ui.scrap(), 0)
 end
 
 function StoreScreen.start()
@@ -141,6 +151,8 @@ function StoreScreen.start()
 	local cardGrid = Ui.cards(panel, 35)
 	local cards: { Ui.Item } = {}
 	local pick: (id: string) -> ()
+	-- How far the list was scrolled when its last part was picked. BACK returns there.
+	local leftAt = Vector2.zero
 
 	-- Whether a card is on the screen, or less than a screen away from it. Only those are painted and
 	-- have a 3D window, because the list can have hundreds.
@@ -197,7 +209,12 @@ function StoreScreen.start()
 		if id and menu.isShown() then
 			Track.item(id)
 		end
-		row.show(id, if message ~= "" then message else nil)
+		local short = if id then lacks(id) else 0
+		if message ~= "" or short == 0 then
+			row.show(id, if message ~= "" then message else nil)
+		else
+			row.show(id, `You need {UiText.number(short)} more Scrap.`, true)
+		end
 		local bars = if id then StatBars.of(id) else {}
 		for at, stat in stats do
 			local bar = bars[at]
@@ -315,12 +332,15 @@ function StoreScreen.start()
 				end
 			end)
 		else
-			message = "That didn't work. Check your Scrap and try again."
+			message = "That didn't work. Try again in a moment."
 		end
 		refresh()
 	end
 
 	pick = function(id)
+		if not picked then
+			leftAt = panel.CanvasPosition
+		end
 		picked = id
 		have, spare, message = 0, 0, ""
 		panel.CanvasPosition = Vector2.zero
@@ -373,15 +393,25 @@ function StoreScreen.start()
 	end
 	buyButton.Activated:Connect(function()
 		local id = picked
-		if id and PartPrices.buy(id) then
+		if id and lacks(id) > 0 then
+			-- The server would refuse it. The line under the button says how much is missing.
+			message = ""
+			Track.short(id)
+			BuyButton.beat(buyButton)
+			refresh()
+		elseif id and PartPrices.buy(id) then
 			ask("buy", id)
 		elseif id and not busy and price(id) then
 			busy = true
 			-- Roblox shows its own window now. Purchases below changes once the part was handed out.
-			pcall(function()
-				buyProduct:InvokeServer(Products.offers("Part", id)[1].product)
+			local sent, answer = pcall(function()
+				return buyProduct:InvokeServer(Products.offers("Part", id)[1].product)
 			end)
 			busy = false
+			if picked == id then
+				message = if sent and answer == true then "" else "Not bought. Try again in a moment."
+				refresh()
+			end
 		end
 	end)
 	player:GetAttributeChangedSignal("Purchases"):Connect(function()
@@ -415,12 +445,26 @@ function StoreScreen.start()
 	end)
 	HangarMenu.addTab(menu, "Parts", open)
 	Pad.onBack(menu.close, function()
-		if picked then
-			picked = nil
-		else
+		local left = picked
+		if not left then
 			menu.hide()
+			refresh()
+			return
 		end
+		picked = nil
 		refresh()
+		-- The list is long again from the next frame on.
+		panel.CanvasPosition = leftAt
+		task.delay(0, function()
+			if picked then
+				return
+			end
+			panel.CanvasPosition = leftAt
+			local card = cards[table.find(ids, left) or 0]
+			if GuiService.SelectedObject and card and card.button.Visible then
+				GuiService.SelectedObject = card.button
+			end
+		end)
 	end)
 	RunService.PreRender:Connect(function(step)
 		if picked and menu.isShown() then

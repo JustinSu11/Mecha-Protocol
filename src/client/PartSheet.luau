@@ -26,8 +26,9 @@ export type Head = {
 }
 export type Row = {
 	frame: Frame,
-	-- `said` is what the screen has to say about the last press, such as "Bought one.".
-	show: (id: string?, said: string?) -> (),
+	-- `said` is what the screen has to say about the last press, such as "Bought one.". `isShort` turns it red, for why the
+	-- part can't be bought.
+	show: (id: string?, said: string?, isShort: boolean?) -> (),
 }
 
 local pick = Ui.pick
@@ -45,6 +46,8 @@ local CHECK, DROP, BAR = pick(30, 22), Ui.tall(pick(36, 30)), pick(6, 5)
 -- How wide the row gets where the list is much wider than a page's panel, as in the Black Market.
 local WIDEST = pick(560, 420)
 local TRY_NOTE = `Try it: {TryPart.SECONDS} seconds in the yard, on your own mech.`
+-- Legs, wheels and wings are sold one by one, and a tried one takes the place of every one like it on the mech.
+local ONE_NOTE = "You buy 1. TRY IT shows a full set on your mech."
 local GOAL_FAILED = "That didn't work. Try again."
 
 -- A box as tall as what is in it, one thing under another, with `room` around it.
@@ -128,7 +131,7 @@ function PartSheet.row(parent: Instance, order: number, buy: TextButton, tab: st
 	widest.Parent = frame
 
 	local shown: string? = nil
-	local told: string? = nil
+	local told: string?, isRed = nil, false
 	-- What went wrong with a press here, which the note says until another part shows.
 	local problem: string? = nil
 	local busy = false
@@ -213,9 +216,13 @@ function PartSheet.row(parent: Instance, order: number, buy: TextButton, tab: st
 		try.Size = UDim2.fromOffset(tryWide, BUTTON)
 		buy.Position = UDim2.fromOffset(if canTry then tryWide + BUTTON_GAP else 0, 0)
 		buy.Size = UDim2.new(1, if canTry then -tryWide - BUTTON_GAP else 0, 0, BUTTON)
-		local said = problem or told or (if canTry then TRY_NOTE else nil)
+		local isSet = Parts.list[id].kind == "Movement"
+		local said = problem or told or (if not canTry then nil elseif isSet then ONE_NOTE else TRY_NOTE)
 		note.Text = said or ""
-		note.TextColor3 = if problem then Ui.colors.short elseif told then Ui.colors.head else Ui.colors.dim
+		note.TextColor3 = if problem or isRed
+			then Ui.colors.short
+			elseif told or isSet then Ui.colors.head
+			else Ui.colors.dim
 		note.Visible = said ~= nil
 	end
 
@@ -264,11 +271,11 @@ function PartSheet.row(parent: Instance, order: number, buy: TextButton, tab: st
 	draw()
 	return {
 		frame = frame,
-		show = function(id: string?, said: string?)
+		show = function(id: string?, said: string?, isShort: boolean?)
 			if id ~= shown then
 				problem = nil
 			end
-			shown, told = id, said
+			shown, told, isRed = id, said, isShort == true
 			draw()
 		end,
 	}

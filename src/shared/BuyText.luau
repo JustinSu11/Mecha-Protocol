@@ -85,6 +85,11 @@ function BuyText.crateBought(name: string, bought: boolean, short: number): stri
 	return "Not bought. Try again in a moment."
 end
 
+-- What a crate's page says when crates arrive that were paid for in Roblox's own window.
+function BuyText.cratesCame(name: string, count: number): string
+	return if count == 1 then BuyText.crateBought(name, true, 0) else `You bought {count} crates.`
+end
+
 -- How much cheaper each one is in a bundle than alone, in whole percent. 0 if it saves nothing.
 function BuyText.saving(count: number, price: number, single: number): number
 	if count < 1 or single <= 0 then

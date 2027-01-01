@@ -37,8 +37,12 @@ export type Panel = {
 	destroy: () -> (),
 }
 
--- `changed` hears how many of a part the player owns after getting one. `toCrates` leaves for the crates.
-function MissingPanel.new(parent: Instance, changed: (id: string, count: number) -> (), toCrates: () -> ()): Panel
+-- `changed` hears how many of a part the player owns after getting one. `toCrates` leaves for the page of a crate.
+function MissingPanel.new(
+	parent: Instance,
+	changed: (id: string, count: number) -> (),
+	toCrates: (crate: string) -> ()
+): Panel
 	local player = Players.LocalPlayer
 	local panel = Ui.panel(parent)
 	panel.Name = "MissingParts"
@@ -120,7 +124,7 @@ function MissingPanel.new(parent: Instance, changed: (id: string, count: number)
 			return
 		end
 		if way.kind == "Crate" then
-			toCrates()
+			toCrates(way.crate)
 		elseif way.kind == "Scrap" then
 			if canPay(way.price) then
 				run(function()
