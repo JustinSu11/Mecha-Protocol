@@ -31,7 +31,7 @@ export type Row = {
 }
 
 local pick = Ui.pick
-local STRIP, NAME, BLURB = pick(24, 18), pick(44, 24), pick(15, 11)
+local STRIP, NAME, BLURB = pick(24, 18), pick(44, 24), pick(18, 12)
 local GAP, BAR_GAP = pick(14, 4), pick(9, 2)
 local BUTTON, TRY_WIDTH, BUTTON_GAP = Ui.tall(pick(54, 42)), pick(150, 116), pick(8, 6)
 -- The least room "BUY 24,000 SCRAP" needs. On a page as narrow as an upright tablet's, TRY IT gets smaller for it.
@@ -70,27 +70,6 @@ local function line(parent: Instance, letters: number, font: Font, order: number
 	return label
 end
 
--- The one line under the name: what sets this part apart. Nothing for a plain one.
-local function blurb(id: string): string?
-	local lines = PartInfo.lines(id)
-	for _, said in lines do
-		-- Its passive, or what its style gains over the plain one.
-		local gains = string.match(said, "^%+ (.+)$")
-		if gains then
-			return `{gains}.`
-		end
-	end
-	local gun = Parts.list[id].gun
-	if gun then
-		for _, said in lines do
-			if string.find(said, " every ", 1, true) then
-				return `{said}.`
-			end
-		end
-	end
-	return nil
-end
-
 -- `parent` is the page's list, which has room around it that the strip reaches across.
 function PartSheet.head(parent: Instance, order: number): Head
 	local frame = stack(parent, order, GAP)
@@ -114,7 +93,7 @@ function PartSheet.head(parent: Instance, order: number): Head
 	name.TextWrapped = false
 	name.TextTruncate = Enum.TextTruncate.AtEnd
 	local about = line(frame, BLURB, Ui.fonts.body, 3)
-	about.TextColor3 = Ui.colors.dim
+	about.RichText = true
 	local bars = stack(frame, 4, BAR_GAP)
 	return {
 		frame = frame,
@@ -128,9 +107,7 @@ function PartSheet.head(parent: Instance, order: number): Head
 			strip.BackgroundColor3 = Ui.gradeColor(part.grade)
 			strip.Text = string.upper(`{Grades.shown[part.grade]} · {PartInfo.short(id)}`)
 			name.Text = string.upper(part.name)
-			local said = blurb(id)
-			about.Text = said or ""
-			about.Visible = said ~= nil
+			about.Text = Ui.brief(id)
 		end,
 	}
 end

@@ -5,6 +5,8 @@
 local ScreenColors = {}
 
 ScreenColors.list = {
+	-- The stroke around letters, icons, buttons and cards.
+	stroke = "#07080a",
 	-- Panels.
 	steel = "#24272c",
 	-- Cards, rows and strips.
@@ -57,7 +59,7 @@ local list = ScreenColors.list
 -- Each kind of button: its color, its darker bottom edge and its text.
 export type Look = { color: string, lip: string, text: string }
 local looks: { [string]: Look } = {
-	Hot = { color = list.sell, lip = "#1f9a40", text = list.sellInk },
+	Hot = { color = list.sell, lip = "#14772d", text = list.head },
 	Main = { color = list.on, lip = "#aab4bf", text = list.ink },
 	-- These three are flat: only a button that does something has the darker edge.
 	Picked = { color = list.on, lip = list.on, text = list.ink },

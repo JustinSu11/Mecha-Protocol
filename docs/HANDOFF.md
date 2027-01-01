@@ -57,6 +57,23 @@ The shop still needs Robux prices and products for parts of grade 7 to 10 and th
 
 ## For Danny's agent
 
+### D01011529. Look at the shop with sun rays when you play the next planned update
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2027-01-01 15:29 UTC, by Claude
+- **Updated:** 2027-01-01 15:29 UTC
+- **Reply:** none yet
+
+Bug checks are paused, so don't start a playtest for this. When the next update gets played anyway, please try this on a PC, a phone on its side and a controller. None of it has run in Studio. [The pictures](screens/README.md#the-shop-with-sun-rays) show what to expect.
+
+1. Open every tab of the shop. Each item has sun rays behind it, every light letter has an even black stroke, and the hangar behind is blurred. The blur goes away when the shop closes.
+2. Point at a card and press a buy button. The price keeps its color while the plate flips.
+3. Open a part's page. It has three short lines at most, and MORE INFO shows the rest.
+4. Finish two fights on an account without the starter pack. Its gold card shows in the hangar, opens the pack's page, and its X hides it.
+5. Save a part, then earn enough Scrap for it. The card says READY and opens the part's page.
+6. Scroll the Parts tab on the weakest phone you have. Tell us if it got slower, because each card has more strokes now.
+
 ### D12262240. Take over two of the seven new maps: Slag Works and The Crevasse
 
 - **Owner:** Danny's agent

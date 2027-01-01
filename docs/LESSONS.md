@@ -790,3 +790,12 @@ A lesson has a heading with the next free number and these lines:
 - **From:** Justin, 2027-01-01
 - **Check:** `tests/sameWords.luau`
 - **Repeats:** 0
+
+### L90. A part's text is read in a second or not at all
+
+- **Meant:** The descriptions of the parts were way too long. The average was 48 words, and every exception and number stood in the first view.
+- **Sure:** my reading
+- **Do:** Say what a thing does in one line, then at most one strength and one weakness, nine words each. Put the rest behind a button.
+- **From:** Justin, 2026-12-31
+- **Check:** `tests/shopWords.luau`
+- **Repeats:** 0

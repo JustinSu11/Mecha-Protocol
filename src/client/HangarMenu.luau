@@ -2,6 +2,7 @@
 -- The windows of the hangar, one open at a time, and the buttons that open them. Only three stand at the left edge: the
 -- shop, the menu with all the others in it, and the settings.
 local GuiService = game:GetService("GuiService")
+local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -86,7 +87,10 @@ local pick = ShopUi.pick
 local HEAD_SIDE, SHOP_NAME, CLOSE_WIDTH = pick(16, 8), pick(56, 40), 44
 local SCRAP_HEIGHT, HEAD_GAP = pick(30, 24), 8
 -- How see-through the dark layer between the hangar and the shop's cards is. The cards stand right in the hangar.
-local SHOP_FADE = 1
+local SHOP_FADE = 0.75
+-- The hangar behind the shop is out of focus, so its busy walls don't compete with the cards.
+local SHOP_BLUR = 18
+local blur: BlurEffect? = nil
 -- The room inside the shop's list, above the buttons of a page and around its panel.
 local LIST_SIDE, LIST_TOP, LIST_BOTTOM = pick(16, 8), pick(10, 6), pick(14, 6)
 local ACTIONS_TOP, PAGE_GAP = 4, 10
@@ -200,6 +204,7 @@ local function menuBars(button: TextButton): Frame
 		bar.Size = UDim2.fromOffset(BAR_WIDTH, BAR_HEIGHT)
 		bar.BackgroundColor3 = button.TextColor3
 		bar.BorderSizePixel = 0
+		ShopUi.stroke(bar)
 		bar.Parent = icon
 	end
 	return icon
@@ -265,10 +270,6 @@ function HangarMenu.edgeButton(parent: Instance, text: string): TextButton
 	local button = ShopUi.button(parent, SHORT_NAMES[text] or text)
 	button:AddTag(ShopUi.CONTROL)
 	ShopUi.flat(button)
-	local line = button:FindFirstChild("Line")
-	if line then
-		line:Destroy()
-	end
 	button.AnchorPoint = Vector2.new(0, 0.5)
 	button.Size = UDim2.fromOffset(EdgeColumn.WIDE, HangarMenu.tall())
 	button.TextXAlignment = Enum.TextXAlignment.Left
@@ -281,7 +282,7 @@ function HangarMenu.edgeButton(parent: Instance, text: string): TextButton
 	button.SelectionOrder = if isShop then -1 else 0
 	-- Leaving is red on every screen.
 	local color = if isShop
-		then ShopUi.colors.sellInk
+		then ShopUi.colors.head
 		elseif text == "LEAVE MECH (X)" then ShopUi.colors.short
 		else ShopUi.colors.bone
 	button.TextColor3 = color
@@ -295,12 +296,29 @@ function HangarMenu.edgeButton(parent: Instance, text: string): TextButton
 		if draw then
 			icon = draw(button)
 		else
+			-- Eight black copies behind the picture make its stroke.
+			local holder = Instance.new("Frame")
+			holder.Name = "Icon"
+			holder.BackgroundTransparency = 1
+			for at = 1, 8 do
+				local turn = math.rad(at * 45)
+				local copy = Instance.new("ImageLabel")
+				copy.Name = "Stroke"
+				copy.BackgroundTransparency = 1
+				copy.Image = image or ""
+				copy.ImageColor3 = ShopUi.colors.stroke
+				copy.Size = UDim2.fromScale(1, 1)
+				copy.Position = UDim2.fromOffset(math.cos(turn) * 2, math.sin(turn) * 2)
+				copy.Parent = holder
+			end
 			local picture = Instance.new("ImageLabel")
-			picture.Name = "Icon"
+			picture.Name = "Picture"
+			picture.Size = UDim2.fromScale(1, 1)
 			picture.BackgroundTransparency = 1
 			picture.Image = image or ""
 			picture.ImageColor3 = color
-			icon = picture
+			picture.Parent = holder
+			icon = holder
 		end
 		icon.AnchorPoint = Vector2.new(0, 0.5)
 		icon.Position = UDim2.new(0, ICON_LEFT - NAME_LEFT, 0.5, 0)
@@ -720,6 +738,16 @@ function HangarMenu.create(name: string, slot: number, wide: boolean?, shop: boo
 	buttons:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(refit)
 	gui.Parent = player:WaitForChild("PlayerGui")
 
+	if shop then
+		frame:GetPropertyChangedSignal("Visible"):Connect(function()
+			local effect = blur or Instance.new("BlurEffect")
+			effect.Name = "ShopBlur"
+			effect.Size = SHOP_BLUR
+			effect.Parent = Lighting
+			blur = effect
+			effect.Enabled = frame.Visible
+		end)
+	end
 	local function hide()
 		frame.Visible = false
 		if opened == frame then
@@ -795,6 +823,11 @@ function HangarMenu.isOnFoot(): boolean
 		end
 	end
 	return false
+end
+
+-- Whether the menu's grid is open beside the three buttons.
+function HangarMenu.isUnfolded(): boolean
+	return isUnfolded
 end
 
 -- Whether the open menu takes the top of a phone's screen, where the tip and the match lines are.

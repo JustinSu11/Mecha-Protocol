@@ -49,22 +49,6 @@ function PartInfo.short(id: string): string
 			end)
 end
 
--- The few lines of `lines` that set a part apart: what its style gains and costs, and what its ability does. The part
--- lists show only these until the player asks for the rest.
-function PartInfo.brief(id: string): { string }
-	local brief: { string } = {}
-	for _, line in PartInfo.lines(id) do
-		if
-			string.find(line, "^[%+%-] ")
-			or string.find(line, "^Its ability")
-			or string.find(line, "^Hides the mech")
-		then
-			table.insert(brief, line)
-		end
-	end
-	return brief
-end
-
 -- What the part lists filter by. Every shape and weight of body block is one type there, and so is every rod.
 function PartInfo.type(id: string): string
 	return if Parts.block[id]
@@ -237,6 +221,94 @@ function PartInfo.lines(id: string): { string }
 			else `{snaps} attachment points`
 	)
 	return lines
+end
+
+-- What a part does, in one line. What the bars and the price say isn't repeated here.
+local function does(id: string): string
+	local part = Parts.list[id]
+	local job = Parts.jobs[id]
+	local gun, ability = part.gun, part.ability
+	if ability then
+		if ability.name == "Cloak" then
+			return `Hides your mech for {show(ability.lasts or 0)} s`
+		elseif ability.name == "Blink" then
+			return `Jumps your mech {show(ability.far)} studs forward`
+		end
+		return `Jams enemy weapons nearby for {show(ability.lasts or 0)} s`
+	elseif gun then
+		if gun.mend then
+			return "Repairs a squadmate"
+		elseif gun.punch then
+			return "Punches what is right in front"
+		elseif gun.flak then
+			return "Bursts next to mechs in the air"
+		elseif gun.lob then
+			return "Drops shells over cover"
+		elseif gun.fly then
+			return "Locks on and chases its target"
+		elseif gun.pellets then
+			return `Fires {gun.pellets} pellets at once`
+		elseif gun.charge then
+			return `Charges {show(gun.charge)} s for one big shot`
+		elseif gun.seek then
+			return "Shots bend toward the target"
+		elseif gun.splash then
+			return "Explodes where it lands"
+		end
+		return `Fires {show(1 / gun.cooldown)} shots a second`
+	elseif part.cut then
+		return "Saws whatever it touches"
+	elseif part.shield then
+		return "Blocks damage for your whole mech"
+	elseif part.lifts then
+		return if job == "Wing" then "Hold jump to fly where you look" else "Hold jump to fly"
+	elseif part.thrust then
+		return "Pushes your mech where it points"
+	elseif part.steady then
+		return "Stops your mech spinning in the air"
+	elseif part.skate then
+		return "Walks, or skates to go faster"
+	elseif part.float then
+		return `Jumps, then hovers for {show(part.float)} s`
+	elseif part.shares then
+		return "Full speed until half its legs are gone"
+	elseif part.heavy then
+		return "Strong and steady, but can't jump"
+	elseif part.jump then
+		return `Walks, and jumps {show(part.jump)} studs high`
+	elseif part.speed then
+		return "Rolls your mech around"
+	elseif part.impact then
+		return "Hurts enemies you ram"
+	end
+	return "Armor to build with"
+end
+
+-- Styles whose words are too long for a part's page.
+local SHORTER: { [string]: string } = {
+	["Charges for 0.9 seconds before each shot, where everyone sees it. It fires as often as a plain cannon"] = "Enemies see it charge",
+	["Turns onto a mech up to 20 degrees off the aim instead of 12"] = "Locks on from further off your aim",
+	["Turns onto a mech up to 14 degrees off the aim instead of 8"] = "Shots bend further toward the target",
+	["In one pulse a second, so it misses a squadmate who moves out of the aim"] = "Repairs in pulses, one a second",
+	["Fires at a third of the rate, 20% less range"] = "Fires 3 times slower, 20% less range",
+}
+
+-- A style's words without what the plain part has: "Locks in 1.3 seconds", not "instead of 2.5".
+local function short(said: string): string
+	return SHORTER[said] or (string.gsub(said, " instead of [%d%%%.]+", ""))
+end
+
+-- The most words in each line of `brief`.
+PartInfo.MOST_WORDS = 9
+
+-- What a part does, what it has over the plain one and what it pays for that: three short lines at most.
+function PartInfo.brief(id: string): (string, string?, string?)
+	local style = Styles.of(Parts.jobs[id], Parts.list[id].grade)
+	local passive = Passives.of(id)
+	local good = if passive then passive.brief or passive.text elseif style.gains then short(style.gains) else nil
+	return does(id),
+		if good then string.upper(string.sub(good, 1, 1)) .. string.sub(good, 2) else nil,
+		if passive and passive.costs then passive.costs elseif style.pays then short(style.pays) else nil
 end
 
 return PartInfo

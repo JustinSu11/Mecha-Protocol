@@ -27,7 +27,7 @@ end
 -- Upright cards beside each other: how high one is for its width, the widest and the narrowest it gets before the row
 -- breaks into two, the gaps between them, and the lowest one, in pixels.
 OfferFit.GAP = 10
-local TALL, WIDE_CARD, NARROW_CARD, LOW_CARD = 1.42, 230, 130, 130
+local TALL, WIDE_CARD, NARROW_CARD, LOW_CARD = 1.42, 312, 130, 130
 
 -- How many of `count` cards stand beside each other, how wide and high each one is, and the gap between them. The card
 -- under the pointer grows, so the row keeps a gap's room at both ends. On a phone on its side a card gets wider for its height, up to a square.

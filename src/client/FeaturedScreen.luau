@@ -30,7 +30,7 @@ local REFRESH_EVERY = 0.2
 -- How many smaller cards sit beside the big one: the next deals, and one for crates. Until a player has the starter pack,
 -- it takes the place of the last deal.
 local pick = Ui.pick
-local BUY_WIDTH, CRATES_WIDTH = pick(84, 68), pick(150, 100)
+local BUY_WIDTH, CRATES_WIDTH = pick(250, 150), pick(150, 100)
 local SIDE_CARDS = 4
 -- From this width the big card and the small ones sit side by side and fill the window. Below it they stack, and then the
 -- big one is this tall, and the small ones too.
@@ -39,14 +39,13 @@ local STACKED_HERO, STACKED_CARD = pick(420, 300), pick(206, 160)
 -- The big card's share of the width side by side, the least height for that, and the gap between cards.
 local HERO_SHARE, LEAST_HEIGHT, GAP = 0.54, pick(420, 240), pick(10, 5)
 -- The letters on the big card: its tag, the name, the line, the price, the button and the clock.
-local TAG_TEXT, NAME_TEXT, LINE_TEXT = pick(18, 12), pick(42, 22), pick(16, 11)
-local PRICE_TEXT, BUY_TEXT, CLOCK_TEXT = pick(20, 13), pick(22, 14), pick(16, 11)
+local TAG_TEXT, NAME_TEXT, LINE_TEXT = pick(24, 15), pick(54, 28), pick(20, 16)
+local PRICE_TEXT, BUY_TEXT, CLOCK_TEXT = pick(22, 15), pick(26, 17), pick(18, 13)
 -- The room around the words, between two of them, inside the tag, and how high the button and the clock are.
-local PAD, LINE_GAP, TAG_ROOM, BUY_HEIGHT = pick(18, 8), pick(6, 2), pick(14, 8), pick(56, 44)
-local CLOCK_ROOM, CLOCK_HEIGHT, BUTTON_GAP = pick(14, 8), pick(38, 26), pick(10, 6)
--- The big card's background from top to bottom: how much of the grade's color its middle and its foot have, and where
--- those are. The light behind the part: its middle and its size as shares of the card, and how see-through it is.
-local MIDDLE_COLOR, FOOT_COLOR, MIDDLE_AT, FOOT_AT = 0.37, 0.07, 0.45, 0.82
+local PAD, LINE_GAP, TAG_ROOM, BUY_HEIGHT = pick(18, 8), pick(6, 2), pick(14, 8), pick(78, 46)
+local CLOCK_ROOM, CLOCK_HEIGHT, BUTTON_GAP = pick(14, 8), pick(44, 30), pick(14, 8)
+-- The big card's background: how much of the grade's color its foot has, and where the middle is. The light behind the part: its middle and its size as shares of the card, and how see-through it is.
+local FOOT_COLOR, MIDDLE_AT = 0.42, 0.55
 local LIGHT_AT, LIGHT_SIZE, LIGHT_FADE = UDim2.fromScale(0.5, 0.38), UDim2.fromScale(0.93, 0.87), 0.31
 -- How far the grade's color glows into the card and out of it, in pixels, and how see-through that is.
 local GLOW_IN, GLOW_OUT, GLOW_FADE = 22, 16, 0.5
@@ -90,6 +89,7 @@ function FeaturedScreen.start()
 	heroTag.TextWrapped = false
 	heroTag.ZIndex = 3
 	Ui.pad(heroTag, TAG_ROOM, 0)
+	Ui.stroke(heroTag, nil, 3)
 	-- The words, from the bottom up. `under` is how far the last line is from the card's foot.
 	local under = PAD + BUY_HEIGHT + LINE_GAP
 	local function line(letters: number, font: Font?): TextLabel
@@ -144,12 +144,10 @@ function FeaturedScreen.start()
 		Ui.paintArt(hero, color, 0)
 		local fade = hero:FindFirstChild("Fade")
 		if fade and fade:IsA("UIGradient") then
-			local foot = Ui.colors.steel:Lerp(color, FOOT_COLOR)
 			fade.Color = ColorSequence.new({
-				ColorSequenceKeypoint.new(0, Ui.colors.raised),
-				ColorSequenceKeypoint.new(MIDDLE_AT, Ui.colors.raised:Lerp(color, MIDDLE_COLOR)),
-				ColorSequenceKeypoint.new(FOOT_AT, foot),
-				ColorSequenceKeypoint.new(1, foot),
+				ColorSequenceKeypoint.new(0, color:Lerp(Color3.new(1, 1, 1), 0.12)),
+				ColorSequenceKeypoint.new(MIDDLE_AT, color:Lerp(Color3.new(), 0.25)),
+				ColorSequenceKeypoint.new(1, Ui.colors.steel:Lerp(color, FOOT_COLOR)),
 			})
 		end
 		if light and light:IsA("Frame") then
@@ -249,8 +247,15 @@ function FeaturedScreen.start()
 				table.insert(open, offer)
 			end
 		end
-		-- Anchoring: the biggest saving goes first.
-		table.sort(open, function(a, b)
+		-- The most valuable deal they can pay for goes first. By the percentage alone it was often a Junk part.
+		table.sort(open, function(a: BlackMarket.Offer, b: BlackMarket.Offer): boolean
+			local scrap = Ui.scrap()
+			local canA, canB = scrap >= a.price, scrap >= b.price
+			if canA ~= canB then
+				return canA
+			elseif a.normal ~= b.normal then
+				return a.normal > b.normal
+			end
 			return off(a) > off(b)
 		end)
 		best = open[1]
@@ -261,11 +266,15 @@ function FeaturedScreen.start()
 			local part = Parts.list[deal.id]
 			paintHero(Ui.gradeColor(part.grade))
 			Ui.dealPlate(heroTag)
-			heroTag.Text = `TODAY'S BEST DEAL  -{off(deal)}%`
+			heroTag.Text = `DEAL OF THE DAY  -{off(deal)}%`
 			heroName.Text = string.upper(part.name)
 			heroLine.Text = `{Grades.shown[part.grade]} · {PartInfo.short(deal.id)}`
-			Ui.writePrice(heroPrice, `{UiText.number(deal.price)} SCRAP`, Ui.scrap() >= deal.price, deal.normal)
-			setHero("Buy", BUY_WIDTH)
+			heroPrice.TextColor3 = Ui.colors.head
+			heroPrice.Text =
+				`{UiText.colored(`<s>{UiText.number(deal.normal)}</s>`, Ui.colors.dim:ToHex())}   YOU SAVE {UiText.number(
+					deal.normal - deal.price
+				)}`
+			setHero(`Buy for {UiText.number(deal.price)} SCRAP`, BUY_WIDTH)
 			Ui.tintBuy(heroButton, deal.price)
 			showClock("Ends in", clock)
 			heroView.Visible = true

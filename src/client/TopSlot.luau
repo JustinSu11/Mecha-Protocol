@@ -13,7 +13,17 @@ local TopSlot = {}
 
 -- Pieces of other screens, by the screen they are on.
 local PIECES: { [string]: { string } } = {
-	MatchHud = { "MatchPlate", "SquadScores", "NextMatch", "LevelAndScrap", "PartGoal", "Tip", "Fight", "Skip" },
+	MatchHud = {
+		"MatchPlate",
+		"SquadScores",
+		"NextMatch",
+		"LevelAndScrap",
+		"PartGoal",
+		"Tip",
+		"StarterOffer",
+		"Fight",
+		"Skip",
+	},
 	WeaponBar = { "Kinds" },
 	AbilityDials = { "Dials" },
 	LeaveMech = { "Leave" },
@@ -40,6 +50,20 @@ local function isShown(item: GuiObject): boolean
 		at = at.Parent
 	end
 	return at == nil or not at:IsA("ScreenGui") or at.Enabled
+end
+
+-- Whether an invite shows in the top right corner.
+function TopSlot.hasInvite(): boolean
+	local screens = Players.LocalPlayer:FindFirstChildOfClass("PlayerGui")
+	for _, name in { "ClanAlert", "SquadAlert" } do
+		local bottom = screens
+			and screens:FindFirstChild(name)
+			and (screens:FindFirstChild(name) :: Instance):GetAttribute("Bottom")
+		if type(bottom) == "number" and bottom > 0 then
+			return true
+		end
+	end
+	return false
 end
 
 -- Everything that is in the way, in the offsets of `over`.

@@ -28,9 +28,7 @@ local TOP, TALL, GAP = 0.235, 0.72, 0.01
 local WIDE_SHARE = 1.5
 local COLUMNS = 4
 -- How much the price grows with each wave.
-local FOOT_BEAT = 1.015
--- How much of its grade's color the foot of the gun's box has.
-local HERO_SHARE = 0.73
+local FOOT_BEAT = 1
 -- The most an item's name is, in design pixels.
 local NAME_TEXT = Ui.pick(15, 12)
 -- On a card narrower than this, as on an upright phone, it is taller and an item's name takes two lines.
@@ -61,19 +59,18 @@ end
 
 -- One item's box: its picture (`art`), then its count and name.
 local function addBox(row: Frame, order: number, share: number, text: string, color: Color3?): Item
-	local isHero = order == 1
 	local box = layer(row, 1)
 	box.LayoutOrder = order
 	box.Size = UDim2.fromScale(share, 1)
 	box.ClipsDescendants = true
 	Ui.corner(box, 2)
 	Ui.stroke(box)
-	-- The gun's box is colored like its card in the shop, so it stands out. The rest are dark.
-	box.BackgroundColor3 = if isHero then Color3.new(1, 1, 1) else Ui.colors.steel
-	box.BackgroundTransparency = if isHero then 0 else Ui.PANEL_FADE
-	if isHero and color then
+	-- Each box has the color of what is in it, like a card in the shop.
+	box.BackgroundColor3 = if color then Color3.new(1, 1, 1) else Ui.colors.steel
+	box.BackgroundTransparency = if color then 0 else Ui.PANEL_FADE
+	if color then
 		local fill = Instance.new("UIGradient")
-		fill.Color = ColorSequence.new(Ui.colors.raised, Ui.colors.steel:Lerp(color, HERO_SHARE))
+		fill.Color = ColorSequence.new(color:Lerp(Color3.new(1, 1, 1), 0.1), color:Lerp(Color3.new(), 0.45))
 		fill.Rotation = 90
 		fill.Parent = box
 	end
@@ -85,8 +82,11 @@ local function addBox(row: Frame, order: number, share: number, text: string, co
 	name.TextXAlignment = Enum.TextXAlignment.Center
 	Ui.outline(name)
 	name.AnchorPoint = Vector2.new(0.5, 1)
-	name.Position = UDim2.fromScale(0.5, 0.97)
-	name.Size = UDim2.fromScale(0.94, 0.2)
+	name.Position = UDim2.fromScale(0.5, 1)
+	name.Size = UDim2.fromScale(1, 0.18)
+	-- A strip of its own, so the picture never runs behind the words.
+	name.BackgroundColor3 = Ui.colors.base
+	name.BackgroundTransparency = 0
 	-- Keep the wrapping that this turns on. Without it Roblox scales by the height alone and cuts a long name off.
 	name.TextScaled = true
 	name.ZIndex = NAME_LAYER
@@ -112,7 +112,7 @@ local function addPart(art: Frame, id: string, isHero: boolean): ViewportFrame
 	view.BackgroundTransparency = 1
 	view.AnchorPoint = Vector2.new(0.5, 0.5)
 	view.Position = UDim2.fromScale(0.5, 0.4)
-	view.Size = if isHero then UDim2.fromScale(1.1, 1.1) else UDim2.fromScale(0.94, 0.74)
+	view.Size = if isHero then UDim2.fromScale(0.92, 0.92) else UDim2.fromScale(0.94, 0.74)
 	view.SizeConstraint = if isHero then Enum.SizeConstraint.RelativeXX else Enum.SizeConstraint.RelativeXY
 	view.Ambient = Color3.fromHex("#c8d2dc")
 	view.LightColor = Color3.new(1, 1, 1)
@@ -248,16 +248,19 @@ function StarterCard.create(panel: ScrollingFrame, order: number, isShown: () ->
 	for at, gives in Purchases.STARTER_PARTS do
 		local wide = if at == 1 then share * WIDE_SHARE else share
 		local text = `{gives.count}x {string.upper(Parts.list[gives.id].name)}`
-		local color = if at == 1 then Ui.gradeColor(Parts.list[gives.id].grade) else nil
+		local color = Ui.gradeColor(Parts.list[gives.id].grade)
 		local view = addPart(add(at, wide, text, color), gives.id, at == 1)
 		gun = gun or view
 	end
 	for _, pack in Paint.packs do
 		if `Palette{pack.id}` == Purchases.STARTER_PALETTE then
-			addPalette(add(boxes - 1, share, `{#pack.colors} {string.upper(pack.name)} COLORS`), pack)
+			addPalette(
+				add(boxes - 1, share, `{#pack.colors} {string.upper(pack.name)} COLORS`, Color3.fromHex("#4fb3ff")),
+				pack
+			)
 		end
 	end
-	local scrap = add(boxes, share, `{UiText.number(Purchases.STARTER_SCRAP)} SCRAP`)
+	local scrap = add(boxes, share, `{UiText.number(Purchases.STARTER_SCRAP)} SCRAP`, Ui.colors.scrap)
 	OfferArt.picture(
 		scrap,
 		UiImages.scrapReward(Purchases.STARTER_SCRAP),
@@ -270,10 +273,10 @@ function StarterCard.create(panel: ScrollingFrame, order: number, isShown: () ->
 		PartPreview.aim(gun, OfferMotion.swing(0))
 	end
 
+	card.name.Text = "STARTER PACK: ONCE FOR EACH PILOT"
 	local function fit()
 		local visible = panel.AbsoluteWindowSize.Y / TvScale.now()
 		local width, height = OfferFit.wide({ width = TvScale.size(row).X, height = visible })
-		card.name.Text = if OfferFit.isLow(visible) then "STARTER PACK: ONCE FOR EACH PILOT" else "STARTER PACK"
 		local isNarrow = width < NARROW
 		if isNarrow then
 			height = math.max(height, NARROW_TALL)
@@ -281,7 +284,7 @@ function StarterCard.create(panel: ScrollingFrame, order: number, isShown: () ->
 		for _, item in shown do
 			local label = item.box:FindFirstChildOfClass("TextLabel")
 			if label then
-				label.Size = UDim2.fromScale(0.94, if isNarrow then 0.3 else 0.2)
+				label.Size = UDim2.fromScale(1, if isNarrow then 0.3 else 0.18)
 			end
 		end
 		card.button.Size = UDim2.fromOffset(width, height)

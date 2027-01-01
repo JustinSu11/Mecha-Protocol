@@ -367,3 +367,17 @@ Designed by Claude on 2026-12-26, after two critics of the arena found that nobo
 ## The yard: the big screens
 
 Drafted by Claude on 2026-12-24. Justin picked this one over a table of scores, and asked for the top performers of the lobby by their stats instead of every mech. The four screens on the stage show one mech at a time, with its pilot's name and stats, and the pilot's place behind it: [mechs](yard/mechs.jpg). The dashes at the bottom are the turns of one round. While nobody is good enough yet, a screen says NOBODY YET and shows no mech. The [strip](yard/strip.jpg) below each screen says when the next match starts and how many pilots are in, or how to join while nobody is. While a fight is on, the screens show the [scores](yard/scores.jpg) of the best five squads, and the strips the time and the mechs that are left. Until the results close, LIVE says FINAL. Names and numbers are sample data. The screens are in the world, so there is no phone frame: a phone shows the same ones.
+
+## The shop with sun rays
+
+Justin picked this look on 2027-01-01. The pictures are drawn from the game's own code outside Studio. The pictures of parts are stand-ins, and the letter G stands where Roblox draws its Robux icon. The words are in [DESIGN.md](../DESIGN.md#look-of-the-screens).
+
+| What | PC | Phone |
+| --- | --- | --- |
+| Featured: the most valuable deal they can pay comes first | [pc](sunrays/featured.jpg) | [phone](sunrays/featured-phone.jpg) |
+| Parts: a grade's color, sun rays and the price on each card | [pc](sunrays/parts.jpg) | [phone](sunrays/parts-phone.jpg) |
+| Crates | [pc](sunrays/crates.jpg) | [phone](sunrays/crates-phone.jpg) |
+| A part's page: three short lines, the rest behind MORE INFO | [pc](sunrays/partpage.jpg) | [phone](sunrays/partpage-phone.jpg) |
+| The starter pack | [pc](sunrays/starter.jpg) | [phone](sunrays/starter-phone.jpg) |
+| The hangar after two fights | [pc](sunrays/offer.jpg) | [phone](sunrays/offer-phone.jpg) |
+| The hangar with enough Scrap for the saved part | [pc](sunrays/goalready.jpg) | [phone](sunrays/goalready-phone.jpg) |

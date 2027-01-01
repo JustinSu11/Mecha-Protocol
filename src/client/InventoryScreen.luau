@@ -540,13 +540,13 @@ function InventoryScreen.start()
 			end
 		end
 		local have, spare = owned[id] or 0, spares[id] or 0
-		local lines = PartInfo.lines(id)
+		local lines = if showsAll then PartInfo.lines(id) else { Ui.brief(id) }
 		local price = PartPrices.sell(id)
-		if price then
+		if price and showsAll then
 			table.insert(lines, `A spare one sells for {UiText.number(price)} Scrap`)
 		end
 		local count = `{message}<b>You own {have}</b>, {spare} spare`
-		detail.Text = `{count}\n` .. table.concat(if showsAll then lines else PartInfo.brief(id), "\n")
+		detail.Text = `{count}\n` .. table.concat(lines, "\n")
 		moreInfo.Text = if showsAll then "Less info" else "More info"
 		-- Side by side, or the whole line for the only one.
 		local fuses, sells = canFuse(id), spare > 0 and price ~= nil

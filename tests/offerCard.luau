@@ -50,6 +50,7 @@ local modules: { [string]: any } = {
 			tag = "flat"
 		end,
 		outline = nothing,
+		stroke = nothing,
 		art = nothing,
 		paintArt = nothing,
 		glow = nothing,
