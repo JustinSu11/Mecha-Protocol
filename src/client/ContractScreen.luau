@@ -609,10 +609,17 @@ function ContractScreen.start()
 	local function placeHead()
 		subtitle.Position = UDim2.fromOffset(title.Position.X.Offset + titleWidth + HEAD_GAP, 0)
 		local at = close.Position
-		scrap.Position = UDim2.new(at.X.Scale, at.X.Offset - close.Size.X.Offset - HEAD_GAP, at.Y.Scale, at.Y.Offset)
+		local right = at.X.Offset - close.Size.X.Offset - HEAD_GAP
+		scrap.Position = UDim2.new(at.X.Scale, right, at.Y.Scale, at.Y.Offset)
+		-- On a small phone the Scrap would cover the name.
+		local held = player:GetAttribute("Scrap")
+		local most = ShopUi.scrapWidth(if typeof(held) == "number" then held else 0)
+		local starts = TvScale.size(menu.window.frame).X + right - most
+		title.Visible = title.Position.X.Offset + titleWidth + HEAD_GAP <= starts
 	end
 	title:GetPropertyChangedSignal("Position"):Connect(placeHead)
 	close:GetPropertyChangedSignal("Position"):Connect(placeHead)
+	menu.window.frame:GetPropertyChangedSignal("AbsoluteSize"):Connect(placeHead)
 	placeHead()
 	menu.panel.Visible = false
 	menu.window.frame.BackgroundTransparency = FADE
@@ -760,6 +767,7 @@ function ContractScreen.start()
 		menu.update(true)
 		local held = player:GetAttribute("Scrap")
 		writeScrap(if typeof(held) == "number" then held else 0)
+		placeHead()
 		local now = workspace:GetServerTimeNow()
 		local day = now // Contracts.DAY
 		local isCurrent = player:GetAttribute("ContractDay") == day

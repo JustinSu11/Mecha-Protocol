@@ -934,7 +934,10 @@ function HangarMenu.addTab(menu: Menu, name: string, open: (item: string?) -> ()
 		local most = ShopUi.scrapWidth(held())
 		local beside = size.X - left - right - CLOSE_WIDTH - most - 3 * HEAD_GAP
 		local isBelow = size.X < size.Y and beside < ShopUi.leastTabs(TABS)
-		local isNamed = isBelow or beside - SHOP_NAME - HEAD_GAP >= ShopUi.wholeTabs(TABS)
+		-- With the tabs below, the name only has to end before the Scrap. A small phone may have no room for it.
+		local isNamed = if isBelow
+			then beside >= SHOP_NAME - HEAD_GAP
+			else beside - SHOP_NAME - HEAD_GAP >= ShopUi.wholeTabs(TABS)
 		title.Visible = isNamed
 		title.Position = UDim2.fromOffset(left, 0)
 		if isNamed then

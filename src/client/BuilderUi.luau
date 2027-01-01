@@ -1184,7 +1184,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 			local row = checkRows[at] or checkRow(at)
 			checkRows[at] = row
 			row.stripe.BackgroundColor3 = if check.ok then colors.good else colors.bad
-			row.name.Text = `{if check.ok then "✓" else "✕"} {string.upper(check.name)}`
+			row.name.Text = `{if check.ok then "✓" else "×"} {string.upper(check.name)}`
 			row.text.Text = check.text
 			row.text.TextColor3 = if check.ok then colors.dim else colors.bone
 		end
