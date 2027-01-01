@@ -1,6 +1,7 @@
 --!strict
 -- What a part does, in a few short lines for the builder.
 local Damage = require("./Damage")
+local Designs = require("./Designs")
 local Grades = require("./Grades")
 local Flak = require("./Flak")
 local Pace = require("./Pace")
@@ -67,7 +68,13 @@ function PartInfo.lines(id: string): { string }
 		end
 	end
 	if #others > 0 then
-		table.insert(lines, `Same stats as {table.concat(others, " and ")}, only the look differs`)
+		local names = table.concat(others, " and ")
+		table.insert(
+			lines,
+			if Designs.twists[Parts.jobs[id]]
+				then `Same stats as {names}, apart from their passives`
+				else `Same stats as {names}, only the look differs`
+		)
 	end
 	if style.gains then
 		table.insert(lines, `+ {style.gains}`)

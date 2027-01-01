@@ -11,7 +11,7 @@ export type Bar = { name: string, value: number, share: number }
 local function damage(part: Parts.Part): number?
 	local gun = part.gun
 	-- A repair beam deals none.
-	return if gun and not gun.mend then gun.damage * (gun.pellets or 1) else nil
+	return if gun and not gun.mend then Parts.shotDamage(gun) else nil
 end
 local function range(part: Parts.Part): number?
 	return part.gun and part.gun.range

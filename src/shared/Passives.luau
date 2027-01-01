@@ -2,14 +2,16 @@
 -- Small effects that some parts have on their own. A mech with several copies still gets each effect once.
 -- The server decides when one triggers.
 local BuildRules = require("./BuildRules")
+local Designs = require("./Designs")
 local Pace = require("./Pace")
 local Parts = require("./Parts")
 local Styles = require("./Styles")
 
 local Passives = {}
 
--- Styles.luau says which parts have which one.
-export type Passive = { name: string, text: string }
+-- Styles.luau says which parts have which one, and Designs.luau which second and third designs. `isOwn` is for one that
+-- only changes the gun it is on, so each copy of that gun has it.
+export type Passive = { name: string, text: string, isOwn: boolean? }
 
 -- Starting values. Times are in seconds and speeds in studs per second.
 Passives.CLOAK_TIME = 2
@@ -62,12 +64,25 @@ Passives.list = {
 	{ name = "Shred", text = "a part it hits takes 10% more damage from everything for 3 seconds" },
 	{ name = "Overclock", text = "all weapons reload 5% faster" },
 	{ name = "Follow-through", text = "all punches deal 10% more damage" },
+	{
+		name = "Direct hit",
+		text = "deals 40% more damage to the mech it lands on, but reloads 40% slower and its burst is a third as wide",
+		isOwn = true,
+	},
+	{
+		name = "Splinters",
+		text = "a hit throws splinters into 3 more parts nearby for 8% of its damage each, but the hit itself is 10% weaker",
+		isOwn = true,
+	},
 } :: { Passive }
 
 local byPart: { [string]: Passive } = {}
 for id, part in Parts.list do
+	local twists = Designs.twists[Parts.jobs[id]]
+	local twist = twists and twists[(table.find(Parts.designs[Parts.first[id]], id) or 1) - 1]
+	local wanted = if twist then twist.passive else Styles.of(Parts.jobs[id], part.grade).passive
 	for _, passive in Passives.list do
-		if passive.name == Styles.of(Parts.jobs[id], part.grade).passive then
+		if passive.name == wanted then
 			byPart[id] = passive
 		end
 	end
@@ -121,7 +136,7 @@ function Passives.describe(build: BuildRules.Build): { string }
 	for _, passive in Passives.list do
 		local count = Passives.count(build, passive.name)
 		if count > 0 then
-			local extra = if count > 1 then ". More copies add nothing" else ""
+			local extra = if count > 1 and not passive.isOwn then ". More copies add nothing" else ""
 			table.insert(lines, `{passive.name}: {passive.text}{extra}`)
 		end
 	end

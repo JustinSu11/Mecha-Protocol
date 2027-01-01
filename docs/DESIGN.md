@@ -1716,10 +1716,11 @@ Some parts have a passive: a small effect that works on its own. For example, a 
 - **A passive has to make sense for its part.** Armor protects, movement parts help the mech move, and weapons change how they hit.
 - **A part has one passive at most,** and most parts have none.
 - A passive works only while a part that has it is still attached.
+- **A passive that only changes its own gun is on each copy of that gun,** together with its weakness, such as Direct hit and Splinters below. It gives the other guns nothing (Claude's choice).
 - The builder and the store show what each passive does, and the builder says when a second copy adds nothing.
 - The server decides when a passive triggers.
 
-Built so far: Cloak, Brace, Anchor, Grip, Overpressure, Second wind, Spring, Dig in, Crush, Balance, Crumple zone, Ramjet, Spin-up, Shred, Overclock and Follow-through. That is all of them. Ramjet counts while a mech moves faster than its own movement parts can carry it, because the server doesn't trust a client about its thrusters. Dig in counts the time since the mech last moved faster than 3 studs a second, and being pushed counts as moving. Overpressure counts the time since the mech fired any weapon, and only one shot gets the bonus, from a gun that has the passive. Second wind only brings a shield back if a part with it is still attached. Only one style of a type has its passive, as the roster below says.
+Built so far: Cloak, Brace, Anchor, Grip, Overpressure, Second wind, Spring, Dig in, Crush, Balance, Crumple zone, Ramjet, Spin-up, Shred, Overclock, Follow-through, Direct hit and Splinters. That is all of them. Ramjet counts while a mech moves faster than its own movement parts can carry it, because the server doesn't trust a client about its thrusters. Dig in counts the time since the mech last moved faster than 3 studs a second, and being pushed counts as moving. Overpressure counts the time since the mech fired any weapon, and only one shot gets the bonus, from a gun that has the passive. Second wind only brings a shield back if a part with it is still attached. Only one style of a type has its passive, as the roster below says.
 
 ### The part roster
 
@@ -1732,7 +1733,7 @@ Justin's words, 2026-12-18: "there should be different ones, like there are a bu
 - **No style is simply better.** Whatever it gains, it pays for with something else. Parts of one type and grade have the same Power whatever their style. The plain style is the middle.
 - **Every style comes in three grades:** one from grade 1 to 4, one from 5 to 8 and one from 9 to 12. So every style can be earned by playing, and none needs Robux. Every Junk-Grade part is the plain one a new player starts with or buys first.
 - **Later updates fill the gaps,** such as a racing wheel in a grade that has none.
-- **The table lists the first design of each part.** The [other designs](#several-designs-in-each-grade) have the same style and stats, and `src/shared/Designs.luau` lists them.
+- **The table lists the first design of each part.** The [other designs](#several-designs-in-each-grade) have the same style and stats, apart from the passives of launchers, and `src/shared/Designs.luau` lists them.
 - **Styles of one type have the same size and fit in the same place,** so swapping one never breaks a build. Weight and speed can differ.
 - **You can see the style from across the arena.** The shape shows it, not only the stats. The three parts of one style share that idea, each in the look of its own grade.
 - **The builder, the store and the inventory show the style,** what it gains and what it costs.
@@ -2012,7 +2013,16 @@ Justin asked for this on 2026-12-22: "Design the parts with their vfx so I can s
 Justin asked for more designs on 2026-12-22 and chose several for each rarity over finishing other types first. So mechs vary more, and two players with parts of the same rarity can own different-looking ones. It costs that any single design drops less often. The rest of this list is Claude's choice.
 
 - **The goal is three designs** for each type in each grade. The first is the part the game has now, such as Groundbreaker. The others come one by one, as their models are finished.
-- **Only the look differs.** All designs of a part share the grade, style, stats, Power and price, so nobody has to pay or grind for a stronger one. Each has its own name, model and theme, and is as different from the others as the parts of two grades are. The part's text says which others have the same stats.
+- **Only the look differs, except for launchers.** All designs of a part share the grade, style, stats, Power and price, so nobody has to pay or grind for a stronger one. Each has its own name, model and theme, and is as different from the others as the parts of two grades are. The part's text says which others have the same stats.
+- **Launchers each fire in their own way.** Justin's words, 2026-12-28: "parts that share the same stats and only differ by look such as the calamity tier launchers should have a passive effect that differentiates them and the stats should be adjusted accordingly". He has not seen these two or their numbers yet: both are Claude's choice, from a simulation of one mech against one on flat ground, and not played. Launchers go first, and the other types follow if he likes it. The same in every grade:
+
+  | Design | In Calamity | Passive | Gains | Pays with |
+  | --- | --- | --- | --- | --- |
+  | First | Singularity Seed | None | Nothing | Nothing |
+  | Second | Green Jaws | Direct hit | 40% more damage to the mech it lands on | Reloads 40% slower, and its burst is a third as wide |
+  | Third | Splinter Sun | Splinters | A hit also damages the 3 nearest parts within 30 studs, for 8% of its damage each | The hit itself is 10% weaker |
+
+  References: the Jet Fuel Homebrew and Cluster Charges overclocks in [Deep Rock Galactic](https://deeprockgalactic.wiki.gg/wiki/Template:Overclock_table_gunner), and the [Direct Hit](https://wiki.teamfortress.com/wiki/Direct_Hit) in Team Fortress 2.
 - **From grade 7 up, each design belongs to a [named set](references/effects/sets.md)** and has its effect. The designs of one part are in different sets, so a set has at most one of each type. With three designs of everything, a set has about 20 types, enough for a whole mech in one effect. The part's text names its set, and the builder's search finds parts by it.
 - **Crates:** the chance of each grade doesn't change, and neither does the chance of a type, such as a cannon. The designs of a type share its chance evenly. The odds page lists each design with its own chance.
 - **Other ways to get one:** the shop sells each design, with its own card, for the same Scrap. The player picks the design when fusing, and parts of any design can go in. The Black Market can offer any design, but never two of one part on one day. Achievements and the season pass give the first design. In grades 7 to 10 each design needs a Robux product of its own, and says COMING SOON until it has one.

@@ -17,7 +17,7 @@ local function each(part: Parts.Part, mends: boolean): number?
 	if not gun or (gun.mend == true) ~= mends then
 		return nil
 	end
-	return gun.damage * (gun.pellets or 1) / (gun.cooldown + (gun.charge or 0))
+	return Parts.shotDamage(gun) / (gun.cooldown + (gun.charge or 0))
 end
 
 type Stat = { name: string, read: (Parts.Part) -> number?, lessIsBetter: boolean? }
