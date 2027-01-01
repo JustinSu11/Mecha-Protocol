@@ -65,6 +65,9 @@ export type Gun = {
 	pierce: number?,
 	-- Into how many more parts, joined to the one it broke, the damage goes on that is left after a hit. Lost without it.
 	carries: number?,
+	-- From the passive of a second or third design, see `Designs.twists`.
+	direct: number?,
+	splinters: Designs.Splinters?,
 }
 -- What a part does when its pilot presses the ability key. `wait` is the seconds until it works again, and `far` how
 -- many studs it reaches: the jump of a blink, or the radius of an EMP. `lasts` is how long an EMP jams weapons. A cloak
@@ -974,6 +977,18 @@ jobs.JunkLongRod = "LongRod"
 jobs.JunkRodElbow = "RodElbow"
 jobs.JunkRodHub = "RodHub"
 
+-- The gun of a second or third design, which has the passive in `twist`. It uses as much energy a second as the first.
+local function twisted(first: Gun, twist: Designs.Twist): Gun
+	local gun = table.clone(first)
+	gun.damage *= twist.damage or 1
+	gun.cooldown *= twist.reload or 1
+	gun.energy *= twist.reload or 1
+	gun.splash = if gun.splash then gun.splash * (twist.burst or 1) else nil
+	gun.direct = twist.direct
+	gun.splinters = twist.splinters
+	return gun
+end
+
 -- All designs of a part by the ID of the first one, and the first one of each. Most parts have only one.
 local designs: { [string]: { string } } = {}
 local first: { [string]: string } = {}
@@ -987,6 +1002,10 @@ for id, more in Designs.list do
 		local again = `{id}{index + 1}`
 		local part = table.clone(base)
 		part.name = design.name
+		local twists = Designs.twists[jobs[id]]
+		if twists and part.gun then
+			part.gun = twisted(part.gun, twists[index])
+		end
 		list[again] = part
 		jobs[again] = jobs[id]
 		first[again] = id
@@ -1026,6 +1045,15 @@ for _, base in Chassis.SHAPES do
 end
 
 Parts.list = list
+
+-- What a whole shot deals to a mech that it lands on, with its passive.
+function Parts.shotDamage(gun: Gun): number
+	local splinters = gun.splinters
+	return gun.damage
+		* (gun.pellets or 1)
+		* (gun.direct or 1)
+		* (1 + if splinters then splinters.count * splinters.share else 0)
+end
 Parts.block = block
 
 -- The same block in another kind, such as HeavyJunkSlope for JunkSlope. Nothing if `id` isn't a body block.

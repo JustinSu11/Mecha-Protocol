@@ -1,5 +1,6 @@
 --!strict
--- Several designs for one part: they are the same part in every way but the look, and crates treat them fairly.
+-- Several designs for one part: they are the same part in every way but the look and the passive of some, and crates treat
+-- them fairly.
 -- docs/DESIGN.md has the rules under "Several designs in each grade". First it checks the designs the game has, then the
 -- rules again with three designs of every part, which is where the game is going.
 local process = require("@lune/process")
@@ -82,7 +83,9 @@ for first, more in Designs.list do
 		assert(Parts.first[id] == first and Parts.jobs[id] == Parts.jobs[first], `{id} lost its type`)
 		local part, original = Parts.list[id], Parts.list[first] :: any
 		for stat, value in part :: any do
-			assert(stat == "name" or original[stat] == value, `{id} has another {stat} than {first}`)
+			-- Launchers fire in their own way, which tests/launcherPassives.luau checks.
+			local isOwn = stat == "name" or stat == "gun" and Parts.jobs[id] == "Launcher"
+			assert(isOwn or original[stat] == value, `{id} has another {stat} than {first}`)
 		end
 		for stat in original do
 			assert((part :: any)[stat] ~= nil, `{id} has no {stat}`)

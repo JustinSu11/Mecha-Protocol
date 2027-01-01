@@ -104,12 +104,9 @@ function BuildSummary.of(
 		local gun = part.gun
 		if gun and not gun.mend then
 			local crowd = Reload.crowd(guns[Parts.jobs[placed.id]] or 1, gun)
-			firepower += gun.damage * (gun.pellets or 1) / (Reload.time(
-				gun.cooldown,
-				Reload.charge(gun),
-				1 / crowd,
-				overclocked
-			) + Reload.charge(gun))
+			firepower += Parts.shotDamage(gun) / (Reload.time(gun.cooldown, Reload.charge(gun), 1 / crowd, overclocked) + Reload.charge(
+				gun
+			))
 		end
 		if part.cut then
 			firepower += part.cut / Saw.every(blades)

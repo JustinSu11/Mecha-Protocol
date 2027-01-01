@@ -1,6 +1,7 @@
 --!strict
 -- The second and further designs of a part. All designs of a part have the same type, grade, style and stats: only the
--- name, the model and the set differ. Justin asked on 2026-12-22 for several designs in each grade.
+-- name, the model and the set differ, and in the types under `Designs.twists` also how they fire. Justin asked on
+-- 2026-12-22 for several designs in each grade.
 --
 -- How to add one, in the pull request that brings its mesh IDs:
 -- 1. Take the ID of the first design, such as ColossusCannon, and add 2 or 3: ColossusCannon2. That is the name of its
@@ -12,6 +13,31 @@
 local Designs = {}
 
 export type Design = { name: string, set: string? }
+
+-- Small hits on up to `count` more parts of a mech that a burst damages, within `reach` studs of where it landed. Each
+-- deals this share of what the burst dealt.
+export type Splinters = { count: number, share: number, reach: number }
+
+-- A passive, and what it changes about the gun of the first design. `reload`, `damage` and `burst` are how many times as
+-- much as the first design's, so they follow when those numbers change. `direct` is how many times its damage a shot
+-- deals to the mech it lands on.
+export type Twist = {
+	passive: string,
+	reload: number?,
+	damage: number?,
+	burst: number?,
+	direct: number?,
+	splinters: Splinters?,
+}
+
+-- What the second and the third design do differently, in every grade. Justin asked on 2026-12-28 for a passive on parts
+-- that only differed by look. These two and their numbers are Claude's choice, from a simulation.
+Designs.twists = {
+	Launcher = {
+		{ passive = "Direct hit", direct = 1.4, reload = 1.4, burst = 1 / 3 },
+		{ passive = "Splinters", damage = 0.9, splinters = { count = 3, share = 0.08, reach = 30 } },
+	},
+} :: { [string]: { Twist } }
 
 -- For example: ColossusCannon = { { name = "Second Cannon", set = "Titan" }, { name = "Third Cannon", set = "Glacier" } },
 Designs.list = {

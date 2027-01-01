@@ -4,11 +4,17 @@ local Parts = require("../src/shared/Parts")
 local Passives = require("../src/shared/Passives")
 local Styles = require("../src/shared/Styles")
 
--- Each passive belongs to one style, so it is on three parts of one type, and it exists if a style names it.
+-- Each passive belongs to one style, so it is on three parts of one type, and it exists if a style names it. Launchers
+-- get theirs from their second and third design instead.
+local DESIGNS = { [2] = "Direct hit", [3] = "Splinters" }
 local found: { [string]: { string } } = {}
 for id, part in Parts.list do
 	local passive = Passives.of(id)
-	assert((passive and passive.name) == Styles.of(Parts.jobs[id], part.grade).passive, `{id} has the wrong passive`)
+	local number = tonumber(string.match(id, "%d$")) or 1
+	local wanted = if Parts.jobs[id] == "Launcher"
+		then DESIGNS[number]
+		else Styles.of(Parts.jobs[id], part.grade).passive
+	assert((passive and passive.name) == wanted, `{id} has the wrong passive`)
 	if passive and Parts.first[id] == id then
 		found[passive.name] = found[passive.name] or {}
 		-- The two shapes of spider leg have the same stats, so their passives are the same too.
@@ -18,6 +24,9 @@ for id, part in Parts.list do
 	end
 end
 for _, passive in Passives.list do
+	if passive.isOwn then
+		continue
+	end
 	local on = found[passive.name]
 	assert(on and #on == 3 and on[1] == on[2] and on[2] == on[3], `{passive.name} is on the wrong parts`)
 end
