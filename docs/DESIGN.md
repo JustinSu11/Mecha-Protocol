@@ -424,7 +424,7 @@ The older design is the [shop in Robocraft's look](https://claude.ai/artifact/WS
 | Piece | Look |
 | --- | --- |
 | Windows | Dark grey panels, 88% solid, with thin lighter lines and almost square corners. The name is white, over a thin grey line |
-| Buying | A thick, glossy green plate with the price as its biggest text. It grows under the pointer and drops onto its edge when pressed. Its words are white with a black stroke since 2027-01-01. Without enough Scrap it is grey with a red price. The Shop button in the hangar and the tags of a deal, such as "-30%", are the same green, and nothing else is |
+| Buying | A thick, glossy green plate with the price as its biggest text. It grows under the pointer and drops onto its edge when pressed. Its words are white with a black stroke since 2027-01-01. On cards, a price in Scrap has gold digits and one in Robux white ones, so the two don't look alike (Claude's choice). Without enough Scrap it is grey with a red price. The Shop button in the hangar and the tags of a deal, such as "-30%", are the same green, and nothing else is |
 | Offers, such as crates for Robux | The whole card is the button: a big picture of what you get, a name, and the price on a green foot. A green star says what a bundle really saves, and the one that saves most says BEST. Justin approved [both](screens/shop-robocraft/buy-buttons.jpg) on 2026-12-21. Since 2026-12-24 the card is a straight one like all the others. The sun rays came back on 2027-01-01 with the look Justin picked |
 | The main action that costs nothing | White with dark text, such as Save, Fuse, Claim and Collect |
 | Leaving, danger and what you can't afford | Red. A price you can't pay also gets a lock, and a check in the builder a ✓ or a ✕, for who can't tell the colors apart (Claude's choice) |
@@ -465,7 +465,7 @@ The older design is the [shop in Robocraft's look](https://claude.ai/artifact/WS
 | One thing stands out (isolation effect) | Featured's big offer is filled with its part's grade color. On a phone on its side it is as high as the screen has room for, so Buy shows without scrolling |
 | Anchoring and scarcity | Crossed-out old prices, sale and best-value tags, timers, once-only tags |
 | Something new is marked | A red dot on a tab that has new items, and a NEW tag on the item |
-| Feedback | Every purchase ends on a reveal of what you got: parts rise on lit hexagon pads with the hangar behind them, as in Robocraft. The player's own pilot is out of sight meanwhile, because a dark part was hard to see in front of it (Claude's choice). A crate shows its three best parts and lists the rest. The best part stands in front and is the biggest, and between parts of the same grade that is the crate's main part (Claude's choice). After opening several crates at once, the button to go on says how many it opens. Before that, every Robux purchase is thanked for: the pad in the player's dock bursts with light, sized to a part's grade. A purchase without a grade gets the smallest show, in gold. In the builder, in a match and for a new clan only a few words appear at the top (Claude's choice) |
+| Feedback | Every purchase ends on a reveal of what you got: parts rise on lit hexagon pads with the hangar behind them, as in Robocraft. The player's own pilot is out of sight meanwhile, because a dark part was hard to see in front of it (Claude's choice). A crate shows its three best parts and lists the rest. The best part stands in front and is the biggest, and between parts of the same grade that is the crate's main part (Claude's choice). After opening several crates at once, the button to go on says how many it opens. Before that, every Robux purchase is thanked for: the pad in the player's dock bursts with light, sized to a part's grade. A purchase without a grade gets the smallest show, in gold. In the builder, in a match and for a new clan only a few words appear at the top (Claude's choice). A second line says where the new thing is or when it starts, such as "Use it in the builder: Paint" (Claude's choice, 2027-01-01) |
 
 Justin approved the filled offer and the filter row on 2026-12-21, and asked for a way to show every part. Claude's choices, not Justin's: that the grades take turns there, and which offers sit on Featured. A tag such as "-30%" is a diagonal ribbon in the corner, as in the design. On a card too narrow for both, such as a crate's three offers, it starts below the name instead of covering it (Claude's choice, after Danny's agent found it on a Galaxy A06 on 2026-12-26).
 
@@ -2348,11 +2348,17 @@ Justin asked on 2026-12-21 for crates that feel cheap to buy but add up, and lef
 
 - **Cards:** every part, deal and crate is a card with a 3D view of it, its name in its grade color, one quieter line and a price strip in brass. Two cards fit side by side on an upright phone and five on a desktop.
 - **A part's page:** a card opens a page with the part turning slowly in a big 3D view, what it does, and a bar for each of its numbers. A bar is measured against the best part in the game for that number, so a longer bar is always better.
-- **BUY and SELL always stay in sight** on the page of a part, and BUY on the page of a mech look. Where a phone or a TV has too little room, the text above them scrolls ([TV, phone on its side, upright phone](screens/shop-robocraft/page-buttons.jpg)). A buy button that stayed at the bottom of a phone's screen [sold 25% more in one test](https://conversion-rate-experts.com/sticky-cta-win-report/). A crate's page is the exception: it shows all its odds before it sells (Claude's choices).
-- **Deals:** a Black Market card has a yellow tag with the discount and the old price struck through. A bought one says SOLD.
-- **Crates:** a crate's card shows the grade it gives most often, marked "Usually", and how many the player has to open. Justin chose this on 2026-12-21: the best grade made the Doomsday, Contraband and Kingpin Crates all look Calamity. A card says what the crate costs, with both prices when it sells for Scrap and for Robux, as in the [approved picture](screens/shop-robocraft/crates.jpg). Its page has the crate in 3D, the kind of part to ask for, the buttons to open it, the chance of each grade as bars, then the exact chance of every part, and the button to buy it after all of those. The Kingpin Crate's page also has the chase: the marked part with a button to choose it, a bar for the counter and the climb rule in numbers. The button opens every part that can be marked as cards, by kind.
+- **BUY and SELL always stay in sight** on the page of a part, and BUY on the page of a mech look. Where a phone or a TV has too little room, the text above them scrolls ([TV, phone on its side, upright phone](screens/shop-robocraft/page-buttons.jpg)). A buy button that stayed at the bottom of a phone's screen [sold 25% more in one test](https://conversion-rate-experts.com/sticky-cta-win-report/). Since 2027-01-01 OPEN and BUY stay in sight on a crate's page too. Until then BUY stood below the chance of every part, 9 to 23 phone screens down. Its list starts with the chance of each grade, and a line next to BUY says that the exact chance of every part is further down on the same page. Roblox asks for [every outcome and its odds before the purchase](https://create.roblox.com/docs/production/monetization/paid-random-items), and even allows them behind a button that says "Details" (Claude's choices).
+- **Nobody has to guess what stops them** (Claude's choices, 2027-01-01, after Justin sent [a video about it](https://www.tiktok.com/@oddblockstudios/video/7723672805702683917)). None of it is a pop-up:
+  - With too little Scrap, the page says how much is missing before any press.
+  - A purchase that didn't go through says so next to its button. Closing Roblox's own window says nothing.
+  - Legs, wheels and wings are sold one by one. Their page says so, because TRY IT shows a full set.
+  - BACK from a part's page returns to the same place in the list.
+  - A card with words instead of a price, such as COMING SOON, sells nothing.
+- **Deals:** a Black Market card has a yellow tag with the discount and the old price struck through. One the player bought says BOUGHT. The old price is smaller and dimmer than the new one, so nobody takes it for the price (Claude's choice, 2027-01-01).
+- **Crates:** a crate's card shows the grade it gives most often, marked "Usually", and how many the player has to open. Justin chose this on 2026-12-21: the best grade made the Doomsday, Contraband and Kingpin Crates all look Calamity. A card says what the crate costs, with both prices when it sells for Scrap and for Robux, as in the [approved picture](screens/shop-robocraft/crates.jpg). Its page has the crate in 3D, the chance of each grade as bars, the bundles for Robux, the kind of part to ask for, then the exact chance of every part. Who has one to open gets the kind first. The buttons to open it and to buy one stay below the list. The Kingpin Crate's page also has the chase: the marked part with a button to choose it, a bar for the counter and the climb rule in numbers. The button opens every part that can be marked as cards, by kind.
 - **Parts of grade 5 and up:** the Parts tab lists them like the others. Grades 5 to 10 show their price in Robux, or COMING SOON without a product. Grades 11 and 12 say ONLY FROM CRATES. Each part has a product of its own, so a purchase always says which part it was for.
-- **Placeholders:** the five Robux deals of the Black Market are locked cards that say COMING SOON until their products exist, and so are the two Robux crates. After that a crate's page sells it in up to three sizes, below all the odds, at the price Roblox reports. The Robux crates don't show for players where paid random items are restricted. A part or crate without a model yet shows as a plain block.
+- **Placeholders:** the five Robux deals of the Black Market are locked cards that say COMING SOON until their products exist, and so are the two Robux crates. After that a crate's page sells it in up to three sizes, right below the chance of each grade, at the price Roblox reports. A price that is still on its way says LOADING PRICE, and one that failed is asked for again after 3 seconds, then less often (Claude's choices, 2027-01-01). The Robux crates don't show for players where paid random items are restricted. A part or crate without a model yet shows as a plain block.
 - **Comparing:** under the bars, the page compares the part with the same kind of part on the mech in the player's dock, such as railgun with railgun, under "Better" and "Worse", as in the [approved picture](screens/shop-robocraft/part-page.jpg). Guns compare by damage a second, more Power and more weight count as worse, and a mech without that kind of part shows nothing (Claude's choices).
 
 - The button shows in the hangar and the practice arenas. It is hidden during a match, from the moment the hangar door shuts.
@@ -2476,7 +2482,7 @@ Justin approved on 2026-12-21 boosts that one player buys for everyone in the se
 - **It doubles only the match reward:** the Scrap and XP a fight pays. That never helps in the fight itself, so a boost can't buy a win (pillar 3).
 - Everyone in the server sees who bought it, and the time left.
 - It ends with the server. It is never a gift, since everyone already gets it.
-- Both are in the shop's Extras tab.
+- Both are in the shop's Extras tab. Where paid random items are restricted, the one for XP isn't for sale while no season runs, because it would give that player nothing (Claude's choice, 2027-01-01).
 
 ### Season pass
 
@@ -2842,10 +2848,10 @@ Players can turn these down or up. The server keeps them in the save, so they fo
 
 **Justin, 2026-12-20: "we need extensive funnel tracking so we know where we are lacking to improve this game and future games."** The game reports each step a player takes to Roblox's own analytics, so the Creator Hub shows where players stop. Research behind it: [Roblox player funnels](https://claude.ai/artifact/PZoG8ut4mrDsxTN1qiVFCc). Which steps, events and names are tracked is Claude's choice.
 
-Roblox only takes these events from the server and in a published game, so nothing shows from Studio. Set the Workspace attribute `PrintTracking` to true in Studio to see every event in the output instead. Roblox allows 10 funnels, 100 custom events, 5 currencies and 20 kinds of transaction per game. This plan uses 8, 32, 3 and 8, leaving room. Two more [limits](https://create.roblox.com/docs/production/analytics/event-types#event-tracking-limitations) (read on 2026-12-22) decide how events are made:
+Roblox only takes these events from the server and in a published game, so nothing shows from Studio. Set the Workspace attribute `PrintTracking` to true in Studio to see every event in the output instead. Roblox allows 10 funnels, 100 custom events, 5 currencies and 20 kinds of transaction per game. This plan uses 9, 34, 3 and 8, leaving room. Two more [limits](https://create.roblox.com/docs/production/analytics/event-types#event-tracking-limitations) (read on 2026-12-22) decide how events are made:
 
-- **Combinations:** Roblox shows 8,000 different combinations of an event's three fields and calls the rest "Other". Ours can reach about 4,200. `tests/tracking.luau` adds them up, so a new event with many details fails there.
-- **Events a minute:** Roblox takes 120 and 20 more for each player online. So what a player can press again and again counts once a match, and screens at most 20 times a minute.
+- **Combinations:** Roblox shows 8,000 different combinations of an event's three fields and calls the rest "Other". Ours can reach about 6,300, counting the funnels' details as if they shared the limit (Claude's choice, to be safe). `tests/tracking.luau` adds them up, so a new event with many details fails there.
+- **Events a minute:** Roblox takes 120 and 20 more for each player online. So what a player can press again and again counts once a match, or once a shop visit. A device may report 10 things a second and 60 a minute. Of those, 20 screens go out as `ScreenOpened` and on the player's path, and 10 closings of the shop count, each of which lets a new visit begin.
 
 **For future games:** `src/server/Tracking.luau` knows nothing about this game. A new game copies it with `src/shared/TrackingPlan.luau`, writes its own plan, and calls it from its own code. `src/server/Funnels.luau` is this game's part.
 
@@ -2857,7 +2863,8 @@ A funnel is a row of steps in order. Roblox counts how many players reach each s
 |---|---|---|
 | Onboarding | once, new players only | Joined, In mech, Reached practice arena, Hit the target, Destroyed the target, Opened the Rustbox, Ready in an airlock, First match launched, First match finished, Reached level 2 |
 | Match | each match | In an airlock, Launched, Finished, Dealt damage, Destroyed a mech |
-| Shop | each time a shop tab opens | Opened the shop, Asked to buy, Bought |
+| Shop | each tab opened in a shop visit | Opened the shop, Looked at an item, Asked to buy, Bought |
+| ShopItem | each kind of item looked at in a shop visit | Looked at it, Pressed buy, Bought it |
 | RobuxPurchase | each purchase window | Purchase window opened, Paid |
 | Builder | each time the builder opens | Opened the builder, Saved a build, Took it into a match |
 | Daily | each day | Played today, First match today, First contract done, All contracts done |
@@ -2866,10 +2873,24 @@ A funnel is a row of steps in order. Roblox counts how many players reach each s
 
 - A new player is one with no XP, so someone who leaves before their first match still counts as new when they come back. Players who skip the first fight still reach the match steps.
 - Roblox counts the steps before the one a player reached as done too. So a player who walks past the first fight looks as if they finished it. The event `NewcomerStep` holds only the steps they really did.
-- The Shop funnel starts on every screen that sells something: Featured, Parts, Crates, Black Market, Extras and Season.
+- The Shop funnel starts on every screen that sells something: Featured, Parts, Crates, Black Market, Extras and Season. How the shop is counted is under [The shop](#the-shop).
 - In Solo, two friends played a match together when both went up in the same one, because every squad there is one pilot.
 - "First match today" counts matches with damage dealt, like the [match rewards](#match-rewards).
-- The Shop funnel's first step names the tab, so each tab's sales can be compared.
+- The Shop funnel's first step names the tab, so each tab's sales can be compared. ShopItem's first step names the kind of item. Roblox [only splits a funnel by what its first step carried](https://create.roblox.com/docs/reference/engine/classes/AnalyticsService) (read on 2027-01-01), which is why there are two funnels.
+- Roblox counts skipped steps as done, keeps one of each step for a session, and [follows only a player's 10 latest sessions of a funnel](https://create.roblox.com/docs/production/analytics/funnel-events), so a visit that goes through more than 10 kinds of item can count one of them twice.
+- The game isn't public yet, so adding or moving a step costs nothing now. Later, the chart has to be read [from the day of the change](https://create.roblox.com/docs/production/analytics/funnel-events), and the pages don't say what happens to older numbers.
+
+### The shop
+
+**Claude's choices,** to show where players back out of buying.
+
+- **A visit** lasts from opening the shop until closing it, changing tabs included. The shop stepping aside for a crate's film doesn't end it.
+- **An item** is a part's or crate's page, or a mech look's. It is counted by kind and grade, such as "Weapon grade 8", by the crate's name, or as "Look", never by part: there are about 600. The other products (packs, palettes, the season pass and so on) have no page, so pressing their card counts as looking and pressing at once.
+- **`ShopFrom`** says what opened the visit: Shop button, Saved part card, Starter card, Level card, Mech list, Builder, Try it, or Other.
+- **`ShopEnd`** goes out once a visit: the furthest it got and the tab where it got there, such as "Crates: Window closed". From least to most: Tab only, Looked, Too little Scrap, Refused (the server said no, such as sold out), Pressed buy (Roblox's window opened and nothing more was heard), Window closed (closed or failed with nothing bought), Bought.
+- A Robux purchase counts for a visit only if this server opened its window from that visit. One that arrives on another server, or long after, only counts in `RobuxSpent`.
+- Roblox's window closing is heard from `PromptProductPurchaseFinished`, which [a cheater could fake](https://create.roblox.com/docs/scripting/security/client-server-boundary), so it only counts. Purchases are only granted from `ProcessReceipt`.
+- Buying outside the shop (the builder's missing parts, the clan window) is in RobuxPurchase and not in the shop's funnels.
 
 ### Economy
 
@@ -2906,7 +2927,7 @@ Roblox publishes [the eight signals](https://create.roblox.com/docs/discovery#ke
   - **Daily rewards:** finishing the day's match rewards, and each time played reward.
   - **First steps:** each of the six starter jobs, when a player finishes it.
   - **Friends:** each match with a friend, friends who joined, squad signs, squad invites and teaming up, clans founded, clan invites, joining and leaving a clan, and gifts sent.
-  - **Shop:** each screen opened, crates opened, Robux spent, and whether the player's country allows paid crates.
+  - **Shop:** each screen opened, what opened each shop visit and how far it got, crates opened, Robux spent, and whether the player's country allows paid crates.
   - **[Match servers](#matches-on-their-own-servers):** each move to a match's server or back to a hangar server that was sent, arrived or failed (`ServerMove`), and the seconds from leaving for a match until the lift is up in the arena (`SecondsToArena`).
 - **Levels:** each account level reached.
 - **The player's path:** where each player goes next (hangar, a screen, the builder, a practice arena, an airlock, a match, leaving the game). Coming back to their dock after a match or a death counts as the hangar. Roblox draws it as a flow chart.

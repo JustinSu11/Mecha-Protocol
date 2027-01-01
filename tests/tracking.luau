@@ -42,11 +42,38 @@ check(events <= 100, `Roblox allows 100 custom events, and the plan has {events}
 -- three places and the details, which is 533 details for all events together.
 local details = 0
 for name, most in TrackingPlan.mostDetails do
-	check(TrackingPlan.events[name] ~= nil, `The plan counts details of {name}, which isn't an event`)
+	check(
+		TrackingPlan.events[name] ~= nil or TrackingPlan.funnels[name] ~= nil,
+		`The plan counts details of {name}, which is no event or funnel`
+	)
 	details += most
 end
 check(details * 5 * 3 <= 8000, `{details} details make {details * 15} combinations, and Roblox takes 8,000`)
 check(TrackingPlan.mostDetails.ScreenOpened >= #TrackingPlan.screens, "There are more screens than the plan counts")
+-- The shop's details: every kind and grade a part can be, every crate, "Look", and the products with no page.
+local labels: { [string]: boolean } = { Look = true }
+local Parts = require("../src/shared/Parts")
+for _, part in Parts.list do
+	labels[`{part.kind} grade {part.grade}`] = true
+end
+local Crates = require("../src/shared/Crates")
+for id in Crates.list do
+	labels[id] = true
+end
+local Products = require("../src/shared/Products")
+for _, product in Products.list do
+	if product.kind ~= "Part" and product.kind ~= "Crate" and product.kind ~= "Look" then
+		labels[product.kind] = true
+	end
+end
+local items = 0
+for _ in labels do
+	items += 1
+end
+check(TrackingPlan.mostDetails.ShopItem >= items, `There are {items} kinds of item, more than the plan counts`)
+check(TrackingPlan.mostDetails.Shop >= 6, "The shop has six tabs")
+check(TrackingPlan.mostDetails.ShopEnd >= 6 * #TrackingPlan.shopStages, "A visit can end at any stage on any tab")
+check(TrackingPlan.mostDetails.ShopFrom >= #TrackingPlan.shopSources, "There are more ways in than the plan counts")
 -- The last place is a screen, or one of the six places on the map and Loading. Each has three lengths.
 check(TrackingPlan.mostDetails.LeftFrom >= (#TrackingPlan.screens + 6) * 3, "There are more places to leave from")
 check(#TrackingPlan.currencies <= 5, "Roblox allows 5 currencies")
@@ -187,6 +214,9 @@ for _, path in files do
 		check(table.find(TrackingPlan.screens, screen) ~= nil, `{path} reports the screen "{screen}"`)
 		screensSent += 1
 	end
+	for source in string.gmatch(code, 'Track%.from%("([^"]+)"%)') do
+		check(table.find(TrackingPlan.shopSources, source) ~= nil, `{path} says "{source}" opens the shop`)
+	end
 	-- Every hangar window reports its own name when it opens.
 	for screen in string.gmatch(code, 'HangarMenu%.create%("([^"]+)"') do
 		check(table.find(TrackingPlan.screens, screen) ~= nil, `The window "{screen}" in {path} isn't a tracked screen`)
@@ -202,6 +232,18 @@ check(
 	stepsSent >= 20 and eventsSent >= 10 and screensSent >= 2,
 	"The scan found too few calls, so it is reading the code wrong"
 )
+
+-- Every way into the shop says so, or its visits count as "Other".
+local opened = ""
+for _, path in files do
+	opened ..= fs.readFile(path)
+end
+for _, source in TrackingPlan.shopSources do
+	check(
+		source == "Other" or string.find(opened, `Track.from("{source}")`, 1, true) ~= nil,
+		`Nothing says "{source}" opened the shop`
+	)
+end
 
 -- Every step of every funnel is sent somewhere.
 local everything = ""

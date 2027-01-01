@@ -680,6 +680,18 @@ function ClanScreen.start()
 		box.Parent = panel
 	end
 
+	-- The price on the button that starts a clan, or why there is none yet.
+	local function clanPrice(): (number?, string)
+		local offer = Products.offers("Clan", "")[1]
+		local price = offer and RobuxPrices.get(offer.product)
+		if price then
+			return price, `Start clan  {ROBUX} {UiText.number(price)}`
+		end
+		local why = RobuxPrices.without(offer and offer.product)
+		return nil, string.sub(why, 1, 1) .. string.lower(string.sub(why, 2))
+	end
+	local drawnPrice: string? = nil
+
 	local function startPage(): number
 		local _, top = strip("Start a clan")
 		local pad = pick(18, 10)
@@ -730,8 +742,8 @@ function ClanScreen.start()
 		y += pick(14, 8)
 		local credits = player:GetAttribute("ClanCredits")
 		local isPaid = typeof(credits) == "number" and credits > 0
-		local offer = Products.offers("Clan", "")[1]
-		local price = offer and RobuxPrices.get(offer.product)
+		local price, priceWords = clanPrice()
+		drawnPrice = priceWords
 		local button = ShopUi.button(panel, "")
 		button.Position = UDim2.fromOffset(pad, y)
 		button.Size = UDim2.new(1, -2 * pad, 0, ShopUi.tall(pick(56, 42)))
@@ -744,10 +756,10 @@ function ClanScreen.start()
 			button.Text = "Start clan"
 			ShopUi.tint(button, "Main")
 		elseif price then
-			button.Text = `Start clan  {ROBUX} {UiText.number(price)}`
+			button.Text = priceWords
 			ShopUi.tintBuy(button)
 		else
-			button.Text = "Coming soon"
+			button.Text = priceWords
 			ShopUi.tint(button, "Off")
 		end
 		button.Activated:Connect(function()
@@ -1263,7 +1275,9 @@ function ClanScreen.start()
 			local isNoted, isWaiting = os.clock() < noteUntil, sure ~= "" and os.clock() < sureUntil
 			local invites, others = #ClanLink.invites(), #Players:GetPlayers()
 			local isTyping = UserInputService:GetFocusedTextBox() ~= nil
-			local hasChanged = isNoted ~= wasNoted
+			local _, priceWords = clanPrice()
+			local hasChanged = (drawnPrice ~= nil and priceWords ~= drawnPrice)
+				or isNoted ~= wasNoted
 				or isWaiting ~= wasSure
 				or invites ~= invitesShown
 				or others ~= othersShown

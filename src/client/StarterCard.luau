@@ -5,6 +5,7 @@
 -- one, the parts as dark shapes that light up, as in Brawl Stars' starter pack, and the price comes last. After that a shine crosses the gun, the
 -- other items hop, and the price beats. Only the gun moves all the time.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Players = game:GetService("Players")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local MotionSteps = require(Shared:WaitForChild("MotionSteps"))
 local OfferFit = require(Shared:WaitForChild("OfferFit"))
@@ -46,7 +47,7 @@ local GLINTS = {
 	{ x = 0.32, y = 0.64, size = 0.16 },
 }
 
-type Item = { box: Frame, art: Frame, scale: UIScale }
+type Item = { box: Frame, art: Frame, scale: UIScale, name: TextLabel }
 
 local function layer(parent: Instance, zIndex: number): Frame
 	local frame = Instance.new("Frame")
@@ -93,7 +94,7 @@ local function addBox(row: Frame, order: number, share: number, text: string, co
 	local limit = Instance.new("UITextSizeConstraint")
 	TvScale.limit(limit, Ui.text(NAME_TEXT, NAME_TEXT))
 	limit.Parent = name
-	return { box = box, art = art, scale = OfferMotion.scale(art) }
+	return { box = box, art = art, scale = OfferMotion.scale(art), name = name }
 end
 
 -- Makes an item land: it pops up, and a part starts as a black shape and then gets its colors.
@@ -123,7 +124,7 @@ local function addPart(art: Frame, id: string, isHero: boolean): ViewportFrame
 end
 
 -- The palette's colors as a tilted sheet.
-local function addPalette(art: Frame, pack: Paint.Pack)
+local function addPalette(art: Frame, pack: Paint.Pack): Frame
 	local sheet = Instance.new("Frame")
 	sheet.AnchorPoint = Vector2.new(0.5, 0.5)
 	sheet.Position = UDim2.fromScale(0.5, 0.4)
@@ -146,6 +147,7 @@ local function addPalette(art: Frame, pack: Paint.Pack)
 		swatch.ZIndex = ART_LAYER
 		swatch.Parent = sheet
 	end
+	return sheet
 end
 
 -- Runs the card's animations while the shop shows it.
@@ -247,17 +249,39 @@ function StarterCard.create(panel: ScrollingFrame, order: number, isShown: () ->
 	local gun: ViewportFrame? = nil
 	for at, gives in Purchases.STARTER_PARTS do
 		local wide = if at == 1 then share * WIDE_SHARE else share
-		local text = `{gives.count}x {string.upper(Parts.list[gives.id].name)}`
+		local part = Parts.list[gives.id]
+		-- "Lamp Post" is the gun's name, so a box says that it is one.
+		local kind = if part.kind == "Weapon" then " GUN" elseif gives.count > 1 then "S" else ""
+		local text = `{gives.count} {string.upper(part.name)}{kind}`
 		local color = Ui.gradeColor(Parts.list[gives.id].grade)
 		local view = addPart(add(at, wide, text, color), gives.id, at == 1)
 		gun = gun or view
 	end
 	for _, pack in Paint.packs do
 		if `Palette{pack.id}` == Purchases.STARTER_PALETTE then
-			addPalette(
-				add(boxes - 1, share, `{#pack.colors} {string.upper(pack.name)} COLORS`, Color3.fromHex("#4fb3ff")),
-				pack
+			local text = `{#pack.colors} {string.upper(pack.name)} COLORS`
+			local art = add(boxes - 1, share, text, Color3.fromHex("#4fb3ff"))
+			local label = shown[#shown].name
+			local sheet = addPalette(art, pack)
+			local coins = OfferArt.picture(
+				art,
+				UiImages.scrapReward(Purchases.SCRAP_FOR_DOUBLE),
+				UDim2.fromScale(0.5, 0.4),
+				0.76,
+				Enum.SizeConstraint.RelativeXY
 			)
+			coins.ZIndex = ART_LAYER
+			-- Colors the player already has turn into Scrap, and the box says so.
+			local player = Players.LocalPlayer
+			local function write()
+				local isOwned = player:GetAttribute(Purchases.STARTER_PALETTE) ~= nil
+				label.Text = if isOwned
+					then `{UiText.number(Purchases.SCRAP_FOR_DOUBLE)} SCRAP (colors owned)`
+					else text
+				sheet.Visible, coins.Visible = not isOwned, isOwned
+			end
+			player:GetAttributeChangedSignal(Purchases.STARTER_PALETTE):Connect(write)
+			write()
 		end
 	end
 	local scrap = add(boxes, share, `{UiText.number(Purchases.STARTER_SCRAP)} SCRAP`, Ui.colors.scrap)
@@ -273,7 +297,7 @@ function StarterCard.create(panel: ScrollingFrame, order: number, isShown: () ->
 		PartPreview.aim(gun, OfferMotion.swing(0))
 	end
 
-	card.name.Text = "STARTER PACK: ONCE FOR EACH PILOT"
+	card.name.Text = "STARTER PACK: ONE PER PLAYER"
 	local function fit()
 		local visible = panel.AbsoluteWindowSize.Y / TvScale.now()
 		local width, height = OfferFit.wide({ width = TvScale.size(row).X, height = visible })

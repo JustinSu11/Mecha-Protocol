@@ -127,6 +127,10 @@ local PLATE_SIDE, NAME_TOP, DETAIL_TOP, PRICE_TOP = pick(8, 5), pick(4, 2), pick
 local PRICE_TALL, PRICE_LIP = pick(34, 25), pick(4, 3)
 -- The nut in front of a price, as a share of its letters, how far they are behind it, and the gap after an old price.
 local COIN_SHARE, COIN_GAP, OLD_GAP = 1.14, 5, 6
+-- The red line through an old price: how steep it is, in degrees, and how thick.
+local SLASH_TILT, SLASH_THICK = -20, pick(2, 1)
+-- How much lower than the line beside it the smaller old price starts, so both stand on one line.
+local OLD_DROP = 1
 -- The player's Scrap in a heading: its letters, the nut, and the room at each side. Without the nut it says "SCRAP ",
 -- which is this many times as wide as its letters are tall.
 local SCRAP_TEXT, SCRAP_ICON, SCRAP_SIDE, SCRAP_WORD = pick(17, 14), pick(19, 14), pick(10, 6), 3.11
@@ -1090,11 +1094,12 @@ function ShopUi.item(parent: Instance, order: number): Item
 	plate.Parent = button
 	price.AnchorPoint = Vector2.new(0.5, 0.5)
 	price.ZIndex = 2
-	local was = line(DETAIL_TOP, 15, 15, ShopUi.fonts.number)
+	-- Smaller and dimmer than the price on the button, so it isn't read as the price.
+	local was = line(DETAIL_TOP + OLD_DROP, 14, 13, ShopUi.fonts.number)
 	was.Name = "Was"
 	was.RichText = true
 	was.TextXAlignment = Enum.TextXAlignment.Right
-	was.TextColor3 = ShopUi.colors.bone
+	was.TextColor3 = ShopUi.colors.dim
 	button.Parent = parent
 	return { button = button, stripe = stripe, view = view, tag = corner, name = name, detail = detail, price = price }
 end
@@ -1156,6 +1161,31 @@ function ShopUi.grade(item: Item, grade: number, muted: boolean?)
 	item.name.TextColor3 = if muted then ShopUi.colors.dim else ShopUi.colors.bone
 end
 
+-- Crosses out the number in a label with a red line, or takes the line off again. The letters' own black edge swallows the
+-- thin line of <s>, and an old price without one reads as a second price.
+local function cross(label: TextLabel, price: number?)
+	local slash = label:FindFirstChild("Slash")
+	if not price then
+		if slash then
+			slash:Destroy()
+		end
+		return
+	end
+	local line = if slash and slash:IsA("Frame") then slash else Instance.new("Frame")
+	line.Name = "Slash"
+	line.BackgroundColor3 = ShopUi.colors.bad
+	line.BorderSizePixel = 0
+	line.Rotation = SLASH_TILT
+	local isRight = label.TextXAlignment == Enum.TextXAlignment.Right
+	local side = if isRight then 1 else 0
+	line.AnchorPoint = Vector2.new(side, 0.5)
+	line.Position = UDim2.fromScale(side, 0.5)
+	local wide = TextPx.number(UiText.number(price), label.TextSize / TextPx.LINE)
+	line.Size = UDim2.fromOffset(wide, SLASH_THICK)
+	line.ZIndex = label.ZIndex + 1
+	line.Parent = label
+end
+
 -- Writes a price, such as "14,400 SCRAP", with a nut instead of the word, and one in Robux in white with Roblox's own
 -- icon. A crate can have both, with the Scrap first. `old` is the price it had before a deal. A price the player can't
 -- pay yet turns red and gets a lock, for who can't see the red. Anything that is no price stays as it is written.
@@ -1177,7 +1207,8 @@ function ShopUi.writePrice(label: TextLabel, text: string, canPay: boolean?, old
 		crossed.TextWrapped = false
 		crossed.TextSize = math.floor(label.TextSize * 0.93)
 		crossed.TextColor3 = ShopUi.colors.dim
-		crossed.Text = `<s>{UiText.number(old)}</s>`
+		crossed.Text = UiText.number(old)
+		cross(crossed, old)
 		left = TextPx.number(UiText.number(old), letters * 0.93) + OLD_GAP
 	elseif was then
 		was:Destroy()
@@ -1186,6 +1217,7 @@ function ShopUi.writePrice(label: TextLabel, text: string, canPay: boolean?, old
 	local coin = if icon and icon:IsA("ImageLabel") then icon elseif isScrap then nut(label, size) else nil
 	if coin then
 		coin.Visible = isScrap
+		coin.Size = UDim2.fromOffset(size, size)
 	end
 	local room = label:FindFirstChildOfClass("UIPadding") or Instance.new("UIPadding")
 	room.Parent = label
@@ -1216,11 +1248,13 @@ end
 
 function ShopUi.setPrice(item: Item, text: string, canPay: boolean?, old: number?)
 	local label = item.price
-	label.TextSize = ShopUi.text(18, 13)
 	-- A crate for Scrap or Robux has a button for each, so the one the player can pay stays green.
 	local first, second = string.match(text, "^(.-</font></font>)  (.+)$")
 	local robux = item.button:FindFirstChild("RobuxPlate")
 	local isSplit = first ~= nil and second ~= nil
+	local offer = BuyText.read(text)
+	-- One price has the whole width, so it is bigger than each of two, and than words such as COMING SOON.
+	label.TextSize = ShopUi.text(18, if offer and not isSplit then 15 else 13)
 	if isSplit and not robux then
 		local made = Instance.new("TextLabel")
 		made.Name = "RobuxPlate"
@@ -1243,7 +1277,7 @@ function ShopUi.setPrice(item: Item, text: string, canPay: boolean?, old: number
 		robux.Text = second or ""
 	end
 	ShopUi.writePrice(label, if isSplit then `{string.match(first or "", "[%d,]+ ") or ""}SCRAP` else text, canPay)
-	local isPrice = BuyText.read(text) ~= nil
+	local isPrice = offer ~= nil
 	local plate = item.button:FindFirstChild("PricePlate")
 	local top = plate and plate:FindFirstChild("Top")
 	if plate and plate:IsA("Frame") and top and top:IsA("Frame") then
@@ -1255,7 +1289,8 @@ function ShopUi.setPrice(item: Item, text: string, canPay: boolean?, old: number
 		plate.BackgroundColor3 = if canPay == false then ShopUi.colors.steel else Color3.fromHex(look.lip)
 	end
 	label:SetAttribute(HoverFlip.STAYS, isPrice)
-	if isPrice and canPay ~= false then
+	-- Robux are white on the green. Scrap keeps its gold, so the two look different at a glance.
+	if offer and offer.currency == "Robux" and canPay ~= false then
 		label.TextColor3 = ShopUi.colors.head
 	end
 	-- The price stays in the middle of its button, with the nut beside it.
@@ -1273,7 +1308,8 @@ function ShopUi.setPrice(item: Item, text: string, canPay: boolean?, old: number
 	)
 	local was = item.button:FindFirstChild("Was")
 	if was and was:IsA("TextLabel") then
-		was.Text = if old then `<s>{UiText.number(old)}</s>` else ""
+		was.Text = if old then UiText.number(old) else ""
+		cross(was, old)
 	end
 end
 

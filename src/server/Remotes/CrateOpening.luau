@@ -76,7 +76,10 @@ function CrateOpening.start()
 			return false
 		end
 		local worked = PlayerData.buyCrate(player, id)
-		Funnels.shopping(player, worked)
+		local crate = Crates.list[id]
+		if crate then
+			Funnels.shopping(player, id, worked, crate.price)
+		end
 		return worked
 	end
 end

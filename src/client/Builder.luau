@@ -1164,11 +1164,12 @@ local function open(
 	missing = MissingPanel.new(screen.root, function(id: string, count: number)
 		owned[id] = count
 		refresh()
-	end, function()
+	end, function(crate: string)
 		-- The copied build is the goal, so it waits for the player to come back.
 		Draft.set(build)
 		leave()
-		HangarMenu.open("Crates")
+		Track.from("Builder")
+		HangarMenu.open("Crates", crate)
 	end)
 	table.insert(connections, gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(arrange))
 	-- The bar stays clear of Roblox's own buttons as they come and go.
