@@ -1,9 +1,8 @@
 Third round. Zero = the loading screen is gone. TEN lines come from FirstTen, CAM lines from MechCamera (their time counts from when the camera starts to follow the mech), HEAD lines from a small extra logger in the local copy.
-22:00:42.789Z HEAD loading=true heading=[] SHOP=false INVITE=false
 
 == D (slow phone, old fix), start 1 ==
-
-== D (slow phone, old fix), start 2 ==
+22:00:42.789Z HEAD loading=true heading=[] SHOP=false INVITE=false
+22:00:46.154Z TEN screen gone 3.4 s after the client started
 22:00:46.154Z TEN  0.0 s stage=nil target 0.0% at - in sight away=0 own=9/9 target=0/0
 22:00:46.175Z HEAD loading=false heading=[] SHOP=false INVITE=false
 22:00:46.212Z TEN FIRST in the mech at 0.1 s
@@ -20,11 +19,10 @@ Third round. Zero = the loading screen is gone. TEN lines come from FirstTen, CA
 22:00:48.272Z TEN  2.1 s stage=Aim target 12.7% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
 22:00:48.788Z TEN  2.6 s stage=Aim target 12.7% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
 22:00:49.160Z TEN done
+
+== D (slow phone, old fix), start 2 ==
 22:01:15.997Z HEAD loading=true heading=[] SHOP=false INVITE=false
-
-== D (slow phone, old fix), start 3 ==
-
-== D (slow phone, old fix), start 4 ==
+22:01:17.917Z TEN screen gone 1.9 s after the client started
 22:01:17.917Z TEN  0.0 s stage=nil target 0.0% at - in sight away=0 own=0/0 target=0/0
 22:01:18.650Z HEAD loading=false heading=[] SHOP=false INVITE=false
 22:01:18.673Z TEN  0.8 s stage=nil target 0.0% at - in sight away=0 own=0/0 target=0/0
@@ -40,11 +38,10 @@ Third round. Zero = the loading screen is gone. TEN lines come from FirstTen, CA
 22:01:20.202Z TEN  2.3 s stage=Aim target 12.5% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
 22:01:20.712Z TEN  2.8 s stage=Aim target 12.8% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
 22:01:20.937Z TEN done
+
+== D (slow phone, old fix), start 3 ==
 22:01:41.172Z HEAD loading=true heading=[] SHOP=false INVITE=false
-
-== E (slow phone, new fix), start 1 ==
-
-== E (slow phone, new fix), start 2 ==
+22:01:43.748Z TEN screen gone 2.6 s after the client started
 22:01:43.748Z TEN  0.0 s stage=nil target 0.0% at - in sight away=0 own=9/9 target=0/0
 22:01:43.936Z HEAD loading=false heading=[] SHOP=false INVITE=false
 22:01:44.033Z TEN FIRST in the mech at 0.3 s
@@ -62,11 +59,10 @@ Third round. Zero = the loading screen is gone. TEN lines come from FirstTen, CA
 22:01:45.872Z TEN  2.1 s stage=Aim target 12.7% at 0.55,0.52 in sight away=320 own=9/9 target=9/9
 22:01:46.381Z TEN  2.6 s stage=Aim target 12.8% at 0.55,0.52 in sight away=320 own=9/9 target=9/9
 22:01:46.763Z TEN done
+
+== D (slow phone, old fix), start 4 ==
 22:02:07.099Z HEAD loading=true heading=[] SHOP=false INVITE=false
-
-== E (slow phone, new fix), start 3 ==
-
-== E (slow phone, new fix), start 4 ==
+22:02:09.780Z TEN screen gone 2.7 s after the client started
 22:02:09.780Z TEN  0.0 s stage=nil target 0.0% at - in sight away=0 own=0/0 target=0/0
 22:02:09.815Z HEAD loading=false heading=[] SHOP=false INVITE=false
 22:02:09.862Z TEN FIRST in the mech at 0.1 s
@@ -82,11 +78,10 @@ Third round. Zero = the loading screen is gone. TEN lines come from FirstTen, CA
 22:02:11.842Z TEN  2.1 s stage=Aim target 12.7% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
 22:02:12.348Z TEN  2.6 s stage=Aim target 12.5% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
 22:02:12.785Z TEN done
+
+== E (slow phone, new fix), start 1 ==
 22:02:48.640Z HEAD loading=true heading=[] SHOP=false INVITE=false
-
-== E (slow phone, new fix), start 5 ==
-
-== E (slow phone, new fix), start 6 ==
+22:02:51.148Z TEN screen gone 2.5 s after the client started
 22:02:51.148Z TEN  0.0 s stage=nil target 0.0% at - in sight away=0 own=0/0 target=0/0
 22:02:51.202Z HEAD loading=false heading=[] SHOP=false INVITE=false
 22:02:51.481Z TEN FIRST in the mech at 0.3 s
@@ -102,11 +97,10 @@ Third round. Zero = the loading screen is gone. TEN lines come from FirstTen, CA
 22:02:53.273Z TEN  2.1 s stage=Aim target 12.7% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
 22:02:53.783Z TEN  2.6 s stage=Aim target 12.6% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
 22:02:54.151Z TEN done
+
+== E (slow phone, new fix), start 2 ==
 22:03:15.602Z HEAD loading=true heading=[] SHOP=false INVITE=false
-
-== E (slow phone, new fix), start 7 ==
-
-== E (slow phone, new fix), start 8 ==
+22:03:18.943Z TEN screen gone 3.3 s after the client started
 22:03:18.943Z TEN  0.0 s stage=nil target 0.0% at - in sight away=0 own=0/0 target=0/0
 22:03:18.991Z HEAD loading=false heading=[] SHOP=false INVITE=false
 22:03:19.025Z TEN FIRST in the mech at 0.1 s
@@ -122,11 +116,10 @@ Third round. Zero = the loading screen is gone. TEN lines come from FirstTen, CA
 22:03:21.026Z TEN  2.1 s stage=Aim target 12.9% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
 22:03:21.526Z TEN  2.6 s stage=Aim target 12.9% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
 22:03:21.959Z TEN done
+
+== E (slow phone, new fix), start 3 ==
 22:03:42.589Z HEAD loading=true heading=[] SHOP=false INVITE=false
-
-== F (phone, new fix), start 1 ==
-
-== F (phone, new fix), start 2 ==
+22:03:45.493Z TEN screen gone 2.9 s after the client started
 22:03:45.493Z TEN  0.0 s stage=nil target 0.0% at - in sight away=0 own=9/9 target=0/0
 22:03:45.531Z HEAD loading=false heading=[] SHOP=false INVITE=false
 22:03:45.559Z TEN FIRST in the mech at 0.1 s
@@ -145,11 +138,10 @@ Third round. Zero = the loading screen is gone. TEN lines come from FirstTen, CA
 22:03:47.563Z TEN  2.1 s stage=Aim target 12.7% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
 22:03:48.064Z TEN  2.6 s stage=Aim target 12.6% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
 22:03:48.503Z TEN done
+
+== E (slow phone, new fix), start 4 ==
 22:04:11.468Z HEAD loading=true heading=[] SHOP=false INVITE=false
-
-== F (phone, new fix), start 3 ==
-
-== F (phone, new fix), start 4 ==
+22:04:14.674Z TEN screen gone 3.2 s after the client started
 22:04:14.675Z TEN  0.0 s stage=nil target 0.0% at - in sight away=0 own=9/9 target=0/0
 22:04:14.699Z HEAD loading=false heading=[] SHOP=false INVITE=false
 22:04:14.729Z TEN FIRST in the mech at 0.1 s
@@ -168,11 +160,10 @@ Third round. Zero = the loading screen is gone. TEN lines come from FirstTen, CA
 22:04:16.768Z TEN  2.1 s stage=Aim target 12.7% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
 22:04:17.270Z TEN  2.6 s stage=Aim target 12.9% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
 22:04:17.693Z TEN done
+
+== E (slow phone, new fix), start 5 ==
 22:04:52.670Z HEAD loading=true heading=[] SHOP=false INVITE=false
-
-== F (phone, new fix), start 5 ==
-
-== F (phone, new fix), start 6 ==
+22:04:55.723Z TEN screen gone 3.1 s after the client started
 22:04:55.723Z TEN  0.0 s stage=nil target 0.0% at - in sight away=0 own=0/0 target=0/0
 22:04:55.748Z HEAD loading=false heading=[] SHOP=false INVITE=false
 22:04:55.786Z TEN FIRST in the mech at 0.1 s
@@ -188,11 +179,10 @@ Third round. Zero = the loading screen is gone. TEN lines come from FirstTen, CA
 22:04:57.841Z TEN  2.1 s stage=Aim target 12.9% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
 22:04:58.355Z TEN  2.6 s stage=Aim target 12.7% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
 22:04:58.736Z TEN done
+
+== E (slow phone, new fix), start 6 ==
 22:05:19.528Z HEAD loading=true heading=[] SHOP=false INVITE=false
-
-== G (PC, only clicks) ==
-
-== G (PC, only clicks) ==
+22:05:21.701Z TEN screen gone 2.2 s after the client started
 22:05:21.701Z TEN  0.0 s stage=nil target 0.0% at - in sight away=0 own=9/9 target=0/0
 22:05:22.363Z HEAD loading=false heading=[] SHOP=false INVITE=false
 22:05:22.413Z TEN  0.7 s stage=nil target 0.0% at - in sight away=0 own=9/9 target=0/0
@@ -209,11 +199,10 @@ Third round. Zero = the loading screen is gone. TEN lines come from FirstTen, CA
 22:05:23.969Z TEN  2.3 s stage=Aim target 12.6% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
 22:05:24.475Z TEN  2.8 s stage=Aim target 12.7% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
 22:05:24.704Z TEN done
+
+== E (slow phone, new fix), start 7 ==
 22:05:45.163Z HEAD loading=true heading=[] SHOP=false INVITE=false
-
-== G (PC, only clicks) ==
-
-== G (PC, only clicks) ==
+22:05:47.951Z TEN screen gone 2.8 s after the client started
 22:05:47.951Z TEN  0.0 s stage=nil target 0.0% at - in sight away=0 own=0/0 target=0/0
 22:05:47.985Z HEAD loading=false heading=[] SHOP=false INVITE=false
 22:05:48.034Z TEN FIRST in the mech at 0.1 s
@@ -229,11 +218,10 @@ Third round. Zero = the loading screen is gone. TEN lines come from FirstTen, CA
 22:05:50.035Z TEN  2.1 s stage=Aim target 12.7% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
 22:05:50.540Z TEN  2.6 s stage=Aim target 12.8% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
 22:05:50.956Z TEN done
+
+== E (slow phone, new fix), start 8 ==
 22:06:12.915Z HEAD loading=true heading=[] SHOP=false INVITE=false
-
-== G (PC, only clicks) ==
-
-== G (PC, only clicks) ==
+22:06:15.205Z TEN screen gone 2.3 s after the client started
 22:06:15.205Z TEN  0.0 s stage=nil target 0.0% at - in sight away=0 own=0/0 target=0/0
 22:06:15.953Z HEAD loading=false heading=[] SHOP=false INVITE=false
 22:06:16.012Z TEN  0.8 s stage=nil target 0.0% at - in sight away=0 own=0/0 target=0/0
@@ -249,11 +237,10 @@ Third round. Zero = the loading screen is gone. TEN lines come from FirstTen, CA
 22:06:17.549Z TEN  2.3 s stage=Aim target 12.5% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
 22:06:18.077Z TEN  2.9 s stage=Aim target 13.0% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
 22:06:18.232Z TEN done
+
+== F (phone, new fix), start 1 ==
 22:06:47.972Z HEAD loading=true heading=[] SHOP=false INVITE=false
-
-== G (PC, only clicks) ==
-
-== G (PC, only clicks) ==
+22:06:50.947Z TEN screen gone 3.0 s after the client started
 22:06:50.948Z TEN  0.0 s stage=nil target 0.0% at - in sight away=0 own=0/0 target=0/0
 22:06:50.971Z HEAD loading=false heading=[] SHOP=false INVITE=false
 22:06:51.144Z TEN FIRST in the mech at 0.2 s
@@ -271,11 +258,10 @@ Third round. Zero = the loading screen is gone. TEN lines come from FirstTen, CA
 22:06:53.039Z TEN  2.1 s stage=Aim target 12.6% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
 22:06:53.547Z TEN  2.6 s stage=Aim target 12.8% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
 22:06:53.951Z TEN done
+
+== F (phone, new fix), start 2 ==
 22:07:14.428Z HEAD loading=true heading=[] SHOP=false INVITE=false
-
-== G (PC, only clicks) ==
-
-== G (PC, only clicks) ==
+22:07:17.038Z TEN screen gone 2.6 s after the client started
 22:07:17.038Z TEN  0.0 s stage=nil target 0.0% at - in sight away=0 own=0/0 target=0/0
 22:07:17.061Z HEAD loading=false heading=[] SHOP=false INVITE=false
 22:07:17.277Z TEN FIRST in the mech at 0.2 s
@@ -291,11 +277,10 @@ Third round. Zero = the loading screen is gone. TEN lines come from FirstTen, CA
 22:07:19.087Z TEN  2.0 s stage=Aim target 12.9% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
 22:07:19.591Z TEN  2.6 s stage=Aim target 13.0% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
 22:07:20.040Z TEN done
+
+== F (phone, new fix), start 3 ==
 22:07:40.531Z HEAD loading=true heading=[] SHOP=false INVITE=false
-
-== G (PC, only clicks) ==
-
-== G (PC, only clicks) ==
+22:07:42.516Z TEN screen gone 2.0 s after the client started
 22:07:42.516Z TEN  0.0 s stage=nil target 0.0% at - in sight away=0 own=0/0 target=0/0
 22:07:43.108Z HEAD loading=false heading=[] SHOP=false INVITE=false
 22:07:43.181Z TEN  0.7 s stage=nil target 0.0% at - in sight away=0 own=0/0 target=0/0
@@ -313,11 +298,10 @@ Third round. Zero = the loading screen is gone. TEN lines come from FirstTen, CA
 22:07:44.702Z TEN  2.2 s stage=Aim target 12.6% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
 22:07:45.209Z TEN  2.7 s stage=Aim target 12.5% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
 22:07:45.531Z TEN done
+
+== F (phone, new fix), start 4 ==
 22:08:19.626Z HEAD loading=true heading=[] SHOP=false INVITE=false
-
-== G (PC, only clicks) ==
-
-== G (PC, only clicks) ==
+22:08:22.528Z TEN screen gone 2.9 s after the client started
 22:08:22.528Z TEN  0.0 s stage=nil target 0.0% at - in sight away=0 own=9/9 target=0/0
 22:08:22.547Z HEAD loading=false heading=[] SHOP=false INVITE=false
 22:08:22.670Z TEN FIRST in the mech at 0.1 s
@@ -335,11 +319,10 @@ Third round. Zero = the loading screen is gone. TEN lines come from FirstTen, CA
 22:08:24.578Z TEN  2.0 s stage=Aim target 12.8% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
 22:08:25.082Z TEN  2.6 s stage=Aim target 12.7% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
 22:08:25.538Z TEN done
+
+== F (phone, new fix), start 5 ==
 22:08:47.496Z HEAD loading=true heading=[] SHOP=false INVITE=false
-
-== G (PC, only clicks) ==
-
-== G (PC, only clicks) ==
+22:08:50.437Z TEN screen gone 2.9 s after the client started
 22:08:50.437Z TEN  0.0 s stage=nil target 0.0% at - in sight away=0 own=9/9 target=0/0
 22:08:50.494Z HEAD loading=false heading=[] SHOP=false INVITE=false
 22:08:50.762Z TEN FIRST in the mech at 0.3 s
@@ -357,12 +340,11 @@ Third round. Zero = the loading screen is gone. TEN lines come from FirstTen, CA
 22:08:52.567Z TEN  2.1 s stage=Aim target 12.6% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
 22:08:53.079Z TEN  2.6 s stage=Aim target 12.7% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
 22:08:53.450Z TEN done
+
+== F (phone, new fix), start 6 ==
 22:09:14.173Z HEAD loading=true heading=[] SHOP=false INVITE=false
-
-== G (PC, only clicks) ==
 22:09:17.110Z CAM 0.05 held=true type=Track loaded=true came=0,-15 goes=0,-12 mech=0,0
-
-== G (PC, only clicks) ==
+22:09:17.126Z TEN screen gone 3.0 s after the client started
 22:09:17.126Z TEN FIRST in the mech at 0.0 s
 22:09:17.126Z TEN FIRST guns work at 0.0 s
 22:09:17.126Z TEN FIRST target over 10% of the screen and in sight at 0.0 s
@@ -377,11 +359,10 @@ Third round. Zero = the loading screen is gone. TEN lines come from FirstTen, CA
 22:09:19.253Z TEN  2.1 s stage=Aim target 13.0% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
 22:09:19.757Z TEN  2.6 s stage=Aim target 12.6% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
 22:09:20.135Z TEN done
+
+== G (PC, only clicks) ==
 22:09:41.729Z HEAD loading=true heading=[] SHOP=false INVITE=false
-
-== G (PC, only clicks) ==
-
-== G (PC, only clicks) ==
+22:09:44.729Z TEN screen gone 3.0 s after the client started
 22:09:44.729Z TEN  0.0 s stage=nil target 0.0% at - in sight away=0 own=0/0 target=0/0
 22:09:44.782Z HEAD loading=false heading=[] SHOP=false INVITE=false
 22:09:44.845Z TEN FIRST in the mech at 0.1 s
