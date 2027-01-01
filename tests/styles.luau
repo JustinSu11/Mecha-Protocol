@@ -84,10 +84,10 @@ for job in Grades.parts do
 	end
 end
 
--- DESIGN: a higher-grade shield always soaks up more than a lower one: 300 at Junk-Grade and 15 more with each grade.
+-- DESIGN: a higher-grade shield always soaks up more than a lower one: 600 at Junk-Grade and 30 more with each grade.
 for grade, gradeName in Grades.names do
 	local shield = Parts.list[`{gradeName}Shield`].shield
-	assert(shield and math.abs(shield - (300 + 15 * (grade - 1))) < 1e-6, `The {gradeName} shield soaks up {shield}`)
+	assert(shield and math.abs(shield - (600 + 30 * (grade - 1))) < 1e-6, `The {gradeName} shield soaks up {shield}`)
 end
 
 local plain, racer = Parts.list.JunkWheel, Parts.list.StreetWheel

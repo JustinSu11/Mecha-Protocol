@@ -40,6 +40,10 @@ local TARGETS = 1000
 local TABS = { "Parts", "Fuse", "Mechs" }
 -- The two pictures on the fusing page, in pixels, and how wide that page gets.
 local FUSE_ART, FUSE_WIDTH = 96, 520
+-- The picked part's picture is never lower than this, in pixels.
+local ART_LEAST = 36
+-- How wide the scroll bar of its list is.
+local LIST_BAR = 6
 -- The picked part's panel, on a big screen and on a phone, as in the builder: the strip with its grade, its picture, its
 -- name, a number's line, its name's and value's width and its bar, the text, the buttons, the room inside and between.
 type Fit = {
@@ -232,6 +236,10 @@ function InventoryScreen.start()
 	local about = Ui.scroll(side, 4)
 	local aboutPad = Instance.new("UIPadding")
 	aboutPad.Parent = about
+	-- The bar's room stays free without a bar. Otherwise a text wraps when the bar shows and unwraps when it leaves, and
+	-- the panel's height never settles.
+	about.ScrollBarThickness = LIST_BAR
+	about.VerticalScrollBarInset = Enum.ScrollBarInset.Always
 	local stage = Instance.new("Frame")
 	stage.LayoutOrder = 1
 	stage.BorderSizePixel = 0
@@ -452,18 +460,64 @@ function InventoryScreen.start()
 	end
 
 	local aboutRows = about:FindFirstChildOfClass("UIListLayout")
+	-- FUSE, SELL and MORE INFO: MORE INFO has a line of its own at the bottom of the panel. Where that is too much for a
+	-- low screen, it moves up beside the others and SELL, which has the longest text, gets the most room.
+	local isOneLine = false
+	local function layButtons(fit: Fit)
+		local fuses, sells = fuseThese.Visible, sellOne.Visible
+		local tall = Ui.tall(fit.button)
+		if isOneLine then
+			local count = if fuses and sells then 3 else 2
+			local most = if count == 3 then 0.46 else 0.5
+			local less = if count == 3 then (1 - most) / 2 else 0.5
+			moreInfo.Parent, moreInfo.AnchorPoint = actions, Vector2.new(1, 0)
+			moreInfo.Position, moreInfo.Size = UDim2.fromScale(1, 0), UDim2.new(less, -3, 1, -4)
+			fuseThese.Size = UDim2.new(less, -3, 1, -4)
+			sellOne.Position = if fuses then UDim2.new(less, 1, 0, 0) else UDim2.new()
+			sellOne.Size = UDim2.new(most, if fuses then -2 else -3, 1, -4)
+		else
+			moreInfo.Parent, moreInfo.AnchorPoint = side, Vector2.new(0.5, 1)
+			moreInfo.Position = UDim2.new(0.5, 0, 1, -fit.inset)
+			moreInfo.Size = UDim2.new(1, -2 * fit.inset, 0, tall)
+			-- Side by side, or the whole line for the only one.
+			fuseThese.Size = if sells then UDim2.new(0.5, -3, 1, -4) else UDim2.new(1, 0, 1, -4)
+			sellOne.Position = if fuses then UDim2.new(0.5, 3, 0, 0) else UDim2.new()
+			sellOne.Size = if fuses then UDim2.new(0.5, -3, 1, -4) else UDim2.new(1, 0, 1, -4)
+		end
+		moreInfo.Text = if isOneLine
+			then (if showsAll then "Less" else "Info")
+			else (if showsAll then "Less info" else "More info")
+		about.Size = UDim2.new(1, 0, 1, -fit.strip - if isOneLine then 0 else fit.inset + tall)
+	end
 	-- Puts the pieces where the design has them for this screen.
 	local latest: InventoryLayout.Layout? = nil
 	local function fitAbout()
 		local layout = latest
-		local room = layout and layout.detail
-		if not layout or not room then
+		local room, lines = layout and layout.detail, aboutRows
+		if not layout or not room or not lines then
 			return
 		end
 		-- The panel is as tall as what is in it, up to the room it has.
 		local fit = if layout.small then SMALL else BIG
-		local rows = if aboutRows then aboutRows.AbsoluteContentSize.Y / TvScale.now() else room.h
-		local tall = fit.strip + 2 * fit.inset + rows + Ui.tall(fit.button)
+		local rows = lines.AbsoluteContentSize.Y / TvScale.now()
+		if stage.Visible then
+			rows -= stage.AbsoluteSize.Y / TvScale.now() + fit.gap
+		end
+		local button = Ui.tall(fit.button) + fit.inset
+		local tall = fit.strip + fit.inset + rows + button
+		-- The long list never fits, so it leaves the buttons where they were.
+		isOneLine = actions.Visible and (if showsAll then isOneLine else tall > room.h)
+		if isOneLine then
+			tall -= button
+		end
+		layButtons(fit)
+		-- Where the rest doesn't fit beside the picture, the picture gets lower or leaves. The card in the list has it too.
+		local art = math.min(fit.art, room.h - tall - fit.gap)
+		stage.Visible = art >= ART_LEAST
+		stage.Size = UDim2.new(1, 0, 0, math.max(art, ART_LEAST))
+		if stage.Visible then
+			tall += art + fit.gap
+		end
 		side.Size = UDim2.fromOffset(room.w, math.min(tall, room.h))
 	end
 	local function arrange()
@@ -496,13 +550,12 @@ function InventoryScreen.start()
 		strip.Size = UDim2.new(1, 0, 0, fit.strip)
 		strip.TextSize = Ui.text(fit.text, phone)
 		about.Position = UDim2.fromOffset(0, fit.strip)
-		about.Size = UDim2.new(1, 0, 1, -fit.strip - fit.inset - Ui.tall(fit.button))
-		aboutPad.PaddingLeft, aboutPad.PaddingRight = UDim.new(0, fit.inset), UDim.new(0, fit.inset)
+		aboutPad.PaddingLeft = UDim.new(0, fit.inset)
+		aboutPad.PaddingRight = UDim.new(0, fit.inset - LIST_BAR)
 		aboutPad.PaddingBottom = UDim.new(0, fit.inset)
 		if aboutRows then
 			aboutRows.Padding = UDim.new(0, fit.gap)
 		end
-		stage.Size = UDim2.new(1, 0, 0, fit.art)
 		partName.TextSize = Ui.text(fit.name, if layout.small then fit.name else nil)
 		partName.Size = UDim2.new(1, 0, 0, partName.TextSize)
 		for _, stat in stats do
@@ -516,8 +569,6 @@ function InventoryScreen.start()
 		end
 		actions.Size = UDim2.new(1, 0, 0, Ui.tall(fit.button) + 4)
 		detail.TextSize = Ui.text(fit.text, phone)
-		moreInfo.Position = UDim2.new(0.5, 0, 1, -fit.inset)
-		moreInfo.Size = UDim2.new(1, -2 * fit.inset, 0, Ui.tall(fit.button))
 		moreInfo.TextSize = Ui.text(fit.text, phone)
 		fitAbout()
 	end
@@ -560,17 +611,13 @@ function InventoryScreen.start()
 		end
 		local count = `{message}<b>You own {have}</b>, {more} spare`
 		detail.Text = `{count}\n` .. table.concat(lines, "\n")
-		moreInfo.Text = if showsAll then "Less info" else "More info"
-		-- Side by side, or the whole line for the only one.
 		local fuses, sells = canFuse(id), more > 0 and price ~= nil
 		fuseThese.Visible, sellOne.Visible, actions.Visible = fuses, sells, fuses or sells
-		fuseThese.Size = if sells then UDim2.new(0.5, -3, 1, -4) else UDim2.new(1, 0, 1, -4)
-		sellOne.Position = if fuses then UDim2.new(0.5, 3, 0, 0) else UDim2.new()
-		sellOne.Size = if fuses then UDim2.new(0.5, -3, 1, -4) else UDim2.new(1, 0, 1, -4)
 		local fit = if latest and latest.small then SMALL else BIG
 		local letters = Ui.text(fit.text + 2, if fit == SMALL then fit.text + 2 else nil)
 		fuseThese.TextSize, sellOne.TextSize = letters, letters
 		sellOne.Text = if selling.isAsked(id) then "PRESS AGAIN" else `SELL · {UiText.number(price or 0)}`
+		fitAbout()
 	end
 
 	local function countParts(): number
