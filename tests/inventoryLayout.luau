@@ -47,4 +47,16 @@ do
 end
 -- An upright phone keeps the whole height for the cards until something is picked.
 assert(InventoryLayout.of(359, 718 - HEADER, false).detail == nil)
+-- On a short upright phone a part with four numbers, FUSE, SELL, MORE INFO and four lines of text still fits once its
+-- picture makes way. In Studio on 2027-01-01 the text was cut in half there, first at three lines and then at four. The
+-- strip is 17, the name 15, a number 17, the buttons 48 for a thumb and a line of text 17, with 3 between them and 6 below.
+local WHOLE = 17 + 15 + 4 * (3 + 17) + 3 + 48 + 3 + 4 * 17 + 6
+for _, screen in { { 320, 568 }, { 360, 640 }, { 375, 667 }, { 360, 718 } } do
+	local name = `{screen[1]} x {screen[2]}`
+	-- The tabs have a line of their own below the heading there.
+	local short = InventoryLayout.of(screen[1], screen[2] - HEADER - 46, true)
+	assert(short.detail and short.detail.h >= WHOLE, `{name}: the picked part's text is cut off`)
+	local lines = if screen[2] < 600 then 1.5 else 2
+	assert(short.cards.h >= lines * short.card.h, `{name}: fewer than {lines} lines of cards show`)
+end
 print("ok: the parts window fits phones, tablets and monitors")
