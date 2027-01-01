@@ -1,6 +1,7 @@
 --!strict
 -- What a part does, in a few short lines for the builder.
 local Damage = require("./Damage")
+local Designs = require("./Designs")
 local Grades = require("./Grades")
 local Flak = require("./Flak")
 local Pace = require("./Pace")
@@ -26,7 +27,6 @@ local JOB_NAMES: { [string]: string } = {
 	Emp = "EMP",
 	ArchSpiderLeg = "Spider leg",
 	QuadLeg = "Four-legged leg",
-	Fist = "Punching arm",
 }
 
 -- Shows at most one decimal, and none on a whole number: 48.5, and 1,044 from a thousand up as everywhere else.
@@ -49,6 +49,30 @@ function PartInfo.short(id: string): string
 			end)
 end
 
+-- The few lines of `lines` that set a part apart: what its style gains and costs, and what its ability does. The part
+-- lists show only these until the player asks for the rest.
+function PartInfo.brief(id: string): { string }
+	local brief: { string } = {}
+	for _, line in PartInfo.lines(id) do
+		if
+			string.find(line, "^[%+%-] ")
+			or string.find(line, "^Its ability")
+			or string.find(line, "^Hides the mech")
+		then
+			table.insert(brief, line)
+		end
+	end
+	return brief
+end
+
+-- What the part lists filter by. Every shape and weight of body block is one type there, and so is every rod.
+function PartInfo.type(id: string): string
+	return if Parts.block[id]
+		then "Body block"
+		elseif string.find(Parts.jobs[id], "Rod", 1, true) then "Rod"
+		else PartInfo.short(id)
+end
+
 function PartInfo.lines(id: string): { string }
 	local part = Parts.list[id]
 	local style = Styles.of(Parts.jobs[id], part.grade)
@@ -67,7 +91,13 @@ function PartInfo.lines(id: string): { string }
 		end
 	end
 	if #others > 0 then
-		table.insert(lines, `Same stats as {table.concat(others, " and ")}, only the look differs`)
+		local names = table.concat(others, " and ")
+		table.insert(
+			lines,
+			if Designs.twists[Parts.jobs[id]]
+				then `Same stats as {names}, apart from their passives`
+				else `Same stats as {names}, only the look differs`
+		)
 	end
 	if style.gains then
 		table.insert(lines, `+ {style.gains}`)
@@ -170,7 +200,12 @@ function PartInfo.lines(id: string): { string }
 		table.insert(lines, `Cuts for {show(part.cut)} damage {often} times a second while it touches an enemy`)
 	end
 	if part.impact then
-		table.insert(lines, `Ramming deals {show(part.impact / Pace)} damage for each stud per second of speed`)
+		table.insert(
+			lines,
+			`Ramming deals {show(part.impact / Pace)} damage for each stud per second above {show(
+				Damage.SAFE_SPEED * Pace
+			)}`
+		)
 	end
 	if part.thrust then
 		table.insert(lines, `Pushes the mech the way it points with {show(part.thrust)} thrust`)

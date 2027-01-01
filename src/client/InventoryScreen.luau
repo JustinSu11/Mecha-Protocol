@@ -17,6 +17,7 @@ local StatBars = require(Shared:WaitForChild("StatBars"))
 local TextPx = require(Shared:WaitForChild("TextPx"))
 local CardFill = require(script.Parent:WaitForChild("CardFill"))
 local CardPictures = require(script.Parent:WaitForChild("CardPictures"))
+local FilterBar = require(script.Parent:WaitForChild("FilterBar"))
 local GameSounds = require(script.Parent:WaitForChild("GameSounds"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local KindColumn = require(script.Parent:WaitForChild("KindColumn"))
@@ -146,7 +147,10 @@ function InventoryScreen.start()
 	end
 	local list = Instance.new("Frame")
 	list.Size = UDim2.fromScale(1, 1)
-	list.BackgroundTransparency = 1
+	-- The hangar steps back behind the cards, so they are what stands out.
+	list.BackgroundColor3 = Ui.colors.well
+	list.BackgroundTransparency = Ui.BACK_FADE
+	list.BorderSizePixel = 0
 	list.Parent = body
 	-- Taps between its buttons must not fire the mech's weapons.
 	list.Active = true
@@ -186,6 +190,10 @@ function InventoryScreen.start()
 	local pickKind: (Parts.Kind?) -> ()
 	local kinds = KindColumn.create(list, function(wanted: Parts.Kind?)
 		pickKind(wanted)
+	end)
+	local refreshList: () -> ()
+	local filters = FilterBar.create(list, function()
+		refreshList()
 	end)
 	local shelf = Instance.new("ScrollingFrame")
 	shelf.Selectable = false
@@ -252,6 +260,10 @@ function InventoryScreen.start()
 	local fuseThese = Ui.button(actions, "FUSE")
 	Ui.tint(fuseThese, "Main")
 	local sellOne = Ui.button(actions, "")
+	-- The long list of facts waits behind a button.
+	local showsAll = false
+	local moreInfo = Ui.button(side, "")
+	moreInfo.AnchorPoint = Vector2.new(0.5, 1)
 	local detail = Ui.label(about, "", BIG.text)
 	detail.LayoutOrder = 21
 	detail.Size = UDim2.new(1, 0, 0, 20)
@@ -438,7 +450,7 @@ function InventoryScreen.start()
 		-- The panel is as tall as what is in it, up to the room it has.
 		local fit = if layout.small then SMALL else BIG
 		local rows = if aboutRows then aboutRows.AbsoluteContentSize.Y / TvScale.now() else room.h
-		local tall = fit.strip + fit.inset + rows
+		local tall = fit.strip + 2 * fit.inset + rows + Ui.tall(fit.button)
 		side.Size = UDim2.fromOffset(room.w, math.min(tall, room.h))
 	end
 	local function arrange()
@@ -453,6 +465,7 @@ function InventoryScreen.start()
 		kinds.frame.Position = UDim2.fromOffset(layout.kinds.x, layout.kinds.y)
 		kinds.frame.Size = UDim2.fromOffset(layout.kinds.w, layout.kinds.h)
 		kinds.resize(layout.small)
+		filters.place(layout.filters, layout.cards, layout.small)
 		shelf.Position = UDim2.fromOffset(layout.cards.x - 2, layout.cards.y - 2)
 		shelf.Size = UDim2.fromOffset(layout.cards.w + 4, layout.cards.h + 4)
 		empty.Position = UDim2.fromOffset(layout.cards.x, layout.cards.y)
@@ -470,7 +483,7 @@ function InventoryScreen.start()
 		strip.Size = UDim2.new(1, 0, 0, fit.strip)
 		strip.TextSize = Ui.text(fit.text, phone)
 		about.Position = UDim2.fromOffset(0, fit.strip)
-		about.Size = UDim2.new(1, 0, 1, -fit.strip)
+		about.Size = UDim2.new(1, 0, 1, -fit.strip - fit.inset - Ui.tall(fit.button))
 		aboutPad.PaddingLeft, aboutPad.PaddingRight = UDim.new(0, fit.inset), UDim.new(0, fit.inset)
 		aboutPad.PaddingBottom = UDim.new(0, fit.inset)
 		if aboutRows then
@@ -490,6 +503,9 @@ function InventoryScreen.start()
 		end
 		actions.Size = UDim2.new(1, 0, 0, Ui.tall(fit.button) + 4)
 		detail.TextSize = Ui.text(fit.text, phone)
+		moreInfo.Position = UDim2.new(0.5, 0, 1, -fit.inset)
+		moreInfo.Size = UDim2.new(1, -2 * fit.inset, 0, Ui.tall(fit.button))
+		moreInfo.TextSize = Ui.text(fit.text, phone)
 		fitAbout()
 	end
 	body:GetPropertyChangedSignal("AbsoluteSize"):Connect(arrange)
@@ -529,8 +545,9 @@ function InventoryScreen.start()
 		if price then
 			table.insert(lines, `A spare one sells for {UiText.number(price)} Scrap`)
 		end
-		detail.Text = `{message}<b>You own {have}</b> ({spare} spare, {have - spare} on your saved builds)\n`
-			.. table.concat(lines, "\n")
+		local count = `{message}<b>You own {have}</b>, {spare} spare`
+		detail.Text = `{count}\n` .. table.concat(if showsAll then lines else PartInfo.brief(id), "\n")
+		moreInfo.Text = if showsAll then "Less info" else "More info"
 		-- Side by side, or the whole line for the only one.
 		local fuses, sells = canFuse(id), spare > 0 and price ~= nil
 		fuseThese.Visible, sellOne.Visible, actions.Visible = fuses, sells, fuses or sells
@@ -567,7 +584,6 @@ function InventoryScreen.start()
 
 	-- The parts in the list, in its order.
 	local ids: { string } = {}
-	local refreshList: () -> ()
 	-- Returns whether the card had to be made.
 	local function showCard(id: string, at: number): boolean
 		local old = cards[id]
@@ -595,7 +611,9 @@ function InventoryScreen.start()
 	end)
 
 	refreshList = function()
-		ids = Inventory.stock(owned, kind)
+		ids = Inventory.stock(owned, kind, filters.filter())
+		filters.show(kind, Inventory.choices(Inventory.stock(owned), kind, filters.filter()))
+		shelf.Visible = not filters.isOpen()
 		if picked and not table.find(ids, picked) then
 			picked = nil
 		end
@@ -606,13 +624,15 @@ function InventoryScreen.start()
 		arrange()
 		kinds.pick(kind)
 		local pick = picked
-		side.Visible = pick ~= nil
+		-- Choosing a filter is one question, so nothing else stands beside it.
+		side.Visible = pick ~= nil and not filters.isOpen()
 		if pick then
 			refreshAbout(pick)
 		end
-		empty.Visible = #ids == 0
+		empty.Visible = #ids == 0 and not filters.isOpen()
 		empty.Text = if loadFailed
 			then "Your parts didn't load. Close this and try again."
+			elseif filters.isOn() then "None of your parts match. Press CLEAR to see them all."
 			elseif kind and countParts() > 0 then "You own no parts of this type"
 			else "Loading your parts..."
 		if menu.isShown() then
@@ -699,9 +719,15 @@ function InventoryScreen.start()
 	end
 	pickKind = function(wanted: Parts.Kind?)
 		kind, message = wanted, ""
+		-- A type belongs to one kind.
+		filters.dropType()
 		shelf.CanvasPosition = Vector2.zero
 		refreshList()
 	end
+	moreInfo.Activated:Connect(function()
+		showsAll = not showsAll
+		refreshList()
+	end)
 	sellOne.Activated:Connect(function()
 		local id = picked
 		if busy or not id then
@@ -814,6 +840,8 @@ function InventoryScreen.start()
 	Pad.onBack(menu.close, function()
 		menu.hide()
 	end)
+	-- B leaves the choices of a filter first.
+	Pad.steps(menu.window.frame, filters.close)
 	Pad.tabs(menu.window.frame, function(step)
 		openTab(TABS[PadPick.step(table.find(TABS, tab) or 1, step, #TABS)])
 	end)

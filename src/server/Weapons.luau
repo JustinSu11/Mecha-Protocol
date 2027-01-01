@@ -9,6 +9,7 @@ local Barrel = require(ReplicatedStorage.Shared.Barrel)
 local Bubble = require(ReplicatedStorage.Shared.Bubble)
 local Charge = require(ReplicatedStorage.Shared.Charge)
 local Damage = require(ReplicatedStorage.Shared.Damage)
+local Designs = require(ReplicatedStorage.Shared.Designs)
 local Bloom = require(ReplicatedStorage.Shared.Bloom)
 local Energy = require(ReplicatedStorage.Shared.Energy)
 local Flak = require(ReplicatedStorage.Shared.Flak)
@@ -129,10 +130,13 @@ local function fuse(mech: Model, from: Vector3, path: Vector3, radius: number): 
 	return if first then from + way * first else nil
 end
 
+-- The part of a mech that is nearest to a burst, the share of the damage it takes, and how far each part is.
+type Nearest = { index: number, share: number, distances: { [number]: number } }
+
 -- Damages every other mech within `radius` of where a shot landed once, as in Robocraft: the part nearest to it takes the
 -- damage, less toward the edge, and what is left goes on into the parts joined to that one. Returns what it dealt to
 -- `struck`, how much of that the shield took, and the mechs it damaged. `boost` gives how many times its damage it deals
--- to each mech, if that differs.
+-- to each mech, if that differs, and `splinters` hit more parts of each mech that it damages.
 local function burst(
 	mech: Model,
 	at: Vector3,
@@ -141,7 +145,8 @@ local function burst(
 	shove: Shove.Shove,
 	carries: number?,
 	struck: Instance?,
-	boost: ((target: Instance) -> number)?
+	boost: ((target: Instance) -> number)?,
+	splinters: Designs.Splinters?
 ): (number, number, { [Instance]: boolean })
 	local hurt: { [Instance]: boolean } = {}
 	-- The mech may have been destroyed while a lobbed shot was in the air.
@@ -153,15 +158,21 @@ local function burst(
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = { mech }
 	-- Measured to the nearest point of each part's box, so a big part that was hit directly gets all of it.
-	local nearest: { [Model]: { index: number, share: number } } = {}
+	local nearest: { [Model]: Nearest } = {}
 	for _, block in workspace:GetPartBoundsInRadius(at, radius, params) do
 		local target = block.Parent
 		for _, box in if target and target:IsA("Model") then MechHealth.boxes(block) else {} do
-			local share = Splash.share(distanceTo(box.frame, box.size, at), radius)
-			local best = nearest[target :: Model]
-			if share > (if best then best.share else 0) then
-				nearest[target :: Model] = { index = box.index, share = share }
+			local distance = distanceTo(box.frame, box.size, at)
+			local share = Splash.share(distance, radius)
+			if share <= 0 then
+				continue
 			end
+			local best: Nearest = nearest[target :: Model] or { index = box.index, share = 0, distances = {} }
+			nearest[target :: Model] = best
+			if share > best.share then
+				best.index, best.share = box.index, share
+			end
+			best.distances[box.index] = math.min(distance, best.distances[box.index] or math.huge)
 		end
 	end
 	for target, part in nearest do
@@ -170,6 +181,16 @@ local function burst(
 		local lost, held = MechHealth.hitPart(target, part.index, amount, mech, "Shot", pushes, nil, carries)
 		if lost > 0 then
 			hurt[target] = true
+		end
+		if splinters then
+			for _, index in Splash.splinters(part.distances, part.index, splinters.count, splinters.reach) do
+				-- The burst already pushed the mech, so these don't.
+				local still = { force = 0, light = true }
+				local more, kept =
+					MechHealth.hitPart(target, index, amount * splinters.share, mech, "Shot", still, nil, carries)
+				lost += more
+				held += kept
+			end
 		end
 		if target == struck then
 			dealt += lost
@@ -576,7 +597,10 @@ function Weapons.fire(mech: Model, target: Vector3, press: number): { Barrel.Sho
 				to = from + path.Unit * math.min(path.Magnitude, (target - from).Magnitude)
 				task.delay(gun.lob, land, mech, to, gun, damage, shove)
 			elseif gun.splash then
-				dealt, soaked = burst(mech, to, gun.splash, damage, shove, gun.carries, struck)
+				local function direct(other: Instance): number
+					return if other == struck then gun.direct or 1 else 1
+				end
+				dealt, soaked = burst(mech, to, gun.splash, damage, shove, gun.carries, struck, direct, gun.splinters)
 			elseif gun.flak then
 				local burstAt = fuse(mech, from, to - from, gun.flak * Flak.TRIGGER)
 				if burstAt then

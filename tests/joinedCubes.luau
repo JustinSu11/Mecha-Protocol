@@ -332,8 +332,7 @@ end
 assert(MechHealth.hitPart(mech, target.index, 5, shooter, "Shot") == 0, "A lost part takes no more damage")
 
 -- The HUD fills the shield's bar next to what the shield can take when full. Without the stronger of two shields that is
--- what the weaker one takes. A Junk shield takes 300, and the Forbidden one 55% more for its grade and 20% less for its
--- style.
+-- what the weaker one takes. A Junk shield takes 300, and the Forbidden one 55% more for its grade.
 local BuildEdit = load("src/shared/BuildEdit")
 local twice = load("src/shared/StarterKit").build
 for id, at in
@@ -348,9 +347,9 @@ local double = MechAssembly.create(twice, CFrame.new())
 double:SetAttribute("Armed", true)
 double.Parent = world
 MechHealth.add(double, twice, nothing)
-assert(double:GetAttribute("Shield") == 372 and double:GetAttribute("ShieldFull") == 372)
-MechHealth.hitPart(double, 1, 372, shooter, "Shot")
-assert(double:GetAttribute("Shield") == 0 and double:GetAttribute("ShieldFull") == 372, "A broken shield is no smaller")
+assert(double:GetAttribute("Shield") == 465 and double:GetAttribute("ShieldFull") == 465)
+MechHealth.hitPart(double, 1, 465, shooter, "Shot")
+assert(double:GetAttribute("Shield") == 0 and double:GetAttribute("ShieldFull") == 465, "A broken shield is no smaller")
 for index, placed in twice do
 	if placed.id == "ForbiddenShield" then
 		MechHealth.hitPart(double, index, 1000, shooter, "Shot")
@@ -496,6 +495,69 @@ do
 	assert(splits > 0 and count(covered(struck)) < after - 10, "The shell broke many cubes")
 	finishMoment()
 	remove(struck)
+	remove(gunner)
+end
+
+-- The passives of the second and third launcher: what one shell deals to each mech.
+do
+	local Weapons = load("src/server/Weapons")
+	local struck, beside, gunner = spawnMech(), spawnMech(), spawnMech()
+	struck:PivotTo(CFrame.new(-4000, 0, 0))
+	beside:PivotTo(CFrame.new(-4000, 0, 0))
+	gunner:PivotTo(CFrame.new(4000, 0, 0))
+	local cube = 0
+	for index, placed in build do
+		cube = if placed.id == "JunkCube" then index else cube
+	end
+	local at = Vector3.zero
+	for _, box in MechHealth.boxes(covered(struck)[cube]) do
+		at = if box.index == cube then box.frame.Position else at
+	end
+	local realHit = MechHealth.hitPart
+	local dealt: { [any]: { number } } = {}
+	MechHealth.hitPart = function(mech, _, amount)
+		dealt[mech] = dealt[mech] or {}
+		table.insert(dealt[mech], amount)
+		return amount, 0
+	end
+	local function fire(id: string)
+		table.clear(dealt)
+		local launcher = Instance.new("Part")
+		launcher.Name = id
+		launcher.CFrame = gunner:GetPivot() * CFrame.new(0, 100, 0)
+		launcher.Position = launcher.CFrame.Position
+		launcher.Size = Vector3.one * 10
+		launcher:SetAttribute("Index", 1000)
+		launcher:SetAttribute("Reach", 180)
+		launcher.Parent = gunner
+		gunner:SetAttribute("Weapon", "Launcher")
+		gunner:SetAttribute("Kinds", "Launcher")
+		shot = { Position = at, Instance = blocksOf(struck)[1], Distance = 100 }
+		Weapons.fire(gunner, at, 1)
+		launcher:Destroy()
+	end
+	local function near(a: number, b: number): boolean
+		return math.abs(a - b) < 1e-6
+	end
+	fire("ForbiddenLauncher")
+	local plain = assert(dealt[struck], "The shell missed")[1]
+	assert(#dealt[struck] == 1 and near(dealt[beside][1], plain), "The first design hits both mechs once, equally hard")
+	fire("ForbiddenLauncher2")
+	assert(#dealt[struck] == 1 and near(dealt[struck][1], plain * 1.4), "A direct hit deals 40% more")
+	assert(near(dealt[beside][1], plain), "Only to the mech that the shell lands on")
+	fire("ForbiddenLauncher3")
+	for _, mech in { struck, beside } do
+		assert(
+			#dealt[mech] == 4 and near(dealt[mech][1], plain * 0.9),
+			"One hit that is 10% weaker, and three splinters"
+		)
+		for splinter = 2, 4 do
+			assert(near(dealt[mech][splinter], plain * 0.9 * 0.08), "A splinter deals 8% of the hit")
+		end
+	end
+	MechHealth.hitPart = realHit
+	remove(struck)
+	remove(beside)
 	remove(gunner)
 end
 

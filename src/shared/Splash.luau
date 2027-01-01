@@ -18,4 +18,19 @@ function Splash.share(distance: number, radius: number): number
 	return 1 - (1 - Splash.EDGE) * distance / radius
 end
 
+-- Which parts the splinters of a burst hit: up to `count` of the nearest ones within `reach` studs of where it landed.
+-- `distances` has how far each part is, and `hit` is the one that the burst itself damages.
+function Splash.splinters(distances: { [number]: number }, hit: number, count: number, reach: number): { number }
+	local near: { number } = {}
+	for index, distance in distances do
+		if index ~= hit and distance <= reach then
+			table.insert(near, index)
+		end
+	end
+	table.sort(near, function(a, b)
+		return if distances[a] == distances[b] then a < b else distances[a] < distances[b]
+	end)
+	return table.move(near, 1, math.min(count, #near), 1, {})
+end
+
 return Splash

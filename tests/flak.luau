@@ -3,7 +3,7 @@ local Flak = require("../src/shared/Flak")
 local Parts = require("../src/shared/Parts")
 
 -- A hop on a Spring doesn't make a mech a target, and a jump on reverse-joint legs or flying does.
-assert(not Flak.isAirborne(15) and not Flak.isAirborne(25) and Flak.isAirborne(25.1))
+assert(not Flak.isAirborne(24) and not Flak.isAirborne(25) and Flak.isAirborne(25.1))
 
 -- A shell bursts where it comes closest to the mech, and flies past one that is too far to the side.
 assert(Flak.fuse(500, 40, 2500, 60) == 500 and Flak.fuse(500, 61, 2500, 60) == nil)

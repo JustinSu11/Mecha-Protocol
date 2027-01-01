@@ -40,7 +40,7 @@ local list: { Title } = {
 	{ id = "ExtinctionProof", name = "Extinction Proof", number = 25, level = 100 },
 	{ id = "OldHand", name = "Old Hand", number = 13 },
 	{ id = "Foreman", name = "Foreman", number = 7 },
-	{ id = "YardBoss", name = "Yard Boss", number = 8 },
+	{ id = "YardBoss", name = "Yard Master", number = 8 },
 	{ id = "ScrapGod", name = "Scrap God", number = 26, level = 110 },
 	{ id = "TheForbidden", name = "Walking Calamity", number = 27, level = 120 },
 	{ id = "IronPilot", name = "Iron Pilot", number = 14 },

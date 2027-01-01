@@ -16,7 +16,7 @@ assert(fourOf(seeker) < fourOf(rivet) * 0.7, `Four seekers deal {fourOf(seeker)}
 -- A faster lock doesn't change how often a missile fires, and the other styles keep the lock.
 local fast, heavy = Parts.list.SalvageMissile.gun, Parts.list.StreetMissile.gun
 assert(fast and fast.charge == 1.3 and fast.cooldown == missile.cooldown)
-assert(heavy and heavy.charge == 2.5 and math.abs(heavy.cooldown - 0.7) < 0.01)
+assert(heavy and heavy.charge == 2.5 and math.abs(heavy.cooldown - 0.556 * 1.3) < 0.01)
 -- Guns that charge because of their style still fire as often as the plain one.
 local charger = Parts.list.StreetCannon.gun
 assert(charger and charger.charge == 0.9 and math.abs(charger.cooldown + 0.9 - cannon.cooldown) < 1e-9)

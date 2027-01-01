@@ -43,7 +43,8 @@ local MORE_CARDS = 24
 -- The server refuses a look that comes right after another one, so it is asked again this many seconds later.
 local LOOK_AGAIN_AFTER = 0.2
 -- The types the cards can be cut down to, in the order of the builder's list. A chip for all of them comes first.
-local KINDS: { Parts.Kind } = { "Weapon", "Movement", "Structure", "Utility" }
+-- Structure is left out, because the body blocks are free.
+local KINDS: { Parts.Kind } = { "Weapon", "Movement", "Utility" }
 local KIND_NAMES: { [Parts.Kind]: string } = { Weapon = "Weapons" }
 
 -- What a part costs, such as "320 SCRAP". Returns nothing for a Robux part that isn't for sale yet.

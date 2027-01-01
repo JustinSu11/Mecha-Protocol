@@ -57,7 +57,9 @@ function PunchReach.find(mech: Model, arm: BasePart, target: Vector3): Vector3?
 	params.FilterDescendantsInstances = { mech }
 	if Barrel.muzzle(mech, arm, target) then
 		local hit = workspace:Raycast(from, path.Unit * range, params)
-		if hit and isPart(hit) then
+		-- A cloaked mech isn't given away here either: no punch, and the crosshair keeps its red cross.
+		local struck = if hit and isPart(hit) then hit.Instance.Parent else nil
+		if hit and struck and struck:GetAttribute("Cloaked") ~= true then
 			return hit.Position
 		end
 	end
