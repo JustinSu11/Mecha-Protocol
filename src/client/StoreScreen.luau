@@ -8,6 +8,7 @@ local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local BuildRules = require(Shared:WaitForChild("BuildRules"))
 local Crates = require(Shared:WaitForChild("Crates"))
+local Fusing = require(Shared:WaitForChild("Fusing"))
 local Grades = require(Shared:WaitForChild("Grades"))
 local PartCompare = require(Shared:WaitForChild("PartCompare"))
 local PartInfo = require(Shared:WaitForChild("PartInfo"))
@@ -23,6 +24,7 @@ local LookPage = require(script.Parent:WaitForChild("LookPage"))
 local Pad = require(script.Parent:WaitForChild("Pad"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local PartSheet = require(script.Parent:WaitForChild("PartSheet"))
+local PressTwice = require(script.Parent:WaitForChild("PressTwice"))
 local RevealScreen = require(script.Parent:WaitForChild("RevealScreen"))
 local RobuxPrices = require(script.Parent:WaitForChild("RobuxPrices"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
@@ -113,6 +115,7 @@ function StoreScreen.start()
 	Ui.tint(buyButton, "Hot")
 	local row = PartSheet.row(menu.actions, 1, buyButton, nil, panel)
 	local sellButton = Ui.button(menu.actions, "", 2)
+	local selling = PressTwice.create()
 	-- The front page.
 	local filters = Instance.new("ScrollingFrame")
 	filters.Selectable = false
@@ -172,7 +175,7 @@ function StoreScreen.start()
 				lines[at] = UiText.escape(line)
 			end
 			lines[1] = UiText.colored(lines[1], hex)
-			table.insert(lines, `<b>You have {have}</b> ({spare} spare)`)
+			table.insert(lines, `<b>You have {have}</b> ({Fusing.extra(have, spare)} spare)`)
 			info.Text = table.concat(lines, "\n")
 			more.Text = if isOpen then "Less info" else "More info"
 			local cost = price(id)
@@ -183,7 +186,9 @@ function StoreScreen.start()
 				Ui.tint(buyButton, "Off")
 			end
 			buyButton.Text = if cost then `BUY FOR {cost}` else unsold(id)
-			sellButton.Text = `SELL A SPARE FOR {UiText.number(PartPrices.sell(id) or 0)} SCRAP`
+			sellButton.Text = if selling.isAsked(id)
+				then "PRESS AGAIN TO SELL ONE"
+				else `SELL A SPARE FOR {UiText.number(PartPrices.sell(id) or 0)} SCRAP`
 			PartPreview.part(stand.view, id)
 			stand.paint(Ui.gradeColor(part.grade))
 		end
@@ -218,7 +223,7 @@ function StoreScreen.start()
 		menu.close.Text = if isHome then "CLOSE" else "BACK"
 		menu.split(not isHome)
 		infoCard.Visible, more.Visible = not isHome and isOpen, not isHome
-		sellButton.Visible = id ~= nil and spare > 0 and PartPrices.sell(id) ~= nil
+		sellButton.Visible = id ~= nil and Fusing.extra(have, spare) > 0 and PartPrices.sell(id) ~= nil
 		filters.Visible, cardGrid.Visible, gradeGrid.Visible = isHome, isHome, isHome and isChoosing
 		fitChip(gradeButton, `{if grade then Grades.shown[grade] else "Grade"} {if isChoosing then "▲" else "▼"}`)
 		for at, chip in gradeButtons do
@@ -381,8 +386,12 @@ function StoreScreen.start()
 		end
 	end)
 	sellButton.Activated:Connect(function()
-		if picked then
+		if not picked or busy then
+			return
+		elseif selling.press(picked) then
 			ask("sell", picked)
+		else
+			refresh()
 		end
 	end)
 	-- `item` is a part to open on its page, such as the one the player saves for.

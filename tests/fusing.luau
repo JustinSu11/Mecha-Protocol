@@ -26,4 +26,9 @@ assert(not allowed("SalvageCannon", { JunkLeg = 9, JunkCannon = 1 }), "A build w
 assert(not allowed("SalvageCannon", { JunkLeg = 11, JunkWheel = -1 }))
 assert(not allowed("SalvageCannon", { JunkLeg = 9.5, JunkWheel = 0.5 }))
 assert(not allowed("SalvageCannon", { JunkLeg = 0 / 0 }) and not allowed("SalvageCannon", { JunkLeg = math.huge }))
+-- Nobody loses their last copy by accident: a part that was just bought is on no mech yet.
+assert(Fusing.extra(1, 1) == 0 and Fusing.extra(0, 0) == 0, "The only copy counts as extra")
+assert(Fusing.extra(3, 3) == 2 and Fusing.extra(3, 1) == 1 and Fusing.extra(2, 0) == 0)
+-- Any ten still fuse, the last copies too, when the player puts them in.
+assert(Fusing.problem("SalvageCannon", { JunkWheel = 4, JunkLeg = 6 }, { JunkWheel = 4, JunkLeg = 6 }, {}) == nil)
 print("ok: spare parts, ten of one grade make one of the next, and bad requests are refused")

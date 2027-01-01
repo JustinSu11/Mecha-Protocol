@@ -157,8 +157,16 @@ local Pad = {
 }
 local shelf: any = nil
 local SIZE = roblox.Vector2.new(844, 280)
+-- Every button of the newest window, and what each row of the fusing page says, by the part's name.
+local buttons: { any } = {}
+local rowTexts: { [string]: string } = {}
 local modules: { [string]: any } = {
 	ShopUi = thing({
+		button = function(_, text)
+			local button = thing({ Text = text })
+			table.insert(buttons, button)
+			return button
+		end,
 		brief = function()
 			return "What the part does"
 		end,
@@ -167,6 +175,9 @@ local modules: { [string]: any } = {
 		end,
 		text = function(design)
 			return design
+		end,
+		fillRow = function(_, name, text)
+			rowTexts[name] = text
 		end,
 		HEADER_HEIGHT = 52,
 		TABS_HEIGHT = 46,
@@ -227,6 +238,9 @@ local function frame()
 		assert(coroutine.resume(thread))
 	end
 end
+-- Everything the window asked the server, and what time it is, in seconds.
+local asked: { { [any]: any } } = {}
+local clock = 100
 local replicated = thing({
 	WaitForChild = function(_, name)
 		if name == "Shared" then
@@ -237,7 +251,16 @@ local replicated = thing({
 			}
 		end
 		return thing({
-			InvokeServer = function()
+			InvokeServer = function(_, ...)
+				table.insert(asked, { name = name, ... })
+				if name == "TradePart" then
+					local id = select(2, ...)
+					owned[id] -= 1
+					spares[id] -= 1
+					return true, owned[id], spares[id]
+				elseif name == "FuseParts" then
+					return nil
+				end
 				return table.clone(spares), table.clone(owned)
 			end,
 			IsA = function()
@@ -302,10 +325,17 @@ environment = setmetatable({
 			assert(coroutine.resume(thread, ...))
 			return thread
 		end,
+		delay = function() end,
+	},
+	os = {
+		clock = function()
+			return clock
+		end,
 	},
 }, { __index = getfenv() })
 modules.CardPictures = load("CardPictures")
 modules.CardFill = load("CardFill")
+modules.PressTwice = load("PressTwice")
 local InventoryScreen = load("InventoryScreen")
 assert(coroutine.resume(coroutine.create(InventoryScreen.start)))
 assert(stepsBack == filters.close, "B doesn't close the filter's choices before the window")
@@ -439,6 +469,60 @@ for id, card in cards do
 		places[at] = id
 	end
 end
+
+-- Selling asks for a second press on the same button, and never takes the last copy, also of a part that no mech has.
+local function button(text: string): any
+	for _, one in buttons do
+		if one.Visible == true and type(one.Text) == "string" and string.find(one.Text, text, 1, true) then
+			return one
+		end
+	end
+	return nil
+end
+local function reopen()
+	backs()
+	shelf = nil
+	table.clear(cards)
+	table.clear(buttons)
+	assert(coroutine.resume(coroutine.create(InventoryScreen.start)))
+	toggle.fire("Activated")
+	table.clear(asked)
+end
+for id in owned do
+	owned[id], spares[id] = nil, nil
+end
+owned.MilitaryCannon, spares.MilitaryCannon = 2, 2
+reopen()
+assert(button("SELL"), "The second copy can't be sold")
+button("SELL").fire("Activated")
+assert(#asked == 0 and button("PRESS AGAIN"), "One press sold a part")
+clock += 1
+button("PRESS AGAIN").fire("Activated")
+assert(#asked == 1 and asked[1].name == "TradePart" and asked[1][1] == "sell" and owned.MilitaryCannon == 1)
+assert(not button("SELL") and not button("PRESS AGAIN"), "The only copy can be sold")
+assert(button("FUSE"), "The last copy can't be fused by choice")
+
+-- ADD ALL EXTRA COPIES leaves one of each part. Nine of these are extra, so the tenth has to be picked by hand.
+owned.MilitaryCannon, spares.MilitaryCannon = 1, 1
+owned.MilitaryLeg, spares.MilitaryLeg = 6, 6
+owned.MilitaryRailgun, spares.MilitaryRailgun = 5, 5
+reopen()
+button("FUSE").fire("Activated")
+local fill = assert(button("ADD ALL EXTRA COPIES"), "Nothing can be added at once")
+fill.fire("Activated")
+local added: { [string]: number } = {}
+for name, text in rowTexts do
+	added[name] = tonumber(string.match(text, "^(%d+) of"))
+end
+assert(
+	added[Parts.list.MilitaryLeg.name] == 5 and added[Parts.list.MilitaryRailgun.name] == 4,
+	"An extra copy stays out"
+)
+assert(
+	string.find(rowTexts[Parts.list.MilitaryLeg.name], "next is your last one", 1, true),
+	"Nothing says it is the last one"
+)
+assert(not button("ADD ALL EXTRA COPIES"), "The button offers the last copies")
 
 -- The builder's list has the same cards, so it builds them the same way.
 assert(

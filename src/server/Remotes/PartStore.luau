@@ -18,7 +18,8 @@ function PartStore.start()
 	Players.PlayerRemoving:Connect(function(player)
 		last[player] = nil
 	end)
-	-- `action` is "buy", "sell" or "look". Returns whether it worked, and how many the player has and could sell.
+	-- `action` is "buy", "sell" or "look". Returns whether it worked, and how many the player has and how many of
+	-- those no saved build needs.
 	trade.OnServerInvoke = function(player: Player, action: unknown, id: unknown): (boolean, number, number)
 		local now = os.clock()
 		if type(id) ~= "string" or now - (last[player] or 0) < SHORTEST_GAP then

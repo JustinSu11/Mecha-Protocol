@@ -781,11 +781,14 @@ function PlayerData.buyOffer(player: Player, offer: BlackMarket.Offer, day: numb
 	return true
 end
 
--- Sells one part that no saved build needs.
+-- Sells one part that no saved build needs, never the last one.
 function PlayerData.sellPart(player: Player, id: string): boolean
 	local save = saves[player]
 	local price = PartPrices.sell(id)
-	if not save or not price or Fusing.spare(id, save.owned, save.builds) < 1 then
+	if not save or not price then
+		return false
+	end
+	if Fusing.extra(save.owned[id] or 0, Fusing.spare(id, save.owned, save.builds)) < 1 then
 		return false
 	end
 	local before = totals(save)
