@@ -94,7 +94,12 @@ function FirstFight.prompt(stage: Stage, view: View): string
 			else `Walk to the marker with {pick(input, "W A S D", "", "the left stick")}`
 	elseif stage == "Aim" then
 		return if view.hasAimed
-			then pick(input, "Hold the left mouse button to fire", "Hold Fire", `Hold {view.pad.fire} to fire`)
+			then pick(
+				input,
+				"Hold the left mouse button to fire",
+				"Hold the Fire button",
+				`Hold {view.pad.fire} to fire`
+			)
 			elseif isTouch then "Aim at the red mech"
 			else "Put your crosshair on the red mech"
 	elseif stage == "Break" then
