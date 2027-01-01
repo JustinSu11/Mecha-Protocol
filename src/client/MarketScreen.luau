@@ -153,11 +153,11 @@ function MarketScreen.start()
 				card.tag.Visible = false
 				Ui.grade(card, 7, true)
 				card.name.Text = "Locked"
-				card.detail.Text = "Grade 7 to 10"
+				card.detail.Text = "Grade 5 to 10"
 				Ui.setPrice(card, UiText.colored("COMING SOON", Ui.colors.dim:ToHex()))
 			end
 		end
-		premiumTitle.Text = if isOpen then "For Robux: grades 7 to 10" else "For Robux, grades 7 to 10: coming soon"
+		premiumTitle.Text = if isOpen then "For Robux: grades 5 to 10" else "For Robux, grades 5 to 10: coming soon"
 		HangarMenu.markNew(MarketScreen.TAB, stock ~= seen)
 		menu.update(true, true)
 	end

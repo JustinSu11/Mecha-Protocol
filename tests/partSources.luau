@@ -13,7 +13,7 @@ for id, part in Parts.list do
 	end
 	local text = PartSources.describe(id)
 	local sold = string.find(text, "Scrap", 1, true) ~= nil
-	assert(sold == (part.grade <= 6), `{id} says "{text}"`)
+	assert(sold == (part.grade <= 4), `{id} says "{text}"`)
 end
 
 -- A part with a Robux product says so. This product is only for this test.

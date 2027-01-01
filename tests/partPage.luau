@@ -170,9 +170,9 @@ assert(shown("TRY IT") and shown("SAVE FOR THIS"), "A part Scrap buys can't be t
 assert(shown("Try it: 60 seconds in the yard, on your own mech."), "Nothing says what TRY IT does")
 assert(buy.Parent.Parent == row.frame and buy.Position.X.Offset > 0, "BUY doesn't stand beside TRY IT")
 
--- An upright iPad's page is 287 pixels wide. BUY 24,000 SCRAP takes 137 of them, and stood out of its button there.
+-- An upright iPad's page is 287 pixels wide. BUY 24,000 SCRAP took 137 of them, and stood out of its button there.
 wide = 287
-row.show("SiegeMissile")
+row.show("RiotMissile")
 local tryIt = shown("TRY IT")
 assert(wide + buy.Size.X.Offset >= 137 + 2 * 8, "BUY's words don't fit in it on an upright iPad")
 assert(tryIt.Size.X.Offset <= buy.Position.X.Offset and tryIt.Size.X.Offset >= 80, "TRY IT is too small or under BUY")

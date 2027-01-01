@@ -135,8 +135,8 @@ local function run(isPhone: boolean)
 	-- A long name with a saving of five digits, or a full purse of eight.
 	local goal = HangarHead.goal(thing())
 	for _, scrap in { 12400, 10000000 } do
-		goal.show("SiegeSpiderLeg3", scrap)
-		local name, count = find("TREBUCHET CRAWLER"), find("^%d[%d,/ ]*$")
+		goal.show("StreetSpiderLeg2", scrap)
+		local name, count = find("BILLBOARD CRAWLER"), find("^%d[%d,/ ]*$")
 		local kept = -name.Size.X.Offset
 		assert(kept >= TextPx.number(count.Text, small), `The part's name runs into "{count.Text}"`)
 	end
