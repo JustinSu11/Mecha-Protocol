@@ -118,7 +118,7 @@ local front = spots[2].position.z - 4
 local pastPlow = BuildEdit.targetAt(plowed, 2, { x = 3, y = 2, z = front }, { x = 0, y = 0, z = -1 })
 assert(pastPlow and pastPlow.face == 5 and pastPlow.cell.z == -3)
 local onPlow = BuildEdit.plan(plowed, spots, "JunkFrame", pastPlow, 0, false, plenty)
-assert(onPlow[1].blocked == "Nothing holds it there. Put it on a square side of a cube or a frame")
+assert(onPlow[1].blocked == "Nothing holds it there. Put it on a square side of a cube")
 
 -- With the mirror on, a part on one side comes with its twin on the other.
 local coreSpots = MechLayout.place(core)
@@ -484,8 +484,8 @@ assert(spot == nil and why ~= nil, "A spot past the edge was refused without a r
 
 -- The mirror's hint goes on after a colon, and the sentences and names after its first letter keep their capitals.
 assert(
-	BuildEdit.mirrorHint("Nothing holds it there. Put it on a square side of a cube or a frame")
-		== "The mirrored side is left out: nothing holds it there. Put it on a square side of a cube or a frame"
+	BuildEdit.mirrorHint("Nothing holds it there. Put it on a square side of a cube")
+		== "The mirrored side is left out: nothing holds it there. Put it on a square side of a cube"
 )
 assert(BuildEdit.mirrorHint("No Rivet Gun left") == "The mirrored side is left out: no Rivet Gun left")
 

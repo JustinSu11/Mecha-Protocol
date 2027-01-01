@@ -306,6 +306,9 @@ assert(hit and hit.mech == enemy, "The enemy next to a squadmate gets the punch"
 begin()
 other(30, 0, nil, 60):SetAttribute("Cloaked", true)
 assert(not pull(fighter(), over), "An arm finds a cloaked mech")
+begin()
+other(30):SetAttribute("Cloaked", true)
+assert(not pull(fighter(), aimed) and #waiting == 0, "An arm punches at a cloaked mech under the crosshair")
 
 -- It leaves another new player's first target alone, and punches their own.
 for _, entry in { { name = "7", punches = true }, { name = "8", punches = false } } do

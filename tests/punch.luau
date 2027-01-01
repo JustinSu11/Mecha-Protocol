@@ -124,7 +124,7 @@ for _, face in { 1, 2, 5, 6 } do
 	local out = MechLayout.faceOut(face)
 	local cell = { x = 0, y = if out.y > 0 then 7 else 5 + out.y, z = if out.z < 0 then -2 else out.z }
 	local step = BuildEdit.plan(block, spots, "JunkFist", { cell = cell, face = face }, 0, false, owned)[1]
-	assert(step.blocked == "Arms go on the left or right side of a mech", `Side {face}: {step.blocked}`)
+	assert(step.blocked == "Fists go on the left or right side of a mech", `Side {face}: {step.blocked}`)
 end
 
 -- A mech saved with the small fists still loads. One in front of the mech has no place any more, so it goes to the side

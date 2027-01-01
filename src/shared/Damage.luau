@@ -34,7 +34,8 @@ Damage.EXPLODES_AT = 0.25
 Damage.SHIELD_WAIT = 10
 Damage.SHIELD_REFILL = 5
 -- Closing speeds below this are free bumps, in studs per second.
-local SAFE_SPEED = 20
+Damage.SAFE_SPEED = 20
+local SAFE_SPEED = Damage.SAFE_SPEED
 local USUAL_IMPACT = 2
 local USUAL_RECOIL = 0.3
 

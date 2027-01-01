@@ -27,7 +27,6 @@ local JOB_NAMES: { [string]: string } = {
 	Emp = "EMP",
 	ArchSpiderLeg = "Spider leg",
 	QuadLeg = "Four-legged leg",
-	Fist = "Punching arm",
 }
 
 -- Shows at most one decimal, and none on a whole number: 48.5, and 1,044 from a thousand up as everywhere else.
@@ -201,7 +200,12 @@ function PartInfo.lines(id: string): { string }
 		table.insert(lines, `Cuts for {show(part.cut)} damage {often} times a second while it touches an enemy`)
 	end
 	if part.impact then
-		table.insert(lines, `Ramming deals {show(part.impact / Pace)} damage for each stud per second of speed`)
+		table.insert(
+			lines,
+			`Ramming deals {show(part.impact / Pace)} damage for each stud per second above {show(
+				Damage.SAFE_SPEED * Pace
+			)}`
+		)
 	end
 	if part.thrust then
 		table.insert(lines, `Pushes the mech the way it points with {show(part.thrust)} thrust`)

@@ -50,6 +50,8 @@ has("JunkShield", "Refills after 10 s without damage")
 has("JunkHoverStabilizer", "Cuts the spin of a floating or flying mech by 75%")
 has("JunkThruster", "Pushes the mech the way it points with 5,000 thrust")
 has("JunkBlade", "Cuts for 22 damage 4.5 times a second while it touches an enemy")
+-- Below a closing speed of 20 a bump is free, and driving counts 1/2.5 of its speed, so that is 50 studs a second.
+has("JunkRamPlate", "Ramming deals 1.2 damage for each stud per second above 50")
 has("JunkTrack", "Anchor: pushed around 30% less")
 has("JunkTrack", "Pushed around 20% less")
 has("JunkTrack", "Too heavy to jump. Only thrusters lift it")
