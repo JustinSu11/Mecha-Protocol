@@ -39,6 +39,8 @@ local TARGETS = 1000
 local TABS = { "Parts", "Fuse", "Mechs" }
 -- The two pictures on the fusing page, in pixels, and how wide that page gets.
 local FUSE_ART, FUSE_WIDTH = 96, 520
+-- The picked part's picture is never lower than this, in pixels.
+local ART_LEAST = 36
 -- The picked part's panel, on a big screen and on a phone, as in the builder: the strip with its grade, its picture, its
 -- name, a number's line, its name's and value's width and its bar, the text, the buttons, the room inside and between.
 type Fit = {
@@ -443,14 +445,24 @@ function InventoryScreen.start()
 	local latest: InventoryLayout.Layout? = nil
 	local function fitAbout()
 		local layout = latest
-		local room = layout and layout.detail
-		if not layout or not room then
+		local room, lines = layout and layout.detail, aboutRows
+		if not layout or not room or not lines then
 			return
 		end
 		-- The panel is as tall as what is in it, up to the room it has.
 		local fit = if layout.small then SMALL else BIG
-		local rows = if aboutRows then aboutRows.AbsoluteContentSize.Y / TvScale.now() else room.h
+		local rows = lines.AbsoluteContentSize.Y / TvScale.now()
+		if stage.Visible then
+			rows -= stage.AbsoluteSize.Y / TvScale.now() + fit.gap
+		end
 		local tall = fit.strip + 2 * fit.inset + rows + Ui.tall(fit.button)
+		-- Where the rest doesn't fit beside the picture, the picture gets lower or leaves. The card in the list has it too.
+		local art = math.min(fit.art, room.h - tall - fit.gap)
+		stage.Visible = art >= ART_LEAST
+		stage.Size = UDim2.new(1, 0, 0, math.max(art, ART_LEAST))
+		if stage.Visible then
+			tall += art + fit.gap
+		end
 		side.Size = UDim2.fromOffset(room.w, math.min(tall, room.h))
 	end
 	local function arrange()
@@ -489,7 +501,6 @@ function InventoryScreen.start()
 		if aboutRows then
 			aboutRows.Padding = UDim.new(0, fit.gap)
 		end
-		stage.Size = UDim2.new(1, 0, 0, fit.art)
 		partName.TextSize = Ui.text(fit.name, if layout.small then fit.name else nil)
 		partName.Size = UDim2.new(1, 0, 0, partName.TextSize)
 		for _, stat in stats do

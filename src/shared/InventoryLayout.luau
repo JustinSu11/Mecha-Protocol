@@ -29,8 +29,9 @@ local BIG: Fit = { edge = 16, kinds = 168, detail = 300, gap = 10, wide = 140, t
 local SMALL: Fit = { edge = 8, kinds = 108, detail = 220, gap = 5, wide = 104, tall = 74 }
 -- Room for the scroll bar beside the cards.
 InventoryLayout.BAR = 8
--- The share of an upright phone that the picked part takes.
-local SHEET = 0.46
+-- The share of an upright phone that the picked part takes. A short phone gives it up to `SHEET_LEAST`, which holds the
+-- part with the most to show, as long as two lines of cards stay above it.
+local SHEET, SHEET_LEAST = 0.46, 292
 
 -- The line of filters is this high. Where it is narrower than `NARROW_BAR`, as on an upright phone, it has two lines.
 local LINE, SMALL_LINE, NARROW_BAR = 38, 36, 400
@@ -47,7 +48,8 @@ function InventoryLayout.of(width: number, height: number, hasPick: boolean): La
 		detail = { x = width - fit.edge - fit.detail, y = fit.edge, w = fit.detail, h = tall }
 		cards.w -= fit.detail + fit.gap
 	elseif hasPick then
-		local sheet = math.floor(height * SHEET)
+		local cardsLeast = 2 * SMALL_LINE + 2 * fit.tall + 3 * fit.gap
+		local sheet = math.max(math.floor(height * SHEET), math.min(SHEET_LEAST, tall - fit.gap - cardsLeast))
 		detail = { x = fit.edge, y = height - fit.edge - sheet, w = width - 2 * fit.edge, h = sheet }
 		cards.h -= sheet + fit.gap
 	end
