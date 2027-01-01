@@ -13,8 +13,9 @@ This films both starts. About 20 minutes. Nothing here measures the frame rate.
 ## Build (don't touch Justin's checkout)
 1. `git fetch origin tmp/first-10-seconds`, then a temporary detached worktree of it. It is the newest dev plus the trial start and a test script.
 2. In the worktree: `rojo build default.project.json -o code.rbxl`, then
-   `lune run tmp-first-ten/place.luau <COPY of D:\projects\mp-test-place\everything-q\everything-q-map.rbxl> code.rbxl first-ten.rbxl`
-   (a newer full local map there is fine, never change the original).
+   `lune run tmp-first-ten/place.luau D:\projects\mp-test-place\batch-0101\batch-test.rbxl code.rbxl first-ten.rbxl`
+   (the other thread handed that file to this job; the script replaces all code in the new file, so its older code doesn't matter). Delete `batch-test.rbxl`
+   at the very end, because nobody else needs it. Delete nothing else in that folder's parent.
 3. Open `first-ten.rbxl` in its own Studio window (MCP open_place with file_path). In Edit: `workspace:SetAttribute("TesterKit", false)`, so you are a brand-new pilot with
    the starter mech. Nothing is saved.
 
