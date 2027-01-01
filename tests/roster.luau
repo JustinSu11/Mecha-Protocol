@@ -203,7 +203,8 @@ local function read(text: string, plain: Stats): { Claim }?
 		["fires at a third of the rate"] = { { stat = "every", times = 3 } },
 		["leaves half of a spin"] = { { stat = "steady", is = 0.5 } },
 		["it fires as often as a plain cannon"] = { { stat = "every", times = 1 } },
-		["in one pulse a second"] = { { stat = "every", is = 1 } },
+		-- It repairs as much over time, so each pulse is that much stronger.
+		["in one pulse a second"] = { { stat = "every", is = 1 }, { stat = "rate", times = 1 } },
 		["deals three times the collision damage of a plain tail"] = {
 			{ stat = "impact", is = 3 * USUAL_IMPACT },
 		},
