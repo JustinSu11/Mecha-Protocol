@@ -7,8 +7,11 @@ local Achievements = require(ReplicatedStorage.Shared.Achievements)
 local BuildRules = require(ReplicatedStorage.Shared.BuildRules)
 local BuildSummary = require(ReplicatedStorage.Shared.BuildSummary)
 local Contracts = require(ReplicatedStorage.Shared.Contracts)
+local Crates = require(ReplicatedStorage.Shared.Crates)
 local FirstFightSteps = require(ReplicatedStorage.Shared.FirstFight)
+local Looks = require(ReplicatedStorage.Shared.Looks)
 local MatchRewards = require(ReplicatedStorage.Shared.MatchRewards)
+local Parts = require(ReplicatedStorage.Shared.Parts)
 local TrackingPlan = require(ReplicatedStorage.Shared.TrackingPlan)
 local PlayerData = require(script.Parent.PlayerData)
 local Squads = require(script.Parent.Squads)
@@ -29,13 +32,27 @@ local FIRST_FIGHT: { [FirstFightSteps.Stage]: string } = {
 local joinedAt: { [Player]: number } = {}
 -- The match each player is in or getting ready for, as a funnel session.
 local round = Tracking.newSession()
--- The shop window each player looked at last, and the builder visit they are in.
-local shopVisit: { [Player]: string } = {}
+-- A shop visit lasts from opening the shop until closing it. It has a funnel session for each tab opened and for each
+-- kind of item looked at, how far it got as a place in TrackingPlan.shopStages, and the tab where it got there.
+type Visit = {
+	tab: string,
+	tabs: { [string]: string },
+	items: { [string]: string },
+	furthest: number,
+	at: string,
+}
+-- A Robux purchase window: its own session, and what in the shop it was opened from, if it was.
+type Prompt = { session: string, visit: Visit?, tab: string, label: string? }
+
+local shopVisit: { [Player]: Visit } = {}
+-- What is about to open the shop.
+local shopFrom: { [Player]: string } = {}
+-- The builder visit each player is in.
 local builderVisit: { [Player]: string } = {}
 -- Builder visits whose build was saved, waiting to be taken into a match.
 local savedIn: { [Player]: string } = {}
--- Each Robux product a player opened the purchase window for, with its session.
-local prompts: { [Player]: { [number]: string } } = {}
+-- Each Robux product a player opened the purchase window for.
+local prompts: { [Player]: { [number]: Prompt } } = {}
 local inviteVisit: { [Player]: string } = {}
 local matchesFinished: { [Player]: number } = {}
 -- The onboarding steps each new player really did, so each one goes out once.
@@ -238,14 +255,80 @@ function Funnels.leftMatch(player: Player, phase: string)
 	Tracking.event(player, "LeftMidMatch", 1, phase)
 end
 
--- Call when a client says the player opened one of the screens in TrackingPlan.screens.
-function Funnels.screen(player: Player, name: string)
-	Tracking.event(player, "ScreenOpened", 1, name)
-	Tracking.visit(player, name)
+-- What an item is counted as: its kind and grade, never the part itself, because there are too many. Nothing if the game
+-- has no such part, crate or look.
+local function labelOf(id: string): string?
+	local part = Parts.list[id]
+	if part then
+		return `{part.kind} grade {part.grade}`
+	elseif Crates.list[id] then
+		return id
+	end
+	for _, look in Looks.list do
+		if look.id == id then
+			return "Look"
+		end
+	end
+	return nil
+end
+
+-- The same for a Robux product. The kinds without a page of their own count as their kind.
+local function labelOfProduct(kind: string, id: string): string
+	return if kind == "Part" or kind == "Crate" or kind == "Look" then labelOf(id) or kind else kind
+end
+
+local function reach(visit: Visit, stage: string, tab: string)
+	local rank = table.find(TrackingPlan.shopStages, stage) or 1
+	if rank >= visit.furthest then
+		visit.furthest, visit.at = rank, tab
+	end
+end
+
+-- The player looks at one kind of item on the open tab. Returns that kind's session.
+local function look(player: Player, visit: Visit, label: string): string
+	Tracking.step(player, "Shop", "Looked at an item", visit.tabs[visit.tab], visit.tab)
+	local session = visit.items[label] or Tracking.newSession()
+	visit.items[label] = session
+	Tracking.step(player, "ShopItem", "Looked at it", session, label)
+	reach(visit, "Looked", visit.tab)
+	return session
+end
+
+-- The player pressed BUY. A card without a page is looked at and pressed in one go.
+local function press(player: Player, visit: Visit, label: string): string
+	local session = look(player, visit, label)
+	Tracking.step(player, "Shop", "Asked to buy", visit.tabs[visit.tab], visit.tab)
+	Tracking.step(player, "ShopItem", "Pressed buy", session, label)
+	return session
+end
+
+local function bought(player: Player, visit: Visit, tab: string, label: string, session: string)
+	Tracking.step(player, "Shop", "Bought", visit.tabs[tab], tab)
+	Tracking.step(player, "ShopItem", "Bought it", session, label)
+	reach(visit, "Bought", tab)
+end
+
+-- Call when a client says the player opened one of the screens in TrackingPlan.screens. With `quiet`, the player has
+-- opened so many that only the shop's visit follows along.
+function Funnels.screen(player: Player, name: string, quiet: boolean?)
+	if not quiet then
+		Tracking.event(player, "ScreenOpened", 1, name)
+		Tracking.visit(player, name)
+	end
 	if TrackingPlan.isShopScreen(name) then
-		local visit = Tracking.newSession()
-		shopVisit[player] = visit
-		Tracking.step(player, "Shop", "Opened the shop", visit, name)
+		local visit = shopVisit[player]
+		if not visit then
+			visit = { tab = name, tabs = {}, items = {}, furthest = 1, at = name }
+			shopVisit[player] = visit
+			Tracking.event(player, "ShopFrom", 1, shopFrom[player] or "Other")
+		end
+		shopFrom[player] = nil
+		visit.tab = name
+		-- Going back to a tab in the same visit is the same run through the funnel.
+		local session = visit.tabs[name] or Tracking.newSession()
+		visit.tabs[name] = session
+		Tracking.step(player, "Shop", "Opened the shop", session, name)
+		reach(visit, "Tab only", name)
 	elseif name == "Builder" then
 		local visit = Tracking.newSession()
 		builderVisit[player] = visit
@@ -257,38 +340,106 @@ function Funnels.screen(player: Player, name: string)
 	end
 end
 
--- Call when the player asks to buy something in the shop, for Scrap or Robux, and again if it worked.
-function Funnels.shopping(player: Player, bought: boolean)
+-- Call with what is about to open the shop, from TrackingPlan.shopSources.
+function Funnels.shopOpener(player: Player, source: string)
+	shopFrom[player] = source
+end
+
+-- Call when a client says the player opened the page of a part, crate or look in the shop.
+function Funnels.item(player: Player, id: string)
+	local visit, label = shopVisit[player], labelOf(id)
+	if visit and label then
+		look(player, visit, label)
+	end
+end
+
+-- Call when the player asked to buy a part or crate with Scrap, with whether it worked and what it costs.
+function Funnels.shopping(player: Player, id: string, worked: boolean, price: number?)
+	local visit, label = shopVisit[player], labelOf(id)
+	if not visit or not label then
+		return
+	end
+	local session = press(player, visit, label)
+	if worked then
+		bought(player, visit, visit.tab, label, session)
+		return
+	end
+	local save = PlayerData.get(player)
+	local isShort = price ~= nil and save ~= nil and save.scrap < price
+	reach(visit, if isShort then "Too little Scrap" else "Refused", visit.tab)
+end
+
+-- Call when a client says the player pressed a buy button that is grey for lack of Scrap.
+function Funnels.short(player: Player, id: string)
+	local visit, label = shopVisit[player], labelOf(id)
+	if visit and label then
+		press(player, visit, label)
+		reach(visit, "Too little Scrap", visit.tab)
+	end
+end
+
+-- Call when the server won't open Roblox's purchase window for a product.
+function Funnels.refused(player: Player, kind: string, id: string)
 	local visit = shopVisit[player]
 	if visit then
-		Tracking.step(player, "Shop", "Asked to buy", visit)
-		if bought then
-			Tracking.step(player, "Shop", "Bought", visit)
-		end
+		press(player, visit, labelOfProduct(kind, id))
+		reach(visit, "Refused", visit.tab)
 	end
 end
 
--- Call when Roblox's purchase window opens for a product.
-function Funnels.prompted(player: Player, product: number, kind: string)
-	local visit = Tracking.newSession()
+-- Call when Roblox's purchase window opens for a product. `id` is what the product gives.
+function Funnels.prompted(player: Player, product: number, kind: string, id: string)
+	local session = Tracking.newSession()
+	local prompt: Prompt = { session = session, tab = "" }
+	local visit = shopVisit[player]
+	if visit then
+		local label = labelOfProduct(kind, id)
+		press(player, visit, label)
+		reach(visit, "Pressed buy", visit.tab)
+		prompt.visit, prompt.tab, prompt.label = visit, visit.tab, label
+	end
 	local open = prompts[player] or {}
 	prompts[player] = open
-	open[product] = visit
-	Tracking.step(player, "RobuxPurchase", "Purchase window opened", visit, kind)
-	Funnels.shopping(player, false)
+	open[product] = prompt
+	Tracking.step(player, "RobuxPurchase", "Purchase window opened", session, kind)
 end
 
--- Call when a player paid Robux for a product.
+-- Call when Roblox's purchase window closed without a purchase. It only counts: nothing may ever be granted from this.
+function Funnels.closedWindow(player: Player, product: number)
+	local open = prompts[player]
+	local prompt = open and open[product]
+	if prompt and prompt.visit then
+		reach(prompt.visit, "Window closed", prompt.tab)
+		-- Whatever is paid for this product later wasn't bought from this visit.
+		prompt.visit = nil
+	end
+end
+
+-- Call when a player paid Robux for a product. Only a window this server opened counts for the shop: a purchase can
+-- arrive on another server, or long after.
 function Funnels.paid(player: Player, product: number, kind: string, robux: number?)
 	local open = prompts[player]
-	local visit = open and open[product]
-	if open and visit then
+	local prompt = open and open[product]
+	if open and prompt then
 		open[product] = nil
-		Tracking.step(player, "RobuxPurchase", "Paid", visit)
+		Tracking.step(player, "RobuxPurchase", "Paid", prompt.session)
+		local visit, label = prompt.visit, prompt.label
+		if visit and label then
+			bought(player, visit, prompt.tab, label, visit.items[label])
+		end
 	end
-	Funnels.shopping(player, true)
 	if robux then
 		Tracking.event(player, "RobuxSpent", robux, kind)
+	end
+end
+
+-- Call when the player closed the shop, and when they leave the game.
+function Funnels.closedShop(player: Player)
+	local visit = shopVisit[player]
+	shopFrom[player] = nil
+	if visit then
+		shopVisit[player] = nil
+		Tracking.event(player, "ShopEnd", 1, `{visit.at}: {TrackingPlan.shopStages[visit.furthest]}`)
 	end
 end
 
@@ -355,9 +506,10 @@ function Funnels.start(place: string)
 		task.spawn(join, player)
 	end
 	Players.PlayerRemoving:Connect(function(player)
+		Funnels.closedShop(player)
 		sessionEnd(player)
 		didSteps[player] = nil
-		joinedAt[player], shopVisit[player], builderVisit[player], savedIn[player] = nil, nil, nil, nil
+		joinedAt[player], builderVisit[player], savedIn[player] = nil, nil, nil
 		prompts[player], inviteVisit[player], matchesFinished[player] = nil, nil, nil
 		launchedOnce[player], ladderDone[player] = nil, nil
 		readySince[player], launchedAt[player], saidThisRound[player] = nil, nil, nil

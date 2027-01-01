@@ -1168,6 +1168,7 @@ local function open(
 		-- The copied build is the goal, so it waits for the player to come back.
 		Draft.set(build)
 		leave()
+		Track.from("Builder")
 		HangarMenu.open("Crates")
 	end)
 	table.insert(connections, gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(arrange))

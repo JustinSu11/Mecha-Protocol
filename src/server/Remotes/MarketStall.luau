@@ -46,7 +46,7 @@ function MarketStall.start()
 			for _, offer in stock.offers do
 				if offer.id == id and offer.price == price then
 					worked = PlayerData.buyOffer(player, offer, stock.day)
-					Funnels.shopping(player, worked)
+					Funnels.shopping(player, offer.id, worked, offer.price)
 				end
 			end
 		end

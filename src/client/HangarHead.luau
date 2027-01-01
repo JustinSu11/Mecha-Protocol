@@ -16,6 +16,7 @@ local HoverFlip = require(script.Parent:WaitForChild("HoverFlip"))
 local LevelBadge = require(script.Parent:WaitForChild("LevelBadge"))
 local Pad = require(script.Parent:WaitForChild("Pad"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
+local Track = require(script.Parent:WaitForChild("Track"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local TopStrip = require(script.Parent:WaitForChild("TopStrip"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
@@ -336,6 +337,7 @@ function HangarHead.goal(gui: ScreenGui): Goal
 
 	local picked = ""
 	card.Activated:Connect(function()
+		Track.from("Saved part card")
 		HangarMenu.open("Parts", picked)
 	end)
 	Pad.addMenu(card)

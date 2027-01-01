@@ -9,6 +9,7 @@ local Looks = require(Shared:WaitForChild("Looks"))
 local MechLayout = require(Shared:WaitForChild("MechLayout"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local LookStage = require(script.Parent:WaitForChild("LookStage"))
+local Track = require(script.Parent:WaitForChild("Track"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 
 local LookPage = {}
@@ -227,6 +228,7 @@ function LookPage.create(menu: HangarMenu.Menu, order: number, ask: (id: string)
 			write()
 			menu.split(look ~= nil)
 			if look then
+				Track.item(look.id)
 				stage.play("Fight")
 				task.spawn(show, look)
 			end

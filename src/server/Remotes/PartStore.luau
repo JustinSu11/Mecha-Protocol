@@ -2,6 +2,7 @@
 -- A player asks to buy a part with Scrap or to sell a spare one.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local PartPrices = require(ReplicatedStorage.Shared.PartPrices)
 local Docks = require(script.Parent.Parent.Docks)
 local Funnels = require(script.Parent.Parent.Funnels)
 local PlayerData = require(script.Parent.Parent.PlayerData)
@@ -29,7 +30,7 @@ function PartStore.start()
 		if Docks.isOutOfMatch(player) then
 			if action == "buy" then
 				worked = PlayerData.buyPart(player, id)
-				Funnels.shopping(player, worked)
+				Funnels.shopping(player, id, worked, PartPrices.buy(id))
 			elseif action == "sell" then
 				worked = PlayerData.sellPart(player, id)
 			end

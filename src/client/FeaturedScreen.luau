@@ -21,6 +21,7 @@ local OfferMotion = require(script.Parent:WaitForChild("OfferMotion"))
 local Pad = require(script.Parent:WaitForChild("Pad"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local RobuxPrices = require(script.Parent:WaitForChild("RobuxPrices"))
+local Track = require(script.Parent:WaitForChild("Track"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
@@ -364,6 +365,7 @@ function FeaturedScreen.start()
 		if deal and Ui.scrap() >= deal.price then
 			MarketScreen.buy(deal)
 		elseif deal then
+			Track.short(deal.id)
 			return
 		else
 			menu.hide()

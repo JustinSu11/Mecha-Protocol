@@ -124,6 +124,7 @@ local stubs: { [string]: any } = {
 			back = run
 		end,
 	},
+	Track = { item = nothing, from = nothing },
 	PartSheet = {
 		head = function()
 			return { frame = thing(), bars = thing(), show = nothing }

@@ -320,6 +320,7 @@ local client = {
 	BuildRules = BuildRules,
 	MechLayout = MechLayout,
 	UiText = UiText,
+	Track = { from = function() end },
 	Draft = pageDraft,
 	PartCard = { paint = function() end },
 	ShopUi = Ui,

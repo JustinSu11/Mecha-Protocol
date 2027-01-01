@@ -27,6 +27,7 @@ local PartCard = require(script.Parent:WaitForChild("PartCard"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local RevealScreen = require(script.Parent:WaitForChild("RevealScreen"))
 local RobuxPrices = require(script.Parent:WaitForChild("RobuxPrices"))
+local Track = require(script.Parent:WaitForChild("Track"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
@@ -460,6 +461,9 @@ function CrateScreen.start()
 		local canBuy = answer == true
 		local id = viewing
 		local isHome = id == nil
+		if id and menu.isShown() then
+			Track.item(id)
+		end
 		local total = 0
 		for crateId, card in cards do
 			local crate = Crates.list[crateId]
@@ -654,6 +658,7 @@ function CrateScreen.start()
 			return open:InvokeServer(id, choice, many)
 		end)
 		if sent and type(parts) == "table" then
+			Track.hold()
 			menu.hide()
 			CrateScene.play(id, Crates.best(parts))
 			menu.show()
