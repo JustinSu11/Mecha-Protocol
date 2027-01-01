@@ -565,7 +565,7 @@ local function blocked(
 		return IN_THE_WAY
 	end
 	if not isHeld(build, taken, id, spot, cells, at.face) then
-		return "Nothing holds it there. Put it on a square side of a cube or a frame"
+		return "Nothing holds it there. Put it on a square side of a cube"
 	end
 	local bigger, biggerSpots = table.clone(build), table.clone(spots)
 	table.insert(bigger, { id = id })

@@ -763,3 +763,12 @@ A lesson has a heading with the next free number and these lines:
 - **From:** Justin, 2026-12-26
 - **Check:** `tests/celebration.luau`
 - **Repeats:** 0
+
+### L87. The game never contradicts itself
+
+- **Meant:** What a screen says, what the design doc says and what the game does are the same thing. Justin found a top shield that blocks less than cheaper ones and said such inconsistencies can't be allowed, anywhere in the game.
+- **Sure:** sure
+- **Do:** Whoever changes a rule, number or name searches the screens' texts and the design doc for the old one and changes them in the same PR. When it isn't clear which side is right, ask.
+- **From:** Justin, 2027-01-01
+- **Check:** `tests/sameWords.luau`, `tests/designTables.luau`, `tests/loadingWords.luau`
+- **Repeats:** 0

@@ -576,7 +576,7 @@ local function open(
 		local stats = MechStats.of(whole, nil, wholeSpots)
 		local hangs = MechLayout.hanging(whole, wholeSpots)
 		if hangs then
-			table.insert(notes, `Uneven legs: one hangs {math.ceil(hangs)} studs above the ground`)
+			table.insert(notes, `Uneven: a leg, wheel or track hangs {math.ceil(hangs)} studs above the ground`)
 		end
 		for _, line in { describeThrust(stats) or "", describeJump(stats) or "", describeBalance(stats) or "" } do
 			if line ~= "" then

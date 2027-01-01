@@ -619,8 +619,8 @@ function CrateScreen.start()
 						elseif crate.price then "This crate also comes from playing."
 						elseif
 							#Products.offers("Crate", id) == 0
-						then "This crate comes from hard awards and the weekly leaderboard. Robux sales are coming soon."
-						else "This crate comes from hard awards and the weekly leaderboard."
+						then "This crate comes from hard awards, the weekly leaderboard and every 50th level. Robux sales are coming soon."
+						else "This crate comes from hard awards, the weekly leaderboard and every 50th level."
 				)
 		else
 			openButton.Visible, openManyButton.Visible, buyButton.Visible = false, false, false
