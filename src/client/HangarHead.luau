@@ -10,6 +10,7 @@ local PartPrices = require(Shared:WaitForChild("PartPrices"))
 local Parts = require(Shared:WaitForChild("Parts"))
 local TextPx = require(Shared:WaitForChild("TextPx"))
 local UiText = require(Shared:WaitForChild("UiText"))
+local BuyButton = require(script.Parent:WaitForChild("BuyButton"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local HoverFlip = require(script.Parent:WaitForChild("HoverFlip"))
 local LevelBadge = require(script.Parent:WaitForChild("LevelBadge"))
@@ -42,6 +43,8 @@ local BETWEEN = 6
 local GOAL_WIDTH, GOAL_HEIGHT, GOAL_BELOW = pick(326, 258), pick(76, 52), pick(12, 8)
 local GOAL_EDGE, ART_WIDTH, ART_HEIGHT, ART_GAP = 4, pick(74, 50), pick(84, 56), pick(10, 6)
 local GOAL_NAME, GOAL_TEXT = pick(16, 12), pick(13, 11)
+-- The plate with the price, and its letters.
+local GOAL_BUY, GOAL_PRICE = pick(34, 24), pick(18, 14)
 -- From one card at the right to the next.
 local STACK = pick(8, 6)
 -- The tip: its width, the line at its left edge, the room inside, and its letters.
@@ -269,11 +272,20 @@ function HangarHead.goal(gui: ScreenGui): Goal
 	edge.Size = UDim2.new(0, GOAL_EDGE, 1, 0)
 	edge.BorderSizePixel = 0
 	edge.Parent = card
+	-- Its picture looks like the part's card in the shop.
+	local art = Instance.new("Frame")
+	art.Name = "Art"
+	art.Position = UDim2.fromOffset(GOAL_EDGE, 0)
+	art.Size = UDim2.new(0, ART_WIDTH, 1, 0)
+	art.BorderSizePixel = 0
+	Ui.art(art)
+	art.Parent = card
 	-- The picture is bigger than its column, because a model has room around it.
 	local view = Ui.view(card)
 	view.AnchorPoint = Vector2.new(0.5, 0.5)
 	view.Position = UDim2.new(0, GOAL_EDGE + ART_WIDTH / 2, 0.5, 0)
 	view.Size = UDim2.fromOffset(ART_WIDTH + 2 * GOAL_EDGE, math.min(ART_HEIGHT, GOAL_HEIGHT))
+	view.ZIndex = 3
 	local words = Instance.new("Frame")
 	words.BackgroundTransparency = 1
 	words.AnchorPoint = Vector2.new(0, 0.5)
@@ -308,6 +320,20 @@ function HangarHead.goal(gui: ScreenGui): Goal
 	say.TextTruncate = Enum.TextTruncate.AtEnd
 	say.LayoutOrder = 3
 
+	-- Once the Scrap is there, a green plate with the price takes the place of the bar and its words.
+	local buy = Instance.new("Frame")
+	buy.Name = "Buy"
+	buy.Size = UDim2.new(1, 0, 0, GOAL_BUY)
+	buy.BackgroundColor3 = Ui.colors.sell
+	buy.BorderSizePixel = 0
+	buy.LayoutOrder = 4
+	buy.Visible = false
+	Ui.stroke(buy)
+	buy.Parent = words
+	local cost = BuyButton.letters(buy, GOAL_PRICE)
+	cost.TextSize = Ui.text(GOAL_PRICE, GOAL_PRICE)
+	cost.Size = UDim2.fromScale(1, 1)
+
 	local picked = ""
 	card.Activated:Connect(function()
 		HangarMenu.open("Parts", picked)
@@ -333,6 +359,7 @@ function HangarHead.goal(gui: ScreenGui): Goal
 				picked = id
 				PartPreview.part(view, id)
 				edge.BackgroundColor3 = Ui.gradeColor(part.grade)
+				Ui.paintArt(art, Ui.gradeColor(part.grade), 0)
 				name.Text = string.upper(part.name)
 				-- A phone only has room for what they have.
 				count.Text = if pick(1, 0) == 1
@@ -342,6 +369,15 @@ function HangarHead.goal(gui: ScreenGui): Goal
 				name.Size = UDim2.new(1, -TextPx.number(count.Text, GOAL_TEXT) - BETWEEN, 1, 0)
 				bar.set(progress.share)
 				say.Text = PartGoal.words(progress.missing)
+				local isReady = progress.missing <= 0
+				buy.Visible, bar.frame.Visible, say.Visible = isReady, not isReady, not isReady
+				if isReady then
+					count.Text = "READY"
+					name.Size = UDim2.new(1, -TextPx.number(count.Text, GOAL_TEXT) - BETWEEN, 1, 0)
+					cost.Text =
+						`BUY  {BuyButton.price(UiText.number(assert(PartPrices.buy(id))), "Scrap", cost.TextSize)}`
+				end
+				count.TextColor3 = if isReady then Ui.colors.sell else Ui.colors.dim
 			end
 			if card.Visible ~= isShown then
 				card.Visible = isShown

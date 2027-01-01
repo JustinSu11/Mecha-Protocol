@@ -46,7 +46,9 @@ local modules: { [string]: any } = {
 	},
 }
 -- The level, the goal and the tip aren't made here.
-for _, name in { "HangarMenu", "HoverFlip", "LevelBadge", "Pad", "PartGoal", "PartPreview", "PartPrices", "Parts" } do
+for _, name in
+	{ "BuyButton", "HangarMenu", "HoverFlip", "LevelBadge", "Pad", "PartGoal", "PartPreview", "PartPrices", "Parts" }
+do
 	modules[name] = {}
 end
 modules.UiText = {}

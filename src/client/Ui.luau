@@ -163,6 +163,29 @@ function Ui.hug(box: GuiObject, list: UIListLayout, ways: Enum.AutomaticSize)
 	fit()
 end
 
+-- How thick the black stroke around letters is, by the letters' height in pixels.
+local function strokeFor(size: number): number
+	return if size >= 54 then 4 elseif size >= 33 then 3 elseif size >= 20 then 2.5 else 2
+end
+
+-- A black stroke around light letters. Dark letters on a white or colored plate go without.
+function Ui.letters(label: TextLabel | TextButton)
+	local stroke = Instance.new("UIStroke")
+	stroke.Name = "Letters"
+	stroke.Color = Color3.fromHex("#07080a")
+	stroke.LineJoinMode = Enum.LineJoinMode.Round
+	local function fit()
+		local color = label.TextColor3
+		stroke.Enabled = color.R * 0.3 + color.G * 0.59 + color.B * 0.11 > 0.35 and label.TextTransparency < 1
+		stroke.Thickness = strokeFor(label.TextSize)
+	end
+	for _, name in { "TextColor3", "TextSize", "TextTransparency" } do
+		label:GetPropertyChangedSignal(name):Connect(fit)
+	end
+	fit()
+	stroke.Parent = label
+end
+
 -- Plain text with no background. It wraps, and starts at the left.
 function Ui.label(parent: Instance, text: string, size: number?, font: Font?): TextLabel
 	local label = Instance.new("TextLabel")
@@ -174,6 +197,7 @@ function Ui.label(parent: Instance, text: string, size: number?, font: Font?): T
 	label.TextWrapped = true
 	label.TextXAlignment = Enum.TextXAlignment.Left
 	label.Text = text
+	Ui.letters(label)
 	label.Parent = parent
 	return label
 end
