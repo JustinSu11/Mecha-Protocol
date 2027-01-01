@@ -1,16 +1,19 @@
 --!strict
 -- What the game sounds like, without any Roblox objects: how far each sound is heard, how many of it play at once, and
--- which one a gun, a hit or a crate makes. `SoundFiles` has our own recordings. `src/client/GameSounds.luau` plays all
--- of this. Menus are silent: Justin on 2026-12-27, about buttons: "Lets not use a sound for this".
+-- which one a gun, a hit or a crate makes. `SoundFiles` has our own recordings, and `SoundStacks` the sounds that are
+-- several recordings at once. `src/client/GameSounds.luau` plays all of this. Menus are silent: Justin on 2026-12-27,
+-- about buttons: "Lets not use a sound for this".
 -- Justin picks the sounds by ear. Every number is Claude's choice.
 local Pace = require("./Pace")
 local Parts = require("./Parts")
 local SoundFiles = require("./SoundFiles")
+local SoundStacks = require("./SoundStacks")
 
 local GameSound = {}
 
--- One recording. `asset` is the uploaded file, and 0 stays silent.
-export type Take = { asset: number, volume: number }
+-- One recording. `asset` is the uploaded file, and 0 stays silent. One of a stack also has its `speed`, and how it dies
+-- away (see `SoundStacks`).
+export type Take = { asset: number, volume: number, speed: number?, hold: number?, fade: number? }
 -- Where and how often a sound is heard.
 type Reach = {
 	-- From how far it is heard, in studs. A gun's sound carries farther than any gun with it shoots (see `CARRIES`), so a
@@ -32,8 +35,9 @@ type Reach = {
 	tuned: boolean?,
 }
 export type Sound = Reach & {
-	-- They take turns, so that a fast gun doesn't repeat one recording.
+	-- They take turns, so that a fast gun doesn't repeat one recording. Those of a stack all play at once.
 	takes: { Take },
+	isStack: boolean,
 }
 
 -- A pilot's camera is at most 320 studs from their own mech, so their own guns are always at full volume.
@@ -159,12 +163,13 @@ REACH.CannonHit.farthest, REACH.CannonGround.farthest = REACH.Cannon.farthest, R
 
 GameSound.list = {} :: { [string]: Sound }
 for name, reach in REACH do
-	local takes: { Take } = {}
+	local takes: { Take } = table.clone(SoundStacks[name] or {})
 	for _, file in SoundFiles[name] or {} do
 		table.insert(takes, { asset = file[1], volume = file[2] })
 	end
 	GameSound.list[name] = {
 		takes = takes,
+		isStack = SoundStacks[name] ~= nil,
 		farthest = reach.farthest,
 		near = reach.near,
 		most = reach.most,

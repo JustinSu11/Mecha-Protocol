@@ -6,6 +6,8 @@ Danny's agent makes them all, since 2026-12-24. The request is in [docs/HANDOFF.
 
 **One reference, the generator, a critic.** Since 2026-12-25 every new sound is built on one measured reference in [REFERENCES.md](REFERENCES.md), made with Codex's sound generator and passed by [a critic](CRITIC.md) that turns down anything built from code.
 
+**`Flak` and `FlakBurst` are the exception** since 2027-01-01. Justin picked a stack of three real recordings for each, which the game plays at once from `src/shared/SoundStacks.luau`. So they have no file in this folder that plays, and the rules for files below don't apply to them.
+
 ## The files
 
 - **Name:** the name below, then the version, then the take if there are several: `Railgun-a.ogg`, `Hit-b-3.ogg`. They go into this folder.
