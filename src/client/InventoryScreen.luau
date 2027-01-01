@@ -25,6 +25,7 @@ local MechList = require(script.Parent:WaitForChild("MechList"))
 local Pad = require(script.Parent:WaitForChild("Pad"))
 local PartCard = require(script.Parent:WaitForChild("PartCard"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
+local PressTwice = require(script.Parent:WaitForChild("PressTwice"))
 local TitlesScreen = require(script.Parent:WaitForChild("TitlesScreen"))
 local TopStrip = require(script.Parent:WaitForChild("TopStrip"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
@@ -260,6 +261,7 @@ function InventoryScreen.start()
 	local fuseThese = Ui.button(actions, "FUSE")
 	Ui.tint(fuseThese, "Main")
 	local sellOne = Ui.button(actions, "")
+	local selling = PressTwice.create()
 	-- The long list of facts waits behind a button.
 	local showsAll = false
 	local moreInfo = Ui.button(side, "")
@@ -342,7 +344,7 @@ function InventoryScreen.start()
 	gradeName.Position = UDim2.fromOffset(STEP_WIDTH, 0)
 	gradeName.Size = UDim2.new(1, -2 * STEP_WIDTH, 1, 0)
 	gradeName.TextXAlignment = Enum.TextXAlignment.Center
-	local fillButton = Ui.button(panel, "ADD AS MANY AS I CAN", 7)
+	local fillButton = Ui.button(panel, "ADD ALL EXTRA COPIES", 7)
 	local sourceTitle = Ui.section(panel, "Your spare parts", 9)
 	local targetTitle = Ui.section(panel, "Pick the part to make", TARGETS)
 	local sources: { Ui.Row } = {}
@@ -358,6 +360,11 @@ function InventoryScreen.start()
 		table.clear(used)
 		total = 0
 		target = nil
+	end
+
+	-- How many copies the player can lose and still have one.
+	local function extra(id: string): number
+		return Fusing.extra(owned[id] or 0, spares[id] or 0)
 	end
 
 	local function refreshFuse()
@@ -384,9 +391,10 @@ function InventoryScreen.start()
 		end
 		toView.Visible = made ~= nil
 		toMark.Text = if made then "" else "?"
-		local available = 0
+		local available, extraLeft = 0, false
 		for _, id in froms do
 			available += spares[id] or 0
+			extraLeft = extraLeft or extra(id) > (used[id] or 0)
 		end
 		info.Text = `{message}<b>{total} of {Fusing.COUNT}</b> {UiText.colored(`{from}-Grade`, fromColor:ToHex())} parts `
 			.. `added.\n`
@@ -414,11 +422,13 @@ function InventoryScreen.start()
 				continue
 			end
 			row.stripe.BackgroundColor3 = fromColor
-			Ui.fillRow(row, Parts.list[id].name, `{used[id] or 0} of {have} added`, "+1")
+			local last = if (owned[id] or 0) - (used[id] or 0) == 1 then ", next is your last one" else ""
+			Ui.fillRow(row, Parts.list[id].name, `{used[id] or 0} of {have} added{last}`, "+1")
 		end
 		sourceTitle.Visible = not full
 		sourceTitle.Text = if available > 0 then "YOUR SPARE PARTS" else string.upper(`No spare {from}-Grade parts`)
-		fillButton.Visible = not full and available > total
+		-- It never takes the last copy of a part. Those go in one by one.
+		fillButton.Visible = not full and extraLeft
 		targetTitle.Visible = full
 		for at, row in targets do
 			local id = tos[at]
@@ -539,17 +549,17 @@ function InventoryScreen.start()
 				stat.bar.set(bar.share, STAT_COLORS[bar.name] or Ui.colors.meter)
 			end
 		end
-		local have, spare = owned[id] or 0, spares[id] or 0
+		local have, more = owned[id] or 0, extra(id)
 		local lines = if showsAll then PartInfo.lines(id) else { Ui.brief(id) }
 		local price = PartPrices.sell(id)
 		if price and showsAll then
 			table.insert(lines, `A spare one sells for {UiText.number(price)} Scrap`)
 		end
-		local count = `{message}<b>You own {have}</b>, {spare} spare`
+		local count = `{message}<b>You own {have}</b>, {more} spare`
 		detail.Text = `{count}\n` .. table.concat(lines, "\n")
 		moreInfo.Text = if showsAll then "Less info" else "More info"
 		-- Side by side, or the whole line for the only one.
-		local fuses, sells = canFuse(id), spare > 0 and price ~= nil
+		local fuses, sells = canFuse(id), more > 0 and price ~= nil
 		fuseThese.Visible, sellOne.Visible, actions.Visible = fuses, sells, fuses or sells
 		fuseThese.Size = if sells then UDim2.new(0.5, -3, 1, -4) else UDim2.new(1, 0, 1, -4)
 		sellOne.Position = if fuses then UDim2.new(0.5, 3, 0, 0) else UDim2.new()
@@ -557,7 +567,7 @@ function InventoryScreen.start()
 		local fit = if latest and latest.small then SMALL else BIG
 		local letters = Ui.text(fit.text + 2, if fit == SMALL then fit.text + 2 else nil)
 		fuseThese.TextSize, sellOne.TextSize = letters, letters
-		sellOne.Text = `SELL · {UiText.number(price or 0)}`
+		sellOne.Text = if selling.isAsked(id) then "PRESS AGAIN" else `SELL · {UiText.number(price or 0)}`
 	end
 
 	local function countParts(): number
@@ -733,6 +743,16 @@ function InventoryScreen.start()
 		if busy or not id then
 			return
 		end
+		if not selling.press(id) then
+			refreshList()
+			-- This page only changes when it is told to.
+			task.delay(PressTwice.SECONDS, function()
+				if tab == "Parts" and not busy then
+					refreshList()
+				end
+			end)
+			return
+		end
 		busy = true
 		local sent, worked, have, spare = pcall(function()
 			return trade:InvokeServer("sell", id)
@@ -776,7 +796,7 @@ function InventoryScreen.start()
 	end
 	fillButton.Activated:Connect(function()
 		for _, id in froms do
-			add(id, Fusing.COUNT)
+			add(id, extra(id) - (used[id] or 0))
 		end
 		refresh()
 	end)

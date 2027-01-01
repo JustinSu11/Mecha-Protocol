@@ -183,6 +183,15 @@ local services: { [string]: any } = {
 	GuiService = {},
 	RunService = { PreRender = { Connect = nothing } },
 }
+-- What time it is, in seconds.
+local clock = 100
+stubs.PressTwice = luau.load(fs.readFile("src/client/PressTwice.luau"), {
+	environment = { os = {
+		clock = function()
+			return clock
+		end,
+	} },
+})()
 local screen = luau.load(fs.readFile("src/client/StoreScreen.luau"), {
 	environment = {
 		game = {
@@ -237,7 +246,7 @@ local function answer(worked: boolean, have: number, spare: number)
 end
 local function sellButton(): any
 	for _, button in buttons do
-		if button.Visible and button.Text and string.find(button.Text, "SELL A SPARE") then
+		if button.Visible and button.Text and string.find(button.Text, "SELL") then
 			return button
 		end
 	end
@@ -256,6 +265,40 @@ assert(#asked == 1 and asked[1].id ~= first and asked[1].action == "look", "Part
 answer(true, 2, 1)
 assert(string.find(info.Text, "You have 2</b> (1 spare)", 1, true), "Part B's own count never showed")
 assert(sellButton(), "Part B's spare can't be sold")
+
+-- SELL asks on the same button first. A double tap is one press, and the question goes away by itself.
+local function pressSell()
+	does(sellButton().press)
+	assert(coroutine.resume(drawing))
+end
+pressSell()
+assert(#asked == 0 and sellButton().Text == "PRESS AGAIN TO SELL ONE", "One press sold a part")
+clock += 0.1
+pressSell()
+assert(#asked == 0, "A double tap sold a part")
+clock += 10
+assert(coroutine.resume(drawing))
+assert(string.find(sellButton().Text, "SELL A SPARE", 1, true), "The button still waits for a second press")
+pressSell()
+assert(#asked == 0, "A press long after the first one sold a part")
+clock += 1
+pressSell()
+assert(#asked == 1 and asked[1].action == "sell" and asked[1].id ~= first, "The second press sold nothing")
+-- That was the second copy. The one that is left isn't for sale, though it is on no mech.
+answer(true, 1, 1)
+assert(not sellButton(), "The only copy can be sold")
+assert(string.find(info.Text, "You have 1</b> (0 spare)", 1, true), "The only copy is called spare")
+-- The first press on one part doesn't count for the next one.
+does(back)
+does(cards[1].button.press)
+answer(true, 3, 3)
+pressSell()
+does(back)
+does(cards[2].button.press)
+answer(true, 3, 3)
+clock += 1
+pressSell()
+assert(#asked == 0 and sellButton().Text == "PRESS AGAIN TO SELL ONE", "A press on part A sold part B")
 
 -- A look the server refuses, because two came too close together, says nothing about Scrap and is asked again.
 does(back)
