@@ -7,6 +7,7 @@ local TweenService = game:GetService("TweenService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local BuyText = require(Shared:WaitForChild("BuyText"))
 local ScreenColors = require(Shared:WaitForChild("ScreenColors"))
+local TextPx = require(Shared:WaitForChild("TextPx"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local HoverFlip = require(script.Parent:WaitForChild("HoverFlip"))
 local OfferMotion = require(script.Parent:WaitForChild("OfferMotion"))
@@ -31,10 +32,15 @@ local FONT = Font.new(Font.fromEnum(Enum.Font.Oswald).Family, Enum.FontWeight.Se
 local LIP, CORNER = 5, 4
 -- How much it grows under the pointer, and how long that takes in seconds.
 local GROW, GROW_TIME = 1.03, 0.09
--- From this height, the price gets a line of its own under the words.
-local TWO_LINES = 56
+-- From this height, the price gets a line of its own under the words. A lower button splits too, down to the least a
+-- finger gets, when both don't fit beside each other.
+local TWO_LINES, LEAST_TWO_LINES = 56, 44
 -- The size of the words and the price on two lines, as shares of the button's text size.
 local WORDS, PRICE = 0.72, 1
+-- Words beside a price are never smaller than letters of 12, and the price stays this much bigger than them.
+local LEAST_WORDS, OVER_WORDS = TextPx.size(12, false), 3
+-- The room left and right of the text, together.
+local SIDES = 16
 
 function BuyButton.corner(item: GuiObject, radius: number)
 	local corner = Instance.new("UICorner")
@@ -58,6 +64,17 @@ function BuyButton.price(price: string, currency: BuyText.Currency, size: number
 	return if currency == "Robux"
 		then `{BuyText.ROBUX} {price}`
 		else `{price} <font size="{math.round(size * 0.75)}">SCRAP</font>`
+end
+
+-- About how wide the words and the price are beside each other.
+local function oneLine(offer: BuyText.Offer, words: number, price: number): number
+	local currency = if offer.currency == "Robux"
+		then price / TextPx.LINE
+		else TextPx.capitals("SCRAP", 0.75 * price / TextPx.LINE)
+	return TextPx.capitals(offer.words, words / TextPx.LINE)
+		+ TextPx.number(offer.price, price / TextPx.LINE)
+		+ currency
+		+ price / 2
 end
 
 -- Where the plate belongs on its button, and how far to the right it starts when it slides in.
@@ -111,15 +128,25 @@ local function make(button: TextButton): Plate
 	local current: Mode = "Can"
 	local function write()
 		local offer = BuyText.read(button.Text)
-		local isTall = TvScale.size(button).Y >= TWO_LINES and offer ~= nil
 		local small, big = math.round(button.TextSize * WORDS), math.round(button.TextSize * PRICE)
+		local isTall = false
+		if offer then
+			local room = TvScale.size(button)
+			local hasWords = offer.words ~= ""
+			if hasWords then
+				small = math.max(small, LEAST_WORDS)
+				big = math.max(big, small + OVER_WORDS)
+			end
+			isTall = room.Y >= TWO_LINES
+				or (hasWords and room.Y >= LEAST_TWO_LINES and oneLine(offer, small, big) > room.X - SIDES)
+		end
 		words.Visible = isTall
 		-- Two lines close together in the middle of the button.
 		words.Size, words.Position = UDim2.new(1, -16, 0, small), UDim2.new(0, 8, 0.5, -(small + big) // 2 + 1)
 		words.TextSize = small
 		price.Size = UDim2.new(1, -16, if isTall then 0 else 1, if isTall then big else 0)
 		price.Position = if isTall then UDim2.new(0, 8, 0.5, (small - big) // 2 - 1) else UDim2.fromOffset(8, 0)
-		price.TextSize = if isTall then big else button.TextSize
+		price.TextSize = if offer then big else button.TextSize
 		words.TextColor3 = WHITE
 		price.TextColor3 = if current == "Short" then SHORT else WHITE
 		if not offer then
