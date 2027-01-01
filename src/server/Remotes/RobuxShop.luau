@@ -5,6 +5,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Looks = require(ReplicatedStorage.Shared.Looks)
 local Products = require(ReplicatedStorage.Shared.Products)
+local Season = require(ReplicatedStorage.Shared.Season)
 local Docks = require(script.Parent.Parent.Docks)
 local LimitedShop = require(script.Parent.Parent.LimitedShop)
 local MarketStock = require(script.Parent.Parent.MarketStock)
@@ -67,6 +68,12 @@ local function prompt(player: Player, id: number, product: Products.Product, rec
 		return false
 	end
 	if product.kind == "Crate" and not RandomItemPolicy.allows(player) then
+		return false
+	end
+	-- Where paid random items aren't allowed, boosted XP only counts for a season (see MatchPay), so with none running an
+	-- XP boost would give this player nothing.
+	local isXpBoost = product.kind == "ServerBoost" and product.id == "XP"
+	if isXpBoost and not Season.on(os.time() // 86400) and not RandomItemPolicy.allows(player) then
 		return false
 	end
 	if product.deal and not isOnSale(player, id) then

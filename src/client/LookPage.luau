@@ -6,9 +6,11 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local BuildRules = require(Shared:WaitForChild("BuildRules"))
 local Looks = require(Shared:WaitForChild("Looks"))
+local Products = require(Shared:WaitForChild("Products"))
 local MechLayout = require(Shared:WaitForChild("MechLayout"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local LookStage = require(script.Parent:WaitForChild("LookStage"))
+local RobuxPrices = require(script.Parent:WaitForChild("RobuxPrices"))
 local Track = require(script.Parent:WaitForChild("Track"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 
@@ -19,8 +21,9 @@ export type Page = {
 	open: (look: Looks.Look?) -> (),
 	-- The look whose page is open.
 	look: () -> Looks.Look?,
-	-- Writes the page again. `price` is in Robux, or nothing while it isn't for sale.
-	refresh: (price: string?) -> (),
+	-- Writes the page again. `price` is in Robux, or nothing while there is none. `problem` says why the last press
+	-- bought nothing.
+	refresh: (price: string?, problem: string?) -> (),
 	step: (passed: number) -> (),
 }
 
@@ -116,6 +119,7 @@ function LookPage.create(menu: HangarMenu.Menu, order: number, ask: (id: string)
 
 	local buttons: { [LookStage.Moment]: TextButton } = {}
 	local price: string? = nil
+	local problem: string? = nil
 	local function has(): boolean
 		return current ~= nil and player:GetAttribute(Looks.key(current.id)) ~= nil
 	end
@@ -131,7 +135,7 @@ function LookPage.create(menu: HangarMenu.Menu, order: number, ask: (id: string)
 		end
 		local lines = {
 			Ui.headline(look.name),
-			"This is your mech. A look works on every mech you build.",
+			"This is your mech. Works on all your mechs. Others see it.",
 			"",
 		}
 		for _, each in MOMENTS do
@@ -156,8 +160,12 @@ function LookPage.create(menu: HangarMenu.Menu, order: number, ask: (id: string)
 			go.Text = `BUY FOR {price} ROBUX`
 			Ui.tint(go, "Hot")
 		else
-			go.Text = "COMING SOON"
+			local offer = Products.offers("Look", look.id)[1]
+			go.Text = RobuxPrices.without(offer and offer.product)
 			Ui.tint(go, "Off")
+		end
+		if problem and not has() then
+			table.insert(lines, `<b>{problem}</b>`)
 		end
 		local text = table.concat(lines, "\n")
 		-- Writing the same text again would lay out the whole page every time.
@@ -223,7 +231,7 @@ function LookPage.create(menu: HangarMenu.Menu, order: number, ask: (id: string)
 	write()
 	return {
 		open = function(look)
-			current, moment, written = look, "Fight", nil
+			current, moment, written, problem = look, "Fight", nil, nil
 			menu.panel.CanvasPosition = Vector2.zero
 			write()
 			menu.split(look ~= nil)
@@ -236,8 +244,8 @@ function LookPage.create(menu: HangarMenu.Menu, order: number, ask: (id: string)
 		look = function()
 			return current
 		end,
-		refresh = function(now)
-			price = now
+		refresh = function(now, why)
+			price, problem = now, why
 			write()
 		end,
 		step = function(passed)

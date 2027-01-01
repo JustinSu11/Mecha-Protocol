@@ -23,7 +23,7 @@ local BIG: Sizes = { width = 340, head = 34, row = 52, button = 120, all = Ui.ta
 local SMALL: Sizes = { width = 300, head = Ui.tall(30), row = Ui.tall(42), button = 108, all = Ui.tall(34), text = 12 }
 -- Seconds between two purchases of "Get all". The server takes no faster ones.
 local BUY_EVERY = 0.2
--- Seconds until the Robux prices have certainly arrived.
+-- A Robux price can arrive while the list is open, so it looks again this often, in seconds.
 local PRICE_TIME = 2
 
 type Row = { frame: Frame, view: ViewportFrame, name: TextLabel, grade: TextLabel, button: TextButton }
@@ -131,11 +131,13 @@ function MissingPanel.new(parent: Instance, changed: (id: string, count: number)
 			-- Roblox shows its own window now. The part arrives through Purchases below.
 			run(function()
 				local remote = ReplicatedStorage:FindFirstChild("BuyProduct")
-				return remote ~= nil
-					and remote:IsA("RemoteFunction")
-					and (pcall(function()
-						return remote:InvokeServer(way.product)
-					end))
+				if not remote or not remote:IsA("RemoteFunction") then
+					return false
+				end
+				local sent, opened = pcall(function()
+					return remote:InvokeServer(way.product)
+				end)
+				return sent and opened == true
 			end)
 		end
 	end
@@ -206,12 +208,15 @@ function MissingPanel.new(parent: Instance, changed: (id: string, count: number)
 			row.grade.TextColor3 = Ui.gradeText(part.grade)
 			row.button.Size = UDim2.fromOffset(sizes.button, math.min(Ui.tall(34), sizes.row))
 			row.button.TextSize = Ui.text(sizes.text, if sizes == SMALL then sizes.text else nil)
+			-- A press buys one, also when the row says that two are missing. The word stands before the price, because the
+			-- button drops what comes after it. See BuyText.read.
+			local each = if short.count > 1 then "EACH " else ""
 			if way.kind == "Scrap" then
 				Ui.tintBuy(row.button, way.price)
-				row.button.Text = `{UiText.number(way.price)} SCRAP`
+				row.button.Text = `{each}{UiText.number(way.price)} SCRAP`
 			elseif way.kind == "Robux" then
 				Ui.tintBuy(row.button)
-				row.button.Text = `{UiText.number(RobuxPrices.get(way.product) or 0)} ROBUX`
+				row.button.Text = `{each}{UiText.number(RobuxPrices.get(way.product) or 0)} ROBUX`
 			else
 				Ui.tint(row.button, "Plain")
 				row.button.Text = string.upper(Crates.list[way.crate].name)
@@ -287,18 +292,28 @@ function MissingPanel.new(parent: Instance, changed: (id: string, count: number)
 		end),
 	}
 
+	-- A part shows its crate until Roblox has said what the part costs, and then its price.
+	local function watch()
+		task.delay(PRICE_TIME, function()
+			if isGone then
+				return
+			end
+			for at, short in shorts do
+				local shown = ways[at]
+				if not busy and shown and PartSources.way(short.id, isSold).kind ~= shown.kind then
+					update()
+					break
+				end
+			end
+			watch()
+		end)
+	end
+	watch()
+
 	return {
 		show = function(build: BuildRules.Build, owned: { [string]: number })
 			shorts = PartSources.short(build, owned)
 			update()
-			-- Roblox takes a moment to say what a part costs in Robux.
-			if #shorts > 0 then
-				task.delay(PRICE_TIME, function()
-					if not isGone and not busy then
-						update()
-					end
-				end)
-			end
 		end,
 		arrange = function(layout: BuilderLayout.Layout)
 			sizes = if layout.compact then SMALL else BIG

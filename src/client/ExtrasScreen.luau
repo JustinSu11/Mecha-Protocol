@@ -15,6 +15,7 @@ local Overtime = require(Shared:WaitForChild("Overtime"))
 local Packs = require(Shared:WaitForChild("Packs"))
 local Paint = require(Shared:WaitForChild("Paint"))
 local Products = require(Shared:WaitForChild("Products"))
+local Purchases = require(Shared:WaitForChild("Purchases"))
 local Season = require(Shared:WaitForChild("Season"))
 local ServerBoost = require(Shared:WaitForChild("ServerBoost"))
 local TextPx = require(Shared:WaitForChild("TextPx"))
@@ -55,9 +56,9 @@ local NOTES: { [string]: string } = {
 local PACK_TINTS: { [string]: OfferCard.Tint } =
 	{ Welder = "Teal", SeasonStart = "Blue", Looks = "Red", WholeSeason = "Gold" }
 local PACK_LINES: { [string]: string } = {
-	Welder = "2 palettes and 1 finish\n1 mech slot\n2 Overtimes",
+	Welder = "24 paint colors, Foil shine\n1 more saved mech\n2x Scrap, 10 fights",
 	SeasonStart = `Season pass\n{Packs.SEASON_START_LEVELS} levels right away\nPlay for the rest`,
-	Looks = "Overgrown\nBlueprint\nFor all your mechs",
+	Looks = "Overgrown + Blueprint\nColors and effects\nFor all your mechs",
 	WholeSeason = "Season pass\nAll levels right away\nAll rewards, both rows",
 }
 -- The two looks on the pack's card: where each mech stands, and its size.
@@ -67,6 +68,8 @@ local LOOK_SIZE = UDim2.fromScale(0.68, 0.7)
 local SQUARE = 0.04
 -- How far the "2x" of a boost grows when it beats.
 local BOOST_BEAT = 1.13
+-- What a card says when the server didn't open Roblox's purchase window.
+local NOT_BOUGHT = "Not bought.\nTry again in a moment."
 -- From this width there is room for the line beside the tabs, in pixels.
 local NOTE_FROM = 720
 local BOOST_TINTS: { [ServerBoost.Kind]: OfferCard.Tint } = { Scrap = "Gold", XP = "Blue" }
@@ -234,25 +237,30 @@ function ExtrasScreen.start()
 	local panel = menu.panel
 
 	local busy = false
-	local function ask(kind: Products.Kind, id: string)
+	-- The card of what the server just refused to sell. It says so until something else is pressed.
+	local refused: OfferCard.Offer? = nil
+	local function ask(card: OfferCard.Offer, kind: Products.Kind, id: string)
 		local offer = Products.offers(kind, id)[1]
 		if busy or not offer or not RobuxPrices.get(offer.product) then
 			return
 		end
-		busy = true
-		-- Roblox shows its own window now. PurchaseShow thanks the player once it was handed out.
-		pcall(function()
-			buyProduct:InvokeServer(offer.product)
+		busy, refused = true, nil
+		-- Roblox shows its own window now. PurchaseShow thanks the player once it was handed out. The server answers as soon
+		-- as the window opens, so closing it is no refusal.
+		local ok, opened = pcall(function()
+			return buyProduct:InvokeServer(offer.product)
 		end)
 		busy = false
+		refused = if ok and opened == true then nil else card
 	end
 	local function priceOf(kind: Products.Kind, id: string): string?
 		local offer = Products.offers(kind, id)[1]
 		local robux = offer and RobuxPrices.get(offer.product)
 		return if robux then UiText.number(robux) else nil
 	end
+	local looks: { [string]: { card: OfferCard.Offer, stage: LookStage.Stage } } = {}
 	local page = LookPage.create(menu, 100, function(id)
-		ask("Look", id)
+		ask(looks[id].card, "Look", id)
 	end)
 	-- The page whose cards show, unless a look's own page covers them.
 	local at = "Small items"
@@ -279,14 +287,16 @@ function ExtrasScreen.start()
 		if robux then
 			card.setPrice(robux, "Robux")
 		else
-			card.setWords("SOON", false)
+			local offer = Products.offers(kind, id)[1]
+			card.setWords(RobuxPrices.without(offer and offer.product), false)
 		end
 		return robux ~= nil
 	end
 
 	local starterRow, starter = StarterCard.create(panel, 2, isAt(STARTER))
+	local starterName = starter.name.Text
 	starter.button.Activated:Connect(function()
-		ask("StarterPack", "")
+		ask(starter, "StarterPack", "")
 	end)
 
 	-- A card with its picture, for a row whose pictures slam down.
@@ -295,7 +305,7 @@ function ExtrasScreen.start()
 		stamps: { Stamp },
 		tint: OfferCard.Tint,
 		name: string,
-		pressed: () -> ()
+		pressed: (card: OfferCard.Offer) -> ()
 	): (OfferCard.Offer, Frame)
 		local card = OfferCard.create(row, #stamps + 1)
 		card.paint(tint)
@@ -303,7 +313,7 @@ function ExtrasScreen.start()
 		local art = OfferArt.place(card.view)
 		table.insert(stamps, { card = card, scale = OfferMotion.scale(art) })
 		card.button.Activated:Connect(function()
-			pressed()
+			pressed(card)
 		end)
 		return card, art
 	end
@@ -327,51 +337,52 @@ function ExtrasScreen.start()
 	end
 	local smallRow = addRow(panel, 3)
 	local smallStamps: { Stamp } = {}
-	local palette, paletteArt = addStamp(smallRow, smallStamps, "Teal", "Palette", function()
+	local palette, paletteArt = addStamp(smallRow, smallStamps, "Teal", "Palette", function(card)
 		local pack = nextPalette()
 		if pack then
-			ask("Palette", pack.id)
+			ask(card, "Palette", pack.id)
 		end
 	end)
 	local paletteSheet = OfferArt.place(paletteArt)
 	local drawnPalette: string? = nil
-	local finish, finishArt = addStamp(smallRow, smallStamps, "Steel", "Finish", function()
+	local finish, finishArt = addStamp(smallRow, smallStamps, "Steel", "Finish", function(card)
 		local id = nextFinish()
 		if id then
-			ask("Finish", id)
+			ask(card, "Finish", id)
 		end
 	end)
 	local finishSheet = OfferArt.place(finishArt)
 	local drawnFinish: string? = nil
-	local banner, bannerArt = addStamp(smallRow, smallStamps, "Red", "Wreck banner", function()
+	local banner, bannerArt = addStamp(smallRow, smallStamps, "Red", "Wreck banner", function(card)
 		if not has("BannerWreck") then
-			ask("Banner", "Wreck")
+			ask(card, "Banner", "Wreck")
 		end
 	end)
 	OfferArt.banner(bannerArt)
-	banner.setDetail("Shown when you wreck", true)
-	local overtime, overtimeArt = addStamp(smallRow, smallStamps, "Gold", "Overtime", function()
-		ask("Overtime", "")
+	local overtime, overtimeArt = addStamp(smallRow, smallStamps, "Gold", "Overtime", function(card)
+		ask(card, "Overtime", "")
 	end)
 	OfferArt.more(overtimeArt, "Scrap", "x2")
-	local slot, slotArt = addStamp(smallRow, smallStamps, "Blue", "Mech slot", function()
-		ask("MechSlot", "")
+	local slot, slotArt = addStamp(smallRow, smallStamps, "Blue", "Mech slot", function(card)
+		ask(card, "MechSlot", "")
 	end)
 	OfferArt.slot(slotArt)
-	slot.setDetail("Switch mechs in Parts", true)
 	animateStamps(smallRow, panel, smallStamps, "Small items", isAt("Small items"))
 
 	local packRow = addRow(panel, 4)
 	local packStamps: { Stamp } = {}
 	local packs: { [string]: OfferCard.Offer } = {}
+	-- The packs that wear words where the price goes. Pressing one buys nothing.
+	local notSold: { [string]: boolean } = {}
 	local packStages: { [string]: LookStage.Stage } = {}
 	local levelsLeft: TextLabel? = nil
 	for _, pack in Packs.list do
-		local card, art = addStamp(packRow, packStamps, PACK_TINTS[pack.id], pack.name, function()
-			ask("Pack", pack.id)
+		local card, art = addStamp(packRow, packStamps, PACK_TINTS[pack.id], pack.name, function(card)
+			if not notSold[pack.id] then
+				ask(card, "Pack", pack.id)
+			end
 		end)
 		packs[pack.id] = card
-		card.setDetail(PACK_LINES[pack.id], true)
 		-- Three lines stand below the picture.
 		card.view.Size -= UDim2.fromScale(0, 0.32)
 		if pack.id == "Welder" then
@@ -409,13 +420,13 @@ function ExtrasScreen.start()
 	-- Looks only show once their pieces are in the place.
 	local lookTitle = Ui.section(panel, "Mech looks: colors and effects for your whole mech", 5)
 	local lookRow = addRow(panel, 6)
-	local looks: { [string]: { card: OfferCard.Offer, stage: LookStage.Stage } } = {}
 	for order, look in Looks.list do
 		local card = OfferCard.create(lookRow, order)
 		card.paint("Teal")
 		card.name.Text = string.upper(look.name)
 		looks[look.id] = { card = card, stage = LookStage.create(card.view) }
 		card.button.Activated:Connect(function()
+			refused = nil
 			page.open(look)
 		end)
 	end
@@ -433,16 +444,12 @@ function ExtrasScreen.start()
 		OfferArt.more(art, BOOST_ICONS[kind], `{ServerBoost.MULTIPLIER}x`)
 		stamps[order] = { card = card, scale = OfferMotion.scale(art) }
 		card.button.Activated:Connect(function()
-			ask("ServerBoost", kind)
+			ask(card, "ServerBoost", kind)
 		end)
 	end
 	animateStamps(boostRow, panel, stamps, "Boosts", isAt("Boosts"))
 
-	local paletteTitle = Ui.section(
-		panel,
-		`Limited palettes: {LimitedStock.COPIES} numbered copies of each, one per player, never sold again`,
-		9
-	)
+	local paletteTitle = Ui.section(panel, `Limited paint: {LimitedStock.COPIES} of each. 1 per player.`, 9)
 	local paletteRow = addRow(panel, 10)
 	local palettes: { [string]: OfferCard.Offer } = {}
 	local limited: { Paint.Pack } = {}
@@ -463,8 +470,11 @@ function ExtrasScreen.start()
 		end
 		table.insert(sheets, { card = card, scale = scale, swatches = swatches, colors = colors })
 		card.button.Activated:Connect(function()
+			local board = ReplicatedStorage:FindFirstChild("LimitedStock")
 			if player:GetAttribute(`Palette{pack.id}`) == nil then
-				ask("Palette", pack.id)
+				if not board or board:GetAttribute(pack.id) ~= 0 then
+					ask(card, "Palette", pack.id)
+				end
 			elseif not Builder.refusal() then
 				menu.hide()
 				Builder.open(nil, true)
@@ -473,7 +483,9 @@ function ExtrasScreen.start()
 	end
 	animatePalettes(paletteRow, panel, sheets, isAt("Looks"))
 
-	local function showSmall()
+	-- `isNarrow` hides the line beside the tabs, so the cards say what lasts themselves.
+	local function showSmall(isNarrow: boolean)
+		local forGood = if isNarrow then "\nYours for good" else ""
 		local pack = nextPalette()
 		if pack and drawnPalette ~= pack.id then
 			drawnPalette = pack.id
@@ -481,7 +493,9 @@ function ExtrasScreen.start()
 			OfferArt.palette(paletteSheet, pack)
 		end
 		if pack then
-			palette.setDetail(`{pack.name}: {#pack.colors} colors`, true)
+			-- Too long for one line of a narrow card.
+			local between = if isNarrow then "\n" else ": "
+			palette.setDetail(`{pack.name}{between}{#pack.colors} paint colors{forGood}`, true)
 			showPrice(palette, "Palette", pack.id)
 		else
 			palette.setDetail("You have them all", true)
@@ -494,12 +508,14 @@ function ExtrasScreen.start()
 			OfferArt.finish(finishSheet, id)
 		end
 		if id then
-			finish.setDetail(`{id} finish`, true)
+			finish.setDetail(`{id} look for your paint{forGood}`, true)
 			showPrice(finish, "Finish", id)
 		else
 			finish.setDetail("You have them all", true)
 			finish.setWords("YOURS", false)
 		end
+		banner.setDetail("Who you wreck\nsees your name", true)
+		slot.setDetail(`1 more saved mech{forGood}`, true)
 		if has("BannerWreck") then
 			banner.setWords("YOURS", false)
 		else
@@ -539,6 +555,18 @@ function ExtrasScreen.start()
 		local canSeason = Season.isSold(now // 86400)
 		for id, card in packs do
 			local contents = Packs.contents(id, reached)
+			local lines = PACK_LINES[id]
+			-- Colors and a finish the player has turn into Scrap.
+			if
+				id == "Welder"
+				and not has("PackWelder")
+				and (owns(contents[1]) or owns(contents[2]) or owns(contents[3]))
+			then
+				local rest = string.split(lines, "\n")
+				rest[1] = `Owned: {UiText.number(Purchases.SCRAP_FOR_DOUBLE)} Scrap each`
+				lines = table.concat(rest, "\n")
+			end
+			card.setDetail(lines, true)
 			local isSeason = id == "SeasonStart" or id == "WholeSeason"
 			local isYours = (id == "Welder" and has("PackWelder"))
 				or (id == "Looks" and (owns(contents[1]) or owns(contents[2])))
@@ -553,6 +581,7 @@ function ExtrasScreen.start()
 				words = "NEXT SEASON"
 			end
 			local saving: number? = nil
+			notSold[id] = words ~= nil
 			if words then
 				card.setWords(words, false)
 			elseif showPrice(card, "Pack", id) then
@@ -582,24 +611,26 @@ function ExtrasScreen.start()
 			end
 			tabs[STARTER].Visible = not hasPack
 			local isStarter, isLooks, isBoosts = home and at == STARTER, home and at == "Looks", home and at == "Boosts"
+			-- On an upright phone the tabs need the whole width.
+			local isNarrow = TvScale.size(menu.window.body).X < NOTE_FROM
 			for name, tab in tabs do
 				Ui.pickTab(tab, name == at)
 			end
 			note.Text = NOTES[at] or ""
-			-- On an upright phone the tabs need the whole width.
-			note.Visible = home and NOTES[at] ~= nil and TvScale.size(menu.window.body).X >= NOTE_FROM
+			note.Visible = home and NOTES[at] ~= nil and not isNarrow
 			starterRow.Visible = isStarter
 			packRow.Visible = home and at == "Packs"
 			smallRow.Visible = home and at == "Small items"
 			boostTitle.Visible, boostRow.Visible = isBoosts, isBoosts
 			paletteTitle.Visible, paletteRow.Visible = isLooks, isLooks
-			showSmall()
+			showSmall(isNarrow)
 			showPacks(now)
 			local ready = 0
 			for id, each in looks do
 				local isReady = MechLooks.pieces(id) ~= nil
 				ready += if isReady then 1 else 0
 				each.card.button.Visible = isReady
+				each.card.setDetail("New colors and effects", true)
 				if player:GetAttribute(Looks.key(id)) ~= nil then
 					local isWorn = player:GetAttribute(Looks.WORN) == Looks.byId[id].number
 					each.card.setWords(if isWorn then "WORN" else "YOURS", true)
@@ -611,9 +642,15 @@ function ExtrasScreen.start()
 			lookRow.Visible = isLooks and ready > 0
 			fitRow(lookRow, ready, panel.AbsoluteWindowSize.Y / TvScale.now(), true)
 			local open = page.look()
-			page.refresh(if open then priceOf("Look", open.id) else nil)
+			page.refresh(
+				if open then priceOf("Look", open.id) else nil,
+				if open and refused == looks[open.id].card then NOT_BOUGHT else nil
+			)
 			menu.close.Text = if home then "CLOSE" else "BACK"
 			showPrice(starter, "StarterPack", "")
+			-- The server refuses an XP boost that would give the player nothing, so it isn't offered. See RobuxShop.
+			local sellsXp = Season.on(now // 86400) ~= nil or player:GetAttribute("CanBuyCrates") == true
+			boosts.XP.button.Visible = sellsXp
 			for kind, card in boosts do
 				local name = ServerBoost.attribute(kind)
 				local ends =
@@ -621,7 +658,9 @@ function ExtrasScreen.start()
 				local left = ServerBoost.left(ends, now)
 				local minutes = ServerBoost.LASTS // 60
 				card.setDetail(
-					if left > 0 then `On now: {UiText.clock(left)}. Adds {minutes} min` else `{minutes} minutes for all`
+					if left > 0
+						then `On now: {UiText.clock(left)}. Adds {minutes} min`
+						else `{ServerBoost.MULTIPLIER}x match {kind}, {minutes} min`
 				)
 				showPrice(card, "ServerBoost", kind)
 			end
@@ -650,10 +689,15 @@ function ExtrasScreen.start()
 					card.setDetail(
 						if isSold and type(left) == "number"
 							then `{left} of {LimitedStock.COPIES} left`
-							else `{LimitedStock.COPIES} copies`
+							else `{#pack.colors} paint colors, {LimitedStock.COPIES} ever`
 					)
 				end
 			end
+			-- Written over what the card says otherwise, which comes back once something else is pressed.
+			if refused and refused ~= starter then
+				refused.setDetail(NOT_BOUGHT, true)
+			end
+			starter.name.Text = if refused == starter then string.upper((NOT_BOUGHT:gsub("\n", " "))) else starterName
 			local visible = panel.AbsoluteWindowSize.Y / TvScale.now()
 			fitRow(smallRow, #smallStamps, visible, false)
 			fitRow(packRow, countPacks(), visible, false)
@@ -704,7 +748,7 @@ function ExtrasScreen.start()
 	end
 	local function go(name: string)
 		found.Enabled = false
-		at = name
+		at, refused = name, nil
 		page.open(nil)
 		panel.CanvasPosition = Vector2.zero
 		refresh()
@@ -727,6 +771,7 @@ function ExtrasScreen.start()
 	end)
 	Pad.onBack(menu.close, function()
 		if page.look() then
+			refused = nil
 			page.open(nil)
 			refresh()
 		else
