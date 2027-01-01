@@ -1469,6 +1469,7 @@ When two mechs charge each other, each part counts as both striker and struck. E
 A shield part soaks up damage for the whole mech until it breaks. After that, hits reach the parts again.
 
 - A Junk-Grade shield takes 300 damage, and higher grades take more. Only the strongest shield on a mech counts, so ten of them are no better than one.
+- **A higher-grade shield always soaks up more than a lower one.** On 2027-01-01 Justin learned that the Calamity shield took less than the Riot and Meltdown ones, and said: "we cannot allow inconsistencies like this." So a shield takes 300 damage at Junk-Grade and 15 more with each grade, up to 465. Its style changes only its weight, the health of the part itself and its passive (Claude's choice). Before, a style could make the shield 30% stronger or 20% weaker.
 - **It refills by itself, a broken one too.** Justin decided this on 2026-12-24: "shields should regenerate". After 10 seconds without damage it starts to grow, and 5 seconds later it is full. Any damage to the mech, to the shield or to a part, stops it and starts the 10 seconds again. The mech can move and shoot meanwhile. That a broken shield refills the same way is Claude's reading. The numbers are Claude's choice, to tune in playtests, from Robocraft: its robots repaired themselves [after 10 seconds without damage](https://en.wikipedia.org/wiki/Robocraft), and its electroplates got their shield back [after 15](https://www.moddb.com/games/robocraft/news/warning-game-changer-inside), which is when ours is full. Halo Infinite waits [about 5](https://support.halowaypoint.com/hc/en-us/articles/24284987877524-Shields-in-Halo-Infinite).
 - **It needs its part.** A mech that lost its shield part has nothing to refill until a repair brings the part back. Repairs themselves never fill a shield.
 - **Second wind works under fire.** A broken shield with this passive comes back 10 seconds after it broke even while the mech keeps getting hit, once per match.
@@ -1895,9 +1896,9 @@ The body blocks are listed once, as medium. The other kinds have the numbers in 
 | Hover stabilizers | Overclocked | **Overclock:** all weapons reload 5% faster | Leaves 35% of a spin | Thin open ring | Steady Hand (Riot), War Compass (Warlord), Dead Center (Calamity) |
 | Hover stabilizers | Balanced | **Balance:** the mech turns 10% faster | Leaves half of a spin | Ring that hangs loose in its frame | Flywheel (Salvage), Keystone (Colossus), Eye of the Storm (Meltdown) |
 | Shields | Shield | Nothing special | Nothing | Emitter on a base | Microwave (Junk), Mountain Heart (Colossus), Sanctuary (God) |
-| Shields | Big | 30% stronger | 60% heavier | Large dish | Riot Screen (Riot), Rampart (Siege), Stormwall (Meltdown) |
-| Shields | Light | 40% lighter | 20% weaker | Small open emitter | Satellite Dish (Salvage), Radar Dome (Military), Untouchable (Calamity) |
-| Shields | Second wind | **Second wind:** a broken shield comes back once per match at 25% strength, 10 seconds after it broke, even under fire | 15% weaker | Two emitters, one folded away | Subwoofer (Street), Warlord's Ward (Warlord), Amber Shell (Extinction) |
+| Shields | Big | 30% more health | 60% heavier | Large dish | Riot Screen (Riot), Rampart (Siege), Stormwall (Meltdown) |
+| Shields | Light | 40% lighter | 20% less health | Small open emitter | Satellite Dish (Salvage), Radar Dome (Military), Untouchable (Calamity) |
+| Shields | Second wind | **Second wind:** a broken shield comes back once per match at 25% strength, 10 seconds after it broke, even under fire | 15% less health | Two emitters, one folded away | Subwoofer (Street), Warlord's Ward (Warlord), Amber Shell (Extinction) |
 
 ### Part grades
 

@@ -613,13 +613,14 @@ local list: { [string]: Set } = {
 			},
 		},
 	},
+	-- What a shield soaks up only grows with its grade, so a style never changes it (Justin, 2027-01-01).
 	Shield = {
 		order = "ACDBCBDABDAC",
 		styles = {
 			{ name = "Shield" },
-			{ name = "Big", gains = "30% stronger", pays = "60% heavier", times = { shield = 1.3, weight = 1.6 } },
-			{ name = "Light", gains = "40% lighter", pays = "20% weaker", times = { weight = 0.6, shield = 0.8 } },
-			{ name = "Second wind", pays = "15% weaker", passive = "Second wind", times = { shield = 0.85 } },
+			{ name = "Big", gains = "30% more health", pays = "60% heavier", times = { health = 1.3, weight = 1.6 } },
+			{ name = "Light", gains = "40% lighter", pays = "20% less health", times = { weight = 0.6, health = 0.8 } },
+			{ name = "Second wind", pays = "15% less health", passive = "Second wind", times = { health = 0.85 } },
 		},
 	},
 }

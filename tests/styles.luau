@@ -54,6 +54,12 @@ for id, part in Parts.list do
 	assert(part.power == math.round(junk.power * (1 + Grades.STEP * (part.grade - 1))), `{id} has another Power`)
 end
 
+-- DESIGN: a higher-grade shield always soaks up more than a lower one: 300 at Junk-Grade and 15 more with each grade.
+for grade, gradeName in Grades.names do
+	local shield = Parts.list[`{gradeName}Shield`].shield
+	assert(shield and math.abs(shield - (300 + 15 * (grade - 1))) < 1e-6, `The {gradeName} shield soaks up {shield}`)
+end
+
 local plain, racer = Parts.list.JunkWheel, Parts.list.StreetWheel
 assert(
 	racer.speed == 330

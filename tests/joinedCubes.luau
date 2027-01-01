@@ -332,8 +332,7 @@ end
 assert(MechHealth.hitPart(mech, target.index, 5, shooter, "Shot") == 0, "A lost part takes no more damage")
 
 -- The HUD fills the shield's bar next to what the shield can take when full. Without the stronger of two shields that is
--- what the weaker one takes. A Junk shield takes 300, and the Forbidden one 55% more for its grade and 20% less for its
--- style.
+-- what the weaker one takes. A Junk shield takes 300, and the Forbidden one 55% more for its grade.
 local BuildEdit = load("src/shared/BuildEdit")
 local twice = load("src/shared/StarterKit").build
 for id, at in
@@ -348,9 +347,9 @@ local double = MechAssembly.create(twice, CFrame.new())
 double:SetAttribute("Armed", true)
 double.Parent = world
 MechHealth.add(double, twice, nothing)
-assert(double:GetAttribute("Shield") == 372 and double:GetAttribute("ShieldFull") == 372)
-MechHealth.hitPart(double, 1, 372, shooter, "Shot")
-assert(double:GetAttribute("Shield") == 0 and double:GetAttribute("ShieldFull") == 372, "A broken shield is no smaller")
+assert(double:GetAttribute("Shield") == 465 and double:GetAttribute("ShieldFull") == 465)
+MechHealth.hitPart(double, 1, 465, shooter, "Shot")
+assert(double:GetAttribute("Shield") == 0 and double:GetAttribute("ShieldFull") == 465, "A broken shield is no smaller")
 for index, placed in twice do
 	if placed.id == "ForbiddenShield" then
 		MechHealth.hitPart(double, index, 1000, shooter, "Shot")

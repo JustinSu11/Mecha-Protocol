@@ -263,6 +263,15 @@ A lesson has a heading with the next free number and these lines:
 - **Check:** `tests/styles.luau`
 - **Repeats:** 0
 
+### L87. A higher grade never protects less
+
+- **Meant:** The Calamity shield soaked up less than the Riot and the Meltdown one, because of its style. A part from the top that is worse at its job than one from below is an inconsistency.
+- **Sure:** yes
+- **Do:** Let a shield soak up more with every grade. Its style trades weight, health or a passive. Ask before changing other kinds of part, whose styles trade their main number too.
+- **From:** Justin, 2027-01-01
+- **Check:** `tests/styles.luau`
+- **Repeats:** 0
+
 ### L14. Walking never shakes the camera
 
 - **Meant:** Steps should feel heavy without making the view uncomfortable.
