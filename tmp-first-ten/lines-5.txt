@@ -1,0 +1,258 @@
+Round 5, commit 636ec258. New player, hold FIRE, never touch the view. Each start begins at 'loaded' (the loading screen is gone).
+crosshair = ray of the viewport's middle at the red mech's distance, in studs from its pivot. 'hits seen' can miss the last hit, because the target is gone then.
+The first start of A, B, C, both of D and the first of E fired later, because the picture was taken first.
+
+==== GROUP A 360x640 upright
+
+loaded at 3.50 s: crosshair 0.0 beside, -26.1 above (viewport 359, 620, look -0.0000 -0.2079 -0.9781)
+FIRE 1.84 s after the loading screen, Touch at 312.29998779296875, 241, 0 taken true, button 270.299988, 199
+frame before: crosshair 0.0 beside, 9.8 above (viewport 359, 620, look -0.0000 -0.1285 -0.9917)
+biggest change in one frame since loading, over 34 frames: 3.89 deg, 14.9 studs
+hit 1 at 0.15 s, power 1.00
+hit 2 at 1.69 s, power 1.00
+hit 3 at 3.18 s, power 0.92
+EXPLODED 4.80 s after FIRE, hits seen 3, view turned since FIRE 0.000 deg
+
+loaded at 2.96 s: crosshair no target (viewport 359, 620, look -0.0000 -0.2079 -0.9781)
+view frame 1, 0.000 s: crosshair no target (viewport 359, 620, look -0.0000 -0.2079 -0.9781)
+view frame 2, 0.036 s: crosshair no target (viewport 359, 620, look -0.0000 -0.1514 -0.9885)
+view frame 3, 0.075 s: crosshair 0.0 beside, 2.9 above (viewport 359, 620, look -0.0000 -0.1345 -0.9909)
+view frame 4, 0.093 s: crosshair 0.0 beside, 4.5 above (viewport 359, 620, look -0.0000 -0.1302 -0.9915)
+view frame 5, 0.147 s: crosshair 0.0 beside, 5.4 above (viewport 359, 620, look -0.0000 -0.1291 -0.9916)
+FIRE 0.18 s after the loading screen, Touch at 312.29998779296875, 241, 0 taken true, button 270.299988, 199
+frame before: crosshair 0.0 beside, 5.4 above (viewport 359, 620, look -0.0000 -0.1291 -0.9916)
+biggest change in one frame since loading, over 5 frames: 3.29 deg, 8.4 studs
+hit 1 at 0.22 s, power 1.00
+hit 2 at 1.71 s, power 0.92
+hit 3 at 3.22 s, power 0.28
+EXPLODED 3.26 s after FIRE, hits seen 3, view turned since FIRE 0.262 deg
+
+loaded at 2.88 s: crosshair 0.0 beside, -27.9 above (viewport 359, 620, look -0.0000 -0.2079 -0.9781)
+view frame 1, 0.000 s: crosshair 0.0 beside, -27.9 above (viewport 359, 620, look -0.0000 -0.2079 -0.9781)
+view frame 2, 0.049 s: crosshair 0.0 beside, -2.2 above (viewport 359, 620, look -0.0000 -0.1352 -0.9908)
+view frame 3, 0.112 s: crosshair 0.0 beside, 4.6 above (viewport 359, 620, look -0.0000 -0.1193 -0.9929)
+view frame 4, 0.137 s: crosshair 0.0 beside, 5.4 above (viewport 359, 620, look -0.0000 -0.1183 -0.9930)
+view frame 5, 0.242 s: crosshair 0.0 beside, 7.1 above (viewport 359, 620, look -0.0000 -0.1191 -0.9929)
+FIRE 0.32 s after the loading screen, Touch at 312.29998779296875, 241, 0 taken true, button 270.299988, 199
+frame before: crosshair 0.0 beside, 7.1 above (viewport 359, 620, look -0.0000 -0.1191 -0.9929)
+biggest change in one frame since loading, over 5 frames: 4.23 deg, 13.8 studs
+hit 1 at 0.15 s, power 1.00
+hit 2 at 1.58 s, power 0.92
+hit 3 at 3.11 s, power 0.28
+EXPLODED 3.27 s after FIRE, hits seen 3, view turned since FIRE 0.564 deg
+
+loaded at 3.03 s: crosshair 0.0 beside, -24.0 above (viewport 359, 620, look -0.0000 -0.2079 -0.9781)
+view frame 1, 0.000 s: crosshair 0.0 beside, -24.0 above (viewport 359, 620, look -0.0000 -0.2079 -0.9781)
+view frame 2, 0.087 s: crosshair 0.0 beside, -2.3 above (viewport 359, 620, look -0.0000 -0.1476 -0.9891)
+view frame 3, 0.151 s: crosshair 0.0 beside, 3.6 above (viewport 359, 620, look -0.0000 -0.1325 -0.9912)
+view frame 4, 0.173 s: crosshair 0.0 beside, 4.9 above (viewport 359, 620, look -0.0000 -0.1297 -0.9916)
+view frame 5, 0.239 s: crosshair 0.0 beside, 5.7 above (viewport 359, 620, look -0.0000 -0.1294 -0.9916)
+FIRE 0.27 s after the loading screen, Touch at 312.29998779296875, 241, 0 taken true, button 270.299988, 199
+frame before: crosshair 0.0 beside, 5.7 above (viewport 359, 620, look -0.0000 -0.1294 -0.9916)
+biggest change in one frame since loading, over 5 frames: 3.51 deg, 11.7 studs
+hit 1 at 0.20 s, power 1.00
+hit 2 at 1.74 s, power 0.92
+hit 3 at 3.22 s, power 0.28
+EXPLODED 3.29 s after FIRE, hits seen 3, view turned since FIRE 0.236 deg
+==== GROUP B 640x360 sideways
+
+loaded at 2.94 s: crosshair 0.0 beside, -32.3 above (viewport 640, 339, look -0.0000 -0.2079 -0.9781)
+view frame 1, 0.000 s: crosshair 0.0 beside, -32.3 above (viewport 640, 339, look -0.0000 -0.2079 -0.9781)
+view frame 2, 0.036 s: crosshair 0.0 beside, -5.6 above (viewport 640, 339, look -0.0000 -0.1306 -0.9914)
+view frame 3, 0.097 s: crosshair 0.0 beside, 2.6 above (viewport 640, 339, look -0.0000 -0.1083 -0.9941)
+view frame 4, 0.128 s: crosshair 0.0 beside, 4.6 above (viewport 639, 340, look -0.0000 -0.1034 -0.9946)
+view frame 5, 0.192 s: crosshair 0.0 beside, 5.6 above (viewport 639, 340, look -0.0000 -0.1026 -0.9947)
+view frame 6, 0.218 s: crosshair 0.0 beside, 5.5 above (viewport 639, 340, look -0.0000 -0.1039 -0.9946)
+view frame 7, 0.293 s: crosshair 0.0 beside, 5.8 above (viewport 639, 340, look -0.0000 -0.1049 -0.9945)
+view frame 8, 0.320 s: crosshair 0.0 beside, 5.5 above (viewport 639, 340, look -0.0000 -0.1066 -0.9943)
+view frame 9, 0.405 s: crosshair 0.0 beside, 5.7 above (viewport 639, 340, look -0.0000 -0.1076 -0.9942)
+view frame 10, 0.457 s: crosshair 0.0 beside, 6.0 above (viewport 639, 340, look -0.0000 -0.1076 -0.9942)
+view frame 11, 0.475 s: crosshair 0.0 beside, 6.1 above (viewport 639, 340, look -0.0000 -0.1076 -0.9942)
+view frame 12, 0.564 s: crosshair 0.0 beside, 6.6 above (viewport 639, 340, look -0.0000 -0.1076 -0.9942)
+FIRE 1.69 s after the loading screen, Touch at 585.300048828125, 86, 0 taken true, button 543.300049, 44
+frame before: crosshair 0.0 beside, 8.1 above (viewport 639, 340, look -0.0000 -0.1076 -0.9942)
+biggest change in one frame since loading, over 43 frames: 4.49 deg, 10.9 studs
+hit 1 at 0.10 s, power 1.00
+hit 2 at 1.67 s, power 0.92
+EXPLODED 3.16 s after FIRE, hits seen 2, view turned since FIRE 0.000 deg
+
+loaded at 2.99 s: crosshair 0.0 beside, -27.4 above (viewport 640, 339, look -0.0000 -0.2079 -0.9781)
+view frame 1, 0.000 s: crosshair 0.0 beside, -27.4 above (viewport 640, 339, look -0.0000 -0.2079 -0.9781)
+view frame 2, 0.044 s: crosshair 0.0 beside, -6.1 above (viewport 639, 340, look -0.0000 -0.1463 -0.9892)
+view frame 3, 0.093 s: crosshair 0.0 beside, 1.2 above (viewport 639, 340, look -0.0000 -0.1246 -0.9922)
+view frame 4, 0.103 s: crosshair 0.0 beside, 3.7 above (viewport 639, 340, look -0.0000 -0.1172 -0.9931)
+view frame 5, 0.152 s: crosshair 0.0 beside, 4.6 above (viewport 639, 340, look -0.0000 -0.1146 -0.9934)
+FIRE 0.19 s after the loading screen, Touch at 585.300048828125, 86, 0 taken true, button 543.300049, 44
+frame before: crosshair 0.0 beside, 4.6 above (viewport 639, 340, look -0.0000 -0.1146 -0.9934)
+biggest change in one frame since loading, over 5 frames: 3.59 deg, 11.0 studs
+hit 1 at 0.23 s, power 1.00
+hit 2 at 1.68 s, power 0.92
+hit 3 at 3.17 s, power 0.28
+EXPLODED 3.30 s after FIRE, hits seen 3, view turned since FIRE 0.028 deg
+
+loaded at 2.96 s: crosshair no target (viewport 639, 340, look -0.0000 -0.2079 -0.9781)
+view frame 1, 0.000 s: crosshair no target (viewport 639, 340, look -0.0000 -0.2079 -0.9781)
+view frame 2, 0.041 s: crosshair no target (viewport 639, 340, look -0.0000 -0.1166 -0.9932)
+view frame 3, 0.089 s: crosshair 0.0 beside, 3.7 above (viewport 639, 340, look -0.0000 -0.0956 -0.9954)
+view frame 4, 0.104 s: crosshair 0.0 beside, 5.0 above (viewport 639, 340, look -0.0000 -0.0927 -0.9957)
+view frame 5, 0.165 s: crosshair 0.0 beside, 6.2 above (viewport 639, 340, look -0.0000 -0.0927 -0.9957)
+FIRE 0.21 s after the loading screen, Touch at 585.300048828125, 86, 0 taken true, button 543.300049, 44
+frame before: crosshair 0.0 beside, 6.2 above (viewport 639, 340, look -0.0000 -0.0927 -0.9957)
+biggest change in one frame since loading, over 5 frames: 5.30 deg, 11.1 studs
+hit 1 at 0.18 s, power 1.00
+hit 2 at 1.67 s, power 0.92
+EXPLODED 3.19 s after FIRE, hits seen 2, view turned since FIRE 0.689 deg
+
+loaded at 2.96 s: crosshair 0.0 beside, -29.4 above (viewport 639, 340, look -0.0000 -0.2079 -0.9781)
+view frame 1, 0.000 s: crosshair 0.0 beside, -29.4 above (viewport 639, 340, look -0.0000 -0.2079 -0.9781)
+view frame 2, 0.042 s: crosshair 0.0 beside, -6.0 above (viewport 639, 340, look -0.0000 -0.1399 -0.9902)
+view frame 3, 0.102 s: crosshair 0.0 beside, 1.8 above (viewport 639, 340, look -0.0000 -0.1177 -0.9930)
+view frame 4, 0.123 s: crosshair 0.0 beside, 4.1 above (viewport 639, 340, look -0.0000 -0.1113 -0.9938)
+view frame 5, 0.212 s: crosshair 0.0 beside, 5.2 above (viewport 639, 340, look -0.0000 -0.1094 -0.9940)
+FIRE 0.24 s after the loading screen, Touch at 585.300048828125, 86, 0 taken true, button 543.300049, 44
+frame before: crosshair 0.0 beside, 5.2 above (viewport 639, 340, look -0.0000 -0.1094 -0.9940)
+biggest change in one frame since loading, over 5 frames: 3.96 deg, 11.0 studs
+hit 1 at 0.13 s, power 1.00
+hit 2 at 1.62 s, power 0.92
+EXPLODED 3.16 s after FIRE, hits seen 2, view turned since FIRE 0.138 deg
+==== GROUP C iphone_7 sideways
+
+loaded at 2.84 s: crosshair no target (viewport 666, 374, look -0.0000 -0.2079 -0.9781)
+view frame 1, 0.000 s: crosshair no target (viewport 666, 374, look -0.0000 -0.2079 -0.9781)
+view frame 2, 0.037 s: crosshair no target (viewport 666, 374, look -0.0000 -0.1557 -0.9878)
+view frame 3, 0.096 s: crosshair 0.0 beside, 5.3 above (viewport 666, 374, look -0.0000 -0.1442 -0.9895)
+view frame 4, 0.110 s: crosshair 0.0 beside, 5.4 above (viewport 666, 374, look -0.0000 -0.1450 -0.9894)
+view frame 5, 0.185 s: crosshair 0.0 beside, 7.0 above (viewport 666, 374, look -0.0000 -0.1458 -0.9893)
+view frame 6, 0.213 s: crosshair 0.0 beside, 6.2 above (viewport 666, 374, look -0.0000 -0.1500 -0.9887)
+view frame 7, 0.316 s: crosshair 0.0 beside, 7.3 above (viewport 666, 374, look -0.0000 -0.1526 -0.9883)
+view frame 8, 0.349 s: crosshair 0.0 beside, 6.3 above (viewport 666, 374, look -0.0000 -0.1573 -0.9875)
+view frame 9, 0.458 s: crosshair 0.0 beside, 6.8 above (viewport 666, 374, look -0.0000 -0.1599 -0.9871)
+view frame 10, 0.501 s: crosshair 0.0 beside, 7.2 above (viewport 666, 374, look -0.0000 -0.1599 -0.9871)
+view frame 11, 0.519 s: crosshair 0.0 beside, 7.4 above (viewport 666, 374, look -0.0000 -0.1599 -0.9871)
+view frame 12, 0.589 s: crosshair 0.0 beside, 8.0 above (viewport 666, 374, look -0.0000 -0.1599 -0.9871)
+FIRE 1.43 s after the loading screen, Touch at 604.199951171875, 118, 0 taken true, button 562.199951, 76
+frame before: crosshair 0.0 beside, 10.4 above (viewport 666, 374, look -0.0000 -0.1599 -0.9871)
+biggest change in one frame since loading, over 33 frames: 3.04 deg, 11.7 studs
+hit 1 at 0.10 s, power 1.00
+hit 2 at 1.60 s, power 0.72
+EXPLODED 3.27 s after FIRE, hits seen 2, view turned since FIRE 0.000 deg
+
+loaded at 3.00 s: crosshair 0.0 beside, -6.5 above (viewport 666, 374, look -0.0000 -0.2079 -0.9781)
+view frame 1, 0.000 s: crosshair 0.0 beside, -6.5 above (viewport 666, 374, look -0.0000 -0.2079 -0.9781)
+view frame 2, 0.050 s: crosshair 0.0 beside, 0.9 above (viewport 666, 374, look -0.0000 -0.1861 -0.9825)
+view frame 3, 0.110 s: crosshair 0.0 beside, 3.6 above (viewport 666, 374, look -0.0000 -0.1782 -0.9840)
+view frame 4, 0.124 s: crosshair 0.0 beside, 4.5 above (viewport 666, 374, look -0.0000 -0.1755 -0.9845)
+FIRE 0.17 s after the loading screen, Touch at 604.199951171875, 118, 0 taken true, button 562.199951, 76
+frame before: crosshair 0.0 beside, 4.5 above (viewport 666, 374, look -0.0000 -0.1755 -0.9845)
+biggest change in one frame since loading, over 4 frames: 1.28 deg, 4.0 studs
+hit 1 at 0.18 s, power 1.00
+hit 2 at 1.70 s, power 0.92
+hit 3 at 3.20 s, power 0.28
+EXPLODED 3.25 s after FIRE, hits seen 3, view turned since FIRE 0.048 deg
+==== GROUP D iphone_16_pro upright
+
+loaded at 3.00 s: crosshair 0.0 beside, -27.2 above (viewport 401, 777, look -0.0000 -0.2079 -0.9781)
+view frame 1, 0.000 s: crosshair 0.0 beside, -27.2 above (viewport 401, 777, look -0.0000 -0.2079 -0.9781)
+view frame 2, 0.071 s: crosshair 0.0 beside, -1.9 above (viewport 401, 777, look -0.0000 -0.1379 -0.9904)
+view frame 3, 0.145 s: crosshair 0.0 beside, 4.5 above (viewport 401, 777, look -0.0000 -0.1230 -0.9924)
+view frame 4, 0.172 s: crosshair 0.0 beside, 5.3 above (viewport 401, 777, look -0.0000 -0.1219 -0.9925)
+view frame 5, 0.240 s: crosshair 0.0 beside, 6.2 above (viewport 401, 777, look -0.0000 -0.1226 -0.9925)
+view frame 6, 0.264 s: crosshair 0.0 beside, 5.7 above (viewport 401, 777, look -0.0000 -0.1251 -0.9921)
+view frame 7, 0.313 s: crosshair 0.0 beside, 5.9 above (viewport 401, 777, look -0.0000 -0.1266 -0.9920)
+view frame 8, 0.345 s: crosshair 0.0 beside, 5.6 above (viewport 401, 777, look -0.0000 -0.1283 -0.9917)
+view frame 9, 0.394 s: crosshair 0.0 beside, 5.7 above (viewport 401, 777, look -0.0000 -0.1296 -0.9916)
+view frame 10, 0.420 s: crosshair 0.0 beside, 5.5 above (viewport 401, 777, look -0.0000 -0.1310 -0.9914)
+view frame 11, 0.472 s: crosshair 0.0 beside, 5.9 above (viewport 401, 777, look -0.0000 -0.1310 -0.9914)
+view frame 12, 0.508 s: crosshair 0.0 beside, 6.2 above (viewport 401, 777, look -0.0000 -0.1310 -0.9914)
+FIRE 1.28 s after the loading screen, Touch at 354.6999816894531, 319.5, 0 taken true, button 312.699982, 277.5
+frame before: crosshair 0.0 beside, 8.5 above (viewport 401, 777, look -0.0000 -0.1310 -0.9914)
+biggest change in one frame since loading, over 27 frames: 4.07 deg, 13.4 studs
+hit 1 at 0.11 s, power 1.00
+hit 2 at 1.67 s, power 1.00
+hit 3 at 3.18 s, power 0.92
+EXPLODED 4.74 s after FIRE, hits seen 3, view turned since FIRE 0.000 deg
+==== GROUP D iphone_16_pro sideways
+
+loaded at 3.13 s: crosshair no target (viewport 749, 401, look -0.0000 -0.2079 -0.9781)
+view frame 1, 0.000 s: crosshair no target (viewport 749, 401, look -0.0000 -0.2079 -0.9781)
+view frame 2, 0.015 s: crosshair no target (viewport 749, 401, look -0.0000 -0.1475 -0.9891)
+view frame 3, 0.060 s: crosshair 0.0 beside, 5.0 above (viewport 749, 401, look -0.0000 -0.1347 -0.9909)
+view frame 4, 0.074 s: crosshair 0.0 beside, 5.4 above (viewport 749, 401, look -0.0000 -0.1348 -0.9909)
+view frame 5, 0.129 s: crosshair 0.0 beside, 6.9 above (viewport 749, 401, look -0.0000 -0.1358 -0.9907)
+view frame 6, 0.161 s: crosshair 0.0 beside, 6.5 above (viewport 749, 401, look -0.0000 -0.1401 -0.9901)
+view frame 7, 0.213 s: crosshair 0.0 beside, 6.9 above (viewport 749, 401, look -0.0000 -0.1434 -0.9897)
+view frame 8, 0.253 s: crosshair 0.0 beside, 6.5 above (viewport 749, 401, look -0.0000 -0.1475 -0.9891)
+view frame 9, 0.306 s: crosshair 0.0 beside, 6.6 above (viewport 749, 401, look -0.0000 -0.1507 -0.9886)
+view frame 10, 0.341 s: crosshair 0.0 beside, 6.2 above (viewport 749, 401, look -0.0000 -0.1540 -0.9881)
+view frame 11, 0.429 s: crosshair 0.0 beside, 6.8 above (viewport 749, 401, look -0.0000 -0.1565 -0.9877)
+view frame 12, 0.454 s: crosshair 0.0 beside, 5.9 above (viewport 749, 401, look -0.0000 -0.1601 -0.9871)
+FIRE 1.36 s after the loading screen, Touch at 662.300048828125, 131.5, 0 taken true, button 620.300049, 89.5
+frame before: crosshair 0.0 beside, 10.2 above (viewport 749, 401, look -0.0000 -0.1601 -0.9871)
+biggest change in one frame since loading, over 30 frames: 3.52 deg, 11.2 studs
+hit 1 at 0.10 s, power 1.00
+hit 2 at 1.62 s, power 0.72
+EXPLODED 3.29 s after FIRE, hits seen 2, view turned since FIRE 0.000 deg
+==== GROUP E PC
+
+loaded at 3.54 s: crosshair 0.0 beside, -6.1 above (viewport 1920, 1080, look -0.0000 -0.2079 -0.9781)
+view frame 1, 0.000 s: crosshair 0.0 beside, -6.1 above (viewport 1920, 1080, look -0.0000 -0.2079 -0.9781)
+view frame 2, 0.088 s: crosshair 0.0 beside, 1.0 above (viewport 1920, 1080, look -0.0000 -0.1868 -0.9824)
+view frame 3, 0.133 s: crosshair 0.0 beside, 3.6 above (viewport 1920, 1080, look -0.0000 -0.1793 -0.9838)
+view frame 4, 0.148 s: crosshair 0.0 beside, 4.5 above (viewport 1920, 1080, look -0.0000 -0.1766 -0.9843)
+view frame 5, 0.195 s: crosshair 0.0 beside, 4.8 above (viewport 1920, 1080, look -0.0000 -0.1757 -0.9845)
+view frame 6, 0.207 s: crosshair 0.0 beside, 4.9 above (viewport 1920, 1080, look -0.0000 -0.1753 -0.9845)
+view frame 7, 0.268 s: crosshair 0.0 beside, 5.0 above (viewport 1920, 1080, look -0.0000 -0.1751 -0.9845)
+view frame 8, 0.330 s: crosshair 0.0 beside, 5.0 above (viewport 1920, 1080, look -0.0000 -0.1751 -0.9845)
+view frame 9, 0.349 s: crosshair 0.0 beside, 5.1 above (viewport 1920, 1080, look -0.0000 -0.1751 -0.9845)
+view frame 10, 0.443 s: crosshair 0.0 beside, 5.1 above (viewport 1920, 1080, look -0.0000 -0.1751 -0.9845)
+view frame 11, 0.472 s: crosshair 0.0 beside, 5.2 above (viewport 1920, 1080, look -0.0000 -0.1751 -0.9845)
+view frame 12, 0.578 s: crosshair 0.0 beside, 5.3 above (viewport 1920, 1080, look -0.0000 -0.1751 -0.9845)
+FIRE 2.25 s after the loading screen, MouseButton1 at 960, 482, 0 taken true, button 1488, 388
+frame before: crosshair 0.0 beside, 5.6 above (viewport 1920, 1080, look -0.0000 -0.1751 -0.9845)
+biggest change in one frame since loading, over 50 frames: 1.23 deg, 3.9 studs
+hit 1 at 0.09 s, power 1.00
+hit 2 at 1.67 s, power 0.92
+hit 3 at 3.17 s, power 0.28
+EXPLODED 3.33 s after FIRE, hits seen 3, view turned since FIRE 0.000 deg
+
+loaded at 2.99 s: crosshair 0.0 beside, -10.2 above (viewport 1920, 1080, look -0.0000 -0.2079 -0.9781)
+view frame 1, 0.000 s: crosshair 0.0 beside, -10.2 above (viewport 1920, 1080, look -0.0000 -0.2079 -0.9781)
+view frame 2, 0.044 s: crosshair 0.0 beside, 0.4 above (viewport 1920, 1080, look -0.0000 -0.1776 -0.9841)
+view frame 3, 0.110 s: crosshair 0.0 beside, 4.2 above (viewport 1920, 1080, look -0.0000 -0.1685 -0.9857)
+view frame 4, 0.128 s: crosshair 0.0 beside, 4.9 above (viewport 1920, 1080, look -0.0000 -0.1668 -0.9860)
+view frame 5, 0.225 s: crosshair 0.0 beside, 5.7 above (viewport 1920, 1080, look -0.0000 -0.1666 -0.9860)
+view frame 6, 0.254 s: crosshair 0.0 beside, 5.4 above (viewport 1920, 1080, look -0.0000 -0.1680 -0.9858)
+view frame 7, 0.357 s: crosshair 0.0 beside, 5.7 above (viewport 1920, 1080, look -0.0000 -0.1688 -0.9857)
+view frame 8, 0.390 s: crosshair 0.0 beside, 5.4 above (viewport 1920, 1080, look -0.0000 -0.1702 -0.9854)
+view frame 9, 0.466 s: crosshair 0.0 beside, 5.7 above (viewport 1920, 1080, look -0.0000 -0.1702 -0.9854)
+view frame 10, 0.517 s: crosshair 0.0 beside, 5.9 above (viewport 1920, 1080, look -0.0000 -0.1702 -0.9854)
+view frame 11, 0.536 s: crosshair 0.0 beside, 6.0 above (viewport 1920, 1080, look -0.0000 -0.1702 -0.9854)
+view frame 12, 0.608 s: crosshair 0.0 beside, 6.2 above (viewport 1920, 1080, look -0.0000 -0.1702 -0.9854)
+FIRE 0.89 s after the loading screen, MouseButton1 at 960, 482, 0 taken true, button 1289.19995, 388
+frame before: crosshair 0.0 beside, 6.7 above (viewport 1920, 1080, look -0.0000 -0.1702 -0.9854)
+biggest change in one frame since loading, over 18 frames: 1.77 deg, 5.2 studs
+hit 1 at 0.12 s, power 1.00
+hit 2 at 1.65 s, power 0.92
+EXPLODED 3.13 s after FIRE, hits seen 2, view turned since FIRE 0.020 deg
+==== EXTRA iphone_16_pro sideways, 15 s wait before FIRE
+
+loaded at 2.87 s: crosshair no target (viewport 750, 401, look -0.0000 -0.2079 -0.9781)
+view frame 1, 0.000 s: crosshair no target (viewport 750, 401, look -0.0000 -0.2079 -0.9781)
+view frame 2, 0.078 s: crosshair no target (viewport 750, 401, look -0.0000 -0.1850 -0.9827)
+view frame 3, 0.127 s: crosshair no target (viewport 750, 401, look -0.0000 -0.1768 -0.9842)
+view frame 4, 0.147 s: crosshair no target (viewport 750, 401, look -0.0000 -0.1738 -0.9848)
+view frame 5, 0.194 s: crosshair 0.0 beside, 5.4 above (viewport 750, 401, look -0.0000 -0.1738 -0.9848)
+view frame 6, 0.208 s: crosshair 0.0 beside, 5.2 above (viewport 750, 401, look -0.0000 -0.1746 -0.9846)
+view frame 7, 0.298 s: crosshair 0.0 beside, 5.2 above (viewport 750, 401, look -0.0000 -0.1746 -0.9846)
+view frame 8, 0.352 s: crosshair 0.0 beside, 5.3 above (viewport 750, 401, look -0.0000 -0.1746 -0.9846)
+view frame 9, 0.374 s: crosshair 0.0 beside, 5.3 above (viewport 750, 401, look -0.0000 -0.1746 -0.9846)
+view frame 10, 0.481 s: crosshair 0.0 beside, 5.4 above (viewport 750, 401, look -0.0000 -0.1746 -0.9846)
+view frame 11, 0.507 s: crosshair 0.0 beside, 5.4 above (viewport 750, 401, look -0.0000 -0.1746 -0.9846)
+view frame 12, 0.591 s: crosshair 0.0 beside, 5.5 above (viewport 750, 401, look -0.0000 -0.1746 -0.9846)
+FIRE 15.20 s after the loading screen, Touch at 663, 131.5, 0 taken true, button 621, 89.5
+frame before: crosshair 0.0 beside, 5.8 above (viewport 750, 401, look -0.0000 -0.1746 -0.9846)
+biggest change in one frame since loading, over 799 frames: 1.34 deg, 4.2 studs
+hit 1 at 0.07 s, power 1.00
+hit 2 at 1.59 s, power 0.92
+hit 3 at 3.14 s, power 0.28
+EXPLODED 3.27 s after FIRE, hits seen 3, view turned since FIRE 0.000 deg
