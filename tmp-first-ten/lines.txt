@@ -1,0 +1,614 @@
+== run 1 old-pc
+TEN screen gone 3.0 s after the client started
+TEN  0.0 s stage=nil target 0.0% at - in sight away=0 own=9/9 target=0/0
+TEN FIRST in the mech at 0.1 s
+TEN  0.5 s stage=Walk target 3.9% at 0.50,0.39 in sight away=1568 own=9/9 target=9/9
+TEN  1.0 s stage=Walk target 3.8% at 0.50,0.39 in sight away=1568 own=9/9 target=9/9
+TEN  1.5 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN  2.1 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN  2.6 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN  3.1 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN  3.6 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN  4.1 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN  4.6 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN  5.1 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN  5.6 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN  6.1 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN  6.6 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN  7.1 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN  7.6 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN  8.2 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN  8.7 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN  9.2 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN  9.7 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN 10.2 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN 10.7 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN 11.2 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN 11.7 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN 12.2 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN 12.7 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN 13.2 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN 13.7 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN 14.3 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN 14.8 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN 15.3 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN 15.8 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN 16.3 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN 16.8 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN 17.3 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN 17.8 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN 18.3 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN 18.8 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN 19.3 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN 19.8 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN 20.3 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN 20.8 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN 21.4 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN 21.9 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN 22.4 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN 22.9 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN 23.4 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN 23.9 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN 24.4 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN 24.9 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN 25.4 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN 25.9 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN 26.4 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN 26.9 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN 27.4 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN 27.9 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN 28.4 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN 29.0 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN 29.5 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN 30.0 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN 30.5 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN 31.0 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN 31.5 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN 32.0 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN 32.5 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN 33.0 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN 33.5 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN 34.0 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN 34.5 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN 35.0 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN 35.6 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN 36.1 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN 36.6 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN 37.1 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN 37.6 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN 38.1 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN 38.6 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN 39.1 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN 39.6 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN done
+
+== run 1 again, for the 10 s picture
+TEN screen gone 2.7 s after the client started
+TEN  0.0 s stage=nil target 0.0% at - in sight away=0 own=0/0 target=0/0
+TEN FIRST in the mech at 0.1 s
+TEN  0.5 s stage=Walk target 3.9% at 0.50,0.39 in sight away=1568 own=9/9 target=9/9
+TEN  1.0 s stage=Walk target 3.8% at 0.50,0.39 in sight away=1568 own=9/9 target=9/9
+TEN  1.6 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN  2.1 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN  2.6 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN  3.1 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN  3.6 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN  4.1 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN  4.6 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN  5.1 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN  5.6 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN  6.2 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN  6.7 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN  7.2 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN  7.7 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN  8.2 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN  8.7 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN  9.2 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN  9.7 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN 10.2 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN 10.7 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN 13.7 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+
+== run 2 oldwalk-pc
+TEN screen gone 2.0 s after the client started
+TEN  0.0 s stage=nil target 0.0% at - in sight away=0 own=0/0 target=0/0
+TEN  0.8 s stage=nil target 0.0% at - in sight away=0 own=0/0 target=0/0
+TEN FIRST in the mech at 0.8 s
+TEN  1.3 s stage=Walk target 3.9% at 0.50,0.39 in sight away=1568 own=9/9 target=9/9
+TEN  1.8 s stage=Walk target 3.8% at 0.50,0.39 in sight away=1568 own=9/9 target=9/9
+TEN  2.3 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1552 own=9/9 target=9/9
+TEN  2.8 s stage=Walk target 4.0% at 0.50,0.40 in sight away=1460 own=9/9 target=9/9
+TEN  3.3 s stage=Walk target 4.3% at 0.50,0.40 in sight away=1357 own=9/9 target=9/9
+TEN  3.8 s stage=Walk target 4.6% at 0.50,0.41 in sight away=1255 own=9/9 target=9/9
+TEN  4.3 s stage=Walk target 5.0% at 0.50,0.41 in sight away=1152 own=9/9 target=9/9
+TEN  4.8 s stage=Walk target 5.4% at 0.50,0.42 in sight away=1046 own=9/9 target=9/9
+TEN  5.3 s stage=Walk target 5.8% at 0.50,0.42 in sight away=944 own=9/9 target=9/9
+TEN  5.9 s stage=Walk target 6.4% at 0.50,0.43 in sight away=838 own=9/9 target=9/9
+TEN  6.4 s stage=Walk target 7.1% at 0.50,0.44 in sight away=736 own=9/9 target=9/9
+TEN  6.9 s stage=Walk target 7.9% at 0.50,0.45 in sight away=633 own=9/9 target=9/9
+TEN FIRST guns work at 7.3 s
+TEN starts to click at 7.3 s
+TEN  7.4 s stage=Walk target 9.0% at 0.50,0.46 in sight away=531 own=9/9 target=9/9
+TEN  7.9 s stage=Aim target 9.7% at 0.50,0.47 in sight away=481 own=9/9 target=9/9
+TEN  8.4 s stage=Aim target 9.7% at 0.50,0.47 in sight away=481 own=9/9 target=9/9
+TEN  8.9 s stage=Aim target 9.7% at 0.50,0.48 in sight away=481 own=9/9 target=9/9
+TEN  9.4 s stage=Aim target 9.9% at 0.50,0.47 in sight away=481 own=9/9 target=9/9
+TEN  9.9 s stage=Aim target 9.9% at 0.50,0.47 in sight away=481 own=9/9 target=9/9
+TEN 10.4 s stage=Aim target 9.9% at 0.50,0.47 in sight away=481 own=9/9 target=9/9
+TEN 10.9 s stage=Aim target 9.7% at 0.50,0.48 in sight away=481 own=9/9 target=9/9
+TEN 11.4 s stage=Aim target 9.7% at 0.50,0.48 in sight away=481 own=9/9 target=9/9
+TEN 12.0 s stage=Aim target 9.7% at 0.50,0.48 in sight away=481 own=9/9 target=9/9
+TEN 12.5 s stage=Aim target 9.7% at 0.50,0.48 in sight away=481 own=9/9 target=9/9
+TEN 13.0 s stage=Aim target 10.0% at 0.50,0.47 in sight away=481 own=9/9 target=9/9
+TEN 13.5 s stage=Aim target 9.7% at 0.50,0.48 in sight away=481 own=9/9 target=9/9
+TEN 14.0 s stage=Aim target 9.7% at 0.50,0.48 in sight away=481 own=9/9 target=9/9
+TEN 14.5 s stage=Aim target 9.8% at 0.50,0.48 in sight away=481 own=9/9 target=9/9
+TEN 15.0 s stage=Aim target 9.9% at 0.50,0.47 in sight away=481 own=9/9 target=9/9
+TEN 15.5 s stage=Aim target 10.0% at 0.50,0.47 in sight away=481 own=9/9 target=9/9
+TEN 16.0 s stage=Aim target 9.7% at 0.50,0.48 in sight away=481 own=9/9 target=9/9
+TEN 16.5 s stage=Aim target 9.7% at 0.50,0.48 in sight away=481 own=9/9 target=9/9
+TEN 17.0 s stage=Aim target 9.7% at 0.50,0.48 in sight away=481 own=9/9 target=9/9
+TEN 17.5 s stage=Aim target 9.7% at 0.50,0.48 in sight away=481 own=9/9 target=9/9
+TEN 18.0 s stage=Aim target 9.9% at 0.50,0.47 in sight away=481 own=9/9 target=9/9
+TEN 18.6 s stage=Aim target 9.9% at 0.50,0.47 in sight away=481 own=9/9 target=9/9
+TEN 19.1 s stage=Aim target 9.9% at 0.50,0.47 in sight away=481 own=9/9 target=9/9
+TEN 19.6 s stage=Aim target 9.8% at 0.50,0.47 in sight away=481 own=9/9 target=9/9
+TEN 20.1 s stage=Aim target 9.7% at 0.50,0.48 in sight away=481 own=9/9 target=9/9
+TEN 20.6 s stage=Aim target 9.8% at 0.50,0.48 in sight away=481 own=9/9 target=9/9
+TEN 21.1 s stage=Aim target 9.7% at 0.50,0.48 in sight away=481 own=9/9 target=9/9
+TEN 21.6 s stage=Aim target 9.9% at 0.50,0.47 in sight away=481 own=9/9 target=9/9
+TEN 22.1 s stage=Aim target 10.0% at 0.50,0.47 in sight away=481 own=9/9 target=9/9
+TEN 22.6 s stage=Aim target 9.7% at 0.50,0.48 in sight away=481 own=9/9 target=9/9
+TEN 23.1 s stage=Aim target 9.7% at 0.50,0.48 in sight away=481 own=9/9 target=9/9
+TEN 23.7 s stage=Aim target 9.7% at 0.50,0.48 in sight away=481 own=9/9 target=9/9
+TEN 24.2 s stage=Aim target 9.9% at 0.50,0.47 in sight away=481 own=9/9 target=9/9
+TEN 24.7 s stage=Aim target 9.8% at 0.50,0.48 in sight away=481 own=9/9 target=9/9
+TEN 25.2 s stage=Aim target 9.8% at 0.50,0.47 in sight away=481 own=9/9 target=9/9
+TEN 25.7 s stage=Aim target 9.8% at 0.50,0.47 in sight away=481 own=9/9 target=9/9
+TEN 26.2 s stage=Aim target 9.8% at 0.50,0.47 in sight away=481 own=9/9 target=9/9
+TEN 26.7 s stage=Aim target 9.8% at 0.50,0.48 in sight away=481 own=9/9 target=9/9
+TEN FIRST target over 10% of the screen and in sight at 26.8 s
+TEN 27.2 s stage=Aim target 10.1% at 0.50,0.47 in sight away=481 own=9/9 target=9/9
+TEN 27.7 s stage=Aim target 9.9% at 0.50,0.47 in sight away=481 own=9/9 target=9/9
+TEN 28.2 s stage=Aim target 9.8% at 0.50,0.48 in sight away=481 own=9/9 target=9/9
+TEN 28.7 s stage=Aim target 9.7% at 0.50,0.48 in sight away=481 own=9/9 target=9/9
+TEN 29.3 s stage=Aim target 10.0% at 0.50,0.47 in sight away=481 own=9/9 target=9/9
+TEN 29.8 s stage=Aim target 9.7% at 0.50,0.48 in sight away=481 own=9/9 target=9/9
+TEN 30.3 s stage=Aim target 9.7% at 0.50,0.48 in sight away=481 own=9/9 target=9/9
+TEN 30.8 s stage=Aim target 10.0% at 0.50,0.47 in sight away=481 own=9/9 target=9/9
+TEN 31.3 s stage=Aim target 9.7% at 0.50,0.48 in sight away=481 own=9/9 target=9/9
+TEN 31.8 s stage=Aim target 9.8% at 0.50,0.48 in sight away=481 own=9/9 target=9/9
+TEN 32.3 s stage=Aim target 9.9% at 0.50,0.47 in sight away=481 own=9/9 target=9/9
+TEN 32.8 s stage=Aim target 9.7% at 0.50,0.48 in sight away=481 own=9/9 target=9/9
+TEN 33.3 s stage=Aim target 9.7% at 0.50,0.48 in sight away=481 own=9/9 target=9/9
+TEN 33.8 s stage=Aim target 9.8% at 0.50,0.48 in sight away=481 own=9/9 target=9/9
+TEN 34.3 s stage=Aim target 9.8% at 0.50,0.48 in sight away=481 own=9/9 target=9/9
+TEN 34.9 s stage=Aim target 9.7% at 0.50,0.48 in sight away=481 own=9/9 target=9/9
+TEN 35.4 s stage=Aim target 9.8% at 0.50,0.47 in sight away=481 own=9/9 target=9/9
+TEN 35.9 s stage=Aim target 9.9% at 0.50,0.47 in sight away=481 own=9/9 target=9/9
+TEN 36.4 s stage=Aim target 9.9% at 0.50,0.47 in sight away=481 own=9/9 target=9/9
+TEN 36.9 s stage=Aim target 9.9% at 0.50,0.47 in sight away=481 own=9/9 target=9/9
+TEN 37.4 s stage=Aim target 9.9% at 0.50,0.47 in sight away=481 own=9/9 target=9/9
+TEN 37.9 s stage=Aim target 9.9% at 0.50,0.47 in sight away=481 own=9/9 target=9/9
+TEN 38.4 s stage=Aim target 9.9% at 0.50,0.47 in sight away=481 own=9/9 target=9/9
+TEN 38.9 s stage=Aim target 9.7% at 0.50,0.48 in sight away=481 own=9/9 target=9/9
+TEN 39.5 s stage=Aim target 9.9% at 0.50,0.47 in sight away=481 own=9/9 target=9/9
+TEN 40.0 s stage=Aim target 9.9% at 0.50,0.47 in sight away=481 own=9/9 target=9/9
+TEN done
+
+== run 3 new-pc
+TEN screen gone 2.4 s after the client started
+TEN  0.0 s stage=nil target 0.0% at - in sight away=0 own=0/0 target=0/0
+TEN FIRST in the mech at 0.3 s
+TEN FIRST guns work at 0.5 s
+TEN FIRST target over 10% of the screen and in sight at 0.5 s
+TEN  0.5 s stage=Aim target 13.3% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  1.0 s stage=Aim target 12.7% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  1.6 s stage=Aim target 12.6% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  2.1 s stage=Aim target 12.6% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  2.6 s stage=Aim target 12.5% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  3.1 s stage=Aim target 13.0% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  3.6 s stage=Aim target 12.6% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  4.1 s stage=Aim target 12.5% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  4.6 s stage=Aim target 12.5% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  5.1 s stage=Aim target 13.1% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  5.6 s stage=Aim target 13.2% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  6.2 s stage=Aim target 12.7% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  6.7 s stage=Aim target 12.6% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  7.2 s stage=Aim target 12.5% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  7.7 s stage=Aim target 12.6% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  8.2 s stage=Aim target 12.6% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  8.7 s stage=Aim target 12.8% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  9.2 s stage=Aim target 12.8% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  9.7 s stage=Aim target 13.1% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN 10.2 s stage=Aim target 13.0% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN 10.7 s stage=Aim target 13.0% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN 11.2 s stage=Aim target 13.0% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN 11.7 s stage=Aim target 12.9% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN 12.2 s stage=Aim target 12.8% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN 12.7 s stage=Aim target 12.8% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN 13.2 s stage=Aim target 12.7% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN 13.8 s stage=Aim target 12.7% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN 14.3 s stage=Aim target 12.5% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN 14.8 s stage=Aim target 12.7% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN 15.3 s stage=Aim target 12.5% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN FIRST own part lost at 15.6 s
+TEN 15.8 s stage=Aim target 12.5% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN 16.3 s stage=Aim target 12.7% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN 16.8 s stage=Aim target 12.9% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN 17.3 s stage=Aim target 13.0% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN 17.8 s stage=Aim target 12.8% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN 18.3 s stage=Aim target 12.8% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN 18.8 s stage=Aim target 12.9% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN 19.4 s stage=Aim target 13.1% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN 19.9 s stage=Aim target 13.1% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN 20.4 s stage=Aim target 13.0% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN 20.9 s stage=Aim target 12.6% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN 21.4 s stage=Aim target 12.5% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN 21.9 s stage=Aim target 12.5% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN 22.4 s stage=Aim target 13.0% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN 22.9 s stage=Aim target 13.0% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN 23.4 s stage=Aim target 12.9% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN 23.9 s stage=Aim target 12.9% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN 24.4 s stage=Aim target 12.9% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN 25.0 s stage=Aim target 13.0% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN 25.5 s stage=Aim target 12.9% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN 26.0 s stage=Aim target 12.7% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN 26.5 s stage=Aim target 12.5% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN 27.0 s stage=Aim target 12.8% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN 27.5 s stage=Aim target 12.7% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN 28.0 s stage=Aim target 12.7% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN 28.5 s stage=Aim target 12.5% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN 29.0 s stage=Aim target 12.8% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN 29.5 s stage=Aim target 12.9% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN 30.1 s stage=Aim target 12.5% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN 30.6 s stage=Aim target 12.5% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN 31.1 s stage=Aim target 12.5% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN 31.6 s stage=Aim target 12.5% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN 32.1 s stage=Aim target 12.7% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN 32.6 s stage=Aim target 12.6% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN 33.1 s stage=Aim target 13.0% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN 33.7 s stage=Aim target 12.6% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN 34.2 s stage=Aim target 12.5% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN 34.7 s stage=Aim target 12.6% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN 35.2 s stage=Aim target 12.6% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN 35.7 s stage=Aim target 12.7% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN 36.2 s stage=Aim target 12.6% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN 36.7 s stage=Aim target 12.6% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN 37.2 s stage=Aim target 12.7% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN 37.7 s stage=Aim target 13.0% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN 38.2 s stage=Aim target 12.7% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN 38.7 s stage=Aim target 12.6% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN 39.2 s stage=Aim target 12.5% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN 39.8 s stage=Aim target 12.6% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN done
+
+== run 4 newclick-pc
+TEN screen gone 2.6 s after the client started
+TEN  0.0 s stage=nil target 0.0% at - in sight away=0 own=9/9 target=0/0
+TEN FIRST in the mech at 0.3 s
+TEN FIRST guns work at 0.3 s
+TEN FIRST target over 10% of the screen and in sight at 0.4 s
+TEN  0.5 s stage=Aim target 13.8% at 0.50,0.50 in sight away=320 own=9/9 target=9/9
+TEN  1.0 s stage=Aim target 12.8% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  1.6 s stage=Aim target 12.6% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN starts to click at 2.0 s
+TEN  2.1 s stage=Aim target 13.1% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  2.6 s stage=Break target 13.9% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  3.1 s stage=Break target 14.0% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  3.6 s stage=Break target 13.2% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN FIRST target part lost at 3.9 s
+TEN  4.1 s stage=Break target 12.7% at 0.50,0.51 HIDDEN away=320 own=9/9 target=8/9
+TEN  4.6 s stage=Break target 13.7% at 0.50,0.52 in sight away=319 own=9/9 target=8/9
+TEN  5.2 s stage=Break target 13.9% at 0.50,0.51 in sight away=320 own=9/9 target=8/9
+TEN  5.7 s stage=Break target 6.2% at 0.49,0.47 in sight away=320 own=9/9 target=2/9
+TEN  6.2 s stage=Break target 5.6% at 0.49,0.52 in sight away=321 own=9/9 target=2/9
+TEN  6.7 s stage=Break target 5.2% at 0.49,0.57 HIDDEN away=326 own=9/9 target=2/9
+TEN  7.2 s stage=Break target 5.4% at 0.49,0.57 HIDDEN away=327 own=9/9 target=2/9
+TEN  7.7 s stage=Break target 5.6% at 0.49,0.57 HIDDEN away=327 own=9/9 target=2/9
+TEN  8.2 s stage=Break target 5.6% at 0.49,0.57 HIDDEN away=327 own=9/9 target=2/9
+TEN  8.7 s stage=Break target 5.5% at 0.49,0.57 HIDDEN away=327 own=9/9 target=2/9
+TEN  9.2 s stage=Break target 5.5% at 0.49,0.57 HIDDEN away=327 own=9/9 target=2/9
+TEN  9.7 s stage=Break target 5.5% at 0.49,0.57 HIDDEN away=327 own=9/9 target=2/9
+TEN 10.2 s stage=Break target 5.5% at 0.49,0.57 HIDDEN away=327 own=9/9 target=2/9
+TEN 10.7 s stage=Break target 5.5% at 0.49,0.57 HIDDEN away=327 own=9/9 target=2/9
+TEN 11.2 s stage=Break target 5.5% at 0.49,0.57 HIDDEN away=327 own=9/9 target=2/9
+TEN 11.7 s stage=Break target 5.5% at 0.49,0.57 in sight away=327 own=9/9 target=2/9
+TEN 12.2 s stage=Break target 5.5% at 0.49,0.57 in sight away=327 own=9/9 target=2/9
+TEN 12.7 s stage=Break target 5.5% at 0.49,0.57 in sight away=327 own=9/9 target=2/9
+TEN 13.3 s stage=Break target 5.5% at 0.49,0.57 in sight away=327 own=9/9 target=2/9
+TEN 13.8 s stage=Break target 5.5% at 0.49,0.57 in sight away=327 own=9/9 target=2/9
+TEN 14.3 s stage=Break target 5.5% at 0.49,0.57 in sight away=327 own=9/9 target=2/9
+TEN 14.8 s stage=Break target 5.5% at 0.49,0.57 in sight away=327 own=9/9 target=2/9
+TEN 15.3 s stage=Break target 5.5% at 0.49,0.57 in sight away=327 own=9/9 target=2/9
+TEN 15.8 s stage=Break target 5.5% at 0.49,0.57 in sight away=327 own=9/9 target=2/9
+TEN 16.3 s stage=Break target 5.5% at 0.49,0.57 in sight away=327 own=9/9 target=2/9
+TEN 16.8 s stage=Break target 5.5% at 0.49,0.57 in sight away=327 own=9/9 target=2/9
+TEN 17.3 s stage=Break target 5.5% at 0.49,0.57 in sight away=327 own=9/9 target=2/9
+TEN 17.8 s stage=Break target 5.5% at 0.49,0.57 in sight away=327 own=9/9 target=2/9
+TEN 18.3 s stage=Break target 5.5% at 0.49,0.57 in sight away=327 own=9/9 target=2/9
+TEN 18.8 s stage=Break target 5.5% at 0.49,0.57 in sight away=327 own=9/9 target=2/9
+TEN 19.4 s stage=Break target 5.5% at 0.49,0.57 in sight away=327 own=9/9 target=2/9
+TEN 19.9 s stage=Break target 5.5% at 0.49,0.57 in sight away=327 own=9/9 target=2/9
+TEN 20.4 s stage=Break target 5.5% at 0.49,0.57 in sight away=327 own=9/9 target=2/9
+TEN 20.9 s stage=Break target 5.5% at 0.49,0.57 in sight away=327 own=9/9 target=2/9
+TEN 21.4 s stage=Break target 5.5% at 0.49,0.57 in sight away=327 own=9/9 target=2/9
+TEN 21.9 s stage=Break target 5.5% at 0.49,0.57 in sight away=327 own=9/9 target=2/9
+TEN 22.4 s stage=Break target 5.5% at 0.49,0.57 in sight away=327 own=9/9 target=2/9
+TEN 22.9 s stage=Break target 5.5% at 0.49,0.57 in sight away=327 own=9/9 target=2/9
+TEN 23.4 s stage=Break target 5.5% at 0.49,0.57 in sight away=327 own=9/9 target=2/9
+TEN 23.9 s stage=Break target 5.5% at 0.49,0.57 in sight away=327 own=9/9 target=2/9
+TEN 24.5 s stage=Break target 5.5% at 0.49,0.57 in sight away=327 own=9/9 target=2/9
+TEN 25.0 s stage=Break target 5.5% at 0.49,0.57 in sight away=327 own=9/9 target=2/9
+TEN 25.5 s stage=Break target 5.5% at 0.49,0.57 in sight away=327 own=9/9 target=2/9
+TEN 26.0 s stage=Break target 5.5% at 0.49,0.57 in sight away=327 own=9/9 target=2/9
+TEN 26.5 s stage=Break target 5.5% at 0.49,0.57 in sight away=327 own=9/9 target=2/9
+TEN 27.0 s stage=Break target 5.5% at 0.49,0.57 in sight away=327 own=9/9 target=2/9
+TEN 27.5 s stage=Break target 5.5% at 0.49,0.57 in sight away=327 own=9/9 target=2/9
+TEN 28.0 s stage=Break target 5.5% at 0.49,0.57 in sight away=327 own=9/9 target=2/9
+TEN 28.5 s stage=Break target 5.5% at 0.49,0.57 in sight away=327 own=9/9 target=2/9
+TEN 29.0 s stage=Break target 5.5% at 0.49,0.57 in sight away=327 own=9/9 target=2/9
+TEN 29.5 s stage=Break target 5.5% at 0.49,0.57 in sight away=327 own=9/9 target=2/9
+TEN 30.1 s stage=Break target 5.5% at 0.49,0.57 in sight away=327 own=9/9 target=2/9
+TEN 30.6 s stage=Break target 5.5% at 0.49,0.57 in sight away=327 own=9/9 target=2/9
+TEN 31.1 s stage=Break target 5.5% at 0.49,0.57 in sight away=327 own=9/9 target=2/9
+TEN 31.6 s stage=Break target 5.5% at 0.49,0.57 in sight away=327 own=9/9 target=2/9
+TEN 32.1 s stage=Break target 5.5% at 0.49,0.57 in sight away=327 own=9/9 target=2/9
+TEN 32.6 s stage=Break target 5.5% at 0.49,0.57 in sight away=327 own=9/9 target=2/9
+TEN 33.1 s stage=Break target 5.5% at 0.49,0.57 in sight away=327 own=9/9 target=2/9
+TEN 33.6 s stage=Break target 5.5% at 0.49,0.57 in sight away=327 own=9/9 target=2/9
+TEN 34.1 s stage=Break target 5.5% at 0.49,0.57 in sight away=327 own=9/9 target=2/9
+TEN 34.6 s stage=Break target 5.5% at 0.49,0.57 in sight away=327 own=9/9 target=2/9
+TEN 35.1 s stage=Break target 5.5% at 0.49,0.57 in sight away=327 own=9/9 target=2/9
+TEN 35.6 s stage=Break target 5.5% at 0.49,0.57 in sight away=327 own=9/9 target=2/9
+TEN 36.1 s stage=Break target 5.5% at 0.49,0.57 in sight away=327 own=9/9 target=2/9
+TEN 36.6 s stage=Break target 5.5% at 0.49,0.57 in sight away=327 own=9/9 target=2/9
+TEN 37.2 s stage=Break target 5.5% at 0.49,0.57 in sight away=327 own=9/9 target=2/9
+TEN 37.7 s stage=Break target 5.5% at 0.49,0.57 in sight away=327 own=9/9 target=2/9
+TEN 38.2 s stage=Break target 5.5% at 0.49,0.57 in sight away=327 own=9/9 target=2/9
+TEN 38.7 s stage=Break target 5.5% at 0.49,0.57 in sight away=327 own=9/9 target=2/9
+TEN 39.2 s stage=Break target 5.5% at 0.49,0.57 in sight away=327 own=9/9 target=2/9
+TEN 39.7 s stage=Break target 5.5% at 0.49,0.57 in sight away=327 own=9/9 target=2/9
+TEN done
+TEN-CHECK aimed kill took 0.615573100047186 Crate
+
+== run 5 phone, first try (small pictures, not kept)
+TEN screen gone 2.9 s after the client started
+TEN  0.0 s stage=nil target 0.0% at - in sight away=0 own=0/0 target=0/0
+TEN FIRST in the mech at 0.2 s
+TEN  0.5 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN  1.0 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN  1.6 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN  2.1 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN  2.6 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN  3.1 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN  3.6 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN  4.1 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN  4.6 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN  5.1 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN  5.6 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN  6.1 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN  6.6 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN  7.2 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN  7.7 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN  8.2 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN  8.7 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN  9.2 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN  9.7 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN 10.3 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN 13.0 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+
+== run 6 phone, first try (small pictures, only new-phone-fade kept)
+TEN screen gone 2.9 s after the client started
+TEN  0.0 s stage=nil target 0.0% at - in sight away=0 own=9/9 target=0/0
+TEN FIRST in the mech at 0.1 s
+TEN FIRST target over 10% of the screen and in sight at 0.2 s
+TEN FIRST guns work at 0.2 s
+TEN  0.5 s stage=Aim target 13.4% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  1.0 s stage=Aim target 12.7% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  1.6 s stage=Aim target 12.6% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  2.1 s stage=Aim target 12.8% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  2.6 s stage=Aim target 12.8% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  3.1 s stage=Aim target 13.0% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  3.6 s stage=Aim target 12.5% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  4.1 s stage=Aim target 12.6% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  4.6 s stage=Aim target 12.8% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  5.1 s stage=Aim target 12.9% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  5.6 s stage=Aim target 12.7% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  6.2 s stage=Aim target 12.6% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  6.7 s stage=Aim target 12.6% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  7.2 s stage=Aim target 12.7% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  7.7 s stage=Aim target 12.7% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  8.2 s stage=Aim target 12.6% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  8.7 s stage=Aim target 12.7% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  9.2 s stage=Aim target 12.6% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  9.7 s stage=Aim target 12.9% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN 10.3 s stage=Aim target 12.7% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN 13.0 s stage=Aim target 12.7% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+
+== run 5 old-phone
+TEN screen gone 2.5 s after the client started
+TEN  0.0 s stage=nil target 0.0% at - in sight away=0 own=0/0 target=0/0
+TEN FIRST in the mech at 0.3 s
+TEN  0.5 s stage=Walk target 3.9% at 0.50,0.39 in sight away=1568 own=9/9 target=9/9
+TEN  1.1 s stage=Walk target 3.8% at 0.50,0.39 in sight away=1568 own=9/9 target=9/9
+TEN  1.6 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN  2.1 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN  2.6 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN  3.1 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN  3.6 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN  4.1 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN  4.6 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN  5.1 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN  5.6 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN  6.2 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN  6.7 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN  7.2 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN  7.7 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN  8.2 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN  8.7 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN  9.2 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN  9.7 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN 10.2 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN 10.7 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN 13.4 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+TEN 13.9 s stage=Walk target 3.8% at 0.50,0.40 in sight away=1568 own=9/9 target=9/9
+
+== run 6 phone: THE CAMERA FACED THE WRONG WAY (new-phone-turned)
+TEN screen gone 2.9 s after the client started
+TEN FIRST in the mech at 0.0 s
+TEN FIRST guns work at 0.0 s
+TEN  0.0 s stage=Walk target 0.0% at - in sight away=0 own=9/9 target=0/0
+TEN  0.5 s stage=Aim target 0.0% at -3.77,-4.09 in sight away=319 own=9/9 target=9/9
+TEN  1.0 s stage=Aim target 0.0% at -3.73,-4.02 in sight away=319 own=9/9 target=9/9
+TEN  1.6 s stage=Aim target 0.0% at -3.79,-4.12 in sight away=319 own=9/9 target=9/9
+TEN  2.1 s stage=Aim target 0.0% at -3.87,-4.26 in sight away=319 own=9/9 target=9/9
+TEN  2.6 s stage=Aim target 0.0% at -3.89,-4.29 in sight away=319 own=9/9 target=9/9
+TEN  3.1 s stage=Aim target 0.0% at -3.85,-4.23 in sight away=319 own=9/9 target=9/9
+TEN  3.6 s stage=Aim target 0.0% at -3.82,-4.18 in sight away=319 own=9/9 target=9/9
+TEN  4.1 s stage=Aim target 0.0% at -3.85,-4.23 in sight away=319 own=9/9 target=9/9
+TEN  4.6 s stage=Aim target 0.0% at -3.80,-4.15 in sight away=319 own=9/9 target=9/9
+TEN  5.1 s stage=Aim target 0.0% at -3.85,-4.24 in sight away=319 own=9/9 target=9/9
+TEN  5.6 s stage=Aim target 0.0% at -3.87,-4.26 in sight away=319 own=9/9 target=9/9
+TEN  6.1 s stage=Aim target 0.0% at -3.85,-4.23 in sight away=319 own=9/9 target=9/9
+TEN  6.6 s stage=Aim target 0.0% at -3.83,-4.21 in sight away=319 own=9/9 target=9/9
+TEN  7.1 s stage=Aim target 0.0% at -3.87,-4.27 in sight away=319 own=9/9 target=9/9
+TEN  7.7 s stage=Aim target 0.0% at -3.88,-4.28 in sight away=319 own=9/9 target=9/9
+TEN  8.2 s stage=Aim target 0.0% at -3.85,-4.24 in sight away=319 own=9/9 target=9/9
+TEN  8.7 s stage=Aim target 0.0% at -3.88,-4.27 in sight away=319 own=9/9 target=9/9
+TEN  9.2 s stage=Aim target 0.0% at -3.86,-4.25 in sight away=319 own=9/9 target=9/9
+TEN  9.7 s stage=Aim target 0.0% at -3.85,-4.24 in sight away=319 own=9/9 target=9/9
+TEN 10.2 s stage=Aim target 0.0% at -3.86,-4.25 in sight away=319 own=9/9 target=9/9
+TEN 10.7 s stage=Aim target 0.0% at -3.86,-4.25 in sight away=319 own=9/9 target=9/9
+TEN 13.4 s stage=Aim target 0.0% at -3.86,-4.25 in sight away=319 own=9/9 target=9/9
+TEN 13.9 s stage=Aim target 0.0% at -3.86,-4.25 in sight away=319 own=9/9 target=9/9
+
+== run 7 new-upright
+TEN screen gone 2.1 s after the client started
+TEN  0.0 s stage=nil target 0.0% at - in sight away=0 own=0/0 target=0/0
+TEN  0.7 s stage=nil target 0.0% at - in sight away=0 own=0/0 target=0/0
+TEN FIRST in the mech at 0.8 s
+TEN FIRST guns work at 0.8 s
+TEN FIRST target over 10% of the screen and in sight at 0.8 s
+TEN  1.2 s stage=Aim target 13.3% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  1.7 s stage=Aim target 12.7% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  2.2 s stage=Aim target 12.6% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  5.3 s stage=Aim target 12.7% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+
+== run 8 away230
+TEN screen gone 2.6 s after the client started
+TEN  0.0 s stage=nil target 0.0% at - in sight away=0 own=9/9 target=0/0
+TEN FIRST in the mech at 0.3 s
+TEN FIRST guns work at 0.3 s
+TEN FIRST target over 10% of the screen and in sight at 0.4 s
+TEN  0.5 s stage=Aim target 16.1% at 0.50,0.54 in sight away=230 own=9/9 target=9/9
+TEN  1.0 s stage=Aim target 15.2% at 0.50,0.55 in sight away=230 own=9/9 target=9/9
+TEN  1.6 s stage=Aim target 15.0% at 0.50,0.55 in sight away=230 own=9/9 target=9/9
+TEN  2.1 s stage=Aim target 15.1% at 0.50,0.55 in sight away=230 own=9/9 target=9/9
+TEN  2.6 s stage=Aim target 15.0% at 0.50,0.55 in sight away=230 own=9/9 target=9/9
+TEN  5.7 s stage=Aim target 15.1% at 0.50,0.55 in sight away=230 own=9/9 target=9/9
+
+== run 8 away450
+TEN screen gone 2.7 s after the client started
+TEN  0.0 s stage=nil target 0.0% at - in sight away=0 own=9/9 target=0/0
+TEN FIRST in the mech at 0.4 s
+TEN FIRST guns work at 0.4 s
+TEN FIRST target over 10% of the screen and in sight at 0.4 s
+TEN  0.6 s stage=Aim target 10.8% at 0.50,0.47 in sight away=450 own=9/9 target=9/9
+TEN  1.1 s stage=Aim target 10.2% at 0.50,0.48 in sight away=450 own=9/9 target=9/9
+TEN  1.6 s stage=Aim target 10.1% at 0.50,0.48 in sight away=450 own=9/9 target=9/9
+TEN  2.1 s stage=Aim target 10.4% at 0.50,0.48 in sight away=450 own=9/9 target=9/9
+TEN  2.6 s stage=Aim target 10.5% at 0.50,0.48 in sight away=450 own=9/9 target=9/9
+TEN  3.1 s stage=Aim target 10.3% at 0.50,0.48 in sight away=450 own=9/9 target=9/9
+TEN  5.8 s stage=Aim target 10.3% at 0.50,0.48 in sight away=450 own=9/9 target=9/9
+
+== extra trial start 1
+TEN screen gone 2.5 s after the client started
+TEN  0.0 s stage=nil target 0.0% at - in sight away=0 own=0/0 target=0/0
+TEN FIRST in the mech at 0.5 s
+TEN  0.5 s stage=Walk target 0.0% at - in sight away=0 own=9/9 target=0/0
+TEN FIRST guns work at 0.7 s
+TEN FIRST target over 10% of the screen and in sight at 0.7 s
+TEN  1.0 s stage=Aim target 12.7% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  1.6 s stage=Aim target 12.6% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  2.2 s stage=Aim target 12.5% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  4.9 s stage=Aim target 12.5% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+
+== extra trial start 2
+TEN screen gone 2.5 s after the client started
+TEN  0.0 s stage=nil target 0.0% at - in sight away=0 own=0/0 target=0/0
+TEN FIRST in the mech at 0.5 s
+TEN  0.5 s stage=Walk target 0.0% at - in sight away=0 own=9/9 target=0/0
+TEN FIRST guns work at 0.6 s
+TEN FIRST target over 10% of the screen and in sight at 0.7 s
+TEN  1.1 s stage=Aim target 12.6% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  1.6 s stage=Aim target 12.5% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  2.1 s stage=Aim target 12.5% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  4.7 s stage=Aim target 12.8% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+
+== extra trial start 3
+TEN screen gone 3.0 s after the client started
+TEN  0.0 s stage=nil target 0.0% at - in sight away=0 own=9/9 target=0/0
+TEN FIRST in the mech at 0.1 s
+TEN FIRST target over 10% of the screen and in sight at 0.2 s
+TEN FIRST guns work at 0.2 s
+TEN  0.6 s stage=Aim target 13.3% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  1.1 s stage=Aim target 12.7% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  1.6 s stage=Aim target 12.6% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  2.1 s stage=Aim target 12.7% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  4.8 s stage=Aim target 12.7% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+
+== extra trial start 4
+TEN screen gone 2.2 s after the client started
+TEN  0.0 s stage=nil target 0.0% at - in sight away=0 own=9/9 target=0/0
+TEN  0.7 s stage=nil target 0.0% at - in sight away=0 own=9/9 target=0/0
+TEN FIRST in the mech at 0.8 s
+TEN FIRST guns work at 0.8 s
+TEN FIRST target over 10% of the screen and in sight at 0.9 s
+TEN  1.3 s stage=Aim target 12.9% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  1.8 s stage=Aim target 12.6% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  2.3 s stage=Aim target 12.5% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  5.0 s stage=Aim target 12.6% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+
+== extra trial start 5
+TEN screen gone 2.5 s after the client started
+TEN  0.0 s stage=nil target 0.0% at - in sight away=0 own=0/0 target=0/0
+TEN FIRST in the mech at 0.3 s
+TEN FIRST target over 10% of the screen and in sight at 0.4 s
+TEN FIRST guns work at 0.5 s
+TEN  0.5 s stage=Aim target 12.5% at 0.50,0.51 in sight away=319 own=9/9 target=9/9
+TEN  1.1 s stage=Aim target 12.5% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  1.6 s stage=Aim target 12.5% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  2.2 s stage=Aim target 12.5% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  4.8 s stage=Aim target 12.5% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+
+== run 6 again: new-phone
+TEN screen gone 2.8 s after the client started
+TEN  0.0 s stage=nil target 0.0% at - in sight away=0 own=0/0 target=0/0
+TEN FIRST in the mech at 0.1 s
+TEN FIRST guns work at 0.2 s
+TEN FIRST target over 10% of the screen and in sight at 0.2 s
+TEN  0.5 s stage=Aim target 13.3% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  1.0 s stage=Aim target 12.7% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  1.5 s stage=Aim target 12.6% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  2.1 s stage=Aim target 12.6% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  2.6 s stage=Aim target 12.8% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  3.1 s stage=Aim target 12.9% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  3.6 s stage=Aim target 12.6% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  4.1 s stage=Aim target 12.6% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  4.6 s stage=Aim target 12.6% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  5.1 s stage=Aim target 12.6% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  5.6 s stage=Aim target 12.7% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  6.1 s stage=Aim target 12.7% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  6.6 s stage=Aim target 13.1% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  7.2 s stage=Aim target 12.7% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  7.7 s stage=Aim target 12.6% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  8.2 s stage=Aim target 12.6% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  8.7 s stage=Aim target 12.7% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  9.2 s stage=Aim target 13.1% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN  9.7 s stage=Aim target 13.3% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN 10.2 s stage=Aim target 12.6% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN 10.7 s stage=Aim target 12.6% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN 13.4 s stage=Aim target 12.6% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+TEN 13.9 s stage=Aim target 12.6% at 0.50,0.51 in sight away=320 own=9/9 target=9/9
+
