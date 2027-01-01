@@ -13,7 +13,6 @@ export type Offer = { id: string, price: number, normal: number }
 BlackMarket.DAY = 86400
 BlackMarket.SCRAP_OFFERS = 5
 BlackMarket.ROBUX_DEALS = 5
-local HIGHEST_SCRAP_GRADE = 6
 -- After this many rolls held parts count again, so the stock always fills up.
 local HOLDS_FOR = 1000
 -- Percent off.
@@ -34,7 +33,7 @@ function BlackMarket.stock(roll: () -> number, held: { [string]: boolean }?): { 
 	local rolls = 0
 	while #offers < BlackMarket.SCRAP_OFFERS do
 		rolls += 1
-		local grade = 1 + math.floor(roll() * HIGHEST_SCRAP_GRADE)
+		local grade = 1 + math.floor(roll() * PartPrices.HIGHEST_GRADE)
 		local first = Grades.names[grade] .. jobs[1 + math.floor(roll() * #jobs)]
 		local designs = Parts.designs[first]
 		local id = designs[1 + math.floor(roll() * #designs)]

@@ -135,11 +135,11 @@ local function run(isPhone: boolean)
 	-- The letters of docs/screens/ten: a PC's, and a phone's.
 	local small, levelLetters = if isPhone then 11 else 13, if isPhone then 11 else 15
 
-	-- A long name with a saving of five digits, and READY once the Scrap is there, however full the purse.
+	-- A long name with a saving of four digits, and READY once the Scrap is there, however full the purse.
 	local goal = HangarHead.goal(thing())
-	for _, scrap in { 12400, 10000000 } do
-		goal.show("SiegeSpiderLeg3", scrap)
-		local name, count = find("TREBUCHET CRAWLER"), find(if scrap > 1000000 then "^READY$" else "^%d[%d,/ ]*$")
+	for _, scrap in { 1240, 10000000 } do
+		goal.show("StreetSpiderLeg2", scrap)
+		local name, count = find("BILLBOARD CRAWLER"), find(if scrap > 1000000 then "^READY$" else "^%d[%d,/ ]*$")
 		local kept = -name.Size.X.Offset
 		assert(kept >= TextPx.number(count.Text, small), `The part's name runs into "{count.Text}"`)
 	end
