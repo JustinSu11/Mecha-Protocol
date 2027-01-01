@@ -283,15 +283,19 @@ local function guard()
 end
 
 -- Puts the camera behind the mech, looking the way it faces now. Roblox's camera can still be starting up and turn it
--- back, so this holds for a moment. The mech already turns with the view meanwhile, and the camera must not follow
--- that, or the two turn each other around.
+-- back, so this holds until the game has loaded and a moment longer. The mech already turns with the view meanwhile, and
+-- the camera must not follow that, or the two turn each other around.
 function MechCamera.lookAhead(mech: Model, root: BasePart)
+	if followed ~= root then
+		return
+	end
+	local level = CFrame.lookAlong(Vector3.zero, root.CFrame.LookVector)
+	heading = (level * CFrame.Angles(-CameraFrame.TILT, 0, 0)).LookVector
 	if not game:IsLoaded() then
+		holdUntil = math.huge
 		game.Loaded:Wait()
 	end
 	if mech.Parent and followed == root then
-		local level = CFrame.lookAlong(Vector3.zero, root.CFrame.LookVector)
-		heading = (level * CFrame.Angles(-CameraFrame.TILT, 0, 0)).LookVector
 		holdUntil = os.clock() + HOLD_VIEW
 	end
 end
