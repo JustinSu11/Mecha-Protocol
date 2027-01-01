@@ -615,8 +615,11 @@ function Tablet.start()
 	end
 
 	-- Only on foot, or over the builder when it asked for the archive.
-	-- The preview turns slowly so every side can be seen.
+	-- The preview turns slowly so every side can be seen, and a drag turns it by hand.
 	local turn = 0
+	local isHeld = Ui.drag(view, function(by)
+		turn += by
+	end)
 	while true do
 		local step = task.wait(0.05)
 		local onFoot = isOnFoot()
@@ -640,7 +643,9 @@ function Tablet.start()
 			end
 		end
 		if panel.Visible and model and view.CurrentCamera then
-			turn += step * 0.6
+			if not isHeld() then
+				turn += step * 0.6
+			end
 			local frame, size = model:GetBoundingBox()
 			local distance = size.Magnitude * 1.1
 			local around = CFrame.Angles(0, turn, 0) * CFrame.Angles(math.rad(-15), 0, 0)

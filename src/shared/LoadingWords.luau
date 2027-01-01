@@ -115,7 +115,7 @@ LoadingWords.ARENA = table.freeze({
 
 -- When a player joins the game.
 LoadingWords.JOIN = table.freeze({
-	"Good news: we cloned you again. Better news: you're on in a minute.",
+	"Good news: we cloned you again. Better news: your mech is waiting.",
 	"The crowd is in. Your mech is fueled. Act surprised.",
 	"Please keep all arms, legs and wheels attached for as long as possible.",
 	"Today's arena was built today. Please break it.",

@@ -193,7 +193,7 @@ assert(math.abs(1 / MechStats.of(tracks).hold - 0.56) < 1e-6)
 assert(MechStats.of(tracks, { true, true, false }).hold == MechStats.of(tracks).hold)
 assert(MechStats.of(tracks, { true, false, false }).hold == 1)
 
--- A spring hops about 15 studs without thrusters, but doesn't fly.
+-- A Spring jumps about 24 studs without thrusters, higher than plain legs, but doesn't fly.
 local springs: BuildRules.Build = {
 	{ id = "JunkFrame" },
 	{ id = "StreetLeg", parent = 1, snap = 6 },
@@ -201,10 +201,9 @@ local springs: BuildRules.Build = {
 	{ id = "SalvageHoverStabilizer", parent = 1, snap = 3 },
 }
 local springy = MechStats.of(springs)
--- Legs now jump 20 studs on their own, as Robocraft's do, which is higher than a Spring's hop.
-assert(math.abs(springy.jump ^ 2 / (2 * 196.2) - 20) < 0.5 and springy.fly == 0)
+assert(math.abs(springy.jump ^ 2 / (2 * 196.2) - 24) < 0.5 and springy.fly == 0)
 local lost = MechStats.of(springs, { true, false, true, true }).jump
-assert(math.abs(lost ^ 2 / (2 * 196.2) - 20) < 0.5, "The leg that is left still jumps")
+assert(math.abs(lost ^ 2 / (2 * 196.2) - 20) < 0.5, "Without its Spring, the plain leg that is left jumps 20 studs")
 
 -- A balanced stabilizer turns the mech 10% faster while it is on.
 local unbalanced = MechStats.of(springs, { true, true, true, false })

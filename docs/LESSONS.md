@@ -773,11 +773,20 @@ A lesson has a heading with the next free number and these lines:
 - **Check:** `tests/celebration.luau`
 - **Repeats:** 0
 
-### L87. One thing at a time on a screen
+### L88. One thing at a time on a screen
 
 - **Meant:** Justin liked the filters, but the screen showed every type, grade, count and fact at once and looked cluttered. A screen should show what the player needs for the next step and keep the rest a press away.
 - **Sure:** my reading
 - **Do:** Before drawing a screen, write down its one main job. Show only what that needs, ask one question at a time with about 12 choices at most, and put the rest behind a button. Name the principle behind each choice, and give the critic clutter as a check of its own.
 - **From:** Justin, 2027-01-01
 - **Check:** by eye: a critic who didn't make the screen says if it is calm. `tests/inventory.luau` keeps the types at 12 or fewer
+- **Repeats:** 0
+
+### L89. The game never contradicts itself
+
+- **Meant:** What a screen says, what the design doc says and what the game does are the same thing. Justin found a top shield that blocks less than cheaper ones and said such inconsistencies can't be allowed, anywhere in the game.
+- **Sure:** yes
+- **Do:** Whoever changes a rule, number or name searches the screens' texts and the design doc for the old one and changes them in the same PR. When it isn't clear which side is right, ask.
+- **From:** Justin, 2027-01-01
+- **Check:** `tests/sameWords.luau`
 - **Repeats:** 0
