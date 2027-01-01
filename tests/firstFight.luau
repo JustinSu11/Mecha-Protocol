@@ -173,8 +173,9 @@ type World = {
 	targets: { any },
 	destroyTarget: () -> (),
 	hit: boolean,
-	-- The player's own mech, with the real damage rules.
+	-- The player's own mech and the target, with the real damage rules.
 	state: Damage.State,
+	targetState: Damage.State,
 	docked: boolean,
 	boards: number,
 	skip: () -> (),
@@ -183,8 +184,9 @@ type World = {
 	guide: () -> string?,
 }
 
--- Starts a server with one player on it whose save is `save`.
-local function play(save: any, isLoading: boolean?): World
+-- Starts a server with one player on it whose save is `save`. `hangar` is "Yard" for one with a yard in the middle, where
+-- "Full yard" has something in the way of the mech.
+local function play(save: any, isLoading: boolean?, hangar: string?): World
 	local player, other = newThing("Player", Vector3.zero), newThing("Other", Vector3.zero)
 	player.UserId, player.Parent, player.Character = 7, "Players", if isLoading then nil else "body 1"
 	local world: any = {
@@ -195,6 +197,7 @@ local function play(save: any, isLoading: boolean?): World
 		targets = {},
 		hit = false,
 		state = Damage.new(StarterKit.build),
+		targetState = Damage.new(StarterKit.build),
 		docked = true,
 		boards = 0,
 		-- The steps the tracking heard about, each once, in the order they first came.
@@ -217,6 +220,12 @@ local function play(save: any, isLoading: boolean?): World
 			end
 		end
 		return blocks
+	end
+	function world.mech.GetBoundingBox()
+		return CFrame.new(world.mech.at), Vector3.new(71, 91, 60)
+	end
+	function world.mech.PivotTo(_, frame)
+		world.mech.at, world.mech.facing = frame.Position, frame.LookVector
 	end
 	local function report(step: string)
 		if not table.find(world.reported, step) then
@@ -270,6 +279,10 @@ local function play(save: any, isLoading: boolean?): World
 			rigPosition = function()
 				return Vector3.new(4, 5, 6)
 			end,
+			handOver = function(who, mech)
+				assert(who == player and mech == world.mech)
+				world.handedOver = mech.at
+			end,
 		},
 		MechAssembly = {
 			create = function(build, ground)
@@ -287,8 +300,19 @@ local function play(save: any, isLoading: boolean?): World
 				table.insert(world.targets, mech)
 				world.destroyTarget = exploded
 			end,
+			YARD = "Yard",
 			hitSince = function()
 				return world.hit
+			end,
+			powerLeft = function()
+				return if world.isTargetGone then 0 else Damage.powerLeft(world.targetState)
+			end,
+			hitPart = function(mech, index, amount, attacker)
+				assert(mech == world.targets[1] and attacker == world.mech)
+				if Damage.hit(world.targetState, index, amount).exploded then
+					world.isTargetGone = true
+					world.destroyTarget()
+				end
 			end,
 			repair = function(mech, health)
 				assert(mech == world.mech)
@@ -311,7 +335,7 @@ local function play(save: any, isLoading: boolean?): World
 		},
 		Practice = {
 			nearest = function()
-				return zone, "Practice02"
+				return zone, if hangar then "Yard" else "Practice02"
 			end,
 		},
 		PracticeRoute = {
@@ -356,7 +380,7 @@ local function play(save: any, isLoading: boolean?): World
 				-- Something stands in the middle.
 				GetPartBoundsInBox = function()
 					blocked += 1
-					return if blocked == 1 then { "scrap" } else {}
+					return if blocked == 1 or hangar == "Full yard" then { "scrap" } else {}
 				end,
 			},
 			script = { Parent = modules },
@@ -420,6 +444,26 @@ local function newSave(): any
 		scrap = 0,
 		xp = 0,
 	}
+end
+
+-- Until the target explodes, no other button asks for attention, unless the player leaves their mech.
+do
+	local watched = play(newSave(), true)
+	local function isQuiet(): boolean
+		return watched.player:GetAttribute("InFirstFight") == true
+	end
+	assert(isQuiet(), "SHOP shows for a moment while the player still loads")
+	watched.player.Character = "body 1"
+	assert(watched.tick() and isQuiet())
+	watched.docked = true
+	assert(watched.tick() and not isQuiet(), "A player who left their mech gets no SHOP")
+	watched = play(newSave())
+	watched.destroyTarget()
+	assert(isQuiet() and watched.tick() and not isQuiet(), "SHOP stays away after the explosion")
+	watched = play(newSave())
+	watched.skip()
+	assert(not watched.tick() and not isQuiet(), "SHOP stays away after skipping")
+	assert(play({ firstFightDone = true, crates = {} }).player:GetAttribute("InFirstFight") == nil)
 end
 
 -- A whole first fight.
@@ -581,6 +625,42 @@ world.mech:SetAttribute("Practice", "Practice02")
 assert(world.tick())
 Damage.hit(world.state, 7, 1e4)
 assert(world.tick() and not world.state.attached[7], "The lesson repairs what doesn't keep them from finishing")
+
+-- In a hangar with a yard, a new player starts face to face with the target. In a test of the first 10 seconds on
+-- 2027-01-01, whoever started in the dock and couldn't read never learned what to do there.
+world = play(newSave(), false, "Yard")
+target = world.targets[1]
+assert(world.boards == 1 and world.handedOver == world.mech.at, "The mech that the server moved isn't the player's")
+local between = target.at - world.mech.at
+local flatly = Vector3.new(between.X, 0, between.Z)
+assert(math.abs(flatly.Magnitude - 320) < 1, `The target is {flatly.Magnitude} studs away`)
+assert(world.mech.facing:Dot(flatly.Unit) > 0.999, "The player looks past the target")
+assert(world.guide() == nil, `It says {world.guide()} before the weapons are on`)
+world.mech:SetAttribute("Practice", "Yard")
+assert(world.tick() and world.guide() == "Aim" and world.boards == 1)
+-- With something in the way they start in their dock, and the marker leads them out.
+world = play(newSave(), false, "Full yard")
+assert(world.boards == 1 and world.mech.at == Vector3.zero and world.guide() == "Walk")
+-- So do players in a hangar with practice arenas.
+world = play(newSave())
+assert(world.mech.at == Vector3.zero and world.guide() == "Walk")
+
+-- Someone who only holds the trigger hits the front and then the middle. What is left of the target is its gun on the
+-- ground, under their crosshair. It explodes then, as their kill.
+world = play(newSave(), false, "Yard")
+world.mech:SetAttribute("Practice", "Yard")
+world.hit = true
+Damage.hit(world.targetState, 5, 1e4)
+assert(world.tick() and world.guide() == "Break", "The target exploded without its front")
+Damage.hit(world.targetState, 1, 1e4)
+assert(world.tick() and world.guide() == "Crate", "What is left of the target never explodes")
+assert(world.save.crates.Rustbox == 1)
+-- Shooting off its gun isn't enough.
+world = play(newSave(), false, "Yard")
+world.mech:SetAttribute("Practice", "Yard")
+world.hit = true
+Damage.hit(world.targetState, 9, 1e4)
+assert(world.tick() and world.guide() == "Break", "The target exploded with its whole body")
 
 -- The target belongs to one new player. Two of them can train in the same practice arena, and nobody else can take
 -- that lesson from them: not by shooting their target, and their target can't hurt anyone else. Real damage code.
