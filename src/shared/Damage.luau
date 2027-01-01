@@ -33,21 +33,35 @@ Damage.EXPLODES_AT = 0.25
 -- A shield refills by itself once the mech took no damage for this many seconds, and goes from empty to full in this many.
 Damage.SHIELD_WAIT = 10
 Damage.SHIELD_REFILL = 5
+-- Shields after the strongest one add this share of theirs, and only this many of them do.
+Damage.EXTRA_SHIELD_SHARE = 0.25
+Damage.EXTRA_SHIELDS = 4
+-- A bot deals this much less to a player's mech for each grade its parts are above Junk.
+Damage.BOT_STEP = 0.03
 -- Closing speeds below this are free bumps, in studs per second.
 Damage.SAFE_SPEED = 20
 local SAFE_SPEED = Damage.SAFE_SPEED
 local USUAL_IMPACT = 2
 local USUAL_RECOIL = 0.3
 
--- Only the strongest shield counts, so stacking them adds nothing.
-local function strongestShield(build: BuildRules.Build, attached: { boolean }): number
-	local strongest = 0
+-- What all shields of a build soak up together: the strongest one in full and a share of the next strongest ones. Without
+-- `attached`, every part counts.
+function Damage.shieldOf(build: BuildRules.Build, attached: { boolean }?): number
+	local shields: { number } = {}
 	for index, placed in build do
-		if attached[index] then
-			strongest = math.max(strongest, Parts.list[placed.id].shield or 0)
+		local shield = Parts.list[placed.id].shield
+		if shield and (not attached or attached[index]) then
+			table.insert(shields, shield)
 		end
 	end
-	return strongest
+	table.sort(shields, function(a: number, b: number)
+		return a > b
+	end)
+	local total = shields[1] or 0
+	for index = 2, math.min(#shields, Damage.EXTRA_SHIELDS + 1) do
+		total += shields[index] * Damage.EXTRA_SHIELD_SHARE
+	end
+	return total
 end
 
 -- A fresh copy at full health. The saved build never changes.
@@ -65,14 +79,28 @@ function Damage.new(build: BuildRules.Build): State
 		links = MechLayout.links(build),
 		spots = MechLayout.place(build),
 		power = BuildRules.power(build),
-		shield = strongestShield(build, attached),
+		shield = Damage.shieldOf(build, attached),
 		secondWind = true,
 	}
 end
 
 -- What the mech's shield can take when it is full, with the shield parts that are still on.
 function Damage.fullShield(state: State): number
-	return strongestShield(state.build, state.attached)
+	return Damage.shieldOf(state.build, state.attached)
+end
+
+-- The share of a bot's damage that a player's mech takes: less for better parts, so they pay off against bots while fights
+-- between players stay the same. Parts count by their Power. Body blocks come in one grade only, so they don't count.
+function Damage.botShare(build: BuildRules.Build): number
+	local above, power = 0, 0
+	for _, placed in build do
+		local part = Parts.list[placed.id]
+		if not Parts.block[placed.id] then
+			above += (part.grade - 1) * part.power
+			power += part.power
+		end
+	end
+	return if power > 0 then 1 - Damage.BOT_STEP * above / power else 1
 end
 
 -- How much health all its parts have together when none is hurt.
@@ -101,13 +129,13 @@ end
 
 -- Brings a broken shield back, once. Returns false if it can't come back.
 function Damage.restoreShield(state: State): boolean
-	local strongest = strongestShield(state.build, state.attached)
+	local full = Damage.shieldOf(state.build, state.attached)
 	local canReturn = state.secondWind and Passives.count(state.build, "Second wind", state.attached) > 0
-	if strongest == 0 or state.shield > 0 or not canReturn or Damage.powerLeft(state) <= Damage.EXPLODES_AT then
+	if full == 0 or state.shield > 0 or not canReturn or Damage.powerLeft(state) <= Damage.EXPLODES_AT then
 		return false
 	end
 	state.secondWind = false
-	state.shield = strongest * Passives.SECOND_WIND_SHARE
+	state.shield = full * Passives.SECOND_WIND_SHARE
 	return true
 end
 
@@ -117,7 +145,7 @@ function Damage.refillShield(state: State, quiet: number, seconds: number): bool
 	if quiet < Damage.SHIELD_WAIT then
 		return false
 	end
-	local full = strongestShield(state.build, state.attached)
+	local full = Damage.shieldOf(state.build, state.attached)
 	if state.shield >= full then
 		return false
 	end
@@ -127,7 +155,7 @@ end
 
 -- Gives the mech a fresh shield for a new fight, if it still has a shield part.
 function Damage.renewShield(state: State)
-	state.shield = strongestShield(state.build, state.attached)
+	state.shield = Damage.shieldOf(state.build, state.attached)
 	state.secondWind = true
 end
 

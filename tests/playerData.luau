@@ -686,6 +686,16 @@ assert(server.data.sellPart(player, "JunkCannon") and save.goal == "JunkCannon")
 assert(server.data.give(player, "Part", "JunkCannon", 1))
 assert(save.goal == nil and player:GetAttribute("PartGoal") == nil, "The goal got stuck after a sale")
 
+-- The last copy of a part is never sold, also when no saved mech has it. A player just paid 49 Robux for this one.
+save.owned.MilitaryLauncher = 1
+local heldBefore = save.scrap
+assert(not server.data.sellPart(player, "MilitaryLauncher"), "The only copy of a part was sold")
+assert(save.owned.MilitaryLauncher == 1 and save.scrap == heldBefore)
+save.owned.MilitaryLauncher = 2
+assert(server.data.sellPart(player, "MilitaryLauncher") and save.owned.MilitaryLauncher == 1)
+assert(save.scrap == heldBefore + 2400 and not server.data.sellPart(player, "MilitaryLauncher"))
+save.owned.MilitaryLauncher, save.scrap = nil, heldBefore
+
 -- An admin plays one visit as a new player and then has their old save back, complete.
 local Products = require("../src/shared/Products")
 local StarterKit = require("../src/shared/StarterKit")

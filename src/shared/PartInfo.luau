@@ -90,6 +90,12 @@ function PartInfo.lines(id: string): { string }
 		table.insert(lines, `- {style.pays}`)
 	end
 	table.insert(lines, `Power {show(part.power)}, health {show(part.health)}, weight {show(part.weight)}`)
+	if part.grade > 1 then
+		table.insert(
+			lines,
+			`A mech of {Grades.shown[part.grade]} parts takes {show(Damage.BOT_STEP * (part.grade - 1) * 100)}% less damage from bots`
+		)
+	end
 	if part.counts then
 		table.insert(lines, `Counts as {part.counts} parts toward the part limit`)
 	end
@@ -199,6 +205,10 @@ function PartInfo.lines(id: string): { string }
 	end
 	if part.shield then
 		table.insert(lines, `Soaks up {show(part.shield)} damage for the whole mech`)
+		table.insert(
+			lines,
+			`Each extra shield adds {show(Damage.EXTRA_SHIELD_SHARE * 100)}% of its own, up to {Damage.EXTRA_SHIELDS} extra`
+		)
 		table.insert(lines, `Refills after {show(Damage.SHIELD_WAIT)} s without damage`)
 	end
 	if part.gap then

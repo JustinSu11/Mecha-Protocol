@@ -38,6 +38,8 @@ type Entry = {
 	fight: number,
 	-- Health of all its parts when none is hurt, for how hard a hit tips it.
 	wholeHealth: number,
+	-- The share of a bot's damage that it takes, if a player drives it.
+	botShare: number,
 	-- Whether how it moves is about to be worked out again.
 	restating: boolean,
 	-- Its parts from the outermost to the innermost, once something needed that.
@@ -156,6 +158,7 @@ function MechHealth.add(mech: Model, build: BuildRules.Build, exploded: () -> ()
 		shreddedUntil = {},
 		fight = 0,
 		wholeHealth = Damage.wholeHealth(state),
+		botShare = Damage.botShare(build),
 		restating = false,
 	}
 	mech:SetAttribute("Power", state.power)
@@ -465,6 +468,9 @@ local function damagePart(
 		}
 		pending[mech] = struck
 	end
+	-- Better parts protect a player from bots. A bot's mech isn't named after a user ID.
+	local fromBot = if owner and attacker and not tonumber(attacker.Name) then entry.botShare else 1
+	amount *= fromBot
 	-- Looking through the whole build for a passive is slow, so it is only done again while there is one. Digging in and
 	-- shredding are about weapons.
 	if attacker and struck.digs then
@@ -569,7 +575,8 @@ local function damagePart(
 			MechHealth.settle(pending)
 		end
 	end
-	return result.dealt, result.soaked
+	-- The shot itself lost as much as it would have without that share, so a railgun doesn't go on through a part that holds.
+	return result.dealt / fromBot, result.soaked / fromBot
 end
 
 -- Damages the part that was hit at the spot `at`. The rest is like `hitPart`.

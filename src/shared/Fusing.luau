@@ -20,6 +20,12 @@ function Fusing.spare(id: string, owned: { [string]: number }, builds: { BuildRu
 	return math.max((owned[id] or 0) - needed, 0)
 end
 
+-- How many of those the player can lose and still have one. Only these are sold or put into a fusion for them: a part that
+-- was just bought is on no mech yet.
+function Fusing.extra(have: number, spare: number): number
+	return math.max(math.min(spare, have - 1), 0)
+end
+
 -- What is wrong with making `target` from `used`, which maps part IDs to how many go in. Nothing if it's allowed.
 function Fusing.problem(
 	target: string,

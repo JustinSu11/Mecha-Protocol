@@ -116,7 +116,7 @@ export type Part = {
 	shape: Shape?,
 	-- The share of a spin that is left with this part on. Only one counts.
 	steady: number?,
-	-- Shields only: how much damage it soaks up for the whole mech. Only the strongest one on a mech counts.
+	-- Shields only: how much damage it soaks up for the whole mech. Extra ones on a mech add less, see Damage.shieldOf.
 	shield: number?,
 	mount: Face?,
 	-- How far up its side a part with a side mount is joined, from -1 (bottom edge) to 1 (top edge).

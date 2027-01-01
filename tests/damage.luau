@@ -106,7 +106,17 @@ local shielded: BuildRules.Build = {
 	{ id = "ForbiddenShield", parent = 1, snap = 2 },
 }
 state = Damage.new(shielded)
-assert(near(state.shield, 300 * 1.55), "Only the strongest shield counts")
+-- DESIGN: the strongest shield counts in full, and each of the next 4 adds 25% of its own.
+assert(near(state.shield, 300 * 1.55 + 75), "A weaker shield adds a quarter of its own")
+local many: BuildRules.Build = { shielded[1] }
+for count = 1, 12 do
+	table.insert(many, { id = "JunkShield", parent = 1, snap = 1 })
+	local wanted = 300 + 75 * math.min(count - 1, 4)
+	assert(near(Damage.shieldOf(many), wanted), `{count} shields soak up {Damage.shieldOf(many)}, not {wanted}`)
+end
+local fewer = Damage.new({ shielded[1], shielded[4], shielded[2] })
+fewer.attached[2] = false
+assert(near(Damage.fullShield(fewer), 300), "A shield that broke off still counts")
 state = Damage.new({ shielded[1], shielded[2], shielded[3] })
 result = Damage.hit(state, 3, 250)
 assert(result.dealt == 250 and state.shield == 50 and state.health[3] == 305 and not result.shieldBroke)
@@ -117,6 +127,16 @@ assert(result.soaked == 50, "The shield took the first 50 of it")
 result = Damage.hit(state, 3, 10)
 assert(result.dealt == 10 and result.soaked == 0)
 assert(not Damage.hit(state, 3, 10).shieldBroke, "A shield broke twice")
+
+-- DESIGN, "Good parts protect from bots": 3% less for each grade above Junk, by the Power of the parts. Blocks don't count.
+assert(Damage.botShare(StarterKit.build) == 1, "Junk parts protect from nothing")
+assert(near(Damage.botShare({ shielded[1], shielded[4] }), 0.67), "A body block counts as a Junk part")
+local junk, top = Parts.list.JunkShield.power, Parts.list.ForbiddenShield.power
+assert(
+	near(Damage.botShare(shielded), 1 - 0.33 * top / (top + junk + Parts.list.JunkCannon.power)),
+	"Parts count by Power"
+)
+assert(Damage.botShare({ shielded[1] }) == 1)
 
 -- With Second wind, it comes back once at a quarter of its strength, and only while a shield part is attached.
 assert(not Damage.restoreShield(state), "A shield without Second wind came back")
