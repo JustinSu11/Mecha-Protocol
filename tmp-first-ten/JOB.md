@@ -1,7 +1,7 @@
-# TEST ONLY: the finished start of a new player, second try
+# TEST ONLY: the camera of a new player on a phone, third try
 
-Two things were fixed since your first round: a player who only clicks never finished the red mech, and on the phone the camera faced the wrong way in 1 of 13 starts.
-This checks both. About 10 minutes. Nothing here measures the frame rate.
+Your start 4 and start 7 gave the cause away: on a touch screen Roblox's own camera goes back to where it looked itself a frame ago, so our turn only lasted while
+StartView happened to have switched that off. Now MechCamera switches it off itself. This run first makes the mistake happen on purpose, then checks that it is gone. About 10 minutes.
 
 ## Rules (the same as last time)
 - Never open the shared Mecha Protocol place or any published place. Only your own local .rbxl. Don't save to the shared place, publish, upload, merge or fix code.
@@ -11,26 +11,25 @@ This checks both. About 10 minutes. Nothing here measures the frame rate.
 - Before opening Studio: 20 GB free on C, and at most one other Studio window in Play. Pick the emulator device BEFORE Play.
 
 ## Build
-1. `git fetch origin tmp/first-10-retest`, then a temporary detached worktree of it.
-2. `rojo build default.project.json -o code.rbxl`, then `lune run tmp-first-ten/place.luau <batch-test.rbxl> code.rbxl first-ten-2.rbxl`.
-   `batch-test.rbxl` is where you moved it last time: `D:\projects\mp-test-place\batch-0101\old-2027-01-01\`.
-3. Open `first-ten-2.rbxl` in its own window. In Edit: `workspace:SetAttribute("TesterKit", false)`, so you are a brand-new pilot.
+As last time, from `origin/tmp/first-10-retest` (fetch it again), with `batch-test.rbxl` from `D:\projects\mp-test-place\batch-0101\old-2027-01-01\`, into `first-ten-3.rbxl`.
+In Edit: `TesterKit` = false and `Lasts` = 3 on the Workspace. Smallest iPhone, sideways.
 
 ## Runs
-The start in front of the red mech is now always on. `Beginner` = "click" only clicks from second 2 on. `Lasts` = how many seconds it writes `TEN` lines.
+Set the Workspace attributes in Edit before each group. `LateStartView` = 3 is a slow phone: the player is in the mech before StartView runs.
 
-| Run | Device | Attributes | What I need |
+| Group | Attributes | Starts | What should happen |
 | --- | --- | --- | --- |
-| A | PC | Beginner "click" | pictures at about 1 s, 5 s and right when it explodes, all `TEN FIRST` lines |
-| B | the same | the same, twice more | only the `TEN FIRST` lines |
-| C | smallest iPhone, sideways | Lasts 3 | TEN starts one after the other. Of each only the last `TEN` line. A picture of the first, and of every one where the target isn't near 0.50 across |
+| D | LateStartView 3, NoTrack true | 4 | the old mistake, in most starts |
+| E | LateStartView 3 | 8 | never the mistake |
+| F | none of the two | 6 | never the mistake |
+| G | PC, Beginner "click", Lasts 40, none of the two | 1 | the red mech explodes as before, and SHOP never flashes before the fight |
 
-Answer:
-1. A and B: after how many seconds is the red mech destroyed? Does it look like an explosion that the player caused?
-2. A: what does the heading say from the first frame on? It should never say WALK TO THE MARKER. Do SHOP and INVITE come back after the explosion?
-3. C: in how many of ten starts does the camera look at the red mech?
-4. Red errors, and what you could not check.
+Of D, E and F keep the last `TEN` line and all `CAM` lines of each start. They say which way the camera came and went (turn, tilt) and how it was held.
+A start is good when the target is at 0.50 across and 0.51 down. One picture of a bad start in D, one of a good one in E, and one of every bad start in E or F.
+In F, also say whether SHOP was visible at any moment before the red mech exploded (a picture as soon as the loading screen goes, or your small logger).
+
+If two starts of E or F go wrong, stop there and report, don't finish the group.
 
 ## Report
-Commit the pictures (`tmp-first-ten/pictures-2/`) and lines (`tmp-first-ten/lines-2.txt`) on a new branch `tmp/first-10-pictures-2` and push only that. Then device view back to default,
-close your own window without saving anywhere shared, and delete the worktree and the files you made this time. Leave `batch-test.rbxl` where it is. Delete nothing else.
+How many good starts in D, E and F, the result of G, red errors. Push pictures and lines (`tmp-first-ten/pictures-3/`, `lines-3.txt`) to a new branch `tmp/first-10-pictures-3`, nothing else.
+Then device view back to default, close your own window without saving anywhere shared, delete the worktree and the files you made this time. Leave `batch-test.rbxl` where it is.

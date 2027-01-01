@@ -52,8 +52,36 @@ local heading, holdUntil = Vector3.zAxis, 0
 -- does this too.
 local isHolding = false
 
+-- TEST ONLY: a line each time what the camera does changes, in the first 4 seconds after it starts to follow a mech.
+local since, said = 0, ""
+local function told(camera: Camera): string
+	local pitch, yaw = camera.CFrame:ToOrientation()
+	return string.format("%d,%d", math.round(math.deg(yaw) / 5) * 5, math.round(math.deg(pitch)))
+end
+local function log(camera: Camera, came: string, isHeld: boolean, root: BasePart)
+	if os.clock() - since > 4 then
+		return
+	end
+	local pitch, own = root.CFrame:ToOrientation()
+	local line = string.format(
+		"held=%s type=%s loaded=%s came=%s goes=%s mech=%d,%d",
+		tostring(isHeld),
+		camera.CameraType.Name,
+		tostring(game:IsLoaded()),
+		came,
+		told(camera),
+		math.round(math.deg(own) / 5) * 5,
+		math.round(math.deg(pitch))
+	)
+	if line ~= said then
+		said = line
+		print(string.format("CAM %.2f %s", os.clock() - since, line))
+	end
+end
+
 local function hold(camera: Camera)
-	if camera.CameraType == Enum.CameraType.Custom then
+	-- TEST ONLY: `NoTrack` is the first try at this fix.
+	if camera.CameraType == Enum.CameraType.Custom and workspace:GetAttribute("NoTrack") ~= true then
 		camera.CameraType = Enum.CameraType.Track
 	end
 	isHolding = true
@@ -209,6 +237,7 @@ local function guard()
 			Overhead.clear()
 			return
 		end
+		local came = told(camera)
 		local middle = root.Position
 		local offset = camera.CFrame.Position - middle
 		local distance = offset.Magnitude
@@ -302,6 +331,7 @@ local function guard()
 		end
 		camera.CFrame += pivot + way * length - camera.CFrame.Position
 		last, shown = camera.CFrame, camera.CFrame
+		log(camera, came, isHolding, root)
 	end)
 end
 
@@ -340,6 +370,7 @@ function MechCamera.follow(mech: Model, root: BasePart)
 		end
 	end)
 	camera.CameraSubject = root
+	since = os.clock()
 	followed = root
 	if not guarding then
 		guard()
