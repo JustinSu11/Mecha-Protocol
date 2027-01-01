@@ -125,6 +125,8 @@ function CrateScreen.start()
 	local busy = false
 	-- The crate whose page is on the screen. Players can only buy from there, where all its odds are.
 	local viewing: string? = nil
+	-- How far the list of crates was scrolled when a page opened.
+	local leftAt = Vector2.zero
 	-- How the last try to buy on this page went, or what arrived.
 	local bought: { id: string, worked: boolean, text: string }? = nil
 	-- Whether the player is choosing the part to chase, and which kind of part the cards show.
@@ -777,6 +779,7 @@ function CrateScreen.start()
 		cards[id] = card
 		card.button.Activated:Connect(function()
 			if hasPage(id) then
+				leftAt = panel.CanvasPosition
 				viewing = id
 				bought = nil
 				hadBefore = count(id)
@@ -905,6 +908,7 @@ function CrateScreen.start()
 			and (not Crates.list[item].paid or player:GetAttribute("CanBuyCrates") ~= false or count(item) > 0)
 		if item and isShown and hasPage(item) then
 			viewing = item
+			leftAt = Vector2.zero
 			hadBefore = count(item)
 			panel.CanvasPosition = Vector2.zero
 		end
@@ -922,15 +926,26 @@ function CrateScreen.start()
 		end
 	end)
 	Pad.onBack(menu.close, function()
+		local left = viewing
 		if picking then
 			picking = false
 			panel.CanvasPosition = Vector2.zero
-		elseif viewing then
+			refresh()
+		elseif left then
 			viewing = nil
+			refresh()
+			-- As in StoreScreen: first the card that led to the page, and then the place of the list.
+			Pad.select(cards[left].button)
+			panel.CanvasPosition = leftAt
+			task.delay(0, function()
+				if not viewing then
+					panel.CanvasPosition = leftAt
+				end
+			end)
 		else
 			menu.hide()
+			refresh()
 		end
-		refresh()
 	end)
 	RunService.PreRender:Connect(function(step)
 		if viewing and menu.isShown() then

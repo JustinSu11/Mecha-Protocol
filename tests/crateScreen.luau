@@ -70,6 +70,8 @@ local remote = {
 
 local panel = item(nil)
 local actions = item(nil)
+local crateCards: { any }, nextFrame: { () -> () } = {}, {}
+local back: () -> () = nothing
 local buttons: { any }, sections: { any }, stats: { any }, rows: { any }, offers: { any } = {}, {}, {}, {}, {}
 local texts: { any } = {}
 local hasPrices, isWaiting = true, false
@@ -115,7 +117,9 @@ local Ui = thing({
 		return thing({ button = button })
 	end,
 	item = function(parent, order)
-		return thing({ button = item(parent, nil, order) })
+		local crateCard = item(parent, nil, order)
+		table.insert(crateCards, crateCard)
+		return thing({ button = crateCard })
 	end,
 	tint = function(button, look)
 		button.look = look
@@ -178,9 +182,13 @@ local modules: { [string]: any } = {
 	},
 	-- Selecting a button any other way leaves a controller on the one nearest to the crate's card: see padMenus.
 	Pad = {
-		onBack = nothing,
+		onBack = function(_, run)
+			back = run
+		end,
 		select = function(what)
 			selected = if selected then what else nil
+			-- Roblox scrolls down to it by where it was drawn last.
+			panel.CanvasPosition = "moved"
 		end,
 	},
 }
@@ -233,6 +241,10 @@ local screen = luau.load(luau.compile(fs.readFile("src/client/CrateScreen.luau")
 		task = {
 			wait = function()
 				coroutine.yield()
+			end,
+			delay = function(after: number, run)
+				assert(after == 0)
+				table.insert(nextFrame, run)
 			end,
 		},
 	}, { __index = getfenv() }),
@@ -325,6 +337,25 @@ assert(selected == button("OPEN 1"), "A controller doesn't start on OPEN")
 attributes.RustboxCrates = 0
 visit("Rustbox")
 assert(selected == button("SCRAP"), "A controller doesn't start on BUY")
+-- B goes back to the crate that the page was about, and the list of crates is where it was.
+back()
+local pages = 0
+for _, crateCard in crateCards do
+	table.clear(nextFrame)
+	selected, panel.CanvasPosition = crateCard, "down"
+	crateCard.press()
+	if selected == crateCard then
+		continue
+	end
+	pages += 1
+	back()
+	assert(selected == crateCard, "B from a crate's page goes to another crate")
+	assert(panel.CanvasPosition == "down", "B from a crate's page loses the place in the list")
+	panel.CanvasPosition = "moved"
+	nextFrame[1]()
+	assert(panel.CanvasPosition == "down", "B from a crate's page loses the place a moment later")
+end
+assert(pages >= 6, `Only {pages} crates have a page`)
 selected = nil
 visit("Rustbox")
 assert(selected == nil, "A page selects a button for a player who taps")

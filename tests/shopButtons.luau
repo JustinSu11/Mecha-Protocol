@@ -187,7 +187,12 @@ local function load(name: string, modules: { [string]: any }): (any, () -> ())
 			Enum = thing(),
 			UDim = thing(),
 			UDim2 = thing(),
-			Vector2 = thing(),
+			Vector2 = thing({
+				new = function(x: number, y: number)
+					return thing({ X = x, Y = y })
+				end,
+				zero = { X = 0, Y = 0 },
+			}),
 			Vector3 = thing(),
 			CFrame = thing(),
 			RaycastParams = thing(),
@@ -197,7 +202,11 @@ local function load(name: string, modules: { [string]: any }): (any, () -> ())
 				spawn = function(run, ...)
 					coroutine.resume(coroutine.create(run), ...)
 				end,
-				delay = nothing,
+				delay = function(after: number, run)
+					if after == 0 then
+						table.insert(waiting, coroutine.create(run))
+					end
+				end,
 				defer = nothing,
 				wait = function()
 					table.insert(waiting, coroutine.running())
@@ -315,9 +324,10 @@ end
 
 attributes.PaletteMoltenSlag, attributes.PackWelder = nil, true
 isDown = true
+local extrasMenu = menus()
 local _, extrasTick = load("ExtrasScreen", {
 	RobuxPrices = RobuxPrices,
-	HangarMenu = menus(),
+	HangarMenu = extrasMenu,
 	ShopUi = ui(),
 	TvScale = scale,
 	OfferCard = {
@@ -404,6 +414,24 @@ attributes.PaletteFrostbite = 1
 extrasTick()
 assert(string.find(card("WELDER").detail, "Owned: 1,600 Scrap each", 1, true), card("WELDER").detail)
 attributes.PaletteFrostbite = nil
+
+-- Who comes for a mech slot sees its whole card with the price. On an upright phone the card is the third row, and it
+-- grows with the window after the page opened.
+local page, slotButton = extrasMenu.create().panel, slot.button
+local function draw(shown: number, cardHeight: number)
+	page.AbsolutePosition, page.AbsoluteSize = { X = 0, Y = 100 }, { X = 300, Y = shown }
+	slotButton.AbsoluteSize = { X = 140, Y = cardHeight }
+	slotButton.AbsolutePosition = { X = 0, Y = 100 + 2 * (cardHeight + 8) - page.CanvasPosition.Y }
+end
+opener("MechSlot")
+for _, size in { { 440, 191 }, { 455, 191 }, { 468, 191 }, { 468, 217 }, { 468, 217 } } do
+	draw(size[1], size[2])
+	extrasTick()
+end
+draw(468, 217)
+local cut = slotButton.AbsolutePosition.Y + 217 - (100 + 468)
+assert(cut <= 0, `The mech slot's card ends {cut} pixels below the screen`)
+assert(slotButton.AbsolutePosition.Y >= 100, "The mech slot's card starts above the screen")
 
 local written: { any } = {}
 local function says(words: string): boolean

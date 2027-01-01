@@ -36,6 +36,8 @@ local TvScale = require(script.Parent:WaitForChild("TvScale"))
 local ExtrasScreen = {}
 
 local REFRESH_EVERY = 0.2
+-- How long the page can keep growing after it opens: the window pops up, and the next refresh fits the cards to it.
+local GROWS_FOR = 1
 -- Fewer copies than this get a red card that says how many are left.
 local FEW = 50
 -- The chips that switch between the pages: how tall one is, the room beside its word, the gap to the next, and the
@@ -729,17 +731,26 @@ function ExtrasScreen.start()
 	local function showSlot()
 		refresh()
 		found.Enabled = true
+		local function measure(): (number, number)
+			return panel.CanvasPosition.Y,
+				slot.button.AbsolutePosition.Y
+					+ slot.button.AbsoluteSize.Y
+					- panel.AbsolutePosition.Y
+					- panel.AbsoluteSize.Y
+		end
 		-- The cards only have their places once the page is drawn.
 		task.delay(0, function()
-			local below = slot.button.AbsolutePosition.Y
-				+ slot.button.AbsoluteSize.Y
-				- panel.AbsolutePosition.Y
-				- panel.AbsoluteSize.Y
+			local scrolled, below = measure()
 			-- Selecting comes first: Roblox scrolls to a selected card by where it was last drawn.
 			Pad.select(slot.button)
-			if below > 0 then
-				-- A list scrolls in real pixels, also where a TV draws the screens bigger.
-				panel.CanvasPosition = Vector2.new(0, below + CHIP_GAP * TvScale.now())
+			local till = os.clock() + GROWS_FOR
+			while found.Enabled and menu.isShown() and os.clock() < till do
+				if below > 0 then
+					-- A list scrolls in real pixels, also where a TV draws the screens bigger.
+					panel.CanvasPosition = Vector2.new(0, scrolled + below + CHIP_GAP * TvScale.now())
+				end
+				task.wait()
+				scrolled, below = measure()
 			end
 		end)
 	end
