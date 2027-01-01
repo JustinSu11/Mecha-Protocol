@@ -1,6 +1,8 @@
 -- A new player gets into their mech while the game still loads. On a phone and on a controller the mech turns with the
--- camera, and Roblox's camera starts out looking anywhere. In a try in Studio on 2027-01-01, one of 13 players started
--- with their back to the target. Here the real camera code follows a mech, with stand-ins for the game around it.
+-- camera, and Roblox's camera starts out looking anywhere. On a touch screen it also keeps going back to where it looked
+-- itself a frame ago, whatever a script does, unless it is a `Track` camera (ClassicCamera in Roblox's PlayerModule). In two
+-- tries in Studio on 2027-01-01, 2 of 23 players on a phone started with their back to the target. Here the real camera
+-- code follows a mech, with stand-ins for the game around it.
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
@@ -9,8 +11,9 @@ local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
 local AHEAD, ASIDE = Vector3.new(0, 0, -1), Vector3.new(1, 0, 0)
 
 -- How far the view points to where the mech faced at first, from 1 (that way) to -1 (backward), once the game has
--- loaded. `turns` is whether the mech turns with the camera, as on a phone.
-local function start(turns: boolean, loadsIn: number): number
+-- loaded. `turns` is whether the mech turns with the camera, as on a phone, and `goesBack` whether Roblox's camera goes
+-- back to its own way, as on a touch screen.
+local function start(turns: boolean, goesBack: boolean, loadsIn: number): number
 	local clock, isLoaded = 0, false
 	local waiting: { thread } = {}
 	local camera: any = { CameraType = "Custom", CFrame = CFrame.lookAlong(Vector3.zero, ASIDE) }
@@ -94,7 +97,7 @@ local function start(turns: boolean, loadsIn: number): number
 				return modules[name]
 			end,
 			Enum = {
-				CameraType = { Scriptable = "Scriptable" },
+				CameraType = { Custom = "Custom", Track = "Track", Scriptable = "Scriptable" },
 				RenderPriority = { Camera = { Value = 200 } },
 				RaycastFilterType = { Exclude = "Exclude" },
 			},
@@ -119,6 +122,7 @@ local function start(turns: boolean, loadsIn: number): number
 		},
 	})()
 
+	local own: any = ASIDE
 	MechCamera.follow(mech, root)
 	for _ = 1, math.ceil((loadsIn + 2) * 60) do
 		clock += 1 / 60
@@ -133,18 +137,20 @@ local function start(turns: boolean, loadsIn: number): number
 			root.CFrame = CFrame.lookAlong(Vector3.zero, Vector3.new(look.X, 0, look.Z).Unit)
 		end
 		-- Until it has started up, Roblox's camera looks where it likes. Afterwards it stays where it was turned.
-		local look = if isLoaded then camera.CFrame.LookVector else ASIDE
-		camera.CFrame = CFrame.lookAlong(look * -200, look)
+		local isOwn = not isLoaded or (goesBack and camera.CameraType == "Custom")
+		own = if isOwn then own else camera.CFrame.LookVector
+		camera.CFrame = CFrame.lookAlong(own * -200, own)
 		draw(1 / 60)
 	end
+	assert(camera.CameraType == "Custom", "Roblox's camera stays changed")
 	local look = camera.CFrame.LookVector
 	return Vector3.new(look.X, 0, look.Z).Unit:Dot(AHEAD)
 end
 
 for _, loadsIn in { 0, 0.1, 3 } do
-	for _, turns in { true, false } do
-		local ahead = start(turns, loadsIn)
-		assert(ahead > 0.99, `Loaded after {loadsIn} s, turning with the camera {turns}: the view is off by {ahead}`)
+	for name, kind in { phone = { true, true }, controller = { true, false }, keyboard = { false, false } } do
+		local ahead = start(kind[1], kind[2], loadsIn)
+		assert(ahead > 0.99, `On a {name}, loaded after {loadsIn} s, the view isn't straight ahead: {ahead}`)
 	end
 end
 print("ok: a new player looks where their mech faced, however long the game loads")
