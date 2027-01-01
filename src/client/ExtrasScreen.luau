@@ -377,9 +377,9 @@ function ExtrasScreen.start()
 	local packStages: { [string]: LookStage.Stage } = {}
 	local levelsLeft: TextLabel? = nil
 	for _, pack in Packs.list do
-		local card, art = addStamp(packRow, packStamps, PACK_TINTS[pack.id], pack.name, function(card)
+		local card, art = addStamp(packRow, packStamps, PACK_TINTS[pack.id], pack.name, function(pressed)
 			if not notSold[pack.id] then
-				ask(card, "Pack", pack.id)
+				ask(pressed, "Pack", pack.id)
 			end
 		end)
 		packs[pack.id] = card
@@ -673,9 +673,9 @@ function ExtrasScreen.start()
 					card.paint("Teal")
 					card.setSticker("YOURS", `#{copy}`)
 					-- From the cockpit the builder stays shut, and the card says why.
-					local refused = Builder.refusal()
-					card.setDetail(refused or `Your copy: #{copy} of {LimitedStock.COPIES}`, refused ~= nil)
-					card.setWords("PAINT", refused == nil)
+					local why = Builder.refusal()
+					card.setDetail(why or `Your copy: #{copy} of {LimitedStock.COPIES}`, why ~= nil)
+					card.setWords("PAINT", why == nil)
 				elseif left == 0 then
 					card.paint("Steel")
 					card.setSticker(nil, nil)

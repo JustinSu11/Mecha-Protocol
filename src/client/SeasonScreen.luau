@@ -498,10 +498,10 @@ function SeasonScreen.start()
 	end
 
 	local busy = false
-	local function buy(button: TextButton, kind: Products.Kind, count: number)
+	local function buy(pressed: TextButton, kind: Products.Kind, count: number)
 		local product, price = offer(kind, count)
 		-- A button that only says something, such as "You have the pass", sells nothing.
-		if busy or not sells[button] or not product or not price then
+		if busy or not sells[pressed] or not product or not price then
 			return
 		end
 		busy, refused = true, false
