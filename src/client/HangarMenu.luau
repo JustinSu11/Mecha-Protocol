@@ -58,6 +58,8 @@ local isShopOpen = false
 -- The tabs of the shop window, and what opens each one. The shop opens on the first.
 local TABS = { "Featured", "Parts", "Crates", "Black Market", "Extras", "Season" }
 local openTab: { [string]: (item: string?) -> () } = {}
+-- The windows that are tabs of the shop. Others look like it but sell nothing.
+local tabWindows: { [Frame]: boolean } = {}
 -- Every window's row of tabs, to put the red dots on all of them.
 local tabRows: { { open: string, tabs: { [string]: TextButton } } } = {}
 local news: { [string]: boolean } = {}
@@ -753,6 +755,14 @@ function HangarMenu.create(name: string, slot: number, wide: boolean?, shop: boo
 		if opened == frame then
 			opened, hideOpened = nil, nil
 			showName()
+			if tabWindows[frame] then
+				-- Another tab may open right after.
+				task.defer(function()
+					if not (opened and tabWindows[opened]) then
+						Track.closed()
+					end
+				end)
+			end
 		end
 	end
 	return {
@@ -881,6 +891,7 @@ end
 -- The window must be made with `shop`.
 function HangarMenu.addTab(menu: Menu, name: string, open: (item: string?) -> ())
 	local player = Players.LocalPlayer
+	tabWindows[menu.window.frame] = true
 	local gui = assert(menu.window.frame:FindFirstAncestorOfClass("ScreenGui"))
 	local title = menu.window.title
 	title.Text = "Shop"

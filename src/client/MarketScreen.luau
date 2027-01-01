@@ -15,6 +15,7 @@ local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local PartSheet = require(script.Parent:WaitForChild("PartSheet"))
 local RevealScreen = require(script.Parent:WaitForChild("RevealScreen"))
 local RobuxPrices = require(script.Parent:WaitForChild("RobuxPrices"))
+local Track = require(script.Parent:WaitForChild("Track"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 
 local MarketScreen = {}
@@ -130,6 +131,9 @@ function MarketScreen.start()
 		end
 		info.Text = `New deals in <b>{time}</b>. You can buy each one once.{message}{about}`
 		row.show(id)
+		if id and menu.isShown() then
+			Track.item(id)
+		end
 		for index, card in cards do
 			local shown = offers[index]
 			card.button.Visible = shown ~= nil

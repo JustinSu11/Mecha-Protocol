@@ -56,6 +56,42 @@ local function plan(player: Player, product: number, receiver: unknown): boolean
 	return PlayerData.store(player)
 end
 
+-- Opens Roblox's purchase window, if the player may buy the product. Returns whether it opened.
+local function prompt(player: Player, id: number, product: Products.Product, receiver: unknown): boolean
+	if not Docks.isOutOfMatch(player) or not PlayerData.canBuy(player, product) or not hasPieces(product) then
+		return false
+	end
+	-- A pilot in a clan, or with a clan paid for and not started yet, doesn't need another.
+	local credits = player:GetAttribute("ClanCredits")
+	if product.kind == "Clan" and (player:GetAttribute("ClanId") or (typeof(credits) == "number" and credits > 0)) then
+		return false
+	end
+	if product.kind == "Crate" and not RandomItemPolicy.allows(player) then
+		return false
+	end
+	if product.deal and not isOnSale(player, id) then
+		return false
+	end
+	if product.gift and not plan(player, id, receiver) then
+		return false
+	end
+	if product.limited and not LimitedShop.hold(player, product.id) then
+		return false
+	end
+	local ok, problem = pcall(function()
+		MarketplaceService:PromptProductPurchase(player, id)
+	end)
+	if ok then
+		Funnels.prompted(player, id, product.kind, product.id)
+	else
+		if product.limited then
+			LimitedShop.release(player.UserId, product.id)
+		end
+		warn(`The purchase window for product {id} didn't open: {problem}`)
+	end
+	return ok
+end
+
 function RobuxShop.start()
 	local buy = Instance.new("RemoteFunction")
 	buy.Name = "BuyProduct"
@@ -72,41 +108,19 @@ function RobuxShop.start()
 			return false
 		end
 		last[player] = now
-		if not Docks.isOutOfMatch(player) or not PlayerData.canBuy(player, product) or not hasPieces(product) then
-			return false
+		local opens = prompt(player, id, product, receiver)
+		if not opens then
+			Funnels.refused(player, product.kind, product.id)
 		end
-		-- A pilot in a clan, or with a clan paid for and not started yet, doesn't need another.
-		local credits = player:GetAttribute("ClanCredits")
-		if
-			product.kind == "Clan" and (player:GetAttribute("ClanId") or (typeof(credits) == "number" and credits > 0))
-		then
-			return false
-		end
-		if product.kind == "Crate" and not RandomItemPolicy.allows(player) then
-			return false
-		end
-		if product.deal and not isOnSale(player, id) then
-			return false
-		end
-		if product.gift and not plan(player, id, receiver) then
-			return false
-		end
-		if product.limited and not LimitedShop.hold(player, product.id) then
-			return false
-		end
-		local ok, problem = pcall(function()
-			MarketplaceService:PromptProductPurchase(player, id)
-		end)
-		if ok then
-			Funnels.prompted(player, id, product.kind)
-		else
-			if product.limited then
-				LimitedShop.release(player.UserId, product.id)
-			end
-			warn(`The purchase window for product {id} didn't open: {problem}`)
-		end
-		return ok
+		return opens
 	end
+	-- Only for the analytics, which want to know that a window closed with nothing bought. Purchases come from Receipts.
+	MarketplaceService.PromptProductPurchaseFinished:Connect(function(user: number, id: number, isPurchased: boolean)
+		local player = Players:GetPlayerByUserId(user)
+		if player and not isPurchased then
+			Funnels.closedWindow(player, id)
+		end
+	end)
 end
 
 return RobuxShop

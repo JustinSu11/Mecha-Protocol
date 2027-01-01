@@ -20,6 +20,8 @@ local function signal(list: { (any) -> () }): any
 	}
 end
 
+local sessions = 0
+local save: { scrap: number }? = nil
 local modules = {
 	PlayerData = {
 		isNewcomer = function()
@@ -29,9 +31,9 @@ local modules = {
 			return loaded
 		end,
 		setPlace = function() end,
-		-- No save, so the day's contracts stay out of this test.
+		-- No save in the first part, so the day's contracts stay out of it.
 		get = function()
-			return nil
+			return save
 		end,
 	},
 	Squads = {
@@ -47,10 +49,15 @@ local modules = {
 	},
 	Tracking = {
 		newSession = function()
-			return "session"
+			sessions += 1
+			return `s{sessions}`
 		end,
-		step = function(player, funnel, step)
-			table.insert(sent, `{player} {funnel} {step}`)
+		-- A step only goes out once for each session, as in the real Tracking.
+		step = function(player, funnel, step, session, detail)
+			local line = `{player} {funnel} {step} [{session or ""}] {detail or ""}`
+			if not table.find(sent, line) then
+				table.insert(sent, line)
+			end
 		end,
 		event = function(player, name, value, detail)
 			table.insert(sent, `{player} {name} {value or 1} {detail or ""}`)
@@ -78,6 +85,15 @@ local services = {
 			BuildRules = {},
 			BuildSummary = require("../src/shared/BuildSummary"),
 			Contracts = { DAY = 86400 },
+			Crates = { list = { Rustbox = {} } },
+			Looks = { list = { { id = "Overgrown" } } },
+			Parts = {
+				list = {
+					SiegeCannon = { kind = "Weapon", grade = 8 },
+					SiegeBlaster = { kind = "Weapon", grade = 8 },
+					JunkTrack = { kind = "Movement", grade = 1 },
+				},
+			},
 			FirstFight = {},
 			MatchRewards = {},
 			TrackingPlan = TrackingPlan,
@@ -209,5 +225,115 @@ Funnels.inAirlock("Ana")
 clock = 305
 Funnels.launched({ Ana = 1 })
 assert(count("Ana MatchWait 5") == 1)
+
+-- The shop. Each run below says which steps and events a player's visit should have sent.
+local function ended(who: string, how: string)
+	local all = count(`{who} ShopEnd`)
+	assert(all == 1, `{who} should have one shop visit, not {all}\n{table.concat(sent, "\n")}`)
+	assert(count(`{who} ShopEnd 1 {how}`) == 1, `{who} should have ended at "{how}"\n{table.concat(sent, "\n")}`)
+end
+
+-- Max opens Featured and leaves. That is a look at a tab and at nothing on it.
+Funnels.screen("Max", "Featured")
+Funnels.closedShop("Max")
+Funnels.closedShop("Max")
+assert(count("Max Shop Opened the shop") == 1 and count("Max Shop Looked") == 0)
+assert(count("Max ShopFrom 1 Other") == 1)
+ended("Max", "Featured: Tab only")
+
+-- Nia comes from the saved part card, looks at two cannons of one grade and flips to Crates and back. The kind counts
+-- once, the tab counts once, and the item is never named.
+Funnels.shopOpener("Nia", "Saved part card")
+Funnels.screen("Nia", "Shop")
+Funnels.item("Nia", "SiegeCannon")
+Funnels.item("Nia", "SiegeBlaster")
+Funnels.screen("Nia", "Crates")
+Funnels.screen("Nia", "Shop")
+Funnels.item("Nia", "SiegeCannon")
+Funnels.item("Nia", "NoSuchPart")
+assert(count("Nia ShopFrom 1 Saved part card") == 1 and count("Nia ShopFrom") == 1, "One visit has one way in")
+assert(count("Nia Shop Opened the shop") == 2, "Going back to a tab is not another visit of it")
+assert(count("Nia Shop Looked at an item") == 1)
+assert(count("Nia ShopItem Looked at it") == 1 and count("] Weapon grade 8") == 1, table.concat(sent, "\n"))
+assert(count("SiegeCannon") == 0 and count("SiegeBlaster") == 0, "600 parts would be too many to split a chart by")
+Funnels.closedShop("Nia")
+ended("Nia", "Shop: Looked")
+
+-- Oz presses BUY with too little Scrap, and Pia is refused although they have enough. Quin buys.
+save = { scrap = 10 }
+Funnels.screen("Oz", "Shop")
+Funnels.shopping("Oz", "SiegeCannon", false, 500)
+assert(count("Oz Shop Asked to buy") == 1 and count("Oz ShopItem Pressed buy") == 1)
+assert(count("Oz Shop Bought") == 0)
+Funnels.closedShop("Oz")
+ended("Oz", "Shop: Too little Scrap")
+save = { scrap = 900 }
+Funnels.screen("Pia", "Black Market")
+Funnels.shopping("Pia", "SiegeCannon", false, 500)
+Funnels.closedShop("Pia")
+ended("Pia", "Black Market: Refused")
+Funnels.screen("Quin", "Crates")
+Funnels.shopping("Quin", "Rustbox", true, 500)
+assert(count("Quin Shop Looked at an item") == 1, "Buying without a page still looked")
+assert(count("Quin ShopItem Bought it") == 1 and count("] Rustbox") == 3)
+Funnels.closedShop("Quin")
+ended("Quin", "Crates: Bought")
+Funnels.screen("Rae", "Featured")
+Funnels.short("Rae", "SiegeCannon")
+Funnels.closedShop("Rae")
+ended("Rae", "Featured: Too little Scrap")
+
+-- Sky closes Roblox's window. A payment for it later, from elsewhere, is not this visit's sale.
+Funnels.screen("Sky", "Extras")
+Funnels.prompted("Sky", 7, "StarterPack", "")
+Funnels.closedWindow("Sky", 7)
+assert(count("Sky RobuxPurchase Purchase window opened") == 1 and count("Sky Shop Asked to buy") == 1)
+Funnels.paid("Sky", 7, "StarterPack", 99)
+assert(count("Sky Shop Bought") == 0 and count("Sky RobuxSpent 99 StarterPack") == 1)
+Funnels.closedShop("Sky")
+ended("Sky", "Extras: Window closed")
+
+-- Tam's window closes for a product this server never opened, which only a made-up event would do.
+Funnels.screen("Tam", "Extras")
+Funnels.closedWindow("Tam", 7)
+Funnels.closedShop("Tam")
+ended("Tam", "Extras: Tab only")
+
+-- Uma pays after moving on to another tab. The sale counts for the tab and item it was opened from.
+Funnels.screen("Uma", "Shop")
+Funnels.prompted("Uma", 8, "Part", "SiegeCannon")
+Funnels.screen("Uma", "Season")
+Funnels.paid("Uma", 8, "Part", 50)
+assert(count("Uma Shop Bought") == 1 and count("] Shop") > 0)
+for _, line in sent do
+	if string.find(line, "Uma Shop Bought", 1, true) then
+		assert(string.find(line, "] Shop", 1, true), `The sale moved to another tab: {line}`)
+	end
+end
+Funnels.closedShop("Uma")
+ended("Uma", "Shop: Bought")
+
+-- A purchase that arrives with no window of this server, such as from another server, and a card outside the shop
+-- after the shop was closed, both leave the shop alone.
+Funnels.screen("Val", "Extras")
+Funnels.paid("Val", 9, "Clan", 80)
+Funnels.closedShop("Val")
+ended("Val", "Extras: Tab only")
+Funnels.prompted("Val", 10, "Part", "SiegeCannon")
+Funnels.paid("Val", 10, "Part", 50)
+Funnels.shopping("Val", "JunkTrack", true, 5)
+assert(count("Val Shop Asked to buy") == 0 and count("Val Shop Bought") == 0, "A closed visit took a later sale")
+assert(count("Val RobuxPurchase Paid") == 1)
+
+-- The server refuses a window, and the player leaves the game with the shop open.
+join("Wes")
+Funnels.screen("Wes", "Season")
+Funnels.refused("Wes", "SeasonPass", "")
+leave("Wes")
+ended("Wes", "Season: Refused")
+
+-- Past the limit of screens, nothing more goes out for the path, but the visit still follows.
+Funnels.screen("Xan", "Shop", true)
+assert(count("Xan ScreenOpened") == 0 and count("Xan Shop Opened the shop") == 1)
 
 print("ok: what players do reaches Roblox as it happened")

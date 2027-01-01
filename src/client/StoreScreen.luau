@@ -27,6 +27,7 @@ local PartSheet = require(script.Parent:WaitForChild("PartSheet"))
 local PressTwice = require(script.Parent:WaitForChild("PressTwice"))
 local RevealScreen = require(script.Parent:WaitForChild("RevealScreen"))
 local RobuxPrices = require(script.Parent:WaitForChild("RobuxPrices"))
+local Track = require(script.Parent:WaitForChild("Track"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 
 local StoreScreen = {}
@@ -193,6 +194,9 @@ function StoreScreen.start()
 			stand.paint(Ui.gradeColor(part.grade))
 		end
 		head.show(id)
+		if id and menu.isShown() then
+			Track.item(id)
+		end
 		row.show(id, if message ~= "" then message else nil)
 		local bars = if id then StatBars.of(id) else {}
 		for at, stat in stats do
@@ -406,6 +410,7 @@ function StoreScreen.start()
 	end
 	-- The shop opens on its Featured tab.
 	menu.toggle.Activated:Connect(function()
+		Track.from("Shop button")
 		HangarMenu.open("Featured")
 	end)
 	HangarMenu.addTab(menu, "Parts", open)
