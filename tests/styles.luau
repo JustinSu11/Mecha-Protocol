@@ -54,19 +54,55 @@ for id, part in Parts.list do
 	assert(part.power == math.round(junk.power * (1 + Grades.STEP * (part.grade - 1))), `{id} has another Power`)
 end
 
+-- DESIGN, "Higher grades always do their job better": what a part is for grows by 5% of the Junk part with every grade,
+-- and no style changes it. A stabilizer leaves 25% of a spin in every grade.
+local function main(part: Parts.Part): number
+	local gun, ability = part.gun, part.ability
+	if gun then
+		return gun.damage * (gun.pellets or 1) / (gun.cooldown + Reload.charge(gun))
+	elseif ability then
+		return if ability.name == "Cloak" then ability.lasts or 0 else ability.far
+	elseif part.carry then
+		return part.carry
+	end
+	return part.cut or part.shield or part.thrust or part.impact or error(`{part.name} has no main number`)
+end
+for job in Grades.parts do
+	local junk = Parts.list[`Junk{job}`]
+	local last = 0
+	for grade, gradeName in Grades.names do
+		local part = Parts.list[gradeName .. job]
+		if junk.steady then
+			assert(part.steady == 0.25, `{part.name} leaves {part.steady} of a spin`)
+			continue
+		end
+		local now, wanted = main(part), main(junk) * (1 + 0.05 * (grade - 1))
+		-- How far an ability reaches is a whole number of studs.
+		assert(math.abs(now - wanted) <= (if part.ability then 0.5 else 1e-6), `{part.name} has {now}, not {wanted}`)
+		assert(now > last, `{part.name} is worse at its job than a lower grade`)
+		last = now
+	end
+end
+
+-- DESIGN: a higher-grade shield always soaks up more than a lower one: 300 at Junk-Grade and 15 more with each grade.
+for grade, gradeName in Grades.names do
+	local shield = Parts.list[`{gradeName}Shield`].shield
+	assert(shield and math.abs(shield - (300 + 15 * (grade - 1))) < 1e-6, `The {gradeName} shield soaks up {shield}`)
+end
+
 local plain, racer = Parts.list.JunkWheel, Parts.list.StreetWheel
 assert(
 	racer.speed == 330
 		and racer.carry
-		and math.abs(racer.carry - 60 * 1.1 * 0.75) < 1e-6
-		and racer.health == math.round(368 * 1.1 * 0.9)
+		and math.abs(racer.carry - 60 * 1.1) < 1e-6
+		and racer.health == math.round(368 * 1.1 * 0.75)
 )
 assert(Parts.list.SalvageWheel.climb == 0.8 and plain.climb == 0.4)
 local fist = Parts.list.RiotFist.gun
 assert(fist and fist.range == 100 and fist.cooldown == 1, "A long fist reaches 100 studs")
 
 -- A weapon style is better than the plain one at something: a harder hit, more damage over time, or more range.
--- Firing faster alone isn't enough if every hit gets so weak that it loses on both.
+-- Since 2027-01-01 no style deals more over time, so a weapon that fires faster is tougher instead.
 for job, set in Styles.list do
 	local base = Parts.list[`Junk{job}`].gun
 	for grade, gradeName in Grades.names do
@@ -83,6 +119,9 @@ for job, set in Styles.list do
 		isBetter = isBetter or (gun.flak or 0) > (base.flak or 0)
 		-- So do a shot that turns further and a lock that takes less time.
 		isBetter = isBetter or (gun.seek or 0) > (base.seek or 0) or (gun.charge or 0) < (base.charge or 0)
+		isBetter = isBetter
+			or Parts.list[gradeName .. job].health
+				> Parts.list[`Junk{job}`].health * (1 + Grades.STEP * (grade - 1)) * 1.01
 		assert(isBetter, `{job} {style.name} is worse than the plain one`)
 	end
 end

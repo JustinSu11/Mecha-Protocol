@@ -40,7 +40,9 @@ for id, part in Parts.list do
 			Parts.jobs[id] == "Cannon" and math.abs(gun.charge + gun.cooldown - plain.cooldown) < 1e-9,
 			`{id} fires too often`
 		)
-		assert(gun.damage > plain.damage and gun.range == plain.range)
+		-- A charger reaches 30% further and hits as hard as a plain cannon of its grade.
+		local strength = 1 + 0.05 * (part.grade - 1)
+		assert(math.abs(gun.damage - plain.damage * strength) < 1e-6 and gun.range == math.round(plain.range * 1.3), id)
 	end
 end
 assert(charging == 3 and Parts.list.ForbiddenCannon.gun and Parts.list.ForbiddenCannon.gun.charge == 0.9)

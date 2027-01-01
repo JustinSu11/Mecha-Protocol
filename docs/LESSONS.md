@@ -263,6 +263,15 @@ A lesson has a heading with the next free number and these lines:
 - **Check:** `tests/styles.luau`
 - **Repeats:** 0
 
+### L87. A higher grade never does its job worse
+
+- **Meant:** The Calamity shield soaked up less than the Riot and the Meltdown one, because of its style. A part from the top that is worse at its job than one from below is an inconsistency. He wants every one in the game corrected.
+- **Sure:** yes
+- **Do:** Let the main number of every part grow with every grade, such as damage a second, carry, thrust or shield. Styles trade range, speed, weight, health, timing or a passive.
+- **From:** Justin, 2027-01-01
+- **Check:** `tests/styles.luau`
+- **Repeats:** 0
+
 ### L14. Walking never shakes the camera
 
 - **Meant:** Steps should feel heavy without making the view uncomfortable.
