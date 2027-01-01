@@ -551,7 +551,7 @@ local function blocked(
 	if not MechLayout.goesOn(id, at.face) then
 		local part = Parts.list[id]
 		if part.kind ~= "Movement" then
-			return "Arms go on the left or right side of a mech"
+			return "Fists go on the left or right side of a mech"
 		end
 		if part.lifts then
 			return if part.mount == "Bottom"

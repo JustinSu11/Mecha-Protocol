@@ -890,28 +890,11 @@ function ShopUi.paintArt(art: Frame, color: Color3, tier: number)
 	end
 end
 
--- A picked thing's place on a page: it stands in the world itself, with no box, over a glow of its grade's color.
--- It turns slowly by itself, unless the player asked for less motion, and a drag turns it by hand. Call `turn` every frame while it shows.
--- A pilot shows their face instead: `aim` points the camera at one, and only a controller, which can't drag, turns it.
-function ShopUi.stand(parent: Instance, aim: ((view: ViewportFrame, turn: number) -> ())?): Stand
-	local floor = oval(parent, "Floor")
-	floor.Position = UDim2.fromScale(0.5, 0.82)
-	floor.Size = UDim2.fromScale(0.8, 0.16)
-	floor.BackgroundTransparency = 0.45
-	local view = ShopUi.view(parent)
-	view.Size = UDim2.new(1, 0, 1, -48)
+-- Lets a mouse or a finger turn what a view shows. `turn` gets how far each drag goes, in radians. Returns a function that
+-- says whether the view is being dragged right now.
+function ShopUi.drag(view: GuiObject, turn: (by: number) -> ()): () -> boolean
 	-- Dragging it must not turn the camera.
 	view.Active = true
-	local hint = ShopUi.label(parent, "Drag to turn", 13)
-	hint.AnchorPoint = Vector2.new(0.5, 1)
-	hint.Position = UDim2.new(0.5, 0, 1, -14)
-	hint.Size = UDim2.fromOffset(0, ShopUi.pick(26, 22))
-	ShopUi.plate(hint, true)
-	-- A controller can't drag.
-	KeyNames.follow(hint, function()
-		hint.Visible = not KeyNames.onPad()
-	end)
-	local angle = if aim then 0 else PartPreview.TURN
 	local held: InputObject? = nil
 	local lastX = 0
 	view.InputBegan:Connect(function(input)
@@ -925,7 +908,7 @@ function ShopUi.stand(parent: Instance, aim: ((view: ViewportFrame, turn: number
 	UserInputService.InputChanged:Connect(function(input)
 		local isMouse = held ~= nil and held.UserInputType == Enum.UserInputType.MouseButton1
 		if input == held or (isMouse and input.UserInputType == Enum.UserInputType.MouseMovement) then
-			angle -= (input.Position.X - lastX) * DRAG_TURN
+			turn((lastX - input.Position.X) * DRAG_TURN)
 			lastX = input.Position.X
 		end
 	end)
@@ -934,13 +917,41 @@ function ShopUi.stand(parent: Instance, aim: ((view: ViewportFrame, turn: number
 			held = nil
 		end
 	end)
+	return function()
+		return held ~= nil
+	end
+end
+
+-- A picked thing's place on a page: it stands in the world itself, with no box, over a glow of its grade's color.
+-- It turns slowly by itself, unless the player asked for less motion, and a drag turns it by hand. Call `turn` every frame while it shows.
+-- A pilot shows their face instead: `aim` points the camera at one, and only a controller, which can't drag, turns it.
+function ShopUi.stand(parent: Instance, aim: ((view: ViewportFrame, turn: number) -> ())?): Stand
+	local floor = oval(parent, "Floor")
+	floor.Position = UDim2.fromScale(0.5, 0.82)
+	floor.Size = UDim2.fromScale(0.8, 0.16)
+	floor.BackgroundTransparency = 0.45
+	local view = ShopUi.view(parent)
+	view.Size = UDim2.new(1, 0, 1, -48)
+	local hint = ShopUi.label(parent, "Drag to turn", 13)
+	hint.AnchorPoint = Vector2.new(0.5, 1)
+	hint.Position = UDim2.new(0.5, 0, 1, -14)
+	hint.Size = UDim2.fromOffset(0, ShopUi.pick(26, 22))
+	ShopUi.plate(hint, true)
+	-- A controller can't drag.
+	KeyNames.follow(hint, function()
+		hint.Visible = not KeyNames.onPad()
+	end)
+	local angle = if aim then 0 else PartPreview.TURN
+	local isHeld = ShopUi.drag(view, function(by)
+		angle += by
+	end)
 	return {
 		view = view,
 		paint = function(color: Color3)
 			floor.BackgroundColor3 = color
 		end,
 		turn = function(step: number)
-			if not held and not GuiService.ReducedMotionEnabled and (not aim or KeyNames.onPad()) then
+			if not isHeld() and not GuiService.ReducedMotionEnabled and (not aim or KeyNames.onPad()) then
 				angle += step * STAND_TURN
 			end
 			if aim then

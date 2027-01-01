@@ -22,8 +22,9 @@ local OVERPRESSURE_SHARE = 1.15
 Passives.ANCHOR_HOLD = 1 / 0.7
 Passives.SECOND_WIND_AFTER = 10
 Passives.SECOND_WIND_SHARE = 0.25
--- How fast a hop starts, in studs per second. At Roblox's usual gravity it goes about 15 studs up.
-Passives.SPRING_JUMP = 77
+-- How fast a hop starts, in studs per second. At Roblox's usual gravity it goes about 24 studs up: higher
+-- than plain legs, and still too low to be a target for flak.
+Passives.SPRING_JUMP = 97
 Passives.BALANCE_TURN = 1.1
 Passives.CRUSH_SHARE = 1.1
 Passives.CRUMPLE_SHARE = 0.9
@@ -52,7 +53,7 @@ Passives.list = {
 		name = "Second wind",
 		text = "a broken shield comes back at 25% strength after 10 seconds, even under fire, once per match",
 	},
-	{ name = "Spring", text = "the jump key makes the mech hop about 15 studs, even without thrusters" },
+	{ name = "Spring", text = "the jump key makes the mech jump about 24 studs, even without thrusters" },
 	{ name = "Dig in", text = "10% less damage taken after standing still for 2 seconds" },
 	{ name = "Crush", text = "the mech's collisions deal 10% more damage" },
 	{ name = "Balance", text = "the mech turns 10% faster" },

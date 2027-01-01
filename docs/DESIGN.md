@@ -793,10 +793,10 @@ The builder is free-form, with no body template. **Mechs are built from cubes on
 
 | Part type | What it does                                 | Examples                            |
 | --------- | -------------------------------------------- | ----------------------------------- |
-| Structure | Body and armor; adds HP and weight           | Cube, frame, ram plate              |
+| Structure | Body and armor; adds HP and weight           | Cube, frame, rod                    |
 | Movement | Moves the mech. Comes ready-made, so there is nothing to assemble | Leg, reverse-joint leg, quadruped leg, roller-skating leg, spider leg in two shapes, wheel, track, rotor, wing |
 | Weapon    | Deals damage on purpose                      | Cannon, blade, fist, drone          |
-| Utility | Everything else | Thruster, hover stabilizer, shield, repair beam, blink, EMP, cloak |
+| Utility | Everything else | Ram plate, thruster, hover stabilizer, shield, repair beam, blink, EMP, cloak |
 
 **No CPU, beams, hinges, ball joints, arms or tails.** Justin removed the CPU on 2026-12-22, because Robocraft has none and ours had no purpose any more. Beams and hinges went the same day, because Robocraft's bodies are blocks alone, and arms and tails with them, because the arms couldn't hit anything. Ball joints followed when Justin chose that every gun aims all the way around by itself. What this means for the rest is Claude's choice:
 
@@ -1050,7 +1050,7 @@ These rules are Claude's choices, to tune in playtests. The game has no recoil a
 
 Justin's breakdown says what they are for. The numbers below are Claude's choices, to tune in playtests.
 
-- **Reverse-joint legs** stand under the mech like plain legs, with a knee that points backward. The jump key makes the mech jump about 35 studs high without any thrusters, more than twice as high as a Spring. A thruster on the back turns that into a leap.
+- **Reverse-joint legs** stand under the mech like plain legs, with a knee that points backward. The jump key makes the mech jump about 35 studs high without any thrusters, higher than a Spring. A thruster on the back turns that into a leap.
 - **Quadruped legs** go on the sides like spider legs, but a short thigh goes up to a high knee, and from there one long blade slants down and out to one sharp point. Justin approved this shape on 2026-12-22 ([the row](references/mech-look/README.md)), and later that day asked for a pointed foot like the spider legs' instead of the broad one. The jump key makes the mech jump about 18 studs. Holding it then keeps it in the air for 4 seconds, where it can still steer and shoot. It gets that time back by landing. Pressing the key again in the air continues the hover, and doesn't make the mech jump by itself when it lands.
 - A push moves a mech on quadruped legs 20% less. Guns have no recoil in this game, so that is what "steady" means here.
 - **Roller-skating legs** stand under the mech like plain legs and have wheels in their feet. The F key, ButtonB on a gamepad or a Skate button on phones switches between walking and skating. On foot the mech is slow, at 113 studs a second, but has full grip and stands firm. Skating takes it to 250, with half the grip, so it drifts through turns, brakes late and is easier to push. Skating up a steep heap leaves 30% of its speed, and walking 70%.
@@ -1120,7 +1120,7 @@ Justin chose on 2026-12-21 to use Robocraft's keys exactly ([Robocraft's Manual 
 | Jump | Space | A | Roblox's own Jump button | Legs jump, quadruped legs hover after the jump, thrusters that push up, rotors and wings lift the mech |
 | Sink | Shift | Left stick click | A Sink button, on a mech in the air or on legs without skates | A mech in the air goes down, and legs crouch |
 
-- **Every leg jumps,** as Robocraft's mech legs do: plain legs about 20 studs, spider legs 15, skating legs 12, on top of the reverse-joint legs' 35 and quadruped legs' 18. Mixed with wheels the jump gets lower, and tracks still stop it. A Spring now only matters to a mech whose own jump is lower than 15 studs. The heights are Claude's choice.
+- **Every leg jumps,** as Robocraft's mech legs do: plain legs about 20 studs, spider legs 15, skating legs 12, on top of the reverse-joint legs' 35 and quadruped legs' 18. Mixed with wheels the jump gets lower, and tracks still stop it. One Spring lifts the whole mech's jump to about 24 studs, however heavy it is. Until 2027-01-01 it was 15, less than plain legs jump, so Springer legs gave up health for nothing. 24 stays below the 25 studs where flak counts a mech as in the air. The heights are Claude's choice.
 - **Legs crouch,** as Robocraft's mech legs do: while a mech on nothing but legs holds the sink key, its body drops 35% of its height in 0.3 seconds and it walks at half speed, so less of it shows over cover. Its knees bend so the feet stay on the ground, every player sees it, and its legs stop colliding until it stands up. The numbers are Claude's choice, to tune in playtests.
 - The phone's Sink button takes the Skate button's place. On the ground, a mech that has it never has skating legs. In the air nothing skates, so the Skate button makes way until the mech lands.
 - Legs don't crouch in the air. A mech that sink has landed crouches while the key stays held, and stands up when it is let go.
@@ -1273,7 +1273,7 @@ Damage is per part: each part has its own HP, and a destroyed part breaks off al
   - **Cutting does the work, not the charge.** A blade that hits at speed also does damage by the collision formula below, but no more than any other part: ram plates are for ramming. The speed that counts is the speed of the blade where it hits, so one far out on a spinning mech hits harder. The blade takes only 10% of that damage itself, and nothing from cutting. Until 2026-12-24 its impact rating was 5, from when blades couldn't cut. Eight blades at full speed then took about 900 off a bot in the first half second, a third of a starter mech, and it was gone before any cutting began.
   - **Each hit takes HP off a part,** and the part only breaks off when its HP runs out.
 - Collisions damage both parts: the struck part takes the full hit and the striking part takes a share of it.
-- **Arms punch.** Justin approved this on 2026-12-22: punching arms, so someone can build a gorilla mech, in place of the small fists. Each fist is now a whole arm with a shoulder, an elbow and a huge hand. The names, prices, odds and stats of the fists stay. The details below are Claude's choices, except where they say otherwise.
+- **Arms punch.** Justin approved this on 2026-12-22: punching arms, so someone can build a gorilla mech, in place of the small fists. Each fist is now a whole arm with a shoulder, an elbow and a huge hand. The names, prices, odds and stats of the fists stay, and the game calls the part a Fist everywhere. The details below are Claude's choices, except where they say otherwise.
   - **The numbers:** the fire button throws punches when an enemy is within 70 studs of the arm's shoulder and within its aim, so it never swings at thin air. The crosshair doesn't have to be on the enemy, because up close it passes over most mechs. The fist goes for the part under the crosshair, or else for the enemy part closest to it. A pilot who looks to the side or back throws no punch at a mech in front. A squadmate only gets a punch with the crosshair on them, and a cloaked mech isn't given away. The crosshair shows its red cross until a punch would start. A Junk-Grade punch deals 150 damage, once a second, nearly as much as five bullets of a machine gun. Four arms deal 1.9 times as much as four machine guns, because they have to get so close. That is still far less than in Robocraft, where a full set of blades dealt nearly five times as much as a full set of lasers (Claude's arithmetic from [its last numbers](#balance-from-robocraft)). The number comes from simulated duels on 2026-12-25 between a mech with four arms and mechs with guns that cost as much Power: with 107 it won about a third of them on open ground, and with 128 not quite half, most of them from a cloak. In Studio with 128 it won 14 of 32 with the best pilot: all 8 that began cloaked, and one of 16 from 700 studs or more. Those were at the speeds before 2026-12-25. At 2.5 times the speed a mech gets out of an arm's reach that much sooner, so a punch deals 150 since then. An arm has 590 health since that day, as much as a Junk leg, which is as big and costs as much. With the 244 of a gun, the two arms in front were gone for two thirds of a fight. Whoever is small and gets caught by all four arms doesn't last: of 13 small mechs with a third to half of its Power, 6 in 10 blew up within 5 seconds of the first punch. An arm only aims 45 degrees to each side, because the full circle is for guns.
   - **A punch goes deeper than one part.** When it breaks the part it hits, the damage it has left goes on into the parts that were joined to it, the closest first, and into at most four more. A Junk-Grade punch breaks four medium cubes and dents a fifth, where it used to break one and lose the rest. It never jumps a gap, a shield soaks up its share first, and the hit that makes a mech explode stops there. Justin asked on 2026-12-24 how Robocraft made melee work, and there a hit also hurts the parts joined to the one it lands on ([Wikipedia](https://en.wikipedia.org/wiki/Robocraft)). The limit of four is Claude's choice, to tune in playtests. The damage of [guns](#balance-from-robocraft) carries on too, without a limit.
   - **You can see it coming:** the arm pulls back first, and the punch lands 0.3 seconds later on the enemy that is in reach by then. It can miss a mech that got away. An arm that is shot off or switched off by an EMP meanwhile hits nothing.
@@ -1743,7 +1743,7 @@ Justin's words, 2026-12-18: "there should be different ones, like there are a bu
 | Legs | Walker | Nothing special | Nothing | Even proportions | Patchwork Leg (Junk), Marching Leg (Military), Pilgrim of God (God) |
 | Legs | Sprinter | 25% faster | Carries 25% less, 15% less health | Thin shin, bent back, light foot | Stomper (Riot), Conqueror Leg (Warlord), Worldstrider (Calamity) |
 | Legs | Hauler | Carries 35% more, 15% more health | 20% slower | Thick thigh, double pistons, wide foot | Jack Stand (Salvage), Titan Leg (Colossus), Tyrant Leg (Extinction) |
-| Legs | Springer | **Spring:** the jump key makes the mech hop about 15 studs, even without thrusters | 15% less health | Big coil or piston at the ankle | Lift Leg (Street), Pile Driver (Siege), Quake Leg (Meltdown) |
+| Legs | Springer | **Spring:** the jump key makes the mech jump about 24 studs, even without thrusters | 15% less health | Big coil or piston at the ankle | Lift Leg (Street), Pile Driver (Siege), Quake Leg (Meltdown) |
 | Reverse-joint legs | Hopper | Nothing special | Nothing | Bare spring or piston behind the shin | Pogo Stick (Junk), Trench Hopper (Siege), Angel's Leap (God) |
 | Reverse-joint legs | Leaper | Jumps 40% higher | Carries 20% less | Two long springs, light foot | Barricade Jumper (Riot), Canyon Leaper (Colossus), Gravity's End (Calamity) |
 | Reverse-joint legs | Strider | 20% faster | 15% less health | Thin shin, narrow foot with two toes | Curb Hopper (Street), Recon Strider (Military), Raptor Leg (Extinction) |
@@ -1864,15 +1864,15 @@ The body blocks are listed once, as medium. The other kinds have the numbers in 
 | Rod elbows | Rod elbow | Nothing special | Nothing | A bar that bends from its bottom to its back | Scrap Rod Elbow (Junk) |
 | Rod hubs | Rod hub | Nothing special | Nothing | A joint with an arm to every side | Scrap Rod Hub (Junk) |
 | Frames | Frame | Nothing special | Nothing | Plain machine block, two cells each way | Big Cube (Junk) |
-| Ram plates | Plow | Nothing special | Nothing | Plain wedge | Snowplow (Junk), Avalanche (Colossus), Judgment (God) |
-| Ram plates | Spiked | 25% more collision damage | 25% less health | Spikes or teeth | Crowd Breaker (Riot), Skullcracker (Warlord), Meteor Plow (Extinction) |
-| Ram plates | Crumple | **Crumple zone:** 10% less collision damage taken | 40% heavier | Deep solid wedge | Road Grader (Street), Gate Crusher (Siege), Landslide (Meltdown) |
-| Ram plates | Braced | **Brace:** 20% less collision damage taken while charging forward | 10% less collision damage dealt | Big shock absorbers behind it | Bull Bar (Salvage), Mine Plow (Military), Continent Splitter (Calamity) |
 
 **Utility**
 
 | Type | Style | Gains | Pays with | Shows it with | Parts |
 | --- | --- | --- | --- | --- | --- |
+| Ram plates | Plow | Nothing special | Nothing | Plain wedge | Snowplow (Junk), Avalanche (Colossus), Judgment (God) |
+| Ram plates | Spiked | 25% more collision damage | 25% less health | Spikes or teeth | Crowd Breaker (Riot), Skullcracker (Warlord), Meteor Plow (Extinction) |
+| Ram plates | Crumple | **Crumple zone:** 10% less collision damage taken | 40% heavier | Deep solid wedge | Road Grader (Street), Gate Crusher (Siege), Landslide (Meltdown) |
+| Ram plates | Braced | **Brace:** 20% less collision damage taken while charging forward | 10% less collision damage dealt | Big shock absorbers behind it | Bull Bar (Salvage), Mine Plow (Military), Continent Splitter (Calamity) |
 | Blinks | Blink | Nothing special | Nothing | Ring of coils around an empty middle | Fuse Box (Junk), Ambush (Warlord), Vanishing Point (Extinction) |
 | Blinks | Long jump | Jumps 40% further | Takes 30% longer to work again | Tall stack of coils | Slingshot (Salvage), Seven-League Boot (Colossus), Rift Jumper (Meltdown) |
 | Blinks | Quick charge | Works again 30% sooner | Jumps 25% less far | Small coil, big cooling fins | Shortcut (Street), Quickstep (Military), Elsewhere (Calamity) |
@@ -2173,7 +2173,7 @@ There is no Doomsday guarantee for free crates since 2026-12-21: it counted the 
 - **Pictures of a crate come from its model.** Where the screen needs an image, it is a render of the model, not a separate drawing. Scrap isn't a crate and keeps its icon.
 - Claude's choices, not Justin's: that a better crate looks more valuable, and that the opening shows the model.
 
-**Choosing a type:** before opening a crate, the player picks weapon, movement or utility, and the main part is of that type. Ram plates count as utility, because only they were left of the structure parts that crates give (Claude's choice). Every kind of part within the type is just as likely, and so is every [design](#several-designs-in-each-grade) of that kind.
+**Choosing a type:** before opening a crate, the player picks weapon, movement or utility, and the main part is of that type. Ram plates are utility here, in the shop and in the builder (Claude's choice, since 2027-01-01 everywhere). Every kind of part within the type is just as likely, and so is every [design](#several-designs-in-each-grade) of that kind.
 
 **What free players can expect from crates,** from a simulation of 4,000 players for each row. It leaves out achievements, daily contracts, levels, the Scrap store and crates bought with Scrap:
 
@@ -2468,7 +2468,7 @@ Justin decided on 2026-12-21 that the words over a pilot's head are titles, earn
 - A player owns every title they earned and wears one at a time. They pick it, or the game shows the rarest one they have.
 - "Top of the Heap" comes from the [weekly leaderboard](#leaderboard-tablet) and lasts while the player holds it.
 - Every 10th account level up to 120 gives one (Justin, 2026-12-24). The names are Claude's choice: Junkyard Dog (level 10), Salvager (20), Street Brawler (30), Riot Starter (40), Drill Sergeant (50), Siege Breaker (60), Warlord (70), Colossus Rider (80), Meltdown Survivor (90), Extinction Proof (100), Scrap God (110) and Walking Calamity (120). The one shown by default follows how long each takes (Claude's choice).
-- Season 1's titles, Claude's names after the mechyard theme: free track Yard Hand (level 8), Crane Jockey (24) and Mechyard Regular (48); premium track Hot Welder (5), Chrome Polisher (20), Foreman (45) and Yard Boss (50).
+- Season 1's titles, Claude's names after the mechyard theme: free track Yard Hand (level 8), Crane Jockey (24) and Mechyard Regular (48); premium track Hot Welder (5), Chrome Polisher (20), Foreman (45) and Yard Master (50, called Yard Boss until 2027-01-01, like an award).
 - The Titles button in Inventory opens the menu to pick one. It lists every title with how to earn it, the player's own first, and their pilot stands beside it. Where the button is, is Claude's choice.
 
 ### Pilot ranks

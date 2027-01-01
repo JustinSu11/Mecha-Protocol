@@ -26,7 +26,6 @@ local JOB_NAMES: { [string]: string } = {
 	Emp = "EMP",
 	ArchSpiderLeg = "Spider leg",
 	QuadLeg = "Four-legged leg",
-	Fist = "Punching arm",
 }
 
 -- Shows at most one decimal, and none on a whole number: 48.5, and 1,044 from a thousand up as everywhere else.

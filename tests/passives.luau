@@ -49,5 +49,5 @@ assert(Passives.CRUSH_SHARE == 1.1 and Passives.CRUMPLE_SHARE == 0.9 and Passive
 assert(Passives.SHRED_SHARE == 1.1 and Passives.SHRED_TIME == 3)
 -- Roblox pulls things down at 196.2 studs per second squared.
 local hop = Passives.SPRING_JUMP ^ 2 / (2 * 196.2)
-assert(math.abs(hop - 15) < 0.5, `A Spring hops {hop} studs, not about 15`)
+assert(math.abs(hop - 24) < 0.5, `A Spring jumps {hop} studs, not about 24`)
 print("ok: one passive per part, no stacking, cloak, brace and overpressure")
