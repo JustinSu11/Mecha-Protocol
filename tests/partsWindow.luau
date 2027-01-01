@@ -128,6 +128,7 @@ local KindColumn = {
 }
 local backs: () -> () = function() end
 local Pad = {
+	steps = function() end,
 	onBack = function(_, run)
 		backs = run
 	end,

@@ -76,7 +76,7 @@ local function found(search: string): string
 			owned,
 			{ { id = "JunkFrame", cell = { x = -1, y = -1, z = 0 }, face = 1 } },
 			nil,
-			search,
+			{ search = search },
 			"Medium"
 		)
 	do
@@ -144,6 +144,40 @@ end
 local guns = Inventory.stock(owned, "Weapon")
 assert(table.concat(guns, " ") == "ForbiddenCannon RiotCannon JunkCannon", table.concat(guns, " "))
 assert(#Inventory.stock({}) == 0)
+
+-- The filters cut that list down, one at a time or together.
+local function filtered(filter: Inventory.Filter, kind: Parts.Kind?): string
+	return table.concat(Inventory.stock(owned, kind, filter), " ")
+end
+local function gradeOf(id: string): number
+	return Parts.list[id].grade
+end
+assert(filtered({ type = "Cannon" }) == "ForbiddenCannon RiotCannon JunkCannon", filtered({ type = "Cannon" }))
+assert(filtered({ type = "Cannon", grade = gradeOf("RiotCannon") }) == "RiotCannon", "a type and a grade together")
+assert(filtered({ search = "cannon", grade = gradeOf("GodLeg") }) == "", "a filter that nothing passes")
+-- The words of a search count in any order.
+assert(filtered({ search = "cannon riot" }) == "RiotCannon", filtered({ search = "cannon riot" }))
+
+-- Only what the player has is offered, so a choice never leads to an empty list. Types wait for a kind, because all of
+-- them at once are too many to read.
+local offered = Inventory.choices(Inventory.stock(owned), nil, {})
+assert(#offered.types == 0, "types are offered before a kind is picked")
+assert(offered.grades[1] == gradeOf("ForbiddenCannon"), "the best grade comes first")
+local gunChoices = Inventory.choices(Inventory.stock(owned), "Weapon", { grade = gradeOf("RiotCannon") })
+assert(table.concat(gunChoices.types, " ") == "Cannon", table.concat(gunChoices.types, " "))
+assert(#gunChoices.grades == 3, "the other grades stay open to change to")
+local everything: { [string]: number } = {}
+for id in Parts.list do
+	everything[id] = 1
+end
+for _, kind in Inventory.KINDS do
+	local found = Inventory.choices(Inventory.stock(everything), kind, {})
+	-- Twelve and "Any type": what a phone shows without getting crowded.
+	assert(#found.types <= 12, `{kind} asks the player to pick from {#found.types} types`)
+	for _, name in found.types do
+		assert(#Inventory.stock(everything, kind, { type = name }) > 0, `{name} leads to an empty list`)
+	end
+end
 
 -- The starter mech has one cannon. A part it doesn't have counts as none.
 assert(Inventory.count(StarterKit.build, "JunkCannon") == 1, "The starter mech's cannon isn't counted once")

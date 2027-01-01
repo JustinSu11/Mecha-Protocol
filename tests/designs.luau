@@ -232,7 +232,7 @@ for _, entry in shown do
 	table.insert(order, entry.id)
 end
 assert(table.concat(order, " ") == "GodCannon GodCannon2 GodCannon3 GodRailgun", table.concat(order, " "))
-local found = Inventory.entries({ GodCannon = 1, GodCannon2 = 1 }, {}, nil, Sets.of.GodCannon2.name)
+local found = Inventory.entries({ GodCannon = 1, GodCannon2 = 1 }, {}, nil, { search = Sets.of.GodCannon2.name })
 assert(#found == 1 and found[1].id == "GodCannon2", "Searching for a set should find its parts")
 assert(
 	table.find(PartInfo.lines("JunkCannon2"), "Same stats as Scrapshot and Junk Cannon third, only the look differs"),

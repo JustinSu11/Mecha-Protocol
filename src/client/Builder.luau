@@ -508,9 +508,8 @@ local function open(
 			TvScale.size(gui).Y + strip,
 			drawer,
 			tool == "Paint",
-			(tab == nil or tab == "Structure")
-				and (filter.type == nil or filter.type == "Body block")
-				and (filter.grade == nil or filter.grade == 1),
+			-- The kinds of body block come up once the player looks for blocks, and make way for a filter.
+			tab == "Structure" and not (filter.search or filter.type or filter.grade),
 			KeyNames.onPad(),
 			left,
 			right,
@@ -588,7 +587,7 @@ local function open(
 		for _, line in Passives.describe(whole) do
 			table.insert(notes, line)
 		end
-		local entries = Inventory.entries(owned, build, tab, nil, block, filter)
+		local entries = Inventory.entries(owned, build, tab, filter, block)
 		local all: { string } = {}
 		for _, entry in Inventory.entries(owned, build, tab, nil, block) do
 			table.insert(all, entry.id)
@@ -1124,6 +1123,9 @@ local function open(
 				picked = same
 				slots = Inventory.remember(slots, same)
 			end
+			refresh()
+		end,
+		redraw = function()
 			refresh()
 		end,
 		filter = function(wanted: Inventory.Filter)

@@ -273,9 +273,12 @@ local function sideways(
 		layout.kinds = { x = edge, y = top, w = side, h = deep }
 		local listAt, detailAt = edge + side + 6, width - edge - numbers
 		local list = { x = listAt, y = top, w = detailAt - GAP - listAt, h = deep }
-		layout.search = { x = listAt, y = top, w = list.w, h = 36 }
-		list.y += 41
-		list.h -= 41
+		-- On the lowest phones the kinds of block take the filters' place. They only show while no filter is on.
+		if deep >= 264 or not hasBlocks then
+			layout.search = { x = listAt, y = top, w = list.w, h = 36 }
+			list.y += 41
+			list.h -= 41
+		end
 		if hasBlocks then
 			addBlocks(layout, list, BuilderLayout.BLOCKS, 44, 5)
 		end
@@ -372,13 +375,15 @@ local function upright(
 	if drawer == "Parts" and not isPainting then
 		layout.more, layout.chip = nil, nil
 		layout.hint = { x = edge, y = height - edge - 40, w = across, h = 40 }
-		local detail = { x = edge, y = layout.hint.y - GAP - 190, w = across, h = 190 }
+		local sheet = 204
+		local detail = { x = edge, y = layout.hint.y - GAP - sheet, w = across, h = sheet }
 		layout.detail = detail
 		local deep = detail.y - GAP - top
 		layout.kinds = { x = edge, y = top, w = 100, h = deep }
 		local from = edge + 106
-		-- The filters have a line of their own below the search box, as in the parts window.
-		local filters = 2 * 36 + 5
+		-- The filters have a line of their own below the search box, as in the parts window, but not over the kinds of
+		-- block, which only show while no filter is on.
+		local filters = if hasBlocks then 36 else 2 * 36 + 5
 		local list = { x = from, y = top + filters + 5, w = width - edge - from, h = deep - filters - 5 }
 		layout.search = { x = from, y = top, w = list.w, h = filters }
 		if hasBlocks then

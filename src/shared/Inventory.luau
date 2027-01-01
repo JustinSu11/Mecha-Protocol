@@ -19,9 +19,9 @@ export type Entry = { id: string, left: number }
 
 -- What a part list is cut down to, next to its kind. `type` is a name from `PartInfo.type`.
 export type Filter = { search: string?, type: string?, grade: number? }
--- How many of the parts each choice would leave, with the other filters as they are. `types` has every type of the kind
--- that the player has parts of, by kind.
-export type Choices = { types: { [Parts.Kind]: { [string]: number } }, grades: { [number]: number } }
+-- The types and grades that the player has parts of, with the other filters as they are. Nothing else is offered, so a
+-- choice never leads to an empty list. Types belong to one kind, so there are none without a kind.
+export type Choices = { types: { string }, grades: { number } }
 
 -- Every word of the search has to be somewhere in what is written about the part, in any order.
 local function matches(id: string, search: string): boolean
@@ -45,24 +45,29 @@ local function passes(id: string, filter: Filter): boolean
 		and (not filter.search or matches(id, filter.search))
 end
 
--- What the filters offer for the parts in `ids`, which are all the parts of the list before any filter.
+-- What the filters offer for the parts in `ids`, which are all the parts of the list before any filter. Types go by
+-- name, and the best grade comes first.
 function Inventory.choices(ids: { string }, kind: Parts.Kind?, filter: Filter): Choices
-	local types: { [Parts.Kind]: { [string]: number } } = {}
-	local grades: { [number]: number } = {}
+	local choices: Choices = { types = {}, grades = {} }
 	for _, id in ids do
-		local part = Parts.list[id]
+		local part, name = Parts.list[id], PartInfo.type(id)
 		if kind and part.kind ~= kind then
 			continue
 		end
-		local name = PartInfo.type(id)
-		local found = types[part.kind] or {}
-		types[part.kind] = found
-		found[name] = (found[name] or 0) + if passes(id, { search = filter.search, grade = filter.grade }) then 1 else 0
-		if passes(id, { search = filter.search, type = filter.type }) then
-			grades[part.grade] = (grades[part.grade] or 0) + 1
+		local hasType = table.find(choices.types, name) ~= nil
+		if kind and not hasType and passes(id, { search = filter.search, grade = filter.grade }) then
+			table.insert(choices.types, name)
+		end
+		local hasGrade = table.find(choices.grades, part.grade) ~= nil
+		if not hasGrade and passes(id, { search = filter.search, type = filter.type }) then
+			table.insert(choices.grades, part.grade)
 		end
 	end
-	return { types = types, grades = grades }
+	table.sort(choices.types)
+	table.sort(choices.grades, function(a: number, b: number)
+		return a > b
+	end)
+	return choices
 end
 
 -- The free pieces of a body, in the order players reach for them: the cube, its shapes, the rods, then the big block.
@@ -97,15 +102,14 @@ function Inventory.count(build: BuildRules.Build, id: string): number
 	return count
 end
 
--- The parts a player owns, best grade first within each type of part. `kind` keeps one tab, `search` keeps the parts
--- whose name, type, grade or set has that text in it, and `block` keeps the body blocks of one kind, such as "Heavy".
+-- The parts a player owns, best grade first within each type of part. `kind` keeps one tab, `filter` what
+-- the player asked for, and `block` keeps the body blocks of one kind, such as "Heavy".
 function Inventory.entries(
 	owned: { [string]: number },
 	build: BuildRules.Build,
 	kind: Parts.Kind?,
-	search: string?,
-	block: string?,
-	filter: Filter?
+	filter: Filter?,
+	block: string?
 ): { Entry }
 	local used: { [string]: number } = {}
 	for _, placed in build do
@@ -121,7 +125,7 @@ function Inventory.entries(
 		local part = Parts.list[id]
 		if part and count > 0 and (not kind or part.kind == kind) then
 			local isShown = not block or not Parts.block[id] or Parts.block[id] == block
-			if isShown and (not search or matches(id, search)) and (not filter or passes(id, filter)) then
+			if isShown and (not filter or passes(id, filter)) then
 				table.insert(entries, { id = id, left = math.max(0, BuildRules.have(owned, id) - (used[id] or 0)) })
 			end
 		end

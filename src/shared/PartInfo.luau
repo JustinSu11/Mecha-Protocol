@@ -49,6 +49,22 @@ function PartInfo.short(id: string): string
 			end)
 end
 
+-- The few lines of `lines` that set a part apart: what its style gains and costs, and what its ability does. The part
+-- lists show only these until the player asks for the rest.
+function PartInfo.brief(id: string): { string }
+	local brief: { string } = {}
+	for _, line in PartInfo.lines(id) do
+		if
+			string.find(line, "^[%+%-] ")
+			or string.find(line, "^Its ability")
+			or string.find(line, "^Hides the mech")
+		then
+			table.insert(brief, line)
+		end
+	end
+	return brief
+end
+
 -- What the part lists filter by. Every shape and weight of body block is one type there, and so is every rod.
 function PartInfo.type(id: string): string
 	return if Parts.block[id]

@@ -60,6 +60,7 @@ export type Calls = {
 	pick: (id: string) -> (),
 	tab: (kind: Parts.Kind?) -> (),
 	filter: (filter: Inventory.Filter) -> (),
+	redraw: () -> (),
 	-- A kind of body block, such as "Heavy".
 	block: (name: string) -> (),
 	drawer: (drawer: BuilderLayout.Drawer) -> (),
@@ -107,6 +108,8 @@ export type Screen = {
 type Slot = { button: TextButton, art: Frame, view: ViewportFrame, count: TextLabel, outline: UIStroke }
 type CheckRow = { stripe: Frame, name: TextLabel, text: TextLabel }
 
+-- The button under the picked part that shows all its facts, before a thumb makes it higher.
+local MORE_INFO = 34
 -- Between two buttons, and around the crosshair, in pixels.
 local BUTTON_GAP, CROSS = BuilderLayout.BUTTON_GAP, 26
 -- The small panels at the right, on a computer and on a phone: the strip with its title, a number's line, its name's
@@ -122,10 +125,8 @@ type Fit = {
 	inset: number,
 	gap: number,
 }
-local BIG: Fit =
-	{ strip = 20, line = 20, name = 80, value = 52, bar = 8, text = 13, title = 24, inset = 10, gap = 7 }
-local SMALL: Fit =
-	{ strip = 17, line = 17, name = 54, value = 40, bar = 6, text = 11, title = 15, inset = 6, gap = 3 }
+local BIG: Fit = { strip = 20, line = 20, name = 80, value = 52, bar = 8, text = 13, title = 24, inset = 10, gap = 7 }
+local SMALL: Fit = { strip = 17, line = 17, name = 54, value = 40, bar = 6, text = 11, title = 15, inset = 6, gap = 3 }
 -- The tools on the bar, on a computer and on a phone: their letters, the room at each side of a name and between two.
 type Bar = { text: number, side: number, save: number, gap: number, title: number, power: number, meter: number }
 local BIG_BAR: Bar = { text = 15, side = 12, save = 16, gap = 8, title = 24, power = 13, meter = 7 }
@@ -553,7 +554,15 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 	end
 	KeyNames.follow(root, showKeys)
 
-	-- The parts.
+	-- The parts. The hangar steps back behind them, so they are what stands out.
+	local back = Instance.new("Frame")
+	back.BackgroundColor3 = Ui.colors.well
+	back.BackgroundTransparency = Ui.BACK_FADE
+	back.BorderSizePixel = 0
+	back.Size = UDim2.fromScale(1, 1)
+	back.ZIndex = 0
+	back.Visible = false
+	back.Parent = root
 	local kinds = KindColumn.create(root, calls.tab)
 	local filters: FilterBar.Bar
 	filters = FilterBar.create(root, function()
@@ -607,6 +616,14 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 	detailText.TextColor3 = Ui.colors.dim
 	detailText.TextYAlignment = Enum.TextYAlignment.Top
 	Ui.fitText(detailText)
+	-- The long list of facts waits behind a button.
+	local showsAll = false
+	local moreInfo = Ui.button(detail, "")
+	moreInfo.AnchorPoint = Vector2.new(0.5, 1)
+	moreInfo.Activated:Connect(function()
+		showsAll = not showsAll
+		calls.redraw()
+	end)
 
 	-- The mech's main numbers. Pressing them opens all of them.
 	local mech = Instance.new("TextButton")
@@ -902,7 +919,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 		local rows = detailList:FindFirstChildOfClass("UIListLayout")
 		if layout and room and rows then
 			local fit = if layout.compact then SMALL else BIG
-			local tall = fit.strip + rows.AbsoluteContentSize.Y / TvScale.now() + 2 * fit.inset + 2
+			local tall = fit.strip + rows.AbsoluteContentSize.Y / TvScale.now() + 3 * fit.inset + 2 + Ui.tall(MORE_INFO)
 			detail.Size = UDim2.fromOffset(room.w, math.min(tall, room.h))
 		end
 	end
@@ -1046,6 +1063,7 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 			help.Position = UDim2.fromOffset(helpRoom.x, helpRoom.y + helpRoom.h - tall)
 			help.Size = UDim2.fromOffset(helpRoom.w + 24, tall)
 		end
+		back.Visible = layout.cards ~= nil
 		place(kinds.frame, layout.kinds)
 		kinds.resize(compact)
 		local row, list = layout.blocks, layout.cards
@@ -1074,12 +1092,13 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 		place(empty, if list and isEmpty then { x = list.x, y = list.y, w = list.w, h = 56 } else nil)
 
 		local room = layout.detail
-		place(detail, if hasPick then room else nil)
+		-- Choosing a filter is one question, so the picked part doesn't stand beside it.
+		place(detail, if hasPick and not filters.isOpen() then room else nil)
 		detailStrip.Size = UDim2.new(1, 0, 0, fit.strip)
 		local panelText = Ui.text(fit.text, if compact then fit.text else nil)
 		detailStrip.TextSize = panelText
 		detailList.Position = UDim2.fromOffset(0, fit.strip)
-		detailList.Size = UDim2.new(1, 0, 1, -fit.strip)
+		detailList.Size = UDim2.new(1, 0, 1, -fit.strip - Ui.tall(MORE_INFO) - fit.inset)
 		detailPad.PaddingLeft, detailPad.PaddingRight = UDim.new(0, fit.inset), UDim.new(0, fit.inset)
 		detailPad.PaddingTop, detailPad.PaddingBottom = UDim.new(0, fit.inset), UDim.new(0, fit.inset)
 		detailName.TextSize = Ui.text(fit.title, if compact then fit.title else nil)
@@ -1088,6 +1107,9 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 			detailRows.Padding = UDim.new(0, fit.gap)
 		end
 		detailText.TextSize = panelText
+		moreInfo.Position = UDim2.new(0.5, 0, 1, -fit.inset)
+		moreInfo.Size = UDim2.new(1, -2 * fit.inset, 0, Ui.tall(MORE_INFO))
+		moreInfo.TextSize = panelText
 		fitDetail()
 
 		place(mech, layout.mech)
@@ -1206,7 +1228,8 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 					stat.bar.set(shown.share, STAT_COLORS[shown.name] or colors.meter)
 				end
 			end
-			local about = PartInfo.lines(picked)
+			local about = if showsAll then PartInfo.lines(picked) else PartInfo.brief(picked)
+			moreInfo.Text = if showsAll then "Less info" else "More info"
 			table.insert(
 				about,
 				1,
@@ -1375,35 +1398,25 @@ function BuilderUi.new(gui: ScreenGui, calls: Calls): Screen
 		return askButtons[1]
 	end)
 	-- With the lists out it chooses in them. B puts them away, to build again.
-	Pad.panel(
-		root,
-		function()
-			local layout = shownLayout
-			return layout ~= nil and layout.look == false
-		end,
-		function()
-			-- B leaves the choices of a filter first.
-			if filters.isOpen() then
-				filters.open(nil)
-			else
-				calls.build()
-			end
-		end,
-		function()
-			if filters.isOpen() then
-				return filters.first()
-			end
-			local layout = shownLayout
-			if layout and layout.paint then
-				return calls.paintStart()
-			end
-			local card = cards[shownPick or ""]
-			if not (card and card.button.Visible) then
-				card = cards[listed[1] or ""]
-			end
-			return if card then card.button else nil
+	Pad.panel(root, function()
+		local layout = shownLayout
+		return layout ~= nil and layout.look == false
+	end, function()
+		-- B leaves the choices of a filter first.
+		if not filters.close() then
+			calls.build()
 		end
-	)
+	end, function()
+		local layout = shownLayout
+		if layout and layout.paint then
+			return calls.paintStart()
+		end
+		local card = cards[shownPick or ""]
+		if not (card and card.button.Visible) then
+			card = cards[listed[1] or ""]
+		end
+		return if card then card.button else nil
+	end)
 	Pad.tabs(root, function(by: number)
 		if shownLayout and shownLayout.kinds then
 			calls.tab(KindColumn.after(shownKind, by))

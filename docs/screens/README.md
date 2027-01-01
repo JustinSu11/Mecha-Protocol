@@ -183,7 +183,7 @@ Designed by Claude on 2026-12-21, in the look Justin approved the same day for e
 | Fight | [fight](robocraft/fight.jpg) | yes |
 | Tags over squadmates and spotted enemies, and the Spot button | [tags](robocraft/tags.jpg), [upright phone](robocraft/tags-upright.jpg) | yes, tried in Studio on 2026-12-24 with emulated phones and a match set up by hand |
 | End of a match | [results](robocraft/results.jpg) | yes |
-| Your parts | [parts](robocraft/parts.jpg) | yes |
+| Your parts, before the filters | [parts](robocraft/parts.jpg) | see [Filters](#filters) |
 | Builder, flying | [builder](robocraft/builder.jpg) | yes |
 | Builder, parts open | [builder-parts](robocraft/builder-parts.jpg) | yes |
 | Builder, the four kinds of block | [builder-blocks](robocraft/builder-blocks.jpg) | yes |
@@ -194,7 +194,7 @@ Designed by Claude on 2026-12-21, in the look Justin approved the same day for e
 | Watching a fight | [watching](robocraft/watching.jpg) | yes |
 | Phone only: the menu closed and open, and FIRE | [phone-controls](robocraft/phone-controls.jpg) | yes, but the Leaderboard button has no icon |
 
-The four kinds of block were drawn by Claude on 2026-12-22. Justin approved them the same day, after the lines on light and compact got softer. An upright phone shows the kinds in two rows of two. Picking a kind in the row under the search changes the blocks below it. Robocraft's own medium block is [plain](https://robocraftgame.com/devblog/devjam-cubes-and-rods/) and its compact one has a [circuit pattern](https://en.namu.wiki/w/ROBOCRAFT/%EB%B6%80%ED%92%88). The bolted plate for heavy and the crossed ribs for light are Claude's design. The patterns show through any paint. On a phone on its side that is too low for two lines of blocks as well, the search box is left out (Claude's choice).
+The four kinds of block were drawn by Claude on 2026-12-22. Justin approved them the same day, after the lines on light and compact got softer. An upright phone shows the kinds in two rows of two. Picking a kind in the row under the search changes the blocks below it. Robocraft's own medium block is [plain](https://robocraftgame.com/devblog/devjam-cubes-and-rods/) and its compact one has a [circuit pattern](https://en.namu.wiki/w/ROBOCRAFT/%EB%B6%80%ED%92%88). The bolted plate for heavy and the crossed ribs for light are Claude's design. The patterns show through any paint. On a phone on its side that is too low for two lines of blocks as well, the filters are left out (Claude's choice).
 
 The tags were drawn by Claude on 2026-12-24, after Justin said yes to blue tags on squadmates and red ones on spotted enemies. They haven't seen the frames yet. The name with a bar under it comes from [Robocraft's spotting](https://steamcommunity.com/sharedfiles/filedetails/?id=630020084), and the bars over allies and detected enemies are like [World of Tanks'](https://modernarmor.worldoftanks.com/cms/guides/game-hud). The rules are in [Friendly and hostile mechs](../DESIGN.md#friendly-and-hostile-mechs).
 
@@ -203,6 +203,16 @@ In the hangar, the Leaderboard button stays, below the level, and the first step
 What the game does differently in the builder: REMOVE, ROTATE, REDO, CENTER and ARCHIVE have buttons of their own, so phones can reach them. The time left in the match sits on the bar. The kinds use the same small part pictures as the parts window, and there is no red dot. An upright phone has no quick slots.
 
 What the game does differently in a fight: the score and the damage sit in the top left corner with the other lines. The list of who destroyed whom is at the top right as in the picture, with the newest line at the bottom (Claude's choice). It moves below whatever else is up there, such as the weapons on an upright phone.
+
+### Filters
+
+Drawn by the game's own code on 2027-01-01, with every part owned. The part pictures repeat because they are stand-ins. Justin approved filters in both lists and asked for less on the screen at once, so these are the calmer second design. The rules and the principles are in [Filters](../DESIGN.md#filters). References: [Anime Vanguards](https://allthings.how/anime-vanguards-on-roblox-how-to-get-and-equip-units/), [Warframe](https://wiki.warframe.com/w/Mods), [Crossout](https://crossout.net/en/news/303) and [Baymard's tests of filters](https://baymard.com/blog/how-to-design-applied-filters).
+
+| Screen | Picture |
+| --- | --- |
+| Your parts: the list, the types, two filters on | [inventory](filters/inventory.jpg) |
+| Builder: the list, the types, the kinds of block | [builder](filters/builder.jpg) |
+| Upright phone | [upright](filters/upright.jpg) |
 
 ## Shop
 
