@@ -148,6 +148,8 @@ end
 local function expect(save: any, kind: string, id: string, count: number)
 	if kind == "Crate" then
 		add(save.crates, id, count)
+	elseif kind == "Part" then
+		add(save.owned, id, count)
 	elseif kind == "Palette" or kind == "Finish" or kind == "Look" or kind == "Banner" then
 		save.extras[kind .. id] = 1
 	elseif kind == "MechSlot" then

@@ -1,6 +1,6 @@
 -- The row under a part's numbers, run as it is with stand-ins for Roblox. Justin approved on 2026-12-24: "TRY IT on a
--- part's page puts it on your own mech for a minute in the yard." TRY IT is there for the parts the shop sells, up to
--- grade 6. The part a player saves for can be picked and dropped on the same page. Its words are Claude's choice.
+-- part's page puts it on your own mech for a minute in the yard." TRY IT is there for the parts the shop sells, for
+-- Scrap or Robux. The part a player saves for can be picked and dropped on the same page. Its words are Claude's choice.
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
@@ -178,8 +178,13 @@ assert(wide + buy.Size.X.Offset >= 137 + 2 * 8, "BUY's words don't fit in it on 
 assert(tryIt.Size.X.Offset <= buy.Position.X.Offset and tryIt.Size.X.Offset >= 80, "TRY IT is too small or under BUY")
 wide = 400
 
--- A free block, and a part above what the shop sells, have neither.
-for _, id in { "JunkCube", "WarlordCannon", "ForbiddenCannon" } do
+-- A part that costs Robux can be tried, but Scrap can't be saved for it.
+row.show("WarlordCannon")
+assert(shown("TRY IT") and not shown("SAVE FOR THIS"), "A Robux part can't be tried, or can be saved for")
+assert(buy.Position.X.Offset > 0, "BUY doesn't stand beside TRY IT for a Robux part")
+
+-- A free block, and a part that only crates give, have neither.
+for _, id in { "JunkCube", "ForbiddenCannon" } do
 	row.show(id)
 	assert(not shown("TRY IT") and not shown("SAVE FOR THIS"), `{id} can be tried or saved for`)
 	assert(buy.Position.X.Offset == 0, "BUY leaves room for a button that isn't there")

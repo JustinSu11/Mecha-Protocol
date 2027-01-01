@@ -2,7 +2,7 @@
 
 First written Dec 15, 2026. This file is the working copy: change it in a PR.
 
-**All questions under [Decisions needed](#decisions-needed) are settled.** Numbers called proposals or starting guesses can still change in playtests. Parts, the Robux deals of the Black Market and the reroll upgrade have no Robux price yet.
+**All questions under [Decisions needed](#decisions-needed) are settled.** Numbers called proposals or starting guesses can still change in playtests. The Robux deals of the Black Market and the reroll upgrade have no Robux price yet.
 
 Players build a giant mech from parts they earn, paint it part by part, and fight other squads of one to three in a free-for-all arena on Roblox. The riskiest piece is making free-form mechs move well, so the build plan tests movement first.
 
@@ -2138,7 +2138,7 @@ These are our own starting numbers, to adjust after the load test. Roblox gives 
 
 ### Crates
 
-**The goal is to earn money.** Grades 10 to 12 (Extinction, God and Calamity) are the Robux grades. Players buy crates to get them, and the best free crate has only a tiny chance of one. The odds and guarantees are settled as starting values (decision 9). Crates and small items have their Robux prices. Parts, the Robux deals of the Black Market and the reroll upgrade don't yet.
+**The goal is to earn money.** Grades 10 to 12 (Extinction, God and Calamity) are the Robux grades. Players buy crates to get them, and the best free crate has only a tiny chance of one. The odds and guarantees are settled as starting values (decision 9). Crates, parts and small items have their Robux prices. The Robux deals of the Black Market and the reroll upgrade don't yet.
 
 Robocraft moved its progression to loot crates in 2016 and [removed them all in 2018](https://www.moddb.com/news/no-more-crates-community-feedback), because players disliked random progression and the pay-to-win feeling. Three things guard against that here:
 
@@ -2378,7 +2378,7 @@ Justin asked on 2026-12-21 for crates that feel cheap to buy but add up, and lef
 | 10 Extinction | 449 | 225 | Nothing |
 
 - **The Robux prices are Claude's,** because Justin left prices to Claude's research. Tower Defense Simulator sells one tower for [300 to 849 Robux](https://tds.fandom.com/wiki/Developer_Products), and its strongest for up to 2,999. RIVALS sells a bundle with one gun for [649](https://bloxodes.com/wiki/rivals/weapons), and every gun there can be earned too. A mech needs several parts, so one part costs less than one tower: six Siege parts come to 594.
-- **Each design has a product of its own,** 277 for these grades. Until Roblox has them, these parts say COMING SOON and can't be bought, so this can't go live before its products.
+- **Each design has a product of its own,** 277 for these grades, created on 2027-01-01. A new design of these grades needs one too, or it says COMING SOON.
 
 - Ram plates, thrusters and hover stabilizers cost half, because every crate comes with three of them. At the full price a crate could give back too much of its price in spare parts (Claude's choice).
 - A spare part sells for a quarter of its price. Parts that a saved build needs can't be sold, and parts of grade 7 and up have never had a Scrap price, so they can't be sold either.
