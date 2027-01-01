@@ -25,9 +25,13 @@ local CUT = 0.1
 -- One sound only counts as farther than another by steps of this many studs, so that a mech that slowly walks away
 -- doesn't lose its shots.
 local STEP = 100
+-- A recording of a stack is silent after this many times its `fade`. Roblox's exponential tween ends at 2 ^ -10, which
+-- is e ^ -6.93.
+local FADES = 6.93
 
--- What plays one take, at a place in the world if it has one.
-type Voice = { spot: Attachment?, sound: Sound, volume: number, far: number, fading: Tween? }
+type Recording = { sound: Sound, take: GameSound.Take, fading: Tween? }
+-- What plays a sound once, at a place in the world if it has one. Only a stack has several recordings.
+type Voice = { spot: Attachment?, recordings: { Recording }, far: number }
 type Loop = { at: Vector3?, share: number, askedAt: number, now: number, voice: Voice? }
 
 local voices: { [string]: { Voice } } = {}
@@ -60,25 +64,69 @@ function GameSounds.hush(isOn: boolean)
 	group("Game").Volume = if isOn then 0 else 1
 end
 
-local function newVoice(name: string, take: GameSound.Take): Voice
+local function newRecording(name: string, take: GameSound.Take, spot: Attachment?): Recording
 	local entry = GameSound.list[name]
 	local sound = Instance.new("Sound")
 	sound.Name = name
 	sound.SoundId = `rbxassetid://{take.asset}`
 	sound.Looped = entry.loops == true
 	sound.SoundGroup = group(if entry.music then "Music" else "Game")
+	if entry.farthest then
+		sound.RollOffMode = Enum.RollOffMode.InverseTapered
+		sound.RollOffMinDistance = entry.near or GameSound.NEAR
+		sound.RollOffMaxDistance = entry.farthest
+	end
+	sound.Parent = spot or SoundService
+	return { sound = sound, take = take }
+end
+
+-- The voice number `index` of a sound. Its recordings take turns, or all play at once if they are a stack.
+local function newVoice(name: string, index: number): Voice
+	local entry = GameSound.list[name]
 	local spot: Attachment? = nil
 	if entry.farthest then
 		local made = Instance.new("Attachment")
 		made.Name = `Sound{name}`
 		made.Parent = workspace.Terrain
 		spot = made
-		sound.RollOffMode = Enum.RollOffMode.InverseTapered
-		sound.RollOffMinDistance = entry.near or GameSound.NEAR
-		sound.RollOffMaxDistance = entry.farthest
 	end
-	sound.Parent = spot or SoundService
-	return { spot = spot, sound = sound, volume = take.volume, far = 0 }
+	local takes = if entry.isStack then entry.takes else { entry.takes[(index - 1) % #entry.takes + 1] }
+	local recordings: { Recording } = {}
+	for _, take in takes do
+		table.insert(recordings, newRecording(name, take, spot))
+	end
+	return { spot = spot, recordings = recordings, far = 0 }
+end
+
+local function isPlaying(voice: Voice): boolean
+	for _, recording in voice.recordings do
+		if recording.sound.Playing then
+			return true
+		end
+	end
+	return false
+end
+
+local function stopFade(recording: Recording)
+	local fading = recording.fading
+	recording.fading = nil
+	if fading then
+		fading:Cancel()
+	end
+end
+
+-- Fades a recording out and then ends it, so that its voice is free for the next sound.
+local function fadeOut(recording: Recording, info: TweenInfo)
+	stopFade(recording)
+	local fading = TweenService:Create(recording.sound, info, { Volume = 0 })
+	recording.fading = fading
+	fading.Completed:Once(function()
+		-- Not if it was cancelled because the recording plays again.
+		if recording.fading == fading then
+			recording.sound:Stop()
+		end
+	end)
+	fading:Play()
 end
 
 -- Whether a sound has a file. Until then, what played before it can stay.
@@ -92,8 +140,7 @@ end
 local function voiceAt(name: string, index: number): Voice
 	local list = voices[name] or {}
 	voices[name] = list
-	local takes = GameSound.list[name].takes
-	local voice = list[index] or newVoice(name, takes[(index - 1) % #takes + 1])
+	local voice = list[index] or newVoice(name, index)
 	list[index] = voice
 	return voice
 end
@@ -125,7 +172,7 @@ local function pickVoice(name: string, far: number): number?
 	for offset = 0, count - 1 do
 		local index = (last + offset) % count + 1
 		local voice = list[index]
-		if not voice or not voice.sound.Playing then
+		if not voice or not isPlaying(voice) then
 			return index
 		end
 		if voice.far > far then
@@ -182,27 +229,28 @@ function GameSounds.play(name: string, at: Vector3?, share: number?, steps: numb
 	if voice.spot and at then
 		voice.spot.WorldPosition = at
 	end
-	if voice.fading then
-		voice.fading:Cancel()
-		voice.fading = nil
+	local speed = GameSound.pitch(steps or 0) * (if entry.tuned then 1 else 1 + random:NextNumber(-VARY, VARY))
+	for _, recording in voice.recordings do
+		local sound, take = recording.sound, recording.take
+		stopFade(recording)
+		sound:Stop()
+		sound.Volume = take.volume * (share or 1)
+		sound.PlaybackSpeed = speed * (take.speed or 1)
+		sound:Play()
+		if take.fade then
+			local style, out = Enum.EasingStyle.Exponential, Enum.EasingDirection.Out
+			fadeOut(recording, TweenInfo.new(FADES * take.fade, style, out, 0, false, take.hold or 0))
+		end
 	end
-	local sound = voice.sound
-	sound:Stop()
-	sound.Volume = voice.volume * (share or 1)
-	sound.PlaybackSpeed = GameSound.pitch(steps or 0) * (if entry.tuned then 1 else 1 + random:NextNumber(-VARY, VARY))
-	sound:Play()
 	return true
 end
 
 -- Cuts a sound off, such as when the player skips what it belongs to.
 function GameSounds.stop(name: string)
 	for _, voice in voices[name] or {} do
-		if voice.fading then
-			voice.fading:Cancel()
+		for _, recording in voice.recordings do
+			fadeOut(recording, TweenInfo.new(CUT))
 		end
-		local fading = TweenService:Create(voice.sound, TweenInfo.new(CUT), { Volume = 0 })
-		voice.fading = fading
-		fading:Play()
 	end
 end
 
@@ -256,13 +304,13 @@ local function runLoops(seconds: number)
 			local voice = loop.voice
 			if loop.now > 0 and not voice then
 				local free = table.remove(idle[name] or {})
-				local made = free or newVoice(name, GameSound.list[name].takes[1])
+				local made = free or newVoice(name, 1)
 				loop.voice, voice = made, made
-				made.sound.PlaybackSpeed = 1 + random:NextNumber(-VARY, VARY)
-				made.sound:Play()
+				made.recordings[1].sound.PlaybackSpeed = 1 + random:NextNumber(-VARY, VARY)
+				made.recordings[1].sound:Play()
 			end
 			if voice and loop.now <= 0 then
-				voice.sound:Stop()
+				voice.recordings[1].sound:Stop()
 				idle[name] = idle[name] or {}
 				table.insert(idle[name], voice)
 				loop.voice = nil
@@ -270,7 +318,8 @@ local function runLoops(seconds: number)
 				if voice.spot and loop.at then
 					voice.spot.WorldPosition = loop.at
 				end
-				voice.sound.Volume = voice.volume * loop.now
+				local recording = voice.recordings[1]
+				recording.sound.Volume = recording.take.volume * loop.now
 			end
 			if loop.now <= 0 and now - loop.askedAt > KEPT then
 				list[key] = nil
@@ -310,16 +359,18 @@ local function preload()
 		if not GameSounds.has(name) then
 			continue
 		end
-		for index, take in entry.takes do
+		for index in entry.takes do
 			local voice: Voice
 			if entry.loops then
-				voice = newVoice(name, take)
+				voice = newVoice(name, index)
 				idle[name] = idle[name] or {}
 				table.insert(idle[name], voice)
 			else
 				voice = voiceAt(name, index)
 			end
-			table.insert(sounds, voice.sound)
+			for _, recording in voice.recordings do
+				table.insert(sounds, recording.sound)
+			end
 		end
 	end
 	ContentProvider:PreloadAsync(sounds)

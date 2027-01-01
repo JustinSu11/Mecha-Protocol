@@ -1,7 +1,8 @@
 --!strict
 -- The sound files of our own, by name: the asset ID of each recording and its volume. Recordings of one name take turns.
 -- ID 0 is not uploaded yet and stays silent. The volumes make every sound as loud next to the cannon as on the page
--- that Justin and Danny pick from. When each one plays is in `GameSound`.
+-- that Justin and Danny pick from. When each one plays is in `GameSound`. What is several recordings at once is in
+-- `SoundStacks`.
 return {
 	-- Made by Danny's agent. Justin picked them by ear on 2026-12-24.
 	Cannon = { { 75790607242698, 0.38 } },
@@ -19,7 +20,6 @@ return {
 	Explode = { { 84721844658689, 0.37 } },
 	Launcher = { { 72545735641082, 0.73 } },
 	Burst = { { 112366397489162, 0.6 } },
-	FlakBurst = { { 117452745882426, 0.43 } },
 	Mortar = { { 106585006318294, 0.59 } },
 	Missile = { { 79510650827665, 0.26 } },
 	Punch = { { 101355223179633, 0.2 } },
@@ -43,7 +43,6 @@ return {
 	Hit = { { 108966553007327, 0.61 }, { 139365445564977, 0.6 }, { 112256010030071, 0.53 } },
 	HeavyHit = { { 134017384373191, 0.44 } },
 	Scattergun = { { 108705241434378, 0.4 } },
-	Flak = { { 87990235164654, 0.71 } },
 	MissileLock = { { 93269416752456, 0.13 } },
 	Seeker = { { 88306526340248, 0.18 }, { 123509998505896, 0.22 }, { 81323525840513, 0.22 } },
 	Drone = { { 76111721638612, 0.38 }, { 127406005887364, 0.49 }, { 120538318292363, 0.68 } },

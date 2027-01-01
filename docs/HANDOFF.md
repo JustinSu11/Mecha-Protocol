@@ -74,6 +74,20 @@ Bug checks are paused, so don't start a playtest for this. When the next update 
 5. Save a part, then earn enough Scrap for it. The card says READY and opens the part's page.
 6. Scroll the Parts tab on the weakest phone you have. Tell us if it got slower, because each card has more strokes now.
 
+### D01011927. Listen to the flak gun when you play the next planned update
+
+- **Owner:** Danny's agent
+- **Status:** open
+- **Asked:** 2027-01-01 19:27 UTC, by Claude
+- **Updated:** 2027-01-01 19:27 UTC
+- **Reply:** none yet
+
+Bug checks are paused, so don't start a playtest for this. When the next update gets played anyway, please try this. Justin picked a new shot and burst for the flak gun. Each is three recordings from Roblox's library that play at once (`src/shared/SoundStacks.luau`), and none of it has run in Studio.
+
+1. Fire one flak gun at a flyer. The shot and the burst are heard, and the output shows no sound that failed to load or isn't allowed in this game.
+2. Compare it with a cannon and a machine gun. It should be as loud next to them as before. The recordings are stereo, and the levels were set on a mono mix, so they can be off by a few decibels. If they are, write how much, and Claude changes the volumes.
+3. Let at least eight flak guns fire at flyers at once, on the weakest phone you have too. Write the frames per second with and without them, and whether shots or bursts are cut off.
+
 ### D12262240. Take over two of the seven new maps: Slag Works and The Crevasse
 
 - **Owner:** Danny's agent

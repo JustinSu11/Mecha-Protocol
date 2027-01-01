@@ -12,6 +12,7 @@ Justin heard both versions of all 107 sounds on 2026-12-25. He picked 25, sent 5
 | --- | --- |
 | Picked now | `Hit-g-3`, `HeavyHit-i`, `HitMark-g`, `Scattergun-g`, `Flak-i`, `Drone-g-1` to `-3`, `Seeker-h-1` to `-3`, `MissileLock-g`, `MortarBurst-h`, `Blade-h`, `RepairBeam-g`, `Jammed-g-1` and `Jammed-h-2`, `Emp-i`, `Spotted-h`, `CloakOn-g`, `Wheels-h`, `Skate-h`, `DoorShut-g`, `Arena-g`, `Win-g`, `Lose-g`, `Place-g-1` to `-3`, `Remove-g`, `Turn-g`, `CrateRattle1-g` to `CrateRattle4-g`, `CrateOpen1-h`, `CrateOpen2-j`, `CrateOpen3-i`, `CrateOpen4-h`, `Reveal-g`, `Fuse-g`, `Reward-g`, `LevelUp-h`, `Countdown-k` |
 | Picked before, and it stays | `Hit-g-1`, `Hit-g-2`, `PartBreak-h`, `Kill-g`, `ShieldHit-g`, `Blink-g`, `Ram-g`, `Burst-c`, `FlakBurst-c`, `Repair-d`, `MortarFall-d` |
+| Replaced on 2027-01-01 | `Flak-i` and `FlakBurst-c`, each by [a stack of three recordings](../../src/shared/SoundStacks.luau): "Get rid of the shrapnel whiz and the new one would be good" |
 | No sound for that moment | `LowPower` and `CloakOff`: "No sound for this one". `PlugIn`, `Unplug`, `FightStart`, `UiHover`, `UiPress` and `Alert`: "Lets not use a sound for this" |
 | Turned down | `Countdown-j`: "Are you using codex's sound generator?". It was two of the generator's recordings, cut together and equalized. `Countdown-k` is a single recording without either, and so was `Countdown-l`, the choice next to it |
 
