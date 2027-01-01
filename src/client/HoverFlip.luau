@@ -19,6 +19,8 @@ local LEAN, REACH = 12, 0.75
 local NAME = "Flip"
 -- The attribute of a button that says it is flipped.
 HoverFlip.FLIPPED = "Flipped"
+-- The attribute of words that lie on a plate of their own, such as the price on a card, so they keep their color.
+HoverFlip.STAYS = "Stays"
 -- The tag of a button that can be pressed although it doesn't light up by itself. The others without AutoButtonColor
 -- are plain rows or cover the screen, and never flip.
 HoverFlip.PRESSABLE = "Pressable"
@@ -156,7 +158,12 @@ end
 local function darkenAll(parent: Instance, undo: { () -> () })
 	for _, child in parent:GetChildren() do
 		-- A card's tag lies on its picture, which doesn't flip.
-		if not child:IsA("GuiObject") or child.Name == NAME or child.Name == "Tag" then
+		if
+			not child:IsA("GuiObject")
+			or child.Name == NAME
+			or child.Name == "Tag"
+			or child:GetAttribute(HoverFlip.STAYS)
+		then
 			continue
 		elseif child.BackgroundTransparency < 0.5 then
 			if child.BackgroundColor3 == BONE or child.Name == "Lip" then

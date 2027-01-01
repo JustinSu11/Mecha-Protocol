@@ -24,6 +24,7 @@ local PadKeys = require(script.Parent:WaitForChild("PadKeys"))
 local ResultsBand = require(script.Parent:WaitForChild("ResultsBand"))
 local RevealScreen = require(script.Parent:WaitForChild("RevealScreen"))
 local Tablet = require(script.Parent:WaitForChild("Tablet"))
+local StarterOffer = require(script.Parent:WaitForChild("StarterOffer"))
 local TopSlot = require(script.Parent:WaitForChild("TopSlot"))
 local TopStrip = require(script.Parent:WaitForChild("TopStrip"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
@@ -609,6 +610,11 @@ function Hud.start()
 	local levelRow = HangarHead.level(gui)
 	local goalCard = HangarHead.goal(gui)
 	local tip = HangarHead.tip(gui)
+	local starterOffer = StarterOffer.create(gui, function()
+		return number(player, "FeatFights")
+	end, function()
+		return player:GetAttribute("StarterPack") ~= nil
+	end)
 	local resultsBand = ResultsBand.create(gui)
 	local teams = createTeams(gui)
 	local fightButton = FightButton.create(gui)
@@ -849,8 +855,20 @@ function Hud.start()
 			else
 				tip.show(HudText.tip(shown))
 			end
+			-- One offer at a time: the part they save for comes first. On foot only, and never over an invite or a card.
+			starterOffer.show(
+				HangarMenu.isOnFoot()
+					and not HangarMenu.isUnfolded()
+					and not isArmed
+					and not isCovered
+					and not shown.goal
+					and not LevelCard.isShown()
+					and not TopSlot.hasInvite(),
+				HangarHead.below(gui)
+			)
 		else
 			levelRow.hide()
+			starterOffer.show(false, 0)
 			goalCard.show(nil, 0)
 			tip.show(nil, "")
 		end

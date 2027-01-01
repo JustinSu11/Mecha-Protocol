@@ -59,7 +59,9 @@ local SAVE = "SAVE"
 local INK = Color3.fromHex(ScreenColors.list.ink)
 local ON, OFF_TEXT = Color3.fromHex(ScreenColors.list.on), Color3.fromHex(ScreenColors.list.bone)
 -- The darker lower edge of the strip with the price, which it drops onto when pressed.
-local LIP, CORNER = 3, 2
+local LIP, CORNER = 5, 2
+-- How much of its color the card has around the picture.
+local FACE_COLOR = 0.42
 -- How loud the picture is, as a card's tier: see `ShopUi.paintArt`. The best offer glows.
 local TIER, BEST_TIER = 1, 2
 -- The price at the foot takes this much of the card's height.
@@ -109,6 +111,7 @@ function OfferCard.create(parent: Instance, order: number): Offer
 	face.Size = UDim2.fromScale(1, 1)
 	face.BackgroundColor3 = ShopUi.colors.steel
 	BuyButton.corner(face, CORNER)
+	ShopUi.stroke(face, nil, 3)
 	local art = box(face, "Art")
 	art.Size = UDim2.fromScale(1, 1 - FOOT)
 	ShopUi.art(art)
@@ -146,6 +149,10 @@ function OfferCard.create(parent: Instance, order: number): Offer
 	foot.Position = UDim2.fromScale(0.5, 1)
 	foot.Size = UDim2.fromScale(1, FOOT)
 	foot.BackgroundColor3 = BuyButton.LIP
+	local seam = box(foot, "Seam")
+	seam.Size = UDim2.new(1, 0, 0, 3)
+	seam.Position = UDim2.fromOffset(0, -3)
+	seam.BackgroundColor3 = ShopUi.colors.stroke
 	local top = box(foot, "Top")
 	top.Size = UDim2.new(1, 0, 1, -LIP)
 	top.BackgroundColor3 = BuyButton.GREEN
@@ -246,7 +253,7 @@ function OfferCard.create(parent: Instance, order: number): Offer
 	local function paintFoot(color: Color3, isGrey: boolean)
 		top.BackgroundColor3 = color
 		foot.BackgroundColor3 = if color == BuyButton.GREEN then BuyButton.LIP else color
-		price.TextColor3 = if isGrey then OFF_TEXT else BuyButton.INK
+		price.TextColor3 = if color == ON then BuyButton.INK else OFF_TEXT
 		if isGrey ~= isOff then
 			isOff = isGrey
 			hover(isOver)
@@ -268,6 +275,7 @@ function OfferCard.create(parent: Instance, order: number): Offer
 	local function paint()
 		local tier = if isTop then BEST_TIER else TIER
 		ShopUi.paintArt(art, color, tier)
+		face.BackgroundColor3 = ShopUi.colors.steel:Lerp(color, FACE_COLOR)
 		ShopUi.glow(face, if isTop then color else nil, GLOW, false, GLOW_FADE)
 	end
 	paint()

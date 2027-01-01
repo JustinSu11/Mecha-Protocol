@@ -65,6 +65,8 @@ UiImages.icons = {
 	LoadingHome = "78316733971931",
 	-- White masks for tinting. Use a horizontal slice at x=16..240 and the full 128 height.
 	BuyPlate = "113476064234255",
+	-- Rays behind a thing for sale. They reach to the edge of the square and fade there.
+	OfferRays = "97816051728779",
 } :: { [string]: string }
 
 -- The image of `name`, ready for an ImageLabel, or nothing while it isn't uploaded.

@@ -4,6 +4,7 @@ local Crates = require("../src/shared/Crates")
 local Looks = require("../src/shared/Looks")
 local Packs = require("../src/shared/Packs")
 local Paint = require("../src/shared/Paint")
+local PartPrices = require("../src/shared/PartPrices")
 local Parts = require("../src/shared/Parts")
 local Products = require("../src/shared/Products")
 local Purchases = require("../src/shared/Purchases")
@@ -52,7 +53,7 @@ for id, product in Products.list do
 		assert(product.id == "" and count == 1, `Product {id} isn't one of its kind`)
 	else
 		local part = Parts.list[product.id]
-		assert(part and part.grade >= 7, `Product {id} isn't a part that costs Robux`)
+		assert(part and part.grade > PartPrices.HIGHEST_GRADE, `Product {id} isn't a part that costs Robux`)
 		assert(part.grade <= Products.HIGHEST_PART_GRADE, `Product {id} sells a part that only comes from crates`)
 		if product.deal then
 			assert(not product.gift, `Deal {id} can be gifted`)
@@ -103,17 +104,17 @@ end
 -- The shop lists the ways to buy a crate from the smallest to the largest. These products are only for this test.
 Products.list[901] = { kind = "Crate", id = "Kingpin", count = 10 }
 Products.list[902] = { kind = "Crate", id = "Kingpin", count = 1 }
-Products.list[903] = { kind = "Part", id = "ExtinctionCannon", count = 1 }
 local offers = Products.offers("Crate", "Kingpin")
 assert(#offers >= 2 and offers[1].count == 1 and offers[#offers].count == 10)
 assert(#Products.offers("Part", "Kingpin") == 0)
 
 -- A deal needs the normal product of its part, and the Parts tab never sells the deal.
+local normal = Products.offers("Part", "ExtinctionCannon")[1].product
 Products.list[904] = { kind = "Part", id = "ExtinctionCannon", count = 1, deal = true }
-Products.list[905] = { kind = "Part", id = "ExtinctionLeg", count = 1, deal = true }
+Products.list[905] = { kind = "Part", id = "ForbiddenLeg", count = 1, deal = true }
 local deals = Products.deals()
-assert(#deals == 1 and deals[1].product == 904 and deals[1].normal == 903)
-assert(#Products.offers("Part", "ExtinctionCannon") == 1 and #Products.offers("Part", "ExtinctionLeg") == 0)
+assert(#deals == 1 and deals[1].product == 904 and deals[1].normal == normal)
+assert(#Products.offers("Part", "ExtinctionCannon") == 1 and #Products.offers("Part", "ForbiddenLeg") == 0)
 
 local function newSave()
 	local _, record = SaveRecord.open(nil, "A", 1000)

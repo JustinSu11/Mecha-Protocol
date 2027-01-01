@@ -10,8 +10,9 @@ local Styles = require("./Styles")
 local Passives = {}
 
 -- Styles.luau says which parts have which one, and Designs.luau which second and third designs. `isOwn` is for one that
--- only changes the gun it is on, so each copy of that gun has it.
-export type Passive = { name: string, text: string, isOwn: boolean? }
+-- only changes the gun it is on, so each copy of that gun has it. `brief` is for a part's page, where `text` is too long,
+-- and `costs` is what that page says the part pays for it.
+export type Passive = { name: string, text: string, brief: string?, costs: string?, isOwn: boolean? }
 
 -- Starting values. Times are in seconds and speeds in studs per second.
 Passives.CLOAK_TIME = 2
@@ -43,36 +44,67 @@ Passives.list = {
 	{
 		name = "Cloak",
 		text = "invisible for 2 seconds after a part breaks off, at most once every 20 seconds",
+		brief = "Invisible for 2 s after losing a part",
 	},
-	{ name = "Brace", text = "20% less collision damage taken while charging forward" },
+	{
+		name = "Brace",
+		text = "20% less collision damage taken while charging forward",
+		brief = "20% less crash damage while charging",
+	},
 	{
 		name = "Overpressure",
 		text = "the first shot after 5 seconds without firing deals 15% more damage",
+		brief = "First shot after 5 s deals 15% more",
 	},
 	{ name = "Grip", text = "no speed loss on steep heaps" },
 	{ name = "Anchor", text = "pushed around 30% less" },
 	{
 		name = "Second wind",
 		text = "a broken shield comes back at 25% strength after 10 seconds, even under fire, once per match",
+		brief = "A broken shield comes back once, at 25%",
 	},
-	{ name = "Spring", text = "the jump key makes the mech jump about 24 studs, even without thrusters" },
-	{ name = "Dig in", text = "10% less damage taken after standing still for 2 seconds" },
+	{
+		name = "Spring",
+		text = "the jump key makes the mech jump about 24 studs, even without thrusters",
+		brief = "Jumps 24 studs high, even without thrusters",
+	},
+	{
+		name = "Dig in",
+		text = "10% less damage taken after standing still for 2 seconds",
+		brief = "10% less damage while standing still",
+	},
 	{ name = "Crush", text = "the mech's collisions deal 10% more damage" },
 	{ name = "Balance", text = "the mech turns 10% faster" },
 	{ name = "Crumple zone", text = "10% less collision damage taken" },
-	{ name = "Ramjet", text = "collisions deal 10% more damage while thrusters push the mech past its own speed" },
-	{ name = "Spin-up", text = "fires up to 25% faster after 2 seconds on the trigger" },
-	{ name = "Shred", text = "a part it hits takes 10% more damage from everything for 3 seconds" },
+	{
+		name = "Ramjet",
+		text = "collisions deal 10% more damage while thrusters push the mech past its own speed",
+		brief = "10% more ramming damage while boosting",
+	},
+	{
+		name = "Spin-up",
+		text = "fires up to 25% faster after 2 seconds on the trigger",
+		brief = "Fires up to 25% faster while you hold",
+	},
+	{
+		name = "Shred",
+		text = "a part it hits takes 10% more damage from everything for 3 seconds",
+		brief = "Parts it hits take 10% more damage",
+	},
 	{ name = "Overclock", text = "all weapons reload 5% faster" },
 	{ name = "Follow-through", text = "all punches deal 10% more damage" },
 	{
 		name = "Direct hit",
 		text = "deals 40% more damage to the mech it lands on, but reloads 40% slower and its burst is a third as wide",
+		brief = "40% more damage to the mech it hits",
+		costs = "Reloads 40% slower, its burst is smaller",
 		isOwn = true,
 	},
 	{
 		name = "Splinters",
 		text = "a hit throws splinters into 3 more parts nearby for 8% of its damage each, but the hit itself is 10% weaker",
+		brief = "Splinters hit 3 more parts nearby",
+		costs = "The hit itself is 10% weaker",
 		isOwn = true,
 	},
 } :: { Passive }

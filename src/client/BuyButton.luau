@@ -28,7 +28,7 @@ local GREY_LIP = Color3.fromHex(ScreenColors.list.steel)
 local SHORT = Color3.fromHex(ScreenColors.list.short)
 local FONT = Font.new(Font.fromEnum(Enum.Font.Oswald).Family, Enum.FontWeight.SemiBold)
 -- How thick the lower edge is, which is also how far the button drops, and how round its corners are, in pixels.
-local LIP, CORNER = 3, 2
+local LIP, CORNER = 5, 4
 -- How much it grows under the pointer, and how long that takes in seconds.
 local GROW, GROW_TIME = 1.03, 0.09
 -- From this height, the price gets a line of its own under the words.
@@ -42,21 +42,14 @@ function BuyButton.corner(item: GuiObject, radius: number)
 	corner.Parent = item
 end
 
--- White letters with a thick dark edge, for words over a picture. Without `edge` they are dark letters for the green.
-function BuyButton.letters(parent: Instance, size: number, edge: Color3?): TextLabel
+-- White letters with a black stroke, for the green and for words over a picture.
+function BuyButton.letters(parent: Instance, size: number): TextLabel
 	local label = Ui.label(parent, "", size, FONT)
-	label.TextColor3 = if edge then WHITE else SELL_INK
+	label.TextColor3 = WHITE
 	label.TextXAlignment = Enum.TextXAlignment.Center
 	label.TextYAlignment = Enum.TextYAlignment.Center
 	label.TextWrapped = false
 	label.RichText = true
-	if edge then
-		local stroke = Instance.new("UIStroke")
-		stroke.Color = edge
-		stroke.Thickness = 2
-		stroke.LineJoinMode = Enum.LineJoinMode.Round
-		stroke.Parent = label
-	end
 	return label
 end
 
@@ -64,7 +57,7 @@ end
 function BuyButton.price(price: string, currency: BuyText.Currency, size: number): string
 	return if currency == "Robux"
 		then `{BuyText.ROBUX} {price}`
-		else `{price} <font size="{math.round(size * 0.6)}">SCRAP</font>`
+		else `{price} <font size="{math.round(size * 0.75)}">SCRAP</font>`
 end
 
 -- Where the plate belongs on its button, and how far to the right it starts when it slides in.
@@ -102,6 +95,7 @@ local function make(button: TextButton): Plate
 	grow.Parent = frame
 	-- The lower edge stays, and the face drops onto it.
 	local lip = layer(frame, "Edge", 0)
+	Ui.stroke(lip, Color3.fromHex(ScreenColors.list.stroke), 3)
 	local face = layer(frame, "Face", LIP)
 	-- The white plate that wipes over the green while the player is on the button.
 	local white = layer(face, "White", 0)
@@ -126,8 +120,8 @@ local function make(button: TextButton): Plate
 		price.Size = UDim2.new(1, -16, if isTall then 0 else 1, if isTall then big else 0)
 		price.Position = if isTall then UDim2.new(0, 8, 0.5, (small - big) // 2 - 1) else UDim2.fromOffset(8, 0)
 		price.TextSize = if isTall then big else button.TextSize
-		words.TextColor3 = if current == "Short" then WHITE else SELL_INK
-		price.TextColor3 = if current == "Short" then SHORT else SELL_INK
+		words.TextColor3 = WHITE
+		price.TextColor3 = if current == "Short" then SHORT else WHITE
 		if not offer then
 			price.Text = UiText.escape(button.Text)
 			return

@@ -2,7 +2,7 @@
 
 First written Dec 15, 2026. This file is the working copy: change it in a PR.
 
-**All questions under [Decisions needed](#decisions-needed) are settled.** Numbers called proposals or starting guesses can still change in playtests. Parts, the Robux deals of the Black Market and the reroll upgrade have no Robux price yet.
+**All questions under [Decisions needed](#decisions-needed) are settled.** Numbers called proposals or starting guesses can still change in playtests. The Robux deals of the Black Market and the reroll upgrade have no Robux price yet.
 
 Players build a giant mech from parts they earn, paint it part by part, and fight other squads of one to three in a free-for-all arena on Roblox. The riskiest piece is making free-form mechs move well, so the build plan tests movement first.
 
@@ -402,6 +402,19 @@ During a fight, two pills above the plate show the player's squad's score and th
 - **The top strip beside Roblox's own buttons is used:** a window's name, its tabs, the Scrap and the X lie there, and the next match and the level in the hangar.
 - **Prompts such as "E CLIMB IN"** are a dark plate with a white key, in place of Roblox's black one.
 
+**Black strokes, and sun rays behind everything for sale.** Justin asked on 2026-12-31 for black strokes on texts, buttons, cards and icons, and for a shop that makes people want to buy. On 2027-01-01 Justin picked "Sun rays and colored cards" from two looks, over plain dark cards. [What it looks like](screens/README.md#the-shop-with-sun-rays) is in docs/screens. It is built from the shops of [RIVALS](https://www.eurogamer.pt/roblox-codigos-rivals), [Steal a Brainrot](https://techwiser.com/how-to-get-nuclearo-dinossauro-in-steal-a-brainrot-roblox/), [Pet Simulator 99](https://progameguides.com/roblox/all-pet-simulator-99-gamepasses-are-they-worth-it-roblox/), [Toilet Tower Defense](https://progameguides.com/roblox/how-to-get-more-units-in-toilet-tower-defense-roblox/) and [Brawl Stars](https://interfaceingame.com/screenshots/brawl-stars-shop/). Where an older line or picture here shows another look, this wins. The details are Claude's choices:
+
+- **Strokes** are 2 to 4 pixels thick, by the size of the letters. Only light letters have one. Dark letters on white or on a grade's color go without.
+- **A card in the shop** has its grade's color with sun rays behind the item, and a plate in a darker shade of it below. The price stands on the card itself, on a green plate. One that is too high stays dark with a red price and a lock.
+- **Featured leads with the most valuable deal the player can pay.** Before, the biggest discount won, which was often a Junk part.
+- **The world behind the shop is blurred,** so the items stand out.
+- **A part says what it does in three lines of at most nine words:** what it does, its strength in green with a plus and its weakness in red with a minus. Justin found the descriptions "way too long" on 2026-12-31. Everything else is behind MORE INFO on its page. `tests/shopWords.luau` counts the words.
+
+**Two offers show in the hangar, never both at once.** Justin sent [a video](https://www.tiktok.com/@luxite7/video/7724511912565755167) on 2026-12-31 that says to put offers where players already look, and right after something happened. It gives no numbers, so the times are Claude's guesses to test.
+
+- **The starter pack** shows as a small gold card once a player has finished two fights and doesn't have it. Its X hides it until they join again. Pressing it opens the pack's page and buys nothing. It stands below the buttons at the left, or at the right on a phone, where the left thumb steers. An upright phone has no room for it. It waits while a saved part, a new level, an invite or an open menu shows, and while the player is in a mech.
+- **A saved part** they can now pay shows READY and a green plate with its price in place of the bar. Pressing it opens the part's page, where BUY is.
+
 **The button you are on flips its colors.** Justin liked that in Metaphor: ReFantazio, and picked it with the colors. A white plate wipes over the button with a slanted edge in 0.13 seconds and its words turn dark. The same happens for a mouse, for the button a controller has selected, and while a finger presses. At the left edge of the hangar the icon and the name also move 6 pixels to the right. A card only flips the plate with its name, so its picture stays. For players who asked their device for less motion it switches at once. The times and distances are Claude's choices.
 
 **A picture that is still loading says so.** Justin saw crates that were black and part cards that were empty for a while, because Roblox downloads a model the first time something shows it. So until then the card keeps its own colors with the word LOADING where the model will be, in the quiet grey of small text. The six crates are fetched a few seconds after joining, never during a fight, and Your Parts and the builder fetch the cards in view before those further down. The word, its look and the times are Claude's choices.
@@ -411,8 +424,8 @@ The older design is the [shop in Robocraft's look](https://claude.ai/artifact/WS
 | Piece | Look |
 | --- | --- |
 | Windows | Dark grey panels, 88% solid, with thin lighter lines and almost square corners. The name is white, over a thin grey line |
-| Buying | A thick, glossy green plate with the price as its biggest text. It grows under the pointer and drops onto its edge when pressed. Its words are dark, because white on this green is hard to read. Without enough Scrap it is grey with a red price. The Shop button in the hangar and the tags of a deal, such as "-30%", are the same green, and nothing else is |
-| Offers, such as crates for Robux | The whole card is the button: a big picture of what you get, a name, and the price on a green foot. A green star says what a bundle really saves, and the one that saves most says BEST. Justin approved [both](screens/shop-robocraft/buy-buttons.jpg) on 2026-12-21. Since 2026-12-24 the card is a straight one like all the others, without the slant and the sun rays, because the new design has neither (Claude's reading) |
+| Buying | A thick, glossy green plate with the price as its biggest text. It grows under the pointer and drops onto its edge when pressed. Its words are white with a black stroke since 2027-01-01. Without enough Scrap it is grey with a red price. The Shop button in the hangar and the tags of a deal, such as "-30%", are the same green, and nothing else is |
+| Offers, such as crates for Robux | The whole card is the button: a big picture of what you get, a name, and the price on a green foot. A green star says what a bundle really saves, and the one that saves most says BEST. Justin approved [both](screens/shop-robocraft/buy-buttons.jpg) on 2026-12-21. Since 2026-12-24 the card is a straight one like all the others. The sun rays came back on 2027-01-01 with the look Justin picked |
 | The main action that costs nothing | White with dark text, such as Save, Fuse, Claim and Collect |
 | Leaving, danger and what you can't afford | Red. A price you can't pay also gets a lock, and a check in the builder a ✓ or a ✕, for who can't tell the colors apart (Claude's choice) |
 | Picked tabs, chips and rows | White with dark text, or a thick white edge around a card or a row |
@@ -1595,10 +1608,10 @@ Claude's choices: the button's place, the amounts the panel can give at once (10
 | Daily contracts | A crate for each of three small jobs a day. See [Daily contracts](#daily-contracts) | Nothing |
 | Match rewards | Scrap and crates for the 1st, 2nd, 4th, 6th, 8th and 10th match of a day. See [Match rewards](#match-rewards) | Nothing |
 | Free crates | Mostly parts up to grade 6. Grade 7 and up is very rare. See [Crates](#crates) | Earned by playing. All but the Doomsday Crate can also be bought with Scrap. The Doomsday Crate is sold for Robux instead |
-| Store | A specific part of your choice. See [Store](#store) | Scrap for grades 1 to 6, Robux for grades 7 to 10 |
+| Store | A specific part of your choice. See [Store](#store) | Scrap for grades 1 to 4, Robux for grades 5 to 10 |
 | Paid crates | Random parts of grade 8 to 12, including paid-only ones | Robux |
 
-- **One earned currency:** Scrap. It comes from match rewards and from selling spare parts, and it buys specific parts of grade 1 to 6 in the store, and every free crate except the Doomsday Crate.
+- **One earned currency:** Scrap. It comes from match rewards and from selling spare parts, and it buys specific parts of grade 1 to 4 in the store, and every free crate except the Doomsday Crate.
 - **Achievements** count what a player does in matches where they dealt damage, never in practice arenas. Each gives one fixed reward, once. Starting values:
 
 | Achievement | Feat | Reward |
@@ -2032,7 +2045,7 @@ Justin asked for more designs on 2026-12-22 and chose several for each rarity ov
   References: the Jet Fuel Homebrew and Cluster Charges overclocks in [Deep Rock Galactic](https://deeprockgalactic.wiki.gg/wiki/Template:Overclock_table_gunner), and the [Direct Hit](https://wiki.teamfortress.com/wiki/Direct_Hit) in Team Fortress 2.
 - **From grade 7 up, each design belongs to a [named set](references/effects/sets.md)** and has its effect. The designs of one part are in different sets, so a set has at most one of each type. With three designs of everything, a set has about 20 types, enough for a whole mech in one effect. The part's text names its set, and the builder's search finds parts by it.
 - **Crates:** the chance of each grade doesn't change, and neither does the chance of a type, such as a cannon. The designs of a type share its chance evenly. The odds page lists each design with its own chance.
-- **Other ways to get one:** the shop sells each design, with its own card, for the same Scrap. The player picks the design when fusing, and parts of any design can go in. The Black Market can offer any design, but never two of one part on one day. Achievements and the season pass give the first design. In grades 7 to 10 each design needs a Robux product of its own, and says COMING SOON until it has one.
+- **Other ways to get one:** the shop sells each design, with its own card, for the same price. The player picks the design when fusing, and parts of any design can go in. The Black Market can offer any design, but never two of one part on one day. Achievements and the season pass give the first design. In grades 5 to 10 each design needs a Robux product of its own, and says COMING SOON until it has one.
 - **Bots use the designs too,** with one design for each type on a mech, so its legs match.
 - **What players own stays:** it is the first design. A saved mech keeps the exact designs it was built with.
 - **A type with other joints or another place on the mech is a type of its own,** not a design, like the two shapes of spider legs. Designs share the size and the joints, so one fits where the other was.
@@ -2131,11 +2144,11 @@ These are our own starting numbers, to adjust after the load test. Roblox gives 
 
 ### Crates
 
-**The goal is to earn money.** Grades 10 to 12 (Extinction, God and Calamity) are the Robux grades. Players buy crates to get them, and the best free crate has only a tiny chance of one. The odds and guarantees are settled as starting values (decision 9). Crates and small items have their Robux prices. Parts, the Robux deals of the Black Market and the reroll upgrade don't yet.
+**The goal is to earn money.** Grades 10 to 12 (Extinction, God and Calamity) are the Robux grades. Players buy crates to get them, and the best free crate has only a tiny chance of one. The odds and guarantees are settled as starting values (decision 9). Crates, parts and small items have their Robux prices. The Robux deals of the Black Market and the reroll upgrade don't yet.
 
 Robocraft moved its progression to loot crates in 2016 and [removed them all in 2018](https://www.moddb.com/news/no-more-crates-community-feedback), because players disliked random progression and the pay-to-win feeling. Three things guard against that here:
 
-- Grades 1 to 9 never need luck or money. Scrap buys grades 1 to 6, and fusing reaches grades 7 to 9.
+- Grades 1 to 9 never need luck or money. Scrap buys grades 1 to 4, free crates and the Scrap crates give grades 5 and 6, and fusing reaches grades 7 to 9.
 - Power brackets match mechs by total Power, so a mech full of Robux parts fights mechs that are just as strong.
 - Higher grades cost more Power to match their strength, so they are cooler and more compact, not free wins.
 
@@ -2337,7 +2350,7 @@ Justin asked on 2026-12-21 for crates that feel cheap to buy but add up, and lef
 - **BUY and SELL always stay in sight** on the page of a part, and BUY on the page of a mech look. Where a phone or a TV has too little room, the text above them scrolls ([TV, phone on its side, upright phone](screens/shop-robocraft/page-buttons.jpg)). A buy button that stayed at the bottom of a phone's screen [sold 25% more in one test](https://conversion-rate-experts.com/sticky-cta-win-report/). A crate's page is the exception: it shows all its odds before it sells (Claude's choices).
 - **Deals:** a Black Market card has a yellow tag with the discount and the old price struck through. A bought one says SOLD.
 - **Crates:** a crate's card shows the grade it gives most often, marked "Usually", and how many the player has to open. Justin chose this on 2026-12-21: the best grade made the Doomsday, Contraband and Kingpin Crates all look Calamity. A card says what the crate costs, with both prices when it sells for Scrap and for Robux, as in the [approved picture](screens/shop-robocraft/crates.jpg). Its page has the crate in 3D, the kind of part to ask for, the buttons to open it, the chance of each grade as bars, then the exact chance of every part, and the button to buy it after all of those. The Kingpin Crate's page also has the chase: the marked part with a button to choose it, a bar for the counter and the climb rule in numbers. The button opens every part that can be marked as cards, by kind.
-- **Parts of grade 7 and up:** the Parts tab lists them like the others. Grades 7 to 10 show their price in Robux, or COMING SOON without a product. Grades 11 and 12 say ONLY FROM CRATES. Each part has a product of its own, so a purchase always says which part it was for.
+- **Parts of grade 5 and up:** the Parts tab lists them like the others. Grades 5 to 10 show their price in Robux, or COMING SOON without a product. Grades 11 and 12 say ONLY FROM CRATES. Each part has a product of its own, so a purchase always says which part it was for.
 - **Placeholders:** the five Robux deals of the Black Market are locked cards that say COMING SOON until their products exist, and so are the two Robux crates. After that a crate's page sells it in up to three sizes, below all the odds, at the price Roblox reports. The Robux crates don't show for players where paid random items are restricted. A part or crate without a model yet shows as a plain block.
 - **Comparing:** under the bars, the page compares the part with the same kind of part on the mech in the player's dock, such as railgun with railgun, under "Better" and "Worse", as in the [approved picture](screens/shop-robocraft/part-page.jpg). Guns compare by damage a second, more Power and more weight count as worse, and a mech without that kind of part shows nothing (Claude's choices).
 
@@ -2346,7 +2359,7 @@ Justin asked on 2026-12-21 for crates that feel cheap to buy but add up, and lef
 - The player's Scrap shows at the top of every tab.
 - The window has to work on a phone.
 
-**Scrap buys grades 1 to 6. Grades 7 to 10 cost Robux.** A player who wants one specific part of grade 7 to 10 pays Robux for it. For grades 8 to 10 the price follows the crate odds, so a part with a 16% chance costs about 6 crates.
+**Scrap buys grades 1 to 4. Grades 5 to 10 cost Robux.** Justin chose this on 2027-01-01, to push harder on good parts. Before that, Scrap bought grades 5 and 6 too. A player who wants one specific part of grade 5 to 10 pays Robux for it. Everyone else still gets grades 5 and 6 from crates, which they earn or buy with Scrap, and by fusing. That takes longer: one chosen Siege gun took about 15 good fights with Scrap, and takes about 25 to 50 days from free crates at 10 fights a day, without fusing. That the Warden Crate still sells for Scrap is Claude's reading, because Justin's choice was about chosen parts.
 
 **A part that would cost more than 799 Robux is never sold on its own.** Justin said so on 2026-12-19, about a Calamity part at about 3,000 Robux: "If thats the case than it should only be available from crates". How Claude applies it, at 59 Robux for a Kingpin Crate and 449 for ten:
 
@@ -2360,19 +2373,29 @@ Justin asked on 2026-12-21 for crates that feel cheap to buy but add up, and lef
 | 2 Salvage | 640 | Under 1 |
 | 3 Street | 1,600 | 1 |
 | 4 Riot | 4,000 | 2 to 3 |
-| 5 Military | 9,600 | 6 |
-| 6 Siege | 24,000 | 15 |
+
+| Grade | Price in Robux | Ram plates, thrusters, hover stabilizers | A spare one sells for, in Scrap |
+| --- | --- | --- | --- |
+| 5 Military | 49 | 25 | 2,400 |
+| 6 Siege | 99 | 49 | 6,000 |
+| 7 Warlord | 149 | 75 | Nothing |
+| 8 Colossus | 199 | 99 | Nothing |
+| 9 Meltdown | 299 | 149 | Nothing |
+| 10 Extinction | 449 | 225 | Nothing |
+
+- **The Robux prices are Claude's,** because Justin left prices to Claude's research. Tower Defense Simulator sells one tower for [300 to 849 Robux](https://tds.fandom.com/wiki/Developer_Products), and its strongest for up to 2,999. RIVALS sells a bundle with one gun for [649](https://bloxodes.com/wiki/rivals/weapons), and every gun there can be earned too. A mech needs several parts, so one part costs less than one tower: six Siege parts come to 594.
+- **Each design has a product of its own,** 277 for these grades, created on 2027-01-01. A new design of these grades needs one too, or it says COMING SOON.
 
 - Ram plates, thrusters and hover stabilizers cost half, because every crate comes with three of them. At the full price a crate could give back too much of its price in spare parts (Claude's choice).
-- A spare part sells for a quarter of its price. Parts that a saved build needs can't be sold, and parts of grade 7 and up have no Scrap price, so they can't be sold either.
+- A spare part sells for a quarter of its price. Parts that a saved build needs can't be sold, and parts of grade 7 and up have never had a Scrap price, so they can't be sold either.
 - These are starting values. Justin asked on 2026-12-18 to scale them up with the bigger fight payouts.
 
 **The Black Market** is a shop tab with 10 discounted parts that change every day:
 
 | Slots | Grades | Price |
 | --- | --- | --- |
-| 5 | 1 to 6 | Scrap |
-| 5 | 7 to 10 | Robux |
+| 5 | 1 to 4 | Scrap |
+| 5 | 5 to 10 | Robux |
 
 - The stock is the same for every player and changes at 00:00 UTC. The tab shows a countdown.
 - Each part shows its normal price and today's price. The discount is always real, so a price is never raised first to make a sale look bigger. The suggested discount is 20% to 40% for grades 1 to 9. **Grade 10 is never more than 30% off.**
@@ -2385,8 +2408,8 @@ Justin asked on 2026-12-21 for crates that feel cheap to buy but add up, and lef
 
 A player can pick one part to work toward. People work faster for a reward the closer they see it is ([Kivetz, Urminsky and Zheng on the goal gradient](https://business.columbia.edu/faculty/research/goal-gradient-hypothesis-resurrected-purchase-acceleration-illusionary-goal)). All of this is Claude's choice.
 
-- **Only parts Scrap buys in the store,** grades 1 to 6, so the way there is always playing. A part they already own can be picked, to get another copy.
-- **It shows the Scrap still missing and about how many good fights that is,** such as "3,600 Scrap to go, about 3 good fights", then "Ready to buy". A good fight is the decent one in [the pay table](#builder-and-validity-rules), 1,600 Scrap, and at least 1 is said. The bar is their Scrap out of the price.
+- **Only parts Scrap buys in the store,** grades 1 to 4, so the way there is always playing. A goal of grade 5 or 6 from before 2027-01-01 no longer shows. A part they already own can be picked, to get another copy.
+- **It shows the Scrap still missing and about how many good fights that is,** such as "3,600 Scrap to go, about 3 good fights", then READY with the price on a green plate. A good fight is the decent one in [the pay table](#builder-and-validity-rules), 1,600 Scrap, and at least 1 is said. The bar is their Scrap out of the price.
 - **It ends by itself** once they get another copy, bought or found. Selling or fusing a copy first doesn't stop that.
 - **It never pushes.** No timer and no "almost there", and without a goal nothing shows.
 - **In the hangar** a card under the Scrap shows the part, the Scrap out of its price and what is still missing. Pressing it opens the part in the shop. A phone hides it while the weapons are out.
@@ -2954,7 +2977,7 @@ Justin settled every row on 2026-12-18. To change one, tell your agent and updat
 | 6 | Does copying a build give its parts? | No. Copied builds use owned parts, with missing ones shown as ghosts to unlock. | Giving parts would skip levels, the store and paid parts, and make the archive a free way around progression. | Decided 2026-12-18: no, unowned parts are ghosts |
 | 7 | What ranks the leaderboard? | Each player's own match score, on one board for all levels, reset weekly. | A weekly reset gives new players a chance at the top, and match score already rewards fighting rather than hiding. | Decided 2026-12-18: weekly match score on one board for everyone, with rewards for the top players |
 | 8 | How do part grades work? | 12 grades from Junk to Calamity, with one grade per part and every kind of part in all 12 at launch. Ten parts fuse into one of the next grade. Higher grades are stronger and worth a little more Power. | Every part gets its own look, and Power keeps stronger parts honest. | Decided 2026-12-18: 12 grades, one grade per part |
-| 9 | How do crates work? | Grades 10 to 12 are sold through two Robux crates. The best free crate has a 0.6% total chance of one, and grade 7 and up is very rare in every free crate. Scrap never buys a chosen part of grade 7 or higher, or a Doomsday Crate. There is no limit on buying crates. Odds and guarantees are starting values. Since 2026-12-23 the Kingpin Crate's Calamity chance climbs from crate 281, players mark the Calamity part they chase, and ten Warden Crates at once hold a Siege part or better, all approved by Justin. | Justin wants the game to make money from the top grades. Brackets, and free ways to reach grade 9, keep it from feeling like Robocraft's crates did. | Decided 2026-12-18: as recommended, plus a permanent Robux upgrade that rerolls up to 3 crates a day |
+| 9 | How do crates work? | Grades 10 to 12 are sold through two Robux crates. The best free crate has a 0.6% total chance of one, and grade 7 and up is very rare in every free crate. Scrap never buys a chosen part of grade 5 or higher, or a Doomsday Crate. There is no limit on buying crates. Odds and guarantees are starting values. Since 2026-12-23 the Kingpin Crate's Calamity chance climbs from crate 281, players mark the Calamity part they chase, and ten Warden Crates at once hold a Siege part or better, all approved by Justin. | Justin wants the game to make money from the top grades. Brackets, and free ways to reach grade 9, keep it from feeling like Robocraft's crates did. | Decided 2026-12-18: as recommended, plus a permanent Robux upgrade that rerolls up to 3 crates a day |
 | 10 | How do squads enter the arena? | The airlock platform sinks under the arena and lifts each squad up at a random place in the arena, evenly spaced from the others. | Nobody knows where the others are, and no airlock is a better start than another. | Decided 2026-12-18: random places all over the arena, evenly spaced, squads together |
 | 11 | Which way does a mech face? | Where the player aims, as Robocraft's legs do by default. The mech then walks sideways and backward without turning away. | A gun fixed to the body only reaches 45 degrees from straight ahead. Today the body turns to where it walks, so such a gun can't shoot at something the mech backs away from. The risk is that every mech can then strafe, which makes joints matter less. | Decided 2026-12-18: where the player aims. Since 2026-12-22 every gun aims all the way around, so only fists still depend on it |
 | 12 | How do parts of one type differ? | Each type comes in four styles with their own passive or stat trade-off, spread over its 12 parts. | Swapping a part becomes a real choice and not only a step up, as in Robocraft. It also keeps the 252 models that are already planned. | Decided 2026-12-18: every type has several different models that each offer something different. Four styles, and which part has which, are Claude's choice |

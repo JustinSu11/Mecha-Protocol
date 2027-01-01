@@ -99,7 +99,8 @@ for _, row in tableOf({ "Crate", "Price, in Scrap from decent fights" }) do
 	same(`The price of a {row[1]}`, crateOf[row[1]].price, if price then numberIn(price) else nil)
 end
 
--- Part prices. Ram plates, thrusters and hover stabilizers cost half.
+-- Part prices. Ram plates, thrusters and hover stabilizers cost half. The Robux prices are only on Roblox, so of those
+-- only what a spare part sells for is checked.
 local HALF: { [string]: boolean } = { RamPlate = true, Thruster = true, HoverStabilizer = true }
 for _, row in tableOf({ "Grade", "Price in Scrap" }) do
 	local grade, price = numberIn(row[1]), numberIn(row[2])
@@ -108,6 +109,17 @@ for _, row in tableOf({ "Grade", "Price in Scrap" }) do
 			local wanted = if HALF[Parts.jobs[id]] then price / 2 else price
 			same(`The price of a {id}`, PartPrices.buy(id), wanted)
 			same(`What a {id} sells for`, PartPrices.sell(id), wanted / 4)
+		end
+	end
+end
+
+for _, row in tableOf({ "Grade", "Price in Robux" }) do
+	local grade, back = numberIn(row[1]), if string.find(row[4], "%d") then numberIn(row[4]) else nil
+	for id, part in Parts.list do
+		if part.grade == grade then
+			local wanted = if back and HALF[Parts.jobs[id]] then back / 2 else back
+			same(`The Scrap price of a {id}`, PartPrices.buy(id), nil)
+			same(`What a {id} sells for`, PartPrices.sell(id), wanted)
 		end
 	end
 end

@@ -37,6 +37,7 @@ local function run(isPhone: boolean)
 		TextPx = TextPx,
 		UiText = require("../src/shared/UiText"),
 		HangarMenu = { open = nothing },
+		BuyButton = { letters = thing, price = tostring, corner = nothing },
 		HoverFlip = { watch = nothing },
 		LevelBadge = {
 			create = function()
@@ -73,6 +74,8 @@ local function run(isPhone: boolean)
 			end,
 			panel = thing,
 			view = thing,
+			art = thing,
+			paintArt = nothing,
 			list = thing,
 			hug = nothing,
 			stroke = thing,
@@ -132,11 +135,11 @@ local function run(isPhone: boolean)
 	-- The letters of docs/screens/ten: a PC's, and a phone's.
 	local small, levelLetters = if isPhone then 11 else 13, if isPhone then 11 else 15
 
-	-- A long name with a saving of five digits, or a full purse of eight.
+	-- A long name with a saving of four digits, and READY once the Scrap is there, however full the purse.
 	local goal = HangarHead.goal(thing())
-	for _, scrap in { 12400, 10000000 } do
-		goal.show("SiegeSpiderLeg3", scrap)
-		local name, count = find("TREBUCHET CRAWLER"), find("^%d[%d,/ ]*$")
+	for _, scrap in { 1240, 10000000 } do
+		goal.show("StreetSpiderLeg2", scrap)
+		local name, count = find("BILLBOARD CRAWLER"), find(if scrap > 1000000 then "^READY$" else "^%d[%d,/ ]*$")
 		local kept = -name.Size.X.Offset
 		assert(kept >= TextPx.number(count.Text, small), `The part's name runs into "{count.Text}"`)
 	end
