@@ -492,7 +492,7 @@ do
 			best = { id = "damage", value = 2140, note = "Most in the match" },
 			stats = { kills = 1, parts = 6, damage = 2140, survived = 192 },
 		},
-		bank = 3640,
+		bank = 7640,
 		xp = 3260,
 		news = "",
 		won = false,
@@ -519,9 +519,9 @@ do
 	assert(lost.scrap == 1240 and lost.xp == 300 and lost.news == "")
 	local goal = assert(lost.goal, "A goal shows its bar")
 	assert(goal.name == "Ballista" or goal.name ~= "", goal.name)
-	assert(goal.have == "3,640" and goal.price == "4,000", `{goal.have} / {goal.price}`)
+	assert(goal.have == "7,640" and goal.price == "8,000", `{goal.have} / {goal.price}`)
 	assert(goal.words == "360 Scrap to go, about 1 good fight", goal.words)
-	assert(math.abs(goal.from - 2400 / 4000) < 1e-6 and math.abs(goal.share - 3640 / 4000) < 1e-6)
+	assert(math.abs(goal.from - 6400 / 8000) < 1e-6 and math.abs(goal.share - 7640 / 8000) < 1e-6)
 
 	-- A win, with the longest hit as the best stat.
 	base.won, base.winner = true, "me + mate"

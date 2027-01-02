@@ -1,13 +1,13 @@
--- The one part a player works toward. A Junk-Grade cannon costs 320 Scrap and a Riot (grade 3) one 1,600, and a good
--- fight pays 1,600: the decent fight in the design's pay table.
+-- The one part a player works toward. A Junk-Grade cannon costs 640 Scrap, and a good fight pays
+-- 1,600: the decent fight in the design's pay table.
 local PartGoal = require("../src/shared/PartGoal")
 local Parts = require("../src/shared/Parts")
 
-local half = assert(PartGoal.progress(160, "JunkCannon"))
-assert(half.share == 0.5 and half.missing == 160, `Half way shows {half.share} and {half.missing}`)
+local half = assert(PartGoal.progress(320, "JunkCannon"))
+assert(half.share == 0.5 and half.missing == 320, `Half way shows {half.share} and {half.missing}`)
 local none = assert(PartGoal.progress(0, "JunkCannon"))
-assert(none.share == 0 and none.missing == 320)
-for _, scrap in { 320, 5000 } do
+assert(none.share == 0 and none.missing == 640)
+for _, scrap in { 640, 5000 } do
 	local full = assert(PartGoal.progress(scrap, "JunkCannon"))
 	assert(full.share == 1 and full.missing == 0, `With {scrap} Scrap: {full.share} and {full.missing}`)
 end
@@ -49,9 +49,9 @@ assert(PartGoal.pick(save, "JunkLeg") and PartGoal.pick(save, "") and save.goal 
 local offer = assert(PartGoal.button("JunkCannon", nil, 100), "A part Scrap buys has no goal button")
 assert(not offer.isMine and offer.words == "SAVE FOR THIS")
 assert(assert(PartGoal.button("JunkCannon", "JunkLeg", 100)).words == "SAVE FOR THIS", "Another part is the goal")
-local saving = assert(PartGoal.button("JunkCannon", "JunkCannon", 160))
-assert(saving.isMine and saving.share == 0.5 and saving.words == "160 Scrap to go, about 1 good fight")
-local ready = assert(PartGoal.button("JunkCannon", "JunkCannon", 320))
+local saving = assert(PartGoal.button("JunkCannon", "JunkCannon", 320))
+assert(saving.isMine and saving.share == 0.5 and saving.words == "320 Scrap to go, about 1 good fight")
+local ready = assert(PartGoal.button("JunkCannon", "JunkCannon", 640))
 assert(ready.isMine and ready.share == 1 and ready.words == "Ready to buy")
 for _, id in { "JunkCube", "ForbiddenCannon", "Banana" } do
 	assert(PartGoal.button(id, id, 100) == nil, `{id} has a goal button`)

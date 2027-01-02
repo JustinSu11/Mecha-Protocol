@@ -62,12 +62,12 @@ Justin asked on 2026-12-21 for crates that feel cheap to buy but add up, and lef
 - Fusing still reaches both, because it isn't a sale.
 - The Black Market doesn't sell them either, not even at a discount.
 
-| Grade | Price in Scrap | Decent fights |
-| --- | --- | --- |
-| 1 Junk | 320 | Under 1 |
-| 2 Salvage | 640 | Under 1 |
-| 3 Street | 1,600 | 1 |
-| 4 Riot | 4,000 | 2 to 3 |
+| Grade | Price in Scrap | Decent fights | A spare one sells for, in Scrap |
+| --- | --- | --- | --- |
+| 1 Junk | 640 | Under 1 | 80 |
+| 2 Salvage | 1,280 | Under 1 | 160 |
+| 3 Street | 3,200 | 2 | 400 |
+| 4 Riot | 8,000 | 5 | 1,000 |
 
 | Grade | Price in Robux | Ram plates, thrusters, hover stabilizers | A spare one sells for, in Scrap |
 | --- | --- | --- | --- |
@@ -82,8 +82,22 @@ Justin asked on 2026-12-21 for crates that feel cheap to buy but add up, and lef
 - **Each design has a product of its own,** 277 for these grades, created on 2027-01-01. A new design of these grades needs one too, or it says COMING SOON.
 
 - Ram plates, thrusters and hover stabilizers cost half, because every crate comes with three of them. At the full price a crate could give back too much of its price in spare parts (Claude's choice).
-- A spare part sells for a quarter of its price. Parts that a saved build needs can't be sold, nor can a player's last copy of a part, because a part they just bought is on no mech yet. SELL asks for a second press on the same button and no window opens (Claude's choices, after a test on 2027-01-01 sold a part right after it was bought). Parts of grade 7 and up have never had a Scrap price, so they can't be sold either.
-- These are starting values. Justin asked on 2026-12-18 to scale them up with the bigger fight payouts.
+- A spare part of grade 1 to 4 sells for an eighth of its price. It was a quarter until the prices doubled on 2027-01-02. What it pays stayed the same, because selling spares is already about a quarter of what a player earns (Claude's choice). Parts that a saved build needs can't be sold, nor can a player's last copy of a part, because a part they just bought is on no mech yet. SELL asks for a second press on the same button and no window opens (Claude's choices, after a test on 2027-01-01 sold a part right after it was bought). Parts of grade 7 and up have never had a Scrap price, so they can't be sold either.
+- These are starting values. Justin asked on 2026-12-18 to scale them up with the bigger fight payouts, and again on 2027-01-02, see below.
+
+<a id="how-fast-scrap-is-spent"></a>**How fast Scrap is spent.** Justin asked on 2027-01-02 to raise everything that costs Scrap: "I dont want players to feel like they have an abundance of scrap since I increased scrap earned without changing the scrap prices in the shop". So every part and crate costs twice what it did. Twice is Claude's choice, from a simulation of 30 days with the game's own rewards:
+
+| 5 fights a day | Scrap a day | One Riot part | A mech's 6 Street parts, then 6 Riot parts | One Warden Crate |
+| --- | --- | --- | --- | --- |
+| 2026-12-18, when the prices were set | 8,600 | 0.5 days | 4 days | 2.2 days |
+| 2027-01-02, old prices | 13,200 to 14,700 | 0.3 days | 2.3 to 2.6 days | 1.4 to 1.5 days |
+| 2027-01-02, new prices | 13,200 to 14,700 | 0.6 days | 4.6 to 5.2 days | 2.6 to 2.9 days |
+
+- **Where the extra Scrap came from:** a fight pays about the same as before. The [match rewards](progression.md#match-rewards), the [time played](progression.md#time-played), friends on the server, and the spare parts out of many more free crates came on top. The lower number is Solo alone, the higher one is Teams with a friend.
+- **Less to spend it on:** body blocks became free, and grades 5 and 6 cost Robux now. That is why the new prices are a little above what the earnings alone ask for.
+- **Next to other games:** RIVALS gives about [6 keys a day from its daily tasks](https://timesaver.gg/blog/how-to-get-keys-in-roblox-rivals), and its standard weapons cost [10 to 75](https://progameguides.com/roblox/all-weapons-and-how-to-get-them-in-roblox-rivals/), so up to 12 days each. Tower Defense Simulator pays about [1,500 coins an hour](https://progameguides.com/roblox/how-to-grind-coins-fast-in-roblox-tower-defense-simulator), and a middle tower costs [2,500 to 4,000](https://sportskeeda.com/roblox-news/tower-defense-simulator-all-towers), so about 2 to 3 hours. A Riot part takes about 35 minutes of fights here, and a mech needs several.
+- **New rewards move the prices too.** `tests/scrapPace.luau` adds up a day of 5 fights and fails once a Warden Crate takes less than 2 days or more than 3.
+- No player has been measured yet. After a release, the `MatchScrap` event and Roblox's economy charts show what they really earn and hold.
 
 **The Black Market** is a shop tab with 10 discounted parts that change every day:
 

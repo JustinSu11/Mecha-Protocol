@@ -46,17 +46,17 @@ Each crate holds one main part, rolled from the table, and three smaller parts o
 
 | Crate | Price, in Scrap from decent fights |
 | --- | --- |
-| Rustbox | About 1 fight: 1,600 |
-| Lockbox | About 3 fights: 4,800 |
-| Warden Crate | About 12 fights: 19,200 |
+| Rustbox | About 2 fights: 3,200 |
+| Lockbox | About 6 fights: 9,600 |
+| Warden Crate | About 24 fights: 38,400 |
 | Doomsday Crate | Never sold for Scrap |
 
 - **Doomsday Crates can't be bought with Scrap at any price.** They come from hard achievements, a top 3 place on a weekly leaderboard, every 50th [level](progression.md#levels), and Robux. Justin asked on 2026-12-21 for the Doomsday, Contraband and Kingpin Crates to be bought with Robux. Like the paid crates, the Doomsday Crate doesn't show a Robux price to players where paid random items are restricted. Its Robux price is under [Crate prices in Robux](store.md#crate-prices-in-robux).
 - **Buying one keeps its page open.** The page goes to the top, says it was bought and has the button to open it. If it can't be bought, the reason shows right above the buy button (Claude's choice). The page never asks the player to buy another one.
-- **There is no limit on how many a player can buy. The price is the limit.** At 5 fights a day, one Warden Crate costs 2 to 3 days of Scrap and ten cost 3 to 4 weeks, so buying a lot of them takes a fortune that a player saved up.
+- **There is no limit on how many a player can buy. The price is the limit.** At 5 fights a day, one Warden Crate costs 2 to 3 days of Scrap and ten cost 3 to 4 weeks, so buying a lot of them takes a fortune that a player saved up. That counts everything a day gives, not only the fights. See [How fast Scrap is spent](store.md#how-fast-scrap-is-spent).
 - **Ten Warden Crates opened at once always hold a Siege part or better.** Justin approved it on 2026-12-23. If the first nine main parts are all below Siege and the tenth would be too, the tenth is a Siege part of the picked kind. The chances of Warlord and Colossus don't change. Fewer than ten promise nothing, and no other crate does this. The Warden Crate's page says so.
 - Selling everything from a crate always gives back much less Scrap than the crate cost.
-- The prices are starting values. A decent fight pays about 1,600 Scrap.
+- The prices are starting values, twice as high since 2027-01-02. A decent fight pays about 1,600 Scrap.
 - Scrap boosters cost Robux, so a crate bought with Scrap could count as a paid random item. To be safe, these crates show their exact odds before purchase, and restricted players can't buy them. Restricted players still get crates from match rewards.
 
 There is no Doomsday guarantee for free crates since 2026-12-21: it counted the random crates from fights, which are gone.

@@ -677,7 +677,7 @@ assert(not server.data.setPartGoal(player, "Banana") and player:GetAttribute("Pa
 assert(server.data.setPartGoal(player, "JunkCannon") and player:GetAttribute("PartGoal") == "JunkCannon")
 assert(server.data.setPartGoal(player, "") and player:GetAttribute("PartGoal") == nil and save.goal == nil)
 assert(server.data.setPartGoal(player, "JunkCannon"))
-save.scrap = 320
+save.scrap = 640
 assert(server.data.buyPart(player, "JunkCannon"))
 assert(player:GetAttribute("PartGoal") == nil and save.goal == nil, "Buying the part didn't end the goal")
 -- After selling a copy, the next one still ends it.

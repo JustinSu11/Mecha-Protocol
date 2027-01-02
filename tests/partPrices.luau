@@ -4,12 +4,14 @@ local Crates = require("../src/shared/Crates")
 local PartPrices = require("../src/shared/PartPrices")
 local Parts = require("../src/shared/Parts")
 
-assert(PartPrices.buy("JunkCannon") == 320 and PartPrices.buy("RiotCannon") == 4000)
+assert(PartPrices.buy("JunkCannon") == 640 and PartPrices.buy("RiotCannon") == 8000)
 -- The three types that every crate adds cost half.
 for _, job in { "RamPlate", "Thruster", "HoverStabilizer" } do
-	assert(PartPrices.buy(`Junk{job}`) == 160 and PartPrices.sell(`Junk{job}`) == 40, job)
+	assert(PartPrices.buy(`Junk{job}`) == 320 and PartPrices.sell(`Junk{job}`) == 40, job)
 end
-assert(PartPrices.buy("JunkShield") == 320)
+assert(PartPrices.buy("JunkShield") == 640)
+-- The prices doubled on 2027-01-02, and what a spare one pays stayed.
+assert(PartPrices.sell("JunkCannon") == 80 and PartPrices.sell("RiotCannon") == 1000)
 -- Military and Siege parts cost Robux since 2027-01-01, and a spare one still sells for Scrap.
 assert(PartPrices.buy("MilitaryLeg") == nil and PartPrices.sell("MilitaryLeg") == 2400)
 assert(PartPrices.buy("SiegeLeg") == nil and PartPrices.sell("SiegeLeg") == 6000)

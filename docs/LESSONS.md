@@ -808,3 +808,12 @@ A lesson has a heading with the next free number and these lines:
 - **From:** Justin, 2027-01-02
 - **Check:** `tests/shopPrices.luau`
 - **Repeats:** 0
+
+### L92. Earnings and prices move together
+
+- **Meant:** Players got more and more Scrap from new rewards while every Scrap price stayed, so they would feel rich and have nothing to save for.
+- **Sure:** yes
+- **Do:** When something new gives Scrap or crates, work out a day's Scrap again, and change the prices in the same update if it moved. Count everything a day gives, not only the fights.
+- **From:** Justin, 2027-01-02
+- **Check:** `tests/scrapPace.luau`
+- **Repeats:** 0
