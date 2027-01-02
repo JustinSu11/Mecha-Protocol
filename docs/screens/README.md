@@ -379,6 +379,7 @@ Justin picked this look on 2027-01-01. The pictures are drawn from the game's ow
 | Parts: a grade's color, sun rays and the price on each card | [pc](sunrays/parts.jpg) | [phone](sunrays/parts-phone.jpg) |
 | Crates | [pc](sunrays/crates.jpg) | [phone](sunrays/crates-phone.jpg) |
 | A part's page: three short lines, the rest behind MORE INFO | [pc](sunrays/partpage.jpg) | [phone](sunrays/partpage-phone.jpg) |
+| Every kind of buy button beside each other: one line, white digits, a nut or the Robux icon in front (2027-01-02) | [PC on top, phone below](sunrays/buy-buttons.jpg) | |
 | The starter pack | [pc](sunrays/starter.jpg) | [phone](sunrays/starter-phone.jpg) |
 | The hangar after two fights | [pc](sunrays/offer.jpg) | [phone](sunrays/offer-phone.jpg) |
 | The hangar with enough Scrap for the saved part | [pc](sunrays/goalready.jpg) | [phone](sunrays/goalready-phone.jpg) |

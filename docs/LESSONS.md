@@ -799,3 +799,12 @@ A lesson has a heading with the next free number and these lines:
 - **From:** Justin, 2026-12-31
 - **Check:** `tests/shopWords.luau`
 - **Repeats:** 0
+
+### L91. The same thing looks the same everywhere
+
+- **Meant:** Buy buttons and effects that do one job have to match on every screen. The shop wrote a price in three ways, and the sparks of one crate had two colors and two sizes.
+- **Sure:** my reading
+- **Do:** Draw a thing that shows up in several places with one piece of shared code. Before showing it, put all its places side by side, on PC and phone, and compare color, size, shape and wording.
+- **From:** Justin, 2027-01-02
+- **Check:** `tests/shopPrices.luau`
+- **Repeats:** 0

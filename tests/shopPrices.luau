@@ -381,11 +381,18 @@ assert(sent == 1, "Featured's button bought nothing")
 
 -- A buy button as the season's "+1 LEVEL" has it on a small phone: 83 by 44, with text of 18.
 local texts: { any } = {}
+local hasNut = true
 local Buy = luau.load(fs.readFile("src/client/BuyButton.luau"), {
 	environment = {
 		game = {
 			GetService = function(_, name: string)
-				return if name == "ReplicatedStorage" then services.ReplicatedStorage else {}
+				return if name == "ReplicatedStorage"
+					then services.ReplicatedStorage
+					else {
+						Create = function()
+							return { Play = nothing }
+						end,
+					}
 			end,
 		},
 		script = { Parent = named() },
@@ -401,6 +408,11 @@ local Buy = luau.load(fs.readFile("src/client/BuyButton.luau"), {
 				},
 				HoverFlip = anything(),
 				OfferMotion = anything(),
+				UiImages = {
+					icon = function()
+						return hasNut and "nut" or nil
+					end,
+				},
 				TvScale = {
 					size = function(button)
 						return button.AbsoluteSize
@@ -410,6 +422,7 @@ local Buy = luau.load(fs.readFile("src/client/BuyButton.luau"), {
 			return own[name] or (require :: any)(`../src/shared/{name}`)
 		end,
 		Instance = { new = thing },
+		TweenInfo = { new = thing },
 		UDim2 = {
 			new = thing,
 			fromOffset = thing,
@@ -430,7 +443,8 @@ local Buy = luau.load(fs.readFile("src/client/BuyButton.luau"), {
 		}),
 	},
 })()
-local function wear(text: string, width: number): (any, any)
+-- The words over the price, the words beside it and the price.
+local function wear(text: string, width: number, mode: string?): (any, any, any)
 	texts = {}
 	local button = thing()
 	button.Text, button.TextSize = text, 18
@@ -442,15 +456,32 @@ local function wear(text: string, width: number): (any, any)
 	for _, name in { "MouseButton1Down", "MouseButton1Up", "MouseLeave" } do
 		button[name] = button.GetAttributeChangedSignal()
 	end
-	Buy.wear(button, "Can")
-	return texts[1], texts[2]
+	Buy.wear(button, mode or "Can")
+	return texts[1], texts[2], texts[3]
 end
 -- Letters of 12 give digits a kid can read, and the price stays the biggest thing.
-local words, price = wear(`+1 LEVEL {BuyText.ROBUX} 99`, 83)
-assert(words.Visible and words.Text == "+1 LEVEL", "The words don't get a line of their own on a narrow button")
-assert(words.TextSize >= TextPx.size(12, false), `The words are only {words.TextSize}`)
-assert(price.TextSize > words.TextSize, "The price isn't the biggest thing on the button")
+local over, beside, price = wear(`+1 LEVEL {BuyText.ROBUX} 99`, 83)
+assert(over.Visible and over.Text == "+1 LEVEL", "The words don't get a line of their own on a narrow button")
+assert(not beside.Visible, "The words stand on the button twice")
+assert(over.TextSize >= TextPx.size(12, false), `The words are only {over.TextSize}`)
+assert(price.TextSize > over.TextSize, "The price isn't the biggest thing on the button")
 -- Where both fit beside each other, they stay on one line, with words as big.
-local wide, both = wear(`BUY FOR {BuyText.ROBUX} 99`, 320)
-assert(not wide.Visible and string.find(both.Text, `size="{TextPx.size(12, false)}"`, 1, true), both.Text)
+over, beside, price = wear(`BUY FOR {BuyText.ROBUX} 99`, 320)
+assert(not over.Visible and beside.Visible and beside.TextSize == TextPx.size(12, false))
+
+-- Justin asked on 2027-01-02 for buy buttons that match. Scrap is a nut and a number on every one, never also the word.
+over, beside, price = wear("BUY FOR 1,600 SCRAP", 320)
+assert(beside.Text == "BUY" and price.Text == "1,600", `A price in Scrap reads "{price.Text}"`)
+over, beside, price = wear("BUY FOR 1,600 SCRAP", 320, "Short")
+assert(price.Text == "1,600 🔒", `A price the player can't pay reads "{price.Text}"`)
+texts = {}
+local tag = Buy.tag(thing(), 4, 1)
+tag.show({ words = "", price = "1,600", currency = "Scrap" }, 18, false)
+assert(texts[3].Text == "1,600" and not texts[2].Visible, "A card writes its price another way than a button")
+tag.show({ words = "", price = "1,600", currency = "Scrap" }, 18, true)
+assert(texts[3].Text == "1,600 🔒", "A card marks a price that can't be paid another way than a button")
+-- Without its picture, the word says what the number is.
+hasNut = false
+over, beside, price = wear("BUY FOR 1,600 SCRAP", 320)
+assert(string.find(price.Text, "SCRAP", 1, true), "A price without the nut doesn't say what it costs")
 print("ok: prices say what is missing, what was bought and what is still loading")

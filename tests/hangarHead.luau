@@ -37,7 +37,11 @@ local function run(isPhone: boolean)
 		TextPx = TextPx,
 		UiText = require("../src/shared/UiText"),
 		HangarMenu = { open = nothing },
-		BuyButton = { letters = thing, price = tostring, corner = nothing },
+		BuyButton = {
+			tag = function()
+				return { frame = thing(), show = nothing }
+			end,
+		},
 		HoverFlip = { watch = nothing },
 		LevelBadge = {
 			create = function()
