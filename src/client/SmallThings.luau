@@ -12,6 +12,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local Rules = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("SmallThings"))
+local WorldRules = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("WorldLife"))
 local GameSounds = require(script.Parent:WaitForChild("GameSounds"))
 local Nearby = require(script.Parent:WaitForChild("Nearby"))
 
@@ -30,9 +31,23 @@ local PAUSE = 0.12
 -- A mech's size is read again after this many seconds, because parts get shot off.
 local SIZE_KEPT = 2
 local DUST = Color3.fromRGB(165, 135, 105)
+-- What still smokes, and in which color: steel chimneys, furnaces and the coolers of a power plant. Pale, so nobody takes it for a
+-- burning mech.
+local SMOKES: { [string]: Color3? } = {
+	stack_pipe = Color3.fromRGB(196, 192, 188),
+	oven = Color3.fromRGB(176, 168, 162),
+	cooler = Color3.fromRGB(238, 242, 246),
+}
 
 type Piece = { part: BasePart, size: Vector3, middle: Vector3 }
-type Built = { thing: Rules.Thing, pieces: { Piece }, tall: number, falls: boolean, isBroken: boolean }
+type Built = {
+	thing: Rules.Thing,
+	pieces: { Piece },
+	tall: number,
+	falls: boolean,
+	isBroken: boolean,
+	smoke: ParticleEmitter?,
+}
 type Site = { things: { Rules.Thing }, folder: Folder?, built: { Built }, done: number }
 type Breaking = { built: Built, mech: Vector3, share: number, time: number }
 
@@ -53,6 +68,34 @@ local function pose(built: Built, at: CFrame, scale: Vector3)
 		piece.part.Size = piece.size * scale
 		piece.part.CFrame = at * CFrame.new(piece.middle * scale)
 	end
+end
+
+-- Smoke that rises from the top of a chimney and leans with the wind. It goes out when a mech breaks the chimney.
+local function smokeFrom(built: Built, color: Color3)
+	local first = built.pieces[1]
+	if not first or built.isBroken or GuiService.ReducedMotionEnabled then
+		return
+	end
+	local spot = Instance.new("Attachment")
+	spot.Name = "Smoke"
+	spot.Parent = first.part
+	local top = built.thing.at + built.thing.at.UpVector * built.tall
+	spot.WorldCFrame = CFrame.new(top.Position)
+	local smoke = Instance.new("ParticleEmitter")
+	smoke.Texture = "rbxasset://textures/particles/smoke_main.dds"
+	smoke.Color = ColorSequence.new(color)
+	smoke.LightInfluence = 1
+	smoke.Size = NumberSequence.new({ point(0, 5), point(0.4, 17), point(1, 38) })
+	smoke.Transparency = NumberSequence.new({ point(0, 1), point(0.08, 0.45), point(0.5, 0.75), point(1, 1) })
+	smoke.Lifetime = NumberRange.new(5, 7)
+	smoke.Rate = if UserInputService.PreferredInput == Enum.PreferredInput.Touch then 1.2 else 2.5
+	smoke.Speed = NumberRange.new(13, 18)
+	smoke.SpreadAngle = Vector2.new(5, 5)
+	smoke.Acceleration = WorldRules.drift(workspace.GlobalWind) * 0.12
+	smoke.Rotation = NumberRange.new(0, 360)
+	smoke.RotSpeed = NumberRange.new(-14, 14)
+	smoke.Parent = spot
+	built.smoke = smoke
 end
 
 local function build(thing: Rules.Thing, templates: Instance, parent: Instance): Built?
@@ -79,16 +122,21 @@ local function build(thing: Rules.Thing, templates: Instance, parent: Instance):
 		tall = math.max(tall, original.Position.Y + original.Size.Y / 2)
 		table.insert(pieces, { part = part, size = original.Size, middle = original.Position })
 	end
-	local built = {
+	local built: Built = {
 		thing = thing,
 		pieces = pieces,
 		tall = tall * thing.scale.Y,
 		falls = template:GetAttribute("Falls") == true,
 		isBroken = not Rules.stands(thing),
+		smoke = nil,
 	}
 	pose(built, thing.at, thing.scale)
 	for _, piece in pieces do
 		piece.part.Parent = parent
+	end
+	local color = SMOKES[thing.piece]
+	if color then
+		smokeFrom(built, color)
 	end
 	return built
 end
@@ -227,6 +275,9 @@ local function tread(mech: Model, root: BasePart, own: string)
 		for _, built in grid[cell] or {} do
 			if not built.isBroken and Rules.isUnder(built.thing, built.tall, middle, size, bottom) then
 				built.isBroken = true
+				if built.smoke then
+					built.smoke.Enabled = false
+				end
 				local isStill = GuiService.ReducedMotionEnabled
 				local time = if isStill then 0 elseif built.falls then Rules.FALL_TIME else Rules.STAMP_TIME
 				table.insert(breaking, { built = built, mech = middle.Position, share = 0, time = time })
