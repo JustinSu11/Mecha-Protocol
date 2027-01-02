@@ -22,9 +22,10 @@ local DUST_NEAR, DUST_FAR, PHONE_DUST_FAR = 140, 1300, 650
 local ASIDE = math.rad(60)
 -- The ground is looked for this far above and below the camera.
 local ABOVE, BELOW = 1200, 4000
--- The dust is the ground's color, this much paler, because dust in the same color can't be seen. Each puff changes the color of the cloud by
--- this much, so a patch of rock doesn't make all of it flicker.
-local PALER, BLEND = 0.55, 0.12
+-- The dust is the ground's color, this much closer to sunlit sand, because dust in the same color can't be seen and white dust looks like
+-- steam. Each puff changes the color of the cloud by this much, so a patch of rock doesn't make all of it flicker.
+local SAND = Color3.fromRGB(255, 220, 170)
+local PALER, BLEND = 0.65, 0.12
 -- Flashes a second in the stands, and how large one is as a share of its distance, and at most in studs. The bright
 -- core fills only a sixth of the picture.
 local FLASHES, PHONE_FLASHES = 9, 4
@@ -74,22 +75,21 @@ end
 local function dust(yard: Model): (camera: Camera, isSmall: boolean) -> ()
 	local spot = attachment("WindDust")
 	local puffs = emitter(spot, "Puffs", FxImages.Dust)
-	-- Four clouds on one sheet, and each puff shows one of them.
+	-- Four gusts of torn wisps on one sheet, and each puff shows one of them.
 	puffs.FlipbookLayout = Enum.ParticleFlipbookLayout.Grid2x2
 	puffs.FlipbookMode, puffs.FlipbookFramerate = Enum.ParticleFlipbookMode.Loop, NumberRange.new(0)
 	puffs.FlipbookStartRandom = true
 	puffs.EmissionDirection = Enum.NormalId.Front
 	puffs.LightInfluence = 1
 	puffs.Lifetime = NumberRange.new(3.5, 6)
-	puffs.Transparency = NumberSequence.new({ point(0, 1), point(0.2, 0.45), point(0.6, 0.66), point(1, 1) })
-	puffs.Size = NumberSequence.new({ point(0, 20), point(0.4, 58), point(1, 115) })
+	puffs.Transparency = NumberSequence.new({ point(0, 1), point(0.2, 0.05), point(0.6, 0.35), point(1, 1) })
+	puffs.Size = NumberSequence.new({ point(0, 120), point(0.4, 260), point(1, 400) })
 	-- Drawn nearer than it is, or the ground cuts its lower edge off in a straight line.
 	puffs.ZOffset = 70
-	puffs.Squash = NumberSequence.new(-0.5)
-	puffs.SpreadAngle = Vector2.new(6, 3)
-	-- It lies flat. A long cloud that turns stands up and dips into the ground.
-	puffs.RotSpeed = NumberRange.new(-1.5, 1.5)
-	puffs.Rotation = NumberRange.new(-6, 6)
+	puffs.SpreadAngle = Vector2.new(5, 1)
+	-- The wisps lie along the wind and follow the slope of the ground.
+	puffs.Orientation = Enum.ParticleOrientation.VelocityParallel
+	puffs.Rotation = NumberRange.new(90)
 	local params = RaycastParams.new()
 	-- Dust is on open ground. Nothing blows off the steel of a wreck.
 	params.FilterType = Enum.RaycastFilterType.Include
@@ -115,12 +115,12 @@ local function dust(yard: Model): (camera: Camera, isSmall: boolean) -> ()
 		if not hit or hit.Material == Enum.Material.Water or not Rules.isOpen(hit.Normal, hit.Position.Y - eye.Y) then
 			return
 		end
-		local ground = workspace.Terrain:GetMaterialColor(hit.Material):Lerp(Color3.new(1, 1, 1), PALER)
+		local ground = workspace.Terrain:GetMaterialColor(hit.Material):Lerp(SAND, PALER)
 		local now = if color then color:Lerp(ground, BLEND) else ground
 		color = now
 		puffs.Color = ColorSequence.new(now)
 		local along = drift - hit.Normal * drift:Dot(hit.Normal)
-		spot.WorldCFrame = CFrame.lookAlong(hit.Position + hit.Normal * 14, along)
+		spot.WorldCFrame = CFrame.lookAlong(hit.Position + hit.Normal * 18, along)
 		puffs.Speed = NumberRange.new(drift.Magnitude * 0.8, drift.Magnitude * 1.3)
 		puffs:Emit(1)
 	end
