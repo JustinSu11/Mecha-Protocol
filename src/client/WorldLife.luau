@@ -6,7 +6,6 @@
 -- has no core and no debris.
 local CollectionService = game:GetService("CollectionService")
 local GuiService = game:GetService("GuiService")
-local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
@@ -18,11 +17,8 @@ local Rules = require(Shared:WaitForChild("WorldLife"))
 
 local WorldLife = {}
 
--- Only what shines by itself glows: lamps, screens, neon and shots. Without an effect of our own, Roblox adds one that also makes
--- sunlit concrete and sand glow.
-local GLOW = { Intensity = 0.35, Size = 20, Threshold = 2.2 }
 -- Looks for a place for dust in each second, and how far from the camera they are. Calm places get none, which is about half.
-local LOOKS, PHONE_LOOKS = 26, 9
+local LOOKS, PHONE_LOOKS = 26, 13
 local DUST_NEAR, DUST_FAR, PHONE_DUST_FAR = 140, 1300, 650
 -- How far to both sides of the view dust starts, in radians. It drifts in from there.
 local ASIDE = math.rad(60)
@@ -30,12 +26,18 @@ local ASIDE = math.rad(60)
 local ABOVE, BELOW = 1200, 4000
 -- The dust is the ground's color, this much paler, because dust in the same color can't be seen. Each puff changes the color of the cloud by
 -- this much, so a patch of rock doesn't make all of it flicker.
-local PALER, BLEND = 0.3, 0.12
+local PALER, BLEND = 0.55, 0.12
+-- Thin lines of sand that run ahead of a puff. They show which way the wind blows, even where the puff itself is hardly seen.
+local STREAKS = 3
 -- Flashes a second in the stands, and how large one is as a share of its distance, and at most in studs.
-local FLASHES, PHONE_FLASHES = 5, 2
-local FLASH_SHARE, FLASH_MOST = 0.011, 90
+local FLASHES, PHONE_FLASHES = 7, 3
+local FLASH_SHARE, FLASH_MOST = 0.024, 170
+-- So many seats are tried for each flash until one is in view.
+local TRIES = 8
 -- Arms this close to the camera weld, so many at once, and for how many seconds on and off.
 local WELD_NEAR, WELDS, WELD_ON, WELD_OFF = 700, 2, NumberRange.new(0.7, 2), NumberRange.new(1.2, 4)
+-- An arc jumps this far from the head to the armor, in studs.
+local WELD_REACH = 34
 -- Specks a second in the sunlight of the hangar.
 local MOTES, PHONE_MOTES = 16, 5
 
@@ -80,12 +82,21 @@ local function dust(yard: Model): (camera: Camera, isSmall: boolean) -> ()
 	puffs.EmissionDirection = Enum.NormalId.Front
 	puffs.LightInfluence = 1
 	puffs.Lifetime = NumberRange.new(3.5, 6)
-	puffs.Transparency = NumberSequence.new({ point(0, 1), point(0.2, 0.8), point(0.6, 0.87), point(1, 1) })
+	puffs.Transparency = NumberSequence.new({ point(0, 1), point(0.2, 0.45), point(0.6, 0.66), point(1, 1) })
 	puffs.Size = NumberSequence.new({ point(0, 14), point(0.4, 42), point(1, 85) })
 	puffs.Squash = NumberSequence.new(-0.5)
 	puffs.SpreadAngle = Vector2.new(6, 3)
 	puffs.RotSpeed = NumberRange.new(-8, 8)
 	puffs.Rotation = NumberRange.new(-15, 15)
+	local streaks = emitter(spot, "Streaks", FxImages.Needle)
+	streaks.EmissionDirection = Enum.NormalId.Front
+	streaks.LightInfluence = 1
+	streaks.Lifetime = NumberRange.new(1.2, 2.2)
+	streaks.Transparency = NumberSequence.new({ point(0, 1), point(0.25, 0.25), point(0.7, 0.5), point(1, 1) })
+	streaks.Size = NumberSequence.new({ point(0, 10), point(1, 22) })
+	streaks.Orientation = Enum.ParticleOrientation.VelocityParallel
+	streaks.Rotation = NumberRange.new(90)
+	streaks.SpreadAngle = Vector2.new(5, 1)
 	local params = RaycastParams.new()
 	-- Dust is on open ground. Nothing blows off the steel of a wreck.
 	params.FilterType = Enum.RaycastFilterType.Include
@@ -114,11 +125,13 @@ local function dust(yard: Model): (camera: Camera, isSmall: boolean) -> ()
 		local ground = workspace.Terrain:GetMaterialColor(hit.Material):Lerp(Color3.new(1, 1, 1), PALER)
 		local now = if color then color:Lerp(ground, BLEND) else ground
 		color = now
-		puffs.Color = ColorSequence.new(now)
+		puffs.Color, streaks.Color = ColorSequence.new(now), ColorSequence.new(now)
 		local along = drift - hit.Normal * drift:Dot(hit.Normal)
 		spot.WorldCFrame = CFrame.lookAlong(hit.Position + hit.Normal * 9, along)
 		puffs.Speed = NumberRange.new(drift.Magnitude * 0.8, drift.Magnitude * 1.3)
+		streaks.Speed = NumberRange.new(drift.Magnitude * 1.8, drift.Magnitude * 2.8)
 		puffs:Emit(1)
+		streaks:Emit(STREAKS)
 	end
 end
 
@@ -127,7 +140,7 @@ local function flashes(yard: Model): (camera: Camera) -> ()
 	local spot = attachment("CrowdFlash")
 	local flash = emitter(spot, "Flash", FxImages.Flare)
 	flash.LightEmission, flash.LightInfluence, flash.Brightness = 1, 0, 6
-	flash.Lifetime = NumberRange.new(0.09, 0.16)
+	flash.Lifetime = NumberRange.new(0.12, 0.22)
 	flash.Speed = NumberRange.new(0)
 	flash.Rotation = NumberRange.new(0)
 	flash.Transparency = NumberSequence.new({ point(0, 0.1), point(1, 1) })
@@ -142,34 +155,38 @@ local function flashes(yard: Model): (camera: Camera) -> ()
 	for _, item in arena:GetDescendants() do
 		add(item)
 	end
-	return function(camera)
-		if #stands == 0 then
-			return
-		end
+	-- A random seat, a little in front of the people, or their own picture would hide the flash.
+	local function seat(): Vector3?
 		local stand = stands[random:NextInteger(1, #stands)]
 		local foot, middle = stand:GetPivot().Position, Arenas.middle(yard)
 		local out = (foot - middle) * Vector3.new(1, 0, 1)
 		if out.Magnitude < 1 then
-			return
+			return nil
 		end
 		out = out.Unit
-		local seat = Rules.seat(random:NextNumber(), random:NextNumber(), random:NextNumber())
-		-- A little in front of the people, or their own picture hides it.
-		local at = foot + out:Cross(Vector3.yAxis) * seat.X + Vector3.yAxis * seat.Y + out * (seat.Z - 8)
-		local _, isSeen = camera:WorldToViewportPoint(at)
-		if not isSeen then
-			return
+		local at = Rules.seat(random:NextNumber(), random:NextNumber(), random:NextNumber())
+		return foot + out:Cross(Vector3.yAxis) * at.X + Vector3.yAxis * at.Y + out * (at.Z - 8)
+	end
+	return function(camera)
+		for _ = 1, if #stands > 0 then TRIES else 0 do
+			local at = seat()
+			local seen = at and select(2, camera:WorldToViewportPoint(at))
+			if at and seen then
+				local size = math.min((at - camera.CFrame.Position).Magnitude * FLASH_SHARE, FLASH_MOST)
+				flash.Size = NumberSequence.new({ point(0, size), point(1, size * 0.4) })
+				spot.WorldPosition = at
+				flash:Emit(1)
+				return
+			end
 		end
-		local size = math.min((at - camera.CFrame.Position).Magnitude * FLASH_SHARE, FLASH_MOST)
-		flash.Size = NumberSequence.new({ point(0, size), point(1, size * 0.4) })
-		spot.WorldPosition = at
-		flash:Emit(1)
 	end
 end
 
 type Weld = {
 	arm: BasePart,
+	head: Attachment,
 	spot: Attachment,
+	arc: Beam,
 	emitters: { ParticleEmitter },
 	light: PointLight,
 	isOn: boolean,
@@ -177,41 +194,73 @@ type Weld = {
 }
 
 local function newWeld(arm: BasePart): Weld
-	local spot = Instance.new("Attachment")
-	spot.Name = "Weld"
-	-- It points out of the head, at the mech.
-	spot.Position = arm.Size * Rules.WELD
+	local head, spot = Instance.new("Attachment"), Instance.new("Attachment")
+	head.Name, spot.Name = "WeldHead", "Weld"
+	head.Position = arm.Size * Rules.WELD
+	head.Parent, spot.Parent = arm, arm
+	-- The head stops some studs short of the mech, so an arc jumps over to its armor.
+	local arc = Instance.new("Beam")
+	arc.Attachment0, arc.Attachment1 = head, spot
+	arc.Color = ColorSequence.new(Color3.fromRGB(205, 228, 255))
+	arc.Brightness, arc.LightEmission, arc.LightInfluence = 6, 1, 0
+	arc.Width0, arc.Width1, arc.FaceCamera, arc.Segments = 0.7, 1.4, true, 6
+	arc.Transparency = NumberSequence.new(0.1)
+	arc.Enabled = false
+	arc.Parent = head
 	local core = emitter(spot, "Core", FxImages.Flare)
 	core.LightEmission, core.LightInfluence, core.Brightness = 1, 0, 8
 	core.Color = ColorSequence.new(Color3.fromRGB(190, 220, 255))
-	core.Size = NumberSequence.new({ point(0, 7), point(1, 3) })
+	core.Size = NumberSequence.new({ point(0, 18), point(1, 8) })
 	core.Transparency = NumberSequence.new({ point(0, 0), point(1, 1) })
 	core.Lifetime, core.Rate, core.Speed = NumberRange.new(0.05, 0.1), 24, NumberRange.new(0)
 	core.LockedToPart = true
 	local sparks = emitter(spot, "Sparks", FxImages.Needle)
 	sparks.LightEmission, sparks.LightInfluence, sparks.Brightness = 1, 0, 7
 	sparks.Color = ColorSequence.new(Color3.fromRGB(255, 214, 140), Color3.fromRGB(255, 120, 30))
-	sparks.Size = NumberSequence.new({ point(0, 2.2), point(1, 0.6) })
+	sparks.Size = NumberSequence.new({ point(0, 6), point(1, 2) })
 	sparks.Transparency = NumberSequence.new({ point(0, 0), point(0.7, 0.1), point(1, 1) })
 	sparks.Orientation = Enum.ParticleOrientation.VelocityParallel
 	sparks.Rotation = NumberRange.new(90)
 	sparks.EmissionDirection = Enum.NormalId.Back
 	sparks.SpreadAngle = Vector2.new(50, 50)
-	sparks.Lifetime, sparks.Rate, sparks.Speed = NumberRange.new(0.5, 1.1), 45, NumberRange.new(18, 48)
+	sparks.Lifetime, sparks.Rate, sparks.Speed = NumberRange.new(0.6, 1.3), 90, NumberRange.new(25, 70)
 	sparks.Acceleration = Vector3.new(0, -60, 0)
 	local smoke = emitter(spot, "Smoke", SMOKE)
 	smoke.Color = ColorSequence.new(Color3.fromRGB(190, 196, 205))
 	smoke.LightInfluence = 1
-	smoke.Size = NumberSequence.new({ point(0, 2), point(1, 13) })
+	smoke.Size = NumberSequence.new({ point(0, 4), point(1, 22) })
 	smoke.Transparency = NumberSequence.new({ point(0, 1), point(0.15, 0.75), point(1, 1) })
 	smoke.Lifetime, smoke.Rate, smoke.Speed = NumberRange.new(1.5, 2.6), 5, NumberRange.new(5, 9)
 	smoke.EmissionDirection = Enum.NormalId.Top
 	smoke.SpreadAngle = Vector2.new(12, 12)
 	local light = Instance.new("PointLight")
-	light.Color, light.Range, light.Enabled = Color3.fromRGB(180, 210, 255), 45, false
+	light.Color, light.Range, light.Enabled = Color3.fromRGB(180, 210, 255), 60, false
 	light.Parent = spot
-	spot.Parent = arm
-	return { arm = arm, spot = spot, emitters = { core, sparks, smoke }, light = light, isOn = false, left = 0 }
+	return {
+		arm = arm,
+		head = head,
+		spot = spot,
+		arc = arc,
+		emitters = { core, sparks, smoke },
+		light = light,
+		isOn = false,
+		left = 0,
+	}
+end
+
+-- Where the arm's head points at the mech's armor, a different spot each time. Its back points out of the armor, where the sparks fly.
+-- Nothing if there is only air, such as between two legs.
+local function armorAt(weld: Weld): CFrame?
+	local mechs = workspace:FindFirstChild("Mechs")
+	if not mechs then
+		return nil
+	end
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	params.FilterDescendantsInstances = { mechs }
+	local aim = weld.arm.CFrame * CFrame.Angles(random:NextNumber(-0.35, 0.35), random:NextNumber(-0.35, 0.35), 0)
+	local hit = workspace:Raycast(weld.head.WorldPosition, aim.LookVector * WELD_REACH, params)
+	return if hit then CFrame.lookAlong(hit.Position + hit.Normal * 0.5, -hit.Normal) else nil
 end
 
 -- The arms that reached their mech weld on it for a moment, stop and go on.
@@ -235,6 +284,7 @@ local function welding(): (camera: Camera, seconds: number, isSmall: boolean, is
 		for arm, weld in welds do
 			local index = table.find(near, arm)
 			if not index or index > WELDS then
+				weld.head:Destroy()
 				weld.spot:Destroy()
 				welds[arm] = nil
 			end
@@ -245,15 +295,21 @@ local function welding(): (camera: Camera, seconds: number, isSmall: boolean, is
 			welds[arm] = weld
 			weld.left -= seconds
 			if weld.left <= 0 then
-				weld.isOn = not weld.isOn
+				local armor = if weld.isOn then nil else armorAt(weld)
+				weld.isOn = armor ~= nil
+				if armor then
+					weld.spot.WorldCFrame = armor
+				end
 				weld.left = within(if weld.isOn then WELD_ON else WELD_OFF)
 				for _, item in weld.emitters do
 					item.Enabled = weld.isOn
 				end
+				weld.arc.Enabled = weld.isOn
 				weld.light.Enabled = weld.isOn and not isSmall
 			end
 			if weld.isOn then
-				weld.light.Brightness = random:NextNumber(1.5, 5)
+				weld.light.Brightness = random:NextNumber(2, 7)
+				weld.arc.CurveSize0, weld.arc.CurveSize1 = random:NextNumber(-4, 4), random:NextNumber(-4, 4)
 			end
 		end
 	end
@@ -270,7 +326,7 @@ local function motes(yard: Model): (camera: Camera, isSmall: boolean, isStill: b
 	local specks = emitter(room, "Specks", FxImages.Glow)
 	specks.LightEmission, specks.LightInfluence, specks.Brightness = 0.6, 0.4, 2
 	specks.Color = ColorSequence.new(Color3.fromRGB(255, 240, 214))
-	specks.Size = NumberSequence.new(0.22)
+	specks.Size = NumberSequence.new(0.34)
 	specks.Transparency = NumberSequence.new({ point(0, 1), point(0.25, 0.35), point(0.75, 0.45), point(1, 1) })
 	specks.Lifetime = NumberRange.new(5, 9)
 	specks.Speed = NumberRange.new(0.3, 1.2)
@@ -295,11 +351,6 @@ local function motes(yard: Model): (camera: Camera, isSmall: boolean, isStill: b
 end
 
 function WorldLife.start()
-	local glow = Instance.new("BloomEffect")
-	glow.Name = "LampGlow"
-	glow.Intensity, glow.Size, glow.Threshold = GLOW.Intensity, GLOW.Size, GLOW.Threshold
-	glow.Parent = Lighting
-
 	local yard = assert(workspace:WaitForChild("SoloYard", math.huge)) :: Model
 	local blow, flash, weld, float = dust(yard), flashes(yard), welding(), motes(yard)
 	local dustDue, flashDue, lookDue = 0, 0, 0
