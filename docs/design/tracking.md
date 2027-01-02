@@ -4,9 +4,9 @@
 
 **Justin, 2026-12-20: "we need extensive funnel tracking so we know where we are lacking to improve this game and future games."** The game reports each step a player takes to Roblox's own analytics, so the Creator Hub shows where players stop. Research behind it: [Roblox player funnels](https://claude.ai/artifact/PZoG8ut4mrDsxTN1qiVFCc). Which steps, events and names are tracked is Claude's choice.
 
-Roblox only takes these events from the server and in a published game, so nothing shows from Studio. Set the Workspace attribute `PrintTracking` to true in Studio to see every event in the output instead. Roblox allows 10 funnels, 100 custom events, 5 currencies and 20 kinds of transaction per game. This plan uses 9, 34, 3 and 8, leaving room. Two more [limits](https://create.roblox.com/docs/production/analytics/event-types#event-tracking-limitations) (read on 2026-12-22) decide how events are made:
+Roblox only takes these events from the server and in a published game, so nothing shows from Studio. Set the Workspace attribute `PrintTracking` to true in Studio to see every event in the output instead. Roblox allows 10 funnels, 100 custom events, 5 currencies and 20 kinds of transaction per game. This plan uses 9, 36, 3 and 8, leaving room. Two more [limits](https://create.roblox.com/docs/production/analytics/event-types#event-tracking-limitations) (read on 2026-12-22) decide how events are made:
 
-- **Combinations:** Roblox shows 8,000 different combinations of an event's three fields and calls the rest "Other". Ours can reach about 6,300, counting the funnels' details as if they shared the limit (Claude's choice, to be safe). `tests/tracking.luau` adds them up, so a new event with many details fails there.
+- **Combinations:** Roblox shows 8,000 different combinations of an event's three fields and calls the rest "Other". Ours can reach about 7,300, counting the funnels' details as if they shared the limit (Claude's choice, to be safe). `tests/tracking.luau` adds them up, so a new event with many details fails there.
 - **Events a minute:** Roblox takes 120 and 20 more for each player online. So what a player can press again and again counts once a match, or once a shop visit. A device may report 10 things a second and 60 a minute. Of those, 20 screens go out as `ScreenOpened` and on the player's path, and 10 closings of the shop count, each of which lets a new visit begin.
 
 **For future games:** `src/server/Tracking.luau` knows nothing about this game. A new game copies it with `src/shared/TrackingPlan.luau`, writes its own plan, and calls it from its own code. `src/server/Funnels.luau` is this game's part.
@@ -58,6 +58,24 @@ Every change to Scrap, crates and parts is reported with what caused it, so the 
 | Crates | levels, match drops, contracts, match rewards, weekly rewards, the first fight, Scrap, Robux | opening them |
 | Parts | crates, achievements, the season pass, the store, fusing | selling, fusing |
 
+### Balance
+
+Justin asked on 2027-01-02 for data that makes balancing easier, and chose adding to Roblox's charts over saving a record of every match. Everything below is Claude's choice.
+
+| Event name | Its value | Split by |
+|---|---|---|
+| `MatchDamage` | damage dealt in the match | main weapon and its tiers |
+| `WeaponOutlived` | percent of the other mechs that fell before this one | main weapon and its tiers |
+| `PowerOutlived` | the same | Power group |
+| `SecondsInMatch` | seconds until the mech is destroyed or the match ends | Power group |
+
+- **Reading it:** on the Creator Hub under Analytics, Custom events, pick the event, show its average and break it down by the third field. The count says how often players bring each weapon. Across every mech in a match, bots included, the average outlived is about 50%, so a weapon far above the other weapons is too strong, and one far below them too weak.
+- **Compare within a level group.** New players meet more bots, so their numbers are higher.
+- **Wait for enough matches.** At 100 matches for a weapon, luck alone still moves its average outlived by about 6 points either way, and at 400 by about 3.
+- **Tiers** are grouped as 1 to 4, 5 to 8 and 9 to 12, because all 12 for each weapon wouldn't fit in Roblox's 8,000 combinations. **Power groups** are Rookie up to 2,500, Contender up to 7,500, Heavyweight up to 20,000 and Mega above.
+- **A mech counts under one weapon,** the type with the most Power on it, and under the tier with the most Power among those. So a mech with mixed weapons says little about the smaller ones.
+- Bots' own mechs send nothing, because Roblox only takes events for a player.
+
 ### The signals behind Roblox's recommendations
 
 Roblox publishes [the eight signals](https://create.roblox.com/docs/discovery#key-signals) that decide which games its home page recommends (read on 2026-12-22). It measures them itself, only for players who came from there, and shows them on the Creator Hub under Analytics, Acquisition, Home Recommendations. Our events can't replace them. They say why a signal is low:
@@ -78,7 +96,7 @@ Roblox publishes [the eight signals](https://create.roblox.com/docs/discovery#ke
 - **Custom events,** by the question they answer:
   - **Visits:** how long each one was, for new and returning players, the last place they went, and whether they play with touch, a keyboard and mouse or a controller.
   - **First minutes:** each step a new player really did, skipping the first fight, and the seconds from joining to the first match.
-  - **Matches:** the seconds waited in an airlock, how many real players went up, the seconds in the match, damage with the main weapon, kills, Scrap, won or lost with the main movement part, dying, what a player did after it (watch, practice or stay in the hangar), and leaving during a match. The main part is the type with the most Power on the mech.
+  - **Matches:** the seconds waited in an airlock, how many real players went up, the seconds in the match, damage, [how long the mech lasted](#balance), kills, Scrap, won or lost with the main movement part, dying, what a player did after it (watch, practice or stay in the hangar), and leaving during a match. The main part is the type with the most Power on the mech.
   - **Building:** what was wrong with a build the server refused, and parts fused.
   - **Daily rewards:** finishing the day's match rewards, and each time played reward.
   - **First steps:** each of the six starter jobs, when a player finishes it.

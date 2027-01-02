@@ -165,6 +165,25 @@ function Fights.stats(mech: Model): (BestStat.Stats?, { BestStat.Stats })
 	return mine, others
 end
 
+-- The percent of the other mechs in the match, bots included, that are gone while this one still stood. Half of them is
+-- what an average mech gets. Nothing if it didn't fight or is alone.
+function Fights.outlived(mech: Model): number?
+	local own = tallies[mech]
+	if not own then
+		return nil
+	end
+	Fights.tick()
+	local fell = own.fell or math.huge
+	local others, before = 0, 0
+	for other, tally in tallies do
+		if other ~= mech then
+			others += 1
+			before += if tally.fell and tally.fell < fell then 1 else 0
+		end
+	end
+	return if others > 0 then math.round(100 * before / others) else nil
+end
+
 -- Standing still doesn't count as fighting.
 function Fights.dealtDamage(mech: Model): boolean
 	local fight = fights[mech]

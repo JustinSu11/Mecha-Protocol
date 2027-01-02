@@ -119,3 +119,29 @@ assert(Fights.dealtDamage(player), "A hit on a mech that left doesn't count in t
 assert(Fights.rankedScore(player) == 0, "A bot that left counted for the weekly leaderboard")
 
 print("ok: a late mech's time is its own, and a bot that was sent off leaves nothing behind")
+
+-- The share of the others that fell first.
+Fights.clear()
+local a, b, c, d, e = mech(), mech(), mech(), mech(), mech()
+for _, one in { a, b, c, d, e } do
+	Fights.begin(one)
+end
+assert(Fights.outlived(a) == 0, "Nobody has fallen yet")
+b.Parent = nil
+now += 1
+Fights.tick()
+now += 1
+a.Parent = nil
+assert(Fights.outlived(a) == 25, "One of four others fell before it")
+c.Parent = nil
+now += 1
+Fights.tick()
+assert(Fights.outlived(a) == 25, "Whoever falls later doesn't change it")
+assert(Fights.outlived(b) == 0, "The first to fall outlived nobody")
+assert(Fights.outlived(d) == 75, "Three of four others fell while it stands")
+assert(Fights.outlived(mech()) == nil, "A mech that never fought has no number")
+Fights.forget(e)
+assert(Fights.outlived(d) == 100, "A bot that was sent off doesn't count")
+Fights.clear()
+Fights.begin(a)
+assert(Fights.outlived(a) == nil, "Alone there is nobody to outlive")

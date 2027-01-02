@@ -82,6 +82,7 @@ local services = {
 	ReplicatedStorage = {
 		Shared = {
 			Achievements = {},
+			Brackets = require("../src/shared/Brackets"),
 			BuildRules = {},
 			BuildSummary = require("../src/shared/BuildSummary"),
 			Contracts = { DAY = 86400 },
@@ -202,13 +203,15 @@ local build = {
 	{ id = "JunkCube" },
 	{ id = "JunkTrack" },
 	{ id = "JunkMachineGun" },
-	{ id = "JunkCannon" },
+	{ id = "SiegeCannon" },
 	{ id = "JunkCannon" },
 }
-Funnels.finished("Ana", { power = 1, damage = 0, kills = {}, won = false }, 50, build)
+Funnels.finished("Ana", { power = 3000, damage = 0, kills = {}, won = false }, 50, build, 25)
 Funnels.result("Ana", false, build)
-assert(count("Ana SecondsInMatch 60") == 1)
-assert(count("Ana MatchDamage 0 Cannon") == 1, "Two cannons are the main weapon of this mech")
+assert(count("Ana SecondsInMatch 60 Contender") == 1, "3,000 Power is a Contender")
+assert(count("Ana MatchDamage 0 Cannon tier 5-8") == 1, "Cannons are the main weapon, most of their Power at tier 6")
+assert(count("Ana WeaponOutlived 25 Cannon tier 5-8") == 1)
+assert(count("Ana PowerOutlived 25 Contender") == 1)
 assert(count("Ana MatchResult 1 Lost Track") == 1)
 
 -- Pressing the same thing again in one match counts once, and in the next match again.

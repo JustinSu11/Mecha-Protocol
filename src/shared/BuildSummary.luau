@@ -50,6 +50,24 @@ function BuildSummary.main(build: BuildRules.Build, kind: Parts.Kind): string?
 	return best
 end
 
+-- The grade that has the most Power among a build's parts of one type, such as Cannon. The lower one if two are equal.
+function BuildSummary.mainGrade(build: BuildRules.Build, job: string): number?
+	local power: { [number]: number } = {}
+	for _, placed in build do
+		if Parts.jobs[placed.id] == job then
+			local part = Parts.list[placed.id]
+			power[part.grade] = (power[part.grade] or 0) + part.power
+		end
+	end
+	local best: number? = nil
+	for grade, total in power do
+		if not best or total > power[best] or (total == power[best] and grade < best) then
+			best = grade
+		end
+	end
+	return best
+end
+
 -- Marks a summary as not ready because of parts that nothing joins to the rest, by their IDs. The summary itself is of
 -- the mech without them, so no other check would count them or say which they are.
 function BuildSummary.loose(summary: Summary, ids: { string })

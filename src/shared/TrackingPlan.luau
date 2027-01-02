@@ -91,13 +91,15 @@ TrackingPlan.events = {
 	SkippedFirstFight = "counted, with the step they skipped at",
 	SecondsToFirstMatch = "seconds from joining to the first launch",
 	LeftMidMatch = "counted, with the match phase",
-	MatchDamage = "damage dealt in a finished match, with the weapon that has the most Power on the mech",
+	MatchDamage = "damage dealt in a finished match, with the weapon that has the most Power on the mech and its tiers",
+	WeaponOutlived = "percent of the other mechs that fell before this one, with the same weapon and tiers",
+	PowerOutlived = "percent of the other mechs that fell before this one, with the mech's Power group",
 	MatchKills = "mechs destroyed in a finished match",
 	MatchScrap = "Scrap paid for a finished match",
 	MatchResult = "counted, with Won or Lost and the movement part that has the most Power on the mech",
 	MatchWait = "seconds from being ready in an airlock to the launch",
 	MatchPlayers = "real players in the match a player launches with",
-	SecondsInMatch = "seconds from the launch until the mech is destroyed or the match ends",
+	SecondsInMatch = "seconds from the launch until the mech is destroyed or the match ends, with its Power group",
 	AfterDeath = "counted once a match, with Watch, Practice or Hangar",
 	TimeReward = "counted, with the minutes played today that earned it",
 	FirstStep = "counted, with the starter job a player finished",
@@ -128,7 +130,10 @@ TrackingPlan.mostDetails = {
 	NewcomerStep = 11,
 	SkippedFirstFight = 6,
 	LeftMidMatch = 6,
-	MatchDamage = 15,
+	MatchDamage = 36,
+	WeaponOutlived = 36,
+	PowerOutlived = 4,
+	SecondsInMatch = 4,
 	MatchResult = 24,
 	AfterDeath = 3,
 	TimeReward = 6,
@@ -222,6 +227,12 @@ function TrackingPlan.levelBand(level: number): string
 		return "Level 15-24"
 	end
 	return "Level 25+"
+end
+
+-- A weapon and its tier, in groups of four tiers. Every tier by itself would be too many details for Roblox's charts.
+function TrackingPlan.weaponTiers(weapon: string, tier: number): string
+	local first = (tier - 1) // 4 * 4 + 1
+	return `{weapon} tier {first}-{first + 3}`
 end
 
 -- The screens where something can be bought. Each visit to one starts the Shop funnel.

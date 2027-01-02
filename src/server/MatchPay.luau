@@ -112,7 +112,7 @@ local function pay(player: Player, mech: Model, build: BuildRules.Build?, won: b
 	player:SetAttribute("EarnedMatchRewards", table.concat(rewards, " "))
 	-- As with crates, only a match with damage dealt counts as a day played.
 	player:SetAttribute("EarnedRank", if Fights.dealtDamage(mech) then PlayerData.countDay(player) else "")
-	Funnels.finished(player, feats, scrap, build)
+	Funnels.finished(player, feats, scrap, build, Fights.outlived(mech))
 	if won ~= nil then
 		Funnels.result(player, won, build)
 	end
