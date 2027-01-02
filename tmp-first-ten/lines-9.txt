@@ -1,0 +1,63 @@
+Round 9. Three starts at 1920x1080, each the first one in a newly opened Studio window. PSMStartPlaySolo = Play was pressed.
+Seconds from Play. 'Fade' = the words go and the picture starts to fade. First picture = when its file was saved, after the screen had gone.
+start | game loaded | fade | screen gone | fade after loaded | first picture after gone
+1 | 11.2 | 14.2 | 14.6 | 3.0 (the 3 s limit) | 1.2
+2 | 10.3 | 12.3 | 12.7 | 2.0 | 1.2
+3 | 10.9 | 12.1 | 12.4 | 1.2 | 1.3
+Round 8 on PC, Play to the words gone: 11.9 and 12.2.
+'picture there' was only logged in starts 2 and 3. The fetch status can go back from Success to Loading, so it is no proof that a picture is missing.
+
+==== START 1, red errors: 0
+2027-01-02T02:04:36.826Z [FLog::WaypointTelemetry] PSMStartPlaySolo (waypoint #0, session #1): 12.397299999996392 ms since last waypoint, 12.397299999996392 ms since start
+2027-01-02T02:04:45.870Z [FLog::CreatorOutput] R9 script runs, clock 1798855486453
+2027-01-02T02:04:48.036Z [FLog::CreatorOutput] R9 game has loaded, clock 1798855488619
+2027-01-02T02:04:48.355Z [FLog::CreatorWarning] Warning: ContentId: rbxassetid://125279733993784 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+2027-01-02T02:04:48.355Z [FLog::CreatorWarning] Warning: ContentId: rbxassetid://123373084103078 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+2027-01-02T02:04:48.356Z [FLog::CreatorWarning] Warning: ContentId: rbxassetid://117904657355851 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+2027-01-02T02:04:48.356Z [FLog::CreatorWarning] Warning: ContentId: rbxassetid://71640372034297 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+2027-01-02T02:04:48.356Z [FLog::CreatorWarning] Warning: ContentId: rbxassetid://117120558087564 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+2027-01-02T02:04:51.071Z [FLog::CreatorOutput] R9 loading screen starts to fade, clock 1798855491653: fetch status MarkArrow Success, MarkArrowCore Loading, MarkCircle Loading, MarkCircleCore Loading, MarkGround Loading, MarkGroundCore Loading | IsLoaded MarkArrow true, MarkArrowCore true, MarkCircle true, MarkCircleCore true | ground arrows placed 5 | InFirstFight true | window 1920, 1080
+2027-01-02T02:04:51.378Z [FLog::CreatorOutput] R9 loading screen gone, clock 1798855491962
+2027-01-02T02:04:51.574Z [FLog::CreatorOutput] R9 0.5 s after that, clock 1798855492158: fetch status MarkArrow Success, MarkArrowCore Success, MarkCircle Success, MarkCircleCore Success, MarkGround Success, MarkGroundCore Success | IsLoaded MarkArrow true, MarkArrowCore true, MarkCircle true, MarkCircleCore true | ground arrows placed 5 | InFirstFight true | window 1920, 1080
+
+==== START 2, red errors: 0
+2027-01-02T02:06:27.693Z [FLog::WaypointTelemetry] PSMStartPlaySolo (waypoint #0, session #1): 18.478700000002846 ms since last waypoint, 18.478700000002846 ms since start
+2027-01-02T02:06:36.603Z [FLog::CreatorOutput] R9 script runs, clock 1798855597154
+2027-01-02T02:06:37.989Z [FLog::CreatorOutput] R9 game has loaded, clock 1798855598541
+2027-01-02T02:06:39.346Z [FLog::CreatorOutput] R9 picture there: MarkCircleCore, clock 1798855599898
+2027-01-02T02:06:39.347Z [FLog::CreatorOutput] R9 picture there: MarkGround, clock 1798855599898
+2027-01-02T02:06:39.347Z [FLog::CreatorOutput] R9 picture there: MarkCircle, clock 1798855599898
+2027-01-02T02:06:39.347Z [FLog::CreatorOutput] R9 picture there: MarkGroundCore, clock 1798855599898
+2027-01-02T02:06:39.347Z [FLog::CreatorOutput] R9 picture there: MarkArrowCore, clock 1798855599898
+2027-01-02T02:06:39.347Z [FLog::CreatorOutput] R9 picture there: MarkArrow, clock 1798855599898
+2027-01-02T02:06:39.996Z [FLog::CreatorOutput] R9 loading screen starts to fade, clock 1798855600552: fetch status MarkArrow Success, MarkArrowCore Success, MarkCircle Success, MarkCircleCore Success, MarkGround Loading, MarkGroundCore Loading | IsLoaded MarkArrow true, MarkArrowCore true, MarkCircle true, MarkCircleCore true | ground arrows placed 5 | InFirstFight true | window 1920, 1080
+2027-01-02T02:06:40.359Z [FLog::CreatorOutput] R9 loading screen gone, clock 1798855600911
+2027-01-02T02:06:40.532Z [FLog::CreatorOutput] R9 0.5 s after that, clock 1798855601084: fetch status MarkArrow Success, MarkArrowCore Success, MarkCircle Success, MarkCircleCore Success, MarkGround Loading, MarkGroundCore Loading | IsLoaded MarkArrow true, MarkArrowCore true, MarkCircle true, MarkCircleCore true | ground arrows placed 5 | InFirstFight true | window 1920, 1080
+
+==== START 3, red errors: 14
+2027-01-02T02:07:51.966Z [FLog::WaypointTelemetry] PSMStartPlaySolo (waypoint #0, session #1): 13.164500000002022 ms since last waypoint, 13.164500000002022 ms since start
+2027-01-02T02:08:00.853Z [FLog::CreatorOutput] R9 script runs, clock 1798855680654
+2027-01-02T02:08:02.893Z [FLog::CreatorOutput] R9 game has loaded, clock 1798855682694
+2027-01-02T02:08:03.738Z [FLog::CreatorOutput] R9 picture there: MarkCircleCore, clock 1798855683539
+2027-01-02T02:08:03.738Z [FLog::CreatorOutput] R9 picture there: MarkGround, clock 1798855683539
+2027-01-02T02:08:03.738Z [FLog::CreatorOutput] R9 picture there: MarkCircle, clock 1798855683539
+2027-01-02T02:08:03.738Z [FLog::CreatorOutput] R9 picture there: MarkGroundCore, clock 1798855683539
+2027-01-02T02:08:03.738Z [FLog::CreatorOutput] R9 picture there: MarkArrowCore, clock 1798855683539
+2027-01-02T02:08:03.738Z [FLog::CreatorOutput] R9 picture there: MarkArrow, clock 1798855683539
+2027-01-02T02:08:04.077Z [FLog::CreatorOutput] R9 loading screen starts to fade, clock 1798855683878: fetch status MarkArrow Loading, MarkArrowCore Loading, MarkCircle Loading, MarkCircleCore Loading, MarkGround Loading, MarkGroundCore Loading | IsLoaded MarkArrow false, MarkArrowCore false, MarkCircle false, MarkCircleCore false | ground arrows placed 5 | InFirstFight true | window 1636, 1080
+2027-01-02T02:08:04.109Z [FLog::CreatorError] Error: Maximum event re-entrancy depth exceeded for Object.AbsoluteContentSizeChanged when calling anonymous function on line 735 in Players.PLAYER.PlayerScripts.Client.ShopUi
+2027-01-02T02:08:04.109Z [FLog::CreatorError] Error: Maximum event re-entrancy depth exceeded for Object.AbsoluteContentSizeChanged when calling anonymous function on line 735 in Players.PLAYER.PlayerScripts.Client.ShopUi
+2027-01-02T02:08:04.109Z [FLog::CreatorError] Error: Maximum event re-entrancy depth exceeded for Object.AbsoluteContentSizeChanged when calling refit on line 741 in Players.PLAYER.PlayerScripts.Client.HangarMenu
+2027-01-02T02:08:04.109Z [FLog::CreatorError] Error: Maximum event re-entrancy depth exceeded for Object.AbsoluteContentSizeChanged when calling anonymous function on line 337 in Players.PLAYER.PlayerScripts.Client.Ui
+2027-01-02T02:08:04.109Z [FLog::CreatorError] Error: Maximum event re-entrancy depth exceeded for Object.AbsoluteSizeChanged when calling fit on line 717 in Players.PLAYER.PlayerScripts.Client.ShopUi
+2027-01-02T02:08:04.183Z [FLog::CreatorError] Error: Maximum event re-entrancy depth exceeded for Object.AbsoluteContentSizeChanged when calling refit on line 741 in Players.PLAYER.PlayerScripts.Client.HangarMenu
+2027-01-02T02:08:04.183Z [FLog::CreatorError] Error: Maximum event re-entrancy depth exceeded for Object.AbsoluteContentSizeChanged when calling anonymous function on line 337 in Players.PLAYER.PlayerScripts.Client.Ui
+2027-01-02T02:08:04.183Z [FLog::CreatorError] Error: Maximum event re-entrancy depth exceeded for Object.AbsoluteSizeChanged when calling anonymous function on line 476 in Players.PLAYER.PlayerScripts.Client.Ui
+2027-01-02T02:08:04.183Z [FLog::CreatorError] Error: Maximum event re-entrancy depth exceeded for Object.AbsoluteSizeChanged when calling anonymous function on line 476 in Players.PLAYER.PlayerScripts.Client.Ui
+2027-01-02T02:08:04.183Z [FLog::CreatorError] Error: Maximum event re-entrancy depth exceeded for Object.AbsoluteSizeChanged when calling fit on line 717 in Players.PLAYER.PlayerScripts.Client.ShopUi
+2027-01-02T02:08:04.183Z [FLog::CreatorError] Error: Maximum event re-entrancy depth exceeded for Object.AbsoluteContentSizeChanged when calling anonymous function on line 735 in Players.PLAYER.PlayerScripts.Client.ShopUi
+2027-01-02T02:08:04.183Z [FLog::CreatorError] Error: Maximum event re-entrancy depth exceeded for Object.AbsoluteSizeChanged when calling anonymous function on line 476 in Players.PLAYER.PlayerScripts.Client.Ui
+2027-01-02T02:08:04.183Z [FLog::CreatorError] Error: Maximum event re-entrancy depth exceeded for Object.AbsoluteSizeChanged when calling fit on line 717 in Players.PLAYER.PlayerScripts.Client.ShopUi
+2027-01-02T02:08:04.183Z [FLog::CreatorError] Error: Maximum event re-entrancy depth exceeded for Object.AbsoluteContentSizeChanged when calling anonymous function on line 735 in Players.PLAYER.PlayerScripts.Client.ShopUi
+2027-01-02T02:08:04.394Z [FLog::CreatorOutput] R9 loading screen gone, clock 1798855684195
+2027-01-02T02:08:04.628Z [FLog::CreatorOutput] R9 0.5 s after that, clock 1798855684429: fetch status MarkArrow Success, MarkArrowCore Success, MarkCircle Success, MarkCircleCore Success, MarkGround Success, MarkGroundCore Success | IsLoaded MarkArrow true, MarkArrowCore true, MarkCircle true, MarkCircleCore true | ground arrows placed 5 | InFirstFight true | window 1920, 1080
