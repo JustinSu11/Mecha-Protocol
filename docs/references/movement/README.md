@@ -2,7 +2,7 @@
 
 Justin sent a breakdown of seven movement types on 2026-12-19 and asked for reference pictures for the models. This page has them, so nobody has to search again.
 
-- **Take the shape only:** where the joints are, which way they bend, what touches the ground. The look has to be our own, as [DESIGN.md](../../DESIGN.md#part-grades) says under "Part models come from Blender".
+- **Take the shape only:** where the joints are, which way they bend, what touches the ground. The look has to be our own, as [DESIGN.md](../../design/parts.md#part-grades) says under "Part models come from Blender".
 - **The pictures here are free to use** under the license in the last table. They are for us, not for the game: don't upload them to Roblox or use them as textures.
 - **Game art is only linked,** because it belongs to its makers. Each line says what it shows, so you don't have to open it.
 

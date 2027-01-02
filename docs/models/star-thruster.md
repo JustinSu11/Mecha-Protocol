@@ -1,6 +1,6 @@
 # Dead Star: the second Forbidden thruster
 
-A dying star in a cage of plates, like a Dyson sphere. Its fire is drawn off into the nozzle (`ForbiddenThruster2`, set Event Horizon). Justin asked for exactly that on 2026-12-22, called the design "gold", asked for "minimal movement/animation" and then approved the calm version. It is a showpiece: see [Showpieces](../DESIGN.md#showpieces).
+A dying star in a cage of plates, like a Dyson sphere. Its fire is drawn off into the nozzle (`ForbiddenThruster2`, set Event Horizon). Justin asked for exactly that on 2026-12-22, called the design "gold", asked for "minimal movement/animation" and then approved the calm version. It is a showpiece: see [Showpieces](../design/parts.md#showpieces).
 
 ![The approved preview, the game's full model and its light model, from the same cameras in a browser scene](star-thruster.jpg)
 

@@ -1,6 +1,6 @@
 # Pinwheel layout of the Solo arena
 
-Justin approved the pinwheel on 2026-12-19, after seeing it as shaped grey models: "Go with the pinwheel". This page has the positions. Why it is better than a straight grid is in [greybox-remake.md](greybox-remake.md), and the rules are in [The arena](../DESIGN.md#the-arena).
+Justin approved the pinwheel on 2026-12-19, after seeing it as shaped grey models: "Go with the pinwheel". This page has the positions. Why it is better than a straight grid is in [greybox-remake.md](greybox-remake.md), and the rules are in [The arena](../design/arena.md#the-arena).
 
 ![The pinwheel from the air, in shaped grey models](pinwheel-from-the-air.png)
 

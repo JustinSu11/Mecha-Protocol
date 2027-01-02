@@ -1,6 +1,6 @@
 # Slow Burn: the second Forbidden wheel
 
-A tire of volcanic rock that floats on molten lava, around a whirlpool of it (`ForbiddenWheel2`, set World's End). Justin called the design "gold" on 2026-12-22, asked for "minimal movement/animation" and then approved the calm version. It is a showpiece: see [Showpieces](../DESIGN.md#showpieces).
+A tire of volcanic rock that floats on molten lava, around a whirlpool of it (`ForbiddenWheel2`, set World's End). Justin called the design "gold" on 2026-12-22, asked for "minimal movement/animation" and then approved the calm version. It is a showpiece: see [Showpieces](../design/parts.md#showpieces).
 
 ![The approved preview, the game's full model and its light model, from the same camera in a browser scene](volcano-wheel.jpg)
 

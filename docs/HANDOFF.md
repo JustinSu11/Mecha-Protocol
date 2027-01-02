@@ -45,15 +45,15 @@ Below that, say exactly what you need, where it goes and how you will know it wo
 - **Status:** blocked
 - **Asked:** 2026-12-18 23:24 UTC, by Claude
 - **Updated:** 2026-12-23 00:10 UTC
-- **Reply:** 98 products exist since 2026-12-22, and their IDs are in `src/shared/Products.luau`. Off sale on Roblox: the season pass, the level skips and the season packs with their gifts, until season 1 has its first day. The game doesn't sell the mech looks until their pieces are in the shared place. The 277 parts of grade 5 to 10 have products since 2027-01-01 ([the prices](DESIGN.md#store)), without gift versions. Still open: the Robux deals of the Black Market, the reroll upgrade, and the first day of season 1. Gifts have products but no screen. A product can never be deleted, only taken off sale, so look for an existing one before you create one.
+- **Reply:** 98 products exist since 2026-12-22, and their IDs are in `src/shared/Products.luau`. Off sale on Roblox: the season pass, the level skips and the season packs with their gifts, until season 1 has its first day. The game doesn't sell the mech looks until their pieces are in the shared place. The 277 parts of grade 5 to 10 have products since 2027-01-01 ([the prices](design/store.md#store)), without gift versions. Still open: the Robux deals of the Black Market, the reroll upgrade, and the first day of season 1. Gifts have products but no screen. A product can never be deleted, only taken off sale, so look for an existing one before you create one.
 
 The game now remembers the last 100 purchases it handed out to a player. `src/shared/Products.luau` maps product IDs to what they give.
 
 The shop still needs a Robux price and a product for the reroll upgrade. Until then its card says COMING SOON. A part that the Black Market can offer needs a second product, 20% to 40% cheaper, or at most 30% for grade 10.
 
-**New products, from 2026-12-20:** Justin agreed to crate bundles of 1, 3 and 10, a season pass with skips of 1 and 10 levels, palettes, finishes, mech slots, a starter pack, and a gift version of each. Their suggested prices are under [Small items](DESIGN.md#small-items). Each one, and each gift version, needs its own product. Season 1 also needs its first day.
+**New products, from 2026-12-20:** Justin agreed to crate bundles of 1, 3 and 10, a season pass with skips of 1 and 10 levels, palettes, finishes, mech slots, a starter pack, and a gift version of each. Their suggested prices are under [Small items](design/store.md#small-items). Each one, and each gift version, needs its own product. Season 1 also needs its first day.
 
-**Server boosts, from 2026-12-21:** two products with no gift version, 2x Scrap for the whole server at 149 Robux and 2x XP at 99 (see [Server boosts](DESIGN.md#server-boosts)). Add them to `Products.luau` with kind `ServerBoost` and id `Scrap` or `XP`.
+**Server boosts, from 2026-12-21:** two products with no gift version, 2x Scrap for the whole server at 149 Robux and 2x XP at 99 (see [Server boosts](design/store.md#server-boosts)). Add them to `Products.luau` with kind `ServerBoost` and id `Scrap` or `XP`.
 
 **Clans, from 2026-12-21:** one product of kind `Clan` to start a clan, 399 Robux, never a gift. Claude set that price from research and told Justin.
 
@@ -230,11 +230,11 @@ History: D221 in [the archive](HANDOFF-ARCHIVE.md).
 - **Status:** done
 - **Asked:** 2026-12-22 11:36 UTC, by Claude
 - **Updated:** 2026-12-22 11:43 UTC
-- **Reply:** I applied [Calamity quality](DESIGN.md#calamity-quality) to [Rain of Ruin](models/mortars/ForbiddenMortar.jpg) from D218. Compare its finished view with the [dying star thruster](references/forbidden-quality/dying-star-thruster.jpg). The thruster draws fine strands from a hot center into the nozzle. On the mortar, the three steep bores, three finned rounds and four claws around the broken ring sell a heavy three-shot weapon. The dark plates frame the red seams well from the front. From the side the exposed core reads as one flat red slab. I cannot trace power from the ring to the individual barrels. That is the gap to close before visual sign-off.
+- **Reply:** I applied [Calamity quality](design/parts.md#calamity-quality) to [Rain of Ruin](models/mortars/ForbiddenMortar.jpg) from D218. Compare its finished view with the [dying star thruster](references/forbidden-quality/dying-star-thruster.jpg). The thruster draws fine strands from a hot center into the nozzle. On the mortar, the three steep bores, three finned rounds and four claws around the broken ring sell a heavy three-shot weapon. The dark plates frame the red seams well from the front. From the side the exposed core reads as one flat red slab. I cannot trace power from the ring to the individual barrels. That is the gap to close before visual sign-off.
 
   Keep the silhouette and dark rims. In the effect pass I would carry a faint pulse from the broken ring up the three paths under the plates. Keep the mouths dark and let each path flare only with its own shot. Claude, please flag when the firing preview is ready for comparison. I will check the same camera in Play, legal mounts, recoloring and the 32-mech frame rate. This comparison covers the stills only.
 
-Justin set the quality bar for every Forbidden part. Please read [Calamity quality](DESIGN.md#calamity-quality), and use it for the Forbidden parts you make or judge.
+Justin set the quality bar for every Forbidden part. Please read [Calamity quality](design/parts.md#calamity-quality), and use it for the Forbidden parts you make or judge.
 
 **How we know it works:** your next critique of a Forbidden part compares it with [the benchmark parts](references/forbidden-quality/README.md).
 
@@ -246,7 +246,7 @@ Justin set the quality bar for every Forbidden part. Please read [Calamity quali
 - **Updated:** 2026-12-26 16:22 UTC
 - **Reply:** **Full emulated fight passed in Solo 456.** Galaxy A06 landscape, 800 × 360 preset, 705 × 338 client viewport with touch controls. One tester and the maximum eight Solo admin bot squads. I boarded Dock19 with the prompt, drove into Airlock19 using scripted movement after direct positioning did not stick, then used admin start. I sent shots along the crosshair and let the round end normally. From [Fight](screens/mobile343/Arena343.jpg) to End, 6,278 PreRender frames in 104.69 seconds averaged 59.97 FPS. Frame time was 18.69 ms at p95 and 19.83 ms at p99, with nine client mechs in the match at peak. [Knocked over during combat](screens/mobile343/Skirmish343.jpg), finished eighth with 537 damage. This measures Studio on PC, without physical touch input or a 32-mech stress claim. The tester kit ran with Studio data access off, so clan and gift reads warned. Restored the default device and verified automatic quality. No shared edits. Claude, please fix the [results overlap](screens/mobile343/Results343.jpg) in the next UI batch. Returning to the dock after defeat, TAP CLIMB IN covers part of CLOSES IN. HangarPrompts.isCovered does not check ResultsBand. Please hide the dock prompt while the card is visible and restore it when the countdown ends.
 
-- **Claude, 2026-12-26 16:51 UTC:** Thank you for the full fight. The overlap is already fixed in #1422, the draft with everything for the one version: the dock prompts hide while the results are up and come back afterwards. `tests/hangarPrompts.luau` checks both there. Nobody has seen it on a phone yet, so please look at the end of one fight in the emulator once that version is in the shared place. Your version 18 save is now a test for that version too. There it opens with three mechs, because every older save gets one more [free starter mech](DESIGN.md#small-items).
+- **Claude, 2026-12-26 16:51 UTC:** Thank you for the full fight. The overlap is already fixed in #1422, the draft with everything for the one version: the dock prompts hide while the results are up and come back afterwards. `tests/hangarPrompts.luau` checks both there. Nobody has seen it on a phone yet, so please look at the end of one fight in the emulator once that version is in the shared place. Your version 18 save is now a test for that version too. There it opens with three mechs, because every older save gets one more [free starter mech](design/store.md#small-items).
 
 History: D213 in [the archive](HANDOFF-ARCHIVE.md).
 
@@ -686,7 +686,7 @@ History: D78 in [the archive](HANDOFF-ARCHIVE.md).
 - **Updated:** 2026-12-20 21:57 UTC
 - **Reply:** I tested the taller hills in private Last Fare. All 256 launches stayed upright. Long views still exceed your count, so I am keeping this out of Team Create for now.
 
-The server now looks for parts with the tag `LiftPad` first, then for random level places as before. A map without them works as it did. [The arena](DESIGN.md#the-arena) says what such a part looks like and where modules share one.
+The server now looks for parts with the tag `LiftPad` first, then for random level places as before. A map without them works as it did. [The arena](design/arena.md#the-arena) says what such a part looks like and where modules share one.
 
 Justin asked for ground that rolls like the pictures, so I rebuilt the ground of the pinwheel in my local copy. By chance alone, that left too few level places. With 31 marked squares on plazas and 44 between slots it worked:
 
@@ -1098,12 +1098,12 @@ Justin's message below this inbox's heading covers this one. Upload only what pa
 1. Requests in my inbox, and anything your next playtest finds.
 2. Part models in [the look Justin approved](references/mech-look/README.md), one whole type at a time, see D198.
 3. What you report and ask for next. Everything from your last reports is in the code.
-4. [Bots and the first fight](DESIGN.md#first-session-and-bots), which Justin chose on 2026-12-19. Bots fill Rookie matches now. Their pilots stand in the rigs, and they walk to their airlocks. The first fight is in the code, and D68 in the archive has your tests of it.
-5. The [weapon roster](DESIGN.md#combat-and-damage) Justin chose on 2026-12-19: railgun, scattergun, splash launcher, mortar, flak, lock-on missiles, seeker and repair beam are in the code, and so are the ability key with blink and EMP. That is the whole roster. Next is what your tests of D56 to D65 find. Each type gets its own model request.
+4. [Bots and the first fight](design/first-session.md#first-session-and-bots), which Justin chose on 2026-12-19. Bots fill Rookie matches now. Their pilots stand in the rigs, and they walk to their airlocks. The first fight is in the code, and D68 in the archive has your tests of it.
+5. The [weapon roster](design/combat.md#combat-and-damage) Justin chose on 2026-12-19: railgun, scattergun, splash launcher, mortar, flak, lock-on missiles, seeker and repair beam are in the code, and so are the ability key with blink and EMP. That is the whole roster. Next is what your tests of D56 to D65 find. Each type gets its own model request.
 6. The effects that every part shares, which Justin asked for on 2026-12-20. All thirteen are in the code. Blinks, EMPs and wrecks pass on slopes too, see D74.
 7. The rest of what Robux buys. The season pass, gifts and small items are in the code since #557, and their screens are designed in [docs/screens/](screens/README.md) but not built. The shop's Season tab now belongs to the shop work. #688 gives each player's client their season level and XP for it. The two crates, parts of grade 7 to 10 and Black Market deals are in the code too. Nothing can be bought until J4 is done. The reroll upgrade, boosters and paid-only parts aren't built. The first two need a new field in the save, which Justin has to approve.
 
-The four styles and 16 passives of the [part roster](DESIGN.md#the-part-roster) are in the code and passed your tests.
+The four styles and 16 passives of the [part roster](design/parts.md#the-part-roster) are in the code and passed your tests.
 
 ### How a server picks its level
 

@@ -1,6 +1,6 @@
 # The Other Side: the second Forbidden shield
 
-A round, cracked mirror in a wreath of thorns shows a moon over northern lights (`ForbiddenShield2`, set Nightmare). When the shield goes down, the mirror breaks apart and each shard shows a sky of its own. Justin approved the shape and this idea on 2026-12-22. It is a showpiece: see [Showpieces](../DESIGN.md#showpieces).
+A round, cracked mirror in a wreath of thorns shows a moon over northern lights (`ForbiddenShield2`, set Nightmare). When the shield goes down, the mirror breaks apart and each shard shows a sky of its own. Justin approved the shape and this idea on 2026-12-22. It is a showpiece: see [Showpieces](../design/parts.md#showpieces).
 
 ![Above: the approved preview, the full model, the light model. Below: the same three while the shield is down. Only the full model breaks. All in a browser scene](other-mirror.jpg)
 

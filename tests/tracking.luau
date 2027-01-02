@@ -3,6 +3,7 @@
 -- sends is in it. Roblox drops events it doesn't expect without telling anyone, so a wrong name has to fail here.
 local fs = require("@lune/fs")
 
+local DesignDoc = require("../.lune/designDoc")
 local TrackingPlan = require("../src/shared/TrackingPlan")
 
 local wrong: { string } = {}
@@ -121,7 +122,7 @@ end
 check(not TrackingPlan.isShopScreen("Inventory"), "The inventory sells nothing for Robux")
 
 -- The design doc's funnel table. Its funnels and their steps, in order, are the plan's.
-local doc = string.gsub(fs.readFile("docs/DESIGN.md"), "\r", "")
+local doc = string.gsub(DesignDoc.read(), "\r", "")
 local section = string.match(doc, "\n## Tracking\n(.-)\n## ") or ""
 check(section ~= "", "The design doc has no Tracking section")
 local inDoc = 0

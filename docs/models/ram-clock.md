@@ -1,6 +1,6 @@
 # Dead Stop: the second Forbidden ram plate
 
-A clockwork behind a toothed jaw (`ForbiddenRamPlate2`, set Zero Hour). Justin called the design "gold" on 2026-12-22, asked for "minimal movement/animation" and then approved the calm version. It is a showpiece: see [Showpieces](../DESIGN.md#showpieces).
+A clockwork behind a toothed jaw (`ForbiddenRamPlate2`, set Zero Hour). Justin called the design "gold" on 2026-12-22, asked for "minimal movement/animation" and then approved the calm version. It is a showpiece: see [Showpieces](../design/parts.md#showpieces).
 
 ![The approved preview, the game's full model and its light model, from the same camera in a browser scene](ram-clock.jpg)
 

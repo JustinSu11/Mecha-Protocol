@@ -26,7 +26,7 @@ One number to keep in mind: Mad Studio suggests about 200 by 200 studs for 16 pl
 - **Four tall landmarks near the wall,** each with a different outline, so the skyline tells a pilot where they are in any roll.
 - It fits 28 slots and 31 plazas instead of 32 slots. The slot markers are in the place file under `ModuleSlots`, the way `ArenaRotation` reads them, so this layout would need no new code.
 
-The kit has 12 grey-box modules that follow the [module rules](../DESIGN.md#the-arena): eight from the design doc's list (Crusher left out), plus a fallen giant, a smelter ruin, a train wreck and a bucket-wheel digger.
+The kit has 12 grey-box modules that follow the [module rules](../design/arena.md#the-arena): eight from the design doc's list (Crusher left out), plus a fallen giant, a smelter ruin, a train wreck and a bucket-wheel digger.
 
 ![Each module from the side and from above](greybox-kit.png)
 
