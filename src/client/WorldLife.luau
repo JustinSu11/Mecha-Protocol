@@ -11,6 +11,7 @@ local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Arenas = require(Shared:WaitForChild("Arenas"))
 local FxImages = require(Shared:WaitForChild("FxImages"))
+local PlayerSettings = require(script.Parent:WaitForChild("PlayerSettings"))
 local Rules = require(Shared:WaitForChild("WorldLife"))
 
 local WorldLife = {}
@@ -331,9 +332,10 @@ function WorldLife.start()
 			return
 		end
 		local isSmall, isStill = isPhone(), GuiService.ReducedMotionEnabled
+		local hasFewerFlashes = PlayerSettings.hasFewerFlashes()
 		lookDue += seconds
 		if lookDue >= 0.05 then
-			weld(camera, lookDue, isSmall, isStill)
+			weld(camera, lookDue, isSmall, isStill or hasFewerFlashes)
 			lookDue = 0
 		end
 		if isStill then
@@ -344,6 +346,9 @@ function WorldLife.start()
 		if dustDue >= 1 then
 			dustDue -= 1
 			blow(camera, isSmall)
+		end
+		if hasFewerFlashes then
+			return
 		end
 		flashDue = math.min(flashDue + seconds * (if isSmall then PHONE_FLASHES else FLASHES), 2)
 		if flashDue >= 1 then
