@@ -5,6 +5,7 @@
     "ReplicatedFirst": {
       "Join": {
         "$path": "src/first",
+        "FxImages": { "$path": "src/shared/FxImages.luau" },
         "GameConfig": { "$path": "src/shared/GameConfig.luau" },
         "Loading": { "$path": "src/shared/Loading.luau" },
         "LoadingWords": { "$path": "src/shared/LoadingWords.luau" },

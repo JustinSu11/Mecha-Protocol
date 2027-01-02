@@ -5,11 +5,13 @@
 --
 -- A player who was moved here from another server keeps seeing the loading screen they left with: the copy that came
 -- along goes up instead, and LoadingScreen takes it away.
+local ContentProvider = game:GetService("ContentProvider")
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedFirst = game:GetService("ReplicatedFirst")
 local RunService = game:GetService("RunService")
 local TeleportService = game:GetService("TeleportService")
+local FxImages = require(script.Parent:WaitForChild("FxImages"))
 local GameConfig = require(script.Parent:WaitForChild("GameConfig"))
 local Loading = require(script.Parent:WaitForChild("Loading"))
 local LoadingWords = require(script.Parent:WaitForChild("LoadingWords"))
@@ -33,6 +35,22 @@ if carried and carried.Name == Loading.SCREEN then
 	end)
 	return
 end
+
+-- The mark on the red mech of the first fight is what tells a new player their goal. With the rest of the pictures its
+-- arrows came seconds after this screen had gone, so they load before everything else.
+local isMarkThere = false
+task.spawn(function()
+	local marks = {}
+	for name, id in FxImages do
+		if string.match(name, "^Mark") then
+			local mark = Instance.new("Decal")
+			mark.Texture = id
+			table.insert(marks, mark)
+		end
+	end
+	ContentProvider:PreloadAsync(marks)
+	isMarkThere = true
+end)
 
 local BONE, INK = Color3.fromHex(ScreenColors.list.bone), Color3.fromHex(ScreenColors.list.ink)
 local HEAD, DIM = Color3.fromHex(ScreenColors.list.head), Color3.fromHex(ScreenColors.list.dim)
@@ -201,11 +219,14 @@ while true do
 	if not loadedAt and game:IsLoaded() then
 		loadedAt = now
 	end
+	local loadedFor = if loadedAt then now - loadedAt else nil
+	local isFirstFight = player:GetAttribute("InFirstFight") == true
 	local character = player.Character
 	local isReady = player:GetAttribute("XP") ~= nil
 		and character ~= nil
 		and character:FindFirstChild("HumanoidRootPart") ~= nil
-	local step = Loading.joining(if loadedAt then now - loadedAt else nil, isReady, now - startedAt)
+		and not Loading.waitsForMark(isFirstFight, isMarkThere, loadedFor)
+	local step = Loading.joining(loadedFor, isReady, now - startedAt)
 	-- Someone who goes straight into a match gets the screen with their arena on it.
 	local other = playerGui:FindFirstChild("LoadingScreen")
 	if not step or (other and other:IsA("ScreenGui") and other.Enabled) then

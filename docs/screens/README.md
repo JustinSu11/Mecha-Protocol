@@ -103,6 +103,7 @@ Justin asked for short tips that show only the first time on 2026-12-23. Claude 
 
 | What | Computer, phone sideways, controller |
 | --- | --- |
+| A new player's first fight: the mark on the red mech and the arrows on the ground. Taken in Studio on a PC and a phone. The purple ADMIN button is only there for the makers | [mark](first-fight/mark.jpg) |
 | The builder: pick a part, put it on, save | [first-build](builder/first-build.jpg) |
 | The builder: a new player's first gun goes on with one click | [first-part](builder/first-part.jpg) |
 

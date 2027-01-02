@@ -4,6 +4,7 @@
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
+local FxImages = require("../src/shared/FxImages")
 local UiImages = require("../src/client/UiImages")
 
 -- Something that takes every call, gives one more, and has every field.
@@ -30,8 +31,17 @@ local clock, visibleFor = 0, 0
 local picture: any = nil
 local clearestAt: number? = nil
 local destroyed = 0
+-- The pictures it loads ahead of the game, and when it asked for them.
+local ahead: { [string]: number } = {}
 
 local services: { [string]: any } = {
+	ContentProvider = {
+		PreloadAsync = function(_, pictures: { any })
+			for _, each in pictures do
+				ahead[each.Texture] = clock
+			end
+		end,
+	},
 	Players = thing({
 		LocalPlayer = thing({
 			WaitForChild = function()
@@ -114,7 +124,12 @@ luau.load(luau.compile(fs.readFile("src/first/Join.client.luau")), {
 			end,
 			time = os.time,
 		},
-		task = { delay = function() end },
+		task = {
+			delay = function() end,
+			spawn = function(run: () -> ())
+				run()
+			end,
+		},
 	}, { __index = getfenv() }),
 })()
 
@@ -122,5 +137,9 @@ assert(picture.Image == UiImages.icon("LoadingJoin"), "It shows another picture"
 assert(clearestAt, "The joining screen never shows its picture")
 assert(clearestAt < LOADS_IN + 0.5, `The picture was there after {LOADS_IN} seconds and showed after {clearestAt}`)
 assert(destroyed == 2 and clock < READY_AT + 1, "The screen stays after the player's pilot is there")
+
+for _, name in { "MarkArrow", "MarkArrowCore", "MarkCircle", "MarkCircleCore", "MarkGround", "MarkGroundCore" } do
+	assert(ahead[FxImages[name]] == 0, `{name} doesn't load before the rest of the game`)
+end
 
 print("The joining screen shows its picture")
