@@ -1,7 +1,6 @@
 --!strict
--- Keeps the world moving when nobody does: dust that gusts carry over the arena's ground, cameras that flash in the crowd, sparks where
--- a service arm works on a parked mech, and dust in the sunlight of the hangar. Looks only, on this player's device, and off for
--- players who asked for less motion. The chimneys smoke in `SmallThings`, because a mech can stamp on them.
+-- Keeps the world moving when nobody does: dust that gusts carry over the arena's ground, cameras that flash in the crowd, and sparks where
+-- a service arm works on a parked mech. Looks only, on this player's device, and off for players who asked for less motion. The chimneys smoke in `SmallThings`, because a mech can stamp on them.
 -- Of the eight layers in AGENTS.md the welding has the core, motion, contact, debris, tail and light. The rest is air and light, which
 -- has no core and no debris.
 local CollectionService = game:GetService("CollectionService")
@@ -12,7 +11,6 @@ local UserInputService = game:GetService("UserInputService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Arenas = require(Shared:WaitForChild("Arenas"))
 local FxImages = require(Shared:WaitForChild("FxImages"))
-local IndoorLight = require(Shared:WaitForChild("IndoorLight"))
 local Rules = require(Shared:WaitForChild("WorldLife"))
 
 local WorldLife = {}
@@ -37,8 +35,6 @@ local TRIES = 8
 local WELD_NEAR, WELDS, WELD_ON, WELD_OFF = 700, 2, NumberRange.new(0.7, 2), NumberRange.new(1.2, 4)
 -- An arc jumps this far from the head to the armor, in studs.
 local WELD_REACH = 34
--- Specks a second in the sunlight of the hangar.
-local MOTES, PHONE_MOTES = 16, 5
 
 local STANDS = { StadiumStand = true }
 local SMOKE = "rbxasset://textures/particles/smoke_main.dds"
@@ -201,30 +197,39 @@ local function newWeld(arm: BasePart): Weld
 	arc.Transparency = NumberSequence.new(0.1)
 	arc.Enabled = false
 	arc.Parent = head
-	local core = emitter(spot, "Core", FxImages.Flare)
-	core.LightEmission, core.LightInfluence, core.Brightness = 1, 0, 8
-	core.Color = ColorSequence.new(Color3.fromRGB(190, 220, 255))
-	core.Size = NumberSequence.new({ point(0, 18), point(1, 8) })
-	core.Transparency = NumberSequence.new({ point(0, 0), point(1, 1) })
+	-- A round ball of light. A star reads as a glint on polished metal.
+	local core = emitter(spot, "Core", FxImages.Glow)
+	core.LightEmission, core.LightInfluence, core.Brightness = 1, 0, 10
+	core.Color = ColorSequence.new(Color3.fromRGB(215, 232, 255))
+	core.Size = NumberSequence.new({ point(0, 15), point(1, 9) })
+	core.Transparency = NumberSequence.new({ point(0, 0), point(1, 0.6) })
 	core.Lifetime, core.Rate, core.Speed = NumberRange.new(0.05, 0.1), 24, NumberRange.new(0)
 	core.LockedToPart = true
+	-- The blue light around it is what a pilot notices from the other end of the bay.
+	local halo = emitter(spot, "Halo", FxImages.Glow)
+	halo.LightEmission, halo.LightInfluence, halo.Brightness = 1, 0, 4
+	halo.Color = ColorSequence.new(Color3.fromRGB(90, 150, 255))
+	halo.Size = NumberSequence.new({ point(0, 52), point(1, 38) })
+	halo.Transparency = NumberSequence.new({ point(0, 0.35), point(1, 0.8) })
+	halo.Lifetime, halo.Rate, halo.Speed = NumberRange.new(0.06, 0.14), 18, NumberRange.new(0)
+	halo.LockedToPart = true
 	local sparks = emitter(spot, "Sparks", FxImages.Needle)
 	sparks.LightEmission, sparks.LightInfluence, sparks.Brightness = 1, 0, 7
-	sparks.Color = ColorSequence.new(Color3.fromRGB(255, 214, 140), Color3.fromRGB(255, 120, 30))
-	sparks.Size = NumberSequence.new({ point(0, 6), point(1, 2) })
+	sparks.Color = ColorSequence.new(Color3.fromRGB(255, 176, 70), Color3.fromRGB(255, 84, 16))
+	sparks.Size = NumberSequence.new({ point(0, 9), point(1, 4) })
 	sparks.Transparency = NumberSequence.new({ point(0, 0), point(0.7, 0.1), point(1, 1) })
 	sparks.Orientation = Enum.ParticleOrientation.VelocityParallel
 	sparks.Rotation = NumberRange.new(90)
 	sparks.EmissionDirection = Enum.NormalId.Back
 	sparks.SpreadAngle = Vector2.new(50, 50)
-	sparks.Lifetime, sparks.Rate, sparks.Speed = NumberRange.new(0.6, 1.3), 90, NumberRange.new(25, 70)
-	sparks.Acceleration = Vector3.new(0, -60, 0)
+	sparks.Lifetime, sparks.Rate, sparks.Speed = NumberRange.new(0.9, 1.7), 130, NumberRange.new(20, 60)
+	sparks.Acceleration = Vector3.new(0, -75, 0)
 	local smoke = emitter(spot, "Smoke", SMOKE)
 	smoke.Color = ColorSequence.new(Color3.fromRGB(190, 196, 205))
 	smoke.LightInfluence = 1
-	smoke.Size = NumberSequence.new({ point(0, 4), point(1, 22) })
-	smoke.Transparency = NumberSequence.new({ point(0, 1), point(0.15, 0.75), point(1, 1) })
-	smoke.Lifetime, smoke.Rate, smoke.Speed = NumberRange.new(1.5, 2.6), 5, NumberRange.new(5, 9)
+	smoke.Size = NumberSequence.new({ point(0, 6), point(1, 34) })
+	smoke.Transparency = NumberSequence.new({ point(0, 1), point(0.15, 0.6), point(1, 1) })
+	smoke.Lifetime, smoke.Rate, smoke.Speed = NumberRange.new(2, 3.4), 7, NumberRange.new(8, 14)
 	smoke.EmissionDirection = Enum.NormalId.Top
 	smoke.SpreadAngle = Vector2.new(12, 12)
 	local light = Instance.new("PointLight")
@@ -235,7 +240,7 @@ local function newWeld(arm: BasePart): Weld
 		head = head,
 		spot = spot,
 		arc = arc,
-		emitters = { core, sparks, smoke },
+		emitters = { core, halo, sparks, smoke },
 		light = light,
 		isOn = false,
 		left = 0,
@@ -309,44 +314,9 @@ local function welding(): (camera: Camera, seconds: number, isSmall: boolean, is
 	end
 end
 
--- Specks that float in the sunlight around the camera while it is in a bay.
-local function motes(yard: Model): (camera: Camera, isSmall: boolean, isStill: boolean) -> ()
-	local room = Instance.new("Part")
-	room.Name = "SunDust"
-	room.Size = Vector3.new(70, 30, 70)
-	room.Transparency = 1
-	room.Anchored = true
-	room.CanCollide, room.CanQuery, room.CanTouch, room.CastShadow = false, false, false, false
-	local specks = emitter(room, "Specks", FxImages.Glow)
-	specks.LightEmission, specks.LightInfluence, specks.Brightness = 0.6, 0.4, 2
-	specks.Color = ColorSequence.new(Color3.fromRGB(255, 240, 214))
-	specks.Size = NumberSequence.new(0.34)
-	specks.Transparency = NumberSequence.new({ point(0, 1), point(0.25, 0.35), point(0.75, 0.45), point(1, 1) })
-	specks.Lifetime = NumberRange.new(5, 9)
-	specks.Speed = NumberRange.new(0.3, 1.2)
-	specks.SpreadAngle = Vector2.new(180, 180)
-	specks.Shape = Enum.ParticleEmitterShape.Box
-	specks.ShapeInOut = Enum.ParticleEmitterShapeInOut.Outward
-	specks.ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume
-	room.Parent = workspace
-	return function(camera, isSmall, isStill)
-		local middle = yard:GetAttribute("HangarMiddle")
-		local eye, focus = camera.CFrame.Position, camera.Focus.Position
-		local isIn = false
-		if typeof(middle) == "Vector3" and not isStill then
-			isIn = IndoorLight.isGiantView(eye - middle, focus - middle)
-		end
-		specks.Enabled = isIn
-		if isIn then
-			specks.Rate = if isSmall then PHONE_MOTES else MOTES
-			room.CFrame = CFrame.new(eye + camera.CFrame.LookVector * 32)
-		end
-	end
-end
-
 function WorldLife.start()
 	local yard = assert(workspace:WaitForChild("SoloYard", math.huge)) :: Model
-	local blow, flash, weld, float = dust(yard), flashes(yard), welding(), motes(yard)
+	local blow, flash, weld = dust(yard), flashes(yard), welding()
 	local dustDue, flashDue, lookDue = 0, 0, 0
 	RunService.Heartbeat:Connect(function(seconds)
 		local camera = workspace.CurrentCamera
@@ -357,7 +327,6 @@ function WorldLife.start()
 		lookDue += seconds
 		if lookDue >= 0.05 then
 			weld(camera, lookDue, isSmall, isStill)
-			float(camera, isSmall, isStill)
 			lookDue = 0
 		end
 		if isStill then
