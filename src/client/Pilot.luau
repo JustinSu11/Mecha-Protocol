@@ -223,9 +223,12 @@ local function pilot(mech: Model)
 		local flies = MechDrive.isFlying(mech)
 		TouchButtons.show("Skate", not flies)
 		TouchButtons.show("Sink", flies or kneels)
-		for _, name in { "Fire", "Ability", "Spot" } do
-			TouchButtons.show(name, mech:GetAttribute("Armed") == true)
-		end
+		local isArmed = mech:GetAttribute("Armed") == true
+		TouchButtons.show("Fire", isArmed)
+		TouchButtons.show("Ability", isArmed)
+		-- In a new player's first fight nothing asks for attention but the red mech, and on an upright phone SPOT would
+		-- lie on the circle around it.
+		TouchButtons.show("Spot", isArmed and player:GetAttribute("InFirstFight") ~= true)
 	end
 	-- Legs crouch with the same key. Every player sees it.
 	local crouching = false
