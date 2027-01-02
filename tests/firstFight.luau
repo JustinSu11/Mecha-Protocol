@@ -21,7 +21,7 @@ local XBOX = { open = "Y", fire = "RT" }
 -- The arrows on the ground lead to the red mech, which a new player starts 320 studs in front of. The starter mech is 62
 -- studs wide, so an arrow closer than 31 to its middle hides behind it.
 local function check(distance: number, glide: number)
-	local arrows = Steps.arrows(distance, glide)
+	local arrows = Steps.arrows(distance, distance, glide)
 	assert(#arrows >= 3, `Only {#arrows} arrows lead to a mech {distance} studs away`)
 	local last = -math.huge
 	for index, arrow in arrows do
@@ -43,7 +43,7 @@ for _, distance in { 200, 320, 700 } do
 		check(distance, glide)
 	end
 end
-assert(#Steps.arrows(100, 0) == 0, "Arrows lead to a mech the player stands in front of")
+assert(#Steps.arrows(320, 100, 0) == 0, "Arrows lead to a mech the player stands in front of")
 for _, name in { "MarkArrow", "MarkArrowCore", "MarkCircle", "MarkCircleCore", "MarkGround" } do
 	assert(fs.isFile(`effects/{name}.png`), `effects/{name}.png is missing`)
 	assert(FxImages[name] and not string.find(FxImages[name], "//0$"), `{name} isn't uploaded`)

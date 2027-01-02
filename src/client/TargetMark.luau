@@ -20,11 +20,21 @@ local CIRCLE, CIRCLE_ABOVE = 149, -14
 local OPEN, CLOSING = 2.2, 0.6
 -- How far the arrows on the ground lie over it, in studs, and how many seconds each takes to where the next one was.
 local LIFT, GLIDE_TIME = 1.5, 1.2
+-- The arrows start where the player was and stay there while they walk to the red mech. They start over from the player
+-- once they are this many studs off that way.
+local OFF_WAY = 120
 -- How deep below a mech its ground can be, in studs.
 local DEEPEST = 400
 
 type Ground = { beam: Beam, back: Attachment, tip: Attachment }
-type Mark = { arrow: Attachment, circle: Attachment, size: BillboardGui, since: number, ground: { Ground } }
+type Mark = {
+	arrow: Attachment,
+	circle: Attachment,
+	size: BillboardGui,
+	since: number,
+	start: Vector3?,
+	ground: { Ground },
+}
 
 local mark: Mark? = nil
 
@@ -91,6 +101,17 @@ local function groundUnder(at: Vector3): number
 	return if hit then hit.Position.Y else at.Y
 end
 
+local function flat(way: Vector3): Vector3
+	return Vector3.new(way.X, 0, way.Z)
+end
+
+-- How far `at` is from the straight way between two places, seen from above.
+local function offWay(at: Vector3, from: Vector3, to: Vector3): number
+	local way, gone = flat(to - from), flat(at - from)
+	local share = if way.Magnitude > 0 then math.clamp(gone:Dot(way) / way:Dot(way), 0, 1) else 0
+	return (gone - way * share).Magnitude
+end
+
 -- Puts the mark on `target`, for the player in `own`. Call it every frame.
 function TargetMark.show(own: Model?, target: Model)
 	local shown = mark or make()
@@ -104,14 +125,17 @@ function TargetMark.show(own: Model?, target: Model)
 	local size = CIRCLE * (1 + (OPEN - 1) * (1 - closed) ^ 2)
 	shown.size.Size = UDim2.fromScale(size, size)
 
-	local from = if own then own:GetPivot().Position else middle
-	local way = Vector3.new(middle.X - from.X, 0, middle.Z - from.Z)
+	local player = if own then own:GetPivot().Position else middle
+	local start = shown.start
+	local from = if start and offWay(player, start, middle) <= OFF_WAY then start else player
+	shown.start = from
+	local way = flat(middle - from)
 	local glide = if isStill then 0.5 else os.clock() / GLIDE_TIME % 1
-	local arrows = FirstFight.arrows(way.Magnitude, glide)
+	local arrows = FirstFight.arrows(way.Magnitude, flat(middle - player).Magnitude, glide)
 	for index = #shown.ground + 1, #arrows do
 		shown.ground[index] = makeGround()
 	end
-	local start, finish = groundUnder(from) + LIFT, groundUnder(middle) + LIFT
+	local low, finish = groundUnder(from) + LIFT, groundUnder(middle) + LIFT
 	for index, ground in shown.ground do
 		local arrow = arrows[index]
 		ground.beam.Enabled = arrow ~= nil
@@ -121,9 +145,9 @@ function TargetMark.show(own: Model?, target: Model)
 		local ahead = way.Unit
 		local left = Vector3.yAxis:Cross(ahead)
 		local function place(at: FirstFight.Spot): Vector3
-			local height = start + (finish - start) * math.clamp(at.ahead / way.Magnitude, 0, 1)
-			local flat = from + left * at.left + ahead * at.ahead
-			return Vector3.new(flat.X, height, flat.Z)
+			local height = low + (finish - low) * math.clamp(at.ahead / way.Magnitude, 0, 1)
+			local spotAt = from + left * at.left + ahead * at.ahead
+			return Vector3.new(spotAt.X, height, spotAt.Z)
 		end
 		local back, tip = place(arrow.back), place(arrow.tip)
 		-- A beam that doesn't face the camera is as wide as the green axis of its ends, so that one lies on the ground.

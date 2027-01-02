@@ -86,16 +86,16 @@ end
 export type Spot = { left: number, ahead: number }
 export type Arrow = { back: Spot, tip: Spot, wide: number, shown: number }
 
--- The arrows that lead to a red mech `distance` studs away. None once the player is there. `glide` goes from 0 to 1 while
--- each arrow moves to where the next one was.
-function FirstFight.arrows(distance: number, glide: number): { Arrow }
+-- The arrows that lead to a red mech `distance` studs from where they start. None once the player is there, who has `left`
+-- studs to go. `glide` goes from 0 to 1 while each arrow moves to where the next one was.
+function FirstFight.arrows(distance: number, left: number, glide: number): { Arrow }
 	local arrows: { Arrow } = {}
-	if distance < LEAST_WAY then
+	if left < LEAST_WAY or distance < LEAST_WAY then
 		return arrows
 	end
 	local way = distance - FIRST_AHEAD
 	-- A curve through four points: the start, where it heads from there, where it arrives from, and the end.
-	local left = {
+	local aside = {
 		NEAR_ASIDE,
 		NEAR_ASIDE + math.sin(LEAN) * way * SWING,
 		FAR_ASIDE + math.sin(TURN) * way * BEND,
@@ -119,11 +119,11 @@ function FirstFight.arrows(distance: number, glide: number): { Arrow }
 	for index = 0, count - 1 do
 		local share = (index + glide) / count
 		local t = share * (1 + GROWS * share) / (1 + GROWS)
-		local x, y = heading(left, t), heading(ahead, t)
+		local x, y = heading(aside, t), heading(ahead, t)
 		local half = (FIRST_LONG + (LAST_LONG - FIRST_LONG) * share) / 2 / math.sqrt(x * x + y * y)
 		table.insert(arrows, {
-			back = { left = at(left, t) - x * half, ahead = at(ahead, t) - y * half },
-			tip = { left = at(left, t) + x * half, ahead = at(ahead, t) + y * half },
+			back = { left = at(aside, t) - x * half, ahead = at(ahead, t) - y * half },
+			tip = { left = at(aside, t) + x * half, ahead = at(ahead, t) + y * half },
 			wide = FIRST_WIDE + (LAST_WIDE - FIRST_WIDE) * share,
 			shown = math.clamp(math.min(share / FADES_IN, (1 - share) / FADES_OUT), 0, 1),
 		})
