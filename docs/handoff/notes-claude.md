@@ -14,6 +14,8 @@
 
 The four styles and 16 passives of the [part roster](../design/parts.md#the-part-roster) are in the code and passed your tests.
 
+**When the Getaway gets finished** (draft #1049, branch `feat/dance-car`): set `Getaway.GIFT` in `src/shared/Getaway.luau` from 400 to 800 Scrap, and its text in the design doc too. A player pays Robux for the ride, and Scrap buys half as much since 2027-01-02, see [How fast Scrap is spent](../design/store.md#how-fast-scrap-is-spent).
+
 ## How a server picks its level
 
 - Each level is its own place in the same game, with the same scripts and the same map. The `Level` attribute on Workspace says which one it is: `Solo`, `Duo` or `Trio`. Without it, the server is Solo.

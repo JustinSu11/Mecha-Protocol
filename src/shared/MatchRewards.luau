@@ -18,7 +18,7 @@ MatchRewards.KEY = "Matches"
 
 -- Every match up to the 10th gives something. Justin chose Clash Royale's and RIVALS' share on 2026-12-21: crates
 -- come from the day's goals, not from single fights. The amounts are Claude's choice, set so that this row and the
--- contracts are about 60% of what 10 decent fights pay.
+-- contracts were about 60% of what 10 decent fights pay, at the crate prices of that day.
 MatchRewards.list = {
 	{ matches = 1, scrap = 300 },
 	{ matches = 2, crate = "Rustbox" },

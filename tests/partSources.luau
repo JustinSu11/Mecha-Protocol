@@ -6,7 +6,7 @@ local Products = require("../src/shared/Products")
 local StarterKit = require("../src/shared/StarterKit")
 
 -- Levels give crates, not parts (Justin, 2026-12-24), so no part names a level.
-assert(PartSources.describe("JunkWheel") == "320 Scrap in the shop")
+assert(PartSources.describe("JunkWheel") == "640 Scrap in the shop")
 for id, part in Parts.list do
 	if BuildRules.FREE[id] then
 		continue
@@ -33,13 +33,13 @@ assert(#PartSources.missing(StarterKit.build, StarterKit.owned) == 0)
 local oneLeg = table.clone(StarterKit.owned)
 oneLeg.JunkLeg = 1
 local lines = PartSources.missing(StarterKit.build, oneLeg)
-assert(#lines == 1 and lines[1] == "1 x Patchwork Leg: 320 Scrap in the shop", lines[1])
+assert(#lines == 1 and lines[1] == "1 x Patchwork Leg: 640 Scrap in the shop", lines[1])
 -- Justin asked for a button that gets each missing part: Scrap where it is sold, else Robux, else its best crate.
 local function never(_: number): boolean
 	return false
 end
 local cheap = PartSources.way("JunkWheel", never)
-assert(cheap.kind == "Scrap" and cheap.price == 320)
+assert(cheap.kind == "Scrap" and cheap.price == 640)
 -- Kingpin has 0.25% for a Forbidden part, and Contraband 0.1%.
 local rare = PartSources.way("ForbiddenCannon", never)
 assert(rare.kind == "Crate" and rare.crate == "Kingpin")

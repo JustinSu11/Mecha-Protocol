@@ -13,10 +13,10 @@ local Purchases = {}
 
 -- Fixed parts and no crates: Roblox counts a pack with anything random in it as a paid random item.
 Purchases.STARTER_PARTS = { { id = "StreetRailgun", count = 1 }, { id = "StreetLeg", count = 2 } }
-Purchases.STARTER_SCRAP = 3200
+Purchases.STARTER_SCRAP = 6400
 Purchases.STARTER_PALETTE = "PaletteWasteland"
 -- A gift of something the player already has turns into this much Scrap.
-Purchases.SCRAP_FOR_DOUBLE = 1600
+Purchases.SCRAP_FOR_DOUBLE = 3200
 
 -- Who can't have paid random items gets one fixed part for each crate instead: this grade, and the types in this order.
 local SWAP_GRADES: { [string]: number } =

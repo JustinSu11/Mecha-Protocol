@@ -7,31 +7,31 @@ local Parts = require("./Parts")
 
 local PartPrices = {}
 
-PartPrices.HIGHEST_GRADE = 4
--- What a part is worth by grade, from Junk to Siege. Military and Siege parts can only be sold for a share of it.
-local WORTH = { 320, 640, 1600, 4000, 9600, 24000 }
+-- By grade, from Junk. Twice what they were until 2027-01-02, because players earn far more Scrap than when those were
+-- set. See "How fast Scrap is spent" in the design doc.
+local PRICES = { 640, 1280, 3200, 8000 }
+-- What a spare one sells for, up to Siege. Selling is income too, so this didn't go up with the prices.
+local SALES = { 80, 160, 400, 1000, 2400, 6000 }
+PartPrices.HIGHEST_GRADE = #PRICES
 -- Every crate comes with three of these smaller parts, so they cost less.
 local SMALL_SHARE = 0.5
-local SELL_SHARE = 0.25
 
-local function worth(id: string): number?
+local function lookUp(byGrade: { number }, id: string): number?
 	local part = Parts.list[id]
-	local price = part and WORTH[part.grade]
-	if not price or BuildRules.FREE[id] then
+	local scrap = part and byGrade[part.grade]
+	if not scrap or BuildRules.FREE[id] then
 		return nil
 	end
-	return if table.find(Crates.EXTRA_JOBS, Parts.jobs[id]) then price * SMALL_SHARE else price
+	return if table.find(Crates.EXTRA_JOBS, Parts.jobs[id]) then scrap * SMALL_SHARE else scrap
 end
 
 -- Returns nothing for a part that Scrap can't buy, and for one that is free.
 function PartPrices.buy(id: string): number?
-	local part = Parts.list[id]
-	return if part and part.grade <= PartPrices.HIGHEST_GRADE then worth(id) else nil
+	return lookUp(PRICES, id)
 end
 
 function PartPrices.sell(id: string): number?
-	local price = worth(id)
-	return if price then math.floor(price * SELL_SHARE) else nil
+	return lookUp(SALES, id)
 end
 
 return PartPrices

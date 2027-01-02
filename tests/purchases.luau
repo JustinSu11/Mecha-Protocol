@@ -151,10 +151,10 @@ local NOON = DAY * 86400 + 43200
 local starter = newSave()
 assert(Purchases.isAllowed(starter, product("StarterPack", ""), NOON))
 Purchases.add(starter, "pack", product("StarterPack", ""), DAY)
--- 1 Lamp Post, 2 Lift Legs, 3,200 Scrap and a palette. A crate would make the whole pack a paid random item.
+-- 1 Lamp Post, 2 Lift Legs, 6,400 Scrap and a palette. A crate would make the whole pack a paid random item.
 assert(starter.owned.StreetRailgun == 1 and starter.owned.StreetLeg == 2 and next(starter.crates) == nil)
 assert(Parts.list.StreetRailgun.name == "Lamp Post" and Parts.list.StreetLeg.name == "Lift Leg")
-assert(starter.scrap == 3200 and starter.extras.PaletteWasteland == 1)
+assert(starter.scrap == 6400 and starter.extras.PaletteWasteland == 1)
 assert(not Purchases.isAllowed(starter, product("StarterPack", ""), NOON), "The starter pack is sold twice")
 assert(not Purchases.isAllowed(starter, product("Palette", "Wasteland"), NOON), "A palette is sold twice")
 Purchases.add(starter, "rust", product("Finish", "Rust"), DAY)
@@ -167,9 +167,9 @@ assert(Purchases.add(collector, "copy", numbered, DAY, false, 37) and collector.
 assert(not Purchases.isAllowed(collector, numbered, NOON), "A limited palette is sold twice")
 local wrapped: Products.Product = { kind = "Palette", id = "Limited", count = 1, limited = true, gift = true }
 assert(not Purchases.isAllowed(newSave(), wrapped, NOON), "A limited palette is sold as a gift")
--- A palette they already have, from a friend, turns into 1,600 Scrap.
+-- A palette they already have, from a friend, turns into 3,200 Scrap.
 Purchases.add(starter, "again", product("Palette", "Wasteland"), DAY)
-assert(starter.scrap == 4800 and starter.extras.PaletteWasteland == 1)
+assert(starter.scrap == 9600 and starter.extras.PaletteWasteland == 1)
 -- A new slot starts as a copy of the mech they pilot, and changing one leaves the other alone.
 Purchases.add(starter, "slot", product("MechSlot", ""), DAY)
 -- A bought slot comes on top of the two free ones.
@@ -190,7 +190,7 @@ for id, grade in { Rustbox = 3, Lockbox = 4, Warden = 5, Doomsday = 6, Contraban
 end
 local limitedPack = newSave()
 Purchases.add(limitedPack, "pack", product("StarterPack", ""), DAY, true)
-assert(next(limitedPack.crates) == nil and limitedPack.scrap == 3200)
+assert(next(limitedPack.crates) == nil and limitedPack.scrap == 6400)
 assert(
 	limitedPack.owned.StreetRailgun == 1 and limitedPack.owned.StreetLeg == 2,
 	"A restricted player got another pack"

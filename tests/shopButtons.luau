@@ -406,13 +406,13 @@ extrasTick()
 assert(Season.START == nil and card("SERVER XP").button.Visible == true, "The XP boost is gone for everyone")
 
 -- Colors the player already has turn into Scrap, and both packs that hold colors say so.
-assert(Purchases.SCRAP_FOR_DOUBLE == 1600)
+assert(Purchases.SCRAP_FOR_DOUBLE == 3200)
 attributes.PackWelder = nil
 extrasTick()
-assert(not string.find(card("WELDER").detail, "1,600", 1, true), card("WELDER").detail)
+assert(not string.find(card("WELDER").detail, "3,200", 1, true), card("WELDER").detail)
 attributes.PaletteFrostbite = 1
 extrasTick()
-assert(string.find(card("WELDER").detail, "Owned: 1,600 Scrap each", 1, true), card("WELDER").detail)
+assert(string.find(card("WELDER").detail, "Owned: 3,200 Scrap each", 1, true), card("WELDER").detail)
 attributes.PaletteFrostbite = nil
 
 -- Who comes for a mech slot sees its whole card with the price. On an upright phone the card is the third row, and it
@@ -471,7 +471,7 @@ startStarter()
 assert(says("1 LAMP POST GUN") and says("2 LIFT LEGS") and says("12 WASTELAND COLORS"), "The pack's boxes are unclear")
 attributes.PaletteWasteland = 1
 startStarter()
-assert(says("1,600 SCRAP (colors owned)"), "The pack still promises colors the player has")
+assert(says("3,200 SCRAP (colors owned)"), "The pack still promises colors the player has")
 attributes.PaletteWasteland = nil
 
 -- The clan window: the price of a clan fills in by itself.

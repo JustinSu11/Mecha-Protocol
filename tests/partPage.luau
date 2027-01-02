@@ -194,8 +194,8 @@ end
 row.show("SalvageCannon")
 press(shown("SAVE FOR THIS"))
 assert(picked[1] == "SalvageCannon" and shown("YOUR GOAL") and not shown("SAVE FOR THIS"), "The goal wasn't picked")
-assert(shown("540 Scrap to go, about 1 good fight"), "Nothing says how far it is")
-scrap = 640
+assert(shown("1,180 Scrap to go, about 1 good fight"), "Nothing says how far it is")
+scrap = 1280
 row.show("SalvageCannon")
 assert(shown("Ready to buy"), "A goal they can pay for isn't ready")
 press(shown("X"))

@@ -108,7 +108,8 @@ for _, row in tableOf({ "Grade", "Price in Scrap" }) do
 		if part.grade == grade and not BuildRules.FREE[id] then
 			local wanted = if HALF[Parts.jobs[id]] then price / 2 else price
 			same(`The price of a {id}`, PartPrices.buy(id), wanted)
-			same(`What a {id} sells for`, PartPrices.sell(id), wanted / 4)
+			local back = numberIn(row[4])
+			same(`What a {id} sells for`, PartPrices.sell(id), if HALF[Parts.jobs[id]] then back / 2 else back)
 		end
 	end
 end

@@ -30,19 +30,19 @@ local list: { [string]: Crate } = {
 	Rustbox = {
 		name = "Rustbox",
 		paid = false,
-		price = 1600,
+		price = 3200,
 		odds = { [1] = 40, [2] = 30, [3] = 18, [4] = 9, [5] = 3 },
 	},
 	Lockbox = {
 		name = "Lockbox",
 		paid = false,
-		price = 4800,
+		price = 9600,
 		odds = { [3] = 38, [4] = 31, [5] = 21, [6] = 9.5, [7] = 0.5 },
 	},
 	Warden = {
 		name = "Warden Crate",
 		paid = false,
-		price = 19200,
+		price = 38400,
 		promise = { count = 10, grade = 6 },
 		odds = { [4] = 34, [5] = 36, [6] = 27, [7] = 2.5, [8] = 0.5 },
 	},

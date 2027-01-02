@@ -62,12 +62,12 @@ Justin asked on 2026-12-21 for crates that feel cheap to buy but add up, and lef
 - Fusing still reaches both, because it isn't a sale.
 - The Black Market doesn't sell them either, not even at a discount.
 
-| Grade | Price in Scrap | Decent fights |
-| --- | --- | --- |
-| 1 Junk | 320 | Under 1 |
-| 2 Salvage | 640 | Under 1 |
-| 3 Street | 1,600 | 1 |
-| 4 Riot | 4,000 | 2 to 3 |
+| Grade | Price in Scrap | Decent fights | A spare one sells for, in Scrap |
+| --- | --- | --- | --- |
+| 1 Junk | 640 | Under 1 | 80 |
+| 2 Salvage | 1,280 | Under 1 | 160 |
+| 3 Street | 3,200 | 2 | 400 |
+| 4 Riot | 8,000 | 5 | 1,000 |
 
 | Grade | Price in Robux | Ram plates, thrusters, hover stabilizers | A spare one sells for, in Scrap |
 | --- | --- | --- | --- |
@@ -82,8 +82,23 @@ Justin asked on 2026-12-21 for crates that feel cheap to buy but add up, and lef
 - **Each design has a product of its own,** 277 for these grades, created on 2027-01-01. A new design of these grades needs one too, or it says COMING SOON.
 
 - Ram plates, thrusters and hover stabilizers cost half, because every crate comes with three of them. At the full price a crate could give back too much of its price in spare parts (Claude's choice).
-- A spare part sells for a quarter of its price. Parts that a saved build needs can't be sold, nor can a player's last copy of a part, because a part they just bought is on no mech yet. SELL asks for a second press on the same button and no window opens (Claude's choices, after a test on 2027-01-01 sold a part right after it was bought). Parts of grade 7 and up have never had a Scrap price, so they can't be sold either.
-- These are starting values. Justin asked on 2026-12-18 to scale them up with the bigger fight payouts.
+- A spare part of grade 1 to 4 sells for an eighth of its price. It was a quarter until the prices doubled on 2027-01-02. What it pays stayed the same, because selling spares is already about a quarter of what a player earns (Claude's choice). Parts that a saved build needs can't be sold, nor can a player's last copy of a part, because a part they just bought is on no mech yet. SELL asks for a second press on the same button and no window opens (Claude's choices, after a test on 2027-01-01 sold a part right after it was bought). Parts of grade 7 and up have never had a Scrap price, so they can't be sold either.
+- These are starting values. Justin asked on 2026-12-18 to scale them up with the bigger fight payouts, and again on 2027-01-02, see below.
+
+<a id="how-fast-scrap-is-spent"></a>**How fast Scrap is spent.** Justin asked on 2027-01-02 to raise everything that costs Scrap: "I dont want players to feel like they have an abundance of scrap since I increased scrap earned without changing the scrap prices in the shop". So every part and crate costs twice what it did. Twice is Claude's choice, from a simulation of 30 days with the game's own rewards:
+
+| 5 fights a day | Scrap a day | One Riot part | A mech's 6 Street parts, then 6 Riot parts | One Warden Crate |
+| --- | --- | --- | --- | --- |
+| 2026-12-18, when the prices were set | 8,600 | 0.5 days | 4 days | 2.2 days |
+| 2027-01-02, old prices | 13,200 to 14,700 | 0.3 days | 2.3 to 2.6 days | 1.4 to 1.5 days |
+| 2027-01-02, new prices | 13,200 to 14,700 | 0.6 days | 4.6 to 5.2 days | 2.6 to 2.9 days |
+
+- **Where the extra Scrap came from:** a fight pays about the same as before. The [match rewards](progression.md#match-rewards), the [time played](progression.md#time-played), friends on the server, and the spare parts out of many more free crates came on top. The lower number is Solo alone, the higher one is Teams with a friend.
+- **Less to spend it on:** body blocks became free, and grades 5 and 6 cost Robux now. That is why the new prices are a little above what the earnings alone ask for.
+- **Next to other games:** RIVALS gives about [6 keys a day from its daily tasks](https://timesaver.gg/blog/how-to-get-keys-in-roblox-rivals), and its standard weapons cost [10 to 75](https://progameguides.com/roblox/all-weapons-and-how-to-get-them-in-roblox-rivals/), so up to 12 days each. Tower Defense Simulator pays about [1,500 coins an hour](https://progameguides.com/roblox/how-to-grind-coins-fast-in-roblox-tower-defense-simulator), and a middle tower costs [2,500 to 4,000](https://sportskeeda.com/roblox-news/tower-defense-simulator-all-towers), so about 2 to 3 hours. A Riot part takes about 35 minutes of fights here, and a mech needs several.
+- **What players pay Robux for keeps its worth** (Claude's choice): the Scrap in the [starter pack](#small-items), for a [gift](#gifts) the player already owns and on the premium track of the [season pass](#season-pass) doubled too. Free rewards stayed, because raising them would undo the higher prices.
+- **New rewards move the prices too.** `tests/scrapPace.luau` adds up a day of 5 fights and fails once a Warden Crate takes less than 2 days or more than 3.
+- No player has been measured yet. After a release, the `MatchScrap` event and Roblox's economy charts show what they really earn and hold.
 
 **The Black Market** is a shop tab with 10 discounted parts that change every day:
 
@@ -195,7 +210,7 @@ Justin agreed on 2026-12-20 to a pass with a free track for everyone and a paid 
 | 50 | 1 Siege cannon |
 
 - **Premium track:** parts, palettes, finishes, emotes, kill banners and pilot outfits of the season's theme. The shop never sells them. Justin decided on 2026-12-20 that the pass includes parts. They are [paid-only parts](#paid-only-parts): each one has a normal version that every player can earn, and is at most 5% better in a stat.
-- **Every premium level gives something** (Claude's choice, 2026-12-22). Every fifth level is for things made for the season, and so is level 1. The other levels give 400 Scrap each, as the free track does, so the pass doubles the Scrap. That mix comes from [Blade Ball's winter pass](https://www.sportskeeda.com/roblox-news/blade-ball-winter-pass-all-rewards-premium-price): 60 levels for 480 Robux, with a weapon or an emote on levels 1, 10, 20, 25, 45, 50 and 55 and mostly currency between them. On the Season tab, only the things made for the season have the highlighted background.
+- **Every premium level gives something** (Claude's choice, 2026-12-22). Every fifth level is for things made for the season, and so is level 1. The other levels give 800 Scrap each, twice what the free track gives, so the pass triples the Scrap. Until the prices doubled on 2027-01-02 it was 400. That mix comes from [Blade Ball's winter pass](https://www.sportskeeda.com/roblox-news/blade-ball-winter-pass-all-rewards-premium-price): 60 levels for 480 Robux, with a weapon or an emote on levels 1, 10, 20, 25, 45, 50 and 55 and mostly currency between them. On the Season tab, only the things made for the season have the highlighted background.
 - **No crates on either track.** A level can be bought, so a crate on the track would be a paid random item.
 - **Level skips** come as 1 or 10 levels. A player can't buy more than are left in the season. If a late purchase still brings too many, the rest count in the next season, and so does a pass that arrives after its season.
 - **Season 1 is called "Welcome to the Mechyard".** Justin chose the name and the mechyard theme on 2026-12-20, because the name gives little away and doesn't force a theme on the items. Nothing in the season is called rusty, because rusty things don't look like a reward. Claude's reading for its items: reclaimed machines, freshly welded and polished. It has five palettes of 4 colors: Fresh Weld (level 1), Chrome Works (15), Blued Steel (25), Foreman's Gold (30) and Night Shift (40). Blued Steel has the straw, purple and blue that steel turns when it is heated, after an idea of Danny's agent. The premium track also gives four [titles](#titles), on levels 5, 20, 45 and 50. The parts still have to be made, and so do things such as kill banners. They take levels 10 and 35 first, which give Scrap until then. The pass isn't for sale before that.
@@ -256,7 +271,7 @@ Justin agreed on 2026-12-20 to sell these for 100 Robux or less. The prices are 
 
 | Item | Suggested Robux | What the player gets |
 | --- | --- | --- |
-| Starter pack | 59 | 1 Lamp Post (a Street railgun), 2 Lift Legs (Street legs), the Wasteland palette and 3,200 Scrap. Once for each player |
+| Starter pack | 59 | 1 Lamp Post (a Street railgun), 2 Lift Legs (Street legs), the Wasteland palette and 6,400 Scrap. Once for each player |
 | Level skip | 99 | 1 level of the season |
 | Palette | 25 to 75 | 12 colors that belong together |
 | Finish | 25 to 75 | Rust, Tread, Foil or Concrete |
@@ -269,6 +284,7 @@ Justin agreed on 2026-12-20 to sell these for 100 Robux or less. The prices are 
 - **Locked cards.** After the mechs there is always at least one card with a lock saying "LOCKED", and as many as fill the last row. Hovered or selected, it says "Buy more slots in the shop" and shows GO TO THE SHOP, and a press opens the shop's mech slot, scrolled to and outlined. No card has a price. A finger can't hover, so on a touch screen the first locked card always shows the words, and any tap goes to the shop. The rows, the words "LOCKED" and the touch rule are Claude's choice. [The screen](../screens/ten/mechs.jpg).
 - **Saved mechs are switched in the Parts window,** on its Mechs tab. It shows every saved mech with a picture, its Power and its main parts, marks the one in the dock, and switches with one press. There is no limit to how many slots a player has. Switching only works on foot in the hangar. A mech that can't fight can still be picked, to fix it in the builder, and its card says what it lacks. A copied build that waits for the builder stays with the mech it was made for. The place, the screen and these details are Claude's choice ([frames](../screens/README.md#shop)).
 - **The starter pack holds nothing random.** Justin approved fixed contents on 2026-12-22. Roblox counts a pack with a crate in it as a [paid random item](https://devforum.roblox.com/t/clarifying-requirements-for-paid-random-items/4654622), which some players can't buy. The parts are Claude's choice: a second kind of gun and a pair of legs, both better than the starter mech's and all of them earnable.
+- **Its Scrap doubled with the prices** on 2027-01-02, from 3,200 to 6,400, so it still buys two Street parts (Claude's choice). The Robux price stayed.
 - It has a page of its own on the [Extras tab](../screens/README.md#extras) with a picture and a count for everything in it, and on Featured, until the player has it.
 - **Overtime is the small item people can buy again.** Justin picked it on 2026-12-22 out of a [plan with pictures](../screens/extras/small-pc.jpg). The details are Claude's choice, after Practical Basketball's "2X Coins (5 Games)", which cost 79 Robux that day. Buying it again adds 5 fights. A fight that pays nothing uses none up. Next to a [server boost](#server-boosts) the two add up, so a fight pays three times the normal Scrap, not four. The results say how much came from it.
 - **The first kill banner is the Wreck banner, for 39 Robux.** Justin picked it on 2026-12-22 out of the same plan. When a mech is destroyed in a match, its pilot sees for 4 seconds who did it. If that player has the banner, their name stands on a red plate with striped ends. Everyone else's name stands on a plain plate ([both plates](../screens/README.md#fight-hud-who-wrecked-you)). It shows on its own once bought. How it looks, the time and the plain plate for everyone are Claude's choice, after [Call of Duty's calling cards](https://callofduty.fandom.com/wiki/Calling_Card), which stand behind their owner's name. A bot's kill shows the plain plate, and so does a mech that falls apart outside of the closing arena: "Wrecked by the closing arena".
@@ -290,7 +306,7 @@ Justin picked four packs on 2026-12-22 out of a [plan with pictures](../screens/
 - **Nothing in a pack is random, and nothing makes a mech stronger** beyond what the season's rewards already are.
 - **The star with the saving is always true.** The game works it out from the prices Roblox shows right then, and leaves out what the player already has. Below 5% there is no star.
 - **Nobody pays for something they can't use.** Both looks isn't sold to someone who has one of them. The season packs aren't sold to someone who has the pass, and can't be gifts. Season + 10 stops when 10 levels no longer fit. Whole season stops after level 10, because the levels left would soon cost less one by one.
-- If a gift, or the welder's pack, holds a palette, a finish or a look the player already has, they get 1,600 Scrap for it, as with every other gift.
+- If a gift, or the welder's pack, holds a palette, a finish or a look the player already has, they get 3,200 Scrap for it, as with every other gift.
 
 ### Limited palettes
 
@@ -311,7 +327,7 @@ Justin agreed on 2026-12-20 that everything in the shop can be bought as a gift.
 - The buyer picks a Roblox friend and pays. The gift goes into the friend's save, not their own. A friend who is offline gets it when they next join, and one on another server within about two minutes.
 - Each gift is a product of its own on Roblox, so the purchase window says that it is one.
 - **Gifts follow the crate rules of both players.** A buyer who may not buy random items can't gift them. A friend who may not have them gets one fixed part for each crate instead: Street-Grade for a Rustbox, Riot-Grade for a Lockbox, Military-Grade for a Warden Crate, Siege-Grade for a Doomsday Crate, Colossus-Grade for a Contraband Crate and Meltdown-Grade for a Kingpin Crate. The Lockbox, Warden and Doomsday grades are Claude's choice, one step up each.
-- A gift of something the friend already has turns into 1,600 Scrap.
+- A gift of something the friend already has turns into 3,200 Scrap, the price of a Rustbox.
 - Black Market deals can't be gifted, because each player can buy one only once a day. Things sold for Scrap can't be gifted either.
 
 ### Holiday items

@@ -164,12 +164,12 @@ local function expect(save: any, kind: string, id: string, count: number)
 	elseif kind == "SeasonSkip" then
 		save.season.skips += count
 	elseif kind == "StarterPack" then
-		-- A Street railgun, 2 Street legs, the Wasteland palette and 3,200 Scrap.
+		-- A Street railgun, 2 Street legs, the Wasteland palette and 6,400 Scrap.
 		save.extras.StarterPack = 1
 		add(save.owned, "StreetRailgun", 1)
 		add(save.owned, "StreetLeg", 2)
 		save.extras.PaletteWasteland = 1
-		save.scrap += 3200
+		save.scrap += 6400
 	elseif kind == "Pack" and id == "Welder" then
 		save.extras.PackWelder = 1
 		expect(save, "Palette", "Furnace", 1)
