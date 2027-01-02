@@ -83,6 +83,8 @@ local function dust(yard: Model): (camera: Camera, isSmall: boolean) -> ()
 	puffs.Lifetime = NumberRange.new(3.5, 6)
 	puffs.Transparency = NumberSequence.new({ point(0, 1), point(0.2, 0.45), point(0.6, 0.66), point(1, 1) })
 	puffs.Size = NumberSequence.new({ point(0, 20), point(0.4, 58), point(1, 115) })
+	-- Drawn nearer than it is, or the ground cuts its lower edge off in a straight line.
+	puffs.ZOffset = 55
 	puffs.Squash = NumberSequence.new(-0.5)
 	puffs.SpreadAngle = Vector2.new(6, 3)
 	puffs.RotSpeed = NumberRange.new(-8, 8)
@@ -117,7 +119,7 @@ local function dust(yard: Model): (camera: Camera, isSmall: boolean) -> ()
 		color = now
 		puffs.Color = ColorSequence.new(now)
 		local along = drift - hit.Normal * drift:Dot(hit.Normal)
-		spot.WorldCFrame = CFrame.lookAlong(hit.Position + hit.Normal * 9, along)
+		spot.WorldCFrame = CFrame.lookAlong(hit.Position + hit.Normal * 14, along)
 		puffs.Speed = NumberRange.new(drift.Magnitude * 0.8, drift.Magnitude * 1.3)
 		puffs:Emit(1)
 	end
