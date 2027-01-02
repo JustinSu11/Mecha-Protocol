@@ -15,7 +15,9 @@ local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local PartSheet = require(script.Parent:WaitForChild("PartSheet"))
 local RevealScreen = require(script.Parent:WaitForChild("RevealScreen"))
 local RobuxPrices = require(script.Parent:WaitForChild("RobuxPrices"))
+local Track = require(script.Parent:WaitForChild("Track"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
+local BuyButton = require(script.Parent:WaitForChild("BuyButton"))
 
 local MarketScreen = {}
 
@@ -94,7 +96,7 @@ function MarketScreen.start()
 		card.name.Text = part.name
 		card.detail.Text = PartInfo.short(id)
 		card.tag.Visible = true
-		card.tag.Text = if isBought then "SOLD OUT" else `-{off}%`
+		card.tag.Text = if isBought then "BOUGHT" else `-{off}%`
 		if isBought then
 			Ui.countTag(card.tag)
 		else
@@ -107,6 +109,11 @@ function MarketScreen.start()
 			Ui.setPrice(card, `{UiText.number(price)}{unit}`, canPay, normal)
 		end
 		Ui.pickItem(card, isPicked)
+	end
+
+	-- How much Scrap the player lacks for an offer, or 0.
+	local function lacks(offer: BlackMarket.Offer): number
+		return math.max(offer.price - Ui.scrap(), 0)
 	end
 
 	local function refresh()
@@ -124,12 +131,19 @@ function MarketScreen.start()
 			end
 			lines[1] = UiText.colored(lines[1], hex)
 			about = `\n{Ui.headline(part.name, hex)}\n{Ui.brief(id)}`
+			local short = if offer then lacks(offer) else 0
+			if short > 0 then
+				about ..= `\n{UiText.colored(`You need {UiText.number(short)} more Scrap.`, Ui.colors.short:ToHex())}`
+			end
 			local cost = if offer then `{UiText.number(offer.price)} SCRAP` else `{UiText.number(robux or 0)} ROBUX`
 			Ui.tintBuy(buyButton, offer and offer.price)
-			buyButton.Text = `BUY {string.upper(part.name)} FOR {cost}`
+			buyButton.Text = `BUY FOR {cost}`
 		end
 		info.Text = `New deals in <b>{time}</b>. You can buy each one once.{message}{about}`
 		row.show(id)
+		if id and menu.isShown() then
+			Track.item(id)
+		end
 		for index, card in cards do
 			local shown = offers[index]
 			card.button.Visible = shown ~= nil
@@ -137,7 +151,7 @@ function MarketScreen.start()
 				show(card, shown.id, shown.price, shown.normal, " SCRAP", shown == offer)
 			end
 		end
-		local isOpen = false
+		local isOpen, isLoading = false, false
 		for index, card in premiumCards do
 			local shown = deals[index]
 			local price, normal: number? = nil, nil
@@ -154,10 +168,18 @@ function MarketScreen.start()
 				Ui.grade(card, 7, true)
 				card.name.Text = "Locked"
 				card.detail.Text = "Grade 5 to 10"
-				Ui.setPrice(card, UiText.colored("COMING SOON", Ui.colors.dim:ToHex()))
+				-- A deal whose price hasn't arrived is on its way, not missing.
+				local product: number? = nil
+				if shown then
+					product = if RobuxPrices.isWaiting(shown.product) then shown.product else shown.normal
+					isLoading = isLoading or RobuxPrices.isWaiting(product)
+				end
+				Ui.setPrice(card, UiText.colored(RobuxPrices.without(product), Ui.colors.dim:ToHex()))
 			end
 		end
-		premiumTitle.Text = if isOpen then "For Robux: grades 5 to 10" else "For Robux, grades 5 to 10: coming soon"
+		premiumTitle.Text = if isOpen or isLoading
+			then "For Robux: grades 5 to 10"
+			else "For Robux, grades 5 to 10: coming soon"
 		HangarMenu.markNew(MarketScreen.TAB, stock ~= seen)
 		menu.update(true, true)
 	end
@@ -252,7 +274,12 @@ function MarketScreen.start()
 	end
 	buyButton.Activated:Connect(function()
 		local deal = pickedDeal
-		if picked then
+		if picked and lacks(picked) > 0 then
+			-- The server would refuse it. The line above the button says how much is missing.
+			Track.short(picked.id)
+			menu.panel.CanvasPosition = Vector2.zero
+			BuyButton.beat(buyButton)
+		elseif picked then
 			load(picked)
 		elseif deal and not busy then
 			busy = true

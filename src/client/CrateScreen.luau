@@ -1,7 +1,6 @@
 --!strict
 -- The shop's Crates tab: a card for every crate, and a page for each with its odds, where it is opened and bought.
 -- The server decides what is inside.
-local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -27,6 +26,7 @@ local PartCard = require(script.Parent:WaitForChild("PartCard"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local RevealScreen = require(script.Parent:WaitForChild("RevealScreen"))
 local RobuxPrices = require(script.Parent:WaitForChild("RobuxPrices"))
+local Track = require(script.Parent:WaitForChild("Track"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
@@ -51,6 +51,11 @@ local OFFER_NAMES = { "GOOD", "BETTER" }
 -- The offers' colors from the smallest to the best, and how tall one is for its width.
 local OFFER_TINTS: { OfferCard.Tint } = { "Steel", "Blue", "Gold" }
 local OFFER_GAP, OFFER_TALL, OFFER_MOST = Ui.pick(10, 5), 1.42, 230
+-- The gap between two buttons that stand side by side below the list.
+local PAIR_GAP = Ui.pick(8, 6)
+-- Where things stand in a page's list: the chance of each grade, the bundles, what only some crates have, the kind of
+-- part and the exact chance of every part. Who has a crate to open gets the kind first, because it decides what comes.
+local GRADES, BUNDLES, KIND_LATER, PARTS, KIND_FIRST = 200, 250, 400, 500, 6
 -- The crates of an offer fall in from this high above their place, as a share of the card.
 local ABOVE = UDim2.fromScale(0, 0.9)
 -- The part being chased, how wide the button beside it is, and the least room its name needs between or beside them.
@@ -72,6 +77,15 @@ local function chip(button: TextButton, words: string)
 	button.TextSize = Ui.text(CHIP_TEXT, 11)
 	button.TextWrapped = false
 	button.Size = UDim2.fromOffset(TextPx.capitals(words, Ui.pick(CHIP_TEXT, 11)) + 2 * CHIP_ROOM, CHIP_HEIGHT)
+end
+
+-- Two buttons side by side, or one over the whole width.
+local function pair(row: Frame, first: GuiButton, second: GuiButton)
+	local both = first.Visible and second.Visible
+	row.Visible = first.Visible or second.Visible
+	first.Size = if both then UDim2.new(0.5, -PAIR_GAP / 2, 1, 0) else UDim2.fromScale(1, 1)
+	second.Size = if both then UDim2.new(0.5, -PAIR_GAP / 2, 1, 0) else UDim2.fromScale(1, 1)
+	second.AnchorPoint, second.Position = Vector2.new(1, 0), UDim2.fromScale(1, 0)
 end
 
 -- Text that stands straight on a page's panel, with no box of its own inside it.
@@ -109,9 +123,11 @@ function CrateScreen.start()
 	local choice = Crates.CHOICES[1]
 	local message = "Pick a crate to see what is inside."
 	local busy = false
-	-- The crate whose page is on the screen. Players can only buy from there, so they always see the odds first.
+	-- The crate whose page is on the screen. Players can only buy from there, where all its odds are.
 	local viewing: string? = nil
-	-- How the last try to buy on this page went.
+	-- How far the list of crates was scrolled when a page opened.
+	local leftAt = Vector2.zero
+	-- How the last try to buy on this page went, or what arrived.
 	local bought: { id: string, worked: boolean, text: string }? = nil
 	-- Whether the player is choosing the part to chase, and which kind of part the cards show.
 	local picking = false
@@ -140,23 +156,41 @@ function CrateScreen.start()
 	kindRow.Parent = panel
 	Ui.list(kindRow, CHIP_GAP, true)
 	-- What ten opened at once always hold.
-	local promiseText, promiseBox = Ui.card(panel, 8)
-	local openButton = Ui.button(panel, "", 9)
-	openButton.Size = UDim2.new(1, 0, 0, BIG)
+	local promiseText, promiseBox = Ui.card(panel, 310)
+	bare(promiseBox, true)
+
+	-- Below the list, always in sight: how the last try to buy went, the buttons to open, and the ones to buy.
+	local noteText = Ui.label(menu.actions, "", 15, Ui.fonts.strong)
+	noteText.Size = UDim2.new(1, 0, 0, 20)
+	Ui.fitText(noteText, 20)
+	noteText.LayoutOrder = 1
+	local function buttonRow(order: number): Frame
+		local row = Instance.new("Frame")
+		row.BackgroundTransparency = 1
+		row.Size = UDim2.new(1, 0, 0, BIG)
+		row.LayoutOrder = order
+		row.Parent = menu.actions
+		return row
+	end
+	local openRow, buyRow = buttonRow(2), buttonRow(3)
+	local openButton = Ui.button(openRow, "", 1)
 	openButton.TextSize = Ui.text(22, 16)
 	-- The crate is already theirs, so opening it costs nothing.
 	Ui.tint(openButton, "Main")
-	local openManyButton = Ui.button(panel, "", 10)
-	openManyButton.Size = UDim2.new(1, 0, 0, SMALL)
-	openManyButton.TextSize = Ui.text(15, 12)
-	bare(promiseBox, true)
+	local openManyButton = Ui.button(openRow, "", 2)
+	openManyButton.TextSize = Ui.text(22, 16)
+	local buyButton = Ui.button(buyRow, "", 1)
+	buyButton.TextSize = Ui.text(22, 16)
+	-- One crate for Robux. The bundles are cards in the list.
+	local robuxButton = Ui.button(buyRow, "", 2)
+	robuxButton.TextSize = Ui.text(22, 16)
 
 	-- The chase of a crate whose chance climbs: the marked part, how far along it is, and the rule in numbers.
-	local chaseTitle = Ui.section(panel, "Your chase", 11)
+	local chaseTitle = Ui.section(panel, "Your chase", 311)
 	local chaseRow = Instance.new("Frame")
 	chaseRow.BackgroundTransparency = 1
 	chaseRow.Size = UDim2.new(1, 0, 0, MARK_ART)
-	chaseRow.LayoutOrder = 12
+	chaseRow.LayoutOrder = 312
 	chaseRow.Parent = panel
 	local markArt = Instance.new("Frame")
 	markArt.Size = UDim2.fromOffset(MARK_ART, MARK_ART)
@@ -199,7 +233,7 @@ function CrateScreen.start()
 	fitChase()
 	local chaseBar = Ui.bar(panel, Ui.colors.meter)
 	chaseBar.frame.Size = UDim2.new(1, 0, 0, 8)
-	chaseBar.frame.LayoutOrder = 13
+	chaseBar.frame.LayoutOrder = 313
 	chaseBar.fill.ZIndex = 2
 	-- The crates with a raised chance, and a line where they start.
 	local climb = assert(Crates.list.Kingpin.climb, "The Kingpin has a climb")
@@ -222,8 +256,8 @@ function CrateScreen.start()
 	local chaseSince = Ui.label(panel, "", 13)
 	chaseSince.Size = UDim2.new(1, 0, 0, 20)
 	Ui.fitText(chaseSince, 20)
-	chaseSince.LayoutOrder = 14
-	local chaseText, chaseBox = Ui.card(panel, 15)
+	chaseSince.LayoutOrder = 314
+	local chaseText, chaseBox = Ui.card(panel, 315)
 	bare(chaseBox, true)
 	local chaseItems: { GuiObject } = { chaseTitle, chaseRow, chaseBar.frame, chaseSince, chaseBox }
 
@@ -246,25 +280,14 @@ function CrateScreen.start()
 	pickGrid:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitPicks)
 	pickLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(fitPicks)
 	local pickCards: { [string]: PartCard.Card } = {}
-	local crateTitle = Ui.section(panel, "Crates", 310)
+	local crateTitle = Ui.section(panel, "Crates", 320)
 	-- All six crates side by side on a PC.
-	local crateGrid = Ui.cards(panel, 311, not TvScale.isPhone(), Ui.pick(330, 150), Ui.pick(0.41, 0.45))
+	local crateGrid = Ui.cards(panel, 321, not TvScale.isPhone(), Ui.pick(330, 150), Ui.pick(0.41, 0.45))
 
-	-- Why a try to buy failed, right above the button that was pressed.
-	local failText = Ui.label(panel, "", 15, Ui.fonts.strong)
-	failText.Size = UDim2.new(1, 0, 0, 20)
-	Ui.fitText(failText, 20)
-	failText.TextColor3 = Ui.colors.short
-	failText.LayoutOrder = 999
-	-- The last thing on a crate's page, so players scroll past every chance before they can buy.
-	local buyButton = Ui.button(panel, "", 1000)
-	buyButton.Size = UDim2.new(1, 0, 0, BIG)
-	buyButton.TextSize = Ui.text(22, 16)
-	Ui.tint(buyButton, "Hot")
-	-- The Robux offers side by side. Each whole card is a button.
+	-- The Robux offers side by side, right after the chance of each grade. Each whole card is a button.
 	local offerRow = Instance.new("Frame")
 	offerRow.BackgroundTransparency = 1
-	offerRow.LayoutOrder = 1001
+	offerRow.LayoutOrder = BUNDLES
 	offerRow.Parent = panel
 	local offerList = Ui.list(offerRow, OFFER_GAP, true)
 	offerList.HorizontalAlignment = Enum.HorizontalAlignment.Center
@@ -322,7 +345,7 @@ function CrateScreen.start()
 		local dry, mark = chase(crate)
 		local odds = Crates.odds(crate, dry)
 		local marked = Crates.marked(crate, dry, mark, HeldParts.read(held))
-		local order = 400
+		local order = GRADES
 		-- First the chance of each grade as bars, measured against the likeliest one.
 		local likeliest = 0
 		for _, chance in odds do
@@ -351,6 +374,8 @@ function CrateScreen.start()
 				order += 1
 				local row = Ui.row(panel, order, CHANCE_WIDTH)
 				row.button.AutoButtonColor = false
+				-- There is nothing to press, and a controller would have to walk through all of them to get to BUY.
+				row.button.Selectable = false
 				row.button.Size = UDim2.new(1, 0, 0, SMALL_ROW)
 				row.title.TextSize = Ui.text(15)
 				row.title.TextColor3 = Ui.gradeText(part.grade)
@@ -363,6 +388,7 @@ function CrateScreen.start()
 			end
 		end
 		local main, extra = Crates.chances(crate, choice, HeldParts.read(held), dry, mark)
+		order = PARTS
 		-- The marked part can be of another kind than the one picked.
 		addChances(`The exact chance of every {if marked then "main" else string.lower(choice)} part`, main)
 		addChances("And three smaller parts, each one", extra)
@@ -460,6 +486,9 @@ function CrateScreen.start()
 		local canBuy = answer == true
 		local id = viewing
 		local isHome = id == nil
+		if id and menu.isShown() then
+			Track.item(id)
+		end
 		local total = 0
 		for crateId, card in cards do
 			local crate = Crates.list[crateId]
@@ -487,6 +516,9 @@ function CrateScreen.start()
 				(if canPay then Ui.colors.scrap else Ui.colors.short):ToHex(),
 				Ui.colors.bone:ToHex()
 			)
+			if canBuy and not isPrice and offer then
+				price = RobuxPrices.without(offer.product)
+			end
 			Ui.setPrice(
 				card,
 				if isPrice then price else UiText.colored(price, Ui.colors.dim:ToHex()),
@@ -517,9 +549,6 @@ function CrateScreen.start()
 		bare(infoBox, isPage)
 		infoBox.Visible = not isHome
 		offerRow.Visible = false
-		local note = if bought and isPage and bought.id == id then bought else nil
-		failText.Visible = note ~= nil and not note.worked
-		failText.Text = if note then note.text else ""
 		local promise = if id and isPage then Crates.list[id].promise else nil
 		promiseBox.Visible = promise ~= nil
 		if promise then
@@ -538,7 +567,7 @@ function CrateScreen.start()
 		noMarkButton.Visible = picking
 		pickGrid.Visible = picking
 		if picking then
-			openButton.Visible, openManyButton.Visible, buyButton.Visible = false, false, false
+			kindRow.LayoutOrder = KIND_FIRST
 			info.Text = `{Ui.headline("Choose the part you chase")}\n`
 				.. `From crate {climb.from} {Grades.one(#Grades.names)} part from the Kingpin Crate is always this one. `
 				.. "You can change it at any time."
@@ -551,17 +580,33 @@ function CrateScreen.start()
 			stand.paint(Ui.gradeColor(Crates.usualGrade(crate)))
 			local mayOpen = not (isChecking and crate.paid)
 			openButton.Visible = mayOpen and have > 0
-			-- Short enough for one line beside a crate on a phone.
-			openButton.Text = string.upper(`Open 1: {choice} part`)
 			openManyButton.Visible = mayOpen and have > 1
-			openManyButton.Text = `OPEN {math.min(have, Crates.MOST_AT_ONCE)} AT ONCE`
+			-- Two have half the width each, and the kind is right above them then.
+			openButton.Text = if openManyButton.Visible then "OPEN 1" else string.upper(`Open 1: {choice} part`)
+			openManyButton.Text = `OPEN {math.min(have, Crates.MOST_AT_ONCE)}`
+			pair(openRow, openButton, openManyButton)
+			-- Who has one to open picks its kind first. For everyone else the odds come first.
+			kindTitle.LayoutOrder = if openButton.Visible then KIND_FIRST else KIND_LATER
+			kindRow.LayoutOrder = kindTitle.LayoutOrder + 1
 			buyButton.Visible = canBuy and crate.price ~= nil
 			Ui.tintBuy(buyButton, crate.price)
 			buyButton.Text = `BUY FOR {UiText.number(crate.price or 0)} SCRAP`
-			local isSold = buyButton.Visible
 			local sold = Products.offers("Crate", id)
 			local first = sold[1]
 			local single = if first and first.count == 1 then RobuxPrices.get(first.product) else nil
+			local isLoading = canBuy and first ~= nil and RobuxPrices.isWaiting(first.product)
+			robuxButton.Visible = (canBuy and single ~= nil) or isLoading
+			if single then
+				Ui.tintBuy(robuxButton)
+			else
+				-- Green only ever means that it can be bought.
+				Ui.tint(robuxButton, "Off")
+			end
+			robuxButton.Text = if single
+				then `BUY FOR {UiText.number(single)} ROBUX`
+				else RobuxPrices.without(first and first.product)
+			pair(buyRow, buyButton, robuxButton)
+			local isSold = buyRow.Visible
 			local shown, bestAt, bestSaving = 0, 0, 0
 			for at, card in offers do
 				local offer = sold[at]
@@ -596,14 +641,26 @@ function CrateScreen.start()
 				fitOffers(shown)
 			end
 			local short = if buyButton.Visible and crate.price then crate.price - Ui.scrap() else 0
-			-- The button to open it is at the top.
-			if crate.paid and have > hadBefore then
-				panel.CanvasPosition = Vector2.zero
+			if have > hadBefore then
+				bought = { id = id, worked = true, text = BuyText.cratesCame(crate.name, have - hadBefore) }
 			end
 			hadBefore = have
+			local note = if bought and bought.id == id then bought else nil
+			noteText.Visible = note ~= nil
+			noteText.Text = if note then note.text else ""
+			noteText.TextColor3 = if note and note.worked then Ui.colors.good else Ui.colors.short
+			-- How far away a certain one is stays in sight too, because that is part of the odds.
+			local within = if crate.guarantee then crate.guarantee - chase(crate) else nil
+			local top = Grades.shown[#Grades.names]
 			info.Text = `{Ui.headline(crate.name, hex)}\n`
-				.. (if note and note.worked then `<b>{UiText.colored(note.text, Ui.colors.good:ToHex())}</b>\n` else "")
-				.. `<b>You have {have} to open.</b> Each one holds 1 {string.lower(choice)} part and 3 smaller parts.\n`
+				-- Short, so it takes one line beside a crate on a phone.
+				.. (if have > 0
+					then `<b>You have {have}.</b> Each: 1 {string.lower(choice)} part, 3 smaller ones.\n`
+					else `Each one holds 1 {string.lower(choice)} part and 3 smaller parts.\n`)
+				.. (if within == nil
+					then ""
+					elseif within <= 1 then `<b>{top} certain in your next crate.</b>\n`
+					else `<b>{top} certain within {within} crates.</b>\n`)
 				.. (if short > 0
 					then UiText.colored(
 						`You need {UiText.number(short)} more Scrap for one.\n`,
@@ -615,7 +672,7 @@ function CrateScreen.start()
 						then `Checking if you can {if crate.paid then "open" else "buy"} it. Try again in a moment.`
 						elseif
 							isSold
-						then `{if KeyNames.onPad() then "Go" else "Scroll"} down past the odds to buy one.`
+						then `{if KeyNames.onPad() then "Right stick" else "Scroll down"}: the exact chance of every part.`
 						elseif crate.paid then "This crate isn't for sale right now."
 						elseif crate.price then "This crate also comes from playing."
 						elseif
@@ -624,7 +681,6 @@ function CrateScreen.start()
 						else "This crate comes from hard awards, the weekly leaderboard and every 50th level."
 				)
 		else
-			openButton.Visible, openManyButton.Visible, buyButton.Visible = false, false, false
 			info.Text = `<b>{message}</b>`
 		end
 		menu.update(true, true)
@@ -654,6 +710,7 @@ function CrateScreen.start()
 			return open:InvokeServer(id, choice, many)
 		end)
 		if sent and type(parts) == "table" then
+			Track.hold()
 			menu.hide()
 			CrateScene.play(id, Crates.best(parts))
 			menu.show()
@@ -709,6 +766,10 @@ function CrateScreen.start()
 	openManyButton.Activated:Connect(function()
 		openCrates(true)
 	end)
+	-- A keyboard's or a controller's selection goes to the button that matters most on the page: open, or else buy.
+	local function selectFirst()
+		Pad.select(if openButton.Visible then openButton elseif buyButton.Visible then buyButton else robuxButton)
+	end
 	for order, id in ORDER do
 		local crate = Crates.list[id]
 		if not crate then
@@ -718,11 +779,13 @@ function CrateScreen.start()
 		cards[id] = card
 		card.button.Activated:Connect(function()
 			if hasPage(id) then
+				leftAt = panel.CanvasPosition
 				viewing = id
 				bought = nil
 				hadBefore = count(id)
 				panel.CanvasPosition = Vector2.zero
 				refresh()
+				selectFirst()
 			end
 		end)
 	end
@@ -740,29 +803,35 @@ function CrateScreen.start()
 		local crate = Crates.list[id]
 		local short = if crate.price then crate.price - Ui.scrap() else 0
 		bought = { id = id, worked = worked, text = BuyText.crateBought(crate.name, worked, short) }
-		-- The page stays. After a purchase it goes to the top, where the button to open the crate is.
+		refresh()
 		if worked and viewing == id then
-			panel.CanvasPosition = Vector2.zero
+			selectFirst()
+		end
+	end)
+	local function buyForRobux(at: number)
+		local id = viewing
+		local offer = id and Products.offers("Crate", id)[at]
+		if busy or not id or not offer or not RobuxPrices.get(offer.product) then
+			return
+		end
+		busy = true
+		bought = nil
+		-- Roblox shows its own window now. The crates appear here once the server has saved them.
+		local sent, answer = pcall(function()
+			return buyProduct:InvokeServer(offer.product)
+		end)
+		busy = false
+		if not (sent and answer == true) then
+			bought = { id = id, worked = false, text = BuyText.crateBought(Crates.list[id].name, false, 0) }
 		end
 		refresh()
-		-- A keyboard's or a controller's selection moves to that button too.
-		if worked and viewing == id and GuiService.SelectedObject and openButton.Visible then
-			GuiService.SelectedObject = openButton
-		end
+	end
+	robuxButton.Activated:Connect(function()
+		buyForRobux(1)
 	end)
 	for at, card in offers do
 		card.button.Activated:Connect(function()
-			local id = viewing
-			local offer = id and Products.offers("Crate", id)[at]
-			if busy or not offer then
-				return
-			end
-			busy = true
-			-- Roblox shows its own window now. The crates appear here once the server has saved them.
-			pcall(function()
-				buyProduct:InvokeServer(offer.product)
-			end)
-			busy = false
+			buyForRobux(at)
 		end)
 	end
 	local views: { ViewportFrame } = {}
@@ -834,8 +903,12 @@ function CrateScreen.start()
 		end,
 	})
 	HangarMenu.addTab(menu, "Crates", function(item: string?)
-		if item and hasPage(item) then
+		-- Players who can't buy paid random items never see a Robux crate, unless they own one.
+		local isShown = item
+			and (not Crates.list[item].paid or player:GetAttribute("CanBuyCrates") ~= false or count(item) > 0)
+		if item and isShown and hasPage(item) then
 			viewing = item
+			leftAt = Vector2.zero
 			hadBefore = count(item)
 			panel.CanvasPosition = Vector2.zero
 		end
@@ -843,6 +916,9 @@ function CrateScreen.start()
 		bought = nil
 		menu.show()
 		refresh()
+		if viewing then
+			selectFirst()
+		end
 	end)
 	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(function()
 		if menu.isShown() then
@@ -850,15 +926,26 @@ function CrateScreen.start()
 		end
 	end)
 	Pad.onBack(menu.close, function()
+		local left = viewing
 		if picking then
 			picking = false
 			panel.CanvasPosition = Vector2.zero
-		elseif viewing then
+			refresh()
+		elseif left then
 			viewing = nil
+			refresh()
+			-- As in StoreScreen: first the card that led to the page, and then the place of the list.
+			Pad.select(cards[left].button)
+			panel.CanvasPosition = leftAt
+			task.delay(0, function()
+				if not viewing then
+					panel.CanvasPosition = leftAt
+				end
+			end)
 		else
 			menu.hide()
+			refresh()
 		end
-		refresh()
 	end)
 	RunService.PreRender:Connect(function(step)
 		if viewing and menu.isShown() then

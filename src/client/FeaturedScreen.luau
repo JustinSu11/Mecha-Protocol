@@ -21,6 +21,7 @@ local OfferMotion = require(script.Parent:WaitForChild("OfferMotion"))
 local Pad = require(script.Parent:WaitForChild("Pad"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local RobuxPrices = require(script.Parent:WaitForChild("RobuxPrices"))
+local Track = require(script.Parent:WaitForChild("Track"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
@@ -41,6 +42,7 @@ local HERO_SHARE, LEAST_HEIGHT, GAP = 0.54, pick(420, 240), pick(10, 5)
 -- The letters on the big card: its tag, the name, the line, the price, the button and the clock.
 local TAG_TEXT, NAME_TEXT, LINE_TEXT = pick(24, 15), pick(54, 28), pick(20, 16)
 local PRICE_TEXT, BUY_TEXT, CLOCK_TEXT = pick(22, 15), pick(26, 17), pick(18, 13)
+local OLD_TEXT = pick(16, 13)
 -- The room around the words, between two of them, inside the tag, and how high the button and the clock are.
 local PAD, LINE_GAP, TAG_ROOM, BUY_HEIGHT = pick(18, 8), pick(6, 2), pick(14, 8), pick(78, 46)
 local CLOCK_ROOM, CLOCK_HEIGHT, BUTTON_GAP = pick(14, 8), pick(44, 30), pick(14, 8)
@@ -107,6 +109,7 @@ function FeaturedScreen.start()
 	local heroPrice = line(PRICE_TEXT, Ui.fonts.number)
 	heroPrice.RichText = true
 	local heroLine = line(LINE_TEXT)
+	local lineColor, lineScale = heroLine.TextColor3, OfferMotion.scale(heroLine)
 	local heroName = line(NAME_TEXT, Ui.fonts.title)
 	heroName.TextTruncate = Enum.TextTruncate.None
 	heroName.TextScaled = true
@@ -268,12 +271,17 @@ function FeaturedScreen.start()
 			Ui.dealPlate(heroTag)
 			heroTag.Text = `DEAL OF THE DAY  -{off(deal)}%`
 			heroName.Text = string.upper(part.name)
-			heroLine.Text = `{Grades.shown[part.grade]} · {PartInfo.short(deal.id)}`
+			-- A player who can't pay reads how much is missing, before they press.
+			local short = deal.price - Ui.scrap()
+			heroLine.Text = if short > 0
+				then `You need {UiText.number(short)} more Scrap.`
+				else `{Grades.shown[part.grade]} · {PartInfo.short(deal.id)}`
+			heroLine.TextColor3 = if short > 0 then Ui.colors.short else lineColor
 			heroPrice.TextColor3 = Ui.colors.head
+			-- The old price is smaller than the one on the button, so it isn't read as the price.
+			local was = `<font size="{Ui.text(OLD_TEXT, OLD_TEXT)}">WAS <s>{UiText.number(deal.normal)}</s></font>`
 			heroPrice.Text =
-				`{UiText.colored(`<s>{UiText.number(deal.normal)}</s>`, Ui.colors.dim:ToHex())}   YOU SAVE {UiText.number(
-					deal.normal - deal.price
-				)}`
+				`{UiText.colored(was, Ui.colors.dim:ToHex())}   YOU SAVE {UiText.number(deal.normal - deal.price)}`
 			setHero(`Buy for {UiText.number(deal.price)} SCRAP`, BUY_WIDTH)
 			Ui.tintBuy(heroButton, deal.price)
 			showClock("Ends in", clock)
@@ -287,6 +295,7 @@ function FeaturedScreen.start()
 			heroTag.Text = "BLACK MARKET"
 			heroName.Text = if #offers > 0 then "YOU BOUGHT EVERY DEAL" else "LOADING DEALS"
 			heroLine.Text = "New stock comes every day."
+			heroLine.TextColor3 = lineColor
 			Ui.writePrice(heroPrice, "")
 			setHero("See crates", CRATES_WIDTH)
 			Ui.tint(heroButton, "Plain")
@@ -297,18 +306,25 @@ function FeaturedScreen.start()
 		local crates = crateCount()
 		local pack = if player:GetAttribute("StarterPack") == nil then Products.offers("StarterPack", "")[1] else nil
 		local packPrice = pack and RobuxPrices.get(pack.product)
+		-- While its price is on the way the pack keeps its place.
+		local hasPack = pack ~= nil and (packPrice ~= nil or RobuxPrices.isWaiting(pack.product))
 		for at, card in cards do
 			local offer = open[at + 1]
 			card.tag.Visible = false
 			items[at] = nil
-			if at == SIDE_CARDS - 1 and packPrice then
+			if at == SIDE_CARDS - 1 and pack and hasPack then
 				local shown = Purchases.STARTER_PARTS[1].id
 				opens[at] = "Extras"
 				card.button.Visible = true
 				Ui.grade(card, Parts.list[shown].grade)
 				card.name.Text = "Starter pack"
-				card.detail.Text = "Parts, colors and Scrap"
-				Ui.setPrice(card, `{UiText.number(packPrice)} ROBUX`)
+				card.detail.Text = "2 legs, 1 gun, Scrap"
+				Ui.setPrice(
+					card,
+					if packPrice
+						then `{UiText.number(packPrice)} ROBUX`
+						else UiText.colored(RobuxPrices.without(pack.product), Ui.colors.dim:ToHex())
+				)
 				if shows then
 					PartPreview.part(card.view, shown)
 				end
@@ -360,10 +376,13 @@ function FeaturedScreen.start()
 
 	heroButton.Activated:Connect(function()
 		local deal = best
-		-- A grey button does nothing: the price on it says why.
 		if deal and Ui.scrap() >= deal.price then
 			MarketScreen.buy(deal)
 		elseif deal then
+			-- The server would refuse it. The line that says how much is missing jumps out.
+			Track.short(deal.id)
+			refresh()
+			OfferMotion.beat(lineScale)
 			return
 		else
 			menu.hide()

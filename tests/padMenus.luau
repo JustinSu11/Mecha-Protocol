@@ -304,6 +304,41 @@ assert(GuiService.SelectedObject == page.first, "a page that fills a moment late
 page.frame.Visible = false
 beat(0.02)
 
+-- A crate's card goes away for its page, and the page starts on OPEN. The kinds of part are nearer to where the card was.
+local crates = window()
+local crateCard, kindButton, openButton =
+	make("Button", crates.frame, 0, 500), make("Button", crates.frame, 0, 480), make("Button", crates.frame, 900, 700)
+kindButton.Visible, openButton.Visible = false, false
+crates.frame.Visible = true
+beat(0.02)
+GuiService.SelectedObject = crateCard
+beat(0.02)
+crateCard.Visible, kindButton.Visible, openButton.Visible = false, true, true
+Pad.select(openButton)
+beat(0.02)
+assert(GuiService.SelectedObject == openButton, "a crate's page doesn't start on OPEN")
+-- Roblox can have dropped the selection by then, and a button that isn't there can't get it.
+openButton.Visible = false
+GuiService.SelectedObject = nil
+Pad.select(openButton)
+beat(0.02)
+assert(GuiService.SelectedObject == kindButton, "a hidden button gets the controller")
+openButton.Visible = true
+GuiService.SelectedObject = nil
+Pad.select(openButton)
+assert(GuiService.SelectedObject == openButton, "a controller whose button went away doesn't get the page's first one")
+crates.frame.Visible = false
+beat(0.02)
+-- With a mouse nothing gets selected.
+onPad = false
+crates.frame.Visible = true
+GuiService.SelectedObject = nil
+Pad.select(openButton)
+assert(GuiService.SelectedObject == nil, "a mouse player gets a selected button")
+crates.frame.Visible = false
+onPad = true
+beat(0.02)
+
 -- The menu buttons at the edge: left on the D-pad goes there, B goes back to walking.
 local edgeGui, otherGui = make("Gui"), make("Gui")
 local lower, upper = make("Button", edgeGui, 10, 200), make("Button", otherGui, 10, 150)

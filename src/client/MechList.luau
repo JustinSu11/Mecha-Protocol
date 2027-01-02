@@ -9,6 +9,7 @@ local MechLayout = require(Shared:WaitForChild("MechLayout"))
 local UiText = require(Shared:WaitForChild("UiText"))
 local Draft = require(script.Parent:WaitForChild("Draft"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
+local Track = require(script.Parent:WaitForChild("Track"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
 local PartCard = require(script.Parent:WaitForChild("PartCard"))
@@ -279,6 +280,7 @@ function MechList.new(parent: Instance, isShown: () -> boolean): Page
 	end
 
 	local function toShop()
+		Track.from("Mech list")
 		HangarMenu.open(MechCards.SHOP.tab, MechCards.SHOP.item)
 	end
 

@@ -39,7 +39,12 @@ TrackingPlan.funnels = {
 	},
 	Shop = {
 		recurring = true,
-		steps = { "Opened the shop", "Asked to buy", "Bought" },
+		steps = { "Opened the shop", "Looked at an item", "Asked to buy", "Bought" },
+	},
+	-- The same again for one kind of item, because Roblox only splits a funnel by what its first step carried.
+	ShopItem = {
+		recurring = true,
+		steps = { "Looked at it", "Pressed buy", "Bought it" },
 	},
 	RobuxPurchase = {
 		recurring = true,
@@ -109,11 +114,13 @@ TrackingPlan.events = {
 	PartsFused = "counted, with the grade made",
 	GiftSent = "counted, with what was given",
 	RobuxSpent = "Robux paid, with what was bought",
+	ShopFrom = "counted for each shop visit, with what opened it",
+	ShopEnd = "counted at the end of a shop visit, with how far it got and on which tab",
 	ServerMove = "counted, with Sent, Arrived or Failed and whether to a match or a hangar server",
 	SecondsToArena = "seconds from leaving for a match's server until the lift is up in the arena",
 } :: { [string]: string }
 
--- The most different details each event can send. Events that aren't here send none. Roblox puts everything after 8,000
+-- The most different details each event or funnel can send. Those that aren't here send none. Roblox puts everything after 8,000
 -- different combinations of the three fields into "Other", so tests/tracking.luau adds these up.
 TrackingPlan.mostDetails = {
 	SessionEnd = 18,
@@ -137,8 +144,29 @@ TrackingPlan.mostDetails = {
 	PartsFused = 12,
 	GiftSent = 14,
 	RobuxSpent = 14,
+	Shop = 6,
+	ShopItem = 66,
+	RobuxPurchase = 14,
+	ShopFrom = 8,
+	ShopEnd = 42,
 	ServerMove = 6,
 } :: { [string]: number }
+
+-- What a client may say opened the shop. "Other" is for an opening that says nothing.
+TrackingPlan.shopSources = {
+	"Shop button",
+	"Saved part card",
+	"Starter card",
+	"Level card",
+	"Mech list",
+	"Builder",
+	"Try it",
+	"Other",
+}
+
+-- How far a shop visit got, from the least to the most.
+TrackingPlan.shopStages =
+	{ "Tab only", "Looked", "Too little Scrap", "Refused", "Pressed buy", "Window closed", "Bought" }
 
 -- What a client may say it is played with. These are Roblox's names.
 TrackingPlan.inputs = { "Touch", "KeyboardAndMouse", "Gamepad" }

@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Players = game:GetService("Players")
 local Builder = require(script.Parent:WaitForChild("Builder"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
+local Track = require(script.Parent:WaitForChild("Track"))
 
 local TestDrive = {}
 
@@ -63,6 +64,7 @@ end
 -- Opens the shop at the part `id`, in the tab it was tried from.
 function TestDrive.showPart(id: string)
 	task.spawn(function()
+		Track.from("Try it")
 		for _ = 1, TRIES do
 			HangarMenu.open(triedFrom, id)
 			task.wait(BETWEEN)

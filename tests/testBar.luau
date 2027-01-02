@@ -158,7 +158,10 @@ local TestDrive = luau.load(fs.readFile("src/client/TestDrive.luau"), {
 			wait = function() end,
 		},
 		require = function(name: string): any
-			return if name == "Builder" then Builder else HangarMenu
+			return if name == "Builder"
+				then Builder
+				elseif name == "Track" then { from = function() end }
+				else HangarMenu
 		end,
 	},
 })()

@@ -47,7 +47,18 @@ local modules: { [string]: any } = {
 }
 -- The level, the goal and the tip aren't made here.
 for _, name in
-	{ "BuyButton", "HangarMenu", "HoverFlip", "LevelBadge", "Pad", "PartGoal", "PartPreview", "PartPrices", "Parts" }
+	{
+		"BuyButton",
+		"HangarMenu",
+		"HoverFlip",
+		"LevelBadge",
+		"Pad",
+		"PartGoal",
+		"PartPreview",
+		"PartPrices",
+		"Parts",
+		"Track",
+	}
 do
 	modules[name] = {}
 end

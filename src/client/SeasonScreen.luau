@@ -365,6 +365,9 @@ function SeasonScreen.start()
 		return nil, nil
 	end
 
+	-- Which buttons buy something now, and whether the server refused the last one pressed.
+	local sells: { [TextButton]: boolean } = {}
+	local refused = false
 	local function place()
 		local whole = TvScale.size(menu.window.body).Y
 		local isShort = whole < SHORT
@@ -474,6 +477,7 @@ function SeasonScreen.start()
 		local isSold = Season.isSold(now // 86400)
 		local _, passPrice = offer("SeasonPass", 1)
 		local canPass = isSold and passPrice ~= nil and not hasPass
+		sells[pass] = canPass
 		Ui.tint(pass, if canPass then "Hot" else "Off")
 		pass.Text = if hasPass
 			then "You have the pass"
@@ -483,33 +487,38 @@ function SeasonScreen.start()
 			local _, price = offer("SeasonSkip", count)
 			local canSkip = isSold and price ~= nil and at + count <= Season.LEVELS
 			skips[index].Visible = isSold and price ~= nil
+			sells[skips[index]] = canSkip
 			Ui.tint(skips[index], if canSkip then "Hot" else "Off")
 			skips[index].Text = `+{count} {if count == 1 then "level" else "levels"}  {UiText.number(price or 0)} Robux`
 		end
-		note.Text = if hasPass
-			then "Rewards arrive by themselves when you reach a level."
+		note.Text = if refused
+			then "Not bought. Try again in a moment."
+			elseif hasPass then "Rewards arrive by themselves when you reach a level."
 			else "The pass also gives every premium reward you passed."
 	end
 
 	local busy = false
-	local function buy(kind: Products.Kind, count: number)
+	local function buy(pressed: TextButton, kind: Products.Kind, count: number)
 		local product, price = offer(kind, count)
-		if busy or not product or not price then
+		-- A button that only says something, such as "You have the pass", sells nothing.
+		if busy or not sells[pressed] or not product or not price then
 			return
 		end
-		busy = true
+		busy, refused = true, false
 		-- Roblox shows its own window now. The server checks everything again.
-		pcall(function()
-			buyProduct:InvokeServer(product)
+		local ok, opened = pcall(function()
+			return buyProduct:InvokeServer(product)
 		end)
 		busy = false
+		-- The server answers as soon as the window opens, so closing it is no refusal.
+		refused = not (ok and opened == true)
 	end
 	pass.Activated:Connect(function()
-		buy("SeasonPass", 1)
+		buy(pass, "SeasonPass", 1)
 	end)
 	for index, count in SKIPS do
 		skips[index].Activated:Connect(function()
-			buy("SeasonSkip", count)
+			buy(skips[index], "SeasonSkip", count)
 		end)
 	end
 	-- The columns that show in the row now: the first one, and how many.
@@ -587,6 +596,7 @@ function SeasonScreen.start()
 		end,
 	})
 	HangarMenu.addTab(menu, "Season", function()
+		refused = false
 		menu.show()
 		refresh()
 		-- Starts a little before the level the player is on. A list scrolls in real pixels, also where a TV draws the screens

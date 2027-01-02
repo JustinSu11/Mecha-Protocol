@@ -3,6 +3,7 @@
 -- when the player went on to another part before the answer arrived.
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
+local PartPrices = require("../src/shared/PartPrices")
 local TextPx = require("../src/shared/TextPx")
 local TouchSize = require("../src/shared/TouchSize")
 
@@ -32,10 +33,15 @@ local cards: { any } = {}
 local info = thing()
 local back: () -> () = function() end
 local revealed: { { string } } = {}
-local later: { () -> () } = {}
+local later: { () -> () }, nextFrame: { () -> () } = {}, {}
 local tabs: { [string]: (item: string?) -> () } = {}
 -- What the row with the buy button says, under the part's numbers.
 local said: string? = nil
+-- How much Scrap the player has, and what the buy button was seen doing.
+local scrap = 0
+local beats, shorts = 0, 0
+local panel = thing()
+local landed: any = nil
 -- Each question the server hasn't answered yet.
 local asked: { { action: string, id: string, run: thread } } = {}
 
@@ -79,7 +85,7 @@ local Ui = {
 	grade = function() end,
 	setPrice = function() end,
 	scrap = function()
-		return 0
+		return scrap
 	end,
 	-- The sizes of a PC.
 	tall = function(pixels: number)
@@ -101,8 +107,9 @@ local stubs: { [string]: any } = {
 	HangarMenu = {
 		create = function()
 			return {
-				panel = thing(),
+				panel = panel,
 				side = thing(),
+				actions = thing(),
 				toggle = thing(),
 				close = thing(),
 				show = nothing,
@@ -122,6 +129,23 @@ local stubs: { [string]: any } = {
 	Pad = {
 		onBack = function(_, run)
 			back = run
+		end,
+		-- Roblox scrolls down to a selected card by where it was drawn last, when the list was at its top.
+		select = function(button)
+			landed = button
+			panel.CanvasPosition = { X = 0, Y = panel.CanvasPosition.Y + 2380 }
+		end,
+	},
+	Track = {
+		item = nothing,
+		from = nothing,
+		short = function()
+			shorts += 1
+		end,
+	},
+	BuyButton = {
+		beat = function()
+			beats += 1
 		end,
 	},
 	PartSheet = {
@@ -145,7 +169,12 @@ local stubs: { [string]: any } = {
 			table.insert(revealed, parts)
 		end,
 	},
-	RobuxPrices = { get = function() end },
+	RobuxPrices = {
+		get = nothing,
+		without = function()
+			return "COMING SOON"
+		end,
+	},
 	TvScale = {
 		size = function()
 			return { X = 1000, Y = 800 }
@@ -210,8 +239,8 @@ local screen = luau.load(fs.readFile("src/client/StoreScreen.luau"), {
 			wait = function()
 				coroutine.yield()
 			end,
-			delay = function(_, run)
-				table.insert(later, run)
+			delay = function(after: number, run)
+				table.insert(if after == 0 then nextFrame else later, run)
 			end,
 		},
 		Instance = { new = thing },
@@ -316,6 +345,21 @@ does(cards[1].button.press)
 answer(true, 0, 0)
 -- The first button on the page is MORE INFO, under the part's short text.
 local buy = buttons[2]
+-- Without the Scrap the page says how much is missing before any press, and a press sends nothing.
+local cost = assert(PartPrices.buy(first), "The first part isn't sold for Scrap")
+scrap = cost - 120
+assert(coroutine.resume(drawing))
+assert(said == "You need 120 more Scrap.", `The page says "{said}" to a player who is 120 Scrap short`)
+does(buy.press)
+assert(
+	#asked == 0 and shorts == 1 and beats == 1,
+	"A press without the Scrap went to the server, or did nothing at all"
+)
+assert(said == "You need 120 more Scrap.")
+scrap = cost
+assert(coroutine.resume(drawing))
+assert(said == nil, "A player with the Scrap is told that some is missing")
+scrap = 1000000
 does(buy.press)
 assert(#asked == 1 and asked[1].action == "buy", "The BUY button asked nothing")
 does(back)
@@ -333,4 +377,18 @@ end)
 assert(#asked == 1 and asked[1].action == "look" and asked[1].id == "SalvageCannon", "The part's page didn't open")
 answer(true, 4, 0)
 assert(string.find(info.Text, "You have 4", 1, true))
+
+-- BACK goes to where the list was, and not to its top: a list can be 40 screens long.
+does(back)
+table.clear(nextFrame)
+panel.CanvasPosition = { X = 0, Y = 2400 }
+does(cards[2].button.press)
+assert(panel.CanvasPosition.Y == 0, "A part's page opens scrolled down")
+answer(true, 1, 0)
+does(back)
+-- The list is only long enough again in the next frame.
+panel.CanvasPosition = { X = 0, Y = 0 }
+does(nextFrame[1])
+assert(panel.CanvasPosition.Y == 2400, "BACK lost the player's place in the list")
+assert(landed == cards[2].button, "With a controller BACK doesn't go to the card of the part that was open")
 print("ok: each part's page shows its own count, also with late answers")

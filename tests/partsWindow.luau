@@ -159,7 +159,7 @@ local shelf: any = nil
 local SIZE = roblox.Vector2.new(844, 280)
 -- Every button of the newest window, and what each row of the fusing page says, by the part's name.
 local buttons: { any } = {}
-local rowTexts: { [string]: string } = {}
+local rowTexts: { [string]: string }, rowValues: { [string]: string } = {}, {}
 local modules: { [string]: any } = {
 	ShopUi = thing({
 		button = function(_, text)
@@ -176,8 +176,8 @@ local modules: { [string]: any } = {
 		text = function(design)
 			return design
 		end,
-		fillRow = function(_, name, text)
-			rowTexts[name] = text
+		fillRow = function(_, name, text, value)
+			rowTexts[name], rowValues[name] = text, value
 		end,
 		HEADER_HEIGHT = 52,
 		TABS_HEIGHT = 46,
@@ -522,7 +522,19 @@ assert(
 	string.find(rowTexts[Parts.list.MilitaryLeg.name], "next is your last one", 1, true),
 	"Nothing says it is the last one"
 )
+assert(rowValues[Parts.list.MilitaryLeg.name] == "+1", "The last copy can't be added by hand")
 assert(not button("ADD ALL EXTRA COPIES"), "The button offers the last copies")
+
+-- The last copy is on a saved mech. All the spare ones are in, so the row doesn't offer another.
+owned.MilitaryLeg, spares.MilitaryLeg = 4, 3
+reopen()
+button("FUSE").fire("Activated")
+button("ADD ALL EXTRA COPIES").fire("Activated")
+local name = Parts.list.MilitaryLeg.name
+assert(
+	string.find(rowTexts[name], "^3 of 3 added$") and rowValues[name] == "",
+	`The Fuse page offers a copy that a saved mech needs: {rowTexts[name]} {rowValues[name]}`
+)
 
 -- The builder's list has the same cards, so it builds them the same way.
 assert(

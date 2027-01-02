@@ -15,6 +15,7 @@ local HoverFlip = require(script.Parent:WaitForChild("HoverFlip"))
 local Pad = require(script.Parent:WaitForChild("Pad"))
 local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local RobuxPrices = require(script.Parent:WaitForChild("RobuxPrices"))
+local Track = require(script.Parent:WaitForChild("Track"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 
@@ -108,6 +109,7 @@ function StarterOffer.create(gui: ScreenGui, fights: () -> number, hasPack: () -
 		card.Visible, close.Visible = false, false
 	end)
 	card.Activated:Connect(function()
+		Track.from("Starter card")
 		HangarMenu.open("Extras", "StarterPack")
 	end)
 	Pad.addMenu(card)
