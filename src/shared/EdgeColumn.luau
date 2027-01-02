@@ -88,6 +88,13 @@ function EdgeColumn.place(
 	return EdgeColumn.LEFT, y, EdgeColumn.WIDE
 end
 
+-- How wide the button to leave the mech is. On an upright phone its name would reach into the crosshair and the weapon energy
+-- beside it, so it is a square with the icon there, like the shop in a mech. `isAsked` is while a prompt tells the player to
+-- tap it by its name.
+function EdgeColumn.leaveWide(width: number, height: number, isAsked: boolean): number
+	return if isUpright(width, height) and not isAsked then EdgeColumn.HEIGHT else EdgeColumn.WIDE
+end
+
 -- How far down the shop's button and the last of the three reach on an upright phone, on foot. The cards at the right
 -- have room beside the squares, so they start below the shop. The lines in the middle are as wide as the screen, so they
 -- start below all three. 0 on other screens, which have room beside them.

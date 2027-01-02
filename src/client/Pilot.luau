@@ -52,8 +52,12 @@ local function addLeaveButton(mech: Model): ScreenGui
 		-- The shop's button is right below it.
 		local left, y = EdgeColumn.place(EdgeColumn.LEAVE, screen.X, screen.Y, true, tall)
 		button.Position = UDim2.fromOffset(left, y)
+		-- The prompt after a first fight says to tap Leave.
+		local isAsked = Players.LocalPlayer:GetAttribute("Guide") == "Crate"
+		HangarMenu.sizeEdge(button, EdgeColumn.leaveWide(screen.X, screen.Y, isAsked))
 	end
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(place)
+	local asking = Players.LocalPlayer:GetAttributeChangedSignal("Guide"):Connect(place)
 	local function leave()
 		local ask = ReplicatedStorage:FindFirstChild("LeaveMech")
 		if ask and ask:IsA("RemoteEvent") then
@@ -77,6 +81,7 @@ local function addLeaveButton(mech: Model): ScreenGui
 	local looking = RunService.Heartbeat:Connect(refresh)
 	gui.Destroying:Once(function()
 		looking:Disconnect()
+		asking:Disconnect()
 	end)
 	refresh()
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
