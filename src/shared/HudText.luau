@@ -412,6 +412,24 @@ local function powerTone(powerLeft: number): Tone
 	return if powerLeft > 0.6 then "Good" elseif powerLeft > 0.4 then "Warn" else "Bad"
 end
 
+-- What the HUD shows about a mech in a match, from the attributes the server puts on it. Nothing for other mechs.
+function HudText.fighter(attributes: { [string]: unknown }): Fighter?
+	if attributes.InMatch ~= true then
+		return nil
+	end
+	local function number(name: string): number
+		local value = attributes[name]
+		return if typeof(value) == "number" then value else 0
+	end
+	return {
+		score = number("Score"),
+		dealt = number("Dealt"),
+		powerLeft = number("PowerLeft"),
+		shield = number("Shield"),
+		shieldFull = number("ShieldFull"),
+	}
+end
+
 -- The Power left as a whole percent, rounded up so it never shows the limit while the mech still works, and how
 -- worried the player should be.
 function HudText.power(powerLeft: number): (number, Tone)

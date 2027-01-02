@@ -464,6 +464,11 @@ do
 	assert(second() == "Team score 1,200 to 1,800", second())
 	state.squad = nil
 	assert(second() == "Mechs left: Team 1 has 2, Team 2 has 1", second())
+	-- The team's score is in the line above, so this one is the pilot's own. The numbers come from the frame of the fight.
+	state.fighter = HudText.fighter({ InMatch = true, Score = 340, SquadScore = 2132, Dealt = 2300, PowerLeft = 1 })
+	local own = HudText.lines(state)[3].text
+	assert(own == "Score 340   Damage 2,300", own)
+	assert(not HudText.fighter({ Score = 340 }), "A mech outside a match counts as a fighter")
 end
 
 -- The results card. Every number here comes from frames 04 and 05 or the design doc, not from the code.
