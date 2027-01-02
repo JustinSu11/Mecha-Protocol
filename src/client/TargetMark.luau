@@ -160,7 +160,7 @@ function TargetMark.show(own: Model?, target: Model)
 			continue
 		end
 		local ahead = way.Unit
-		local left = Vector3.yAxis:Cross(ahead)
+		local left = -ahead:Cross(Vector3.yAxis)
 		local function place(at: FirstFight.Spot): Vector3
 			local height = low + (finish - low) * math.clamp(at.ahead / way.Magnitude, 0, 1)
 			local spotAt = from + left * at.left + ahead * at.ahead
