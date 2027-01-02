@@ -32,7 +32,7 @@ local FAR = 160
 local NOTE_TIME = 4
 local FAILED = "That didn't work. Try again"
 
-local note: (text: string) -> () = function() end
+local note: (text: string) -> () = function(_: string) end
 
 local function ask(action: string, id: number?): (boolean, string?)
 	local sent, worked, problem = pcall(function(): (boolean, string?)
