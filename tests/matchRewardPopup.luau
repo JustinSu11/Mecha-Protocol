@@ -61,6 +61,7 @@ local texts: { any } = {}
 local made: { [string]: any } = {}
 local player, state = holder(), holder()
 local wasOnDeathCard = false
+local sparks: { any } = {}
 local modules: { [string]: any } = {
 	MatchRewards = require("../src/shared/MatchRewards"),
 	AfterDeath = {
@@ -84,6 +85,11 @@ local modules: { [string]: any } = {
 	UiImages = {
 		scrapReward = function(amount)
 			return `{amount} Scrap`
+		end,
+	},
+	UiSparks = {
+		burst = function(_, spot)
+			table.insert(sparks, spot)
 		end,
 	},
 	PartPreview = {
@@ -198,7 +204,12 @@ local Popup = luau.load(luau.compile(fs.readFile("src/client/MatchRewardPopup.lu
 		Color3 = roblox.Color3,
 		TweenInfo = { new = function() end },
 		workspace = workspace,
-		task = { wait = coroutine.yield },
+		task = {
+			wait = coroutine.yield,
+			delay = function(_, run)
+				run()
+			end,
+		},
 	},
 })()
 local running = coroutine.create(Popup.start)
@@ -238,6 +249,8 @@ phase("End")
 assert(not card.Visible and not Popup.isOpen(), "The card lies over the results table")
 phase("Break")
 assert(card.Visible and Popup.isOpen(), "The reward came a moment before the match ended, and its card never did")
+-- Justin picked sparks for this card on 2027-01-02.
+assert(#sparks == 1, `The card came with {#sparks} bursts of sparks`)
 assert(texts[1].Text == "MATCH 1 REWARD!", `It says {texts[1].Text}`)
 -- It shows what it gave: the 1st match gives 300 Scrap and the 2nd a Rustbox.
 local picture, crate = made.ImageLabel, made.ViewportFrame

@@ -19,6 +19,7 @@ local Tablet = require(script.Parent:WaitForChild("Tablet"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
 local UiImages = require(script.Parent:WaitForChild("UiImages"))
+local UiSparks = require(script.Parent:WaitForChild("UiSparks"))
 
 local ResultsBand = {}
 
@@ -51,6 +52,8 @@ local GOT, GOT_SHARE = pick(430, 300), 0.5
 local BIG, LEAST_BIG, DIGIT = pick(150, 86), 40, 0.56
 -- Roblox draws no letters bigger than this, so a bigger number is drawn at this size and scaled up.
 local MOST_TEXT = 100
+-- The XP bar starts to fill when the burst behind the big number is mostly over.
+local WELD_AT = 0.5
 -- The buttons' widths: EVERYONE'S SCORES, BACK TO HANGAR and FIGHT AGAIN. Then the plate that says queued.
 local SCORES_WIDE, BACK_WIDE, FIGHT_WIDE = pick(200, 137), pick(182, 124), pick(184, 125)
 local QUEUED_WIDE, CANCEL_WIDE = pick(352, 258), pick(112, 78)
@@ -99,15 +102,34 @@ local function place(item: GuiObject, x: number, y: number, width: number, heigh
 end
 
 -- A bar with what the player had, and after it what the match added.
-local function gainBar(parent: Instance, color: Color3): (Frame, (from: number, share: number) -> ())
+-- The last function fills the added part once, with a welding spark at its tip, after `wait` seconds.
+local function gainBar(
+	parent: Instance,
+	color: Color3
+): (Frame, (from: number, share: number) -> (), (wait: number) -> ())
 	local well = solid(parent, colors.well)
 	local had = solid(well, color)
 	local added = solid(well, colors.warn)
+	local start, gained, shown = 0, 0, 1
+	local function draw(): number
+		had.Size = UDim2.fromScale(start, 1)
+		added.Position = UDim2.fromScale(start, 0)
+		added.Size = UDim2.fromScale(gained * shown, 1)
+		return start + gained * shown
+	end
 	return well,
 		function(from: number, share: number)
-			had.Size = UDim2.fromScale(math.clamp(from, 0, 1), 1)
-			added.Position = UDim2.fromScale(math.clamp(from, 0, 1), 0)
-			added.Size = UDim2.fromScale(math.clamp(share - from, 0, 1 - math.clamp(from, 0, 1)), 1)
+			start = math.clamp(from, 0, 1)
+			gained = math.clamp(share - from, 0, 1 - start)
+			draw()
+		end,
+		function(wait: number)
+			if gained > 0 then
+				UiSparks.weld(well, wait, pick(40, 34), function(share)
+					shown = share
+					return draw()
+				end)
+			end
 		end
 end
 
@@ -230,7 +252,7 @@ function ResultsBand.create(parent: Instance): Band
 	local levelName = words(levelPlate, 15, 11, Ui.fonts.title)
 	local levelText = words(levelPlate, 13, 11, Ui.fonts.number)
 	levelText.TextXAlignment = Enum.TextXAlignment.Right
-	local levelBar, fillLevel = gainBar(levelPlate, colors.meter)
+	local levelBar, fillLevel, weldLevel = gainBar(levelPlate, colors.meter)
 	local levelLine = words(levelPlate, 13, 11, nil, colors.dim)
 	-- A tenth level's news is long, so it gets smaller rather than cut.
 	levelLine.TextScaled = true
@@ -293,6 +315,8 @@ function ResultsBand.create(parent: Instance): Band
 	local lastScreen, lastCovered, lastWaits = Vector2.zero, false, false
 	-- Whether someone was reading the scores when the server's results ended.
 	local isKept = false
+	-- Whether the sparks for these results flew already. The band can close behind a window and come back.
+	local hasSparked = false
 
 	-- The band is see-through, and the name over the player's own head would stand right behind its title.
 	local hidden: BillboardGui? = nil
@@ -610,6 +634,15 @@ function ResultsBand.create(parent: Instance): Band
 		if scores.Visible then
 			showTable(lastBoard, lastSquad, scores.Size.Y.Offset)
 		end
+		if hero.Visible and got.Visible and not hasSparked then
+			hasSparked = true
+			-- Behind the digits themselves, which are lower than their line.
+			local high = big.Size.Y.Offset * grow.Scale
+			local wide = math.min(DIGIT * high / 1.05 * (utf8.len(results.big) or 1), heroWidth)
+			local spot = { x = wide / 2, y = big.Position.Y.Offset + 0.53 * high, width = wide, height = 0.6 * high }
+			UiSparks.burst(hero, spot, UiSparks.SPECIAL)
+			weldLevel(WELD_AT)
+		end
 	end
 
 	local function ask(join: boolean | "home", done: (() -> ())?)
@@ -692,6 +725,7 @@ function ResultsBand.create(parent: Instance): Band
 				last, refusal, queuedAt = nil, nil, nil
 				lastBoard, lastSquad = {}, nil
 				isClosed, isScores = false, false
+				hasSparked = false
 			end
 			lastState, lastScreen, lastCovered, lastWaits = state, screen, isCovered, waits
 			render()

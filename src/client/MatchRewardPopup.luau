@@ -15,12 +15,15 @@ local PartPreview = require(script.Parent:WaitForChild("PartPreview"))
 local RevealScreen = require(script.Parent:WaitForChild("RevealScreen"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
 local UiImages = require(script.Parent:WaitForChild("UiImages"))
+local UiSparks = require(script.Parent:WaitForChild("UiSparks"))
 
 local MatchRewardPopup = {}
 
 local colors = ShopUi.colors
 -- The pop-in, the same Back easing as the shop's reveal.
 local POP_TIME = 0.45
+-- When the sparks fly: the card is about as big as it gets by then.
+local SPARKS_AT = 0.25
 -- The size of the card in pixels, how far down the screen its middle is, and the room it keeps to the edges.
 local WIDE, HIGH, MIDDLE, MARGIN = 440, 330, 0.56, 12
 -- The room at the card's sides, the plate with the reward, its line on top and its picture, in pixels.
@@ -60,6 +63,8 @@ function MatchRewardPopup.start()
 	plate.Position = UDim2.fromOffset(SIDE, PLATE_AT)
 	plate.Size = UDim2.new(1, -2 * SIDE, 0, PLATE_HIGH)
 	plate.BorderSizePixel = 0
+	-- The sparks go between the plate and the picture.
+	plate.ZIndex = 0
 	plate.Parent = card
 	local edge = Instance.new("Frame")
 	edge.Size = UDim2.new(1, 0, 0, EDGE)
@@ -152,6 +157,12 @@ function MatchRewardPopup.start()
 		TweenService
 			:Create(scale, TweenInfo.new(POP_TIME, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = fit() })
 			:Play()
+		task.delay(SPARKS_AT, function()
+			if isOpen then
+				local spot = { x = WIDE / 2, y = PLATE_AT + 12 + ICON / 2, width = ICON, height = ICON }
+				UiSparks.burst(card, spot, UiSparks.USUAL)
+			end
+		end)
 	end
 	-- A controller starts on Nice!, and B closes the card too. Under a crate's scene or the screen with its parts, the
 	-- controller stays with those.
