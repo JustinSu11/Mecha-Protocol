@@ -1,5 +1,6 @@
 --!strict
--- The prompts of a new player's first fight, and the marker that shows where to go. The server decides the step.
+-- The prompts of a new player's first fight, the marker that shows where to go, and the mark on the red mech. The server
+-- decides the step.
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")
@@ -9,6 +10,7 @@ local UserInputService = game:GetService("UserInputService")
 local FirstFight = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("FirstFight"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
 local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
+local TargetMark = require(script.Parent:WaitForChild("TargetMark"))
 local Trigger = require(script.Parent:WaitForChild("Trigger"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
@@ -155,9 +157,23 @@ function Guide.start()
 		local isAway = HangarMenu.isOpen() or not ProximityPromptService.Enabled
 		if typeof(at) ~= "Vector3" or not camera or isAway then
 			marker.Visible = false
+			TargetMark.hide()
 			return
 		end
-		local above = if player:GetAttribute("Guide") == "Walk" then ABOVE_CORNER else ABOVE
+		-- The red mech has a mark of its own. While the player looks elsewhere, the marker shows which side to turn to.
+		local stage = readStage()
+		local target = if stage == "Aim" or stage == "Break" then findMech(`Target{player.UserId}`) else nil
+		if target then
+			TargetMark.show(findMech(tostring(player.UserId)), target)
+			local _, isInView = camera:WorldToViewportPoint(target:GetPivot().Position)
+			if isInView then
+				marker.Visible = false
+				return
+			end
+		else
+			TargetMark.hide()
+		end
+		local above = if stage == "Walk" then ABOVE_CORNER else ABOVE
 		-- Both leave out the bar at the top of the screen.
 		local seen, screen = camera:WorldToScreenPoint(at + Vector3.yAxis * above), TvScale.size(gui)
 		local spot = TvScale.at(Vector2.new(seen.X, seen.Y))

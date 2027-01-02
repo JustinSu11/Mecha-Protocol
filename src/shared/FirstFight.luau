@@ -32,6 +32,20 @@ export type View = {
 -- The marker is a turned square, so its corners reach almost 20.
 local MARGIN, GAP = 40, 21
 
+-- The arrows on the ground lie to the left of the player's mech, because straight ahead it would hide them, and bend in
+-- to the red one. In studs: how far to the left they start and end, and how far ahead they start.
+local NEAR_ASIDE, FAR_ASIDE, FIRST_AHEAD = 70, 44, 30
+-- They start out this many degrees to the left and arrive this many to the right. The shares of the whole way over which
+-- they keep to that.
+local LEAN, TURN, SWING, BEND = math.rad(8), math.rad(22), 0.38, 0.31
+-- How long and how wide the first and the last arrow are, one for how many studs of the way, and how much farther apart
+-- they get. From behind the player's mech that makes them look about the same size.
+local FIRST_LONG, LAST_LONG, FIRST_WIDE, LAST_WIDE, STEP, GROWS = 37, 82, 40, 60, 62, 0.8
+-- The shares of the way over which an arrow fades in and out.
+local FADES_IN, FADES_OUT = 0.1, 0.12
+-- Closer to the red mech than this nobody needs a way to it, in studs.
+local LEAST_WAY = 180
+
 -- A part of the screen that the marker stays out of, such as the prompt, a button or the crosshair.
 export type Box = { left: number, right: number, top: number, bottom: number }
 
@@ -65,6 +79,56 @@ end
 -- and walking into one of the others counts for nothing yet.
 function FirstFight.isMatchOn(phase: unknown): boolean
 	return phase == "Launch" or phase == "Fight" or phase == "End"
+end
+
+-- One arrow on the ground: where its back and its tip are, in studs to the left of the player's mech and ahead of it,
+-- toward the red one. `shown` goes from 0 to 1.
+export type Spot = { left: number, ahead: number }
+export type Arrow = { back: Spot, tip: Spot, wide: number, shown: number }
+
+-- The arrows that lead to a red mech `distance` studs away. None once the player is there. `glide` goes from 0 to 1 while
+-- each arrow moves to where the next one was.
+function FirstFight.arrows(distance: number, glide: number): { Arrow }
+	local arrows: { Arrow } = {}
+	if distance < LEAST_WAY then
+		return arrows
+	end
+	local way = distance - FIRST_AHEAD
+	-- A curve through four points: the start, where it heads from there, where it arrives from, and the end.
+	local left = {
+		NEAR_ASIDE,
+		NEAR_ASIDE + math.sin(LEAN) * way * SWING,
+		FAR_ASIDE + math.sin(TURN) * way * BEND,
+		FAR_ASIDE,
+	}
+	local ahead = {
+		FIRST_AHEAD,
+		FIRST_AHEAD + math.cos(LEAN) * way * SWING,
+		distance - math.cos(TURN) * way * BEND,
+		distance,
+	}
+	local function at(points: { number }, t: number): number
+		local u = 1 - t
+		return u ^ 3 * points[1] + 3 * u * u * t * points[2] + 3 * u * t * t * points[3] + t ^ 3 * points[4]
+	end
+	local function heading(points: { number }, t: number): number
+		local u = 1 - t
+		return u * u * (points[2] - points[1]) + 2 * u * t * (points[3] - points[2]) + t * t * (points[4] - points[3])
+	end
+	local count = math.round(way / STEP)
+	for index = 0, count - 1 do
+		local share = (index + glide) / count
+		local t = share * (1 + GROWS * share) / (1 + GROWS)
+		local x, y = heading(left, t), heading(ahead, t)
+		local half = (FIRST_LONG + (LAST_LONG - FIRST_LONG) * share) / 2 / math.sqrt(x * x + y * y)
+		table.insert(arrows, {
+			back = { left = at(left, t) - x * half, ahead = at(ahead, t) - y * half },
+			tip = { left = at(left, t) + x * half, ahead = at(ahead, t) + y * half },
+			wide = FIRST_WIDE + (LAST_WIDE - FIRST_WIDE) * share,
+			shown = math.clamp(math.min(share / FADES_IN, (1 - share) / FADES_OUT), 0, 1),
+		})
+	end
+	return arrows
 end
 
 local function pick(input: Input, keys: string, touch: string, gamepad: string): string

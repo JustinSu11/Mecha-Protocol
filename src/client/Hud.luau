@@ -35,6 +35,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Ability = require(Shared:WaitForChild("Ability"))
 local AlertLayout = require(Shared:WaitForChild("AlertLayout"))
 local EdgeColumn = require(Shared:WaitForChild("EdgeColumn"))
+local FirstFight = require(Shared:WaitForChild("FirstFight"))
 local FirstSteps = require(Shared:WaitForChild("FirstSteps"))
 local HudText = require(Shared:WaitForChild("HudText"))
 local MatchRewards = require(Shared:WaitForChild("MatchRewards"))
@@ -60,8 +61,9 @@ local LEVEL_PHASES = { Break = true, Launch = true, Fight = true }
 local SIDE = 10
 -- The button that skips the first fight, in pixels.
 local SKIP_WIDTH, SKIP_HEIGHT = 220, 44
--- On an upright phone SHOP stands beside it.
-local SKIP_NARROW = 84
+-- On an upright phone SHOP stands beside it. On a phone held sideways it stands beside the prompt, this far from it, because
+-- the mark on the red mech is right below the prompt.
+local SKIP_NARROW, SKIP_BESIDE = 84, 6
 -- On a controller it is a button held for this many seconds, next to the trigger that fires.
 local SKIP_HOLD = 0.6
 -- On phones, the full text would reach the crosshair or the menu.
@@ -638,7 +640,13 @@ function Hud.start()
 	-- It stands below the lines, or where they start if they are somewhere else. New lines only know how tall they are
 	-- after they were drawn, so it moves with them, or it covers a step's hint until the next refresh.
 	local skipFrom, skipGap: number? = 0, nil
+	local isSkipBeside = false
 	local function placeSkip()
+		if isSkipBeside then
+			local aside = (plate.frame.Size.X.Offset + SKIP_NARROW) / 2 + SKIP_BESIDE
+			skip.Position = UDim2.new(0.5, aside, 0.02, skipFrom)
+			return
+		end
 		local room = if skipGap then plate.frame.Size.Y.Offset + skipGap else 0
 		skip.Position = UDim2.new(0.5, 0, 0.02, skipFrom + room)
 	end
@@ -974,8 +982,10 @@ function Hud.start()
 		end
 		skip.Visible = step ~= nil and #lines > 0
 		skipFrom, skipGap = teamRoom, if isOver then gap else nil
+		isSkipBeside = isShort and not isNarrow and not PadKeys.isUsed() and step ~= nil and FirstFight.isFight(step)
 		placeSkip()
-		local skipWidth = if isNarrow and not PadKeys.isUsed() then SKIP_NARROW else SKIP_WIDTH
+		local isSkipSmall = isSkipBeside or (isNarrow and not PadKeys.isUsed())
+		local skipWidth = if isSkipSmall then SKIP_NARROW else SKIP_WIDTH
 		skip.Size = UDim2.fromOffset(skipWidth, SKIP_HEIGHT)
 		listenForSkip(skip.Visible)
 		local skipName = if step == "Crate" or step == "Airlock" then "HIDE" else "SKIP"
@@ -989,7 +999,7 @@ function Hud.start()
 				left = math.min(at.X, button.X),
 				right = math.max(at.X + size.X, button.X + skipWidth * scale),
 				top = math.min(at.Y, button.Y),
-				bottom = button.Y + SKIP_HEIGHT * scale,
+				bottom = math.max(at.Y + size.Y, button.Y + SKIP_HEIGHT * scale),
 			})
 		else
 			Guide.keepClear(nil)

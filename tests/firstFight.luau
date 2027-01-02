@@ -3,6 +3,7 @@
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
+local FxImages = require("../src/shared/FxImages")
 local Steps = require("../src/shared/FirstFight")
 local StarterKit = require("../src/shared/StarterKit")
 local Damage = require("../src/shared/Damage")
@@ -16,6 +17,37 @@ local Paint = require("../src/shared/Paint")
 local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
 
 local XBOX = { open = "Y", fire = "RT" }
+
+-- The arrows on the ground lead to the red mech, which a new player starts 320 studs in front of. The starter mech is 62
+-- studs wide, so an arrow closer than 31 to its middle hides behind it.
+local function check(distance: number, glide: number)
+	local arrows = Steps.arrows(distance, glide)
+	assert(#arrows >= 3, `Only {#arrows} arrows lead to a mech {distance} studs away`)
+	local last = -math.huge
+	for index, arrow in arrows do
+		local name = `Arrow {index} of {#arrows}, {distance} studs away`
+		assert(arrow.tip.ahead > arrow.back.ahead and arrow.back.ahead > last, `{name} doesn't point at the red mech`)
+		last = arrow.back.ahead
+		local edge = math.min(arrow.back.left, arrow.tip.left) - arrow.wide / 2
+		local isBeside = arrow.back.ahead < 31
+		assert(not isBeside or edge > 31, `{name} lies under the player's mech`)
+	end
+	-- The last one points into the circle around the red mech, which is about 60 studs to each side.
+	local final = arrows[#arrows]
+	local slope = (final.tip.left - final.back.left) / (final.tip.ahead - final.back.ahead)
+	local lands = final.tip.left + slope * (distance - final.tip.ahead)
+	assert(math.abs(lands) < 60, `The last arrow points {lands} studs past the red mech`)
+end
+for _, distance in { 200, 320, 700 } do
+	for _, glide in { 0, 0.5, 0.99 } do
+		check(distance, glide)
+	end
+end
+assert(#Steps.arrows(100, 0) == 0, "Arrows lead to a mech the player stands in front of")
+for _, name in { "MarkArrow", "MarkArrowCore", "MarkCircle", "MarkCircleCore", "MarkGround" } do
+	assert(fs.isFile(`effects/{name}.png`), `effects/{name}.png is missing`)
+	assert(FxImages[name] and not string.find(FxImages[name], "//0$"), `{name} isn't uploaded`)
+end
 
 -- The prompts: one short line for every step and every kind of controls.
 local stages: { Steps.Stage } = { "Walk", "Aim", "Break", "Crate", "Airlock" }

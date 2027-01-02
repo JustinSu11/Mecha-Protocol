@@ -58,6 +58,9 @@ local BLINK = 0.25
 -- How thick an arc is in pixels, and the shares of the ring's radius it is cut to: where it starts, seen from the
 -- middle, and half its height.
 local ARC, ARC_FROM, ARC_HALF = 6, 0.65, 0.72
+-- In a new player's first fight they only show with less than this share left. They would lie on the circle around the
+-- red mech, and holding FIRE there never gets below it.
+local FIRST_FIGHT_FROM = 0.5
 
 type Meter = { set: (radius: number, share: number, color: Color3) -> () }
 
@@ -215,7 +218,6 @@ function Crosshair.start()
 		local guns = Carried.of(mech)
 		local isDisarmed = #guns.carried == 0 and WeaponPick.hasGun(guns.all)
 		mark.Visible = armed or isDisarmed
-		readout.Visible = not isDisarmed
 		local at = TvScale.at(spot)
 		mark.Position = UDim2.fromOffset(at.X, at.Y)
 		ticks.Visible = reaches
@@ -247,6 +249,8 @@ function Crosshair.start()
 		end
 		radius = math.max(radius, GAP + spread + TICK + 6)
 		local energy = Energy.of(mech, now)
+		local isNews = player:GetAttribute("InFirstFight") ~= true or energy < Energy.FULL * FIRST_FIGHT_FROM
+		readout.Visible = isNews and not isDisarmed
 		local color = if isShort(mech, now) and os.clock() % (BLINK * 2) < BLINK then Ui.colors.bad else ENERGY_COLOR
 		for _, made in meters do
 			made.set(radius, energy / Energy.FULL, color)
