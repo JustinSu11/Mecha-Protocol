@@ -20,6 +20,16 @@ Justin picked "Dark gray, green shop" from three sets on 2026-12-24, on our own 
 | Parts tab of the shop, in the same colors. Justin hasn't seen this one yet | [parts](colors/parts.jpg) |
 | End of a match, in the same colors. Justin hasn't seen this one yet | [results](colors/results.jpg) |
 
+## Solo or Teams
+
+Claude made this on 2027-01-02 for the [Teams mode](../design/match.md#match-modes). Justin hasn't seen it yet. Two buttons stand above FIGHT, and the picked one is white with a check mark. They work like [the button above PLAY in Fortnite](https://www.fortnite.com/news/load-into-the-lobby-in-fortnite-game-mode-select-screen-removed), and [World of Tanks](https://worldoftanks.eu/en/content/guide/newcomers-guide/getting_started/) has a battle type beside its battle button too. Both modes are always in sight, because there are only two. The first two pictures were drawn by the game's own code without Roblox.
+
+| Screen | PC above, phone sideways below |
+| --- | --- |
+| Hangar on foot, and in a mech | [hangar](modes/hangar.jpg) |
+| A Teams match: the mechs left of each team beside the clock | [fight](modes/fight.jpg) |
+| The first sketch | [sketch](modes/sketch.jpg) |
+
 ## The game in this design
 
 What the game's own code draws since 2026-12-24, next to the pictures above. Drawn without Roblox by a stand-in, so the letters and shadows can differ a little in the game, and the models on the cards are samples. Justin asked for this look and hasn't seen these pictures yet.

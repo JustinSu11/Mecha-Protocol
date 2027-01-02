@@ -2,6 +2,8 @@
 -- The FIGHT button at the bottom of the hangar, from the frames "Hangar" and "Queued" in docs/screens/ten. Justin decided
 -- on 2026-12-24 that it queues players for a match. In a mech in the yard the weapons have the bottom, so there it is
 -- smaller and at the top. The Hud tells it often whether something else has the screen.
+-- SOLO and TEAMS stand over it, from the frame in docs/screens/modes. Fortnite has its mode right above PLAY too. The
+-- player's `Mode` attribute is what they picked.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
@@ -9,6 +11,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local HudText = require(Shared:WaitForChild("HudText"))
 local TextPx = require(Shared:WaitForChild("TextPx"))
 local FightQueue = require(script.Parent:WaitForChild("FightQueue"))
+local HoverFlip = require(script.Parent:WaitForChild("HoverFlip"))
 local KeyNames = require(script.Parent:WaitForChild("KeyNames"))
 local Pad = require(script.Parent:WaitForChild("Pad"))
 local PadKeys = require(script.Parent:WaitForChild("PadKeys"))
@@ -24,10 +27,22 @@ FightButton.PAD = Enum.KeyCode.ButtonR3
 
 local pick = Ui.pick
 -- The plate's size and letters at the bottom, and at the top over a mech.
-type Fit = { wide: number, tall: number, text: number, queued: number, clock: number, title: number, detail: number }
+type Fit = {
+	wide: number,
+	tall: number,
+	mode: number,
+	modeText: number,
+	text: number,
+	queued: number,
+	clock: number,
+	title: number,
+	detail: number,
+}
 local BOTTOM_FIT: Fit = {
 	wide = pick(300, 196),
 	tall = pick(72, 52),
+	mode = pick(42, 40),
+	modeText = pick(19, 16),
 	text = pick(38, 26),
 	queued = pick(460, 330),
 	clock = pick(38, 26),
@@ -37,6 +52,8 @@ local BOTTOM_FIT: Fit = {
 local TOP_FIT: Fit = {
 	wide = pick(200, 150),
 	tall = pick(46, 36),
+	mode = pick(34, 34),
+	modeText = pick(15, 13),
 	text = pick(24, 18),
 	queued = pick(360, 290),
 	clock = pick(26, 20),
@@ -47,6 +64,7 @@ local TOP_FIT: Fit = {
 local BOTTOM, ABOVE_THUMBS, NARROW = pick(30, 12), 170, 600
 -- Where it starts over a mech under the match plate, and under the bar of a test drive, in pixels of the whole screen.
 local TOP, UNDER_BAR, HEAD_GAP = 6, pick(110, 74), 6
+local MODES = { "Solo", "Teams" }
 local GAP, LINE_TEXT, KEY_TEXT = pick(6, 3), pick(14, 11), 13
 -- How long the reason for a "no" stays, in seconds.
 local NOTE_FOR = 4
@@ -106,6 +124,26 @@ function FightButton.create(gui: ScreenGui): FightButton
 				key.Text = string.upper(if onPad then KeyNames.pad(FightButton.PAD) else "Enter")
 				key.TextColor3, line.Color = color(), color()
 			end
+	end
+
+	-- One for each mode, side by side and as wide as the plate.
+	local modes = Instance.new("Frame")
+	modes.Name = "Modes"
+	modes.BackgroundTransparency = 1
+	modes.Parent = column
+	local tabs: { [string]: TextButton } = {}
+	for index, mode in MODES do
+		local tab = Ui.button(modes, mode, index)
+		tab.Name = mode
+		tab.AnchorPoint = Vector2.new(index - 1, 0)
+		tab.Position = UDim2.fromScale(index - 1, 0)
+		tab.Size = UDim2.new(0.5, -GAP / 2, 1, 0)
+		tab.TextWrapped = false
+		tab.AutoButtonColor = false
+		tab:AddTag(HoverFlip.PRESSABLE)
+		tab:AddTag(Ui.CONTROL)
+		tabs[mode] = tab
+		Pad.addMenu(tab)
 	end
 
 	local plate = Ui.button(column, "", 1)
@@ -191,6 +229,20 @@ function FightButton.create(gui: ScreenGui): FightButton
 	local function toggle()
 		ask(player:GetAttribute("Queued") ~= true)
 	end
+	-- What the player just picked, until the server has said so.
+	local picking: string? = nil
+	for mode, tab in tabs do
+		tab.Activated:Connect(function()
+			picking = mode
+			local ok, why = FightQueue.ask(mode)
+			if picking == mode then
+				picking = nil
+			end
+			if not ok and why then
+				note, noteUntil = why, os.clock() + NOTE_FOR
+			end
+		end)
+	end
 	plate.Activated:Connect(function()
 		ask(true)
 	end)
@@ -237,6 +289,16 @@ function FightButton.create(gui: ScreenGui): FightButton
 		local fit = if onTop then TOP_FIT else BOTTOM_FIT
 
 		plate.Visible = waiting == nil
+		-- The last step of the first fight is to press FIGHT, with nothing to choose yet.
+		modes.Visible = waiting == nil and lesson == nil
+		modes.Size = UDim2.fromOffset(fit.wide, fit.mode)
+		local mode = picking or player:GetAttribute("Mode")
+		for name, tab in tabs do
+			Ui.pickTab(tab, name == mode)
+			-- Not by its color alone: FIGHT below is white too.
+			tab.Text = if name == mode then `✓ {name}` else name
+			tab.TextSize = Ui.text(fit.modeText, fit.modeText)
+		end
 		queued.Visible = waiting ~= nil
 		plate.Size = UDim2.fromOffset(fit.wide, fit.tall)
 		word.TextSize = Ui.text(fit.text, fit.text)
@@ -297,7 +359,9 @@ function FightButton.create(gui: ScreenGui): FightButton
 		local underTall = math.max(lines, 1) * Ui.text(LINE_TEXT, LINE_TEXT) + 6
 		under.Size = UDim2.fromOffset(if lines > 1 then screen.X - 24 else 0, underTall)
 
-		local tall = fit.tall + if under.Visible then GAP + underTall else 0
+		local tall = fit.tall
+			+ (if modes.Visible then fit.mode + GAP else 0)
+			+ if under.Visible then GAP + underTall else 0
 		if onTop then
 			local y = TOP
 			if player:GetAttribute("Testing") == true or player:GetAttribute("Trying") ~= nil then

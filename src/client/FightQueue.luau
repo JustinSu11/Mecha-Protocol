@@ -12,8 +12,8 @@ function FightQueue.isMatchServer(): boolean
 end
 
 -- Returns whether it worked, and why not. It waits for the server. "home" moves the player and their squad from a
--- match's server to a hangar server.
-function FightQueue.ask(join: boolean | "home"): (boolean, string?)
+-- match's server to a hangar server, and the name of a mode picks it for the next press.
+function FightQueue.ask(join: boolean | string): (boolean, string?)
 	local remote = ReplicatedStorage:WaitForChild("Fight", math.huge)
 	assert(remote and remote:IsA("RemoteFunction"), "Fight is not a RemoteFunction")
 	return remote:InvokeServer(join)

@@ -213,6 +213,11 @@ local function server(ownMap: any?): any
 				return bonds
 			end,
 		},
+		Queue = {
+			mode = function()
+				return "Teams"
+			end,
+		},
 		TicketStore = {
 			isId = function(value: any)
 				return type(value) == "string" and #value > 0 and #value <= 64

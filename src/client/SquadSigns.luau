@@ -1,6 +1,6 @@
 --!strict
 -- What a pilot who looks for a squad looks like to everyone: one arm up, under a sign with the places in their squad.
--- Also the "Team up" slice of the wheel around them, and the countdown when two Solo pilots ride to Duo together.
+-- Also the "Team up" slice of the wheel around them.
 -- Built to frames 2, 3 and 5 in docs/screens/emotes.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -12,7 +12,6 @@ local Emotes = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Em
 local ScreenFit = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("ScreenFit"))
 local SignPlace = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("SignPlace"))
 local HangarMenu = require(script.Parent:WaitForChild("HangarMenu"))
-local Pad = require(script.Parent:WaitForChild("Pad"))
 local PlayerMenu = require(script.Parent:WaitForChild("PlayerMenu"))
 local Tablet = require(script.Parent:WaitForChild("Tablet"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
@@ -29,13 +28,11 @@ local PC_SIGN, PHONE_SIGN = Vector2.new(270, 74), Vector2.new(172, 50)
 local OVER_HEAD, HEAD_TOP = 3, 1
 -- How far away the sign can be read, in studs. The name tag stops at 100.
 local FAR = 160
--- Seconds a message stays, such as why a ride was called off.
+-- Seconds a message stays, such as that their squad is full.
 local NOTE_TIME = 4
--- As long as SquadRides.WAIT on the server, only for the case that the clocks differ.
-local LONGEST_WAIT = 10
 local FAILED = "That didn't work. Try again"
 
-local note: (text: string) -> () = function() end
+local note: (text: string) -> () = function(_: string) end
 
 local function ask(action: string, id: number?): (boolean, string?)
 	local sent, worked, problem = pcall(function(): (boolean, string?)
@@ -232,120 +229,57 @@ local function makeOwnSign(playerGui: Instance): (have: number?, places: number?
 	end
 end
 
--- The bar at the bottom: a countdown with a button to stay, or only a message. Returns what to call to change it.
-local function makeBar(playerGui: Instance): (name: string?, ends: number?, message: string?) -> ()
+-- The message at the bottom. Returns what to call to show one.
+local function makeBar(playerGui: Instance): (message: string) -> ()
 	local gui = Instance.new("ScreenGui")
 	TvScale.fit(gui)
-	gui.Name = "SquadRide"
+	gui.Name = "SquadNote"
 	gui.ResetOnSpawn = false
-	-- In front of an open wheel, which catches every click below it. Nobody could press Stay otherwise.
 	gui.DisplayOrder = 6
 	local bar = Ui.panel(gui)
 	bar.AnchorPoint = Vector2.new(0.5, 1)
 	bar.Visible = false
-	bar.Active = true
-	local ring = Instance.new("Frame")
-	ring.AnchorPoint = Vector2.new(0, 0.5)
-	ring.BackgroundTransparency = 1
-	Ui.corner(ring, 999)
-	Ui.stroke(ring, Ui.colors.head, 3)
-	ring.Parent = bar
-	local count = Ui.label(ring, "", 24, Ui.fonts.number)
-	count.Size = UDim2.fromScale(1, 1)
-	count.TextXAlignment = Enum.TextXAlignment.Center
 	local title = Ui.label(bar, "", 21, Ui.fonts.title)
 	title.TextWrapped = false
 	title.TextTruncate = Enum.TextTruncate.AtEnd
-	local detail = Ui.label(bar, "Solo has no squads, so you two ride up together", 15)
-	detail.TextColor3 = Ui.colors.dim
-	detail.TextWrapped = true
-	detail.TextTruncate = Enum.TextTruncate.AtEnd
-	local stay = Ui.button(bar, "Stay")
-	stay:AddTag(Ui.CONTROL)
-	Pad.addMenu(stay)
-	stay.AnchorPoint = Vector2.new(1, 0.5)
+	title.TextXAlignment = Enum.TextXAlignment.Center
 	gui.Parent = playerGui
-
-	local endsAt: number? = nil
-	local hideAt = math.huge
-	stay.Activated:Connect(function()
-		task.spawn(ask, "stay", nil)
-	end)
 
 	local function place()
 		local screen = TvScale.size(gui)
 		-- An upright phone is as narrow as the others are low.
 		local isPhone = math.min(screen.X, screen.Y) < PHONE_HEIGHT
-		local isRide = endsAt ~= nil
-		local round, edge = if isPhone then 40 else 54, if isPhone then 8 else 14
-		local left = if isRide then edge * 2 + round else edge
-		local right = if isRide then (if isPhone then 76 else 92) + edge * 2 else edge
-		local wide = math.min(if isPhone then 400 else 520, screen.X - 2 * edge)
-		-- On the smallest phones the second line takes two.
-		local extra = if isRide and wide < 390 then 18 else 0
-		local below, tall = if isPhone then 8 else 18, if isRide then round + edge * 2 + extra else 48
-		bar.Position = UDim2.new(0.5, 0, 1, -below)
-		bar.Size = UDim2.fromOffset(wide, tall)
-		-- An open window ends above the countdown. A message goes away by itself.
-		HangarMenu.setFoot(if isRide then below + tall else 0)
-		ring.Visible, detail.Visible, stay.Visible = isRide, isRide, isRide
-		ring.Position, ring.Size = UDim2.new(0, edge, 0.5, 0), UDim2.fromOffset(round, round)
-		count.TextSize = Ui.text(if isPhone then 17 else 24)
-		title.TextSize, detail.TextSize = Ui.text(21, 15), Ui.text(15, 11)
-		title.TextXAlignment = if isRide then Enum.TextXAlignment.Left else Enum.TextXAlignment.Center
-		title.Position = UDim2.new(0, left, if isRide then 0.08 else 0, 0)
-		title.Size = UDim2.new(1, -left - right, if isRide then 0.5 else 1, if isRide then -extra / 2 else 0)
-		detail.Position = UDim2.new(0, left, 0.58, -extra / 2)
-		detail.Size = UDim2.new(1, -left - right, 0.34, extra / 2 + extra / 4)
-		stay.Position = UDim2.new(1, -edge, 0.5, 0)
-		stay.Size = UDim2.fromOffset(if isPhone then 76 else 92, 44)
+		local edge = if isPhone then 8 else 14
+		bar.Position = UDim2.new(0.5, 0, 1, if isPhone then -8 else -18)
+		bar.Size = UDim2.fromOffset(math.min(if isPhone then 400 else 520, screen.X - 2 * edge), 48)
+		title.TextSize = Ui.text(21, 15)
+		title.Position = UDim2.fromOffset(edge, 0)
+		title.Size = UDim2.new(1, -2 * edge, 1, 0)
 	end
 	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(place)
 
-	task.spawn(function()
-		while true do
-			local ends = endsAt
-			if ends then
-				local left = math.clamp(math.ceil(ends - workspace:GetServerTimeNow()), 0, LONGEST_WAIT)
-				count.Text = tostring(left)
-				-- The two are on their way, and nothing can be called off any more.
-				stay.Visible = left > 0
-			elseif os.clock() >= hideAt then
-				bar.Visible = false
-				hideAt = math.huge
-			end
-			task.wait(0.1)
-		end
-	end)
-
-	return function(name, ends, message)
-		endsAt = ends
-		hideAt = if ends then math.huge else os.clock() + NOTE_TIME
-		title.Text = string.upper(if name then `Going to Duo with {name}` else message or "")
+	local shown = 0
+	return function(message)
+		shown += 1
+		local mine = shown
+		title.Text = string.upper(message)
 		place()
-		local wasShown = bar.Visible
-		bar.Visible = name ~= nil or message ~= nil
-		if bar.Visible and not wasShown then
+		if not bar.Visible then
+			bar.Visible = true
 			Ui.pop(bar)
 		end
+		task.delay(NOTE_TIME, function()
+			if mine == shown then
+				bar.Visible = false
+			end
+		end)
 	end
 end
 
 function SquadSigns.start()
 	local player = Players.LocalPlayer
 	local playerGui = player:WaitForChild("PlayerGui")
-	local setBar = makeBar(playerGui)
-	note = function(text)
-		setBar(nil, nil, text)
-	end
-	task.spawn(function()
-		local ride = ReplicatedStorage:WaitForChild("SquadRide", math.huge)
-		if ride and ride:IsA("RemoteEvent") then
-			ride.OnClientEvent:Connect(function(going: { name: string, ends: number }?, message: string?)
-				setBar(going and going.name, going and going.ends, message)
-			end)
-		end
-	end)
+	note = makeBar(playerGui)
 	PlayerMenu.add({
 		name = "TeamUp",
 		label = "Team up",

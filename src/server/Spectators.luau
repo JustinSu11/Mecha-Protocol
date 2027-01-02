@@ -81,7 +81,7 @@ local function show(player: Player, step: number)
 	local models: { [string]: Model } = {}
 	-- Whom the spectator sees first: a squadmate, or else a friend.
 	local closeness: { [string]: number } = {}
-	local squad = Squads.of(player)
+	local squad = Squads.side(player)
 	local mechs = workspace:FindFirstChild("Mechs")
 	for _, mech in if mechs then mechs:GetChildren() else {} do
 		local root = if mech:IsA("Model") then mech.PrimaryPart else nil

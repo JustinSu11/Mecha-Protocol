@@ -30,7 +30,8 @@ local REACH = 60
 
 local Launch = {}
 export type Rider = { model: Model, player: Player? }
-export type Squad = { airlock: Model, riders: { Rider } }
+-- `team` is set in a match of two teams.
+export type Squad = { airlock: Model, riders: { Rider }, team: number? }
 type Passenger = {
 	model: Model,
 	root: BasePart,
@@ -210,9 +211,10 @@ function Launch.isSearching(): boolean
 	return sites == nil
 end
 
--- A place for each squad, all over the arena and about equally far apart. Random places only join in when the arena didn't
+-- A place for each squad: all over the arena and about equally far apart, or each team on its own side. Random places only join in when the arena didn't
 -- prepare enough, so one blocked place doesn't bring lifts up beside all the others.
-local function choosePlaces(yard: Model, count: number): { CFrame }
+local function choosePlaces(yard: Model, squads: { Squad }): { CFrame }
+	local count = #squads
 	local found = sites
 	assert(found, "Still looking for places for the lifts")
 	assert(#found >= count, `Found only {#found} places for {count} lifts`)
@@ -223,7 +225,12 @@ local function choosePlaces(yard: Model, count: number): { CFrame }
 		spots[index] = { x = offset.X, z = offset.Z }
 	end
 	local places: { CFrame } = {}
-	for squad, index in SpawnPlan.spread(spots, count) do
+	local teams: { number } = {}
+	for index, squad in squads do
+		teams[index] = squad.team
+	end
+	local isSplit = #teams == count
+	for squad, index in if isSplit then SpawnPlan.sides(spots, teams) else SpawnPlan.spread(spots, count) do
 		places[squad] = found[index]
 	end
 	return places
@@ -327,7 +334,7 @@ function Launch.launch(yard: Model, squads: { Squad }, sweep: () -> ())
 	assert(yard:GetAttribute("LiftState") == "Ready" and #squads > 0, "No launch ready")
 	local down = Vector3.yAxis * depth(yard)
 	assert(#squads <= #lifts, "The map has fewer lifts than squads")
-	local places = choosePlaces(yard, #squads)
+	local places = choosePlaces(yard, squads)
 	-- Only the levels for squads have it.
 	local spacing = yard:GetAttribute("LaneSpacing")
 	local trips: { Trip } = {}
@@ -514,8 +521,8 @@ local function isCovered(lift: Lifts.Lift, mechs: { Model }): boolean
 end
 
 -- The lift for a squad that comes late: of those that stand in the arena and that no other `join` uses, the one that is
--- farthest from every mech along the ground, and that no mech stands over.
-local function farthestFreeLift(others: { Model }): Lifts.Lift?
+-- farthest from every enemy along the ground, and that none of the `others` stands over.
+local function farthestFreeLift(others: { Model }, enemies: { Model }): Lifts.Lift?
 	local best: Lifts.Lift? = nil
 	local most = -1
 	for _, lift in lifts do
@@ -524,7 +531,7 @@ local function farthestFreeLift(others: { Model }): Lifts.Lift?
 		end
 		local frame = home(lift.platform)
 		local nearest = math.huge
-		for _, mech in others do
+		for _, mech in enemies do
 			if mech.Parent then
 				local at = frame:PointToObjectSpace(mech:GetPivot().Position)
 				nearest = math.min(nearest, Vector3.new(at.X, 0, at.Z).Magnitude)
@@ -538,17 +545,23 @@ local function farthestFreeLift(others: { Model }): Lifts.Lift?
 end
 
 -- Brings one more squad up while the fight runs, on a lift that already stands in the arena: the free one that is farthest
--- from every mech in `others`. `show` is told "Loading", then "Launching", and nothing at the end, for the riders' own
+-- from every one of the `enemies`. `others` are all mechs in the arena. `show` is told "Loading", then "Launching", and nothing at the end, for the riders' own
 -- screens. Yields until they are up. If it fails, everyone is back where they were, `show(nil)` was called and it throws.
 -- A `reset` on the way stops it: the riders go back where they were, and it returns without moving the lift again.
-function Launch.join(yard: Model, riders: { Rider }, others: { Model }, show: (state: string?) -> ())
+function Launch.join(
+	yard: Model,
+	riders: { Rider },
+	others: { Model },
+	enemies: { Model },
+	show: (state: string?) -> ()
+)
 	local mine = resets
 	local taken: Lifts.Lift? = nil
 	local passengers: { Passenger } = {}
 	local ok, problem = pcall(function()
 		assert(yard:GetAttribute("LiftState") == "Raised" and #riders > 0, "Nothing to join")
 		local down = Vector3.yAxis * depth(yard)
-		local lift = farthestFreeLift(others)
+		local lift = farthestFreeLift(others, enemies)
 		assert(lift, "No lift is free")
 		taken, busy[lift] = lift, true
 		local platform, hatch = lift.platform, lift.hatch

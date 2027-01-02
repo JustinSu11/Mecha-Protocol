@@ -1,6 +1,5 @@
 --!strict
--- A pilot puts up or takes down their "Looking for squad" sign, teams up with someone who has one, or stays in Solo
--- when a ride to Duo is about to start.
+-- A pilot puts up or takes down their "Looking for squad" sign, or teams up with someone who has one.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Funnels = require(script.Parent.Parent.Funnels)
@@ -8,7 +7,7 @@ local SquadFinder = require(script.Parent.Parent.SquadFinder)
 
 local SquadSign = {}
 
--- Seconds between two requests to put up a sign or team up. Taking it down and staying always work.
+-- Seconds between two requests to put up a sign or team up. Taking it down always works.
 local SHORTEST_GAP = 0.3
 
 function SquadSign.start()
@@ -25,9 +24,6 @@ function SquadSign.start()
 	ask.OnServerInvoke = function(player: Player, action: unknown, id: unknown): (boolean, string?)
 		if action == "stop" then
 			SquadFinder.stop(player)
-			return true, nil
-		elseif action == "stay" then
-			SquadFinder.stay(player)
 			return true, nil
 		end
 		local now = os.clock()

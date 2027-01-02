@@ -7,27 +7,27 @@ local GameConfig = require("../src/shared/GameConfig")
 local Rewards = require("../src/shared/Rewards")
 
 -- Justin decided on 2026-12-24 to do what Fortnite does: bots fill the match. A match has at least 16 mechs.
-local function bots(mechs: number, squads: number, size: number, everyone: number?, places: number?): number
-	return BotPlan.count(mechs, squads, size, everyone or squads, places or 32, 4)
+local function bots(mechs: number, gap: number?, everyone: number?, places: number?): number
+	return BotPlan.count(mechs, gap or 0, everyone or mechs, places or 32, 4)
 end
--- A player who is alone gets a match on every level of the game. Justin approved this on 2026-12-22.
+-- A player who is alone gets a match in every mode. Justin approved this on 2026-12-22.
 for name, level in GameConfig.Levels do
-	local filled = 1 + bots(1, 1, level.squadSize) * level.squadSize
-	assert(filled >= 16 and 1 + bots(1, 1, level.squadSize) >= level.minReadySquads, `A lone player on {name}`)
+	assert(1 + bots(1, if level.hasTeams then 1 else 0) == 16, `A lone player in {name}`)
 end
--- Solo: as many bots as are missing to 16.
+-- As many bots as are missing to 16.
 for players, missing in { [1] = 15, [4] = 12, [15] = 1, [16] = 0, [20] = 0 } do
-	assert(bots(players, players, 1) == missing, `{players} players get {bots(players, players, 1)} bots`)
+	assert(bots(players) == missing, `{players} players get {bots(players)} bots`)
 end
--- In pairs and trios the bots come in whole squads, and the mechs together reach 16.
-assert(bots(1, 1, 2) == 8 and bots(2, 1, 2) == 7 and bots(5, 3, 2) == 6 and bots(16, 8, 2) == 0)
-assert(bots(1, 1, 3) == 5 and bots(3, 1, 3) == 5 and bots(4, 2, 3) == 4)
+-- With more than 16 players, bots only make the teams even.
+assert(bots(17, 1) == 1 and bots(21, 3) == 3 and bots(20, 0) == 0)
+-- Also when that takes the place of someone who isn't queued.
+assert(bots(21, 3, 32) == 3 and bots(3, 3, 32) == 3)
 -- Bots alone never start a match.
-assert(bots(0, 0, 1, 5) == 0)
--- Never more squads than there are places, and every squad on the server keeps one, also those that aren't queued.
-assert(bots(1, 1, 1, 1, 8) == 7 and bots(1, 1, 1, 20) == 12 and bots(16, 16, 1, 16, 16) == 0)
--- A lone player on a full server still gets the squads that a match needs.
-assert(bots(1, 1, 1, 32) == 3, "A full server leaves a lone player without a match")
+assert(bots(0, 0, 5) == 0)
+-- Never more mechs than there are places, and everyone on the server keeps one, also those that aren't queued.
+assert(bots(1, 0, 1, 8) == 7 and bots(1, 0, 20) == 12 and bots(16, 0, 16, 16) == 0)
+-- A lone player on a full server still gets the mechs that a match needs.
+assert(bots(1, 0, 32) == 3, "A full server leaves a lone player without a match")
 
 -- Bots are built one by one, at most 4 seconds apart. The launch takes those that are surely there, and never builds more
 -- at once than a match needs to start.

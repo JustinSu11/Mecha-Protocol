@@ -8,7 +8,7 @@ The lobby is one giant connected mech hangar: a ring of 32 docks around one yard
 - Build and paint their mech while it is docked at their own hangar dock. Nothing needs repairing here, because damage never carries over.
 - Walk around as their pilot or in their mech.
 - Try their mech and its weapons in [the yard](#the-yard), where players can't hurt each other. It gives no rewards, and mechs are back at full health on the way out.
-- Take the elevator to the Solo, Duo or Trio level.
+- Pick Solo or Teams above FIGHT.
 
 **The yard takes the place of the practice arenas.** There were 8 small ones around the ring in Solo. That they are gone, also for fights between players, is how Claude understood Justin's "there really is no other place to be until the match starts". Wherever this doc still says practice arena, it means the yard. The code still knows both, because the map in the game changes later than the code.
 

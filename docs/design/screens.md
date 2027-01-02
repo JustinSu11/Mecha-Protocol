@@ -8,8 +8,8 @@ Match information is on each player's HUD, not on screens in the world, so it is
 | --- | --- |
 | Break | Once you are queued, the [FIGHT plate](match.md#match-cycle) says the time to the match and the pilots and bots. Where it doesn't show, a plate says "Starts in 0:12" while anyone is queued |
 | Launch | Time until the platform reaches the arena |
-| Fight, in the arena | Time left, squads still alive, your squad's score, the damage you have dealt, and how much of your mech's Power is left, such as "62%, explodes at 25%" |
-| Fight, in the hangar or spectating | Time left and squads still alive |
+| Fight, in the arena | Time left, players still alive in Solo or the two teams' scores in Teams, your score, the damage you have dealt, and how much of your mech's Power is left, such as "62%, explodes at 25%" |
+| Fight, in the hangar or spectating | Time left and who is still alive: a number in Solo, the mechs left of each team in Teams |
 
 **Who destroyed whom** is a list at the top right, as in the [Fight frames](../screens/README.md#the-other-screens-robocraft-look), for everyone who fights in the match or watches it: "Danny destroyed bolt_grinder", or "Kim was destroyed" when nobody did it, such as when a player leaves. The reader and their squad are blue, the others red. It shows at most 4 lines, with the newest at the bottom, and each fades after about 6 seconds. Each line has a dark plate as wide as its words, because red and blue names were hard to read on orange sand (Claude's choice). Long names are shortened to fit, and a short name leaves its room to the other one. Someone who walks around the hangar doesn't see it, and it goes when the results come up. It makes no sound and counts no kills in a row. The limit of 4, the wording without a destroyer and the shortening are Claude's choices.
 
@@ -25,7 +25,9 @@ In the hangar, a dark plate at the top says what is happening and the time, with
 - **Someone who only watched** from a seat gets the winner and the scores, and no buttons. Their own buttons for the seat wait until it closes (Claude's choice).
 - **Honest:** "Your best yet" only shows when it is true, a defeat is never dressed up, there are no near misses and nothing is for sale on it.
 
-During a fight, two pills above the plate show the player's squad's score and the best other squad's, like the team scores of the top games. When your own mech was wrecked, the view stays at the wreck behind the results, until you wake up as a new clone in the hangar (Claude's choice, after a playtest on 2026-12-24 showed the inside of the dead pilot there). The view in the hangar then starts on the side where the rig hides the least of the pilot, also when you join (Claude's choice).
+**In Teams** the bars at the top show how many mechs each team has left, because the last team with a working one wins, and the lines have both teams' scores, which decide once the time is up. The results say "Your team won" or "The enemy team won" instead of a place (Claude's choices).
+
+During a fight in Solo, two pills above the plate show the player's squad's score and the best other squad's, like the team scores of the top games. When your own mech was wrecked, the view stays at the wreck behind the results, until you wake up as a new clone in the hangar (Claude's choice, after a playtest on 2026-12-24 showed the inside of the dead pilot there). The view in the hangar then starts on the side where the rig hides the least of the pilot, also when you join (Claude's choice).
 
 **Best stat.** Justin decided on 2026-12-24 that the results highlight each player's best stat, like Call of Duty Warzone, instead of a best moment. The server picks one number for each player when their part in the match ends, and picks again from the final numbers for those who were out early. Everything below is Claude's choice:
 

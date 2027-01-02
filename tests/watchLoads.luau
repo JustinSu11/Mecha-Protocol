@@ -149,7 +149,7 @@ local modules: { [string]: any } = {
 			return false
 		end,
 	},
-	Squads = { of = function() end },
+	Squads = { side = function() end },
 	WatchList = require("../src/server/WatchList"),
 	WreckSpot = {
 		hold = function(who: any, place: any)

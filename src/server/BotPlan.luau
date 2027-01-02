@@ -44,27 +44,21 @@ local LAST = {
 	"Moose",
 }
 
--- How many bot squads join the `squads` of players, who go up in `mechs` mechs. They fill the match up to FILL mechs, in
--- whole squads of `size`. `everyone` is how many human squads are on the server, so there is always a place left for each of
--- them. Only the `needed` squads of a match come before that, or a lone player on a full server would never get one.
-function BotPlan.count(
-	mechs: number,
-	squads: number,
-	size: number,
-	everyone: number,
-	places: number,
-	needed: number
-): number
-	if squads <= 0 then
+-- How many bots join the players, who go up in `mechs` mechs. They fill the match up to FILL mechs, and make up for the
+-- `gap`, which is how many more players one team has than the other. `everyone` is how many players are on the server, so
+-- there is always a place left for each of them. Only the `needed` mechs of a match and even teams come before that, or a
+-- lone player on a full server would never get a match.
+function BotPlan.count(mechs: number, gap: number, everyone: number, places: number, needed: number): number
+	if mechs <= 0 then
 		return 0
 	end
-	local wanted = math.ceil(math.max(BotPlan.FILL - mechs, 0) / size)
-	local fill = math.clamp(places - math.max(everyone, squads), 0, wanted)
-	return math.max(fill, math.min(needed - squads, places - squads))
+	local wanted = math.max(BotPlan.FILL - mechs, gap)
+	local fill = math.clamp(places - math.max(everyone, mechs), 0, wanted)
+	return math.max(fill, math.min(math.max(needed - mechs, gap), places - mechs))
 end
 
--- How many of the `bots` squads go up. Only the `ready` ones that are built already, because building the rest at once stops the server
--- for a moment. The match still gets the `short` squads that it can't start without.
+-- How many of the `bots` go up. Only the `ready` ones that are built already, because building the rest at once stops the
+-- server for a moment. The match still gets the `short` ones that it can't start without.
 function BotPlan.boarding(bots: number, ready: number, short: number): number
 	return math.min(bots, math.max(ready, short))
 end

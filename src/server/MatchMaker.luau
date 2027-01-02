@@ -4,18 +4,19 @@
 local MatchMaker = {}
 
 -- One queued squad. `since` is os.time() of the press on FIGHT and `avoid` are the matches they come from. `seen` has the
--- last maps of each of them, the latest one last. `match` and its Roblox place are set once they have one.
+-- last maps of each of them, the latest one last. `level` is the mode they wait for. `match` and its Roblox place are set once they have one.
 export type Ticket = {
 	id: string,
 	users: { number },
 	since: number,
+	level: string?,
 	avoid: { string },
 	seen: { { string } }?,
 	match: string?,
 	place: number?,
 }
 export type Match = { tickets: { Ticket } }
--- A match that already started and still takes squads. `room` is how many.
+-- A match that already started and still takes squads. `room` is for how many mechs.
 export type Open = { id: string, room: number }
 
 -- The most mechs in a match.
@@ -57,8 +58,8 @@ function MatchMaker.fill(tickets: { Ticket }, open: { Open }): ({ { ticket: Tick
 		local room = match.room
 		local left: { Ticket } = {}
 		for _, ticket in waiting do
-			if room > 0 and not table.find(ticket.avoid, match.id) then
-				room -= 1
+			if room >= #ticket.users and not table.find(ticket.avoid, match.id) then
+				room -= #ticket.users
 				table.insert(placed, { ticket = ticket, match = match.id })
 			else
 				table.insert(left, ticket)
@@ -69,19 +70,40 @@ function MatchMaker.fill(tickets: { Ticket }, open: { Open }): ({ { ticket: Tick
 	return placed, waiting
 end
 
--- The matches to start now. A squad is never split, and one without a match here stays for the next one.
-function MatchMaker.make(tickets: { Ticket }, now: number, squadSize: number): { Match }
-	local waiting = inOrder(tickets)
-	-- Counted in squads, so there is room for each of them to be full.
-	local room = MatchMaker.MOST // squadSize
+-- How many mechs these squads bring.
+function MatchMaker.mechs(tickets: { Ticket }): number
+	local total = 0
+	for _, ticket in tickets do
+		total += #ticket.users
+	end
+	return total
+end
+
+-- The matches to start now. A squad is never split. Each goes into the first match with room for all of it, and the
+-- squads of a match that doesn't start yet wait on.
+function MatchMaker.make(tickets: { Ticket }, now: number): { Match }
 	local matches: { Match } = {}
-	for first = 1, #waiting, room do
-		local squads = table.move(waiting, first, math.min(first + room - 1, #waiting), 1, {})
-		if #squads == room or now - squads[1].since >= MatchMaker.PATIENCE then
-			table.insert(matches, { tickets = squads })
+	for _, ticket in inOrder(tickets) do
+		local home: Match? = nil
+		for _, match in matches do
+			if not home and MatchMaker.mechs(match.tickets) + #ticket.users <= MatchMaker.MOST then
+				home = match
+			end
+		end
+		if home then
+			table.insert(home.tickets, ticket)
+		else
+			table.insert(matches, { tickets = { ticket } })
 		end
 	end
-	return matches
+	local due: { Match } = {}
+	for _, match in matches do
+		local isFull = MatchMaker.mechs(match.tickets) == MatchMaker.MOST
+		if isFull or now - match.tickets[1].since >= MatchMaker.PATIENCE then
+			table.insert(due, match)
+		end
+	end
+	return due
 end
 
 return MatchMaker

@@ -75,6 +75,18 @@ function Scoreboard.squads(rows: { Row }): { Squad }
 	return list
 end
 
+-- How many mechs of a team still work, and how many it has.
+function Scoreboard.left(rows: { Row }, team: number): (number, number)
+	local left, all = 0, 0
+	for _, row in rows do
+		if row.squad == team then
+			all += 1
+			left += if row.alive then 1 else 0
+		end
+	end
+	return left, all
+end
+
 -- The squad of the player with this user id, if they are on the board.
 function Scoreboard.squadOf(rows: { Row }, id: number): number?
 	for _, row in rows do

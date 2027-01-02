@@ -52,6 +52,8 @@ local services = {
 			Levels = require("../src/shared/Levels"),
 			Rewards = require("../src/shared/Rewards"),
 			Scoreboard = require("../src/shared/Scoreboard"),
+			Teams = require("../src/shared/Teams"),
+			GameConfig = require("../src/shared/GameConfig"),
 		},
 	},
 	Players = {
@@ -296,7 +298,7 @@ end
 local ada, bea, cal = players[1], players[2], players[3]
 
 local server = coroutine.create(function()
-	Match.run(yard, 2, 1)
+	Match.run(yard, 2, "Solo")
 end)
 -- One update of the server, a quarter of a second.
 local function tick()

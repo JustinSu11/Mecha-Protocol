@@ -12,6 +12,7 @@ local PartPrices = require("./PartPrices")
 local Parts = require("./Parts")
 local PilotRanks = require("./PilotRanks")
 local Scoreboard = require("./Scoreboard")
+local Teams = require("./Teams")
 local Titles = require("./Titles")
 local UiText = require("./UiText")
 
@@ -111,6 +112,8 @@ export type State = {
 	-- Every fighter of the match and the player's squad among them, for their squad's place.
 	board: { Scoreboard.Row }?,
 	squad: number?,
+	-- Whether this match is two teams, which is what the squads on the board are then.
+	teams: boolean?,
 	-- Whether they sit in a spectator's seat.
 	watching: boolean?,
 	-- The part they work toward.
@@ -415,6 +418,28 @@ function HudText.power(powerLeft: number): (number, Tone)
 	return math.ceil(powerLeft * 100 - 1e-6), powerTone(powerLeft)
 end
 
+-- How the two teams stand. Who fights has the mechs left at the top of the screen, so they read the score, which decides
+-- once the time is up. Someone who only watches reads how many mechs each team has left.
+local function teamsLine(state: State): string
+	local own, board = state.squad, state.board or {}
+	if own then
+		local mine, theirs = 0, 0
+		for _, row in board do
+			if row.squad == own then
+				mine += row.score
+			else
+				theirs += row.score
+			end
+		end
+		return `Team score {UiText.number(mine)} to {UiText.number(theirs)}`
+	end
+	local texts: { string } = {}
+	for _, team in Teams.IDS do
+		table.insert(texts, `{Teams.name(team)} has {(Scoreboard.left(board, team))}`)
+	end
+	return `Mechs left: {table.concat(texts, ", ")}`
+end
+
 local function describe(state: State): { Line }
 	local lines: { Line } = {}
 	local time = clock(state.timeLeft)
@@ -432,7 +457,12 @@ local function describe(state: State): { Line }
 		add(lines, `Reaching the arena in {time}`)
 	elseif state.phase == "Fight" then
 		add(lines, `Time left {time}`)
-		add(lines, `{state.alive} {if state.alive == 1 then "squad" else "squads"} alive`)
+		add(
+			lines,
+			if state.teams
+				then teamsLine(state)
+				else `{state.alive} {if state.alive == 1 then "squad" else "squads"} alive`
+		)
 		local fighter = state.fighter
 		if fighter then
 			local power, tone = HudText.power(fighter.powerLeft)
@@ -818,9 +848,12 @@ function HudText.results(state: State): Results?
 			members += 1
 		end
 	end
-	local who = if members == 1 then "You" else "Your squad"
+	local who = if state.teams then "Your team" elseif members == 1 then "You" else "Your squad"
 	if won then
 		results.line = `{who} won`
+	elseif state.winner ~= "" and state.teams then
+		-- Of two teams, the place says nothing that DEFEAT doesn't.
+		results.line = "The enemy team won"
 	elseif state.winner ~= "" and place then
 		results.line = `{who} came {BestStat.ordinal(place)} of {squads}`
 	end
@@ -829,9 +862,9 @@ function HudText.results(state: State): Results?
 		results.note, results.big, results.unit = best.note, amount(best.id, best.value), unit(best.id, best.value)
 	elseif place then
 		results.big = BestStat.ordinal(place)
-		results.unit = `of {squads} {if members == 1 then "pilots" else "squads"}`
+		results.unit = `of {squads} {if state.teams then "teams" elseif members == 1 then "pilots" else "squads"}`
 		-- The place is the big thing now, so the line under the title doesn't say it twice.
-		results.line = winner
+		results.line = if state.teams then results.line else winner
 	end
 	results.small = smallNumbers(earned.stats or {}, if best then best.id else nil)
 	return results

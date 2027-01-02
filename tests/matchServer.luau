@@ -109,7 +109,7 @@ local function memory(kind: string, name: string): any
 	}
 end
 
-local level, squadSize, needed = "Solo", 1, 4
+local level = "Solo"
 
 -- The Mechyard stands beside the hangar, so it is what matches in the hangar's place are on.
 local function mapOf(place: number): string?
@@ -186,7 +186,7 @@ local function open(name: string, privateId: string, place: number?): any
 				world.wait(RIDES)
 				yard:SetAttribute("LiftState", "Raised")
 			end,
-			join = function(_, riders: { any }, others: { any }, show: (string?) -> ())
+			join = function(_, riders: { any }, others: { any }, _: { any }, show: (string?) -> ())
 				assert(yard:GetAttribute("LiftState") == "Raised" and #riders > 0, "Nothing to join")
 				for _, rider in riders do
 					assert(not table.find(others, rider.model), "A rider counts as standing in the arena")
@@ -224,40 +224,36 @@ local function open(name: string, privateId: string, place: number?): any
 			ready = function()
 				return built
 			end,
-			board = function(count: number)
+			board = function(count: number, _, teams: { number }?)
 				local squads = {}
-				for _ = 1, count do
+				for index = 1, count do
 					bots += 1
-					local together = {}
-					for _ = 1, squadSize do
-						local mech = newMech()
-						mech:SetAttribute("Dealt", bots)
-						fighting[mech] = { squad = 1000 + bots, name = `Bot{bots}` }
-						table.insert(together, mech)
-					end
-					table.insert(squads, { airlock = {}, mechs = together })
+					local side = if teams then teams[index] else 1000 + bots
+					local mech = newMech()
+					mech:SetAttribute("Dealt", bots)
+					fighting[mech] = { squad = side, name = `Bot{bots}` }
+					table.insert(squads, { airlock = {}, mechs = { mech }, side = side })
 				end
 				built = 0
 				return squads
 			end,
 			start = function() end,
-			sendOff = function(dealt: (any) -> number): boolean
+			sendOff = function(dealt: (any) -> number, team: number?): boolean
 				local least: any = nil
-				for mech in fighting do
-					if mech.Parent and (not least or dealt(mech) < dealt(least)) then
+				for mech, bot in fighting do
+					if
+						mech.Parent
+						and (not team or bot.squad == team)
+						and (not least or dealt(mech) < dealt(least))
+					then
 						least = mech
 					end
 				end
 				if not least then
 					return false
 				end
-				local squad = fighting[least].squad
-				for mech, bot in table.clone(fighting) do
-					if bot.squad == squad then
-						mech.Parent = nil
-						fighting[mech] = nil
-					end
-				end
+				least.Parent = nil
+				fighting[least] = nil
 				return true
 			end,
 			remove = function()
@@ -474,13 +470,13 @@ local function open(name: string, privateId: string, place: number?): any
 	local loop = coroutine.create(function()
 		world.load("server/MatchServers").match()
 		local ownLevel = world.load("server/LevelMap").level()
-		assert(ownLevel == level, `This server is for {ownLevel}`)
-		world.load("server/Squads").start(squadSize)
+		assert(privateId ~= "" or ownLevel == level, `This server is for {ownLevel}`)
+		world.load("server/Squads").start(3)
 		world.load("server/Funnels").start(ownLevel)
 		world.load("server/TicketStore").setup(ownLevel, set.Bracket or "Any")
 		world.load("server/MatchTravel").start()
 		world.load("server/Remotes/Fight").start()
-		made.match.run(yard, needed, squadSize)
+		made.match.run(yard, 4, ownLevel)
 	end)
 	local ok, problem = coroutine.resume(loop)
 	assert(ok, problem)
@@ -633,8 +629,6 @@ end
 -- Starts over with public hangar servers for this level, and returns them.
 local function start(count: number, newLevel: string?): { any }
 	level = newLevel or "Solo"
-	squadSize = if level == "Solo" then 1 elseif level == "Duo" then 2 else 3
-	needed = if level == "Solo" then 4 else 2
 	areStoresDown, teleports = false, "work"
 	table.clear(maps)
 	table.clear(servers)
@@ -836,7 +830,7 @@ end
 
 -- Friends who play together go together, stay a squad there, and can't leave without each other.
 do
-	local hangars = start(2, "Duo")
+	local hangars = start(2, "Teams")
 	arrive(hangars[1], 41)
 	arrive(hangars[1], 42, 41)
 	arrive(hangars[2], 43)
@@ -877,7 +871,7 @@ end
 
 -- A friend who arrives later is about to fight, so FIGHT AGAIN waits for them instead of leading nowhere.
 do
-	local hangars = start(2, "Duo")
+	local hangars = start(2, "Teams")
 	arrive(hangars[1], 44)
 	arrive(hangars[1], 45, 44)
 	arrive(hangars[2], 46)
@@ -912,9 +906,9 @@ do
 	assert(isIn(45, (where(44))) and not isIn(44, server))
 end
 
--- Strangers whom the server put into one squad for the match: a press only counts for the one who pressed.
+-- Strangers never share a squad: a press only counts for the one who pressed.
 do
-	local hangars = start(2, "Duo")
+	local hangars = start(2, "Teams")
 	arrive(hangars[1], 47)
 	arrive(hangars[2], 48)
 	assert(press(47) and press(48))
@@ -923,7 +917,8 @@ do
 	end)
 	local server, one = where(47)
 	local two = server.players[48]
-	assert(server.teams.together(one, two), "This test wants them in one squad")
+	assert(not server.teams.together(one, two), "The server put strangers into one squad")
+	assert(one:GetAttribute("Side") ~= two:GetAttribute("Side"), "Two strangers make the teams uneven")
 	destroy(47)
 	destroy(48)
 	pass(1)
@@ -931,15 +926,105 @@ do
 	assert(press(47))
 	pass(1)
 	assert(two:GetAttribute("Queued") == nil, "A stranger's press took them along")
-	passUntil("the next fight", 60, function()
-		return isArmed(47)
-	end)
-	assert(not isIn(48, (where(47))), "A stranger's press took them along")
 end
 
--- Someone who is about to leave still gets their share when the squad wins that very moment.
+-- Two big teams, picked beside FIGHT in the same hangar as Solo (Justin, 2027-01-02). Friends fight side by side there,
+-- and against each other in Solo. Both teams are equally big, and a late player gets the place of a bot of their team.
 do
-	local hangars = start(2, "Duo")
+	local hangars = start(2)
+	for user = 201, 203 do
+		arrive(hangars[1], user, if user > 201 then 201 else nil)
+	end
+	arrive(hangars[1], 204)
+	arrive(hangars[2], 205)
+	pass(1)
+	local _, loner = where(204)
+	local _, host = where(201)
+	assert(loner:GetAttribute("Mode") == "Solo" and host:GetAttribute("Mode") == "Teams")
+	assert(press(204, "Solo") and not press(204, "Duo"))
+	pass(1)
+	assert(press(205, "Teams"))
+	pass(1)
+	assert(press(201) and press(204) and press(205))
+	pass(1)
+	assert(not press(204, "Teams"), "Someone changed the mode while they wait")
+	passUntil("both fights", 60, function()
+		return isArmed(201) and isArmed(202) and isArmed(203) and isArmed(204) and isArmed(205)
+	end)
+	local server = (where(201))
+	assert(isIn(202, server) and isIn(203, server) and isIn(205, server), "A Teams match lost someone")
+	assert(not isIn(204, server), "Someone who picked Solo is in a Teams match")
+	assert(server.state("Mode") == "Teams" and (where(204)).state("Mode") == "Solo")
+	local function side(user: number): number
+		return mechOf(user):GetAttribute("Squad")
+	end
+	local function sizes(): (number, number)
+		local own, others = 0, 0
+		for _, user in { 201, 202, 203, 205 } do
+			own += if side(user) == side(201) then 1 else 0
+			others += if side(user) ~= side(201) then 1 else 0
+		end
+		for mech, bot in server.fighting do
+			if mech.Parent then
+				own += if bot.squad == side(201) then 1 else 0
+				others += if bot.squad ~= side(201) then 1 else 0
+			end
+		end
+		return own, others
+	end
+	assert(side(202) == side(201) and side(203) == side(201), "Friends are on two teams")
+	local own, others = sizes()
+	assert(own == others and own + others >= 16, `{own} against {others}`)
+	assert(side(205) ~= side(201), "The stranger isn't on the other team")
+
+	-- A late friend comes up on the same team, and the teams stay even.
+	arrive(hangars[1], 206)
+	pass(1)
+	assert(press(206, "Teams"))
+	pass(1)
+	assert(press(206))
+	passUntil("the late player", 40, function()
+		return isArmed(206)
+	end)
+	own, others = sizes()
+	if side(206) == side(201) then
+		own += 1
+	else
+		others += 1
+	end
+	assert(isIn(206, server) and own == others, `{own} against {others} after a late player`)
+
+	-- One life: who is out waits for their team, which still wins for them.
+	local before = scrapOf(203)
+	server.fights.record(mechOf(203), mechOf(205), 900, "Shot", 2000)
+	destroy(203)
+	pass(1)
+	assert(server.state("Phase") == "Fight", "The fight ended with one of the team out")
+	local paid = scrapOf(203) - before
+	assert(paid > 0)
+	local team = side(201)
+	for mech, bot in server.fighting do
+		if bot.squad ~= team then
+			mech.Parent = nil
+		end
+	end
+	local late = side(206)
+	destroy(205)
+	if late ~= team then
+		destroy(206)
+	end
+	passUntil("the end", 10, function()
+		return server.state("Phase") == "End"
+	end)
+	assert(string.match(server.state("Winner"), "^Team [12]$"), `{server.state("Winner")} won`)
+	pass(1)
+	local _, out = where(203)
+	assert(out:GetAttribute("Won") == true and scrapOf(203) - before > paid, "The win wasn't paid to who was out")
+end
+
+-- Someone who is about to leave still gets their share when the team wins that very moment.
+do
+	local hangars = start(2, "Teams")
 	arrive(hangars[1], 49)
 	arrive(hangars[2], 50)
 	assert(press(49) and press(50))
@@ -947,7 +1032,7 @@ do
 		return isArmed(49) and isArmed(50)
 	end)
 	local server = (where(49))
-	server.fights.record(mechOf(49), mechOf(50), 900, "Shot", 2000)
+	server.fights.record(mechOf(49), next(server.fighting), 900, "Shot", 2000)
 	destroy(49)
 	pass(1)
 	local before = scrapOf(49)
@@ -1320,11 +1405,11 @@ do
 	print(`Maps: {table.concat(played, " ")}`)
 end
 
--- Whoever comes late gets into the same match, in its map's place. A Duo match of beginners runs by their rules there,
+-- Whoever comes late gets into the same match, in its map's place. A Teams match of beginners runs by their rules there,
 -- though that place itself says nothing about it.
 do
 	bracket = "Rookie"
-	local hangars = start(2, "Duo")
+	local hangars = start(2, "Teams")
 	arrive(hangars[1], 151)
 	arrive(hangars[1], 152, 151)
 	assert(press(151))
@@ -1333,7 +1418,7 @@ do
 	end)
 	local server, one = where(151)
 	assert(mapOf(server.place), "The match isn't in the place of a map")
-	assert(server.set.Bracket == "Rookie" and server.set.Level == "Duo", "The match has other rules than its hangar")
+	assert(server.set.Bracket == "Rookie" and server.set.Level == "Teams", "The match has other rules than its hangar")
 	assert(server.teams.together(one, server.players[152]))
 	arrive(hangars[2], 153)
 	assert(press(153))

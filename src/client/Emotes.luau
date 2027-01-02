@@ -77,11 +77,9 @@ function Emotes.start()
 	local function open()
 		local options: { Wheel.Option } = {}
 		for _, emote in EmoteScreen.order() do
-			local isOff = emote.id == List.SQUAD_UP and ReplicatedStorage:GetAttribute("SquadUpOpen") ~= true
 			table.insert(options, {
 				label = emote.label,
 				note = emote.note,
-				isOff = isOff,
 				draw = function(slot: Frame)
 					EmoteFigure.draw(slot, emote)
 				end,

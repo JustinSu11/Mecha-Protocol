@@ -7,7 +7,7 @@
 How Claude reads it:
 
 - When this doc doesn't say how something should feel, find out how Robocraft did it and start from there.
-- What Justin or Danny decided here wins over Robocraft. Squads of one to three, the junkyard story, giant mechs with the weight of Pacific Rim and crates are ours, even where Robocraft did it differently.
+- What Justin or Danny decided here wins over Robocraft. Solo matches, the junkyard story, giant mechs with the weight of Pacific Rim and crates are ours, even where Robocraft did it differently.
 - Only the feel carries over. Models, maps, sounds, effects, interface, names and text are our own. Never copy Robocraft's.
 
 ## At a glance

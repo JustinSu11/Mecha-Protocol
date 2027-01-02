@@ -9,6 +9,7 @@ local Maps = require(ReplicatedStorage.Shared.Maps)
 local ServerBoost = require(ReplicatedStorage.Shared.ServerBoost)
 local MatchServers = require(script.Parent.MatchServers)
 local PlayerData = require(script.Parent.PlayerData)
+local Queue = require(script.Parent.Queue)
 local ServerBoosts = require(script.Parent.ServerBoosts)
 local Squads = require(script.Parent.Squads)
 local TicketStore = require(script.Parent.TicketStore)
@@ -42,6 +43,8 @@ type Trip = {
 	place: number,
 	since: number?,
 	way: "Match" | "Hangar",
+	-- The mode they play, so the next server knows what they picked.
+	mode: string?,
 	-- The user ids of everyone who moves together, and who of them teamed up.
 	party: { number },
 	bonds: { { number } },
@@ -122,6 +125,7 @@ local function teleport(players: { Player }, trip: Trip)
 		from = MatchServers.match(),
 		since = trip.since,
 		sentAt = os.time(),
+		mode = trip.mode,
 	})
 	TeleportService:TeleportAsync(trip.place, players, options)
 end
@@ -195,6 +199,7 @@ function MatchTravel.send(players: { Player }, match: string?, since: number?, p
 		place = place or MatchServers.home(),
 		since = since,
 		way = if match then "Match" else "Hangar",
+		mode = if players[1] then Queue.mode(players[1]) else nil,
 		party = {},
 		bonds = {},
 		again = nil,

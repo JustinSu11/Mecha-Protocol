@@ -137,6 +137,12 @@ function Squads.of(player: Player): number
 	return squad
 end
 
+-- Who counts as on this player's side: in a match their team, or only they themselves in Solo, and else their squad.
+function Squads.side(player: Player): number
+	local side = player:GetAttribute("Side")
+	return if type(side) == "number" then side else Squads.of(player)
+end
+
 -- Whether two players are in the same squad. It never waits, so a player who has none yet is in nobody's.
 function Squads.together(a: Player, b: Player): boolean
 	local squad = roster.squadOf[a]
@@ -191,11 +197,6 @@ function Squads.bonds(players: { Player }): { { number } }
 	return bonds
 end
 
--- Call when the match of a match's own server starts: late players come as squads of their own.
-function Squads.close()
-	SquadRoster.close(roster)
-end
-
 -- How many fight together with this player by choice, counting the player.
 function Squads.chosen(player: Player): number
 	return 1 + #companyOf(player)
@@ -212,8 +213,6 @@ function Squads.team(host: Player, guest: Player): (boolean, string?)
 	local squad = roster.squadOf[host]
 	if host == guest or not squad or not roster.squadOf[guest] then
 		return false, "That pilot is gone"
-	elseif roster.size == 1 then
-		return false, "Solo has no squads"
 	elseif squad == roster.squadOf[guest] or apart[guest] == host or apart[host] == guest then
 		return false, "You are in the same squad already"
 	elseif not Squads.hasRoom(host) then

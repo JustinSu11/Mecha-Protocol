@@ -107,7 +107,7 @@ local services: { [string]: any } = {
 	ReplicatedStorage = { Shared = { KillFeed = KillFeed } },
 }
 local Squads = {
-	of = function(_: any)
+	side = function(_: any)
 		return 1
 	end,
 }

@@ -450,6 +450,22 @@ local still = HudText.loadNotice(0.6)
 assert(still and string.find(still.text, "loading", 1, true), "Nobody says why the mech stands still")
 -- Lots of Power left is good news, and little is danger, like the Power line.
 assert(select(2, HudText.power(0.9)) == "Good" and select(2, HudText.power(0.3)) == "Bad")
+-- In Teams the mechs left are at the top of a fighter's screen, and the line has the score, which decides at the end.
+do
+	local state = inYard(false, 0)
+	state.phase, state.timeLeft, state.teams, state.squad = "Fight", 90, true, 2002
+	local function mech(team: number, alive: boolean)
+		return { squad = team, id = 0, score = 600, dealt = 0, alive = alive, name = "b" }
+	end
+	state.board = { mech(2001, true), mech(2001, true), mech(2001, false), mech(2002, true), mech(2002, false) }
+	local function second(): string
+		return HudText.lines(state)[2].text
+	end
+	assert(second() == "Team score 1,200 to 1,800", second())
+	state.squad = nil
+	assert(second() == "Mechs left: Team 1 has 2, Team 2 has 1", second())
+end
+
 -- The results card. Every number here comes from frames 04 and 05 or the design doc, not from the code.
 do
 	local Scoreboard = require("../src/shared/Scoreboard")
@@ -588,6 +604,18 @@ do
 	-- A squad that still stands comes before a destroyed one with more points, because that one can't win.
 	local place, squads = HudText.place(board({ 900, 10 }, { false, true }), 1, false)
 	assert(place == 3 and squads == 3, `Place {place} of {squads}`)
+
+	-- A team wins or loses together, and has no place.
+	base.teams, base.squad = true, 2001
+	base.board = {
+		{ squad = 2001, id = 7, score = 0, dealt = 0, alive = false, name = "me" },
+		{ squad = 2002, id = 8, score = 5, dealt = 0, alive = true, name = "b" },
+	}
+	base.won, base.winner = true, "Team 1"
+	assert(results().title == "VICTORY" and results().line == "Your team won", results().line)
+	base.won, base.winner = false, "Team 2"
+	assert(results().title == "DEFEAT" and results().line == "The enemy team won", results().line)
+	base.teams = nil
 
 	-- Someone who only watched sees the winner, and nothing of their own.
 	base.earned, base.winner = nil, "Kestrel"

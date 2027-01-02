@@ -1,16 +1,19 @@
 -- Constants that both the server and the client read.
--- `placeId` is the Roblox place that runs the level. The elevator only goes to levels that have one.
-type Level = { squadSize: number, minReadySquads: number, placeId: number? }
+-- The modes. `placeId` is the Roblox place with the hangar for it. Both have the same one: players pick the mode beside
+-- FIGHT. `squadSize` is how many go into a match together by choice.
+type Level = { squadSize: number, hasTeams: boolean, minReadySquads: number, placeId: number? }
+
+local HANGAR = 125952188173765
 
 local levels: { [string]: Level } = {
-	Solo = { squadSize = 1, minReadySquads = 4, placeId = 125952188173765 },
-	Duo = { squadSize = 2, minReadySquads = 2 },
-	Trio = { squadSize = 3, minReadySquads = 2 },
+	Solo = { squadSize = 1, hasTeams = false, minReadySquads = 4, placeId = HANGAR },
+	-- Two big teams. Justin put it in place of Duo and Trio on 2027-01-02.
+	Teams = { squadSize = 3, hasTeams = true, minReadySquads = 4, placeId = HANGAR },
 }
 
 return {
 	GameName = "Mecha Protocol",
 	MaxSquadSize = 3,
-	-- Each level's squad size, and the fewest ready squads that can start a match there.
+	-- Each mode's rules, and the fewest mechs that can start a match, bots included.
 	Levels = levels,
 }

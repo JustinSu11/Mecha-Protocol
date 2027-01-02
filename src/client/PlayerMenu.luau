@@ -88,10 +88,6 @@ local function addOwn()
 			-- Someone looking for a group gets "Team up" in this place.
 			return target:GetAttribute("LookingForGroup") ~= true
 		end,
-		isOff = function()
-			-- Solo has no squads, so there the two ride to Duo, once it is open. See SquadFinder.
-			return ReplicatedStorage:GetAttribute("SquadUpOpen") ~= true
-		end,
 		act = function(target)
 			local sent, worked, problem = pcall(function(): (boolean, string?)
 				return (remote :: RemoteFunction):InvokeServer("invite", target.UserId)

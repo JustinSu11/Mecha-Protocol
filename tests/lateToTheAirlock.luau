@@ -124,6 +124,8 @@ local services = {
 			MechSize = require("../src/shared/MechSize"),
 			Rewards = require("../src/shared/Rewards"),
 			Scoreboard = require("../src/shared/Scoreboard"),
+			Teams = require("../src/shared/Teams"),
+			GameConfig = require("../src/shared/GameConfig"),
 		},
 	},
 	Players = {
@@ -303,7 +305,7 @@ mechs[walker] = nil
 walker.Character = thing(Vector3.new(0, 3, -500))
 
 local server = coroutine.create(function()
-	Match.run(yard, 2, 1)
+	Match.run(yard, 2, "Solo")
 end)
 local function tick()
 	assert(coroutine.resume(server))

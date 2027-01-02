@@ -46,6 +46,8 @@ local function play(count: number, leaving: number, bots: number, needed: number
 				Levels = require("../src/shared/Levels"),
 				Rewards = require("../src/shared/Rewards"),
 				Scoreboard = require("../src/shared/Scoreboard"),
+				Teams = require("../src/shared/Teams"),
+				GameConfig = require("../src/shared/GameConfig"),
 			},
 		},
 		Players = {
@@ -121,7 +123,7 @@ local function play(count: number, leaving: number, bots: number, needed: number
 				local mech = object({ Parent = true, Destroy = noop })
 				mech:SetAttribute("Power", 2000)
 				botList[mech] = { squad = 1000 + index, name = `Bot{index}` }
-				table.insert(squads, { airlock = {}, mechs = { mech } })
+				table.insert(squads, { airlock = {}, mechs = { mech }, side = 1000 + index })
 			end
 			return squads
 		end,
@@ -246,7 +248,7 @@ local function play(count: number, leaving: number, bots: number, needed: number
 	})
 
 	local server = coroutine.create(function()
-		Match.run(yard, needed, 1)
+		Match.run(yard, needed, "Solo")
 	end)
 	local function tick()
 		assert(coroutine.resume(server))

@@ -156,7 +156,7 @@ function Funnels.launched(squadOf: { [Player]: number }, late: { [Player]: numbe
 	for _ in squadOf do
 		players += 1
 	end
-	for player, squad in late or squadOf do
+	for player in late or squadOf do
 		Tracking.step(player, "Match", "In an airlock", round)
 		Tracking.step(player, "Match", "Launched", round)
 		Tracking.visit(player, "Match")
@@ -179,8 +179,8 @@ function Funnels.launched(squadOf: { [Player]: number }, late: { [Player]: numbe
 		-- The friend they came for went up with them.
 		local host = Squads.cameFor(player)
 		local hostVisit = host and inviteVisit[host]
-		-- In Solo every squad is one pilot, so there it is enough that both are in the match.
-		if host and squadOf[host] and (Squads.size() == 1 or squadOf[host] == squad) then
+		-- In Solo they are rivals, which counts too.
+		if host and squadOf[host] then
 			if hostVisit then
 				Tracking.step(host, "Social", "Played a match together", hostVisit)
 			end
