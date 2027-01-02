@@ -88,6 +88,8 @@ local pick = ShopUi.pick
 -- and the gap between all of them.
 local HEAD_SIDE, SHOP_NAME, CLOSE_WIDTH = pick(16, 8), pick(56, 40), 44
 local SCRAP_HEIGHT, HEAD_GAP = pick(30, 24), 8
+-- How far below the middle of the heading the Scrap sits where the shop's name stands over it.
+local STACKED_SCRAP = 11
 -- How see-through the dark layer between the hangar and the shop's cards is. The cards stand right in the hangar.
 local SHOP_FADE = 0.75
 -- The hangar behind the shop is out of focus, so its busy walls don't compete with the cards.
@@ -417,6 +419,12 @@ local function nameButton(button: TextButton, isNamed: boolean)
 		local left = if isNamed then ICON_LEFT else (EdgeColumn.HEIGHT - ICON_SIZE) / 2
 		icon.Position = UDim2.new(0, left - NAME_LEFT, 0.5, 0)
 	end
+end
+
+-- Makes an edge button this wide. A square one only shows its icon.
+function HangarMenu.sizeEdge(button: TextButton, wide: number)
+	button.Size = UDim2.fromOffset(wide, HangarMenu.tall())
+	nameButton(button, wide > EdgeColumn.HEIGHT)
 end
 
 -- Puts a controller's button at the right of a wide button, or beside it, as next to a square one.
@@ -941,11 +949,14 @@ function HangarMenu.addTab(menu: Menu, name: string, open: (item: string?) -> ()
 			close.Position = leave.Position
 		end
 		place = leave.Position
-		scrap.Position = UDim2.new(1, -right - CLOSE_WIDTH - HEAD_GAP, 0.5, -1)
 		local most = ShopUi.scrapWidth(held())
 		local beside = size.X - left - right - CLOSE_WIDTH - most - 3 * HEAD_GAP
 		local isBelow = size.X < size.Y and beside < ShopUi.leastTabs(TABS)
 		local isNamed = isBelow or beside - SHOP_NAME - HEAD_GAP >= ShopUi.wholeTabs(TABS)
+		-- A small phone has no room for the name beside the Scrap, so there the name stands over it.
+		local isStacked = isBelow and beside < SHOP_NAME - HEAD_GAP
+		title.TextYAlignment = if isStacked then Enum.TextYAlignment.Top else Enum.TextYAlignment.Center
+		scrap.Position = UDim2.new(1, -right - CLOSE_WIDTH - HEAD_GAP, 0.5, if isStacked then STACKED_SCRAP else -1)
 		title.Visible = isNamed
 		title.Position = UDim2.fromOffset(left, 0)
 		if isNamed then

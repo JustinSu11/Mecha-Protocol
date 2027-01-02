@@ -516,7 +516,7 @@ function AdminScreen.start()
 		if message == "" then
 			return
 		end
-		toast.Text = if ok then `✓ {message}` else `✕ {message}`
+		toast.Text = if ok then `✓ {message}` else `× {message}`
 		toast.TextColor3 = if ok then Ui.colors.bone else Ui.colors.short
 		toastEdge.Color = if ok then Ui.colors.good else Ui.colors.bad
 		toast.Visible = true
