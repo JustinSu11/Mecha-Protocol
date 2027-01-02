@@ -1,6 +1,6 @@
 # Unwritten: the second Forbidden hover pad
 
-An old spellbook lies open on top of an octagon of runes (`ForbiddenHoverPad2`, set Forbidden Knowledge). One page turns by itself, and a rune circle glows on the ground under the pad. Justin approved this on 2026-12-22 after asking for three changes: the book on top and facing up, no loose pages, and one circle for each pad instead of a big one under the mech. It is a showpiece: see [Showpieces](../DESIGN.md#showpieces).
+An old spellbook lies open on top of an octagon of runes (`ForbiddenHoverPad2`, set Forbidden Knowledge). One page turns by itself, and a rune circle glows on the ground under the pad. Justin approved this on 2026-12-22 after asking for three changes: the book on top and facing up, no loose pages, and one circle for each pad instead of a big one under the mech. It is a showpiece: see [Showpieces](../design/parts.md#showpieces).
 
 ![The approved preview, the full model and the light model, from close up and from further away, in a browser scene. The blue back light of that scene makes the right page look grey](spellbook-pad.jpg)
 

@@ -1,6 +1,6 @@
 # The hangar ring
 
-Justin asked on 2026-12-21 to "fix up the hangar". This page says what changed in the shared place, the references behind it, and what is next. Danny's agent judges the look ([D156](../HANDOFF.md#d156-judge-the-hangars-light-and-new-textures)).
+Justin asked on 2026-12-21 to "fix up the hangar". This page says what changed in the shared place, the references behind it, and what is next. Danny's agent judges the look ([D156](../handoff/D156.md)).
 
 ## What changed in the shared place
 

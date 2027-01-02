@@ -173,7 +173,7 @@ He picked these, and then said that all explosions should linger. So please keep
 
 Justin turned down your crates, and then both sounds of the crate film: "I dont like the sounds, research sounds from gatcha openings and pulls and crates". So Claude measured ten openings. **In nearly all of them, noise turns into notes when the prize shows up:** then 45 to 94% of what lies between 250 and 3,000 Hz is clear notes. Your biggest crate had 13 to 15%, because we never asked for a chord. That was our mistake.
 
-**The direction Justin picked is a dark score:** "low held notes and deep hits build up, then a huge chord". It counts for the film, [D12250235](../../docs/HANDOFF.md), and for these crates, so please make them together, with the same instruments: C with low brass, strings and a choir, D with dark synths and struck metal. That request also has the references with times. These are the ones for the crates, for the idea and never the audio:
+**The direction Justin picked is a dark score:** "low held notes and deep hits build up, then a huge chord". It counts for the film, [D12250235](../../docs/handoff/D12250235.md), and for these crates, so please make them together, with the same instruments: C with low brass, strings and a choir, D with dark synths and struck metal. That request also has the references with times. These are the ones for the crates, for the idea and never the audio:
 
 | Reference | What happens there | Use it for |
 | --- | --- | --- |

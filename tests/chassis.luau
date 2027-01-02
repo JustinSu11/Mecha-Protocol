@@ -1,8 +1,8 @@
 --!strict
 -- The body blocks. Justin decided on 2026-12-22 to do them the way Robocraft does: four kinds, all shapes of a kind with
 -- the same numbers, free, and without rarity.
-local fs = require("@lune/fs")
 
+local DesignDoc = require("../.lune/designDoc")
 local BlackMarket = require("../src/shared/BlackMarket")
 local BuildRules = require("../src/shared/BuildRules")
 local Chassis = require("../src/shared/Chassis")
@@ -20,7 +20,7 @@ local Sets = require("../src/shared/Sets")
 -- The table in the design doc, for one cell: Power, health and weight.
 type Numbers = { power: number, health: number, weight: number }
 local kinds: { [string]: Numbers } = {}
-for line in string.gmatch(fs.readFile("docs/DESIGN.md"), "[^\r\n]+") do
+for line in string.gmatch(DesignDoc.read(), "[^\r\n]+") do
 	local name, power, health, weight = string.match(line, "^| (%a+) | (%d+) | (%d+) | ([%d.]+) | [^|]+ |$")
 	if name == "Medium" or name == "Heavy" or name == "Light" or name == "Compact" then
 		kinds[name] = {

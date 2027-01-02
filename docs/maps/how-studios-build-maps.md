@@ -35,7 +35,7 @@ This is Claude's recommendation. Danny's agent decides how it looks.
 3. **Then the wrecks and the hangar ring,** from the pieces of D35 and one wall kit.
 4. **Try it on one module before all 24.** Compare it from the cockpit with today's, and measure it on a phone.
 
-**Textures: decided.** Claude asked whether the map may share a few, and Justin answered on 2026-12-20 to do what the top studios do for their maps. The limit is under [The arena](../DESIGN.md#the-arena). Mech parts stay without, because players paint them.
+**Textures: decided.** Claude asked whether the map may share a few, and Justin answered on 2026-12-20 to do what the top studios do for their maps. The limit is under [The arena](../design/arena.md#the-arena). Mech parts stay without, because players paint them.
 
 ## The first try
 

@@ -1,8 +1,8 @@
 --!strict
 -- Reads the tables with odds, prices, goals and limits from the design doc and compares the game with them. The doc is
 -- what the game should do, so when this fails, either the code is wrong or a person decided a change that the doc lacks.
-local fs = require("@lune/fs")
 
+local DesignDoc = require("../.lune/designDoc")
 local Achievements = require("../src/shared/Achievements")
 local BuildRules = require("../src/shared/BuildRules")
 local Contracts = require("../src/shared/Contracts")
@@ -14,7 +14,7 @@ local PartPrices = require("../src/shared/PartPrices")
 local Parts = require("../src/shared/Parts")
 local WeeklyRewards = require("../src/shared/WeeklyRewards")
 
-local doc = string.gsub(fs.readFile("docs/DESIGN.md"), "\r", "")
+local doc = string.gsub(DesignDoc.read(), "\r", "")
 
 -- The rows of the table whose first heading cells are `heading`, each as a list of cells.
 local function tableOf(heading: { string }): { { string } }

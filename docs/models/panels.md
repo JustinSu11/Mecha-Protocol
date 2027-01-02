@@ -2,7 +2,7 @@
 
 The seven plates that were on this page are replaced. The new ones are in [plates.md](plates.md).
 
-Claude made these on 2026-12-20 for D70 of the [handoff](../HANDOFF.md), from the shared kit. Nobody has seen them in Studio. The spec is in words, because Claude can't make reference images here. The shapes and the exact glow colors are Claude's choice.
+Claude made these on 2026-12-20 for [D70](../handoff/D70.md), from the shared kit. Nobody has seen them in Studio. The spec is in words, because Claude can't make reference images here. The shapes and the exact glow colors are Claude's choice.
 
 **The beams** fill 40 x 8 x 12 studs (wide, high, deep). The mount is the pad in the middle of the top. The other pads are on both ends and on the bottom, 14 studs to each side. All seven share one `Secondary` and one `Hardware`: the five pads and a round spine between them.
 

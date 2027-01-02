@@ -15,7 +15,7 @@ What both agents use, from 2026-12-19:
 - A part's origin is the middle of its block. Each axle that turns has a pivot of its own.
 - A map piece's origin is where its marker stands in the map.
 - **Body parts** (frames, shapes, rods, beams, ram plates): one channel, best Primary, reaches within 0.1 stud of every side of the block, around its middle. That mesh is then the block itself, which saves a moving piece on each of up to 400 parts. Moving pieces, not triangles, are what slows a big fight down, so use as few channels as the look allows.
-- The `.glb` has Y up, normals, UVs and extras. It has no textures, animation, camera or lights, and no skins except on a [showpiece](../DESIGN.md#showpieces).
+- The `.glb` has Y up, normals, UVs and extras. It has no textures, animation, camera or lights, and no skins except on a [showpiece](../design/parts.md#showpieces).
 
 ## The sheet
 
@@ -37,7 +37,7 @@ Judging your own work is hard, so do it as a separate step after the model is fi
 4. **Scale:** does it look like a piece of a 100-stud machine?
 5. **Own character:** do its style, grade and effect set it apart from every other part?
 6. **Our own design:** does it reach the quality of the reference without copying it?
-7. **One hand:** in the line-up with parts of the other agent, is it impossible to tell who made which? If not, Danny's agent picks the one that comes closer to [what Justin named](../DESIGN.md#part-grades) under "Heavy and mechanical, never smooth", and the other one changes.
+7. **One hand:** in the line-up with parts of the other agent, is it impossible to tell who made which? If not, Danny's agent picks the one that comes closer to [what Justin named](../design/parts.md#part-grades) under "Heavy and mechanical, never smooth", and the other one changes.
 
 - **It passes with seven times yes.** A model that only needs taste, such as a nicer color, passes too.
 - **At most three changes per round,** the most visible first. Each says what to change, where, and what in the reference shows it.
@@ -48,7 +48,7 @@ Judging your own work is hard, so do it as a separate step after the model is fi
 
 | Date | Sheet | Round | Result |
 | --- | --- | --- | --- |
-| 2026-12-19 | [Overwatch, trial](railguns.md) | 1 | Yes to 2, 4, 5 and 6. No to 1: three crossbars hide the fork. No to 3: the joint is a flat disk. No to 7: it stands out next to the older railguns, which are too smooth. The changes are in D70 of the [handoff](../HANDOFF.md) |
+| 2026-12-19 | [Overwatch, trial](railguns.md) | 1 | Yes to 2, 4, 5 and 6. No to 1: three crossbars hide the fork. No to 3: the joint is a flat disk. No to 7: it stands out next to the older railguns, which are too smooth. The changes are in [D70](../handoff/D70.md) |
 | 2026-12-19 | [Overwatch, trial](railguns.md) | 2 | Yes to 1 to 6. No to 7, because of the four older railguns: long smooth castings and flat cheeks. Overwatch stays, and those four get rebuilt |
 | 2026-12-19 | [Rebar Rifle, Girder Gun, Lamp Post and Curfew](railguns.md) | 1 | Passed. One fix on Rebar Rifle, now done: at a distance its two return pipes went away and left their couplings in the air |
 | 2026-12-20 | [The twelve scatterguns](scatterguns.md) | 1 | Ten passed. No to 1 on Rabble Rouser: the megaphone hid the drum. No to 2 on Zero Hour: the plate with the bores didn't touch the barrel |

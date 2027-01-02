@@ -1,6 +1,6 @@
 --!strict
-local fs = require("@lune/fs")
 
+local DesignDoc = require("../.lune/designDoc")
 local Grades = require("../src/shared/Grades")
 local MechStats = require("../src/shared/MechStats")
 local Parts = require("../src/shared/Parts")
@@ -9,7 +9,7 @@ local Styles = require("../src/shared/Styles")
 
 -- The roster in the design doc, by the three parts at the end of each row.
 local rows: { [string]: string } = {}
-for line in string.gmatch(fs.readFile("docs/DESIGN.md"), "[^\r\n]+") do
+for line in string.gmatch(DesignDoc.read(), "[^\r\n]+") do
 	local style, parts = string.match(line, "^| [^|]+ | ([^|]+) | [^|]+ | [^|]+ | [^|]+ | ([^|]+%)) |$")
 	if style and parts then
 		rows[parts] = style
