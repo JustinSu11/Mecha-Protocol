@@ -142,6 +142,11 @@ assert(Loading.joining(0, true, 5) == nil, "It waits longer than it has to")
 assert(Loading.joining(14.9, false, 20) == 3)
 assert(Loading.joining(15, false, 20) == nil, "Someone without a save is stuck behind the screen")
 assert(Loading.joining(nil, false, 89) == 2 and Loading.joining(nil, false, 90) == nil)
+-- A new player's first look at the yard already has the mark on the red mech, unless its pictures take over 3 seconds.
+assert(Loading.waitsForMark(true, false, nil) and Loading.waitsForMark(true, false, 2.9), "The mark comes too late")
+assert(not Loading.waitsForMark(true, true, 0), "It waits for pictures that are there")
+assert(not Loading.waitsForMark(true, false, 3), "Pictures that never come hold a new player up")
+assert(not Loading.waitsForMark(false, false, 0), "A player without a first fight waits for its mark")
 assert(#Loading.JOIN == 3)
 assert(Loading.bar(1, 2) < Loading.bar(2, 2) and Loading.bar(2, 2) < Loading.bar(3, 2), "Done, under way and to come")
 

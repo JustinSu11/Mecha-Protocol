@@ -131,6 +131,7 @@ local modules: { [string]: any } = {
 		end,
 	},
 	UiImages = { scrapReward = function() end },
+	UiSparks = { burst = function() end },
 	PartPreview = { crate = function() end },
 	ShopUi = {
 		tint = function() end,
@@ -236,7 +237,7 @@ local function load(path: string): any
 					return { FindFirstChild = function() end }
 				end,
 			},
-			task = { wait = coroutine.yield },
+			task = { wait = coroutine.yield, delay = function() end },
 		},
 	})()
 end

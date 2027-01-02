@@ -87,8 +87,18 @@ part("JunkMachineGun")
 local labels: { any } = {}
 local mark: any = nil
 local frames: { () -> () } = {}
+-- What the game wrote on the player.
+local player: { [string]: any } = {}
 local services: { [string]: any } = {
-	Players = { LocalPlayer = { UserId = 7, WaitForChild = piece } },
+	Players = {
+		LocalPlayer = {
+			UserId = 7,
+			WaitForChild = piece,
+			GetAttribute = function(_, name: string)
+				return player[name]
+			end,
+		},
+	},
 	RunService = {
 		PreRender = {
 			Connect = function(_, run: () -> ())

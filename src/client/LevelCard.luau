@@ -22,6 +22,7 @@ local Tablet = require(script.Parent:WaitForChild("Tablet"))
 local Track = require(script.Parent:WaitForChild("Track"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
 local Ui = require(script.Parent:WaitForChild("ShopUi"))
+local UiSparks = require(script.Parent:WaitForChild("UiSparks"))
 local Wheel = require(script.Parent:WaitForChild("Wheel"))
 
 local LevelCard = {}
@@ -44,7 +45,8 @@ function LevelCard.isShown(): boolean
 	return isUp
 end
 
-local function line(parent: Instance, row: LevelShow.Row, order: number)
+-- Returns the frame with the picture.
+local function line(parent: Instance, row: LevelShow.Row, order: number): Frame
 	local frame = Instance.new("Frame")
 	frame.BackgroundTransparency = 1
 	frame.Size = UDim2.new(1, 0, 0, ART_TALL)
@@ -89,6 +91,7 @@ local function line(parent: Instance, row: LevelShow.Row, order: number)
 		label.LayoutOrder = at
 		Ui.fitText(label)
 	end
+	return art
 end
 
 function LevelCard.start()
@@ -141,6 +144,8 @@ function LevelCard.start()
 	local from: number?, to = nil, 0
 	local up: number? = nil
 	local crate = ""
+	-- What the sparks fly from: a new border if there is one, or the first crate.
+	local star: { art: Frame, isBorder: boolean }? = nil
 	local function drop()
 		from, up, isUp = nil, nil, false
 		panel.Visible = false
@@ -169,8 +174,13 @@ function LevelCard.start()
 				child:Destroy()
 			end
 		end
+		star = nil
 		for order, row in card.rows do
-			line(rows, row, order)
+			local art = line(rows, row, order)
+			local isBorder = row.kind == "border"
+			if isBorder or (row.kind == "crate" and not star) then
+				star = { art = art, isBorder = isBorder }
+			end
 		end
 	end
 
@@ -244,12 +254,17 @@ function LevelCard.start()
 			if what == "gone" then
 				drop()
 			else
-				if what == "show" and up == nil then
+				local isFirst = what == "show" and up == nil
+				if isFirst then
 					GameSounds.play("Reward")
 				end
 				up, isUp = after, what == "show"
 				panel.Visible = isUp
 				place()
+				if isFirst and star then
+					local spot = { x = ART_WIDE / 2, y = ART_TALL / 2, width = ART_TALL, height = ART_TALL }
+					UiSparks.burst(star.art, spot, if star.isBorder then UiSparks.SPECIAL else UiSparks.USUAL)
+				end
 			end
 		end
 		task.wait(REFRESH_EVERY)

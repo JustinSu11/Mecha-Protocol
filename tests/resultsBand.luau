@@ -59,6 +59,7 @@ local isWindowOpen = false
 local isMatchServer = false
 local stepBack: () -> () = nothing
 local isPhone = false
+local sparks: { string } = {}
 local firstSelected: () -> any = function()
 	return nil
 end
@@ -105,6 +106,15 @@ local modules: { [string]: any } = {
 	},
 	PartPreview = { part = nothing, crate = nothing },
 	TvScale = { limit = nothing },
+	UiSparks = {
+		burst = function()
+			table.insert(sparks, "burst")
+		end,
+		weld = function(_, _, _, show)
+			table.insert(sparks, "weld")
+			show(1)
+		end,
+	},
 	UiImages = { icon = nothing },
 	ShopUi = {
 		colors = colors,
@@ -243,6 +253,10 @@ assert(band.frame.Visible and attributes.ResultsUp == true, "No band after a mat
 assert(services.GuiService.TouchControlsEnabled == false, "The jump button lies over the buttons")
 assert(find("Back in the hangar by itself in") and find("<b>8</b>"), "Nothing says when it closes")
 assert(firstSelected() == find("Fight again"), "A controller doesn't start on FIGHT AGAIN")
+-- Justin picked sparks for the results on 2027-01-02: behind the best number and along the XP bar, once for each match.
+assert(table.concat(sparks, " ") == "burst weld", `The results came with "{table.concat(sparks, " ")}"`)
+show()
+assert(#sparks == 2, "The sparks fly again while the results are up")
 
 -- A window of the hangar lies over the band, so a controller and its B stay with the window.
 assert(holdsPad(), "A controller can't use the results")
