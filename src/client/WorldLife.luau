@@ -82,8 +82,12 @@ local function dust(yard: Model): (camera: Camera, isSmall: boolean) -> ()
 	puffs.EmissionDirection = Enum.NormalId.Front
 	puffs.LightInfluence = 1
 	puffs.Lifetime = NumberRange.new(3.5, 6)
-	puffs.Transparency = NumberSequence.new({ point(0, 1), point(0.2, 0.5), point(0.6, 0.68), point(1, 1) })
-	puffs.Size = NumberSequence.new({ point(0, 60), point(0.4, 125), point(1, 190) })
+	puffs.Transparency = NumberSequence.new({ point(0, 1), point(0.2, 0.42), point(0.6, 0.62), point(1, 1) })
+	puffs.Size = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 80, 20),
+		NumberSequenceKeypoint.new(0.4, 175, 50),
+		NumberSequenceKeypoint.new(1, 265, 75),
+	})
 	-- Drawn nearer than it is, or the ground cuts its lower edge off in a straight line.
 	puffs.ZOffset = 70
 	puffs.SpreadAngle = Vector2.new(5, 1)
