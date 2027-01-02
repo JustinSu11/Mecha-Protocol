@@ -27,11 +27,10 @@ local ABOVE, BELOW = 1200, 4000
 -- The dust is the ground's color, this much paler, because dust in the same color can't be seen. Each puff changes the color of the cloud by
 -- this much, so a patch of rock doesn't make all of it flicker.
 local PALER, BLEND = 0.55, 0.12
--- Thin lines of sand that run ahead of a puff. They show which way the wind blows, even where the puff itself is hardly seen.
-local STREAKS = 3
--- Flashes a second in the stands, and how large one is as a share of its distance, and at most in studs.
-local FLASHES, PHONE_FLASHES = 7, 3
-local FLASH_SHARE, FLASH_MOST = 0.024, 170
+-- Flashes a second in the stands, and how large one is as a share of its distance, and at most in studs. The bright
+-- core fills only a sixth of the picture.
+local FLASHES, PHONE_FLASHES = 9, 4
+local FLASH_SHARE, FLASH_MOST = 0.075, 600
 -- So many seats are tried for each flash until one is in view.
 local TRIES = 8
 -- Arms this close to the camera weld, so many at once, and for how many seconds on and off.
@@ -88,15 +87,6 @@ local function dust(yard: Model): (camera: Camera, isSmall: boolean) -> ()
 	puffs.SpreadAngle = Vector2.new(6, 3)
 	puffs.RotSpeed = NumberRange.new(-8, 8)
 	puffs.Rotation = NumberRange.new(-15, 15)
-	local streaks = emitter(spot, "Streaks", FxImages.Needle)
-	streaks.EmissionDirection = Enum.NormalId.Front
-	streaks.LightInfluence = 1
-	streaks.Lifetime = NumberRange.new(1.2, 2.2)
-	streaks.Transparency = NumberSequence.new({ point(0, 1), point(0.25, 0.25), point(0.7, 0.5), point(1, 1) })
-	streaks.Size = NumberSequence.new({ point(0, 10), point(1, 22) })
-	streaks.Orientation = Enum.ParticleOrientation.VelocityParallel
-	streaks.Rotation = NumberRange.new(90)
-	streaks.SpreadAngle = Vector2.new(5, 1)
 	local params = RaycastParams.new()
 	-- Dust is on open ground. Nothing blows off the steel of a wreck.
 	params.FilterType = Enum.RaycastFilterType.Include
@@ -119,19 +109,17 @@ local function dust(yard: Model): (camera: Camera, isSmall: boolean) -> ()
 			return
 		end
 		local hit = workspace:Raycast(over + Vector3.yAxis * ABOVE, Vector3.yAxis * -(ABOVE + BELOW), params)
-		if not hit or hit.Material == Enum.Material.Water then
+		if not hit or hit.Material == Enum.Material.Water or not Rules.isOpen(hit.Normal, hit.Position.Y - eye.Y) then
 			return
 		end
 		local ground = workspace.Terrain:GetMaterialColor(hit.Material):Lerp(Color3.new(1, 1, 1), PALER)
 		local now = if color then color:Lerp(ground, BLEND) else ground
 		color = now
-		puffs.Color, streaks.Color = ColorSequence.new(now), ColorSequence.new(now)
+		puffs.Color = ColorSequence.new(now)
 		local along = drift - hit.Normal * drift:Dot(hit.Normal)
 		spot.WorldCFrame = CFrame.lookAlong(hit.Position + hit.Normal * 9, along)
 		puffs.Speed = NumberRange.new(drift.Magnitude * 0.8, drift.Magnitude * 1.3)
-		streaks.Speed = NumberRange.new(drift.Magnitude * 1.8, drift.Magnitude * 2.8)
 		puffs:Emit(1)
-		streaks:Emit(STREAKS)
 	end
 end
 
@@ -140,7 +128,7 @@ local function flashes(yard: Model): (camera: Camera) -> ()
 	local spot = attachment("CrowdFlash")
 	local flash = emitter(spot, "Flash", FxImages.Flare)
 	flash.LightEmission, flash.LightInfluence, flash.Brightness = 1, 0, 6
-	flash.Lifetime = NumberRange.new(0.12, 0.22)
+	flash.Lifetime = NumberRange.new(0.14, 0.26)
 	flash.Speed = NumberRange.new(0)
 	flash.Rotation = NumberRange.new(0)
 	flash.Transparency = NumberSequence.new({ point(0, 0.1), point(1, 1) })
@@ -174,6 +162,8 @@ local function flashes(yard: Model): (camera: Camera) -> ()
 			if at and seen then
 				local size = math.min((at - camera.CFrame.Position).Magnitude * FLASH_SHARE, FLASH_MOST)
 				flash.Size = NumberSequence.new({ point(0, size), point(1, size * 0.4) })
+				-- Drawn nearer than it is, or the rows below it would cut off its lower half.
+				flash.ZOffset = size / 2
 				spot.WorldPosition = at
 				flash:Emit(1)
 				return

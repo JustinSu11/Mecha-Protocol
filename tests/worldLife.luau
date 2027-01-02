@@ -33,6 +33,10 @@ for x = 0, 40 do
 end
 assert(windy > 0 and still > 0, "There is calm ground between gusts")
 
+assert(Life.isOpen(Vector3.new(0, 1, 0), -100), "Dust blows over flat ground")
+assert(not Life.isOpen(Vector3.new(0.7, 0.7, 0), -100), "No dust comes out of a cliff")
+assert(not Life.isOpen(Vector3.new(0, 1, 0), 400), "No dust on a ledge high above the camera")
+
 -- The stands of the stadium go from about 340 studs high up to 885, under the roof at 1,075.
 for _, share in { 0, 0.3, 0.5, 0.8, 1 } do
 	local seat = Life.seat(share, share, share)

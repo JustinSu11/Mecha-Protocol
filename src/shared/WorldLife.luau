@@ -39,4 +39,9 @@ function WorldLife.seat(along: number, deck: number, row: number): Vector3
 	return Vector3.new((along * 2 - 1) * BESIDE * SCALE, up * SCALE, out * SCALE)
 end
 
+-- Whether loose sand lies here, `above` studs over the camera. It slides off a cliff, and a puff on a ledge high up looks like steam.
+function WorldLife.isOpen(normal: Vector3, above: number): boolean
+	return normal.Y > 0.88 and above < 60
+end
+
 return WorldLife
