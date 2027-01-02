@@ -26,7 +26,7 @@ local OFF_WAY = 120
 -- How deep below a mech its ground can be, in studs.
 local DEEPEST = 400
 
-type Ground = { beam: Beam, back: Attachment, tip: Attachment }
+type Ground = { body: Beam, core: Beam, back: Attachment, tip: Attachment }
 type Mark = {
 	arrow: Attachment,
 	circle: Attachment,
@@ -34,7 +34,6 @@ type Mark = {
 	since: number,
 	start: Vector3?,
 	ground: { Ground },
-	painted: { [BasePart]: number },
 }
 
 local mark: Mark? = nil
@@ -70,44 +69,49 @@ local function board(at: Attachment, width: number, height: number, body: string
 	return made
 end
 
--- The numbers painted on the yard are a little see-through, and Roblox draws such a part over the arrows behind its middle.
--- They turn solid on this player's screen while the arrows show. Returns how see-through each one was.
-local function makePaintSolid(): { [BasePart]: number }
-	local painted = {}
+-- The big numbers painted on the yard are gone from this player's screen while the arrows show. One lies right under the
+-- arrows: they are hard to see on its white paint, and Roblox draws it over some of them.
+local function setNumbers(isShown: boolean)
 	local yard = workspace:FindFirstChild("SoloYard")
 	local ring = yard and yard:FindFirstChild("HangarRing")
 	local look = ring and ring:FindFirstChild("YardLook")
 	for _, part in if look then look:GetChildren() else {} do
 		if part:IsA("BasePart") and string.match(part.Name, "^Mark%d$") then
-			painted[part] = part.Transparency
-			part.Transparency = 0
+			part.LocalTransparencyModifier = if isShown then 0 else 1
 		end
 	end
-	return painted
 end
 
 local function make(): Mark
 	local arrow, circle = spot("TargetArrow"), spot("TargetCircle")
 	board(arrow, WIDTH, HEIGHT, "MarkArrow", "MarkArrowCore")
 	local size = board(circle, CIRCLE, CIRCLE, "MarkCircle", "MarkCircleCore")
-	return { arrow = arrow, circle = circle, size = size, since = os.clock(), ground = {}, painted = makePaintSolid() }
+	setNumbers(false)
+	return { arrow = arrow, circle = circle, size = size, since = os.clock(), ground = {} }
 end
 
--- The picture of one arrow, flat on the ground between two attachments.
-local function makeGround(): Ground
-	local back, tip = spot("TargetWay"), spot("TargetWay")
+-- One picture of an arrow on the ground, flat between two attachments.
+local function flatPicture(name: string, color: Color3, back: Attachment, tip: Attachment): Beam
 	local beam = Instance.new("Beam")
 	beam.Attachment0, beam.Attachment1 = tip, back
 	beam.FaceCamera = false
 	beam.Segments = 1
 	beam.CurveSize0, beam.CurveSize1 = 0, 0
-	beam.Texture = FxImages.MarkGround
+	beam.Texture = FxImages[name]
 	beam.TextureMode = Enum.TextureMode.Stretch
 	beam.TextureLength, beam.TextureSpeed = 1, 0
-	beam.Color = ColorSequence.new(RED)
+	beam.Color = ColorSequence.new(color)
 	beam.LightInfluence, beam.LightEmission = 0, 0
 	beam.Parent = back
-	return { beam = beam, back = back, tip = tip }
+	return beam
+end
+
+local function makeGround(): Ground
+	local back, tip = spot("TargetWay"), spot("TargetWay")
+	local core = flatPicture("MarkGroundCore", PALE, back, tip)
+	-- A little closer to the camera, so it is always drawn over the body.
+	core.ZOffset = 1
+	return { body = flatPicture("MarkGround", RED, back, tip), core = core, back = back, tip = tip }
 end
 
 local function groundUnder(at: Vector3): number
@@ -155,7 +159,7 @@ function TargetMark.show(own: Model?, target: Model)
 	local low, finish = groundUnder(from) + LIFT, groundUnder(middle) + LIFT
 	for index, ground in shown.ground do
 		local arrow = arrows[index]
-		ground.beam.Enabled = arrow ~= nil
+		ground.body.Enabled, ground.core.Enabled = arrow ~= nil, arrow ~= nil
 		if not arrow then
 			continue
 		end
@@ -172,8 +176,10 @@ function TargetMark.show(own: Model?, target: Model)
 		local across = along:Cross(Vector3.yAxis).Unit
 		ground.back.WorldCFrame = CFrame.fromMatrix(back, along, across)
 		ground.tip.WorldCFrame = CFrame.fromMatrix(tip, along, across)
-		ground.beam.Width0, ground.beam.Width1 = arrow.wide, arrow.wide
-		ground.beam.Transparency = NumberSequence.new(1 - arrow.shown)
+		for _, beam in { ground.body, ground.core } do
+			beam.Width0, beam.Width1 = arrow.wide, arrow.wide
+			beam.Transparency = NumberSequence.new(1 - arrow.shown)
+		end
 	end
 end
 
@@ -189,9 +195,7 @@ function TargetMark.hide()
 		ground.back:Destroy()
 		ground.tip:Destroy()
 	end
-	for part, transparency in shown.painted do
-		part.Transparency = transparency
-	end
+	setNumbers(true)
 end
 
 return TargetMark

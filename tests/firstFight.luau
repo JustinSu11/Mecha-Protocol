@@ -44,7 +44,7 @@ for _, distance in { 200, 320, 700 } do
 	end
 end
 assert(#Steps.arrows(320, 100, 0) == 0, "Arrows lead to a mech the player stands in front of")
-for _, name in { "MarkArrow", "MarkArrowCore", "MarkCircle", "MarkCircleCore", "MarkGround" } do
+for _, name in { "MarkArrow", "MarkArrowCore", "MarkCircle", "MarkCircleCore", "MarkGround", "MarkGroundCore" } do
 	assert(fs.isFile(`effects/{name}.png`), `effects/{name}.png is missing`)
 	assert(FxImages[name] and not string.find(FxImages[name], "//0$"), `{name} isn't uploaded`)
 end

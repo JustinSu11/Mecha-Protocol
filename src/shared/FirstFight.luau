@@ -34,15 +34,15 @@ local MARGIN, GAP = 40, 21
 
 -- The arrows on the ground lie to the left of the player's mech, because straight ahead it would hide them, and bend in
 -- to the red one. In studs: how far to the left they start and end, and how far ahead they start.
-local NEAR_ASIDE, FAR_ASIDE, FIRST_AHEAD = 70, 44, 30
+local NEAR_ASIDE, FAR_ASIDE, FIRST_AHEAD = 72, 20, 30
 -- They start out this many degrees to the left and arrive this many to the right. The shares of the whole way over which
 -- they keep to that.
-local LEAN, TURN, SWING, BEND = math.rad(8), math.rad(22), 0.38, 0.31
+local LEAN, TURN, SWING, BEND = math.rad(8), math.rad(30), 0.38, 0.31
 -- How long and how wide the first and the last arrow are, one for how many studs of the way, and how much farther apart
 -- they get. From behind the player's mech that makes them look about the same size.
 local FIRST_LONG, LAST_LONG, FIRST_WIDE, LAST_WIDE, STEP, GROWS = 37, 82, 40, 60, 62, 0.8
 -- The shares of the way over which an arrow fades in and out.
-local FADES_IN, FADES_OUT = 0.1, 0.12
+local FADES_IN, FADES_OUT = 0.05, 0.08
 -- Closer to the red mech than this nobody needs a way to it, in studs.
 local LEAST_WAY = 180
 
