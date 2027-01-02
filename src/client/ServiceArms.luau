@@ -28,6 +28,7 @@ type Arm = {
 	-- The mech that the goal is for, and how many parts of it were there.
 	mech: Model?,
 	count: number,
+	works: boolean,
 }
 
 local arms: { [Instance]: Arm } = {}
@@ -82,6 +83,12 @@ end
 local function move(seconds: number)
 	for _, arm in arms do
 		local way = arm.goal - arm.x
+		-- At the mech it welds (WorldLife.luau).
+		local works = way == 0 and arm.goal < REST
+		if works ~= arm.works then
+			arm.works = works
+			arm.part:SetAttribute("Works", works)
+		end
 		if way == 0 then
 			continue
 		end
@@ -95,8 +102,17 @@ end
 local function add(part: Instance)
 	local side, dock = part:GetAttribute("Side"), part:GetAttribute("Dock")
 	if part:IsA("BasePart") and type(side) == "number" and typeof(dock) == "CFrame" then
-		arms[part] =
-			{ part = part, rest = part.CFrame, dock = dock, side = side, x = REST, goal = REST, mech = nil, count = 0 }
+		arms[part] = {
+			part = part,
+			rest = part.CFrame,
+			dock = dock,
+			side = side,
+			x = REST,
+			goal = REST,
+			mech = nil,
+			count = 0,
+			works = false,
+		}
 	end
 end
 

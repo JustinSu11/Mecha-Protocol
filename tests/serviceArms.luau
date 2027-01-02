@@ -25,6 +25,9 @@ local function arm(side)
 		GetAttribute = function(_, name)
 			return at[name]
 		end,
+		SetAttribute = function(_, name, value)
+			at[name] = value
+		end,
 	}
 end
 local arms = { arm(1), arm(-1) }
@@ -156,12 +159,14 @@ do
 	for index, edge in { case.right, case.left } do
 		local gap = far(index) - HEAD - edge
 		assert(math.abs(gap - 12) < 0.1, `{name}: arm {index} stands {gap} studs from the mech, not 12`)
+		assert(arms[index]:GetAttribute("Works") == true, `{name}: arm {index} doesn't weld at the mech`)
 	end
 	-- It drives off: the way for the biggest mech is free again, and quickly.
 	mechs[1].PrimaryPart.Anchored = false
 	wait(8)
 	for index = 1, 2 do
 		assert(far(index) - HEAD - WIDE > 165, `{name}: arm {index} stands in the way out`)
+		assert(not arms[index]:GetAttribute("Works"), `{name}: arm {index} welds without a mech`)
 	end
 end
 
@@ -169,6 +174,7 @@ end
 mechs = { newMech({ { Vector3.new(0, 200, 0), Vector3.new(300, 40, 60) } }) }
 wait(10)
 assert(math.abs(far(1) - 292) < 0.01, "an arm drove under a mech that it can't reach")
+assert(not arms[1]:GetAttribute("Works"), "an arm welds in the air, far from a mech that it can't reach")
 -- A parked mech in the next dock is none of its business.
 local other = newMech({ { Vector3.new(0, 50, 0), Vector3.new(80, 100, 60) } })
 other.PrimaryPart.Position = dock * Vector3.new(870, 60, 80)
