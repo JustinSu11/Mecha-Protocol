@@ -7,6 +7,8 @@ local Loading = {}
 -- from the moment it starts until the screen has gone. Nobody may be stuck behind it.
 Loading.MOST = 15
 Loading.MOVE_MOST = 90
+-- How long after the game has loaded the mark of the first fight may keep a new player, in seconds.
+Loading.MARK_MOST = 3
 -- The name of the copy of the screen that travels along with a move. src/first/Join looks for it.
 Loading.SCREEN = "MoveScreen"
 -- The big words on the way back.
@@ -125,6 +127,12 @@ function Loading.joining(loadedFor: number?, isReady: boolean, took: number): nu
 		return nil
 	end
 	return if loadedFor then 3 else 2
+end
+
+-- Whether that screen stays a little longer for the mark on the red mech of a new player's first fight, so that it is there
+-- when the player first sees the yard. `loadedFor` is the same as above. Pictures that never come keep nobody for long.
+function Loading.waitsForMark(isFirstFight: boolean, isThere: boolean, loadedFor: number?): boolean
+	return isFirstFight and not isThere and (loadedFor == nil or loadedFor < Loading.MARK_MOST)
 end
 
 -- How see-through the bar of step `at` is while step `now` is under way: solid when done, faint when still to come.
