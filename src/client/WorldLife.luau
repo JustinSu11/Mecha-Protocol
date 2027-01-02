@@ -77,12 +77,16 @@ end
 -- One low puff on the ground somewhere in view, where a gust passes right now.
 local function dust(yard: Model): (camera: Camera, isSmall: boolean) -> ()
 	local spot = attachment("WindDust")
-	local puffs = emitter(spot, "Puffs", SMOKE)
+	local puffs = emitter(spot, "Puffs", FxImages.Dust)
+	-- Four clouds on one sheet, and each puff shows one of them.
+	puffs.FlipbookLayout = Enum.ParticleFlipbookLayout.Grid2x2
+	puffs.FlipbookMode, puffs.FlipbookFramerate = Enum.ParticleFlipbookMode.Loop, NumberRange.new(0)
+	puffs.FlipbookStartRandom = true
 	puffs.EmissionDirection = Enum.NormalId.Front
 	puffs.LightInfluence = 1
 	puffs.Lifetime = NumberRange.new(3.5, 6)
 	puffs.Transparency = NumberSequence.new({ point(0, 1), point(0.2, 0.45), point(0.6, 0.66), point(1, 1) })
-	puffs.Size = NumberSequence.new({ point(0, 14), point(0.4, 42), point(1, 85) })
+	puffs.Size = NumberSequence.new({ point(0, 20), point(0.4, 58), point(1, 115) })
 	puffs.Squash = NumberSequence.new(-0.5)
 	puffs.SpreadAngle = Vector2.new(6, 3)
 	puffs.RotSpeed = NumberRange.new(-8, 8)
