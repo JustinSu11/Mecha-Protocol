@@ -1,0 +1,363 @@
+Round 6: the mark on the red mech. Local test copy, 2027-01-01.
+
+Read this first
+- The picture tools leave out boards with AlwaysOnTop, so the circle and arrow in the pictures are copies that the test
+  hangs close to the camera on the same line. The real ones were only seen with AlwaysOnTop off
+  (real-mark-without-always-on-top.jpg). Nobody has looked at the real ones on a screen yet.
+- Four starts below don't count: B start 1 and C start 1 (first time) and B start 2 (first two times). Their copies or
+  overlap numbers were 20 px off, or the test turned the wrong way. The ones marked "again" and "third time" count.
+- ground-arrows-before-swap.jpg shows the ground arrows pointing back at the player, before the ends were swapped.
+- "frames without a mark" in B: the log doesn't say when they were. Most likely the few frames between the red mech going
+  away and the next step starting.
+- "ground arrow N" numbers change as they glide; an arrow that reaches the end starts over at the front.
+- ADMIN is only there for admins.
+
+Seconds from FIRE to explosion: A 3.26, B 4.80, C 4.61, D 3.27 (starts that don't count: B 4.68, C 3.21)
+
+R6 ==== GROUP A PC start 1 (ends of the ground arrows swapped)
+R6 loaded at 3.05 s
+R6 mark made at 3.28 s, loading screen gone
+R6 circle 0.23 s after loading: 2.20 times its size
+R6 circle 0.40 s after loading: 1.61 times its size
+R6 circle 0.51 s after loading: 1.28 times its size
+R6 circle 0.69 s after loading: 1.10 times its size
+R6 circle 0.82 s after loading: 1.00 times its size
+R6 circle 0.90 s after loading: 1.00 times its size
+R6 circle 1.02 s after loading: 1.00 times its size
+R6 circle 1.12 s after loading: 1.00 times its size
+R6 before FIRE, 2.38 s after loading: red mech 320 studs away, circle yes, arrow yes, ground arrows 5, white diamond no, SPOT touch button no, percent no
+R6 circle middle 960,571 radius 99 px; red mech x 913 to 1007, y 496 to 642; circle y 472 to 670; arrow x 924 to 996, y 336 to 426
+R6    ground arrow 1: middle -74.6, 1.5, 2852.8, 75 left and 69 ahead of the own mech, 1.5 and 1.5 over the ground, points 22 deg off the red mech, see-through 0.00
+R6    ground arrow 2: middle -77.4, 1.5, 2801.9, 77 left and 120 ahead of the own mech, 1.5 and 1.5 over the ground, points 22 deg off the red mech, see-through 0.00
+R6    ground arrow 3: middle -75.8, 1.5, 2742.5, 76 left and 179 ahead of the own mech, 1.5 and 1.5 over the ground, points 24 deg off the red mech, see-through 0.00
+R6    ground arrow 4: middle -66.5, 1.5, 2676.4, 66 left and 246 ahead of the own mech, 1.5 and 1.5 over the ground, points 30 deg off the red mech, see-through 0.00
+R6    ground arrow 5: middle -45.5, 1.5, 2605.7, 45 left and 316 ahead of the own mech, 1.5 and 1.5 over the ground, points 64 deg off the red mech, see-through 0.91
+R6 before FIRE, a moment later, 2.80 s after loading: red mech 320 studs away, circle yes, arrow yes, ground arrows 5, white diamond no, SPOT touch button no, percent no
+R6 circle middle 960,571 radius 99 px; red mech x 913 to 1007, y 500 to 643; circle y 472 to 670; arrow x 924 to 996, y 348 to 438
+R6    ground arrow 1: middle -71.4, 1.5, 2881.4, 71 left and 41 ahead of the own mech, 1.5 and 1.5 over the ground, points 22 deg off the red mech, see-through 0.44
+R6    ground arrow 2: middle -75.8, 1.5, 2836.9, 76 left and 85 ahead of the own mech, 1.5 and 1.5 over the ground, points 22 deg off the red mech, see-through 0.00
+R6    ground arrow 3: middle -77.5, 1.5, 2783.0, 78 left and 139 ahead of the own mech, 1.5 and 1.5 over the ground, points 23 deg off the red mech, see-through 0.00
+R6    ground arrow 4: middle -73.7, 1.5, 2721.2, 74 left and 201 ahead of the own mech, 1.5 and 1.5 over the ground, points 25 deg off the red mech, see-through 0.00
+R6    ground arrow 5: middle -61.0, 1.5, 2653.3, 61 left and 269 ahead of the own mech, 1.5 and 1.5 over the ground, points 35 deg off the red mech, see-through 0.00
+R6 FIRE 2.82 s after the loading screen, MouseButton1
+R6 hit 1 at 0.08 s
+R6 hit 2 at 1.68 s
+R6 hit 3 at 3.16 s
+R6 EXPLODED 3.26 s after FIRE, hits seen 3, arrow went 98.9 to 109.1 studs over the red mech, frames without a mark 0
+R6 after the explosion, 6.80 s after loading: red mech -1 studs away, circle no, arrow no, ground arrows 0, white diamond no, SPOT touch button no, percent 86%
+R6 ==== GROUP A PC start 2
+R6 loaded at 3.12 s
+R6 mark made at 3.42 s, loading screen gone
+R6 circle 0.30 s after loading: 2.20 times its size
+R6 circle 0.46 s after loading: 1.76 times its size
+R6 circle 0.59 s after loading: 1.33 times its size
+R6 circle 0.73 s after loading: 1.11 times its size
+R6 circle 0.86 s after loading: 1.01 times its size
+R6 circle 0.96 s after loading: 1.00 times its size
+R6 circle 1.10 s after loading: 1.00 times its size
+R6 turned 120 degrees right, 2.19 s after loading: red mech 320 studs away, circle yes, arrow yes, ground arrows 5, white diamond at 60, 1019.5, SPOT touch button no, percent no
+R6 circle middle -4696,2656 radius 1338 px; red mech x -90369 to -1961, y 1438 to 21634; circle y 1318 to 3994; arrow x -12021 to -10032, y -1107 to 1358
+R6    ground arrow 1: middle -71.2, 1.5, 2883.0, 71 left and 39 ahead of the own mech, 1.5 and 1.5 over the ground, points 22 deg off the red mech, see-through 0.52
+R6    ground arrow 2: middle -75.7, 1.5, 2838.9, 76 left and 83 ahead of the own mech, 1.5 and 1.5 over the ground, points 22 deg off the red mech, see-through 0.00
+R6    ground arrow 3: middle -77.6, 1.5, 2785.4, 78 left and 137 ahead of the own mech, 1.5 and 1.5 over the ground, points 23 deg off the red mech, see-through 0.00
+R6    ground arrow 4: middle -74.0, 1.5, 2723.9, 74 left and 198 ahead of the own mech, 1.5 and 1.5 over the ground, points 25 deg off the red mech, see-through 0.00
+R6    ground arrow 5: middle -61.8, 1.5, 2656.2, 62 left and 266 ahead of the own mech, 1.5 and 1.5 over the ground, points 34 deg off the red mech, see-through 0.00
+R6 turned back, 4.09 s after loading: red mech 320 studs away, circle yes, arrow yes, ground arrows 5, white diamond no, SPOT touch button no, percent no
+R6 circle middle 960,570 radius 99 px; red mech x 913 to 1007, y 500 to 642; circle y 471 to 669; arrow x 924 to 996, y 349 to 439
+R6    ground arrow 1: middle -74.0, 1.5, 2858.6, 74 left and 63 ahead of the own mech, 1.5 and 1.5 over the ground, points 22 deg off the red mech, see-through 0.00
+R6    ground arrow 2: middle -77.3, 1.5, 2809.0, 77 left and 113 ahead of the own mech, 1.5 and 1.5 over the ground, points 22 deg off the red mech, see-through 0.00
+R6    ground arrow 3: middle -76.4, 1.5, 2750.6, 76 left and 171 ahead of the own mech, 1.5 and 1.5 over the ground, points 24 deg off the red mech, see-through 0.00
+R6    ground arrow 4: middle -68.2, 1.5, 2685.2, 68 left and 237 ahead of the own mech, 1.5 and 1.5 over the ground, points 29 deg off the red mech, see-through 0.00
+R6    ground arrow 5: middle -49.0, 1.5, 2615.0, 49 left and 307 ahead of the own mech, 1.5 and 1.5 over the ground, points 55 deg off the red mech, see-through 0.70
+R6 on the way, 5.04 s after loading: red mech 208 studs away, circle yes, arrow yes, ground arrows 5, white diamond no, SPOT touch button no, percent no
+R6 circle middle 960,614 radius 126 px; red mech x 900 to 1020, y 520 to 704; circle y 488 to 739; arrow x 914 to 1006, y 324 to 440
+R6    ground arrow 1: middle -73.0, 1.5, 2867.8, 73 left and -57 ahead of the own mech, 1.5 and 1.5 over the ground, points 22 deg off the red mech, see-through 0.00
+R6    ground arrow 2: middle -76.8, 1.5, 2820.1, 77 left and -10 ahead of the own mech, 1.5 and 1.5 over the ground, points 22 deg off the red mech, see-through 0.00
+R6    ground arrow 3: middle -77.0, 1.5, 2763.4, 77 left and 47 ahead of the own mech, 1.5 and 1.5 over the ground, points 23 deg off the red mech, see-through 0.00
+R6    ground arrow 4: middle -70.7, 1.5, 2699.3, 71 left and 111 ahead of the own mech, 1.5 and 1.5 over the ground, points 27 deg off the red mech, see-through 0.00
+R6    ground arrow 5: middle -54.1, 1.5, 2629.9, 54 left and 180 ahead of the own mech, 1.5 and 1.5 over the ground, points 45 deg off the red mech, see-through 0.35
+R6 ground arrows went away at 176.09228515625 studs
+R6 close, 7.25 s after loading: red mech 75 studs away, circle yes, arrow yes, ground arrows 0, white diamond no, SPOT touch button no, percent no
+R6 circle middle 960,717 radius 187 px; red mech x 870 to 1050, y 575 to 851; circle y 530 to 904; arrow x 889 to 1031, y 284 to 460
+R6 ==== GROUP B 360x640 upright start 1
+R6 loaded at 2.87 s
+R6 mark made at 3.11 s, loading screen gone
+R6 circle 0.24 s after loading: 2.20 times its size
+R6 circle 0.36 s after loading: 1.81 times its size
+R6 circle 0.48 s after loading: 1.44 times its size
+R6 circle 0.61 s after loading: 1.17 times its size
+R6 circle 0.73 s after loading: 1.03 times its size
+R6 circle 0.88 s after loading: 1.00 times its size
+R6 circle 1.02 s after loading: 1.00 times its size
+R6 circle 1.17 s after loading: 1.00 times its size
+R6 before FIRE, 1.40 s after loading: red mech 320 studs away, circle yes, arrow yes, ground arrows 5, white diamond no, SPOT touch button no, percent no
+R6 circle middle 180,331 radius 57 px; red mech x 152 to 207, y 289 to 374; circle y 274 to 388; arrow x 159 to 200, y 198 to 249
+R6    near the mark: Admin.TextButton 'ADMIN' x 138 to 234, y 173 to 217: 57 px from the circle, -19 px from the arrow
+R6    ground arrow 1: middle -74.0, 1.5, 2858.6, 74 left and 63 ahead of the own mech, 1.5 and 1.5 over the ground, points 22 deg off the red mech, see-through 0.00
+R6    ground arrow 2: middle -77.3, 1.5, 2808.9, 77 left and 113 ahead of the own mech, 1.5 and 1.5 over the ground, points 22 deg off the red mech, see-through 0.00
+R6    ground arrow 3: middle -76.4, 1.5, 2750.6, 76 left and 171 ahead of the own mech, 1.5 and 1.5 over the ground, points 24 deg off the red mech, see-through 0.00
+R6    ground arrow 4: middle -68.2, 1.5, 2685.2, 68 left and 237 ahead of the own mech, 1.5 and 1.5 over the ground, points 29 deg off the red mech, see-through 0.00
+R6    ground arrow 5: middle -49.0, 1.5, 2615.0, 49 left and 307 ahead of the own mech, 1.5 and 1.5 over the ground, points 55 deg off the red mech, see-through 0.70
+R6 FIRE 1.45 s after the loading screen, Touch
+R6 hit 1 at 0.12 s
+R6 hit 2 at 1.69 s
+R6 hit 3 at 3.17 s
+R6 EXPLODED 4.68 s after FIRE, hits seen 3, arrow went 98.9 to 109.1 studs over the red mech, frames without a mark 3
+R6 ==== GROUP B 360x640 upright start 2
+R6 loaded at 2.93 s
+R6 mark made at 3.17 s, loading screen gone
+R6 circle 0.24 s after loading: 2.20 times its size
+R6 circle 0.41 s after loading: 1.60 times its size
+R6 circle 0.51 s after loading: 1.30 times its size
+R6 circle 0.62 s after loading: 1.11 times its size
+R6 circle 0.78 s after loading: 1.01 times its size
+R6 circle 0.89 s after loading: 1.00 times its size
+R6 circle 1.01 s after loading: 1.00 times its size
+R6 circle 1.12 s after loading: 1.00 times its size
+R6 turned 120 degrees right, 20.92 s after loading: red mech 320 studs away, circle yes, arrow yes, ground arrows 5, white diamond at 319, 529, SPOT touch button no, percent no
+R6 circle middle 3962,1621 radius 867 px; red mech x -342054 to 55126, y -97091 to 19959; circle y 755 to 2488; arrow x 6601 to 7724, y -890 to 501
+R6    ground arrow 1: middle -74.0, 1.5, 2858.8, 74 left and 63 ahead of the own mech, 1.5 and 1.5 over the ground, points 22 deg off the red mech, see-through 0.00
+R6    ground arrow 2: middle -77.3, 1.5, 2809.1, 77 left and 113 ahead of the own mech, 1.5 and 1.5 over the ground, points 22 deg off the red mech, see-through 0.00
+R6    ground arrow 3: middle -76.4, 1.5, 2750.8, 76 left and 171 ahead of the own mech, 1.5 and 1.5 over the ground, points 24 deg off the red mech, see-through 0.00
+R6    ground arrow 4: middle -68.3, 1.5, 2685.4, 68 left and 237 ahead of the own mech, 1.5 and 1.5 over the ground, points 29 deg off the red mech, see-through 0.00
+R6    ground arrow 5: middle -49.1, 1.5, 2615.2, 49 left and 307 ahead of the own mech, 1.5 and 1.5 over the ground, points 55 deg off the red mech, see-through 0.70
+R6 turned back, 41.23 s after loading: red mech 320 studs away, circle yes, arrow yes, ground arrows 5, white diamond at 40, 526, SPOT touch button no, percent no
+R6 circle middle -3636,1635 radius 875 px; red mech x -985029 to 188313, y -53358 to 191482; circle y 760 to 2510; arrow x -7613 to -6453, y -980 to 457
+R6    ground arrow 1: middle -73.7, 1.5, 2861.9, 74 left and 60 ahead of the own mech, 1.5 and 1.5 over the ground, points 22 deg off the red mech, see-through 0.00
+R6    ground arrow 2: middle -77.1, 1.5, 2812.9, 77 left and 109 ahead of the own mech, 1.5 and 1.5 over the ground, points 22 deg off the red mech, see-through 0.00
+R6    ground arrow 3: middle -76.6, 1.5, 2755.1, 77 left and 167 ahead of the own mech, 1.5 and 1.5 over the ground, points 23 deg off the red mech, see-through 0.00
+R6    ground arrow 4: middle -69.2, 1.5, 2690.2, 69 left and 232 ahead of the own mech, 1.5 and 1.5 over the ground, points 28 deg off the red mech, see-through 0.00
+R6    ground arrow 5: middle -50.9, 1.5, 2620.3, 51 left and 302 ahead of the own mech, 1.5 and 1.5 over the ground, points 51 deg off the red mech, see-through 0.58
+R6 on the way, 56.90 s after loading: red mech 2383 studs away, circle no, arrow no, ground arrows 0, white diamond at 75, 359, SPOT touch button no, percent no
+R6 ground arrows went away at 2382.801513671875 studs
+R6 close, 73.17 s after loading: red mech 2383 studs away, circle no, arrow no, ground arrows 0, white diamond at 75, 359, SPOT touch button no, percent no
+R6 that start does not count: the test turned the wrong way
+R6 ==== GROUP B 360x640 upright start 2, again
+R6 loaded at 2.86 s
+R6 mark made at 3.09 s, loading screen gone
+R6 circle 0.23 s after loading: 2.20 times its size
+R6 circle 0.34 s after loading: 1.83 times its size
+R6 circle 0.50 s after loading: 1.41 times its size
+R6 circle 0.66 s after loading: 1.15 times its size
+R6 circle 0.79 s after loading: 1.01 times its size
+R6 circle 0.94 s after loading: 1.00 times its size
+R6 circle 1.07 s after loading: 1.00 times its size
+R6 turned 120 degrees right, 3.36 s after loading: red mech 320 studs away, circle yes, arrow yes, ground arrows 5, white diamond at 40, 526, SPOT touch button no, percent no
+R6 circle middle -3525,1615 radius 849 px; red mech x -2122876 to 3954544, y -957872 to 439149; circle y 766 to 2464; arrow x -7716 to -6541, y -1017 to 440
+R6    ground arrow 1: middle -70.4, 1.5, 2889.1, 70 left and 33 ahead of the own mech, 1.5 and 1.5 over the ground, points 22 deg off the red mech, see-through 0.84
+R6    ground arrow 2: middle -75.1, 1.5, 2846.6, 75 left and 75 ahead of the own mech, 1.5 and 1.5 over the ground, points 22 deg off the red mech, see-through 0.00
+R6    ground arrow 3: middle -77.5, 1.5, 2794.5, 78 left and 127 ahead of the own mech, 1.5 and 1.5 over the ground, points 22 deg off the red mech, see-through 0.00
+R6    ground arrow 4: middle -75.1, 1.5, 2734.2, 75 left and 188 ahead of the own mech, 1.5 and 1.5 over the ground, points 24 deg off the red mech, see-through 0.00
+R6    ground arrow 5: middle -64.5, 1.5, 2667.3, 64 left and 255 ahead of the own mech, 1.5 and 1.5 over the ground, points 32 deg off the red mech, see-through 0.00
+R6 turned back, 5.24 s after loading: red mech 320 studs away, circle yes, arrow yes, ground arrows 5, white diamond no, SPOT touch button no, percent no
+R6 circle middle 179,328 radius 57 px; red mech x 152 to 207, y 285 to 371; circle y 271 to 385; arrow x 159 to 200, y 193 to 244
+R6    near the mark: Admin.TextButton 'ADMIN' x 138 to 234, y 173 to 217: 54 px from the circle, -24 px from the arrow
+R6    ground arrow 1: middle -73.2, 1.5, 2866.0, 73 left and 56 ahead of the own mech, 1.5 and 1.5 over the ground, points 22 deg off the red mech, see-through 0.00
+R6    ground arrow 2: middle -76.9, 1.5, 2817.9, 77 left and 104 ahead of the own mech, 1.5 and 1.5 over the ground, points 22 deg off the red mech, see-through 0.00
+R6    ground arrow 3: middle -76.9, 1.5, 2760.8, 77 left and 161 ahead of the own mech, 1.5 and 1.5 over the ground, points 23 deg off the red mech, see-through 0.00
+R6    ground arrow 4: middle -70.2, 1.5, 2696.5, 70 left and 225 ahead of the own mech, 1.5 and 1.5 over the ground, points 27 deg off the red mech, see-through 0.00
+R6    ground arrow 5: middle -53.2, 1.5, 2626.9, 53 left and 295 ahead of the own mech, 1.5 and 1.5 over the ground, points 47 deg off the red mech, see-through 0.42
+R6 on the way, 6.16 s after loading: red mech 280 studs away, circle yes, arrow yes, ground arrows 5, white diamond no, SPOT touch button no, percent no
+R6 circle middle 179,336 radius 62 px; red mech x 149 to 209, y 291 to 382; circle y 274 to 398; arrow x 157 to 202, y 194 to 250
+R6    near the mark: Admin.TextButton 'ADMIN' x 138 to 234, y 173 to 217: 57 px from the circle, -23 px from the arrow
+R6    ground arrow 1: middle -72.1, 1.5, 2875.8, 72 left and 6 ahead of the own mech, 1.5 and 1.5 over the ground, points 22 deg off the red mech, see-through 0.16
+R6    ground arrow 2: middle -76.3, 1.5, 2830.0, 76 left and 52 ahead of the own mech, 1.5 and 1.5 over the ground, points 22 deg off the red mech, see-through 0.00
+R6    ground arrow 3: middle -77.4, 1.5, 2774.9, 77 left and 107 ahead of the own mech, 1.5 and 1.5 over the ground, points 23 deg off the red mech, see-through 0.00
+R6    ground arrow 4: middle -72.6, 1.5, 2712.2, 73 left and 170 ahead of the own mech, 1.5 and 1.5 over the ground, points 26 deg off the red mech, see-through 0.00
+R6    ground arrow 5: middle -58.3, 1.5, 2643.6, 58 left and 238 ahead of the own mech, 1.5 and 1.5 over the ground, points 38 deg off the red mech, see-through 0.03
+R6 ground arrows went away at 175.57398986816406 studs
+R6 close, 8.16 s after loading: red mech 113 studs away, circle yes, arrow yes, ground arrows 0, white diamond no, SPOT touch button no, percent no
+R6 circle middle 179,390 radius 95 px; red mech x 132 to 226, y 318 to 461; circle y 294 to 485; arrow x 144 to 214, y 174 to 261
+R6    near the mark: MatchHud.Skip 'SKIP' x 138 to 222, y 121 to 165: 129 px from the circle, 9 px from the arrow
+R6    near the mark: MatchHud.Skip.Lip '' x 138 to 222, y 162 to 165: 129 px from the circle, 9 px from the arrow
+R6    near the mark: Admin.TextButton 'ADMIN' x 138 to 234, y 173 to 217: 77 px from the circle, -43 px from the arrow
+R6    near the mark: PilotButtons.Frame.Fire '' x 270 to 354, y 277 to 361: 0 px from the circle, 56 px from the arrow
+R6    near the mark: PilotButtons.Frame.Fire.TextLabel 'FIRE' x 270 to 354, y 277 to 361: 0 px from the circle, 56 px from the arrow
+R6 ==== GROUP C 640x360 sideways start 1
+R6 loaded at 2.98 s
+R6 mark made at 3.09 s, loading screen gone
+R6 circle 0.11 s after loading: 2.20 times its size
+R6 circle 0.26 s after loading: 1.85 times its size
+R6 circle 0.42 s after loading: 1.29 times its size
+R6 circle 0.53 s after loading: 1.13 times its size
+R6 circle 0.67 s after loading: 1.02 times its size
+R6 circle 0.85 s after loading: 1.00 times its size
+R6 circle 1.01 s after loading: 1.00 times its size
+R6 circle 1.12 s after loading: 1.00 times its size
+R6 before FIRE, 2.14 s after loading: red mech 320 studs away, circle yes, arrow yes, ground arrows 5, white diamond no, SPOT touch button no, percent no
+R6 circle middle 320,180 radius 31 px; red mech x 304 to 335, y 156 to 204; circle y 149 to 211; arrow x 308 to 331, y 108 to 136
+R6    near the mark: MatchHud.Frame.MatchPlate '' x 232 to 406, y 84 to 108: 41 px from the circle, -0 px from the arrow
+R6    near the mark: MatchHud.Frame.MatchPlate.TextLabel 'HOLD THE FIRE BUTTON' x 246 to 378, y 87 to 105: 44 px from the circle, 3 px from the arrow
+R6    ground arrow 1: middle -70.8, 1.5, 2886.3, 71 left and 36 ahead of the own mech, 1.5 and 1.5 over the ground, points 22 deg off the red mech, see-through 0.69
+R6    ground arrow 2: middle -75.4, 1.5, 2843.1, 75 left and 79 ahead of the own mech, 1.5 and 1.5 over the ground, points 22 deg off the red mech, see-through 0.00
+R6    ground arrow 3: middle -77.6, 1.5, 2790.3, 78 left and 132 ahead of the own mech, 1.5 and 1.5 over the ground, points 23 deg off the red mech, see-through 0.00
+R6    ground arrow 4: middle -74.6, 1.5, 2729.4, 75 left and 193 ahead of the own mech, 1.5 and 1.5 over the ground, points 25 deg off the red mech, see-through 0.00
+R6    ground arrow 5: middle -63.3, 1.5, 2662.2, 63 left and 260 ahead of the own mech, 1.5 and 1.5 over the ground, points 33 deg off the red mech, see-through 0.00
+R6 FIRE 2.16 s after the loading screen, Touch
+R6 hit 1 at 0.08 s
+R6 hit 2 at 1.59 s
+R6 hit 3 at 3.09 s
+R6 EXPLODED 3.21 s after FIRE, hits seen 3, arrow went 98.9 to 109.1 studs over the red mech, frames without a mark 0
+R6 after the explosion, 6.10 s after loading: red mech -1 studs away, circle no, arrow no, ground arrows 0, white diamond no, SPOT touch button yes, percent 85%
+R6 the phone pictures and overlap numbers above are off by 20 px, so B and C are done again
+R6 ==== GROUP B 360x640 upright start 1, again
+R6 loaded at 2.95 s
+R6 mark made at 3.21 s, loading screen gone
+R6 circle 0.26 s after loading: 2.20 times its size
+R6 circle 0.42 s after loading: 1.62 times its size
+R6 circle 0.62 s after loading: 1.29 times its size
+R6 circle 0.77 s after loading: 1.05 times its size
+R6 circle 0.87 s after loading: 1.00 times its size
+R6 circle 1.05 s after loading: 1.00 times its size
+R6 circle 1.16 s after loading: 1.00 times its size
+R6 before FIRE, 1.63 s after loading: red mech 320 studs away, circle yes, arrow yes, ground arrows 5, white diamond no, SPOT touch button no, percent no
+R6 circle middle 180,331 radius 57 px; red mech x 152 to 207, y 289 to 373; circle y 274 to 388; arrow x 159 to 200, y 200 to 251
+R6 the 3D view is moved by -0, 20 px on the screen
+R6    near the mark: Admin.TextButton 'ADMIN' x 138 to 234, y 153 to 197: 77 px from the circle, 3 px from the arrow
+R6    ground arrow 1: middle -71.5, 1.5, 2880.6, 72 left and 41 ahead of the own mech, 1.5 and 1.5 over the ground, points 22 deg off the red mech, see-through 0.40
+R6    ground arrow 2: middle -75.9, 1.5, 2836.0, 76 left and 86 ahead of the own mech, 1.5 and 1.5 over the ground, points 22 deg off the red mech, see-through 0.00
+R6    ground arrow 3: middle -77.5, 1.5, 2782.0, 78 left and 140 ahead of the own mech, 1.5 and 1.5 over the ground, points 23 deg off the red mech, see-through 0.00
+R6    ground arrow 4: middle -73.6, 1.5, 2720.0, 74 left and 202 ahead of the own mech, 1.5 and 1.5 over the ground, points 25 deg off the red mech, see-through 0.00
+R6    ground arrow 5: middle -60.7, 1.5, 2652.0, 61 left and 270 ahead of the own mech, 1.5 and 1.5 over the ground, points 36 deg off the red mech, see-through 0.00
+R6 FIRE 1.65 s after the loading screen, Touch
+R6 hit 1 at 0.10 s
+R6 hit 2 at 1.70 s
+R6 hit 3 at 3.18 s
+R6 EXPLODED 4.80 s after FIRE, hits seen 3, arrow went 98.9 to 109.1 studs over the red mech, frames without a mark 10
+R6 after the explosion, 7.18 s after loading: red mech -1 studs away, circle no, arrow no, ground arrows 0, white diamond no, SPOT touch button yes, percent 83%
+R6 ==== GROUP B 360x640 upright start 2, third time
+R6 loaded at 3.05 s
+R6 mark made at 3.13 s, loading screen gone
+R6 circle 0.08 s after loading: 2.20 times its size
+R6 circle 0.26 s after loading: 1.78 times its size
+R6 circle 0.43 s after loading: 1.26 times its size
+R6 circle 0.53 s after loading: 1.09 times its size
+R6 circle 0.66 s after loading: 1.01 times its size
+R6 circle 0.78 s after loading: 1.00 times its size
+R6 circle 0.91 s after loading: 1.00 times its size
+R6 circle 1.03 s after loading: 1.00 times its size
+R6 circle 1.19 s after loading: 1.00 times its size
+R6 turned 120 degrees right, 3.34 s after loading: red mech 320 studs away, circle yes, arrow yes, ground arrows 5, white diamond at 40, 526, SPOT touch button no, percent no
+R6 circle middle -3607,1625 radius 868 px; red mech x -54935 to 213924, y -60851 to 20111; circle y 757 to 2493; arrow x -7348 to -6228, y -853 to 535
+R6 the 3D view is moved by -0, 20 px on the screen
+R6    ground arrow 1: middle -73.1, 1.5, 2867.6, 73 left and 54 ahead of the own mech, 1.5 and 1.5 over the ground, points 22 deg off the red mech, see-through 0.00
+R6    ground arrow 2: middle -76.8, 1.5, 2819.9, 77 left and 102 ahead of the own mech, 1.5 and 1.5 over the ground, points 22 deg off the red mech, see-through 0.00
+R6    ground arrow 3: middle -77.0, 1.5, 2763.2, 77 left and 159 ahead of the own mech, 1.5 and 1.5 over the ground, points 23 deg off the red mech, see-through 0.00
+R6    ground arrow 4: middle -70.7, 1.5, 2699.1, 71 left and 223 ahead of the own mech, 1.5 and 1.5 over the ground, points 27 deg off the red mech, see-through 0.00
+R6    ground arrow 5: middle -54.0, 1.5, 2629.6, 54 left and 292 ahead of the own mech, 1.5 and 1.5 over the ground, points 45 deg off the red mech, see-through 0.36
+R6 turned back, 5.21 s after loading: red mech 320 studs away, circle yes, arrow yes, ground arrows 5, white diamond no, SPOT touch button no, percent no
+R6 circle middle 179,330 radius 57 px; red mech x 152 to 207, y 285 to 373; circle y 273 to 387; arrow x 159 to 200, y 201 to 252
+R6 the 3D view is moved by -0, 20 px on the screen
+R6    near the mark: Admin.TextButton 'ADMIN' x 138 to 234, y 153 to 197: 76 px from the circle, 4 px from the arrow
+R6    ground arrow 1: middle -70.9, 1.5, 2885.4, 71 left and 37 ahead of the own mech, 1.5 and 1.5 over the ground, points 22 deg off the red mech, see-through 0.65
+R6    ground arrow 2: middle -75.5, 1.5, 2842.0, 75 left and 80 ahead of the own mech, 1.5 and 1.5 over the ground, points 22 deg off the red mech, see-through 0.00
+R6    ground arrow 3: middle -77.6, 1.5, 2789.0, 78 left and 133 ahead of the own mech, 1.5 and 1.5 over the ground, points 23 deg off the red mech, see-through 0.00
+R6    ground arrow 4: middle -74.5, 1.5, 2727.9, 74 left and 194 ahead of the own mech, 1.5 and 1.5 over the ground, points 25 deg off the red mech, see-through 0.00
+R6    ground arrow 5: middle -62.9, 1.5, 2660.6, 63 left and 261 ahead of the own mech, 1.5 and 1.5 over the ground, points 33 deg off the red mech, see-through 0.00
+R6 on the way, 6.18 s after loading: red mech 262 studs away, circle yes, arrow yes, ground arrows 5, white diamond no, SPOT touch button no, percent no
+R6 circle middle 179,341 radius 64 px; red mech x 148 to 211, y 293 to 390; circle y 277 to 406; arrow x 156 to 203, y 193 to 251
+R6 the 3D view is moved by -0, 20 px on the screen
+R6    near the mark: Admin.TextButton 'ADMIN' x 138 to 234, y 153 to 197: 80 px from the circle, -4 px from the arrow
+R6    ground arrow 1: middle -74.8, 1.5, 2850.7, 75 left and 13 ahead of the own mech, 1.5 and 1.5 over the ground, points 22 deg off the red mech, see-through 0.00
+R6    ground arrow 2: middle -77.5, 1.5, 2799.4, 78 left and 65 ahead of the own mech, 1.5 and 1.5 over the ground, points 22 deg off the red mech, see-through 0.00
+R6    ground arrow 3: middle -75.6, 1.5, 2739.7, 76 left and 124 ahead of the own mech, 1.5 and 1.5 over the ground, points 24 deg off the red mech, see-through 0.00
+R6    ground arrow 4: middle -65.8, 1.5, 2673.3, 66 left and 191 ahead of the own mech, 1.5 and 1.5 over the ground, points 30 deg off the red mech, see-through 0.00
+R6    ground arrow 5: middle -44.2, 1.5, 2602.5, 44 left and 262 ahead of the own mech, 1.5 and 1.5 over the ground, points 67 deg off the red mech, see-through 0.99
+R6 ground arrows went away at 174.96755981445312 studs
+R6 close, 8.10 s after loading: red mech 115 studs away, circle yes, arrow yes, ground arrows 0, white diamond no, SPOT touch button no, percent no
+R6 circle middle 179,390 radius 95 px; red mech x 133 to 226, y 314 to 461; circle y 296 to 485; arrow x 144 to 214, y 160 to 247
+R6 the 3D view is moved by -0, 20 px on the screen
+R6    near the mark: PilotButtons.Frame.Fire '' x 271 to 355, y 257 to 341: 9 px from the circle, 56 px from the arrow
+R6    near the mark: PilotButtons.Frame.Fire.TextLabel 'FIRE' x 271 to 355, y 257 to 341: 9 px from the circle, 56 px from the arrow
+R6    near the mark: Admin.TextButton 'ADMIN' x 138 to 234, y 153 to 197: 99 px from the circle, -37 px from the arrow
+R6 ==== GROUP C 640x360 sideways start 1, again
+R6 loaded at 2.87 s
+R6 mark made at 3.11 s, loading screen gone
+R6 circle 0.25 s after loading: 2.20 times its size
+R6 circle 0.39 s after loading: 1.64 times its size
+R6 circle 0.53 s after loading: 1.30 times its size
+R6 circle 0.69 s after loading: 1.09 times its size
+R6 circle 0.87 s after loading: 1.00 times its size
+R6 circle 0.97 s after loading: 1.00 times its size
+R6 circle 1.07 s after loading: 1.00 times its size
+R6 circle 1.16 s after loading: 1.00 times its size
+R6 before FIRE, 2.19 s after loading: red mech 320 studs away, circle yes, arrow yes, ground arrows 5, white diamond no, SPOT touch button no, percent no
+R6 circle middle 320,182 radius 31 px; red mech x 304 to 335, y 158 to 206; circle y 150 to 213; arrow x 308 to 331, y 106 to 134
+R6 the 3D view is moved by -0, 20 px on the screen
+R6    ground arrow 1: middle -73.1, 1.5, 2867.6, 73 left and 54 ahead of the own mech, 1.5 and 1.5 over the ground, points 22 deg off the red mech, see-through 0.00
+R6    ground arrow 2: middle -76.8, 1.5, 2819.9, 77 left and 102 ahead of the own mech, 1.5 and 1.5 over the ground, points 22 deg off the red mech, see-through 0.00
+R6    ground arrow 3: middle -77.0, 1.5, 2763.1, 77 left and 159 ahead of the own mech, 1.5 and 1.5 over the ground, points 23 deg off the red mech, see-through 0.00
+R6    ground arrow 4: middle -70.7, 1.5, 2699.1, 71 left and 223 ahead of the own mech, 1.5 and 1.5 over the ground, points 27 deg off the red mech, see-through 0.00
+R6    ground arrow 5: middle -54.0, 1.5, 2629.6, 54 left and 292 ahead of the own mech, 1.5 and 1.5 over the ground, points 45 deg off the red mech, see-through 0.36
+R6 FIRE 2.22 s after the loading screen, Touch
+R6 hit 1 at 0.08 s
+R6 hit 2 at 1.66 s
+R6 hit 3 at 3.16 s
+R6 EXPLODED 4.61 s after FIRE, hits seen 3, arrow went 99.0 to 109.0 studs over the red mech, frames without a mark 0
+R6 after the explosion, 7.55 s after loading: red mech -1 studs away, circle no, arrow no, ground arrows 0, white diamond no, SPOT touch button yes, percent 81%
+R6 ==== GROUP C 640x360 sideways start 2, with SKIP
+R6 loaded at 2.85 s
+R6 mark made at 3.11 s, loading screen gone
+R6 circle 0.26 s after loading: 2.20 times its size
+R6 circle 0.42 s after loading: 1.61 times its size
+R6 circle 0.60 s after loading: 1.29 times its size
+R6 circle 0.72 s after loading: 1.08 times its size
+R6 circle 0.84 s after loading: 1.00 times its size
+R6 circle 0.95 s after loading: 1.00 times its size
+R6 circle 1.09 s after loading: 1.00 times its size
+R6 circle 1.18 s after loading: 1.00 times its size
+R6 turned 120 degrees right, 3.32 s after loading: red mech 320 studs away, circle yes, arrow yes, ground arrows 5, white diamond at 40, 246, SPOT touch button no, percent no
+R6 circle middle -1987,934 radius 515 px; red mech x -38160 to 211993, y -72034 to 13786; circle y 419 to 1449; arrow x -3718 to -3131, y -472 to 256
+R6 the 3D view is moved by -0, 20 px on the screen
+R6    ground arrow 1: middle -72.5, 1.5, 2872.4, 73 left and 50 ahead of the own mech, 1.5 and 1.5 over the ground, points 22 deg off the red mech, see-through 0.00
+R6    ground arrow 2: middle -76.5, 1.5, 2825.8, 77 left and 96 ahead of the own mech, 1.5 and 1.5 over the ground, points 22 deg off the red mech, see-through 0.00
+R6    ground arrow 3: middle -77.3, 1.5, 2770.0, 77 left and 152 ahead of the own mech, 1.5 and 1.5 over the ground, points 23 deg off the red mech, see-through 0.00
+R6    ground arrow 4: middle -71.8, 1.5, 2706.7, 72 left and 215 ahead of the own mech, 1.5 and 1.5 over the ground, points 26 deg off the red mech, see-through 0.00
+R6    ground arrow 5: middle -56.6, 1.5, 2637.8, 57 left and 284 ahead of the own mech, 1.5 and 1.5 over the ground, points 41 deg off the red mech, see-through 0.17
+R6 turned back, 5.64 s after loading: red mech 320 studs away, circle yes, arrow yes, ground arrows 5, white diamond no, SPOT touch button no, percent no
+R6 circle middle 319,182 radius 31 px; red mech x 304 to 335, y 157 to 206; circle y 150 to 213; arrow x 308 to 331, y 108 to 136
+R6 the 3D view is moved by -0, 20 px on the screen
+R6    ground arrow 1: middle -72.2, 1.5, 2875.1, 72 left and 47 ahead of the own mech, 1.5 and 1.5 over the ground, points 22 deg off the red mech, see-through 0.13
+R6    ground arrow 2: middle -76.3, 1.5, 2829.1, 76 left and 93 ahead of the own mech, 1.5 and 1.5 over the ground, points 22 deg off the red mech, see-through 0.00
+R6    ground arrow 3: middle -77.4, 1.5, 2773.9, 77 left and 148 ahead of the own mech, 1.5 and 1.5 over the ground, points 23 deg off the red mech, see-through 0.00
+R6    ground arrow 4: middle -72.4, 1.5, 2711.0, 72 left and 211 ahead of the own mech, 1.5 and 1.5 over the ground, points 26 deg off the red mech, see-through 0.00
+R6    ground arrow 5: middle -58.0, 1.5, 2642.4, 58 left and 280 ahead of the own mech, 1.5 and 1.5 over the ground, points 39 deg off the red mech, see-through 0.06
+R6 on the way, 6.63 s after loading: red mech 262 studs away, circle yes, arrow yes, ground arrows 5, white diamond no, SPOT touch button no, percent no
+R6 circle middle 319,188 radius 35 px; red mech x 302 to 337, y 161 to 215; circle y 152 to 223; arrow x 307 to 332, y 106 to 138
+R6 the 3D view is moved by -0, 20 px on the screen
+R6    ground arrow 1: middle -71.3, 1.5, 2882.1, 71 left and -18 ahead of the own mech, 1.5 and 1.5 over the ground, points 22 deg off the red mech, see-through 0.48
+R6    ground arrow 2: middle -75.8, 1.5, 2837.9, 76 left and 26 ahead of the own mech, 1.5 and 1.5 over the ground, points 22 deg off the red mech, see-through 0.00
+R6    ground arrow 3: middle -77.5, 1.5, 2784.2, 78 left and 80 ahead of the own mech, 1.5 and 1.5 over the ground, points 23 deg off the red mech, see-through 0.00
+R6    ground arrow 4: middle -73.9, 1.5, 2722.5, 74 left and 142 ahead of the own mech, 1.5 and 1.5 over the ground, points 25 deg off the red mech, see-through 0.00
+R6    ground arrow 5: middle -61.4, 1.5, 2654.7, 61 left and 209 ahead of the own mech, 1.5 and 1.5 over the ground, points 35 deg off the red mech, see-through 0.00
+R6 ground arrows went away at 174.96755981445312 studs
+R6 close, 8.99 s after loading: red mech 116 studs away, circle yes, arrow yes, ground arrows 0, white diamond no, SPOT touch button no, percent no
+R6 circle middle 319,214 radius 52 px; red mech x 293 to 346, y 171 to 254; circle y 162 to 266; arrow x 300 to 338, y 90 to 137
+R6 the 3D view is moved by -0, 20 px on the screen
+R6    near the mark: MatchHud.Frame.MatchPlate '' x 233 to 407, y 64 to 88: 74 px from the circle, 3 px from the arrow
+R6    near the mark: MatchHud.Frame.MatchPlate.TextLabel 'HOLD THE FIRE BUTTON' x 247 to 378, y 67 to 85: 77 px from the circle, 6 px from the arrow
+R6 after SKIP, 11.15 s after loading: red mech -1 studs away, circle no, arrow no, ground arrows 0, white diamond no, SPOT touch button yes, percent 100%
+R6 ==== GROUP D iPhone 16 Pro sideways start 1
+R6 loaded at 2.91 s
+R6 mark made at 3.20 s, loading screen gone
+R6 circle 0.29 s after loading: 2.20 times its size
+R6 circle 0.38 s after loading: 1.83 times its size
+R6 circle 0.55 s after loading: 1.47 times its size
+R6 circle 0.70 s after loading: 1.14 times its size
+R6 circle 0.83 s after loading: 1.02 times its size
+R6 circle 0.96 s after loading: 1.00 times its size
+R6 circle 1.10 s after loading: 1.00 times its size
+R6 before FIRE, 2.19 s after loading: red mech 320 studs away, circle yes, arrow yes, ground arrows 5, white diamond no, SPOT touch button no, percent no
+R6 circle middle 374,205 radius 37 px; red mech x 357 to 392, y 178 to 232; circle y 169 to 242; arrow x 361 to 388, y 124 to 158
+R6 the 3D view is moved by 62, -0 px on the screen
+R6    ground arrow 1: middle -72.9, 1.5, 2869.0, 73 left and 53 ahead of the own mech, 1.5 and 1.5 over the ground, points 22 deg off the red mech, see-through 0.00
+R6    ground arrow 2: middle -76.8, 1.5, 2821.6, 77 left and 100 ahead of the own mech, 1.5 and 1.5 over the ground, points 22 deg off the red mech, see-through 0.00
+R6    ground arrow 3: middle -77.1, 1.5, 2765.2, 77 left and 157 ahead of the own mech, 1.5 and 1.5 over the ground, points 23 deg off the red mech, see-through 0.00
+R6    ground arrow 4: middle -71.0, 1.5, 2701.3, 71 left and 221 ahead of the own mech, 1.5 and 1.5 over the ground, points 27 deg off the red mech, see-through 0.00
+R6    ground arrow 5: middle -54.8, 1.5, 2632.0, 55 left and 290 ahead of the own mech, 1.5 and 1.5 over the ground, points 44 deg off the red mech, see-through 0.30
+R6 FIRE 2.22 s after the loading screen, Touch
+R6 hit 1 at 0.08 s
+R6 hit 2 at 1.58 s
+R6 hit 3 at 3.17 s
+R6 EXPLODED 3.27 s after FIRE, hits seen 3, arrow went 99.0 to 109.0 studs over the red mech, frames without a mark 0
+R6 after the explosion, 6.20 s after loading: red mech -1 studs away, circle no, arrow no, ground arrows 0, white diamond no, SPOT touch button yes, percent 86%

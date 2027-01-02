@@ -80,7 +80,7 @@ end
 local function makeGround(): Ground
 	local back, tip = spot("TargetWay"), spot("TargetWay")
 	local beam = Instance.new("Beam")
-	beam.Attachment0, beam.Attachment1 = back, tip
+	beam.Attachment0, beam.Attachment1 = tip, back
 	beam.FaceCamera = false
 	beam.Segments = 1
 	beam.CurveSize0, beam.CurveSize1 = 0, 0
