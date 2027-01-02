@@ -63,13 +63,13 @@ function MatchRewardPopup.start()
 	plate.Position = UDim2.fromOffset(SIDE, PLATE_AT)
 	plate.Size = UDim2.new(1, -2 * SIDE, 0, PLATE_HIGH)
 	plate.BorderSizePixel = 0
-	-- The sparks go between the plate and the picture.
-	plate.ZIndex = 0
 	plate.Parent = card
 	local edge = Instance.new("Frame")
 	edge.Size = UDim2.new(1, 0, 0, EDGE)
 	edge.BorderSizePixel = 0
 	edge.Parent = plate
+	-- The sparks go between the plate and the picture.
+	local bed = UiSparks.bed(card)
 	-- The Scrap, or the model of the crate.
 	local picture = Instance.new("ImageLabel")
 	picture.BackgroundTransparency = 1
@@ -160,7 +160,7 @@ function MatchRewardPopup.start()
 		task.delay(SPARKS_AT, function()
 			if isOpen then
 				local spot = { x = WIDE / 2, y = PLATE_AT + 12 + ICON / 2, width = ICON, height = ICON }
-				UiSparks.burst(card, spot, UiSparks.USUAL)
+				UiSparks.burst(bed, spot, UiSparks.USUAL)
 			end
 		end)
 	end

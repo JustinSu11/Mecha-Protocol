@@ -45,7 +45,7 @@ function LevelCard.isShown(): boolean
 	return isUp
 end
 
--- Returns the frame with the picture.
+-- Returns what the sparks behind the picture come from.
 local function line(parent: Instance, row: LevelShow.Row, order: number): Frame
 	local frame = Instance.new("Frame")
 	frame.BackgroundTransparency = 1
@@ -56,6 +56,7 @@ local function line(parent: Instance, row: LevelShow.Row, order: number): Frame
 	art.BackgroundTransparency = 1
 	art.Size = UDim2.fromOffset(ART_WIDE, ART_TALL)
 	art.Parent = frame
+	local bed = UiSparks.bed(art)
 	if row.kind == "border" then
 		local badge = LevelBadge.create(art, ART_TALL)
 		badge.frame.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -91,7 +92,7 @@ local function line(parent: Instance, row: LevelShow.Row, order: number): Frame
 		label.LayoutOrder = at
 		Ui.fitText(label)
 	end
-	return art
+	return bed
 end
 
 function LevelCard.start()
@@ -145,7 +146,7 @@ function LevelCard.start()
 	local up: number? = nil
 	local crate = ""
 	-- What the sparks fly from: a new border if there is one, or the first crate.
-	local star: { art: Frame, isBorder: boolean }? = nil
+	local star: { bed: Frame, isBorder: boolean }? = nil
 	local function drop()
 		from, up, isUp = nil, nil, false
 		panel.Visible = false
@@ -176,10 +177,10 @@ function LevelCard.start()
 		end
 		star = nil
 		for order, row in card.rows do
-			local art = line(rows, row, order)
+			local bed = line(rows, row, order)
 			local isBorder = row.kind == "border"
 			if isBorder or (row.kind == "crate" and not star) then
-				star = { art = art, isBorder = isBorder }
+				star = { bed = bed, isBorder = isBorder }
 			end
 		end
 	end
@@ -263,7 +264,7 @@ function LevelCard.start()
 				place()
 				if isFirst and star then
 					local spot = { x = ART_WIDE / 2, y = ART_TALL / 2, width = ART_TALL, height = ART_TALL }
-					UiSparks.burst(star.art, spot, if star.isBorder then UiSparks.SPECIAL else UiSparks.USUAL)
+					UiSparks.burst(star.bed, spot, if star.isBorder then UiSparks.SPECIAL else UiSparks.USUAL)
 				end
 			end
 		end

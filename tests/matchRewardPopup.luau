@@ -88,6 +88,9 @@ local modules: { [string]: any } = {
 		end,
 	},
 	UiSparks = {
+		bed = function(parent)
+			return parent
+		end,
 		burst = function(_, spot)
 			table.insert(sparks, spot)
 		end,

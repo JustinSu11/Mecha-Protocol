@@ -107,6 +107,9 @@ local modules: { [string]: any } = {
 	PartPreview = { part = nothing, crate = nothing },
 	TvScale = { limit = nothing },
 	UiSparks = {
+		bed = function(parent)
+			return parent
+		end,
 		burst = function()
 			table.insert(sparks, "burst")
 		end,
