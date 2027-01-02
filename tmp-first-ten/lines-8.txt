@@ -1,0 +1,37 @@
+Round 8. Lines my test script printed, then the red errors and the failed picture downloads from the Studio log.
+'numbers' = the numbers painted on the yard. Uploaded: MarkGround = 125279733993784, MarkGroundCore = 71640372034297.
+Pictures a1-* are the first PC start, a2-* the second. Picture files are numbered in the order they were taken.
+
+R8 ==== GROUP A PC
+R8 loaded, clock 1798854310348, window 1636, 1080, screens on: JoinGlass Freecam TopStrip MatchHud Alerts GuideMarker HangarPrompts Builder Crosshair WeaponBar AbilityDials TipPrompt FightFeedback DamageEdges MechTags FoldedMenu Crates WreckPlate Achievements Borders Daily MatchReward LevelCard Inventory Titles Shop Black Market Extras Season Featured Travel Tablet Stats Outfit SquadAlert PilotWheel Invite Feedback SquadRide EmoteWheel ChangeEmotes Clan AdminAnnouncement Admin Settings LeaveMech
+R8 before the pictures, 0.57 s after loading: circle yes, arrow above yes, ground arrows 5, 5 of them with a core on the same spot (-73, 1.5, 2888) 0.59 (-76, 1.5, 2845) 0.00 (-76, 1.5, 2792) 0.00 (-68, 1.5, 2731) 0.00 (-49, 1.5, 2664) 0.00 | 64 numbers: 64 hidden (modifier 1), 0 normal (modifier 0)
+R8 walked 259 studs in 2 s; ground arrows before 5, after 0; largest shift of an arrow 0.0 studs: (-74, 2873) to gone, (-77, 2826) to gone, (-74, 2769) to gone, (-62, 2705) to gone, (-38, 2636) to gone
+R8 after walking, 7.06 s after loading: circle yes, arrow above yes, ground arrows 0, 0 of them with a core on the same spot  | 64 numbers: 64 hidden (modifier 1), 0 normal (modifier 0)
+R8 after the explosion, 28.98 s after loading: circle yes, arrow above yes, ground arrows 0, 0 of them with a core on the same spot  | 64 numbers: 64 hidden (modifier 1), 0 normal (modifier 0)
+R8 (the line 'after the explosion' above is wrong: the shots from close by went over the red mech and it did not explode)
+R8 ==== GROUP A PC, again, with a shorter walk
+R8 loaded, clock 1798854382165, window 1636, 1080, screens on: JoinGlass Freecam TopStrip MatchHud Alerts GuideMarker HangarPrompts Builder Crosshair WeaponBar TipPrompt FightFeedback DamageEdges MechTags FoldedMenu Crates WreckPlate Achievements Borders Daily MatchReward LevelCard Inventory Titles Shop Black Market Extras Season Featured Travel Tablet Stats Outfit SquadAlert PilotWheel Invite Feedback SquadRide EmoteWheel ChangeEmotes Clan ClanAlert AdminAnnouncement Admin Settings LeaveMech
+R8 before the pictures, 0.69 s after loading: circle yes, arrow above yes, ground arrows 5, 5 of them with a core on the same spot (-76, 1.5, 2851) 0.00 (-76, 1.5, 2799) 0.00 (-69, 1.5, 2738) 0.00 (-52, 1.5, 2672) 0.00 (-21, 1.5, 2603) 0.96 | 64 numbers: 64 hidden (modifier 1), 0 normal (modifier 0)
+R8 held W 0.62 s, walked 127 studs, red mech 320 then 193 studs away; ground arrows before 5, after 5; largest shift of an arrow 0.1 studs: (-74, 2873) to (-74, 2873), (-77, 2826) to (-77, 2826), (-74, 2769) to (-74, 2769), (-62, 2705) to (-62, 2705), (-38, 2636) to (-38, 2637)
+R8 after walking, 6.04 s after loading: circle yes, arrow above yes, ground arrows 5, 5 of them with a core on the same spot (-74, 1.5, 2872) 0.00 (-77, 1.5, 2825) 0.00 (-74, 1.5, 2768) 0.00 (-62, 1.5, 2704) 0.00 (-37, 1.5, 2636) 0.00 | 64 numbers: 64 hidden (modifier 1), 0 normal (modifier 0)
+R8 EXPLODED 12.60 s after loading
+R8 after the explosion, 13.13 s after loading: circle no, arrow above no, ground arrows 0, 0 of them with a core on the same spot  | 64 numbers: 0 hidden (modifier 1), 64 normal (modifier 0)
+R8 ==== GROUP B 360x640 upright
+R8 loaded, clock 1798854452763, window 359, 620, screens on: Freecam TouchGui TopStrip MatchHud Alerts GuideMarker HangarPrompts Builder Crosshair WeaponBar TipPrompt FightFeedback DamageEdges MechTags FoldedMenu Crates WreckPlate Achievements Borders Daily MatchReward LevelCard Inventory Titles Shop Black Market Extras Season Featured Travel Tablet Stats Outfit SquadAlert PilotWheel Invite Feedback SquadRide EmoteWheel ChangeEmotes Clan ClanAlert AdminAnnouncement Admin Settings PilotButtons LeaveMech
+R8 before the pictures, 0.41 s after loading: circle yes, arrow above yes, ground arrows 5, 5 of them with a core on the same spot (-75, 1.5, 2867) 0.00 (-77, 1.5, 2819) 0.00 (-73, 1.5, 2761) 0.00 (-59, 1.5, 2696) 0.00 (-34, 1.5, 2628) 0.06 | 64 numbers: 64 hidden (modifier 1), 0 normal (modifier 0)
+R8 ==== GROUP C 640x360 sideways, with SKIP
+R8 loaded, clock 1798854477037, window 640, 339, screens on: JoinGlass Freecam TouchGui TopStrip MatchHud Alerts GuideMarker HangarPrompts Builder Crosshair WeaponBar TipPrompt FightFeedback DamageEdges MechTags FoldedMenu Crates WreckPlate Achievements Borders Daily MatchReward LevelCard Inventory Titles Shop Black Market Extras Season Featured Travel Tablet Stats Outfit SquadAlert PilotWheel Invite Feedback SquadRide EmoteWheel ChangeEmotes Clan ClanAlert AdminAnnouncement Admin Settings PilotButtons LeaveMech
+R8 before the pictures, 0.49 s after loading: circle yes, arrow above yes, ground arrows 5, 5 of them with a core on the same spot (-76, 1.5, 2854) 0.00 (-76, 1.5, 2803) 0.00 (-70, 1.5, 2743) 0.00 (-53, 1.5, 2676) 0.00 (-23, 1.5, 2608) 0.78 | 64 numbers: 64 hidden (modifier 1), 0 normal (modifier 0)
+R8 after SKIP, 5.06 s after loading: circle no, arrow above no, ground arrows 0, 0 of them with a core on the same spot  | 64 numbers: 0 hidden (modifier 1), 64 normal (modifier 0)
+R8 ==== GROUP D iPhone 16 Pro sideways
+R8 loaded, clock 1798854506150, window 749, 401, screens on: JoinGlass Freecam TouchGui TopStrip MatchHud Alerts GuideMarker HangarPrompts Builder Crosshair WeaponBar TipPrompt FightFeedback DamageEdges MechTags FoldedMenu Crates WreckPlate Achievements Borders Daily MatchReward LevelCard Inventory Titles Shop Black Market Extras Season Featured Travel Tablet Stats Outfit SquadAlert PilotWheel Invite Feedback SquadRide EmoteWheel ChangeEmotes Clan ClanAlert AdminAnnouncement Admin Settings PilotButtons LeaveMech
+R8 before the pictures, 0.39 s after loading: circle yes, arrow above yes, ground arrows 5, 5 of them with a core on the same spot (-73, 1.5, 2888) 0.54 (-76, 1.5, 2845) 0.00 (-76, 1.5, 2791) 0.00 (-68, 1.5, 2730) 0.00 (-48, 1.5, 2663) 0.00 | 64 numbers: 64 hidden (modifier 1), 0 normal (modifier 0)
+
+RED ERRORS: 0
+
+FAILED PICTURE DOWNLOADS (first PC start only)
+2027-01-02T01:45:10.291Z [FLog::CreatorWarning] Warning: ContentId: rbxassetid://125279733993784 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+2027-01-02T01:45:10.291Z [FLog::CreatorWarning] Warning: ContentId: rbxassetid://123373084103078 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+2027-01-02T01:45:10.291Z [FLog::CreatorWarning] Warning: ContentId: rbxassetid://117904657355851 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+2027-01-02T01:45:10.291Z [FLog::CreatorWarning] Warning: ContentId: rbxassetid://71640372034297 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
+2027-01-02T01:45:10.291Z [FLog::CreatorWarning] Warning: ContentId: rbxassetid://117120558087564 failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true.
