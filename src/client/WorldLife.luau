@@ -199,9 +199,9 @@ local function newWeld(arm: BasePart): Weld
 	arc.Parent = head
 	-- A round ball of light. A star reads as a glint on polished metal.
 	local core = emitter(spot, "Core", FxImages.Glow)
-	core.LightEmission, core.LightInfluence, core.Brightness = 1, 0, 10
+	core.LightEmission, core.LightInfluence, core.Brightness = 1, 0, 7
 	core.Color = ColorSequence.new(Color3.fromRGB(215, 232, 255))
-	core.Size = NumberSequence.new({ point(0, 15), point(1, 9) })
+	core.Size = NumberSequence.new({ point(0, 11), point(1, 7) })
 	core.Transparency = NumberSequence.new({ point(0, 0), point(1, 0.6) })
 	core.Lifetime, core.Rate, core.Speed = NumberRange.new(0.05, 0.1), 24, NumberRange.new(0)
 	core.LockedToPart = true
