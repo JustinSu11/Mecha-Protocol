@@ -1,5 +1,6 @@
 --!strict
--- Picks where the lifts come up: random places, with every squad about equally far from the one nearest to it.
+-- Picks where the lifts come up: random places, with every squad about equally far from the one nearest to it. Two teams
+-- each get a side of the arena.
 local SpawnPlan = {}
 
 export type Spot = { x: number, z: number }
@@ -97,6 +98,55 @@ function SpawnPlan.spread(spots: { Spot }, count: number): { number }
 		end
 	end
 	return best
+end
+
+-- The share of the places that each team picks from. What is left lies between the two teams.
+local SIDE = 0.4
+
+-- Returns one spot for each squad, as places in the list. `teams` has the team of each squad. The first two teams get
+-- opposite sides of the arena, in another direction each match. As in Robocraft, where each team starts at its own end.
+function SpawnPlan.sides(spots: { Spot }, teams: { number }): { number }
+	local members: { [number]: { number } } = {}
+	local order: { number } = {}
+	for squad, team in teams do
+		if not members[team] then
+			members[team] = {}
+			table.insert(order, team)
+		end
+		table.insert(members[team], squad)
+	end
+	assert(#order <= 2 and #teams <= #spots, "Expected two teams and one place per squad")
+	local angle = math.random() * 2 * math.pi
+	local x, z = math.cos(angle), math.sin(angle)
+	local along: { number } = {}
+	for index in spots do
+		along[index] = index
+	end
+	table.sort(along, function(a: number, b: number)
+		return spots[a].x * x + spots[a].z * z < spots[b].x * x + spots[b].z * z
+	end)
+	local places: { number } = {}
+	for side, team in order do
+		local squads = members[team]
+		local others = #teams - #squads
+		local size = math.clamp(math.floor(#spots * SIDE), #squads, #spots - others)
+		local pool: { number } = {}
+		local middle = { x = 0, z = 0 }
+		for step = 1, size do
+			local index = along[if side == 1 then step else #along + 1 - step]
+			pool[step] = index
+			middle.x += spots[index].x / size
+			middle.z += spots[index].z / size
+		end
+		local own: { Spot } = {}
+		for step, index in pool do
+			own[step] = { x = spots[index].x - middle.x, z = spots[index].z - middle.z }
+		end
+		for step, pick in SpawnPlan.spread(own, #squads) do
+			places[squads[step]] = pool[pick]
+		end
+	end
+	return places
 end
 
 return SpawnPlan

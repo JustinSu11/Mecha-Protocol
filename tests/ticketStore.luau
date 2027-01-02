@@ -239,7 +239,7 @@ local function leads(store: any, name: string): number
 			store.join(place.ticket, place.match)
 		end
 	end
-	local made = MatchMaker.make(tickets, now, 1)
+	local made = MatchMaker.make(tickets, now)
 	for _, match in made do
 		store.start(match, PLACE)
 	end
@@ -270,10 +270,18 @@ assert(b.plan(annas) == nil, "A finished match still has a plan")
 
 -- Each level and bracket has its own queue and its own leader.
 reset()
-a, b = server("Solo"), server("Duo")
+a, b = server("Solo"), server("Teams")
 a.refresh(ticket("solo", { 1 }))
-assert(#b.open() == 0, "A Solo squad showed up in Duo")
+assert(#b.open() == 0, "A Solo squad showed up in Teams")
 assert(a.takeLead("a") and b.takeLead("b"), "One queue's leader kept another queue from having one")
+
+-- One hangar server serves both modes, each with its own queue, and a match is of the mode its players picked.
+a.refresh({ id = "pair", users = { 2, 3 }, since = now, level = "Teams", avoid = {} })
+assert(#a.open() == 1 and #a.open("Teams") == 1 and #b.open() == 1, "The modes share a queue")
+assert(a.start({ tickets = a.open("Teams") }, PLACE))
+assert(a.plan(`match-{guids}`).level == "Teams", "A Teams match got the rules of Solo")
+assert(#a.openMatches("Teams") == 1 and #a.openMatches() == 0)
+assert(a.openMatches("Teams")[1].room == 30)
 
 -- A plan lasts 10 minutes.
 reset()
@@ -557,7 +565,7 @@ assert(roomIn(a, first) == 0, "An expired match opened again")
 reset()
 a = server()
 started(a, 20)
-assert(#server("Duo").openMatches() == 0, "A Solo match is open to Duo squads")
+assert(#server("Teams").openMatches() == 0, "A Solo match is open to Teams squads")
 assert(#server("Solo", "Veteran").openMatches() == 0, "A Rookie match is open to another bracket")
 
 -- Once the fight starts, the match stays open for exactly as long as its server says.
@@ -605,7 +613,7 @@ end
 
 -- A full match isn't open, whether it started full or filled up, and two leaders can't take more places than it has.
 reset()
-a = server("Trio")
+a = server("Teams")
 local function trio(at: number): MatchMaker.Ticket
 	local squad = ticket(`trio{at}`, { at * 3, at * 3 + 1, at * 3 + 2 })
 	a.refresh(squad)
@@ -615,6 +623,8 @@ local squads = {}
 for at = 1, 10 do
 	squads[at] = trio(at)
 end
+squads[11] = ticket("pair", { 101, 102 })
+a.refresh(squads[11])
 a.start({ tickets = squads }, PLACE)
 assert(#a.openMatches() == 0, "A full match is open")
 a.keepOpen(`match-{guids}`, 45)
@@ -624,8 +634,8 @@ a.start(
 	PLACE
 )
 first = `match-{guids}`
-assert(roomIn(a, first) == 1, "A Trio match of 9 squads has room for one more")
-b = server("Trio")
+assert(roomIn(a, first) == 5, "A match of 9 squads of three has room for 5 mechs")
+b = server("Teams")
 local rivals = { trio(20), trio(21) }
 local second = false
 between = function()
@@ -634,6 +644,10 @@ end
 local firstIn = a.join(rivals[1], first)
 assert(second and not firstIn, "Two leaders took more places than there were")
 assert(a.refresh(rivals[1]) == nil, "A squad without a place was given the match")
+assert(roomIn(a, first) == 2)
+local last = ticket("last", { 201, 202 })
+a.refresh(last)
+assert(a.join(last, first), "Two didn't get the last two places")
 a.keepOpen(first, 45)
 assert(roomIn(a, first) == 0, "A match that filled up opened again")
 
@@ -783,7 +797,7 @@ end
 
 -- A player's server boosts wait 10 minutes for the server they move to, and reading them doesn't use them up.
 reset()
-a, b = server(), server("Duo")
+a, b = server(), server("Teams")
 a.leaveNote(5, { Scrap = now + 900, XP = now - 1 })
 local note = b.takeNote(5)
 assert(note and note.Scrap == now + 900, "The boost didn't reach the next server")

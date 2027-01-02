@@ -33,7 +33,7 @@ function KillFeed.send(mech: Model, attacker: Model?)
 		if own and own:GetAttribute("InMatch") == true then
 			squad = own:GetAttribute("Squad")
 		elseif typeof(watching) == "string" and watching ~= "" then
-			squad = Squads.of(player)
+			squad = Squads.side(player)
 		else
 			continue
 		end

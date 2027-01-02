@@ -7,6 +7,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local BuildRules = require(ReplicatedStorage.Shared.BuildRules)
+local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
 local MechLayout = require(ReplicatedStorage.Shared.MechLayout)
 local Docks = require(script.Parent.Docks)
 local MatchMaker = require(script.Parent.MatchMaker)
@@ -15,7 +16,7 @@ local Squads = require(script.Parent.Squads)
 
 local Queue = {}
 
-type Waiting = { place: "Here" | "Everywhere", since: number }
+type Waiting = { place: "Here" | "Everywhere", since: number, mode: string }
 
 -- `since` is os.time() of the press on FIGHT.
 local queued: { [Player]: Waiting } = {}
@@ -29,6 +30,10 @@ local isForOneMatch = false
 -- standing in one.
 local limit: number? = nil
 
+-- The mode of this server's own matches, and what each player picked beside FIGHT.
+local level = "Solo"
+local picked: { [Player]: string } = {}
+
 -- Attributes replicate, so the player's screen needs no remote. `QueueProblem` is why they didn't go up with a match, and
 -- `SearchEnds` when the queue of all servers has a match for them at the latest.
 local function mark(player: Player, waiting: Waiting?, problem: string?)
@@ -39,11 +44,41 @@ local function mark(player: Player, waiting: Waiting?, problem: string?)
 	player:SetAttribute("SearchEnds", if waiting and isSearching then waiting.since + MatchMaker.PATIENCE else nil)
 end
 
-function Queue.open(highest: number)
-	limit = highest
+-- `mode` is the one of this server's own matches.
+function Queue.open(highest: number, mode: string)
+	limit, level = highest, mode
 	Players.PlayerRemoving:Connect(function(player)
-		queued[player], aboard[player] = nil, nil
+		queued[player], aboard[player], picked[player] = nil, nil, nil
 	end)
+end
+
+-- The mode that a player waits for, or that FIGHT would queue them for. What they picked comes along between servers.
+-- Without a pick it is Teams for a squad, which would fight itself in Solo. That default is Claude's choice.
+function Queue.mode(player: Player): string
+	local waiting = queued[player]
+	if waiting then
+		return waiting.mode
+	end
+	local pick = picked[player]
+	if pick then
+		return pick
+	end
+	local data: unknown = player:GetJoinData().TeleportData
+	local brought: unknown = if type(data) == "table" then (data :: { [string]: unknown }).mode else nil
+	if type(brought) == "string" and GameConfig.Levels[brought] then
+		return brought
+	end
+	return if level == "Solo" and #Squads.company(player) > 0 then "Teams" else level
+end
+
+-- The player picks a mode. Returns whether it worked, and why not.
+function Queue.pick(player: Player, mode: string): (boolean, string?)
+	if queued[player] then
+		return false, "Leave the queue to change the mode"
+	end
+	picked[player] = mode
+	player:SetAttribute("Mode", mode)
+	return true, nil
 end
 
 -- From now on FIGHT looks for a match among the players of all servers. `isMatchServer` is whether this server is there
@@ -52,9 +87,12 @@ function Queue.share(isMatchServer: boolean)
 	pressed, isForOneMatch = "Everywhere", isMatchServer
 end
 
--- Everyone who goes into the next match with this player: their squad. On a match's own server strangers are in one squad
--- only for its match, so there it is who fights with the player by choice.
+-- Everyone who goes into the next match with this player: their squad, and nobody in Solo. On a match's own server
+-- strangers are in one squad only for its match, so there it is who fights with the player by choice.
 function Queue.party(player: Player): { Player }
+	if GameConfig.Levels[Queue.mode(player)].squadSize == 1 then
+		return {}
+	end
 	if isForOneMatch then
 		return Squads.company(player)
 	end
@@ -117,7 +155,7 @@ function Queue.join(player: Player): (boolean, string?)
 	end
 	if pressed == "Everywhere" then
 		-- They go to the next match's server together.
-		for _, mate in Squads.company(player) do
+		for _, mate in Queue.party(player) do
 			local mech = Docks.piloted(mate)
 			if mech and mech:GetAttribute("InMatch") == true then
 				return false, `{mate.DisplayName} is still fighting, and you go together`
@@ -129,11 +167,16 @@ function Queue.join(player: Player): (boolean, string?)
 			end
 		end
 	end
-	local waiting = queued[player] or { place = pressed, since = os.time() }
+	local waiting = queued[player] or { place = pressed, since = os.time(), mode = Queue.mode(player) }
 	local coming = { player }
 	for _, other in Queue.party(player) do
+		local theirs = queued[other]
+		if theirs and theirs.mode ~= waiting.mode then
+			-- They went for a Solo match.
+			continue
+		end
 		-- A squad waits in one place, so whoever comes later goes where the others are.
-		waiting = queued[other] or waiting
+		waiting = theirs or waiting
 		if not Queue.refusal(other) then
 			table.insert(coming, other)
 		end
@@ -147,7 +190,9 @@ end
 -- Puts only this player in one of the two queues, with the time they have waited already. `problem` tells them why they are
 -- in another one than before.
 function Queue.put(player: Player, place: "Here" | "Everywhere", since: number, problem: string?)
-	mark(player, { place = place, since = since }, problem)
+	-- On a match's own server, everyone is there for its mode.
+	local mode = if isForOneMatch then level else Queue.mode(player)
+	mark(player, { place = place, since = since, mode = mode }, problem)
 end
 
 -- The squadmates whom a press of FIGHT queues too, by name. Asked all the time, so it doesn't look at their mechs.
@@ -179,12 +224,12 @@ function Queue.since(player: Player): number
 	return if waiting then waiting.since else os.time()
 end
 
--- Those who wait for a match on this server.
-function Queue.players(place: ("Here" | "Everywhere")?): { Player }
+-- Those who wait for a match on this server, of every mode without `mode`.
+function Queue.players(place: ("Here" | "Everywhere")?, mode: string?): { Player }
 	local list: { Player } = {}
 	for _, player in Players:GetPlayers() do
 		local waiting = queued[player]
-		if waiting and waiting.place == (place or "Here") then
+		if waiting and waiting.place == (place or "Here") and (not mode or waiting.mode == mode) then
 			table.insert(list, player)
 		end
 	end

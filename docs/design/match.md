@@ -2,40 +2,55 @@
 
 ## Match modes
 
-Every match is one open arena where each squad fights every other squad. Squads have one, two, or three players, and each squad size has its own level with its own hangar ring and arena.
+Every match is one open arena. There are two modes:
 
-| Level | Squad size | Most squads per match | Fewest squads to start | Players per server | Airlocks | Practice arenas |
-| --- | --- | --- | --- | --- | --- | --- |
-| Solo  | 1          | 32                    | 4                      | 32                 | 32       | 8 |
-| Duo   | 2          | 16                    | 2                      | 32                 | 16       | 4 |
-| Trio  | 3          | 11                    | 2                      | 33                 | 11       | 3 |
+- **Solo:** everyone fights everyone.
+- **Teams:** everyone is on one of two big teams. Justin put it in place of Duo and Trio on 2027-01-02, so friends fight side by side, and kept Solo.
 
-The target is about 32 players per server. Trio has 33 so that every squad can be full. A match doesn't need a full server, but it needs the minimum number of squads, bots included. The minimums are low for launch, so a quiet server still gets matches. Justin agreed on 2026-12-19 to start Solo at 4 instead of 8. Halving Duo and Trio to 2 as well is Claude's choice. Raise them when servers fill up. They are settings in `GameConfig`, so changing them doesn't touch match code. [Bots](first-session.md#bots) count toward the minimum, so a player who is alone gets a match too.
+| Level | Squad size | Most sides per match | Fewest mechs to start | Players per server |
+| --- | --- | --- | --- | --- |
+| Solo  | 1          | 32                   | 4                     | 32                 |
+| Teams | 3          | 2                    | 4                     | 32                 |
+
+The target is about 32 players per server. A match doesn't need a full server, but it needs the minimum number of mechs, bots included. The minimum is low for launch, so a quiet server still gets matches. Justin agreed on 2026-12-19 to start Solo at 4 instead of 8. The same 4 for Teams is Claude's choice. Raise them when servers fill up. They are settings in `GameConfig`, so changing them doesn't touch match code. [Bots](first-session.md#bots) count toward the minimum, so a player who is alone gets a match too.
+
+**Picking a mode:** SOLO and TEAMS stand above FIGHT ([picture](../screens/README.md#solo-or-teams)). Both modes use the same hangar and the same place on Roblox. All of this is Claude's choice:
+
+- The mode can't change while the player is queued. It comes along from server to server, and a new visit starts without a pick.
+- Without a pick it is Teams for a player with a squad, and Solo for everyone else.
+- The first fight's last step doesn't show the two buttons, so a new player has only FIGHT to press. Their first match is Solo.
+- The builder's FIGHT uses the mode that was picked in the hangar.
+- Where matches run on the hangar server, one runs at a time. The mode of whoever waited longest goes next, and the other players stay queued and are told so.
+
+**The two teams** (Claude's choices):
+
+- A squad is never split. Roblox friends get the same team too, while there are at most 8 of them.
+- The biggest groups go first, each to the team with fewer pilots. Bots then make both teams equal.
+- A player who comes late takes the place of a bot on the smaller team, or on their squad's team.
 
 32 mechs at once is the biggest performance risk in the game, so milestone 1 tests it before anything else is built on it. If it doesn't run well on a mid-range phone, lower the maximum part count first and the player count second.
 
-- **Winning:** the last squad with a working mech wins. If the 6-minute limit runs out first, the squad with the highest score wins, out of those that still have a working mech. If the best scores are equal, nobody wins. Damage dealt and mechs destroyed earn points.
-- **One life:** a destroyed mech is out until the next match. Its pilot dies with it and wakes up as a new clone in the hangar. Squadmates fight on.
-- **Squadmates:** no damage between them, from weapons or collisions.
-- **Forming squads:** a player who joins a server fills an open spot in a squad, the fullest one first, and squads stay together until someone leaves. The HUD lists your squadmates between matches. Players who take the elevator together end up in the same squad if they fit, so friends can pick each other. The first to arrive holds the places of the others for a minute, because not every device loads equally fast (Claude's choice). This is a starting rule, not a final one.
+- **Winning:** the last side with a working mech wins: one player in Solo, a team in Teams. If the 6-minute limit runs out first, the side with the highest score wins, out of those that still have a working mech. If the best scores are equal, nobody wins. Damage dealt and mechs destroyed earn points.
+- **One life:** a destroyed mech is out until the next match. Its pilot dies with it and wakes up as a new clone in the hangar. Teammates fight on. Justin was asked on 2027-01-02 whether Teams should have respawns and hasn't answered, so one life in Teams is Claude's choice.
+- **Teammates:** no damage between them, from weapons or collisions.
+- **Squads:** up to three players who chose each other. They queue together for Teams and are on the same team. Nobody is put into a squad with strangers, because a team already has everyone who fights on their side (Claude's choice). In Solo each of them queues alone. The HUD lists your squadmates between matches.
 - **Inviting friends:** an INVITE button in the hangar opens Roblox's own list of friends to invite. A friend who accepts joins the same server and lands in the squad of whoever invited them, if it has room. Justin agreed to this on 2026-12-19, because playing with friends is what brings players back most. The rest is Claude's choice: a friend who joins through Roblox's friends list is treated the same, it only works between Roblox friends, and the button doesn't show for players Roblox doesn't let send invites. **When that squad is already full,** the two friends regroup: both move to a squad with room for them, a new one if need be, and whoever shared the old squad stays in it. Justin chose this on 2026-12-19. Claude's choices: it happens during the next break, never during a fight, and friends who came for the same player earlier move along while there is room.
 - **Feedback:** FEEDBACK in the hangar's menu opens [Roblox's own form](https://devforum.roblox.com/t/playerfeedback-api-prompt-player-feedback-in-experiences/4034161). Justin asked for it on 2026-12-28, and that it opens only from that button, never by itself. Players write one message a day, and the answers are in the Creator Dashboard under Audience > Feedback. Roblox sets the form's words, gives it no rating, and turns away the game's owner and players who are too young. It doesn't open in Studio. The button's place, after LEADERBOARD, and its icon are Claude's choice.
 - **Friends pay off:** each Roblox friend on the server adds 10% to a player's normal match Scrap, up to 30%. Justin approved this on 2026-12-22, after Grow a Garden 2. It counts for both friends, also as rivals in Solo. It never adds to XP, and next to boosts it adds up and never multiplies. The INVITE button shows the bonus, in grey while no friend is here (Claude's choice), and the match results name what it paid.
-- **Teaming up in the hangar:** Justin asked on 2026-12-21 that players can walk up to a pilot who looks for a group and team up with them, and invite any pilot they meet. The guest moves to the host's squad at once, or at the next break if a match is running. Claude's choices: if strangers fill the host's squad, the two move to a squad with room, like invited friends do, and whoever the host already chose to fight with comes along. A squad is only full for new guests when the host chose everyone in it. The guest leaves their old squad. Solo has no squads.
-- **Inviting a pilot nearby:** the invited pilot has 60 seconds to say yes or no. After a no, that host can't ask them again for 5 minutes. The two have to stand within 40 studs when the invite goes out. Claude chose these numbers. The host asks from the interact wheel, and the guest gets a small alert at the top right, like a clan invite. Like a clan invite, it waits while the guest is in the builder or a crate or reward is showing, and doesn't show once its time is up (Claude's choice). In Solo a yes starts the same ride to Duo as Team up, and Invite to squad is grey until Duo's place exists.
+- **Teaming up in the hangar:** Justin asked on 2026-12-21 that players can walk up to a pilot who looks for a group and team up with them, and invite any pilot they meet. The guest moves to the host's squad at once, or at the next break if a match is running. It works in the hangar whatever mode they picked (Claude's choice). The guest leaves their old squad.
+- **Inviting a pilot nearby:** the invited pilot has 60 seconds to say yes or no. After a no, that host can't ask them again for 5 minutes. The two have to stand within 40 studs when the invite goes out. Claude chose these numbers. The host asks from the interact wheel, and the guest gets a small alert at the top right, like a clan invite. Like a clan invite, it waits while the guest is in the builder or a crate or reward is showing, and doesn't show once its time is up (Claude's choice).
 - **Looking for a squad:** the Squad up [emote](pilots.md#emotes) puts a sign over the pilot, like a seller's in Warframe's bazaar. Justin asked for it on 2026-12-21 and approved [how it looks](../screens/README.md#the-emote-wheel-and-finding-a-squad). The pilot raises an arm under "Looking for squad" with the places in their squad, and their level and Power stand under their name. Anyone who walks up gets Team up on the wheel around them and joins at once, because the sign is the host's yes. The sign goes away when its pilot walks 3 studs, gets into the rig or has a full squad. Pilots see [their own sign](../screens/emotes/own-sign.jpg) under the match lines at the top of the screen, or beside them on a phone on its side, because their own hand and name would cover it over the head. The sign over someone else shows through walls and the rig up to 160 studs away, so it can be found (both Claude's choice).
-- **Teaming up in Solo:** Solo has no squads, so the two ride to Duo together after a countdown of 10 seconds, and either can stay. Justin approved this on 2026-12-21. The ride needs Duo's place. Until it exists, Squad up is grey in Solo.
-- **Squads that aren't full** can fight too. Score and pay are personal, and everyone in the winning squad gets the win bonus, even if their own mech was destroyed. **Pay comes the moment a mech is destroyed**, with everything else the match counts for, so nobody has to wait for the end. The win bonus follows at the end, for those who are still in the game. Justin approved this on 2026-12-22.
+- **Pay:** score and pay are personal, and everyone on the winning team gets the win bonus, even if their own mech was destroyed. **Pay comes the moment a mech is destroyed**, with everything else the match counts for, so nobody has to wait for the end. The win bonus follows at the end, for those who are still in the game. Justin approved this on 2026-12-22.
 - **Teaming in solo:** only one player can win, and only damage you deal scores, so two players who refuse to fight each other fall behind if time runs out.
-- **Arena:** a wide scrapyard outside the hangar with a new layout every match. Squads rise into it at random places all over the arena, evenly spaced from each other. Measure first contact with actual mechs during playtests. See [The arena](arena.md#the-arena).
+- **Arena:** a wide scrapyard outside the hangar with a new layout every match. Mechs rise into it at random places all over the arena, evenly spaced from each other. Measure first contact with actual mechs during playtests. See [The arena](arena.md#the-arena).
 
 ### Match cycle
 
 | Phase  | Length | What happens |
 | ------ | ------ | ------------ |
 | Break  | No clock while nobody is queued, then 20 seconds at most | Everyone is free in the hangar and the yard. Pressing FIGHT queues a player for the next match |
-| Launch | Up to 15 seconds | The fight starts as soon as the lifts are up, about 9 to 14 seconds in. Starts once the arena has found places for the lifts. While only those places are missing, the screen says "Preparing the arena" instead of a clock at 0:00 (Claude's choice). Everyone who goes gets a loading screen, and then every squad is lifted into the arena at a random place at the same moment |
-| Fight  | Up to 6 minutes | Nobody can go back to the hangar until they are destroyed or the match ends. In the last two minutes [the arena closes in](#the-arena-closes-in). Once one squad is left, it goes on for 2.5 seconds, so the winner sees the last mech explode. They have won by then, whatever happens to them (Claude's choice) |
+| Launch | Up to 15 seconds | The fight starts as soon as the lifts are up, about 9 to 14 seconds in. Starts once the arena has found places for the lifts. While only those places are missing, the screen says "Preparing the arena" instead of a clock at 0:00 (Claude's choice). Everyone who goes gets a loading screen, and then everyone is lifted into the arena at a random place at the same moment |
+| Fight  | Up to 6 minutes | Nobody can go back to the hangar until they are destroyed or the match ends. In the last two minutes [the arena closes in](#the-arena-closes-in). Once one side is left, it goes on for 2.5 seconds, so the winner sees the last mech explode. They have won by then, whatever happens to them (Claude's choice) |
 | End    | 10 seconds at most | Survivors return to the hangar and get paid, the win is paid, and the next break starts |
 
 The lengths are starting guesses to tune in playtests.
@@ -45,12 +60,12 @@ The lengths are starting guesses to tune in playtests.
 Justin decided on 2026-12-24: "what if we removed the ready up thing and just have a fight button that will queue players up for a match". Being out in the yard doesn't put anyone into a match. Everything below is Claude's choice.
 
 - **It works all over the hangar:** on foot, in a mech and in the builder. The queue then stays wherever the player goes, also into a shop.
-- **One press queues the whole squad.** Pressing again takes only that player out. A squadmate who can't come stays out and doesn't stop the others. Someone who joins a queued squad is only queued once they press.
+- **One press queues the whole squad** in Teams, and only the player in Solo. Pressing again takes only that player out. A squadmate who can't come stays out and doesn't stop the others. Someone who joins a queued squad is only queued once they press.
 - **A player can't queue, and is told why,** while their save loads, while their selected mech wouldn't be allowed out of its dock, while it has more Power than the server's bracket takes, during their first fight, or while they fight in a match. Whoever's mech was destroyed can queue at once.
-- **The clock:** the match starts 20 seconds after the first squad queued, at the latest, and 5 seconds after every squad on the server has. More players queueing never makes it longer. If everyone leaves the queue, the clock stops.
+- **The clock:** the match starts 20 seconds after the first squad queued, at the latest, and 5 seconds after every player on the server has. More players queueing never makes it longer. If everyone leaves the queue, the clock stops.
 - **Nobody is queued again without pressing.** The queue stays through a running fight, its results and the break. Whoever goes up with a match leaves it, and so does whoever leaves the game. A queued player whom a launch can't take along stays queued and is told why.
 - **The results** close after 10 seconds, or at once when everyone who was in the match and is still on the server has queued again.
-- **A match needs the minimum number of squads** for its level. [Bots](first-session.md#bots) make up the difference, so this only holds a match back while an admin has set their number.
+- **A match needs the minimum number of mechs** for its mode. [Bots](first-session.md#bots) make up the difference, so this only holds a match back while an admin has set their number.
 
 How it shows, after the design's hangar frames. The places and keys are Claude's choice:
 
@@ -76,8 +91,8 @@ Justin's words, 2026-12-24 at 11:30 UTC: "instead of the floor opening up they j
 
 1. The loading screen covers the view of everyone who goes into the match, wherever they are in the hangar. It has 1 second for that.
 2. Behind it, the server puts each mech on its lift, upright and with its feet on the platform. The screen stays for at least 3 more seconds and at most 8, until the arena is loaded on every player's device. It goes away for everyone at the same moment. The lids over the lifts are open by then, because the pilot of a mech as high as the shaft would look at them from right below.
-3. The server picks a random place in the arena for each squad. Nobody is told where the others are.
-4. All lifts rise at the same moment, and weapons turn on when they lock into place. A squad always comes up together on one lift. The bots of the match are on theirs already.
+3. The server picks a random place in the arena for each mech, and in Teams on the side of its team. Nobody is told where the others are.
+4. All lifts rise at the same moment, and weapons turn on when they lock into place. Each mech has a lift of its own. The bots of the match are on theirs already.
 5. The raised platforms stay where they are for the whole match. They show where squads came up, so players can play detective and track each other down.
 
 **The loading screen** ([picture](../screens/ten/loading.jpg)) shows the arena's name, a picture of it once one is uploaded, a line of the show and a tip (see [Loading screens](#loading-screens)), the squad and the other pilots with their level and title, how many bots come, and the three steps of getting there. It fades out when the lifts start, and after 15 seconds at the latest.
@@ -101,7 +116,7 @@ Justin's words, 2026-12-18: "The lifts should take them up at a random place in 
 
 - **Anywhere in the arena,** between the wrecks in the middle as much as on the outer ground. The places are new every match, because the server looks for free, level ground after the arena is rebuilt. An arena that prepared a place for each lift, with a frame, a road and something to see in front of it, uses only those as long as there is one for every squad of the match, and which squad gets which one is random. If one of them is blocked, the others still count. Random places are always on the ground, never on a giant or a wreck. The arenas built since 2026-12-24 have 32 of them (Claude's choice, after 7 of 9 lifts came up 42 to 286 studs beside such a place on 2026-12-25). Squads then stand about as evenly as before: for 9 squads the farthest neighbor is on average 1.15 times as far as the closest, and for 32 it is 2.8 instead of 2.6 times.
 - **Evenly spaced.** Every squad is about equally far from the squad nearest to it, at most 1.25 times as far as any other squad. Where the level ground is too uneven for that, the squads come up as far apart as the ground allows instead. That is Claude's choice, so lifts never come up on top of each other. The fewer squads there are, the further apart they come up. 
-- **A squad always comes up together** on one lift that fits its largest mechs side by side.
+- **In Solo every mech has a lift of its own.** In Teams too, and the two teams come up at opposite sides of the arena, in another direction each match (Claude's choice, after Robocraft, where each team starts at its own end).
 
 Claude chose these details, so they can change:
 
@@ -116,7 +131,7 @@ Claude chose these details, so they can change:
 - The originals are models in `ServerStorage.MapPieces`. The map only holds markers: anchored parts with the attribute `Piece`, set to the name of an original. The server puts a copy on each marker when it starts. The copy takes the marker's name, position, direction and other attributes.
 - An original can hold markers too. A dock holds one for its piloting rig, for example.
 - Copies can differ in numbers and colors. In an original, a `TextLabel` with the attribute `NumberFrom` or a part with `ColorFrom` names the attribute of the copy that has its number or color.
-- A size that differs by level, such as a wider airlock for Trio, is its own original.
+- A size that differs by level, such as a wider airlock, is its own original.
 
 **Names the code looks for in the Studio map**
 
@@ -136,7 +151,7 @@ Claude chose these details, so they can change:
 - `SoloYard.HangarRing.TravelStops` holds one flat, anchored part per quick travel stop. Its name is what players see in the Travel menu.
 - Each shaft is at least 160 studs deep, so a sunk mech is out of sight.
 
-**Levels:** each level runs as its own Roblox server, and the elevator ride covers the teleport. That keeps three arenas of mechs from sharing one server, and lets each level run as many copies as it needs. Squads travel together.
+**Levels:** each level runs as its own Roblox server, and the elevator ride covers the teleport. Solo and Teams share one place, so there is only one level, and the elevator says "Out of order" (Claude's choice). It works again once a mode gets a place of its own.
 
 **The elevator:** players walk in and one of them picks a level. The others get 10 seconds to step in or out, then the doors shut and everyone inside goes there. Players can only ride on foot, so their mech is docked.
 
@@ -173,10 +188,10 @@ The rest is Claude's choice:
 
 *The shared queue*
 
-- Each level and bracket has its own queue. A squad is queued, matched and moved as one. If somebody joins or leaves a queued squad, it keeps the time it has waited.
+- Each mode and bracket has its own queue. A squad is queued, matched and moved as one. If somebody joins or leaves a queued squad, it keeps the time it has waited.
 - Squads go in the order they pressed FIGHT. A match starts at once when it is full, and otherwise up to 4 seconds before its oldest squad has waited 20 seconds, because the servers look only every 2 seconds. So nobody waits longer than 20. Bots fill the empty places.
-- A match that already started comes first. If several have room, the one with the most players gets the next squad.
-- A match holds at most 32 mechs, so a Trio match takes 10 squads, not the 11 of the [table above](#match-modes).
+- A match of the same mode that already started comes first. If several have room, the one with the most players gets the next squad.
+- A match holds at most 32 mechs.
 - One server at a time makes the matches. If it stops, another takes over within 6 seconds. A squad on a server that crashed leaves the queue after 15 seconds.
 - A squad can leave the queue until it has a match.
 - If the shared queue can't be reached for as long as a player waits, 20 seconds, they are queued on their own server instead, and told so. Its bots are only built then.
@@ -200,15 +215,15 @@ The rest is Claude's choice:
 
 *Late players*
 
-- They come up on a lift of their own, behind the same loading screen: of the lifts that stand in the arena, the free one that is farthest from every other mech. A squad of bots leaves the match at that moment: the one that has dealt the least damage. If there are no bots left, nobody leaves. The lid only opens while nobody stands on it. If someone does, the squad waits for another match, with the time it already waited.
+- They come up on a lift of their own, behind the same loading screen: of the lifts that stand in the arena, the free one that is farthest from every other mech. A bot leaves the match at that moment: the one that has dealt the least damage, in Teams one of the team they join. If there are no bots left, nobody leaves. The lid only opens while nobody stands on it. If someone does, the squad waits for another match, with the time it already waited.
 - They get paid as everyone, and how long they survived counts from when they came up.
 - A match that is over, or that is older than 90 seconds, takes nobody anymore. Whoever arrives then is queued again, with the time they already waited.
 
 *After the match*
 
 - HANGAR on the card of a destroyed mech, and BACK on the results, move the player's squad to a hangar server at once. Everyone who hasn't pressed anything goes when the results close. Roblox picks the hangar server, and prefers those with friends and many players. If the move fails, it is tried again every 30 seconds.
-- In a squad nobody can press FIGHT AGAIN while a squadmate they came with still fights, because the squad travels together. HANGAR lets them wait in the hangar of the match's server until then.
-- Players whom the server put into one squad only for this match go their own ways, so FIGHT AGAIN takes no stranger along. Those who invited or followed each other stay together. If one of them comes late and is about to fight, the other waits for them.
+- In a squad nobody can press FIGHT AGAIN for Teams while a squadmate they came with still fights, because the squad travels together. HANGAR lets them wait in the hangar of the match's server until then.
+- Teammates go their own ways, so FIGHT AGAIN takes no stranger along. Those who invited or followed each other stay together. If one of them comes late and is about to fight, the other waits for them.
 
 ### The arena closes in
 

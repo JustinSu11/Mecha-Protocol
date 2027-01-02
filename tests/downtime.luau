@@ -239,7 +239,7 @@ local Spectators = load("Spectators", {
 		end,
 	},
 	Squads = {
-		of = function()
+		side = function()
 			return 1
 		end,
 	},

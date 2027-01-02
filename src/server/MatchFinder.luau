@@ -4,6 +4,7 @@
 -- MatchTravel moves the players.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
 local Maps = require(ReplicatedStorage.Shared.Maps)
 local Season = require(ReplicatedStorage.Shared.Season)
 local Docks = require(script.Parent.Docks)
@@ -22,12 +23,11 @@ local LOOK_EVERY = 2
 -- After this many seconds without an answer from the shared queue, a squad stops waiting for it.
 local GIVE_UP_AFTER = 20
 
--- A queued squad, by the lowest user id in it. `reachedAt` is os.clock() of the last answer. While `isBusy`, something about it is under way.
+-- A queued squad, by its mode and the lowest user id in it. `reachedAt` is os.clock() of the last answer. While `isBusy`, something about it is under way.
 type Search = { ticket: TicketStore.Ticket, players: { Player }, reachedAt: number, isBusy: boolean }
 
-local searches: { [number]: Search } = {}
+local searches: { [string]: Search } = {}
 local isLeading = false
-local squadSize = 1
 
 local function isFighting(player: Player): boolean
 	local mech = Docks.piloted(player)
@@ -49,7 +49,7 @@ local function stayHere(players: { Player }, why: string)
 end
 
 -- Moves a squad to its match. Those who can't go along right now leave the queue.
-local function go(squad: number, search: Search, match: string, place: number?)
+local function go(squad: string, search: Search, match: string, place: number?)
 	-- Whoever can't come may press FIGHT again while the others are still on their way.
 	if searches[squad] == search then
 		searches[squad] = nil
@@ -69,7 +69,7 @@ local function go(squad: number, search: Search, match: string, place: number?)
 end
 
 -- One question to the shared queue at a time for each squad. If it breaks, the squad must not hang on forever.
-local function work(squad: number, search: Search, run: () -> ())
+local function work(squad: string, search: Search, run: () -> ())
 	search.isBusy = true
 	task.spawn(function()
 		local ok, problem = pcall(run)
@@ -89,7 +89,7 @@ local function playable(): { string }
 end
 
 -- Keeps the squad in the queue, and goes once it has a match.
-local function refresh(squad: number, search: Search)
+local function refresh(squad: string, search: Search)
 	local ticket = search.ticket
 	if not ticket.seen and #playable() > 1 then
 		local seen: { { string } } = {}
@@ -141,6 +141,7 @@ local function search(players: { Player }): Search
 			id = TicketStore.newId(),
 			users = users,
 			since = since,
+			level = Queue.mode(players[1]),
 			avoid = avoid,
 			match = nil,
 		},
@@ -165,33 +166,33 @@ local function placeFor(match: MatchMaker.Match): number
 	return if map and map.id ~= Maps.HOME then map.place else MatchServers.home()
 end
 
--- Makes the matches of all servers, if no other server does.
-local function lead()
-	if not TicketStore.takeLead(game.JobId) then
+-- Makes the matches of a mode for all servers, if no other server does.
+local function lead(mode: string)
+	if not TicketStore.takeLead(game.JobId, mode) then
 		return
 	end
-	local waiting = TicketStore.open()
+	local waiting = TicketStore.open(mode)
 	if not waiting or #waiting == 0 then
 		return
 	end
-	local placed, rest = MatchMaker.fill(waiting, TicketStore.openMatches() or {})
+	local placed, rest = MatchMaker.fill(waiting, TicketStore.openMatches(mode) or {})
 	for _, entry in placed do
 		-- One that doesn't get in stays in the queue for the next look.
 		TicketStore.join(entry.ticket, entry.match)
 	end
 	-- A match can be made one look late, and the squad hears of it at their next one. Nobody waits longer than promised.
-	for _, match in MatchMaker.make(rest, os.time() + 2 * LOOK_EVERY, squadSize) do
+	for _, match in MatchMaker.make(rest, os.time() + 2 * LOOK_EVERY) do
 		TicketStore.start(match, placeFor(match))
 	end
 end
 
--- The lowest user id among everyone who goes into a match with this player.
-local function squadOf(player: Player): number
+-- The mode, and the lowest user id among everyone who goes into a match with this player.
+local function squadOf(player: Player): string
 	local lowest = player.UserId
 	for _, mate in Queue.party(player) do
 		lowest = math.min(lowest, mate.UserId)
 	end
-	return lowest
+	return `{Queue.mode(player)} {lowest}`
 end
 
 local function isSearchedFor(players: { Player }): boolean
@@ -206,7 +207,7 @@ local function isSearchedFor(players: { Player }): boolean
 end
 
 local function look()
-	local groups: { [number]: { Player } } = {}
+	local groups: { [string]: { Player } } = {}
 	for _, player in Queue.players("Everywhere") do
 		if not MatchTravel.isMoving(player) then
 			local squad = squadOf(player)
@@ -218,7 +219,7 @@ local function look()
 		if not current.isBusy and not isSame(groups[squad] or {}, current.players) then
 			-- Somebody came or went, so the squad needs a new ticket. The next look makes it.
 			work(squad, current, function()
-				local match, place = TicketStore.cancel(current.ticket.id)
+				local match, place = TicketStore.cancel(current.ticket.id, current.ticket.level)
 				if match then
 					go(squad, current, match, place)
 				else
@@ -246,9 +247,17 @@ local function look()
 	if next(searches) and not isLeading then
 		isLeading = true
 		task.spawn(function()
-			local ok, problem = pcall(lead)
-			if not ok then
-				warn(`Making the matches failed: {problem}`)
+			local isSearched: { [string]: boolean } = {}
+			for _, current in searches do
+				isSearched[current.ticket.level or ""] = true
+			end
+			for mode in GameConfig.Levels do
+				if isSearched[mode] then
+					local ok, problem = pcall(lead, mode)
+					if not ok then
+						warn(`Making the {mode} matches failed: {problem}`)
+					end
+				end
 			end
 			isLeading = false
 		end)
@@ -272,7 +281,7 @@ function MatchFinder.leave(player: Player): (boolean, string?)
 		if searches[squad] == current and not MatchTravel.isMoving(player) then
 			local isAsked = false
 			work(squad, current, function()
-				local match, place = TicketStore.cancel(current.ticket.id)
+				local match, place = TicketStore.cancel(current.ticket.id, current.ticket.level)
 				isAsked = true
 				if match then
 					go(squad, current, match, place)
@@ -337,9 +346,8 @@ function MatchFinder.sendHome()
 	end
 end
 
--- Call once the queue of this server is open. `size` is how many pilots a squad has here.
-function MatchFinder.start(size: number)
-	squadSize = size
+-- Call once the queue of this server is open.
+function MatchFinder.start()
 	Queue.share(MatchServers.match() ~= nil)
 	task.spawn(function()
 		while true do

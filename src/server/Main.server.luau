@@ -48,12 +48,11 @@ if yard and yard:IsA("Model") and yard:FindFirstChild("SpawnPoints") then
 		MatchServers.match()
 		local LevelMap = require(script.Parent.LevelMap)
 		local name = LevelMap.level()
-		LevelMap.load(yard, name)
 		MapPieces.place(yard)
 		Dome.build(yard)
 		Dome.coverYard(yard)
 		local level = GameConfig.Levels[name]
-		require(script.Parent.Squads).start(level.squadSize)
+		require(script.Parent.Squads).start(GameConfig.MaxSquadSize)
 		require(script.Parent.Funnels).start(name)
 		local TicketStore = require(script.Parent.TicketStore)
 		local bracket = workspace:GetAttribute("Bracket")
@@ -99,7 +98,7 @@ if yard and yard:IsA("Model") and yard:FindFirstChild("SpawnPoints") then
 		require(script.Parent.Remotes.SkipFirstFight).start()
 		require(script.Parent.Remotes.Fight).start()
 		require(script.Parent.PilotSync).start(Docks.piloted, require(script.Parent.BotPilots).list)
-		-- One squad is enough in Studio, so a person can playtest alone.
-		require(script.Parent.Match).run(yard, if isStudio then 1 else level.minReadySquads, level.squadSize)
+		-- One mech is enough in Studio, so a person can playtest alone.
+		require(script.Parent.Match).run(yard, if isStudio then 1 else level.minReadySquads, name)
 	end
 end

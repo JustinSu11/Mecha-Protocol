@@ -25,7 +25,9 @@ local MechHealth = require(script.Parent.MechHealth)
 
 local BotSquads = {}
 
+-- `squad` is the side it fights for.
 export type Bot = { squad: number, name: string }
+export type Boarded = { airlock: Model, mechs: { Model }, side: number }
 -- `size` is how many bots share a squad, and `spacing` how far apart they stand. `claims` says which airlocks players
 -- hold, `piloted` are the mechs they drive, and `homes` is where the docks of players are. With `isEasy`, one of the players
 -- is still new.
@@ -449,8 +451,9 @@ function BotSquads.arrived(): number
 end
 
 -- The doors are shutting. Returns `count` squads that stand ready in their airlocks, and the others leave.
+-- `teams` has the team of each of them, and without it each squad is a side of its own.
 -- Bots that are still on their way are put in their airlock. In a hangar with a yard they stay out of the world until the launch puts them on their lifts.
-function BotSquads.board(count: number, hangar: Hangar): { { airlock: Model, mechs: { Model } } }
+function BotSquads.board(count: number, hangar: Hangar, teams: { number }?): { Boarded }
 	while #squads > count do
 		disband(squads[#squads])
 	end
@@ -458,8 +461,9 @@ function BotSquads.board(count: number, hangar: Hangar): { { airlock: Model, mec
 	for _ = #squads + 1, count do
 		add(hangar)
 	end
-	local ready: { { airlock: Model, mechs: { Model } } } = {}
-	for _, squad in squads do
+	local ready: { Boarded } = {}
+	for index, squad in squads do
+		local side = if teams then teams[index] else squad.number
 		local mechs: { Model } = {}
 		for lane, member in squad.members do
 			local mech = member.mech
@@ -473,10 +477,11 @@ function BotSquads.board(count: number, hangar: Hangar): { { airlock: Model, mec
 			-- Not when it is built: in a hangar with a yard that is during the last fight, and the break after it forgets
 			-- everything counted in that one.
 			Fights.unrank(mech)
-			fighting[mech] = { squad = squad.number, name = member.name }
+			mech:SetAttribute("Squad", side)
+			fighting[mech] = { squad = side, name = member.name }
 			table.insert(mechs, mech)
 		end
-		table.insert(ready, { airlock = squad.airlock, mechs = mechs })
+		table.insert(ready, { airlock = squad.airlock, mechs = mechs, side = side })
 	end
 	table.clear(squads)
 	return ready
@@ -497,38 +502,24 @@ function BotSquads.start(targets: (squad: number) -> { Model }, isEasy: boolean)
 	end
 end
 
--- Takes a squad of bots out of the running match, to make room for players who come late: the one that has dealt the
--- least damage of those that still have a working mech. `dealt` is what one mech has dealt. Returns whether there was
--- one.
-function BotSquads.sendOff(dealt: (mech: Model) -> number): boolean
-	local totals: { [number]: number } = {}
-	local working: { [number]: boolean } = {}
+-- Takes a bot out of the running match, to make room for a player who comes late: the one that has dealt the least
+-- damage of those that still have a working mech, in that `team` if there are teams. `dealt` is what one mech has dealt.
+-- Returns whether there was one.
+function BotSquads.sendOff(dealt: (mech: Model) -> number, team: number?): boolean
+	local least: Model? = nil
 	for mech, bot in fighting do
-		totals[bot.squad] = (totals[bot.squad] or 0) + dealt(mech)
-		if mech.Parent then
-			working[bot.squad] = true
-		end
-	end
-	local least: number? = nil
-	for squad in working do
-		-- Of two that dealt the same, the one with the lower number goes.
-		if not least or totals[squad] < totals[least] or (totals[squad] == totals[least] and squad < least) then
-			least = squad
+		local canGo = mech.Parent ~= nil and (not team or bot.squad == team)
+		if canGo and (not least or dealt(mech) < dealt(least)) then
+			least = mech
 		end
 	end
 	if not least then
 		return false
 	end
-	for mech, bot in table.clone(fighting) do
-		if bot.squad == least then
-			fighting[mech] = nil
-			Fights.forget(mech)
-			if mech.Parent then
-				Leaving.remove(mech)
-			end
-			BotPilots.remove(mech)
-		end
-	end
+	fighting[least] = nil
+	Fights.forget(least)
+	Leaving.remove(least)
+	BotPilots.remove(least)
 	return true
 end
 

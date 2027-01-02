@@ -176,10 +176,7 @@ assert(count("PlayedWithFriend") == 0, "Sam went up alone")
 Funnels.launched({ Sam = 1, Kim = 2 })
 assert(count("Sam PlayedWithFriend") == 1 and count("Kim PlayedWithFriend") == 1)
 assert(count("Sam Social Played a match together") == 1, "The Social funnel can't be finished in Solo")
--- In Duo only squadmates play together.
-size = 2
-Funnels.launched({ Sam = 1, Kim = 2 })
-assert(count("PlayedWithFriend") == 2, "Friends in two squads of a Duo match are enemies")
+-- And so is one on the same team.
 Funnels.launched({ Sam = 1, Kim = 1 })
 assert(count("PlayedWithFriend") == 4)
 

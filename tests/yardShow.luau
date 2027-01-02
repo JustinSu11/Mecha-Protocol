@@ -45,6 +45,8 @@ assert(
 assert(scores[1].share == 1 and math.abs(scores[5].share - 275 / 640) < 1e-9, "The lines don't fit the scores")
 assert(YardShow.scores({ row(1, "RustyKate", 0, true) })[1].share == 0, "A line before anybody has scored")
 assert(#YardShow.scores({}) == 0)
+-- Sixteen names don't fit in a row, so a team has a number.
+assert(YardShow.scores({ row(2001, "A", 5, true), row(2001, "B", 5, true) })[1].names == "Team 1")
 
 local function line(id: number, fights: number, kills: number, deaths: number): PilotStats.Line
 	local sheet: PilotStats.Sheet = {

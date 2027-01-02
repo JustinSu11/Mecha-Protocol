@@ -269,7 +269,13 @@ local function newShow(world: any): ({ string }, (state: string?) -> ())
 		end
 end
 
-local function join(world: any, riders: { any }, others: { any }, player: any?): (any, { string }, any)
+local function join(
+	world: any,
+	riders: { any },
+	others: { any },
+	player: any?,
+	enemies: { any }?
+): (any, { string }, any)
 	local shown, show = newShow(world)
 	local list = {}
 	for index, rider in riders do
@@ -277,7 +283,7 @@ local function join(world: any, riders: { any }, others: { any }, player: any?):
 	end
 	local result: any = { done = false }
 	local job = world.start(function()
-		local ok, problem = pcall(world.Launch.join, world.yard, list, others, show)
+		local ok, problem = pcall(world.Launch.join, world.yard, list, others, enemies or others, show)
 		result.done, result.ok, result.problem = true, ok, problem
 	end)
 	return job, shown, result

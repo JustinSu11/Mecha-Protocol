@@ -1,9 +1,8 @@
 --!strict
--- The walk-in elevator between the Solo, Duo and Trio levels, which are separate places.
+-- The walk-in elevator to the modes that are separate places. There are none since Teams took over from Duo and Trio.
 -- Everyone inside when the doors shut travels together.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Players = game:GetService("Players")
-local RunService = game:GetService("RunService")
 local TeleportService = game:GetService("TeleportService")
 local TweenService = game:GetService("TweenService")
 local GameConfig = require(ReplicatedStorage.Shared.GameConfig)
@@ -144,7 +143,8 @@ function Elevator.start(yard: Model, here: string)
 
 	local names: { string } = {}
 	for name, level in GameConfig.Levels do
-		if name ~= here and (level.placeId or RunService:IsStudio()) then
+		-- Those in this same place are picked beside FIGHT.
+		if name ~= here and level.placeId and level.placeId ~= GameConfig.Levels[here].placeId then
 			table.insert(names, name)
 		end
 	end
@@ -178,7 +178,7 @@ function Elevator.start(yard: Model, here: string)
 		door.part.CFrame = door.open
 	end
 	local sign = addSign(zone)
-	sign.Text = if #names > 0 then PICK else "The other levels aren't open yet"
+	sign.Text = if #names > 0 then PICK else "Out of order"
 	cab = { zone = zone, doors = doors, sign = sign, prompts = prompts }
 end
 

@@ -4,6 +4,7 @@
 local BuildRules = require("./BuildRules")
 local PilotStats = require("./PilotStats")
 local Scoreboard = require("./Scoreboard")
+local Teams = require("./Teams")
 local UiText = require("./UiText")
 
 local YardShow = {}
@@ -69,7 +70,12 @@ function YardShow.scores(rows: { Scoreboard.Row }): { Score }
 	local names: { [number]: { string } } = {}
 	for _, row in rows do
 		names[row.squad] = names[row.squad] or {}
-		table.insert(names[row.squad], row.name)
+		-- Sixteen names don't fit, so a team goes by its number.
+		if table.find(Teams.IDS, row.squad) then
+			names[row.squad] = { Teams.name(row.squad) }
+		else
+			table.insert(names[row.squad], row.name)
+		end
 	end
 	local found: { Score } = {}
 	local best = 0

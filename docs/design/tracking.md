@@ -87,7 +87,7 @@ Roblox publishes [the eight signals](https://create.roblox.com/docs/discovery#ke
   - **[Match servers](match.md#matches-on-their-own-servers):** each move to a match's server or back to a hangar server that was sent, arrived or failed (`ServerMove`), and the seconds from leaving for a match until the lift is up in the arena (`SecondsToArena`).
 - **Levels:** each account level reached.
 - **The player's path:** where each player goes next (hangar, a screen, the builder, a practice arena, an airlock, a match, leaving the game). Coming back to their dock after a match or a death counts as the hangar. Roblox draws it as a flow chart.
-- Every event carries the player's level group (1-4, 5-9, 10-14, 15-24, 25+) and the place (Solo, Duo or Trio), so any chart can be split by them.
+- Every event carries the player's level group (1-4, 5-9, 10-14, 15-24, 25+) and the mode (Solo or Teams), so any chart can be split by them.
 
 ### What Roblox measures without us
 

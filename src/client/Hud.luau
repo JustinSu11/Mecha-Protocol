@@ -464,7 +464,13 @@ end
 -- They lie in the strip beside Roblox's own buttons, where there is room between those.
 type Teams = {
 	frame: Frame,
-	show: (own: Scoreboard.Squad?, rival: Scoreboard.Squad?, time: string, isSmall: boolean) -> (),
+	show: (
+		own: Scoreboard.Squad?,
+		rival: Scoreboard.Squad?,
+		time: string,
+		isSmall: boolean,
+		board: { Scoreboard.Row }?
+	) -> (),
 }
 type Side = { frame: Frame, name: TextLabel, score: TextLabel, track: Frame, fill: Frame }
 
@@ -515,10 +521,15 @@ local function createTeams(parent: ScreenGui): Teams
 		return { frame = holder, name = name, score = score, track = track, fill = fill }
 	end
 	local mine, theirs = side(0, MINE), side(1, RIVAL)
-	mine.name.Text = "YOUR SQUAD"
 	return {
 		frame = frame,
-		show = function(own: Scoreboard.Squad?, rival: Scoreboard.Squad?, time: string, isSmall: boolean)
+		show = function(
+			own: Scoreboard.Squad?,
+			rival: Scoreboard.Squad?,
+			time: string,
+			isSmall: boolean,
+			board: { Scoreboard.Row }?
+		)
 			frame.Visible = own ~= nil
 			if not own then
 				return
@@ -544,13 +555,22 @@ local function createTeams(parent: ScreenGui): Teams
 				each.track.Size = UDim2.new(1, 0, 0, fit.bar)
 			end
 			local all = own.score + (if rival then rival.score else 0)
+			mine.name.Text = if board then "YOUR TEAM" else "YOUR SQUAD"
 			mine.score.Text = HudText.score(own.score)
 			mine.fill.Size = UDim2.fromScale(if all > 0 then own.score / all else 0, 1)
 			theirs.frame.Visible = rival ~= nil
 			if rival then
-				theirs.name.Text = if rival.alive then "BEST RIVAL" else "OUT"
+				theirs.name.Text = if not rival.alive then "OUT" elseif board then "ENEMY TEAM" else "BEST RIVAL"
 				theirs.score.Text = HudText.score(rival.score)
 				theirs.fill.Size = UDim2.fromScale(if all > 0 then rival.score / all else 0, 1)
+			end
+			-- The last team with a working mech wins, so of two teams the mechs count, not the score.
+			if board and rival then
+				for _, each in { { side = mine, team = own.squad }, { side = theirs, team = rival.squad } } do
+					local left, of = Scoreboard.left(board, each.team)
+					each.side.score.Text = `{left} LEFT`
+					each.side.fill.Size = UDim2.fromScale(if of > 0 then left / of else 0, 1)
+				end
 			end
 		end,
 	}
@@ -731,6 +751,7 @@ function Hud.start()
 		local scoreText = state:GetAttribute("Scoreboard")
 		local board = Scoreboard.decode(if typeof(scoreText) == "string" then scoreText else "")
 		local ownSquad = Scoreboard.squadOf(board, player.UserId)
+		local isTeams = state:GetAttribute("Mode") == "Teams"
 		local goal = player:GetAttribute("PartGoal")
 		-- With keys, the dials show the ability.
 		local hasDials = AbilityDials.isUsed()
@@ -772,6 +793,7 @@ function Hud.start()
 			nextStep = if isTight then nil else readNextStep(player),
 			board = board,
 			squad = ownSquad,
+			teams = isTeams,
 			watching = watched,
 			goal = if typeof(goal) == "string" then goal else nil,
 		}
@@ -901,7 +923,7 @@ function Hud.start()
 			end
 		end
 		local rival = if ownScore and ownSquad then Scoreboard.rival(board, ownSquad) else nil
-		teams.show(ownScore, rival, HudText.clock(shown.timeLeft), isNarrow or isShort)
+		teams.show(ownScore, rival, HudText.clock(shown.timeLeft), isNarrow or isShort, if isTeams then board else nil)
 		-- How far below the usual place of the plate it has to start, to stay clear of the scores.
 		local teamRoom = 0
 		if ownScore then

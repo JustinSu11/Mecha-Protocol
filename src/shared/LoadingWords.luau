@@ -19,14 +19,14 @@ local BASICS = {
 	"Shoot off the block that holds a gun or a leg, and that part drops off with it.",
 	"Destroy a mech and yours is fully repaired. Lost parts come back too.",
 	"Every weapon is good at one range or one job. Close in on long guns.",
-	"You earn Scrap for time survived, damage dealt and squadmates repaired.",
+	"You earn Scrap for time survived, damage dealt and teammates repaired.",
 	"In the last two minutes the arena closes in. Outside it nothing repairs your mech.",
 	"Your shield starts to refill after 10 seconds without a hit.",
-	"Spot an enemy, and your whole squad sees its tag for 15 seconds.",
+	"Spot an enemy, and your whole team sees its tag for 15 seconds.",
 }
 
 local FIGHT = {
-	"The lifts stay raised, so you can see where other squads came up.",
+	"The lifts stay raised, so you can see where the others came up.",
 	"Cut a mech in two, and only the piece with the most Power fights on.",
 	"The stronger the mech you destroy, the more Scrap it pays.",
 	"Hiding doesn't pay: after 30 seconds without a fight, your survival Scrap stops.",
@@ -40,7 +40,7 @@ local FIGHT = {
 	"An EMP switches off the guns of every enemy nearby for 3 seconds.",
 	"A cloak ends when you attack or get hit.",
 	"Cloaked mechs still shimmer up close. Look for it within 200 studs.",
-	"The repair beam only works on squadmates. Stay close to yours.",
+	"The repair beam only works on teammates. Stay close to yours.",
 	"Tall, narrow mechs tip over easily. Wide ones stay on their feet.",
 	"Spider legs climb slopes without slowing down.",
 	"Weapon energy fills up in 10 seconds. Let go of the trigger now and then.",

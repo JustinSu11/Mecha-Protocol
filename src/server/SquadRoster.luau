@@ -1,5 +1,5 @@
 --!strict
--- Pure rules for who is in which squad. Players fill open squads and stay together until they leave.
+-- Pure rules for who is in which squad. Only those who want to be together share one, until they leave.
 local SquadRoster = {}
 
 -- Friends who travel together load at different speeds. Their places in a squad are held this long, in seconds.
@@ -15,13 +15,11 @@ function SquadRoster.inviter(launchData: unknown): number?
 end
 
 type Hold = { seats: number, ends: number }
--- `squadOf` maps each player to the number of their squad. `held` has the places kept for friends on their way. With
--- `closed`, nobody new joins the squad of a stranger, and it is the highest number a squad has had.
+-- `squadOf` maps each player to the number of their squad. `held` has the places kept for friends on their way.
 export type Roster<Player> = {
 	size: number,
 	squadOf: { [Player]: number },
 	held: { [number]: Hold },
-	closed: number?,
 }
 
 local function counts<Player>(roster: Roster<Player>): { [number]: number }
@@ -32,9 +30,8 @@ local function counts<Player>(roster: Roster<Player>): { [number]: number }
 	return members
 end
 
--- Puts a player in the fullest squad with room, or in a new one. Returns the squad's number.
--- `seats` is how many travel here together, and `partners` are those of them who are here already. The first to arrive
--- looks for a squad with room for all of them, and the others join that squad. `now` is in seconds.
+-- Puts a player in the squad of one of their `partners` with room, or in a new one. Returns the squad's number.
+-- `seats` is how many travel here together, and `partners` are those of them who are here already. `now` is in seconds.
 function SquadRoster.join<Player>(
 	roster: Roster<Player>,
 	player: Player,
@@ -66,25 +63,9 @@ function SquadRoster.join<Player>(
 		end
 	end
 	local needed = math.clamp(seats or 1, 1, roster.size)
-	local best, most = 0, 0
-	local closed = roster.closed
-	if closed then
-		-- A number nobody in the match has had, so they never count for a squad that is out.
-		best = closed + 1
-		roster.closed = best
-	end
-	for squad, count in if closed then {} else members do
-		local hold = roster.held[squad]
-		count += if hold then math.max(hold.seats, 0) else 0
-		if count + needed <= roster.size and (count > most or (count == most and squad < best)) then
-			best, most = squad, count
-		end
-	end
-	if best == 0 then
-		best = 1
-		while members[best] do
-			best += 1
-		end
+	local best = 1
+	while members[best] do
+		best += 1
 	end
 	roster.squadOf[player] = best
 	local kept = math.min(needed - 1, missing)
@@ -92,16 +73,6 @@ function SquadRoster.join<Player>(
 		roster.held[best] = { seats = kept, ends = now + SquadRoster.HOLD_TIME }
 	end
 	return best
-end
-
--- Call when a match starts. Squads stay as they are, and whoever arrives from now on only gets together with those they
--- came with.
-function SquadRoster.close<Player>(roster: Roster<Player>)
-	local highest = 0
-	for _, squad in roster.squadOf do
-		highest = math.max(highest, squad)
-	end
-	roster.closed = highest
 end
 
 -- Splits players who travel together into parties of at most `size`, for a level with that squad size.

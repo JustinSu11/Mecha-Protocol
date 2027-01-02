@@ -232,3 +232,69 @@ assert(not pcall(SpawnPlan.spread, poor, 0))
 assert(not pcall(SpawnPlan.spread, poor, 1.5))
 assert(not pcall(SpawnPlan.spread, {}, 1))
 print("ok: squads come up all over the arena, evenly spaced, in new places each match, and far apart on bunched ground")
+
+-- Two teams start on opposite sides, as in Robocraft. Nobody starts beside an enemy, and teammates aren't on top of each
+-- other.
+for _, size in { 2, 8, 16 } do
+	local isTurned = false
+	local before: number? = nil
+	for _ = 1, 20 do
+		local spots = arena(90, 0.15)
+		local teams: { number } = {}
+		for index = 1, 2 * size do
+			teams[index] = if index % 2 == 1 then 2001 else 2002
+		end
+		local places = SpawnPlan.sides(spots, teams)
+		local middle = { { x = 0, z = 0 }, { x = 0, z = 0 } }
+		local seen: { [number]: boolean } = {}
+		for index, place in places do
+			assert(not seen[place], "Two mechs share a place")
+			seen[place] = true
+			local own = middle[2 - index % 2]
+			own.x += spots[place].x / size
+			own.z += spots[place].z / size
+		end
+		assert(#places == 2 * size)
+		local function far(a: SpawnPlan.Spot, b: SpawnPlan.Spot): number
+			return math.sqrt((a.x - b.x) ^ 2 + (a.z - b.z) ^ 2)
+		end
+		for index, place in places do
+			for other, place2 in places do
+				if other ~= index then
+					local least = if teams[other] == teams[index] then 300 else 500
+					assert(far(spots[place], spots[place2]) > least, "Two mechs start too close to each other")
+				end
+			end
+		end
+		-- A straight line across the arena parts the two teams.
+		local isParted = false
+		for degrees = 0, 359 do
+			local x, z = math.cos(math.rad(degrees)), math.sin(math.rad(degrees))
+			local last, first = -math.huge, math.huge
+			for index, place in places do
+				local along = spots[place].x * x + spots[place].z * z
+				if teams[index] == 2001 then
+					last = math.max(last, along)
+				else
+					first = math.min(first, along)
+				end
+			end
+			isParted = isParted or last < first
+		end
+		assert(isParted, "A mech starts among the enemy")
+		local side = math.sign(middle[1].x)
+		isTurned = isTurned or (before ~= nil and before ~= side)
+		before = side
+	end
+	assert(isTurned, "A team always gets the same side")
+end
+-- Also where every place is needed.
+local few = {}
+for index = 1, 32 do
+	few[index] = { x = 5000 * math.cos(index * math.pi / 16), z = 5000 * math.sin(index * math.pi / 16) }
+end
+local every: { number } = {}
+for index = 1, 32 do
+	every[index] = if index <= 15 then 2001 else 2002
+end
+assert(#SpawnPlan.sides(few, every) == 32)

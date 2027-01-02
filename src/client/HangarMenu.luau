@@ -119,16 +119,6 @@ local function showName()
 	end
 end
 
--- Puts each window in the part of the screen that is free, in pixels from the bottom.
-local fitWindows: { (foot: number) -> () } = {}
-
--- Keeps this many pixels at the bottom of the screen free of windows, for a bar that has to stay in view.
-function HangarMenu.setFoot(pixels: number)
-	for _, fit in fitWindows do
-		fit(pixels)
-	end
-end
-
 -- Closes a window that isn't one of these, such as the Leaderboard.
 local closeOther: (() -> ())? = nil
 
@@ -626,19 +616,14 @@ function HangarMenu.create(name: string, slot: number, wide: boolean?, shop: boo
 	local window = ShopUi.window(gui, name)
 	local frame = window.frame
 	frame.AnchorPoint = Vector2.new(0.5, 0.5)
-	local function fitWindow(foot: number)
+	local function fitWindow()
 		-- The shop's heading lies in the strip at the very top of the screen, beside Roblox's own buttons.
 		local up = if shop then TopStrip.height() else 0
-		frame.Position = UDim2.new(0.5, 0, 0.5, -(foot + up) / 2)
-		frame.Size = if shop then UDim2.new(1, 0, 1, up - foot) else UDim2.new(1, -20, 1, -20 - foot)
+		frame.Position = UDim2.new(0.5, 0, 0.5, -up / 2)
+		frame.Size = if shop then UDim2.new(1, 0, 1, up) else UDim2.new(1, -20, 1, -20)
 	end
-	local lastFoot = 0
-	table.insert(fitWindows, function(foot: number)
-		lastFoot = foot
-		fitWindow(foot)
-	end)
 	TopStrip.follow(gui, function()
-		fitWindow(lastFoot)
+		fitWindow()
 		if shop then
 			local left, right = headEnds(gui)
 			window.title.Position = UDim2.fromOffset(left, 0)

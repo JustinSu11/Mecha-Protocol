@@ -168,6 +168,8 @@ local function world(count: number, needed: number?)
 				MechSize = require("../src/shared/MechSize"),
 				Rewards = require("../src/shared/Rewards"),
 				Scoreboard = require("../src/shared/Scoreboard"),
+				Teams = require("../src/shared/Teams"),
+				GameConfig = require("../src/shared/GameConfig"),
 			},
 		},
 		Players = {
@@ -311,12 +313,13 @@ local function world(count: number, needed: number?)
 			return {}
 		end,
 		-- Bots wait outside of the world. What the test puts into `bots` goes along.
-		board = function(count)
+		board = function(count, _, teams)
 			made.botsAsked = count
 			local squads = {}
 			for index, mech in made.bots do
 				mech.frame, mech.Parent = CFrame.new(MIDDLE + Vector3.new(0, -300, 2300)), nil
-				squads[index] = { airlock = places[1], mechs = { mech } }
+				squads[index] =
+					{ airlock = places[1], mechs = { mech }, side = if teams then 2000 + index else 1000 + index }
 			end
 			return squads
 		end,
@@ -376,6 +379,16 @@ local function world(count: number, needed: number?)
 		mates = function()
 			return ""
 		end,
+		company = function(player)
+			local mates = {}
+			for _, other in players do
+				local of = modules.Squads.of
+				if other ~= player and of(other) == of(player) then
+					table.insert(mates, other)
+				end
+			end
+			return mates
+		end,
 		regroup = function()
 			return {}
 		end,
@@ -401,6 +414,9 @@ local function world(count: number, needed: number?)
 		players[index] = object({
 			UserId = index,
 			DisplayName = `Player{index}`,
+			GetJoinData = function()
+				return {}
+			end,
 			Parent = true,
 			-- This player's device takes `made.slow[index]` seconds to load a place, and Roblox gives up after `most`.
 			RequestStreamAroundAsync = function(_, at, most)
@@ -412,7 +428,7 @@ local function world(count: number, needed: number?)
 		})
 	end
 	local server = coroutine.create(function()
-		modules.Match.run(yard, needed or 40, 1)
+		modules.Match.run(yard, needed or 40, "Solo")
 	end)
 	-- One update of the server, a quarter of a second.
 	function made.tick(times: number?)
@@ -436,6 +452,9 @@ local function world(count: number, needed: number?)
 	end
 	function made.queue(player: number): (boolean, string?)
 		return modules.Queue.join(players[player])
+	end
+	function made.pick(player: number, mode: string)
+		assert(modules.Queue.pick(players[player], mode))
 	end
 	function made.leave(player: number)
 		modules.Queue.leave(players[player])
@@ -732,6 +751,7 @@ local mates = { w.drive(4, Vector3.new(-2500, 0, 0)), w.drive(5, Vector3.new(250
 local pupil = w.drive(6, Vector3.new(0, 0, 2600))
 w.players[6]:SetAttribute("Guide", "Aim")
 for _, player in { 1, 2, 4, 6 } do
+	w.pick(player, "Teams")
 	w.queue(player)
 end
 w.tick()
@@ -757,7 +777,7 @@ local covered, up = ride(w, riders)
 assert(covered >= 4 and covered < 5, `The loading screen stayed {covered} seconds with everything loaded`)
 assert(up >= 4.5 and up < 6, `The ride up took {up} seconds`)
 for index, mech in riders do
-	local lift = w.lifts[if index > 3 then 3 else index].platform
+	local lift = w.lifts[index].platform
 	standsOn(mech, lift, `Rider {index}`)
 	assert(mech:GetAttribute("InMatch") == true)
 	assert(mech:GetAttribute("Ceiling") == MIDDLE.Y + 1800, "A mech doesn't know how high it can fly")
@@ -767,15 +787,17 @@ for index, mech in riders do
 	)
 end
 for index, bot in w.bots do
-	standsOn(bot, w.lifts[3 + index].platform, `Bot {index}`)
+	standsOn(bot, w.lifts[4 + index].platform, `Bot {index}`)
 end
-for index = 1, 5 do
+for index = 1, 6 do
 	-- The ground beside a lift is as thin as 2 studs over its open lid, and from far away the lid showed through it.
 	local lift = w.lifts[index]
 	local lid = lift.platform.CFrame:PointToObjectSpace(lift.hatch.CFrame.Position)
 	assert(math.abs(lid.X) < 1 and math.abs(lid.Z) < 1 and lid.Y < -DEPTH, "An open lid lies beside its lift")
 end
-assert((mates[1].frame.Position - mates[2].frame.Position).Magnitude < 181, "Squadmates came up apart")
+assert(mates[1]:GetAttribute("Squad") == mates[2]:GetAttribute("Squad"), "Squadmates are enemies")
+assert(giant:GetAttribute("Squad") ~= mates[1]:GetAttribute("Squad"), "The teams are uneven")
+assert(giant:GetAttribute("Squad") == over:GetAttribute("Squad"), "The teams are uneven")
 for mech, frame in stayed do
 	assert(mech.frame == frame and not mech.PrimaryPart.Anchored, "The launch moved a mech that isn't going")
 	assert(mech:GetAttribute("InMatch") == nil)
@@ -892,6 +914,25 @@ while w.frame() do
 end
 assert(w.isQueued(1), "The end of the ride dropped a new press on FIGHT without a word")
 assert(not w.isQueued(2), "A rider is still queued after going up")
+
+-- Without servers of their own, matches of both modes take turns on one server, and whoever waited longest goes first.
+w = world(3)
+for player = 1, 3 do
+	w.drive(player, DOCK)
+end
+w.pick(1, "Solo")
+w.pick(2, "Teams")
+w.pick(3, "Solo")
+w.queue(1)
+w.queue(2)
+w.queue(3)
+w.tick()
+assert(w.state:GetAttribute("Mode") == "Solo" and w.state:GetAttribute("Players") == 2)
+w.launch()
+w.tick()
+assert(w.players[1]:GetAttribute("Side") ~= w.players[3]:GetAttribute("Side"), "Two share a side in Solo")
+assert(w.players[2]:GetAttribute("Riding") == nil and w.isQueued(2), "A Teams player went into a Solo match")
+assert(w.players[2]:GetAttribute("QueueProblem") == "A Solo match goes first")
 
 print(
 	"ok: FIGHT queues, whoever is queued is seated just before the launch and rides up on a lift, and bots fill the match"

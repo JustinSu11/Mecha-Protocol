@@ -60,9 +60,7 @@ function SquadInvite.start()
 		if action == "invite" then
 			if clock - (lastInvite[player] or -math.huge) < INVITE_GAP then
 				return false, "Please wait a moment"
-			elseif not SquadFinder.isOpen() then
-				return false, "Duo isn't open yet"
-			elseif Squads.size() > 1 and Squads.of(player) == Squads.of(other) then
+			elseif Squads.of(player) == Squads.of(other) then
 				return false, "You are in the same squad already"
 			elseif not isNear(player, other) then
 				return false, "They are too far away"
