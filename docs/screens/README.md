@@ -55,7 +55,7 @@ Drafted by Claude on 2026-12-21, after Justin asked for screens more like Robocr
 | A part's page | [part-page](shop-robocraft/part-page.jpg) |
 | Crates tab | [crates](shop-robocraft/crates.jpg) |
 | A crate's page | [crate-page](shop-robocraft/crate-page.jpg) |
-| A crate's page with OPEN and BUY in sight. Added by Claude on 2027-01-01, Justin hasn't approved the look yet | [crate-buy](shop-robocraft/crate-buy.jpg) |
+| A crate's page with OPEN and BUY in sight. Justin chose it over the old order on 2027-01-01 | [crate-buy](shop-robocraft/crate-buy.jpg) |
 | Kingpin page with the chase. Added by Claude on 2026-12-23, Justin approved the rules, not yet the look | [crate-chase](shop-robocraft/crate-chase.jpg) |
 | Kingpin page while the chance rises. Added by Claude on 2026-12-23, Justin approved the rules, not yet the look | [crate-chase-rising](shop-robocraft/crate-chase-rising.jpg) |
 | Choosing the part to chase. Added by Claude on 2026-12-23, Justin approved the rules, not yet the look | [crate-picker](shop-robocraft/crate-picker.jpg) |
