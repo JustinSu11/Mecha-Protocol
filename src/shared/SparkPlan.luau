@@ -8,6 +8,9 @@ local SparkPlan = {}
 SparkPlan.USUAL, SparkPlan.SPECIAL = 1.1, 1.4
 -- The colors from the hottest to the coolest, and the smoke behind them.
 SparkPlan.WHITE, SparkPlan.GOLD, SparkPlan.ORANGE, SparkPlan.SMOKE = "#fffaeb", "#ffc14d", "#ff6a1f", "#1b0f08"
+-- How much the streaks and the embers light up what is behind them. Their pictures have dark edges: at 0 they looked like
+-- brown twigs in Studio on 2027-01-02, and at 1 they turn white on a bright screen instead of gold.
+SparkPlan.GLEAM = 0.85
 
 -- A value at each moment of a particle's life, from 0 to 1.
 export type Curve = { { number } }
@@ -73,7 +76,7 @@ local function layer(picture: string, order: number): Layer
 		y = 0,
 		isAnywhere = false,
 		order = order,
-		shine = 0,
+		shine = if picture == "Needle" or picture == "Ember" then SparkPlan.GLEAM else 0,
 		isFlash = false,
 		count = 0,
 		rate = 0,
@@ -252,6 +255,15 @@ function SparkPlan.weld(unit: number): { Layer }
 	embers.fade = { { 0, 0 }, { 0.7, 0.1 }, { 1, 1 } }
 	table.insert(layers, embers)
 	return layers
+end
+
+-- How long the emitters of a burst are on. Roblox's own way to let particles go at once, `Emit`, shows nothing on a
+-- screen: tried in Studio on 2027-01-02.
+SparkPlan.PULSE = 0.1
+
+-- The rate that lets `count` particles go in that time. The half more is for frames that don't end right on time.
+function SparkPlan.pulseRate(count: number): number
+	return (count + 0.5) / SparkPlan.PULSE
 end
 
 -- How long it takes until the last particle is gone, after the emitters stopped.

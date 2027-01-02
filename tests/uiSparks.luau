@@ -73,15 +73,27 @@ local function thing(kind: string): any
 	item.Destroy = function()
 		item.Parent = nil
 	end
-	item.Emit = function(_, many)
-		assert(item.Parent and not item.Enabled and many > 0, "A burst that keeps going, or an empty one")
-		emitted += many
-	end
+	-- As in Studio on 2027-01-02: it shows nothing.
+	item.Emit = function() end
 	table.insert(frames, item)
 	return item
 end
 local function pack(...: any): any
 	return { ... }
+end
+-- One frame on the screen. An emitter that is on lets particles go at its rate.
+local frameTime = 1 / 60
+local function draw(): number
+	for _, item in frames do
+		if item.kind == "ParticleEmitter2D" and item.Enabled and item.Parent and item.Parent.Parent then
+			item.due = (item.due or 0) + item.Rate * frameTime
+			local many = math.floor(item.due)
+			item.due -= many
+			item.sent = (item.sent or 0) + many
+			emitted += many
+		end
+	end
+	return frameTime
 end
 local services: { [string]: any } = {
 	ContentProvider = { PreloadAsync = function() end },
@@ -101,9 +113,7 @@ local services: { [string]: any } = {
 	},
 	RunService = {
 		PreRender = {
-			Wait = function()
-				return 0.1
-			end,
+			Wait = draw,
 		},
 	},
 	TweenService = {
@@ -186,6 +196,50 @@ local card = thing("Card")
 UiSparks.burst(card, SPOT, UiSparks.USUAL)
 local normal = emitted
 assert(shown(card) == 1 and normal > 0, "No burst")
+-- Most screens draw by ZIndex alone, and there a burst below its window's ZIndex is behind the window: in Studio on
+-- 2027-01-02, none showed in front of one.
+do
+	local picture = thing("Picture")
+	picture.ZIndex = 3
+	local bed = UiSparks.bed(picture)
+	assert(
+		bed.Parent == picture and bed.ZIndex == 3 and bed.BackgroundTransparency == 1,
+		"The bed isn't on the picture"
+	)
+	UiSparks.burst(bed, SPOT, UiSparks.USUAL)
+	assert(shown(bed) == 1 and bed:FindFirstChild("Sparks").ZIndex == 3, "The burst is behind the window")
+	wait()
+end
+-- Hot metal glows. In Studio on 2027-01-02 the streaks looked like brown twigs, because they covered what is behind them.
+for _, layer in SparkPlan.burst(UiSparks.USUAL, SPOT.width, SPOT.height) do
+	if layer.picture == "Needle" or layer.picture == "Ember" then
+		assert(layer.shine > 0.5, `{layer.picture} doesn't glow`)
+	end
+end
+-- As many as planned, on a fast device and on a slow one. Kinds of five and more can be a few off.
+for _, rate in { 240, 60, 45, 30, 20 } do
+	frameTime, emitted = 1 / rate, 0
+	table.clear(frames)
+	UiSparks.burst(card, SPOT, UiSparks.USUAL)
+	local before, at = emitted, 0
+	for _ = 1, 10 do
+		draw()
+	end
+	assert(emitted == before, "A burst that keeps going")
+	local layers = SparkPlan.burst(UiSparks.USUAL, 60, 60)
+	for _, item in frames do
+		if item.kind == "ParticleEmitter2D" then
+			at += 1
+			local planned, sent = layers[at].count, item.sent or 0
+			assert(
+				math.abs(sent - planned) <= 0.2 * planned,
+				`{sent} of {planned} {item.Name} at {rate} frames a second`
+			)
+		end
+	end
+	assert(at == #layers, `{at} of {#layers} kinds`)
+end
+frameTime = 1 / 60
 -- Pressing BUY again and again never piles them up.
 UiSparks.burst(card, SPOT, UiSparks.USUAL)
 assert(shown(card) == 1, "Bursts pile up")

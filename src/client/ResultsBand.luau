@@ -217,6 +217,7 @@ function ResultsBand.create(parent: Instance): Band
 
 	-- The left half: why, the big number, what it counts and three small numbers.
 	local hero = clear(content)
+	local bed = UiSparks.bed(hero)
 	local note = words(hero, 17, 12, Ui.fonts.title, colors.ink)
 	note.BackgroundTransparency = 0
 	note.BackgroundColor3 = colors.on
@@ -640,7 +641,7 @@ function ResultsBand.create(parent: Instance): Band
 			local high = big.Size.Y.Offset * grow.Scale
 			local wide = math.min(DIGIT * high / 1.05 * (utf8.len(results.big) or 1), heroWidth)
 			local spot = { x = wide / 2, y = big.Position.Y.Offset + 0.53 * high, width = wide, height = 0.6 * high }
-			UiSparks.burst(hero, spot, UiSparks.SPECIAL)
+			UiSparks.burst(bed, spot, UiSparks.SPECIAL)
 			weldLevel(WELD_AT)
 		end
 	end

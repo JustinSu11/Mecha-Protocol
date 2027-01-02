@@ -80,8 +80,21 @@ local function emitter(parent: GuiObject, layer: SparkPlan.Layer): ParticleEmitt
 	return made
 end
 
--- A frame nobody sees that the particles come from. Particles show above their own parent, so to be behind a picture
--- they need a parent of their own below it. An earlier one under the same parent goes, so presses don't pile up.
+-- A frame nobody sees, as big as `parent`, that a burst comes from. Make it after what the burst should be in front of
+-- and before what should be in front of the burst: with the same ZIndex, Roblox draws things in the order they were made.
+-- A ZIndex below the others doesn't work, because on most of our screens that is behind the whole window.
+function UiSparks.bed(parent: GuiObject): Frame
+	local bed = Instance.new("Frame")
+	bed.Name = "SparkBed"
+	bed.BackgroundTransparency = 1
+	bed.Size = UDim2.fromScale(1, 1)
+	bed.ZIndex = parent.ZIndex
+	bed.Parent = parent
+	return bed
+end
+
+-- A frame nobody sees that the particles come from, at a spot in `parent`. An earlier one under the same parent goes, so
+-- presses don't pile up.
 local function holder(parent: GuiObject, spot: Spot, order: number): Frame
 	local old = parent:FindFirstChild("Sparks")
 	if old then
@@ -109,38 +122,47 @@ local function fill(frame: Frame, layers: { SparkPlan.Layer }): { { emitter: Par
 	return made
 end
 
--- Lets everything go at once.
+-- Lets everything go at once, or so fast that it looks like it.
 local function emit(frame: Frame, layers: { SparkPlan.Layer })
 	local made = fill(frame, layers)
 	task.spawn(function()
 		-- The frame has no size before it was drawn once.
 		RunService.PreRender:Wait()
 		for _, one in made do
-			one.emitter:Emit(one.count)
+			one.emitter.Rate = SparkPlan.pulseRate(one.count)
+			one.emitter.Enabled = true
+		end
+		local passed, last = 0, 0
+		while passed + last / 2 < SparkPlan.PULSE do
+			last = RunService.PreRender:Wait()
+			passed += last
+		end
+		for _, one in made do
+			one.emitter.Enabled = false
 		end
 	end)
-	task.delay(SparkPlan.tail(layers) + 0.2, function()
+	task.delay(SparkPlan.PULSE + SparkPlan.tail(layers) + 0.2, function()
 		frame:Destroy()
 	end)
 end
 
--- A burst behind what stands at `spot` in `parent`. What should be in front needs a ZIndex above `order`, which is 0.
-function UiSparks.burst(parent: GuiObject, spot: Spot, strength: number, order: number?)
+-- A burst at `spot` in a bed.
+function UiSparks.burst(bed: GuiObject, spot: Spot, strength: number)
 	if GuiService.ReducedMotionEnabled then
 		return
 	end
-	emit(holder(parent, spot, order or 0), SparkPlan.burst(strength, spot.width, spot.height))
+	emit(holder(bed, spot, bed.ZIndex), SparkPlan.burst(strength, spot.width, spot.height))
 end
 
--- A pressed button: the burst behind its plate, and the heat on its face with a rim that glows and cools down to
--- `rimColor`. The face has to clip what is in it.
-function UiSparks.press(button: GuiObject, face: GuiObject, rim: UIStroke, rimColor: Color3, size: Vector2)
+-- A pressed button: the burst from the bed behind its plate, and the heat from the one on its face, with a rim that
+-- glows and cools down to `rimColor`. The face has to clip what is in it.
+function UiSparks.press(behind: GuiObject, onFace: GuiObject, rim: UIStroke, rimColor: Color3, size: Vector2)
 	if GuiService.ReducedMotionEnabled then
 		return
 	end
 	local spot = { x = size.X / 2, y = size.Y / 2, width = size.X, height = size.Y }
-	UiSparks.burst(button, spot, SparkPlan.USUAL)
-	emit(holder(face, spot, 0), SparkPlan.face(SparkPlan.USUAL, size.Y))
+	UiSparks.burst(behind, spot, SparkPlan.USUAL)
+	emit(holder(onFace, spot, onFace.ZIndex), SparkPlan.face(SparkPlan.USUAL, size.Y))
 	if not PlayerSettings.hasFewerFlashes() then
 		rim.Color = Color3.fromHex(SparkPlan.WHITE)
 		TweenService:Create(rim, TweenInfo.new(0.4, Enum.EasingStyle.Linear), { Color = rimColor }):Play()

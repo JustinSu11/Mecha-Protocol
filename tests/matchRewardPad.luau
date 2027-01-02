@@ -131,7 +131,7 @@ local modules: { [string]: any } = {
 		end,
 	},
 	UiImages = { scrapReward = function() end },
-	UiSparks = { burst = function() end },
+	UiSparks = { bed = function() end, burst = function() end },
 	PartPreview = { crate = function() end },
 	ShopUi = {
 		tint = function() end,

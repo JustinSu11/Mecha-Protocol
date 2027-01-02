@@ -209,6 +209,7 @@ type Plate = {
 local plates: { [TextButton]: Plate } = {}
 
 local function make(button: TextButton): Plate
+	local behind = UiSparks.bed(button)
 	local frame = Instance.new("Frame")
 	frame.Name = "BuyPlate"
 	frame.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -226,6 +227,7 @@ local function make(button: TextButton): Plate
 	local white = layer(face, "White", 0, 0)
 	white.BackgroundColor3 = Color3.fromHex(ScreenColors.list.on)
 	local flip = HoverFlip.edge(white)
+	local onFace = UiSparks.bed(face)
 	local writeLine = line(face, 1)
 	local light = layer(face, "Light", 0)
 	light.BackgroundColor3 = Color3.new(1, 1, 1)
@@ -262,10 +264,21 @@ local function make(button: TextButton): Plate
 	-- Sparks fly only where the press buys something: some green buttons have no price.
 	button.Activated:Connect(function()
 		if current == "Can" and frame.Visible and BuyText.read(button.Text) then
-			UiSparks.press(button, face, rim, RIM, TvScale.size(button))
+			UiSparks.press(behind, onFace, rim, RIM, TvScale.size(button))
 		end
 	end)
 	frame.Parent = button
+	-- Most screens draw by ZIndex alone. There the plate of a button that is above its card was behind the card's rays.
+	local function lift()
+		behind.ZIndex, frame.ZIndex = button.ZIndex, button.ZIndex
+		for _, piece in frame:GetDescendants() do
+			if piece:IsA("GuiObject") and piece ~= white then
+				piece.ZIndex = button.ZIndex
+			end
+		end
+	end
+	lift()
+	button:GetPropertyChangedSignal("ZIndex"):Connect(lift)
 	return {
 		frame = frame,
 		grow = grow,

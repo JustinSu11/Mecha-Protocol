@@ -21,6 +21,9 @@ local function thing(): any
 	made.GetPropertyChangedSignal = made.GetAttributeChangedSignal
 	made.FindFirstChild = function() end
 	made.FindFirstChildOfClass = made.FindFirstChild
+	made.GetDescendants = function()
+		return {}
+	end
 	-- Arithmetic on sizes and places gives another stand-in.
 	local function another()
 		return thing()
@@ -410,6 +413,9 @@ local Buy = luau.load(fs.readFile("src/client/BuyButton.luau"), {
 				HoverFlip = anything(),
 				OfferMotion = anything(),
 				UiSparks = {
+					bed = function(parent)
+						return parent
+					end,
 					press = function()
 						pressed += 1
 					end,
