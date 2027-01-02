@@ -2,8 +2,8 @@
 -- The part roster in the design doc says what each style gains and what it pays. This reads those sentences and checks
 -- them against the parts players get, so a part that doesn't do what its row says fails, and so does one that changes
 -- something its row doesn't mention. A sentence this test can't read fails too: teach it here, don't skip it.
-local fs = require("@lune/fs")
 
+local DesignDoc = require("../.lune/designDoc")
 local Grades = require("../src/shared/Grades")
 local Parts = require("../src/shared/Parts")
 local Passives = require("../src/shared/Passives")
@@ -285,7 +285,7 @@ local function expect(claims: { Claim }, junk: Stats, grade: number, isCloak: bo
 end
 
 local seen = 0
-for line in string.gmatch(fs.readFile("docs/DESIGN.md"), "[^\r\n]+") do
+for line in string.gmatch(DesignDoc.read(), "[^\r\n]+") do
 	local styleName, gains, pays, names =
 		string.match(line, "^| [^|]+ | ([^|]+) | ([^|]+) | ([^|]+) | [^|]+ | ([^|]+%)) |$")
 	if not (styleName and gains and pays and names) then

@@ -2,7 +2,7 @@
 
 The pictures still show the old Road Sign. The new one is in [plates.md](plates.md).
 
-Claude made these on 2026-12-20 for D70 of the [handoff](../HANDOFF.md), from the shared kit, because the first versions looked plain next to the newer parts. Nobody has seen them in Studio. The spec is in words, because Claude can't make reference images here. The shapes are Claude's choice.
+Claude made these on 2026-12-20 for [D70](../handoff/D70.md), from the shared kit, because the first versions looked plain next to the newer parts. Nobody has seen them in Studio. The spec is in words, because Claude can't make reference images here. The shapes are Claude's choice.
 
 **Sizes** in studs (wide, high, deep): the frame is 20 x 20 x 20, the plate 20 x 20 x 4 and the beam 40 x 8 x 12. The mounts, the pads and the shared `Secondary` and `Hardware` are the ones of the [other frames](blocks.md) and the [other plates and beams](panels.md).
 

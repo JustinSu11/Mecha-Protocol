@@ -1,6 +1,6 @@
 # The twelve body blocks, in the new look
 
-Justin decided on 2026-12-22 that cubes and frames are the armor, as in Robocraft, and that all the parts follow the direction of [the approved legs](../references/mech-look/README.md). So Claude rebuilt the twelve frames. Later that day Justin took the rarity off all body blocks. The twelve are now free looks of [the big block](../DESIGN.md#builder-and-validity-rules) with the same numbers, and they keep their IDs, names and sizes.
+Justin decided on 2026-12-22 that cubes and frames are the armor, as in Robocraft, and that all the parts follow the direction of [the approved legs](../references/mech-look/README.md). So Claude rebuilt the twelve frames. Later that day Justin took the rarity off all body blocks. The twelve are now free looks of [the big block](../design/builder.md#builder-and-validity-rules) with the same numbers, and they keep their IDs, names and sizes.
 
 ![The twelve blocks alone, stacked into a body, and Warlord on a mech](frames.jpg)
 

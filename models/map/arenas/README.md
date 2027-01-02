@@ -1,6 +1,6 @@
 # The arena maps
 
-Everything that builds the seven maps after The Mechyard. The first arena's own scripts lie one folder up, and these use its wrecks, its small things, its cover rocks, its stadium and its export. What the maps are for and which rules they follow is in [the design doc](../../../docs/DESIGN.md#the-maps).
+Everything that builds the seven maps after The Mechyard. The first arena's own scripts lie one folder up, and these use its wrecks, its small things, its cover rocks, its stadium and its export. What the maps are for and which rules they follow is in [the design doc](../../../docs/design/arena.md#the-maps).
 
 How a round of changes goes, with the pictures in Roblox and the critic, is in [the workflow](../../../docs/maps/arena-workflow.md).
 

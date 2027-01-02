@@ -130,7 +130,7 @@ Left: "i want to avoid hat pieces". Right: "This is perfect".
 
 The other rarities have no confirmed bar yet. Compare those parts with both of these.
 
-The steps are in [New parts from scratch](../../DESIGN.md#new-parts-from-scratch). Good examples for the other four, but not confirmed as a bar: Blood Throne machine gun (7), Hurricane thruster (9), Ashfall mortar (10) and Heaven's Gate shield (11). They are in [the parts so far](../new-parts/README.md) and [the Forbidden benchmarks](../forbidden-quality/README.md).
+The steps are in [New parts from scratch](../../design/parts.md#new-parts-from-scratch). Good examples for the other four, but not confirmed as a bar: Blood Throne machine gun (7), Hurricane thruster (9), Ashfall mortar (10) and Heaven's Gate shield (11). They are in [the parts so far](../new-parts/README.md) and [the Forbidden benchmarks](../forbidden-quality/README.md).
 
 A good idea can outgrow its rarity. Justin moved the owl drone from 7 to 10 and the phoenix egg repair beam from 9 to 12.
 

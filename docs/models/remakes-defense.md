@@ -12,7 +12,7 @@ A part plays its new effect only once its new model is in the place. The tables 
 
 ![The 24 game models of grades 1 to 6](remakes-defense-low.jpg)
 
-No themes and no effects: Justin decided on 2026-12-23 that these [look like their grade's name](../DESIGN.md#part-grades), and approved the look on a sample of missile launchers and thrusters. Each script uses the colors and the signature pieces of its grade from `models/kit/tier_junk.py` to `tier_siege.py`. The first versions had themes, such as a microwave oven as a shield, and are gone.
+No themes and no effects: Justin decided on 2026-12-23 that these [look like their grade's name](../design/parts.md#part-grades), and approved the look on a sample of missile launchers and thrusters. Each script uses the colors and the signature pieces of its grade from `models/kit/tier_junk.py` to `tier_siege.py`. The first versions had themes, such as a microwave oven as a shield, and are gone.
 
 A type has the same outline in all six grades, so that players know it at once. Only the material, the way of joining, the thickness and the wear change. The outlines are Claude's choice:
 

@@ -1,6 +1,6 @@
 # The black hole railgun: the Forbidden railgun
 
-A black hole hangs in the middle of a railgun, and a broken ring of armor turns around it (`ForbiddenRailgun`, set Event Horizon). It takes the place of the older model of this part. Justin saw the first version on 2026-12-22 and wanted it "even grander". Justin called the second one "perfect", and that is this one. It is a showpiece: see [Showpieces](../DESIGN.md#showpieces).
+A black hole hangs in the middle of a railgun, and a broken ring of armor turns around it (`ForbiddenRailgun`, set Event Horizon). It takes the place of the older model of this part. Justin saw the first version on 2026-12-22 and wanted it "even grander". Justin called the second one "perfect", and that is this one. It is a showpiece: see [Showpieces](../design/parts.md#showpieces).
 
 ![From left to right: the approved preview, the game's full model and its light model, from the same cameras in a browser scene](black-hole-gun.jpg)
 

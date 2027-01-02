@@ -35,7 +35,7 @@ Together 199,070 triangles in 155 meshes. The designs are Claude's choice.
 
 ## The second and third designs
 
-Justin asked on 2026-12-22 for several designs in each grade ([the rules](../DESIGN.md#several-designs-in-each-grade)). These 24 have the joints, the block, the pointed feet and the stats of the first twelve. Every one has a shin of its own. Justin approved them the same day. `models/kit/quadleg2.py` builds them.
+Justin asked on 2026-12-22 for several designs in each grade ([the rules](../design/parts.md#several-designs-in-each-grade)). These 24 have the joints, the block, the pointed feet and the stats of the first twelve. Every one has a shin of its own. Justin approved them the same day. `models/kit/quadleg2.py` builds them.
 
 ![The second and third designs](quadlegs-2-3.jpg)
 

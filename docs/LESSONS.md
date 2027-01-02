@@ -294,7 +294,7 @@ A lesson has a heading with the next free number and these lines:
 
 - **Meant:** The grimdark yard look suits the game, but the shop is where money is made, so it follows what the top-earning Roblox games do: bright, chunky, one clear buy button, loud rarity, tags and timers.
 - **Sure:** yes
-- **Do:** Design shop screens to [The shop's look](DESIGN.md#the-shops-look). Keep the yard look for every other screen.
+- **Do:** Design shop screens to [The shop's look](design/screens.md#the-shops-look). Keep the yard look for every other screen.
 - **From:** Justin, 2026-12-20
 - **Check:** by eye: whoever changes a shop screen checks it against the table in The shop's look
 - **Repeats:** 0
@@ -350,7 +350,7 @@ A lesson has a heading with the next free number and these lines:
 - **Sure:** yes
 - **Do:** Read live prices and published odds of top earners, work out what their best item costs in total, set ours against that, and post the plan with sources before changing prices or odds.
 - **From:** Justin, 2026-12-21
-- **Check:** by eye: the cost of the best item in [Crate prices in Robux](DESIGN.md#crate-prices-in-robux) against the references there
+- **Check:** by eye: the cost of the best item in [Crate prices in Robux](design/store.md#crate-prices-in-robux) against the references there
 - **Repeats:** 0
 
 ### L32. Extra words never replace the player's name
@@ -651,7 +651,7 @@ A lesson has a heading with the next free number and these lines:
 
 - **Meant:** We had a night, a green haze and a dim sunset for variety. Justin says a dark sky doesn't feel good to play on. The game should be lit like a casino floor, where everything is bright and lively and people want to stay.
 - **Sure:** yes
-- **Do:** Light every place for how it feels to play in, first of all the ground and the shade that players look at, not only the sky. Compare the average brightness of Studio pictures from cockpit height with the numbers in [The arena](DESIGN.md#the-arena) before showing it. Never add a sky, map or theme that is dark overall.
+- **Do:** Light every place for how it feels to play in, first of all the ground and the shade that players look at, not only the sky. Compare the average brightness of Studio pictures from cockpit height with the numbers in [The arena](design/arena.md#the-arena) before showing it. Never add a sky, map or theme that is dark overall.
 - **From:** Justin, 2026-12-24
 - **Check:** `tests/skies.luau`
 - **Repeats:** 0
