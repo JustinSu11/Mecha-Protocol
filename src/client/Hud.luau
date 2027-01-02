@@ -120,16 +120,7 @@ end
 -- The player's own mech, while it is in a match.
 local function readFighter(player: Player): HudText.Fighter?
 	local mech = ownMech(player)
-	if not mech or mech:GetAttribute("InMatch") ~= true then
-		return nil
-	end
-	return {
-		score = number(mech, "SquadScore"),
-		dealt = number(mech, "Dealt"),
-		powerLeft = number(mech, "PowerLeft"),
-		shield = number(mech, "Shield"),
-		shieldFull = number(mech, "ShieldFull"),
-	}
+	return if mech then HudText.fighter(mech:GetAttributes()) else nil
 end
 
 local function isPracticing(player: Player): boolean

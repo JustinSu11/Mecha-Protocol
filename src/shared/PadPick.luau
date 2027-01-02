@@ -43,12 +43,24 @@ local function sharesColumn(a: Box, b: Box): boolean
 	return math.abs(a.x - b.x) < math.min(a.width, b.width) / 2
 end
 
--- The button `step` places below button `at` in its column, round the ends.
+-- Whether most of the narrower one is right above or below the other.
+local function overlaps(a: Box, b: Box): boolean
+	local shared = math.min(a.x + a.width, b.x + b.width) - math.max(a.x, b.x)
+	return shared > math.min(a.width, b.width) / 2
+end
+
+-- The button `step` places below button `at` in its column, round the ends. One without a column, such as TEAMS over the
+-- right half of FIGHT, goes to what it stands over.
 function PadPick.below(boxes: { Box }, at: number, step: number): number
 	local column: { number } = {}
-	for other, box in boxes do
-		if sharesColumn(box, boxes[at]) then
-			table.insert(column, other)
+	for _, belongs in { sharesColumn, overlaps } do
+		if #column < 2 then
+			column = {}
+			for other, box in boxes do
+				if belongs(box, boxes[at]) then
+					table.insert(column, other)
+				end
+			end
 		end
 	end
 	table.sort(column, function(a: number, b: number)

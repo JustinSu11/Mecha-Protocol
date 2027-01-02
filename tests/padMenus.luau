@@ -21,6 +21,13 @@ assert(PadPick.of(spots, { x = 110, y = 290 }) == 4, "a list that is drawn again
 assert(PadPick.of({ spots[1] }) == 1, "a window with only an X can't be closed")
 assert(PadPick.of({}) == nil, "an empty window has a button")
 assert(PadPick.step(1, -1, 6) == 6 and PadPick.step(6, 1, 6) == 1, "the bumpers stop at the ends")
+-- SOLO and TEAMS stand side by side over FIGHT, which is as wide as both. Down goes from either one to FIGHT. In Studio on
+-- 2027-01-02 it did nothing on TEAMS.
+local modes =
+	{ { x = 735, y = 828, width = 220 }, { x = 964, y = 828, width = 220 }, { x = 735, y = 923, width = 450 } }
+assert(PadPick.below(modes, 1, 1) == 3, "down from SOLO isn't FIGHT")
+assert(PadPick.below(modes, 2, 1) == 3, "down from TEAMS isn't FIGHT")
+assert(PadPick.below(modes, 3, -1) == 1, "up from FIGHT isn't the mode")
 
 -- A stand-in for what Pad reads of an instance.
 local KINDS = {

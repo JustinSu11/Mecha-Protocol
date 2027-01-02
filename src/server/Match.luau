@@ -867,12 +867,9 @@ function Match.run(yard: Model, needed: number, level: string)
 			BotSquads.gather(wanted, hangar(), os.clock(), every)
 		end
 		local alive = 0
-		local scores, working, hasPlayers = tally()
+		local _, working, hasPlayers = tally()
 		for _ in working do
 			alive += 1
-		end
-		for player, mech in fighters do
-			mech:SetAttribute("SquadScore", scores[squadOf[player]])
 		end
 		if clock.phase == "Fight" then
 			guard("The scoreboard", function()
