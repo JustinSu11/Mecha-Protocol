@@ -17,7 +17,7 @@ local WorldLife = {}
 
 -- Looks for a place for dust in each second, and how far from the camera they are. Calm places get none, which is about half.
 local LOOKS, PHONE_LOOKS = 26, 13
-local DUST_NEAR, DUST_FAR, PHONE_DUST_FAR = 140, 1300, 650
+local DUST_NEAR, DUST_FAR, PHONE_DUST_FAR = 240, 1300, 650
 -- How far to both sides of the view dust starts, in radians. It drifts in from there.
 local ASIDE = math.rad(60)
 -- The ground is looked for this far above and below the camera.
