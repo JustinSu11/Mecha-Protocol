@@ -4,6 +4,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Achievements = require(ReplicatedStorage.Shared.Achievements)
+local Brackets = require(ReplicatedStorage.Shared.Brackets)
 local BuildRules = require(ReplicatedStorage.Shared.BuildRules)
 local BuildSummary = require(ReplicatedStorage.Shared.BuildSummary)
 local Contracts = require(ReplicatedStorage.Shared.Contracts)
@@ -198,23 +199,37 @@ function Funnels.result(player: Player, won: boolean, build: BuildRules.Build?)
 end
 
 -- Call when a match is over for a player: their mech is destroyed, or the match ended. `match` is what they did, if
--- they fought at all, and `build` what they launched with.
-function Funnels.finished(player: Player, match: Achievements.Match?, scrap: number, build: BuildRules.Build?)
+-- they fought at all, `build` what they launched with, and `outlived` the percent of the other mechs that fell first.
+function Funnels.finished(
+	player: Player,
+	match: Achievements.Match?,
+	scrap: number,
+	build: BuildRules.Build?,
+	outlived: number?
+)
 	Tracking.step(player, "Match", "Finished", round)
 	matchesFinished[player] = (matchesFinished[player] or 0) + 1
 	if matchesFinished[player] == 1 then
 		onboarding(player, "First match finished")
 	end
 	Tracking.event(player, "MatchScrap", scrap)
+	local bracket = match and Brackets.of(match.power)
 	local since = launchedAt[player]
 	if since then
 		launchedAt[player] = nil
-		Tracking.event(player, "SecondsInMatch", math.floor(os.clock() - since))
+		Tracking.event(player, "SecondsInMatch", math.floor(os.clock() - since), bracket)
 	end
 	if not match then
 		return
 	end
-	Tracking.event(player, "MatchDamage", math.floor(match.damage), build and BuildSummary.main(build, "Weapon"))
+	local weapon = build and BuildSummary.main(build, "Weapon")
+	local tier = build and weapon and BuildSummary.mainGrade(build, weapon)
+	local armed = if weapon and tier then TrackingPlan.weaponTiers(weapon, tier) else nil
+	Tracking.event(player, "MatchDamage", math.floor(match.damage), armed)
+	if outlived then
+		Tracking.event(player, "WeaponOutlived", outlived, armed)
+		Tracking.event(player, "PowerOutlived", outlived, bracket)
+	end
 	Tracking.event(player, "MatchKills", #match.kills)
 	if match.damage > 0 then
 		Tracking.step(player, "Match", "Dealt damage", round)

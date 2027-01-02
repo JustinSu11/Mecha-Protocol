@@ -67,6 +67,17 @@ for _, product in Products.list do
 		labels[product.kind] = true
 	end
 end
+local armed, tiers = {} :: { [string]: boolean }, 0
+for id, part in Parts.list do
+	if part.kind == "Weapon" then
+		local name = TrackingPlan.weaponTiers(Parts.jobs[id], part.grade)
+		tiers += if armed[name] then 0 else 1
+		armed[name] = true
+	end
+end
+for _, event in { "MatchDamage", "WeaponOutlived" } do
+	check(TrackingPlan.mostDetails[event] >= tiers, `There are {tiers} weapons by tier, more than {event} counts`)
+end
 local items = 0
 for _ in labels do
 	items += 1
@@ -101,6 +112,11 @@ for level, band in
 	}
 do
 	check(TrackingPlan.levelBand(level) == band, `Level {level} should be in {band}`)
+end
+
+-- The tier groups the design doc names: 1 to 4, 5 to 8 and 9 to 12.
+for tier, group in { [1] = "1-4", [4] = "1-4", [5] = "5-8", [8] = "5-8", [9] = "9-12", [12] = "9-12" } do
+	check(TrackingPlan.weaponTiers("Cannon", tier) == `Cannon tier {group}`, `Tier {tier} should be in {group}`)
 end
 
 -- Roblox's bounce rate has two groups, up to 60 seconds and 61 to 180. It counts an hour a day at most.
