@@ -16,7 +16,7 @@ Purchases.STARTER_PARTS = { { id = "StreetRailgun", count = 1 }, { id = "StreetL
 Purchases.STARTER_SCRAP = 6400
 Purchases.STARTER_PALETTE = "PaletteWasteland"
 -- A gift of something the player already has turns into this much Scrap.
-Purchases.SCRAP_FOR_DOUBLE = 1600
+Purchases.SCRAP_FOR_DOUBLE = 3200
 
 -- Who can't have paid random items gets one fixed part for each crate instead: this grade, and the types in this order.
 local SWAP_GRADES: { [string]: number } =

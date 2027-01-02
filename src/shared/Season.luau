@@ -28,9 +28,9 @@ Season.HEAD_START = 2
 Season.START = nil :: number?
 
 local FREE_SCRAP = 400
--- What the premium track gives on levels without anything made for the season: as much as the free track, so the pass
--- doubles the Scrap.
-local PREMIUM_SCRAP = 400
+-- What the premium track gives on levels without anything made for the season. Twice the free track since the prices
+-- doubled, so what a player pays for still buys as much.
+local PREMIUM_SCRAP = 800
 -- Every fifth level of the free track gives parts, and every other level gives Scrap.
 local freeParts: { [number]: Reward } = {
 	[5] = { part = "RiotRamPlate", count = 2 },

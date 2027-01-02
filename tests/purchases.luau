@@ -167,9 +167,9 @@ assert(Purchases.add(collector, "copy", numbered, DAY, false, 37) and collector.
 assert(not Purchases.isAllowed(collector, numbered, NOON), "A limited palette is sold twice")
 local wrapped: Products.Product = { kind = "Palette", id = "Limited", count = 1, limited = true, gift = true }
 assert(not Purchases.isAllowed(newSave(), wrapped, NOON), "A limited palette is sold as a gift")
--- A palette they already have, from a friend, turns into 1,600 Scrap.
+-- A palette they already have, from a friend, turns into 3,200 Scrap.
 Purchases.add(starter, "again", product("Palette", "Wasteland"), DAY)
-assert(starter.scrap == 8000 and starter.extras.PaletteWasteland == 1)
+assert(starter.scrap == 9600 and starter.extras.PaletteWasteland == 1)
 -- A new slot starts as a copy of the mech they pilot, and changing one leaves the other alone.
 Purchases.add(starter, "slot", product("MechSlot", ""), DAY)
 -- A bought slot comes on top of the two free ones.

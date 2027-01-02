@@ -66,15 +66,15 @@ for key in save.extras do
 end
 assert(not save.extras.TitleHotWelder and not save.extras.TitleYardBoss, "The premium track was free")
 
--- Buying the pass late gives everything of the levels already reached: 5 palettes, 4 titles, and 400 Scrap on the 41
+-- Buying the pass late gives everything of the levels already reached: 5 palettes, 4 titles, and 800 Scrap on the 41
 -- levels without one of those.
 save.season.passes = 1
 Season.claim(save)
-assert(save.scrap == 16000 + 41 * 400, `The premium track gave {save.scrap - 16000} Scrap`)
+assert(save.scrap == 16000 + 41 * 800, `The premium track gave {save.scrap - 16000} Scrap`)
 assert(save.extras.PaletteFreshWeld and save.extras.PaletteChromeWorks and save.extras.PaletteForemansGold)
 assert(save.extras.PaletteBluedSteel and save.extras.PaletteNightShift)
 Season.claim(save)
-assert(save.scrap == 32400, "A premium reward came twice")
+assert(save.scrap == 48800, "A premium reward came twice")
 assert(
 	save.extras.TitleHotWelder
 		and save.extras.TitleChromePolisher
@@ -85,7 +85,7 @@ assert(
 -- A new season starts on level 2 without a pass, and keeps what the player got.
 Season.earn(save, 600, FIRST + 56)
 assert(save.season.number == 2 and Season.level(save.season) == 3 and save.season.passes == 0)
-assert(save.scrap == 33600 and save.extras.PaletteFreshWeld and save.owned.SiegeCannon == 1)
+assert(save.scrap == 50000 and save.extras.PaletteFreshWeld and save.owned.SiegeCannon == 1)
 
 -- Bought levels that don't fit count in the next season, and playing on never adds to them.
 local late = newSave()
@@ -120,7 +120,7 @@ end
 -- No level of season 1 is empty, and a season without a theme has no premium track.
 for level = 1, 50 do
 	local reward = assert(Season.premiumReward(1, level), `Premium level {level} is empty`)
-	assert(reward.extra or reward.scrap == 400, `Premium level {level}`)
+	assert(reward.extra or reward.scrap == 800, `Premium level {level}`)
 end
 assert(Season.premiumReward(2, 1) == nil)
 assert(not Season.isSold(FIRST), "The pass is sold before its premium track is finished")

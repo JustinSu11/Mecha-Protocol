@@ -96,6 +96,7 @@ Justin asked on 2026-12-21 for crates that feel cheap to buy but add up, and lef
 - **Where the extra Scrap came from:** a fight pays about the same as before. The [match rewards](progression.md#match-rewards), the [time played](progression.md#time-played), friends on the server, and the spare parts out of many more free crates came on top. The lower number is Solo alone, the higher one is Teams with a friend.
 - **Less to spend it on:** body blocks became free, and grades 5 and 6 cost Robux now. That is why the new prices are a little above what the earnings alone ask for.
 - **Next to other games:** RIVALS gives about [6 keys a day from its daily tasks](https://timesaver.gg/blog/how-to-get-keys-in-roblox-rivals), and its standard weapons cost [10 to 75](https://progameguides.com/roblox/all-weapons-and-how-to-get-them-in-roblox-rivals/), so up to 12 days each. Tower Defense Simulator pays about [1,500 coins an hour](https://progameguides.com/roblox/how-to-grind-coins-fast-in-roblox-tower-defense-simulator), and a middle tower costs [2,500 to 4,000](https://sportskeeda.com/roblox-news/tower-defense-simulator-all-towers), so about 2 to 3 hours. A Riot part takes about 35 minutes of fights here, and a mech needs several.
+- **What players pay Robux for keeps its worth** (Claude's choice): the Scrap in the [starter pack](#small-items), for a [gift](#gifts) the player already owns and on the premium track of the [season pass](#season-pass) doubled too. Free rewards stayed, because raising them would undo the higher prices.
 - **New rewards move the prices too.** `tests/scrapPace.luau` adds up a day of 5 fights and fails once a Warden Crate takes less than 2 days or more than 3.
 - No player has been measured yet. After a release, the `MatchScrap` event and Roblox's economy charts show what they really earn and hold.
 
@@ -209,7 +210,7 @@ Justin agreed on 2026-12-20 to a pass with a free track for everyone and a paid 
 | 50 | 1 Siege cannon |
 
 - **Premium track:** parts, palettes, finishes, emotes, kill banners and pilot outfits of the season's theme. The shop never sells them. Justin decided on 2026-12-20 that the pass includes parts. They are [paid-only parts](#paid-only-parts): each one has a normal version that every player can earn, and is at most 5% better in a stat.
-- **Every premium level gives something** (Claude's choice, 2026-12-22). Every fifth level is for things made for the season, and so is level 1. The other levels give 400 Scrap each, as the free track does, so the pass doubles the Scrap. That mix comes from [Blade Ball's winter pass](https://www.sportskeeda.com/roblox-news/blade-ball-winter-pass-all-rewards-premium-price): 60 levels for 480 Robux, with a weapon or an emote on levels 1, 10, 20, 25, 45, 50 and 55 and mostly currency between them. On the Season tab, only the things made for the season have the highlighted background.
+- **Every premium level gives something** (Claude's choice, 2026-12-22). Every fifth level is for things made for the season, and so is level 1. The other levels give 800 Scrap each, twice what the free track gives, so the pass triples the Scrap. Until the prices doubled on 2027-01-02 it was 400. That mix comes from [Blade Ball's winter pass](https://www.sportskeeda.com/roblox-news/blade-ball-winter-pass-all-rewards-premium-price): 60 levels for 480 Robux, with a weapon or an emote on levels 1, 10, 20, 25, 45, 50 and 55 and mostly currency between them. On the Season tab, only the things made for the season have the highlighted background.
 - **No crates on either track.** A level can be bought, so a crate on the track would be a paid random item.
 - **Level skips** come as 1 or 10 levels. A player can't buy more than are left in the season. If a late purchase still brings too many, the rest count in the next season, and so does a pass that arrives after its season.
 - **Season 1 is called "Welcome to the Mechyard".** Justin chose the name and the mechyard theme on 2026-12-20, because the name gives little away and doesn't force a theme on the items. Nothing in the season is called rusty, because rusty things don't look like a reward. Claude's reading for its items: reclaimed machines, freshly welded and polished. It has five palettes of 4 colors: Fresh Weld (level 1), Chrome Works (15), Blued Steel (25), Foreman's Gold (30) and Night Shift (40). Blued Steel has the straw, purple and blue that steel turns when it is heated, after an idea of Danny's agent. The premium track also gives four [titles](#titles), on levels 5, 20, 45 and 50. The parts still have to be made, and so do things such as kill banners. They take levels 10 and 35 first, which give Scrap until then. The pass isn't for sale before that.
@@ -305,7 +306,7 @@ Justin picked four packs on 2026-12-22 out of a [plan with pictures](../screens/
 - **Nothing in a pack is random, and nothing makes a mech stronger** beyond what the season's rewards already are.
 - **The star with the saving is always true.** The game works it out from the prices Roblox shows right then, and leaves out what the player already has. Below 5% there is no star.
 - **Nobody pays for something they can't use.** Both looks isn't sold to someone who has one of them. The season packs aren't sold to someone who has the pass, and can't be gifts. Season + 10 stops when 10 levels no longer fit. Whole season stops after level 10, because the levels left would soon cost less one by one.
-- If a gift, or the welder's pack, holds a palette, a finish or a look the player already has, they get 1,600 Scrap for it, as with every other gift.
+- If a gift, or the welder's pack, holds a palette, a finish or a look the player already has, they get 3,200 Scrap for it, as with every other gift.
 
 ### Limited palettes
 
@@ -326,7 +327,7 @@ Justin agreed on 2026-12-20 that everything in the shop can be bought as a gift.
 - The buyer picks a Roblox friend and pays. The gift goes into the friend's save, not their own. A friend who is offline gets it when they next join, and one on another server within about two minutes.
 - Each gift is a product of its own on Roblox, so the purchase window says that it is one.
 - **Gifts follow the crate rules of both players.** A buyer who may not buy random items can't gift them. A friend who may not have them gets one fixed part for each crate instead: Street-Grade for a Rustbox, Riot-Grade for a Lockbox, Military-Grade for a Warden Crate, Siege-Grade for a Doomsday Crate, Colossus-Grade for a Contraband Crate and Meltdown-Grade for a Kingpin Crate. The Lockbox, Warden and Doomsday grades are Claude's choice, one step up each.
-- A gift of something the friend already has turns into 1,600 Scrap.
+- A gift of something the friend already has turns into 3,200 Scrap, the price of a Rustbox.
 - Black Market deals can't be gifted, because each player can buy one only once a day. Things sold for Scrap can't be gifted either.
 
 ### Holiday items
