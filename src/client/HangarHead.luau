@@ -45,7 +45,7 @@ local GOAL_WIDTH, GOAL_HEIGHT, GOAL_BELOW = pick(326, 258), pick(76, 52), pick(1
 local GOAL_EDGE, ART_WIDTH, ART_HEIGHT, ART_GAP = 4, pick(74, 50), pick(84, 56), pick(10, 6)
 local GOAL_NAME, GOAL_TEXT = pick(16, 12), pick(13, 11)
 -- The plate with the price, and its letters.
-local GOAL_BUY, GOAL_PRICE = pick(34, 24), pick(18, 14)
+local GOAL_BUY, GOAL_PRICE, GOAL_LIP = pick(34, 24), pick(18, 14), pick(4, 3)
 -- From one card at the right to the next.
 local STACK = pick(8, 6)
 -- The tip: its width, the line at its left edge, the room inside, and its letters.
@@ -322,18 +322,10 @@ function HangarHead.goal(gui: ScreenGui): Goal
 	say.LayoutOrder = 3
 
 	-- Once the Scrap is there, a green plate with the price takes the place of the bar and its words.
-	local buy = Instance.new("Frame")
-	buy.Name = "Buy"
-	buy.Size = UDim2.new(1, 0, 0, GOAL_BUY)
-	buy.BackgroundColor3 = Ui.colors.sell
-	buy.BorderSizePixel = 0
-	buy.LayoutOrder = 4
-	buy.Visible = false
-	Ui.stroke(buy)
-	buy.Parent = words
-	local cost = BuyButton.letters(buy, GOAL_PRICE)
-	cost.TextSize = Ui.text(GOAL_PRICE, GOAL_PRICE)
-	cost.Size = UDim2.fromScale(1, 1)
+	local buy = BuyButton.tag(words, GOAL_LIP, 1)
+	buy.frame.Size = UDim2.new(1, 0, 0, GOAL_BUY)
+	buy.frame.LayoutOrder = 4
+	buy.frame.Visible = false
 
 	local picked = ""
 	card.Activated:Connect(function()
@@ -372,12 +364,16 @@ function HangarHead.goal(gui: ScreenGui): Goal
 				bar.set(progress.share)
 				say.Text = PartGoal.words(progress.missing)
 				local isReady = progress.missing <= 0
-				buy.Visible, bar.frame.Visible, say.Visible = isReady, not isReady, not isReady
+				buy.frame.Visible, bar.frame.Visible, say.Visible = isReady, not isReady, not isReady
 				if isReady then
 					count.Text = "READY"
 					name.Size = UDim2.new(1, -TextPx.number(count.Text, GOAL_TEXT) - BETWEEN, 1, 0)
-					cost.Text =
-						`BUY  {BuyButton.price(UiText.number(assert(PartPrices.buy(id))), "Scrap", cost.TextSize)}`
+					local price = UiText.number(assert(PartPrices.buy(id)))
+					buy.show(
+						{ words = "BUY", price = price, currency = "Scrap" },
+						Ui.text(GOAL_PRICE, GOAL_PRICE),
+						false
+					)
 				end
 				count.TextColor3 = if isReady then Ui.colors.sell else Ui.colors.dim
 			end
