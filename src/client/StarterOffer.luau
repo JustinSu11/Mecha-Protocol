@@ -25,7 +25,7 @@ local pick = Ui.pick
 -- The card, its heading, its line, its price and the X, in pixels. The X is big enough for a thumb on a phone.
 local WIDE, TALL, HEAD, LINE, FOOT, CLOSE =
 	pick(168, 126), pick(188, 124), pick(30, 24), pick(22, 18), pick(32, 26), pick(28, 30)
-local TITLE_TEXT, LINE_TEXT, PRICE_TEXT, EDGE = pick(16, 13), pick(14, 12), pick(20, 16), 5
+local TITLE_TEXT, LINE_TEXT, PRICE_TEXT, EDGE, LIP = pick(16, 13), pick(14, 12), pick(20, 16), 5, pick(4, 3)
 -- The gap to the column above it, or to the edge and the card above it on a phone.
 local GAP, SIDE = 8, 10
 
@@ -82,20 +82,10 @@ function StarterOffer.create(gui: ScreenGui, fights: () -> number, hasPack: () -
 	line.AnchorPoint = Vector2.new(0, 1)
 	line.Position = UDim2.new(0, 0, 1, -FOOT - EDGE - 2)
 	line.Size = UDim2.new(1, 0, 0, LINE)
-	local foot = Instance.new("Frame")
-	foot.Name = "Foot"
-	foot.AnchorPoint = Vector2.new(0.5, 1)
-	foot.Position = UDim2.new(0.5, 0, 1, -EDGE)
-	foot.Size = UDim2.new(1, -2 * EDGE, 0, FOOT)
-	foot.BackgroundColor3 = Ui.colors.sell
-	foot.BorderSizePixel = 0
-	foot.ZIndex = 4
-	Ui.stroke(foot)
-	foot.Parent = card
-	local price = BuyButton.letters(foot, PRICE_TEXT)
-	price.TextSize = Ui.text(PRICE_TEXT, PRICE_TEXT)
-	price.Size = UDim2.fromScale(1, 1)
-	price.ZIndex = 5
+	local foot = BuyButton.tag(card, LIP, 4)
+	foot.frame.AnchorPoint = Vector2.new(0.5, 1)
+	foot.frame.Position = UDim2.new(0.5, 0, 1, -EDGE)
+	foot.frame.Size = UDim2.new(1, -2 * EDGE, 0, FOOT)
 	card.Parent = gui
 
 	local close = Ui.button(gui, "X")
@@ -132,7 +122,11 @@ function StarterOffer.create(gui: ScreenGui, fights: () -> number, hasPack: () -
 			local fits = StarterTiming.fits(screen.X, screen.Y, top, TALL)
 			local isShown = robux ~= nil and fits
 			if isShown and robux then
-				price.Text = BuyButton.price(UiText.number(robux), "Robux", price.TextSize)
+				foot.show(
+					{ words = "", price = UiText.number(robux), currency = "Robux" },
+					Ui.text(PRICE_TEXT, PRICE_TEXT),
+					false
+				)
 				card.Position = UDim2.fromOffset(left, top)
 				close.Position = UDim2.fromOffset(left + WIDE - CLOSE, top)
 			end

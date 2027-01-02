@@ -1,6 +1,6 @@
 # The cloaking parts
 
-One cloaking part for each grade, new on 2026-12-24. What the part does is under "Ability parts" in [Combat and damage](../DESIGN.md#combat-and-damage). Justin approved the look of all twelve on 2026-12-24, from this picture:
+One cloaking part for each grade, new on 2026-12-24. What the part does is under "Ability parts" in [Combat and damage](../design/combat.md#combat-and-damage). Justin approved the look of all twelve on 2026-12-24, from this picture:
 
 ![The approved look, drawn in a browser](cloaks.jpg)
 
@@ -12,7 +12,7 @@ The names, the ideas, the models and the effects are Claude's choice. They were 
 
 ## Grades 1 to 6
 
-No theme and no effect, as for [every part below grade 7](../DESIGN.md#part-grades). All six have the same dark lens on a drum, and eight upright plates on two curved rails. `models/kit/cloak.py` holds that outline. Only the material, the joints and the wear change. Each has one model in 5 meshes, for close up and far away. It is built at its final number of triangles, so that nothing breaks when a model gets thinned.
+No theme and no effect, as for [every part below grade 7](../design/parts.md#part-grades). All six have the same dark lens on a drum, and eight upright plates on two curved rails. `models/kit/cloak.py` holds that outline. Only the material, the joints and the wear change. Each has one model in 5 meshes, for close up and far away. It is built at its final number of triangles, so that nothing breaks when a model gets thinned.
 
 | Part | Look | Triangles |
 | --- | --- | --- |

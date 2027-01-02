@@ -4,7 +4,7 @@ Every screen is designed before it is built. See [Screens](../../AGENTS.md#scree
 
 ## The colors
 
-Justin picked "Dark gray, green shop" from three sets on 2026-12-24, on our own screens. The same day he asked for the screens to look like these pictures "with colors and design", so their layout counts too. Everywhere else in this folder only what is on a screen still counts: slate blue is dark grey now, and orange is white, or green where it sells. What each color is for stands in [Look of the screens](../DESIGN.md#look-of-the-screens).
+Justin picked "Dark gray, green shop" from three sets on 2026-12-24, on our own screens. The same day he asked for the screens to look like these pictures "with colors and design", so their layout counts too. Everywhere else in this folder only what is on a screen still counts: slate blue is dark grey now, and orange is white, or green where it sells. What each color is for stands in [Look of the screens](../design/screens.md#look-of-the-screens).
 
 - **From [War Robots](https://store.steampowered.com/app/767560/War_Robots/):** one bright button against quiet panels.
 - **From [The Crew Motorfest](https://store.steampowered.com/app/2698940/The_Crew_Motorfest/):** few colors, so the menu stays out of the way.
@@ -198,7 +198,7 @@ Designed by Claude on 2026-12-21, in the look Justin approved the same day for e
 
 The four kinds of block were drawn by Claude on 2026-12-22. Justin approved them the same day, after the lines on light and compact got softer. An upright phone shows the kinds in two rows of two. Picking a kind in the row under the search changes the blocks below it. Robocraft's own medium block is [plain](https://robocraftgame.com/devblog/devjam-cubes-and-rods/) and its compact one has a [circuit pattern](https://en.namu.wiki/w/ROBOCRAFT/%EB%B6%80%ED%92%88). The bolted plate for heavy and the crossed ribs for light are Claude's design. The patterns show through any paint. On a phone on its side that is too low for two lines of blocks as well, the filters are left out (Claude's choice).
 
-The tags were drawn by Claude on 2026-12-24, after Justin said yes to blue tags on squadmates and red ones on spotted enemies. They haven't seen the frames yet. The name with a bar under it comes from [Robocraft's spotting](https://steamcommunity.com/sharedfiles/filedetails/?id=630020084), and the bars over allies and detected enemies are like [World of Tanks'](https://modernarmor.worldoftanks.com/cms/guides/game-hud). The rules are in [Friendly and hostile mechs](../DESIGN.md#friendly-and-hostile-mechs).
+The tags were drawn by Claude on 2026-12-24, after Justin said yes to blue tags on squadmates and red ones on spotted enemies. They haven't seen the frames yet. The name with a bar under it comes from [Robocraft's spotting](https://steamcommunity.com/sharedfiles/filedetails/?id=630020084), and the bars over allies and detected enemies are like [World of Tanks'](https://modernarmor.worldoftanks.com/cms/guides/game-hud). The rules are in [Friendly and hostile mechs](../design/painting.md#friendly-and-hostile-mechs).
 
 In the hangar, the Leaderboard button stays, below the level, and the first steps of a new player keep their own box at the top middle. What the game does differently in the parts window: the icons of the kinds are small pictures of our own parts, JOINTS and ARMS have their own rows, SELL shows its price, and there is no red dot yet, because the game doesn't keep track of which parts are new.
 
@@ -208,7 +208,7 @@ What the game does differently in a fight: the score and the damage sit in the t
 
 ### Filters
 
-Drawn by the game's own code on 2027-01-01, with every part owned. The part pictures repeat because they are stand-ins. Justin approved filters in both lists and asked for less on the screen at once, so these are the calmer second design. The rules and the principles are in [Filters](../DESIGN.md#filters). References: [Anime Vanguards](https://allthings.how/anime-vanguards-on-roblox-how-to-get-and-equip-units/), [Warframe](https://wiki.warframe.com/w/Mods), [Crossout](https://crossout.net/en/news/303) and [Baymard's tests of filters](https://baymard.com/blog/how-to-design-applied-filters).
+Drawn by the game's own code on 2027-01-01, with every part owned. The part pictures repeat because they are stand-ins. Justin approved filters in both lists and asked for less on the screen at once, so these are the calmer second design. The rules and the principles are in [Filters](../design/parts.md#filters). References: [Anime Vanguards](https://allthings.how/anime-vanguards-on-roblox-how-to-get-and-equip-units/), [Warframe](https://wiki.warframe.com/w/Mods), [Crossout](https://crossout.net/en/news/303) and [Baymard's tests of filters](https://baymard.com/blog/how-to-design-applied-filters).
 
 | Screen | Picture |
 | --- | --- |
@@ -218,7 +218,7 @@ Drawn by the game's own code on 2027-01-01, with every part owned. The part pict
 
 ## Shop
 
-Designed by Claude on 2026-12-20 with the Claude design skill, and redone the same day in the look of the top Roblox games, as Justin asked. The rules are in [The shop's look](../DESIGN.md#the-shops-look). The design is [this canvas](https://claude.ai/artifact/XhfQya2Svvdgy5QmGPfvo6), which only Justin can open. Plates, buttons and tags are drawn in the design. In the game they become uploaded images, and text and numbers stay in code. Prices in [PRICE] and discounts in [X]% are not set yet, and part numbers, friends and mechs are sample data.
+Designed by Claude on 2026-12-20 with the Claude design skill, and redone the same day in the look of the top Roblox games, as Justin asked. The rules are in [The shop's look](../design/screens.md#the-shops-look). The design is [this canvas](https://claude.ai/artifact/XhfQya2Svvdgy5QmGPfvo6), which only Justin can open. Plates, buttons and tags are drawn in the design. In the game they become uploaded images, and text and numbers stay in code. Prices in [PRICE] and discounts in [X]% are not set yet, and part numbers, friends and mechs are sample data.
 
 | Screen | PC | Phone, sideways |
 | --- | --- | --- |
@@ -279,7 +279,7 @@ Designed by Claude on 2026-12-21 with the roblox-ui-creation skill, in the shop'
 
 ## Clans
 
-Designed by Claude on 2026-12-21 in the Robocraft look, with layouts after the clan screens of Mini War and Blade Ball. Approved by Justin on 2026-12-21. The design is [this canvas](https://claude.ai/artifact/JSigqX1JaEoxXFqS12feSb), which only Justin can open. Names and numbers are sample data. The rules are in [Clans](../DESIGN.md#clans).
+Designed by Claude on 2026-12-21 in the Robocraft look, with layouts after the clan screens of Mini War and Blade Ball. Approved by Justin on 2026-12-21. The design is [this canvas](https://claude.ai/artifact/JSigqX1JaEoxXFqS12feSb), which only Justin can open. Names and numbers are sample data. The rules are in [Clans](../design/clans.md#clans).
 
 The pictures still show "Clone #12" over the pilots. In the game the player's name stands there, with the clone number under it, as Justin asked the same day. The game also has no Esc hint, because Roblox keeps that key for its own menu.
 
@@ -295,7 +295,7 @@ The pictures still show "Clone #12" over the pilots. In the game the player's na
 
 ## Player statistics
 
-Designed by Claude on 2026-12-21 in the Robocraft look, with layouts after Robocraft's battle stats and Robot Shop, the profiles of RIVALS and Mech Arena, and Arsenal's player page. Approved by Justin on 2026-12-21. The design is [this canvas](https://claude.ai/artifact/SNRujDMBJszd8v16N7QV6f), which only Justin can open. Names and numbers are sample data. The rules are in [Player statistics](../DESIGN.md#player-statistics). The game has no Esc hint, because Roblox keeps that key for its own menu.
+Designed by Claude on 2026-12-21 in the Robocraft look, with layouts after Robocraft's battle stats and Robot Shop, the profiles of RIVALS and Mech Arena, and Arsenal's player page. Approved by Justin on 2026-12-21. The design is [this canvas](https://claude.ai/artifact/SNRujDMBJszd8v16N7QV6f), which only Justin can open. Names and numbers are sample data. The rules are in [Player statistics](../design/builds.md#player-statistics). The game has no Esc hint, because Roblox keeps that key for its own menu.
 
 | Screen | PC above, phone sideways below |
 | --- | --- |
@@ -308,7 +308,7 @@ Designed by Claude on 2026-12-21 in the Robocraft look, with layouts after Roboc
 
 ## Pilot outfits
 
-Designed by Claude on 2026-12-25, after Justin asked for outfits "However brookhaven does it", with the layout of [Brookhaven's avatar editor](https://brookhaven.fandom.com/wiki/Avatar_Editor) in the look of our shop. He has seen the picture and the pictures from Studio, and said the same day to put it in. Drawn by the game's own code without Roblox. The figure and the hats are stand-ins, because the real pictures belong to the people who made them. The rules are in [Pilot outfits](../DESIGN.md#pilot-outfits).
+Designed by Claude on 2026-12-25, after Justin asked for outfits "However brookhaven does it", with the layout of [Brookhaven's avatar editor](https://brookhaven.fandom.com/wiki/Avatar_Editor) in the look of our shop. He has seen the picture and the pictures from Studio, and said the same day to put it in. Drawn by the game's own code without Roblox. The figure and the hats are stand-ins, because the real pictures belong to the people who made them. The rules are in [Pilot outfits](../design/pilots.md#pilot-outfits).
 
 | Screen | PC above, phone sideways below |
 | --- | --- |
@@ -326,27 +326,27 @@ On an upright phone the five tabs get a line of their own, and the search moves 
 
 ## Fight HUD: weapon energy
 
-Added by Claude on 2026-12-21 to the Fight frames of the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e): two upright teal bars beside the crosshair, with the share in numbers under the right one. Robocraft shows its weapon energy at the same place. See [Weapon energy](../DESIGN.md#combat-and-damage). Not approved by Justin yet.
+Added by Claude on 2026-12-21 to the Fight frames of the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e): two upright teal bars beside the crosshair, with the share in numbers under the right one. Robocraft shows its weapon energy at the same place. See [Weapon energy](../design/combat.md#combat-and-damage). Not approved by Justin yet.
 
 ## Fight HUD: weapon switching
 
-Added by Claude on 2026-12-21 to the same Fight frames: a tile for each kind of weapon, the picked one gold and raised. Bottom middle on a PC, top right on a phone. See [Weapon switching](../DESIGN.md#combat-and-damage). Not approved by Justin yet. Pictures, with the energy bars too: [PC](hud/fight-pc.jpg), [phone](hud/fight-phone.jpg).
+Added by Claude on 2026-12-21 to the same Fight frames: a tile for each kind of weapon, the picked one gold and raised. Bottom middle on a PC, top right on a phone. See [Weapon switching](../design/combat.md#combat-and-damage). Not approved by Justin yet. Pictures, with the energy bars too: [PC](hud/fight-pc.jpg), [phone](hud/fight-phone.jpg).
 
 ## Fight HUD: machine-gun spread
 
-Added by Claude on 2026-12-21 to the same Fight frames: the crosshair is now drawn as in the game, a dot and four ticks, shown mid-spray. While machine guns fire, the ticks slide out to the edge of where their shots can land, as Robocraft's reticle grows while fire is held, and the energy bars move out when the ticks would reach them. See [Machine guns spread while held](../DESIGN.md#combat-and-damage). Not approved by Justin yet. Same pictures as above.
+Added by Claude on 2026-12-21 to the same Fight frames: the crosshair is now drawn as in the game, a dot and four ticks, shown mid-spray. While machine guns fire, the ticks slide out to the edge of where their shots can land, as Robocraft's reticle grows while fire is held, and the energy bars move out when the ticks would reach them. See [Machine guns spread while held](../design/combat.md#combat-and-damage). Not approved by Justin yet. Same pictures as above.
 
 ## Fight HUD: Robocraft's keys
 
-Added by Claude on 2026-12-21 to the same Fight frames, after Justin chose Robocraft's keys: the Boost button's key read Ctrl, and on a phone a mech that can sink gets a blue SINK button above FIRE. In the game it sits in the Skate button's place. Jump uses Roblox's own button. **The BOOST button and its dial left the game on 2026-12-25,** because Justin wants thrusters to work as in Robocraft, where they fire by themselves. So the older pictures of the fight still show both. On a phone SPOT sits where BOOST was, and on a PC two dials are left, SPOT and the ability (Claude's choice). See [Robocraft's keys](../DESIGN.md#movement-and-controls). Same pictures as above.
+Added by Claude on 2026-12-21 to the same Fight frames, after Justin chose Robocraft's keys: the Boost button's key read Ctrl, and on a phone a mech that can sink gets a blue SINK button above FIRE. In the game it sits in the Skate button's place. Jump uses Roblox's own button. **The BOOST button and its dial left the game on 2026-12-25,** because Justin wants thrusters to work as in Robocraft, where they fire by themselves. So the older pictures of the fight still show both. On a phone SPOT sits where BOOST was, and on a PC two dials are left, SPOT and the ability (Claude's choice). See [Robocraft's keys](../design/movement.md#movement-and-controls). Same pictures as above.
 
 ## Fight HUD: knocked over
 
-Added by Claude on 2026-12-21 as the "Knocked over" frames of the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e), after Justin chose that mechs can tip over: a dark panel with KNOCKED OVER in red, then a ring that counts down "Get up in 2", then a gold GET UP button with its key (Space, A on a gamepad, JUMP on a phone). Below the crosshair on a PC, above it on a phone, clear of FIRE. See [Mechs tip over](../DESIGN.md#movement-and-controls). Not approved by Justin yet. Pictures: [PC, ready to get up](hud/knocked-over-pc.jpg), [phone, waiting](hud/knocked-over-phone.jpg).
+Added by Claude on 2026-12-21 as the "Knocked over" frames of the [game screens design](https://claude.ai/artifact/9AJi55eEdAGYeDTzhqRJ6e), after Justin chose that mechs can tip over: a dark panel with KNOCKED OVER in red, then a ring that counts down "Get up in 2", then a gold GET UP button with its key (Space, A on a gamepad, JUMP on a phone). Below the crosshair on a PC, above it on a phone, clear of FIRE. See [Mechs tip over](../design/movement.md#movement-and-controls). Not approved by Justin yet. Pictures: [PC, ready to get up](hud/knocked-over-pc.jpg), [phone, waiting](hud/knocked-over-phone.jpg).
 
 ## Fight HUD: a kill repairs
 
-Added by Claude on 2026-12-24, after Justin decided that no Scrap lies in the arena, that a kill gives health back and that standing still to repair goes. The Repair dial, the Repair button on a phone and the line with the held Scrap are gone from every Fight frame, and the other dials and buttons stay where they were. For 2.5 seconds after such a kill, "Kill repair +2,400" stands on a dark plate under the crosshair. See [Health and Scrap in a match](../DESIGN.md#health-and-scrap-in-a-match). Not approved by Justin yet. Pictures from the game's own code: [PC](hud/kill-repair-pc.jpg), [phone](hud/kill-repair-phone.jpg). Older pictures on this page still show the Repair button.
+Added by Claude on 2026-12-24, after Justin decided that no Scrap lies in the arena, that a kill gives health back and that standing still to repair goes. The Repair dial, the Repair button on a phone and the line with the held Scrap are gone from every Fight frame, and the other dials and buttons stay where they were. For 2.5 seconds after such a kill, "Kill repair +2,400" stands on a dark plate under the crosshair. See [Health and Scrap in a match](../design/combat.md#health-and-scrap-in-a-match). Not approved by Justin yet. Pictures from the game's own code: [PC](hud/kill-repair-pc.jpg), [phone](hud/kill-repair-phone.jpg). Older pictures on this page still show the Repair button.
 
 ## Fight HUD: who wrecked you
 
@@ -372,7 +372,7 @@ Drafted by Claude on 2026-12-24. Justin picked this one over a table of scores, 
 
 ## The shop with sun rays
 
-Justin picked this look on 2027-01-01. The pictures are drawn from the game's own code outside Studio. The pictures of parts are stand-ins, and the letter G stands where Roblox draws its Robux icon. The words are in [DESIGN.md](../DESIGN.md#look-of-the-screens).
+Justin picked this look on 2027-01-01. The pictures are drawn from the game's own code outside Studio. The pictures of parts are stand-ins, and the letter G stands where Roblox draws its Robux icon. The words are in [DESIGN.md](../design/screens.md#look-of-the-screens).
 
 | What | PC | Phone |
 | --- | --- | --- |
@@ -380,6 +380,7 @@ Justin picked this look on 2027-01-01. The pictures are drawn from the game's ow
 | Parts: a grade's color, sun rays and the price on each card | [pc](sunrays/parts.jpg) | [phone](sunrays/parts-phone.jpg) |
 | Crates | [pc](sunrays/crates.jpg) | [phone](sunrays/crates-phone.jpg) |
 | A part's page: three short lines, the rest behind MORE INFO | [pc](sunrays/partpage.jpg) | [phone](sunrays/partpage-phone.jpg) |
+| Every kind of buy button beside each other: one line, white digits, a nut or the Robux icon in front (2027-01-02) | [PC on top, phone below](sunrays/buy-buttons.jpg) | |
 | The starter pack | [pc](sunrays/starter.jpg) | [phone](sunrays/starter-phone.jpg) |
 | The hangar after two fights | [pc](sunrays/offer.jpg) | [phone](sunrays/offer-phone.jpg) |
 | The hangar with enough Scrap for the saved part | [pc](sunrays/goalready.jpg) | [phone](sunrays/goalready-phone.jpg) |

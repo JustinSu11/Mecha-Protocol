@@ -1,6 +1,6 @@
 # Legs, cannon and launcher made from scratch
 
-The game models of seven parts that Justin approved as previews on 2026-12-22: "The 5 legs are good", "Yeah works for me" about the cannon, and "Yes on the launcher as well". The rules for these parts are in [New parts from scratch](../DESIGN.md#new-parts-from-scratch).
+The game models of seven parts that Justin approved as previews on 2026-12-22: "The 5 legs are good", "Yeah works for me" about the cannon, and "Yes on the launcher as well". The rules for these parts are in [New parts from scratch](../design/parts.md#new-parts-from-scratch).
 
 ![War elephant, mountain, fault, rose window, last world, cannon and launcher](from-scratch.jpg)
 

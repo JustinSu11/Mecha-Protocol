@@ -3,7 +3,7 @@
 Justin asked on 2026-12-21 for better crate models than the ones before, made by Claude from each crate's **name and odds** and not
 from the older models, and that they **look like crates**. He approved these six the same day. They replace both Danny's agent's
 Split Seal cases ([picture](six-cases.png)) and Claude's first set ([sheet](crates-sheet.jpg)). The rules are under
-[Crates](../DESIGN.md#crates).
+[Crates](../design/crates.md#crates).
 
 Every one is a crate first: a box on feet, armor on its corners, latches, and a lid on a hinge at the back. Its idea is built into
 that box. The ideas and the names of the pieces are Claude's.

@@ -4,7 +4,7 @@ Claude built these three test parts in code on 2026-12-19, while Justin compared
 
 - **They are not game models,** and they are not the design. Danny's agent is the art director and decides how the real parts look.
 - **Take the level of detail only.** Don't copy the shapes. The wear in the pictures is a texture, which our parts can't have, so look at the geometry.
-- Request D69 in the [handoff](../../HANDOFF.md) has the method.
+- Request D69 in the [handoff archive](../../HANDOFF-ARCHIVE.md) has the method.
 
 ![A spider leg with five joints, trimmed armor plates, barbs and a blade tip](spider-pass4.jpg)
 ![A reverse-joint leg with layered thigh armor, boosters and a bundle of thin actuators on the shin](reverse-pass4.jpg)

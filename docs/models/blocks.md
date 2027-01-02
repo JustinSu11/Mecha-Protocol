@@ -1,6 +1,6 @@
 # Six CPUs and six frames
 
-Claude made these on 2026-12-20 for D70 of the [handoff](../HANDOFF.md), from the shared kit. Nobody has seen them in Studio. The spec is in words, because Claude can't make reference images here. The shapes and the exact glow colors are Claude's choice.
+Claude made these on 2026-12-20 for [D70](../handoff/D70.md), from the shared kit. Nobody has seen them in Studio. The spec is in words, because Claude can't make reference images here. The shapes and the exact glow colors are Claude's choice.
 
 **All twelve:** a cube of 20 studs with the pivot in the middle. Every face has a dock in its middle, 7.1 wide, that ends exactly at the edge of the block. That is where the next part goes. Nothing moves inside the model.
 

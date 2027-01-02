@@ -1,7 +1,8 @@
 --!strict
 -- The green buy button from the page Justin picked on 2026-12-24: flat, in the one green that sells, with a darker lower
--- edge that it drops onto when pressed. It flips to white like every other button, but keeps that green edge. On a tall
--- button the price gets a line of its own. It covers a plain button, so a screen still only sets the button's Text.
+-- edge that it drops onto when pressed. It flips to white like every other button, but keeps that green edge. Every price
+-- for sale is written the same way, here and on the cards: white digits with the nut or the Robux icon in front. It
+-- covers a plain button, so a screen still only sets the button's Text.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
@@ -12,6 +13,7 @@ local UiText = require(Shared:WaitForChild("UiText"))
 local HoverFlip = require(script.Parent:WaitForChild("HoverFlip"))
 local OfferMotion = require(script.Parent:WaitForChild("OfferMotion"))
 local Ui = require(script.Parent:WaitForChild("Ui"))
+local UiImages = require(script.Parent:WaitForChild("UiImages"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
 
 local BuyButton = {}
@@ -32,13 +34,14 @@ local FONT = Font.new(Font.fromEnum(Enum.Font.Oswald).Family, Enum.FontWeight.Se
 local LIP, CORNER = 5, 4
 -- How much it grows under the pointer, and how long that takes in seconds.
 local GROW, GROW_TIME = 1.03, 0.09
--- From this height, the price gets a line of its own under the words. A lower button splits too, down to the least a
--- finger gets, when both don't fit beside each other.
-local TWO_LINES, LEAST_TWO_LINES = 56, 44
--- The size of the words and the price on two lines, as shares of the button's text size.
-local WORDS, PRICE = 0.72, 1
+-- The price stands beside the words. Only where both don't fit, it gets a line of its own, from this height on.
+local LEAST_TWO_LINES = 44
+-- The size of the words beside or over a price, as a share of the price's.
+local WORDS = 0.72
 -- Words beside a price are never smaller than letters of 12, and the price stays this much bigger than them.
 local LEAST_WORDS, OVER_WORDS = TextPx.size(12, false), 3
+-- The nut in front of a price, as a share of its letters, and the gap between the words, the nut and the price.
+local NUT, GAP = 1.14, 5
 -- The room left and right of the text, together.
 local SIDES = 16
 
@@ -66,15 +69,128 @@ function BuyButton.price(price: string, currency: BuyText.Currency, size: number
 		else `{price} <font size="{math.round(size * 0.75)}">SCRAP</font>`
 end
 
+-- The gold nut that stands for Scrap, or nothing until it is uploaded.
+function BuyButton.nut(parent: Instance, size: number): ImageLabel?
+	local image = UiImages.icon("Scrap")
+	if not image then
+		return nil
+	end
+	local icon = Instance.new("ImageLabel")
+	icon.Name = "Coin"
+	icon.BackgroundTransparency = 1
+	icon.AnchorPoint = Vector2.new(0, 0.5)
+	icon.Size = UDim2.fromOffset(size, size)
+	icon.Image = image
+	icon.Parent = parent
+	return icon
+end
+
 -- About how wide the words and the price are beside each other.
 local function oneLine(offer: BuyText.Offer, words: number, price: number): number
-	local currency = if offer.currency == "Robux"
-		then price / TextPx.LINE
-		else TextPx.capitals("SCRAP", 0.75 * price / TextPx.LINE)
-	return TextPx.capitals(offer.words, words / TextPx.LINE)
-		+ TextPx.number(offer.price, price / TextPx.LINE)
-		+ currency
-		+ price / 2
+	local letters = price / TextPx.LINE
+	local icon = if offer.currency == "Scrap" then letters * NUT + GAP else letters * 1.3
+	return TextPx.capitals(offer.words, words / TextPx.LINE) + GAP + icon + TextPx.number(offer.price, letters)
+end
+
+-- One flat layer as big as its parent, `under` pixels shorter.
+local function layer(parent: Instance, name: string, under: number, order: number?): Frame
+	local frame = Instance.new("Frame")
+	frame.Name = name
+	frame.Size = UDim2.new(1, 0, 1, -under)
+	frame.BorderSizePixel = 0
+	frame.ZIndex = order or 1
+	BuyButton.corner(frame, CORNER)
+	frame.Parent = parent
+	return frame
+end
+
+type Line = (offer: BuyText.Offer?, text: string, size: number, isShort: boolean, room: Vector2?) -> ()
+
+-- The words and the price in the middle of `parent`. With `room`, a price that doesn't fit beside its words goes below
+-- them. A price the player can't pay is red and has a lock, for who can't see the red.
+local function line(parent: Instance, order: number): Line
+	local over = BuyButton.letters(parent, 16)
+	over.Name = "Words"
+	over.TextTruncate = Enum.TextTruncate.AtEnd
+	local row = Instance.new("Frame")
+	row.Name = "Row"
+	row.BackgroundTransparency = 1
+	row.Parent = parent
+	local list = Instance.new("UIListLayout")
+	list.FillDirection = Enum.FillDirection.Horizontal
+	list.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	list.VerticalAlignment = Enum.VerticalAlignment.Center
+	list.SortOrder = Enum.SortOrder.LayoutOrder
+	list.Padding = UDim.new(0, GAP)
+	list.Parent = row
+	local beside = BuyButton.letters(row, 16)
+	beside.LayoutOrder = 1
+	local nut = BuyButton.nut(row, 16)
+	if nut then
+		nut.LayoutOrder, nut.ZIndex = 2, order
+	end
+	local price = BuyButton.letters(row, 24)
+	price.Name, price.LayoutOrder = "Price", 3
+	-- The price starts right behind the nut, also while a label is still getting its width.
+	price.TextXAlignment = Enum.TextXAlignment.Left
+	for _, label in { beside, price } do
+		label.Size = UDim2.fromScale(0, 1)
+		label.AutomaticSize = Enum.AutomaticSize.X
+	end
+	over.ZIndex, row.ZIndex, beside.ZIndex, price.ZIndex = order, order, order, order
+	return function(offer: BuyText.Offer?, text: string, size: number, isShort: boolean, room: Vector2?)
+		local hasWords = offer ~= nil and offer.words ~= ""
+		local small, big = math.round(size * WORDS), size
+		if hasWords then
+			small = math.max(small, LEAST_WORDS)
+			big = math.max(big, small + OVER_WORDS)
+		end
+		local isTall = offer ~= nil
+			and hasWords
+			and room ~= nil
+			and room.Y >= LEAST_TWO_LINES
+			and oneLine(offer, small, big) > room.X - SIDES
+		over.Visible, beside.Visible = isTall, hasWords and not isTall
+		-- Two lines close together in the middle of the button.
+		over.Size, over.Position = UDim2.new(1, -SIDES, 0, small), UDim2.new(0, SIDES / 2, 0.5, -(small + big) // 2 + 1)
+		row.Size = if isTall then UDim2.new(1, 0, 0, big) else UDim2.fromScale(1, 1)
+		row.Position = if isTall then UDim2.new(0, 0, 0.5, (small - big) // 2 - 1) else UDim2.new()
+		over.TextSize, beside.TextSize, price.TextSize = small, small, big
+		price.TextColor3 = if isShort then SHORT else WHITE
+		local hasNut = nut ~= nil and offer ~= nil and offer.currency == "Scrap"
+		if nut then
+			local side = math.round(big / TextPx.LINE * NUT)
+			nut.Visible, nut.Size = hasNut, UDim2.fromOffset(side, side)
+		end
+		local shown = UiText.escape(text)
+		if offer then
+			over.Text, beside.Text = UiText.escape(offer.words), UiText.escape(offer.words)
+			shown = if hasNut then offer.price else BuyButton.price(offer.price, offer.currency, big)
+		end
+		price.Text = if isShort then `{shown} 🔒` else shown
+	end
+end
+
+export type Tag = {
+	frame: Frame,
+	-- Writes the price in letters of `size`, on green, or on grey while the player can't pay.
+	show: (offer: BuyText.Offer, size: number, isShort: boolean) -> (),
+}
+
+-- A buy button's look without the button, for a card that is pressed as a whole. `lip` is how thick its edge is.
+function BuyButton.tag(parent: Instance, lip: number, order: number): Tag
+	local edge = layer(parent, "BuyTag", 0, order)
+	Ui.stroke(edge, Color3.fromHex(ScreenColors.list.stroke), 3)
+	local face = layer(edge, "Face", lip, order)
+	local write = line(face, order)
+	return {
+		frame = edge,
+		show = function(offer: BuyText.Offer, size: number, isShort: boolean)
+			face.BackgroundColor3 = if isShort then BuyButton.GREY else BuyButton.GREEN
+			edge.BackgroundColor3 = if isShort then GREY_LIP else BuyButton.LIP
+			write(offer, "", size, isShort)
+		end,
+	}
 end
 
 -- Where the plate belongs on its button, and how far to the right it starts when it slides in.
@@ -89,17 +205,6 @@ type Plate = {
 	show: (mode: Mode) -> (),
 }
 local plates: { [TextButton]: Plate } = {}
-
--- One flat layer as big as its parent, `under` pixels shorter.
-local function layer(parent: Instance, name: string, under: number): Frame
-	local frame = Instance.new("Frame")
-	frame.Name = name
-	frame.Size = UDim2.new(1, 0, 1, -under)
-	frame.BorderSizePixel = 0
-	BuyButton.corner(frame, CORNER)
-	frame.Parent = parent
-	return frame
-end
 
 local function make(button: TextButton): Plate
 	local frame = Instance.new("Frame")
@@ -118,45 +223,14 @@ local function make(button: TextButton): Plate
 	local white = layer(face, "White", 0)
 	white.BackgroundColor3 = Color3.fromHex(ScreenColors.list.on)
 	local flip = HoverFlip.edge(white)
-	local words = BuyButton.letters(face, 16)
-	words.TextTruncate = Enum.TextTruncate.AtEnd
-	local price = BuyButton.letters(face, 24)
+	local writeLine = line(face, 1)
 	local light = layer(face, "Light", 0)
 	light.BackgroundColor3 = Color3.new(1, 1, 1)
 	local shine = OfferMotion.band(light)
 
 	local current: Mode = "Can"
 	local function write()
-		local offer = BuyText.read(button.Text)
-		local small, big = math.round(button.TextSize * WORDS), math.round(button.TextSize * PRICE)
-		local isTall = false
-		if offer then
-			local room = TvScale.size(button)
-			local hasWords = offer.words ~= ""
-			if hasWords then
-				small = math.max(small, LEAST_WORDS)
-				big = math.max(big, small + OVER_WORDS)
-			end
-			isTall = room.Y >= TWO_LINES
-				or (hasWords and room.Y >= LEAST_TWO_LINES and oneLine(offer, small, big) > room.X - SIDES)
-		end
-		words.Visible = isTall
-		-- Two lines close together in the middle of the button.
-		words.Size, words.Position = UDim2.new(1, -16, 0, small), UDim2.new(0, 8, 0.5, -(small + big) // 2 + 1)
-		words.TextSize = small
-		price.Size = UDim2.new(1, -16, if isTall then 0 else 1, if isTall then big else 0)
-		price.Position = if isTall then UDim2.new(0, 8, 0.5, (small - big) // 2 - 1) else UDim2.fromOffset(8, 0)
-		price.TextSize = if offer then big else button.TextSize
-		words.TextColor3 = WHITE
-		price.TextColor3 = if current == "Short" then SHORT else WHITE
-		if not offer then
-			price.Text = UiText.escape(button.Text)
-			return
-		end
-		local said = UiText.escape(offer.words)
-		local cost = BuyButton.price(offer.price, offer.currency, price.TextSize)
-		words.Text = said
-		price.Text = if isTall or said == "" then cost else `<font size="{small}">{said}</font>  {cost}`
+		writeLine(BuyText.read(button.Text), button.Text, button.TextSize, current == "Short", TvScale.size(button))
 	end
 	for _, name in { "Text", "TextSize", "AbsoluteSize" } do
 		button:GetPropertyChangedSignal(name):Connect(write)

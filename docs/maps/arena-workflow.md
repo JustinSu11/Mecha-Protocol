@@ -2,7 +2,7 @@
 
 Justin asked on 2026-12-26 that both agents work on the maps, with one workflow, so that nobody can tell who made which map. This page is the
 order of the work. The rules behind it are in [the maps' guide](../../models/map/arenas/README.md), [what the critics said](arena-critique.md),
-[the sizes](arena-scale.md) and [the design doc](../DESIGN.md#the-maps). Read those four once before the first change.
+[the sizes](arena-scale.md) and [the design doc](../design/arena.md#the-maps). Read those four once before the first change.
 
 **The goal of a map:** 8 of 10 on all eight points of the critic, on real pictures from Roblox, and it still looks like the picture that Justin
 approved. They said no to a lower bar on 2026-12-26: "No keep improving the maps". Grades so far are 5.1 to 6.5. For scale, the same critic gave

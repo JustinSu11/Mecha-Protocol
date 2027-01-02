@@ -1,6 +1,6 @@
 # Parts remade from the parts guide
 
-On 2026-12-22 Justin asked for the current parts to be made again from scratch with the [part direction guide](../references/part-direction/README.md), without looking at the old ones. They approved these six the same day: "A lot better, go ahead". On 2026-12-23 they decided that [grades 1 to 6 look like their name](../DESIGN.md#part-grades), without themes and effects, so Water Heater and Turbo Fan below get made again and don't go into the game. The first Longbow is gone, and [its new version](#guns-and-blades-of-grades-1-to-6) is a plain army cannon. The game models and everything below are Claude's work and choices.
+On 2026-12-22 Justin asked for the current parts to be made again from scratch with the [part direction guide](../references/part-direction/README.md), without looking at the old ones. They approved these six the same day: "A lot better, go ahead". On 2026-12-23 they decided that [grades 1 to 6 look like their name](../design/parts.md#part-grades), without themes and effects, so Water Heater and Turbo Fan below get made again and don't go into the game. The first Longbow is gone, and [its new version](#guns-and-blades-of-grades-1-to-6) is a plain army cannon. The game models and everything below are Claude's work and choices.
 
 ![Approved preview, the game model up close, and the plain game model, from the same cameras](remakes.jpg)
 
@@ -48,7 +48,7 @@ Each has 6 meshes. The picture still shows the first Longbow. The [Studio notes 
 
 ![The 24 game models of grades 1 to 6: a row for each grade from Junk to Siege, with its cannon, machine gun, flak gun and blade](remade-guns-low.jpg)
 
-No themes and no effects: Justin decided on 2026-12-23 that these [look like their grade's name](../DESIGN.md#part-grades), and approved the look on a sample of missile launchers and thrusters. Each script uses the colors and the signature pieces of its grade from `models/kit/tier_junk.py` to `tier_siege.py`. The first versions had themes, such as a crossbow as a cannon, and are gone.
+No themes and no effects: Justin decided on 2026-12-23 that these [look like their grade's name](../design/parts.md#part-grades), and approved the look on a sample of missile launchers and thrusters. Each script uses the colors and the signature pieces of its grade from `models/kit/tier_junk.py` to `tier_siege.py`. The first versions had themes, such as a crossbow as a cannon, and are gone.
 
 A type has the same outline in all six grades, so that players know it at once. Only the material, the way of joining, the thickness and the wear change. The outlines are Claude's choice:
 

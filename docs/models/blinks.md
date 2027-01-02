@@ -1,6 +1,6 @@
 # Eight blinks
 
-Claude made these on 2026-12-20 for D70 of the [handoff](../HANDOFF.md), from the shared kit. Nobody has seen them in Studio. The spec is in words, because Claude can't make reference images here. The shapes and the exact glow colors are Claude's choice.
+Claude made these on 2026-12-20 for [D70](../handoff/D70.md), from the shared kit. Nobody has seen them in Studio. The spec is in words, because Claude can't make reference images here. The shapes and the exact glow colors are Claude's choice.
 
 **Size:** 14 wide, 14 high and 14 deep, with the pivot in the middle and the pad on the bottom, like the shields. The foot is flat and has eight sides, so that a blink and a shield differ even from behind.
 

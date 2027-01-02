@@ -2,7 +2,7 @@
 
 Justin sent a breakdown of seven movement types on 2026-12-19 and asked for reference pictures for the models. This page has them, so nobody has to search again.
 
-- **Take the shape only:** where the joints are, which way they bend, what touches the ground. The look has to be our own, as [DESIGN.md](../../DESIGN.md#part-grades) says under "Part models come from Blender".
+- **Take the shape only:** where the joints are, which way they bend, what touches the ground. The look has to be our own, as [DESIGN.md](../../design/parts.md#part-grades) says under "Part models come from Blender".
 - **The pictures here are free to use** under the license in the last table. They are for us, not for the game: don't upload them to Roblox or use them as textures.
 - **Game art is only linked,** because it belongs to its makers. Each line says what it shows, so you don't have to open it.
 
@@ -18,7 +18,7 @@ In the game: **Legs**.
 
 ## 2. Reverse-joint legs
 
-In the game: **Reverse-joint legs**. Request D50 in the [handoff](../../HANDOFF.md) has the size and the joints.
+In the game: **Reverse-joint legs**. Request D50 in the [handoff archive](../../HANDOFF-ARCHIVE.md) has the size and the joints.
 
 ![An ostrich walking, seen from the side](reverse-ostrich.jpg)
 ![The hips and upper legs of a two-legged robot, seen from the front](reverse-cassie.jpg)
@@ -43,7 +43,7 @@ In the game: **Quadruped legs**. Request D50 has the size and the joints. One pa
 
 ## 4. Hexapod legs
 
-In the game: **Spider legs**. Request D47 in the [handoff](../../HANDOFF.md) has the joints and what Justin's own three pictures show.
+In the game: **Spider legs**. Request D47 in the [handoff archive](../../HANDOFF-ARCHIVE.md) has the joints and what Justin's own three pictures show.
 
 ![A six-legged robot with its legs spread around the body](hexapod-lauron.jpg)
 
@@ -85,7 +85,7 @@ In the game: **Hover pads**.
 
 ## 7. Wheeled and roller-skating legs
 
-New type. The sizes and the rules for the wheels are in request D51 of the [handoff](../../HANDOFF.md).
+New type. The sizes and the rules for the wheels are in request D51 of the [handoff archive](../../HANDOFF-ARCHIVE.md).
 
 ![Three wheels in the frame of an inline skate](skate-inline-frame.jpg)
 ![Old iron roller skates with a big wheel at the heel and the toe](skate-iron.jpg)

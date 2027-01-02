@@ -1,6 +1,6 @@
 # New parts, designed together with their effects
 
-Justin asked on 2026-12-22 for new parts whose model and effects are designed as one piece, from scratch and without our earlier parts as a reference. After the pictures below he said "This is perfect, go ahead with the remaining parts". The rules are in [New parts from scratch](../../DESIGN.md#new-parts-from-scratch).
+Justin asked on 2026-12-22 for new parts whose model and effects are designed as one piece, from scratch and without our earlier parts as a reference. After the pictures below he said "This is perfect, go ahead with the remaining parts". The rules are in [New parts from scratch](../../design/parts.md#new-parts-from-scratch).
 
 These are previews from a browser. None of them is in the game yet. The videos show the movement, which the pictures can't: `part-effects/new-parts/new-parts.mp4` and `part-effects/round-2/round-2.mp4` in the project's shared folder.
 
@@ -40,7 +40,7 @@ Shown to Justin on 2026-12-22 in `part-effects/round-3/round-3.mp4` and `part-ef
 | Drone | no set yet, 10 | An owl of dark blades sits on air above its perch. It stays upright on every side of a mech, and only the perch turns | "the owl could be 10". It was 7, so it gets an upgrade |
 | Cannon | Final Judgment, 11 | Three bronze bells around the barrel | "it just repeated parts that didnt make sense, like if I slapped 3 guitars together and called it a gun". It gets a new design |
 | Track | Pilgrim, 11 | A road that carries itself: loose slabs float back over the wheels | No answer yet |
-| Repair beam | no set yet, 12 | An egg of fire breathes in a nest of feathers | "could be tier 12". It was 9, so it gets an upgrade to the [Forbidden quality](../../DESIGN.md#forbidden-quality) |
+| Repair beam | no set yet, 12 | An egg of fire breathes in a nest of feathers | "could be tier 12". It was 9, so it gets an upgrade to the [Forbidden quality](../../design/parts.md#calamity-quality) |
 | Seeker | Nightmare, 12 | A great eye searches slowly inside its shell | No answer yet |
 | Blade | Zero Hour, 12 | A sword at the moment it breaks, in front of a clock that can't reach the next second | No answer yet |
 
