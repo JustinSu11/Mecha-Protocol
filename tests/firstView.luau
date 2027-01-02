@@ -3,20 +3,34 @@
 -- itself a frame ago, whatever a script does, unless it is a `Track` camera (ClassicCamera in Roblox's PlayerModule). In two
 -- tries in Studio on 2027-01-01, 2 of 23 players on a phone started with their back to the target. Here the real camera
 -- code follows a mech, with stand-ins for the game around it.
+--
+-- And whoever only holds FIRE has to destroy the target. In Studio on 2027-01-01 the crosshair started at the lower edge of
+-- it on a phone with a notch, one part fell off, and every later shot went between its legs.
 local fs = require("@lune/fs")
 local luau = require("@lune/luau")
 local roblox = require("@lune/roblox")
-local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
+local Damage = require("../src/shared/Damage")
+local MechLayout = require("../src/shared/MechLayout")
+local Parts = require("../src/shared/Parts")
+local StarterKit = require("../src/shared/StarterKit")
+local CFrame, Vector2, Vector3 = roblox.CFrame, roblox.Vector2, roblox.Vector3
 
 local AHEAD, ASIDE = Vector3.new(0, 0, -1), Vector3.new(1, 0, 0)
 
--- How far the view points to where the mech faced at first, from 1 (that way) to -1 (backward), once the game has
--- loaded. `turns` is whether the mech turns with the camera, as on a phone, and `goesBack` whether Roblox's camera goes
+-- The target, 320 studs ahead, and where the server tells the camera to look.
+local TARGET = Vector3.new(0, 0, -320)
+local LOOK_AT = TARGET + Vector3.new(0, 5, 0)
+
+-- The camera once the game has loaded. `aim` is where the crosshair points, seen from the camera. `turns` is whether the mech turns with the camera, as on a phone, and `goesBack` whether Roblox's camera goes
 -- back to its own way, as on a touch screen.
-local function start(turns: boolean, goesBack: boolean, loadsIn: number): number
+local function start(turns: boolean, goesBack: boolean, loadsIn: number, aim: any): any
 	local clock, isLoaded = 0, false
 	local waiting: { thread } = {}
 	local camera: any = { CameraType = "Custom", CFrame = CFrame.lookAlong(Vector3.zero, ASIDE) }
+	camera.ViewportSize = Vector2.new(640, 340)
+	function camera.ViewportPointToRay()
+		return { Direction = camera.CFrame:VectorToWorldSpace(aim) }
+	end
 	local root: any = { Position = Vector3.zero, CFrame = CFrame.lookAlong(Vector3.zero, AHEAD) }
 	root.AssemblyLinearVelocity = Vector3.zero
 	root.IsDescendantOf = function()
@@ -27,16 +41,23 @@ local function start(turns: boolean, goesBack: boolean, loadsIn: number): number
 		IsA = function()
 			return true
 		end,
-		GetAttribute = function() end,
+		GetAttribute = function(_, name)
+			return if name == "LookAt" then LOOK_AT else nil
+		end,
+		-- The starter mech's.
 		GetBoundingBox = function()
-			return CFrame.new(), Vector3.new(60, 100, 60)
+			return CFrame.new(0, -14.5, 0), Vector3.new(62, 91, 60)
 		end,
 	}
 	root.Parent = mech
 	local draw: (number) -> ()
 	local services: { [string]: any } = {
 		Players = {
-			LocalPlayer = {},
+			LocalPlayer = {
+				GetAttribute = function(_, name)
+					return name == "InFirstFight"
+				end,
+			},
 			GetPlayers = function()
 				return {}
 			end,
@@ -143,14 +164,70 @@ local function start(turns: boolean, goesBack: boolean, loadsIn: number): number
 		draw(1 / 60)
 	end
 	assert(camera.CameraType == "Custom", "Roblox's camera stays changed")
-	local look = camera.CFrame.LookVector
-	return Vector3.new(look.X, 0, look.Z).Unit:Dot(AHEAD)
+	return camera.CFrame
 end
 
-for _, loadsIn in { 0, 0.1, 3 } do
-	for name, kind in { phone = { true, true }, controller = { true, false }, keyboard = { false, false } } do
-		local ahead = start(kind[1], kind[2], loadsIn)
-		assert(ahead > 0.99, `On a {name}, loaded after {loadsIn} s, the view isn't straight ahead: {ahead}`)
+-- The first part of the target that a shot hits, and how far away that is.
+local function hitBy(from: any, way: any, state: Damage.State): (number?, number)
+	local first: number?, least = nil, math.huge
+	for index, spot in MechLayout.place(StarterKit.build) do
+		local size = Parts.list[StarterKit.build[index].id].size
+		-- It faces the player, so its left is on their right.
+		local at = { -spot.position.x + TARGET.X, spot.position.y + TARGET.Y, -spot.position.z + TARGET.Z }
+		local near, far = 0, math.huge
+		for axis, name in { "X", "Y", "Z" } do
+			local one = (at[axis] - size[axis] / 2 - from[name]) / way[name]
+			local other = (at[axis] + size[axis] / 2 - from[name]) / way[name]
+			near, far = math.max(near, math.min(one, other)), math.min(far, math.max(one, other))
+		end
+		if state.attached[index] and near < far and near < least then
+			first, least = index, near
+		end
+	end
+	return first, least
+end
+
+-- How many shots someone who never moves the crosshair needs to destroy the target. Nothing if one misses.
+local function shotsToWin(view: any, aim: any): number?
+	local state, gun = Damage.new(StarterKit.build), Vector3.new(16, 25, 0)
+	local way = view:VectorToWorldSpace(aim).Unit
+	for shot = 1, 20 do
+		-- A crosshair beside the target is on the ground, 60 studs below the middle of both mechs.
+		local seen, distance = hitBy(view.Position, way, state)
+		local spot = view.Position + way * (if seen then distance else (view.Position.Y + 60) / -way.Y)
+		local hit = hitBy(gun, (spot - gun).Unit, state)
+		if not hit then
+			return nil
+		end
+		-- It explodes with a third of its Power left, as the design doc says.
+		if Damage.carry(state, hit, 224, math.huge).exploded or Damage.powerLeft(state) <= 1 / 3 then
+			return shot
+		end
+	end
+	return nil
+end
+
+-- How far the crosshair is from the middle of what the camera draws, in shares of the distance. Half the height of the
+-- screen is 0.7 at Roblox's usual field of view.
+local AIMS = {
+	["no notch"] = Vector3.new(0, 0, -1),
+	["the phone in Studio, 340 of 360 pixels"] = Vector3.new(0, -10 / 180 * 0.7, -1),
+	["an upright iPhone, 59 pixels at the top and 34 at the bottom of 852"] = Vector3.new(0, -12.5 / 426 * 0.7, -1),
+	["a camera hole on the left, 40 pixels of a phone 360 high"] = Vector3.new(20 / 180 * 0.7, 0, -1),
+}
+for screen, aim in AIMS do
+	for _, loadsIn in { 0, 0.1, 3 } do
+		for name, kind in { phone = { true, true }, controller = { true, false }, keyboard = { false, false } } do
+			local view = start(kind[1], kind[2], loadsIn, aim)
+			local look = view:VectorToWorldSpace(aim)
+			local ahead = Vector3.new(look.X, 0, look.Z).Unit:Dot(AHEAD)
+			local case = `on a {name} with {screen}, loaded after {loadsIn} s`
+			assert(ahead > 0.99, `The view isn't straight ahead {case}: {ahead}`)
+			local shots = shotsToWin(view, aim)
+			assert(shots and shots <= 5, `Holding FIRE doesn't destroy the target {case}`)
+		end
 	end
 end
-print("ok: a new player looks where their mech faced, however long the game loads")
+print(
+	"ok: a new player starts with the crosshair on the target, however long the game loads, and only has to hold FIRE"
+)

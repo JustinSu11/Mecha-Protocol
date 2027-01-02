@@ -26,6 +26,8 @@ type Visit = {
 	target: Model?,
 	-- The practice arena with the target in it. Nothing in the yard, which has no walls to lead around.
 	zone: ClearSpot.Place?,
+	-- The ground under the target.
+	ground: Vector3?,
 	isDestroyed: boolean,
 	-- How many Rustboxes they had right after getting the free one.
 	rustboxes: number,
@@ -38,6 +40,15 @@ type Visit = {
 local TICK = 0.2
 -- Oxide Red, Soot and Bone. The prompt calls the target the red mech, and the first color is the one of its blocks.
 local RED = { 5, 3, 1 }
+-- How far in front of the target a new player starts, in studs. From farther away it is a dot, and closer its legs hide
+-- behind their own mech.
+local START_AWAY = 320
+-- How far above the target's middle their crosshair starts, in studs. From there even a shot that lands 15 studs lower hits
+-- its body, and not the gap between its legs.
+local AIM_ABOVE = 5
+-- The target explodes with this share of its Power left, or less. Any other mech fights on until `Damage.EXPLODES_AT`. Whoever
+-- only holds the trigger shoots its middle out, and the gun that is left drops out of their crosshair.
+local WRECKED = 1 / 3
 
 local visits: { [Player]: Visit } = {}
 
@@ -57,7 +68,38 @@ local function addTarget(player: Player, visit: Visit, home: Vector3)
 		local own = Docks.piloted(player)
 		return if own and own:GetAttribute("Practice") == arena then { own } else {}
 	end, true)
-	visit.target, visit.zone = mech, if arena ~= MechHealth.YARD then zone else nil
+	visit.target, visit.zone, visit.ground = mech, if arena ~= MechHealth.YARD then zone else nil, spot
+end
+
+-- In a hangar with a yard, puts the player's mech right in front of the target, where its weapons work. So the first thing
+-- a new player sees is what to shoot. Returns false if something is in the way there, and the mech stays in its dock.
+local function moveOut(player: Player, visit: Visit): boolean
+	local mech, home, ground, target = Docks.piloted(player), Docks.homeOf(player), visit.ground, visit.target
+	if not mech or not home or not ground or not target or visit.zone then
+		return false
+	end
+	local way = Vector3.new(home.X - ground.X, 0, home.Z - ground.Z).Unit
+	local facing = CFrame.lookAt(ground + way * START_AWAY, ground)
+	local _, size = mech:GetBoundingBox()
+	local wide = math.max(size.X, size.Z)
+	local free = ClearSpot.free(facing, Vector3.new(wide, size.Y, wide))
+	if not free then
+		return false
+	end
+	mech:PivotTo(facing.Rotation + free + Vector3.yAxis * (mech:GetPivot().Position.Y - home.Y))
+	mech:SetAttribute("LookAt", target:GetPivot().Position + Vector3.yAxis * AIM_ABOVE)
+	Docks.handOver(player, mech)
+	return true
+end
+
+-- Blows up a target that is as good as beaten, as the player's kill.
+local function finish(target: Model, attacker: Model)
+	local left = MechHealth.powerLeft(target)
+	if left > 0 and left <= WRECKED then
+		for index in StarterKit.build do
+			MechHealth.hitPart(target, index, 1e6, attacker, "Shot")
+		end
+	end
 end
 
 -- A hangar with a yard has no airlocks: its places have no door, and players press FIGHT from anywhere.
@@ -137,6 +179,9 @@ local function step(yard: Model, player: Player, visit: Visit): boolean
 	if mech and Steps.isFight(visit.stage) and not visit.isDestroyed and not canFight(mech) then
 		MechHealth.repair(mech)
 	end
+	if mech and visit.target and not visit.isDestroyed then
+		finish(visit.target, mech)
+	end
 	-- A crate from a match counts too, so opening any of them ends that step.
 	visit.rustboxes = math.max(visit.rustboxes, rustboxes(player))
 	local target = visit.target
@@ -161,8 +206,13 @@ local function step(yard: Model, player: Player, visit: Visit): boolean
 	if character and character == visit.seated and Docks.isDocked(player) then
 		visit.isFree = true
 	end
+	player:SetAttribute("InFirstFight", if Steps.isFight(stage) and not visit.isFree then true else nil)
 	if Steps.isFight(stage) and not visit.isFree and Docks.isDocked(player) and Docks.board(player) then
 		visit.seated = character
+		if moveOut(player, visit) then
+			-- Their weapons turn on in a moment. Until then it would tell them to walk.
+			return true
+		end
 	end
 	mech = Docks.piloted(player)
 	if mech and visit.zone and player:GetAttribute("Ready") == true then
@@ -202,6 +252,8 @@ local function run(yard: Model, player: Player)
 	if not save or save.firstFightDone then
 		return
 	end
+	-- From the start, so the buttons it hides never show for a moment.
+	player:SetAttribute("InFirstFight", true)
 	local home = Docks.homeOf(player)
 	while not home and player.Parent do
 		task.wait(TICK)
@@ -210,8 +262,16 @@ local function run(yard: Model, player: Player)
 	if not home or not player.Parent then
 		return
 	end
-	local visit: Visit =
-		{ stage = "Walk", target = nil, zone = nil, isDestroyed = false, rustboxes = 0, seated = nil, isFree = false }
+	local visit: Visit = {
+		stage = "Walk",
+		target = nil,
+		zone = nil,
+		ground = nil,
+		isDestroyed = false,
+		rustboxes = 0,
+		seated = nil,
+		isFree = false,
+	}
 	visits[player] = visit
 	addTarget(player, visit, home)
 	while player.Parent and visits[player] == visit and step(yard, player, visit) do
@@ -219,6 +279,7 @@ local function run(yard: Model, player: Player)
 	end
 	visits[player] = nil
 	show(player, nil, nil)
+	player:SetAttribute("InFirstFight", nil)
 	if visit.target then
 		visit.target:Destroy()
 	end

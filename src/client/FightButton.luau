@@ -214,7 +214,8 @@ function FightButton.create(gui: ScreenGui): FightButton
 	local function update(hasYard: boolean, covered: boolean, state: HudText.State, head: GuiObject, cards: number)
 		local mechs = workspace:FindFirstChild("Mechs")
 		local mech = mechs and mechs:FindFirstChild(tostring(player.UserId))
-		local lesson = player:GetAttribute("Guide")
+		-- The first prompt of a first fight comes a moment after the fight itself.
+		local lesson = player:GetAttribute("Guide") or (if player:GetAttribute("InFirstFight") then "Walk" else nil)
 		shown = HudText.showsFight({
 			hasYard = hasYard,
 			loaded = player:GetAttribute("XP") ~= nil,

@@ -31,6 +31,15 @@ function CameraFrame.start(height: number, nearest: number, farthest: number): n
 	return math.clamp(AWAY * height, nearest, farthest)
 end
 
+-- Which way the camera has to look so the crosshair points along `way`. `aim` is where the crosshair points, seen from the
+-- camera. On a phone with a notch that isn't straight ahead: the camera also draws behind the notch, and the crosshair is in
+-- the middle of the rest (https://create.roblox.com/docs/reference/engine/classes/Camera#ViewportSize).
+function CameraFrame.toward(way: Vector3, aim: Vector3): (number, number)
+	local pitch = math.asin(way.Unit.Y) - math.asin(aim.Unit.Y)
+	local yaw = math.atan2(-way.X, -way.Z) - math.atan2(-aim.X, -aim.Z)
+	return pitch, yaw
+end
+
 -- How high above the mech's middle the camera is from this far away, before the player tilts it.
 function CameraFrame.eye(top: number, distance: number): number
 	return CameraFrame.lift(top, distance) + distance * math.sin(CameraFrame.TILT)

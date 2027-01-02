@@ -353,6 +353,12 @@ function MechHealth.condition(mech: Model): number
 	return if entry then Repair.condition(entry.state) else 0
 end
 
+-- How much of its Power a mech has left, from 0 to 1. Nothing once it exploded.
+function MechHealth.powerLeft(mech: Model): number
+	local entry = entries[mech]
+	return if entry then Damage.powerLeft(entry.state) else 0
+end
+
 -- A repair beam hit `target`. It gives health back to a squadmate's mech for free, and does nothing to anyone else.
 -- Returns whether it gave any.
 function MechHealth.mend(target: Instance, amount: number, healer: Model): boolean

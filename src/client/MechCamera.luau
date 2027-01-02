@@ -66,6 +66,14 @@ local function letGo(camera: Camera)
 	isHolding = false
 end
 
+-- What a new player has to aim at when they start, which the server writes on their mech.
+local function firstTarget(root: BasePart): Vector3?
+	local mech = root.Parent
+	local isOn = Players.LocalPlayer:GetAttribute("InFirstFight") == true
+	local at = if mech and isOn then mech:GetAttribute("LookAt") else nil
+	return if typeof(at) == "Vector3" then at else nil
+end
+
 -- Mechs and characters don't count as walls.
 local function wallParams(): RaycastParams
 	local ignored: { Instance } = {}
@@ -216,6 +224,14 @@ local function guard()
 		local way = if distance < 1 then -camera.CFrame.LookVector else offset.Unit
 		if os.clock() < holdUntil then
 			hold(camera)
+			local target = firstTarget(root)
+			if target and last and subject == root then
+				-- From where the camera was a frame ago, which comes to rest within a few frames.
+				local spot = camera.ViewportSize / 2
+				local aim = camera.CFrame:VectorToObjectSpace(camera:ViewportPointToRay(spot.X, spot.Y).Direction)
+				local pitch, yaw = CameraFrame.toward(target - last.Position, aim)
+				heading = CFrame.fromOrientation(pitch, yaw, 0).LookVector
+			end
 			way = -heading
 			camera.CFrame = CFrame.lookAlong(camera.CFrame.Position, heading)
 			view = nil
