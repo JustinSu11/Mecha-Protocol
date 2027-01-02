@@ -15,6 +15,7 @@ local OfferMotion = require(script.Parent:WaitForChild("OfferMotion"))
 local Ui = require(script.Parent:WaitForChild("Ui"))
 local UiImages = require(script.Parent:WaitForChild("UiImages"))
 local TvScale = require(script.Parent:WaitForChild("TvScale"))
+local UiSparks = require(script.Parent:WaitForChild("UiSparks"))
 
 local BuyButton = {}
 
@@ -27,6 +28,7 @@ BuyButton.GREEN, BuyButton.GREY = SELL, OFF
 -- The dark letters on the green, and the darker lower edge.
 BuyButton.INK = SELL_INK
 BuyButton.LIP = Color3.fromHex(ScreenColors.looks.Hot.lip)
+local RIM = Color3.fromHex(ScreenColors.list.stroke)
 local GREY_LIP = Color3.fromHex(ScreenColors.list.steel)
 local SHORT = Color3.fromHex(ScreenColors.list.short)
 local FONT = Font.new(Font.fromEnum(Enum.Font.Oswald).Family, Enum.FontWeight.SemiBold)
@@ -180,7 +182,7 @@ export type Tag = {
 -- A buy button's look without the button, for a card that is pressed as a whole. `lip` is how thick its edge is.
 function BuyButton.tag(parent: Instance, lip: number, order: number): Tag
 	local edge = layer(parent, "BuyTag", 0, order)
-	Ui.stroke(edge, Color3.fromHex(ScreenColors.list.stroke), 3)
+	Ui.stroke(edge, RIM, 3)
 	local face = layer(edge, "Face", lip, order)
 	local write = line(face, order)
 	return {
@@ -217,10 +219,11 @@ local function make(button: TextButton): Plate
 	grow.Parent = frame
 	-- The lower edge stays, and the face drops onto it.
 	local lip = layer(frame, "Edge", 0)
-	Ui.stroke(lip, Color3.fromHex(ScreenColors.list.stroke), 3)
+	local rim = Ui.stroke(lip, RIM, 3)
 	local face = layer(frame, "Face", LIP)
+	face.ClipsDescendants = true
 	-- The white plate that wipes over the green while the player is on the button.
-	local white = layer(face, "White", 0)
+	local white = layer(face, "White", 0, 0)
 	white.BackgroundColor3 = Color3.fromHex(ScreenColors.list.on)
 	local flip = HoverFlip.edge(white)
 	local writeLine = line(face, 1)
@@ -256,6 +259,12 @@ local function make(button: TextButton): Plate
 		press(false)
 	end)
 	HoverFlip.watch(button, hover)
+	-- Sparks fly only where the press buys something: some green buttons have no price.
+	button.Activated:Connect(function()
+		if current == "Can" and frame.Visible and BuyText.read(button.Text) then
+			UiSparks.press(button, face, rim, RIM, TvScale.size(button))
+		end
+	end)
 	frame.Parent = button
 	return {
 		frame = frame,

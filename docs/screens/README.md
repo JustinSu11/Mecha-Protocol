@@ -371,7 +371,7 @@ Drafted by Claude on 2026-12-24. Justin picked this one over a table of scores, 
 
 ## The shop with sun rays
 
-Justin picked this look on 2027-01-01. The pictures are drawn from the game's own code outside Studio. The pictures of parts are stand-ins, and the letter G stands where Roblox draws its Robux icon. The words are in [DESIGN.md](../design/screens.md#look-of-the-screens).
+Justin picked this look on 2027-01-01. The pictures are drawn from the game's own code outside Studio. The pictures of parts are stand-ins, and so is the Robux icon, which Roblox draws itself in the game. The words are in [DESIGN.md](../design/screens.md#look-of-the-screens).
 
 | What | PC | Phone |
 | --- | --- | --- |
@@ -380,6 +380,7 @@ Justin picked this look on 2027-01-01. The pictures are drawn from the game's ow
 | Crates | [pc](sunrays/crates.jpg) | [phone](sunrays/crates-phone.jpg) |
 | A part's page: three short lines, the rest behind MORE INFO | [pc](sunrays/partpage.jpg) | [phone](sunrays/partpage-phone.jpg) |
 | Every kind of buy button beside each other: one line, white digits, a nut or the Robux icon in front (2027-01-02) | [PC on top, phone below](sunrays/buy-buttons.jpg) | |
+| The sparks on the match results, the level up card, the match reward and BUY, each at its peak (2027-01-02) | [all four](sunrays/sparks.jpg) | |
 | The starter pack | [pc](sunrays/starter.jpg) | [phone](sunrays/starter-phone.jpg) |
 | The hangar after two fights | [pc](sunrays/offer.jpg) | [phone](sunrays/offer-phone.jpg) |
 | The hangar with enough Scrap for the saved part | [pc](sunrays/goalready.jpg) | [phone](sunrays/goalready-phone.jpg) |

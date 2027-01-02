@@ -382,6 +382,7 @@ assert(sent == 1, "Featured's button bought nothing")
 -- A buy button as the season's "+1 LEVEL" has it on a small phone: 83 by 44, with text of 18.
 local texts: { any } = {}
 local hasNut = true
+local pressed = 0
 local Buy = luau.load(fs.readFile("src/client/BuyButton.luau"), {
 	environment = {
 		game = {
@@ -408,6 +409,11 @@ local Buy = luau.load(fs.readFile("src/client/BuyButton.luau"), {
 				},
 				HoverFlip = anything(),
 				OfferMotion = anything(),
+				UiSparks = {
+					press = function()
+						pressed += 1
+					end,
+				},
 				UiImages = {
 					icon = function()
 						return hasNut and "nut" or nil
@@ -480,6 +486,25 @@ tag.show({ words = "", price = "1,600", currency = "Scrap" }, 18, false)
 assert(texts[3].Text == "1,600" and not texts[2].Visible, "A card writes its price another way than a button")
 tag.show({ words = "", price = "1,600", currency = "Scrap" }, 18, true)
 assert(texts[3].Text == "1,600 🔒", "A card marks a price that can't be paid another way than a button")
+-- Justin picked sparks for BUY on 2027-01-02. They only fly where the press can buy something.
+local function sparks(text: string, mode: string?): number
+	pressed = 0
+	local button = thing()
+	button.Text, button.TextSize, button.AbsoluteSize = text, 18, { X = 320, Y = 44 }
+	button.GetChildren = function()
+		return {}
+	end
+	button.Destroying = button.GetAttributeChangedSignal()
+	for _, name in { "MouseButton1Down", "MouseButton1Up", "MouseLeave" } do
+		button[name] = button.GetAttributeChangedSignal()
+	end
+	Buy.wear(button, mode or "Can")
+	button.press()
+	return pressed
+end
+assert(sparks("BUY FOR 1,600 SCRAP") == 1, "BUY has no sparks")
+assert(sparks("BUY FOR 1,600 SCRAP", "Short") == 0, "Sparks fly for a buy that fails")
+assert(sparks("FIGHT") == 0, "Sparks fly from a button that sells nothing")
 -- Without its picture, the word says what the number is.
 hasNut = false
 over, beside, price = wear("BUY FOR 1,600 SCRAP", 320)
