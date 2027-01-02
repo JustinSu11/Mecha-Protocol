@@ -82,14 +82,14 @@ local function dust(yard: Model): (camera: Camera, isSmall: boolean) -> ()
 	puffs.EmissionDirection = Enum.NormalId.Front
 	puffs.LightInfluence = 1
 	puffs.Lifetime = NumberRange.new(3.5, 6)
-	puffs.Transparency = NumberSequence.new({ point(0, 1), point(0.2, 0.05), point(0.6, 0.35), point(1, 1) })
-	puffs.Size = NumberSequence.new({ point(0, 120), point(0.4, 260), point(1, 400) })
+	puffs.Transparency = NumberSequence.new({ point(0, 1), point(0.2, 0.5), point(0.6, 0.68), point(1, 1) })
+	puffs.Size = NumberSequence.new({ point(0, 60), point(0.4, 125), point(1, 190) })
 	-- Drawn nearer than it is, or the ground cuts its lower edge off in a straight line.
 	puffs.ZOffset = 70
 	puffs.SpreadAngle = Vector2.new(5, 1)
-	-- The wisps lie along the wind and follow the slope of the ground.
-	puffs.Orientation = Enum.ParticleOrientation.VelocityParallel
-	puffs.Rotation = NumberRange.new(90)
+	-- The wisps always lie level. Turned along the wind they stand up as spikes for a player who looks down the wind.
+	puffs.Orientation = Enum.ParticleOrientation.FacingCameraWorldUp
+	puffs.Rotation = NumberRange.new(-3, 3)
 	local params = RaycastParams.new()
 	-- Dust is on open ground. Nothing blows off the steel of a wreck.
 	params.FilterType = Enum.RaycastFilterType.Include
