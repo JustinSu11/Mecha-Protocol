@@ -34,6 +34,7 @@ type Mark = {
 	since: number,
 	start: Vector3?,
 	ground: { Ground },
+	painted: { [BasePart]: number },
 }
 
 local mark: Mark? = nil
@@ -69,18 +70,34 @@ local function board(at: Attachment, width: number, height: number, body: string
 	return made
 end
 
+-- The numbers painted on the yard are a little see-through, and Roblox draws such a part over the arrows behind its middle.
+-- They turn solid on this player's screen while the arrows show. Returns how see-through each one was.
+local function makePaintSolid(): { [BasePart]: number }
+	local painted = {}
+	local yard = workspace:FindFirstChild("SoloYard")
+	local ring = yard and yard:FindFirstChild("HangarRing")
+	local look = ring and ring:FindFirstChild("YardLook")
+	for _, part in if look then look:GetChildren() else {} do
+		if part:IsA("BasePart") and string.match(part.Name, "^Mark%d$") then
+			painted[part] = part.Transparency
+			part.Transparency = 0
+		end
+	end
+	return painted
+end
+
 local function make(): Mark
 	local arrow, circle = spot("TargetArrow"), spot("TargetCircle")
 	board(arrow, WIDTH, HEIGHT, "MarkArrow", "MarkArrowCore")
 	local size = board(circle, CIRCLE, CIRCLE, "MarkCircle", "MarkCircleCore")
-	return { arrow = arrow, circle = circle, size = size, since = os.clock(), ground = {} }
+	return { arrow = arrow, circle = circle, size = size, since = os.clock(), ground = {}, painted = makePaintSolid() }
 end
 
 -- The picture of one arrow, flat on the ground between two attachments.
 local function makeGround(): Ground
 	local back, tip = spot("TargetWay"), spot("TargetWay")
 	local beam = Instance.new("Beam")
-	beam.Attachment0, beam.Attachment1 = back, tip
+	beam.Attachment0, beam.Attachment1 = tip, back
 	beam.FaceCamera = false
 	beam.Segments = 1
 	beam.CurveSize0, beam.CurveSize1 = 0, 0
@@ -171,6 +188,9 @@ function TargetMark.hide()
 	for _, ground in shown.ground do
 		ground.back:Destroy()
 		ground.tip:Destroy()
+	end
+	for part, transparency in shown.painted do
+		part.Transparency = transparency
 	end
 end
 
