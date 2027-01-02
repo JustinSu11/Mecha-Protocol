@@ -84,11 +84,12 @@ local function dust(yard: Model): (camera: Camera, isSmall: boolean) -> ()
 	puffs.Transparency = NumberSequence.new({ point(0, 1), point(0.2, 0.45), point(0.6, 0.66), point(1, 1) })
 	puffs.Size = NumberSequence.new({ point(0, 20), point(0.4, 58), point(1, 115) })
 	-- Drawn nearer than it is, or the ground cuts its lower edge off in a straight line.
-	puffs.ZOffset = 55
+	puffs.ZOffset = 70
 	puffs.Squash = NumberSequence.new(-0.5)
 	puffs.SpreadAngle = Vector2.new(6, 3)
-	puffs.RotSpeed = NumberRange.new(-8, 8)
-	puffs.Rotation = NumberRange.new(-15, 15)
+	-- It lies flat. A long cloud that turns stands up and dips into the ground.
+	puffs.RotSpeed = NumberRange.new(-1.5, 1.5)
+	puffs.Rotation = NumberRange.new(-6, 6)
 	local params = RaycastParams.new()
 	-- Dust is on open ground. Nothing blows off the steel of a wreck.
 	params.FilterType = Enum.RaycastFilterType.Include
